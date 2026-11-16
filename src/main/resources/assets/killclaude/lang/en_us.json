@@ -9,5 +9,8 @@
   "key.categories.killclaude": "Kill Claude",
   "key.killclaude.ability": "Ability",
   "key.killclaude.tool": "Tool",
-  "key.killclaude.movement": "Movement Ability"
+  "key.killclaude.movement": "Movement Ability",
+  "hud.killclaude.health": "%s / %s",
+  "hud.killclaude.slot.secondary": "ALT",
+  "hud.killclaude.damage.crit": "%s!"
 }
