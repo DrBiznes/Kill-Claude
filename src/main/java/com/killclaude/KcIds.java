@@ -1,0 +1,45 @@
+package com.killclaude;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.level.Level;
+
+/**
+ * Shared ids. Modules look each other's content up by id through the vanilla registries instead of
+ * referencing each other's registry classes, so modules stay independently compilable.
+ */
+public final class KcIds {
+    private KcIds() {}
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(KillClaude.MODID, path);
+    }
+
+    // Dimensions
+    public static final ResourceKey<Level> ARENA = ResourceKey.create(Registries.DIMENSION, id("arena"));
+
+    // Damage type every pipeline hit uses. Anything else is cancelled inside combat zones.
+    public static final ResourceKey<DamageType> COMBAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("combat"));
+
+    // Items (owned by combat.kit)
+    public static final ResourceLocation BLADE = id("blade");
+    public static final ResourceLocation REPEATER = id("repeater");
+
+    // Entity types (owned by enemy, except BOLT which is owned by combat.kit)
+    public static final ResourceLocation TOKEN = id("token");
+    public static final ResourceLocation CURSOR = id("cursor");
+    public static final ResourceLocation SPINNER = id("spinner");
+    public static final ResourceLocation ENEMY_PROJECTILE = id("enemy_projectile");
+    public static final ResourceLocation BOLT = id("bolt");
+
+    // Attack ids (DamageEvent.sourceId)
+    public static final ResourceLocation ATK_BLADE_COMBO = id("blade_combo");
+    public static final ResourceLocation ATK_BLADE_RISING = id("blade_rising");
+    public static final ResourceLocation ATK_REPEATER_BOLT = id("repeater_bolt");
+    public static final ResourceLocation ATK_REPEATER_CHARGED = id("repeater_charged");
+    public static final ResourceLocation ATK_TOKEN_BITE = id("token_bite");
+    public static final ResourceLocation ATK_CURSOR_BEAM = id("cursor_beam");
+    public static final ResourceLocation ATK_SPINNER_SPIRAL = id("spinner_spiral");
+}

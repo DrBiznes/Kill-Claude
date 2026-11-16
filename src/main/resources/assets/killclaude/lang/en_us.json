@@ -1,2 +1,13 @@
 {
+  "item.killclaude.blade": "Blade",
+  "item.killclaude.repeater": "Repeater",
+  "entity.killclaude.token": "Token",
+  "entity.killclaude.cursor": "Cursor",
+  "entity.killclaude.spinner": "Spinner",
+  "entity.killclaude.enemy_projectile": "Projectile",
+  "entity.killclaude.bolt": "Bolt",
+  "key.categories.killclaude": "Kill Claude",
+  "key.killclaude.ability": "Ability",
+  "key.killclaude.tool": "Tool",
+  "key.killclaude.movement": "Movement Ability"
 }

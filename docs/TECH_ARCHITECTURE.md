@@ -82,6 +82,9 @@ input → action (weapon/ability/tool) → hit detection → DamageEvent
   coefficient and a depth cap so loops cannot run away.
 - Enemy projectiles are lightweight entities driven by pattern scripts (ring, spiral, aimed, wall-with-gap).
 
+**M1 contract and design calls:** see [m1/CONTRACT.md](m1/CONTRACT.md) (HP on vanilla health,
+pipeline-only damage in combat zones, weapons as items, arena stash, module ownership).
+
 ## 6. Rooms
 
 - Builder API → baked `.nbt` + metadata JSON at build time → validator.
