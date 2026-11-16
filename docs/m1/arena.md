@@ -131,3 +131,9 @@ inside the arena goes the same way. Enemy deaths are untouched.
   Peaceful or when far from players (`removeWhenFarAway`), or the arena will look empty.
 - Combat core: the saved health is restored at `EventPriority.LOWEST` of
   `PlayerChangedDimensionEvent` and once more a tick later, clamped to `getMaxHealth()`.
+
+## Who may run the commands
+
+Permission level 2, **or** the owner of a singleplayer world even with cheats off (director call after
+the first playtest: the arena must be reachable from an ordinary survival world). On a dedicated
+server it stays operator-only.

@@ -59,9 +59,14 @@ public final class SmokeGameTests {
             if (ctx.owner().getUUID().equals(id)) kills.incrementAndGet();
         });
 
+        // Lowest health seen in the arena: the idle player can die and be reset to full between checks.
+        float[] lowestHealth = {Float.MAX_VALUE};
+        int[] peakProjectiles = {0};
         // Real players are ticked by their connection; the fake one has none.
         helper.onEachTick(() -> {
             if (!player.hasDisconnected() && !player.isRemoved()) player.doTick();
+            if (player.level().dimension() == KcIds.ARENA) peakProjectiles[0] = Math.max(peakProjectiles[0], count(player, KcEnemyProjectile.class));
+            if (player.level().dimension() == KcIds.ARENA) lowestHealth[0] = Math.min(lowestHealth[0], player.getHealth());
         });
 
         helper.runAtTickTime(1, () -> {
@@ -101,7 +106,7 @@ public final class SmokeGameTests {
             KillClaude.LOGGER.info("[smoke] idle phase: hits taken {}, health {}", hitsTaken.get(), player.getHealth());
             dump(player);
             check(helper, hitsTaken.get() > 0, "Tokens never damaged an idle player in 200 ticks");
-            check(helper, player.getHealth() < 100f, "player was hit " + hitsTaken.get() + " times but lost no health");
+            check(helper, lowestHealth[0] < 100f, "player was hit " + hitsTaken.get() + " times but lost no health");
             command(server, player, "killclaude arena clear");
             command(server, player, "killclaude arena heal");
             check(helper, count(player, KcEnemy.class) == 0, "arena clear left enemies behind");
@@ -128,8 +133,8 @@ public final class SmokeGameTests {
             int projectiles = count(player, KcEnemyProjectile.class);
             KillClaude.LOGGER.info("[smoke] mixed wave +100: enemies {}, live projectiles {}, hits taken total {}, health {}",
                     count(player, KcEnemy.class), projectiles, hitsTaken.get(), player.getHealth());
-            check(helper, projectiles > 0, "no enemy projectiles alive 100 ticks into wave 4");
-            check(helper, projectiles <= 40, "projectile cap exceeded: " + projectiles);
+            check(helper, peakProjectiles[0] > 0, "no enemy projectile ever spawned in the first 100 ticks of wave 4");
+            check(helper, peakProjectiles[0] <= 40, "projectile cap exceeded: " + peakProjectiles[0]);
         });
         helper.runAtTickTime(700, () -> {
             // By now the idle player has usually died and been reset, which clears the arena.

@@ -55,8 +55,18 @@ final class ArenaCommands {
                 .then(Commands.literal("rebuild").executes(ArenaCommands::rebuild));
 
         event.getDispatcher().register(Commands.literal("killclaude")
-                .requires(source -> source.hasPermission(2))
+                .requires(ArenaCommands::mayUse)
                 .then(arena));
+    }
+
+    /**
+     * Operators, plus the owner of a singleplayer world even with cheats off: the arena is a playtest
+     * tool and must be reachable from an ordinary survival world.
+     */
+    private static boolean mayUse(CommandSourceStack source) {
+        if (source.hasPermission(2)) return true;
+        return source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && source.getServer().isSingleplayerOwner(player.getGameProfile());
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> spawnLiteral(String name, ResourceLocation typeId) {
