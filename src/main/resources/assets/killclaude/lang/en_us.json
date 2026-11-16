@@ -15,5 +15,22 @@
   "key.killclaude.movement": "Movement Ability",
   "hud.killclaude.health": "%s / %s",
   "hud.killclaude.slot.secondary": "ALT",
-  "hud.killclaude.damage.crit": "%s!"
+  "hud.killclaude.damage.crit": "%s!",
+  "killclaude.arena.enter": "%s entered the test arena. Inventory stashed.",
+  "killclaude.arena.leave": "%s left the test arena. Inventory restored.",
+  "killclaude.arena.spawn": "Spawned %s x %s.",
+  "killclaude.arena.wave": "Wave %s: spawned %s enemies.",
+  "killclaude.arena.clear": "Removed %s enemies and projectiles.",
+  "killclaude.arena.heal": "Healed %s.",
+  "killclaude.arena.rebuild": "Test arena rebuilt.",
+  "killclaude.arena.death": "You went down. Arena reset.",
+  "killclaude.arena.warn.no_kit": "Arena kit items are not registered; entered without weapons.",
+  "killclaude.arena.error.already_inside": "%s is already in the test arena.",
+  "killclaude.arena.error.no_dimension": "The arena dimension is not loaded in this world.",
+  "killclaude.arena.error.enter_failed": "Could not move %s into the test arena. Nothing was changed.",
+  "killclaude.arena.error.not_inside": "%s is not in the test arena.",
+  "killclaude.arena.error.leave_failed": "Could not move %s out of the test arena. Their stash is kept.",
+  "killclaude.arena.error.empty": "Nobody is in the test arena.",
+  "killclaude.arena.error.not_registered": "Entity type %s is not registered.",
+  "killclaude.arena.error.no_combat": "The combat core is not installed."
 }
