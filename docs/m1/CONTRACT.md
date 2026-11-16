@@ -58,3 +58,12 @@ All also have `idle` (loop), `move` (loop), `hurt` 0.25 s, `death` 0.6 s, `spawn
 Files: `geo/entity/<name>.geo.json`, `animations/entity/<name>.animation.json`,
 `textures/entity/<name>.png` (64×64) and `<name>_glowmask.png`. Emissive accents are orange for
 Spinner and Cursor (they fire orange), white for Token.
+
+## Verification
+
+`gradlew runGameTestServer` runs `dev/SmokeGameTests.combatSlice`: a fake player enters the arena,
+is bitten by Tokens, kills Tokens with the Blade, sits through wave 4 (projectiles spawn, cap holds,
+death reset fires), leaves, and gets its inventory and max health back. Server side only. The
+game-test server cannot load datapack dimensions, so that run hosts the arena in the Nether via
+`-Dkillclaude.dev.arenaDimension` (set in `build.gradle` for that run only). Nothing client-side
+(HUD, models, telegraphs, damage numbers, input feel) is covered by an automated check.
