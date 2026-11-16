@@ -1,0 +1,62 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.cursor",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "root",
+					"pivot": [0, 15, 0],
+					"cubes": [
+						{"origin": [-1, 17, -1], "size": [2, 7, 2], "uv": [0, 0]},
+						{"origin": [-1, 6, -1], "size": [2, 7, 2], "uv": [8, 0]},
+						{"origin": [-4, 24, -2], "size": [8, 2, 4], "uv": [32, 0]},
+						{"origin": [-4, 4, -2], "size": [8, 2, 4], "uv": [0, 9]}
+					]
+				},
+				{
+					"name": "core",
+					"parent": "body",
+					"pivot": [0, 15, 0],
+					"cubes": [
+						{"origin": [-2, 13, -2], "size": [4, 4, 4], "uv": [16, 0]},
+						{"origin": [-1, 14, -4], "size": [2, 2, 2], "uv": [32, 9]}
+					]
+				},
+				{
+					"name": "fragments",
+					"parent": "body",
+					"pivot": [0, 15, 0]
+				},
+				{
+					"name": "frag_left",
+					"parent": "fragments",
+					"pivot": [5, 15, 0],
+					"cubes": [
+						{"origin": [4, 13, -1], "size": [2, 4, 2], "uv": [56, 0]}
+					]
+				},
+				{
+					"name": "frag_right",
+					"parent": "fragments",
+					"pivot": [-5, 15, 0],
+					"cubes": [
+						{"origin": [-6, 13, -1], "size": [2, 4, 2], "uv": [24, 9]}
+					]
+				}
+			]
+		}
+	]
+}

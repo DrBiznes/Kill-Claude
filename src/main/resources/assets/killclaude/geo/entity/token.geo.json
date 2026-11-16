@@ -1,0 +1,74 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.token",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "rig",
+					"parent": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "rig",
+					"pivot": [0, 3, 0],
+					"cubes": [
+						{"origin": [-4, 4, -4], "size": [8, 5, 8], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "jaw",
+					"parent": "body",
+					"pivot": [0, 4, 4],
+					"cubes": [
+						{"origin": [-4, 2, -4], "size": [8, 2, 8], "uv": [32, 0]}
+					]
+				},
+				{
+					"name": "leg_front_left",
+					"parent": "rig",
+					"pivot": [4, 2, -3],
+					"cubes": [
+						{"origin": [3, 0, -4], "size": [2, 2, 2], "uv": [0, 13]}
+					]
+				},
+				{
+					"name": "leg_front_right",
+					"parent": "rig",
+					"pivot": [-4, 2, -3],
+					"cubes": [
+						{"origin": [-5, 0, -4], "size": [2, 2, 2], "uv": [8, 13]}
+					]
+				},
+				{
+					"name": "leg_back_left",
+					"parent": "rig",
+					"pivot": [4, 2, 3],
+					"cubes": [
+						{"origin": [3, 0, 2], "size": [2, 2, 2], "uv": [16, 13]}
+					]
+				},
+				{
+					"name": "leg_back_right",
+					"parent": "rig",
+					"pivot": [-4, 2, 3],
+					"cubes": [
+						{"origin": [-5, 0, 2], "size": [2, 2, 2], "uv": [24, 13]}
+					]
+				}
+			]
+		}
+	]
+}
