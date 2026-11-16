@@ -56,6 +56,8 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
+            // The game-test server has no datapack dimensions; host the arena in the Nether for the smoke test.
+            systemProperty 'killclaude.dev.arenaDimension', 'minecraft:the_nether'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

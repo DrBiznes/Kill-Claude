@@ -1,5 +1,6 @@
 package com.killclaude.combat.kit;
 
+import com.killclaude.net.KcNetwork;
 import com.killclaude.KcIds;
 import com.killclaude.combat.ActionSlot;
 import com.killclaude.combat.Combat;
@@ -177,7 +178,7 @@ final class KitServer {
             total = 0;
             remaining = 0;
         }
-        PacketDistributor.sendToPlayer(player, new CooldownPayload(slot, total, remaining));
+        KcNetwork.sendToPlayer(player, new CooldownPayload(slot, total, remaining));
     }
 
     private static void runWeapon(ServerPlayer player, State s) {

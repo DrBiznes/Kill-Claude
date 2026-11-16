@@ -41,6 +41,8 @@ public class TokenEntity extends KcEnemyEntity {
     private static final int REPATH_INTERVAL = 5;
     /** Distance from the target at which a Token wants to stand. */
     private static final double SLOT_RADIUS = 1.3;
+    /** Inside this distance a Token steers straight at its slot instead of pathfinding. */
+    private static final double DIRECT_STEER_RANGE = 4.0;
 
     private boolean biteLanded;
     private int recoverTicks = RECOVER_TICKS;
@@ -116,14 +118,20 @@ public class TokenEntity extends KcEnemyEntity {
             startTelegraph(dx, dz);
             return;
         }
-        if (--this.repathIn <= 0) {
+        // Personal slot: on the Token's own side of the target, fanned out by an id-based offset of up to +-40 degrees.
+        double approach = Mth.atan2(-dz, -dx);
+        double offset = Math.toRadians(Math.floorMod(getId() * 37, 81) - 40);
+        double angle = approach + offset;
+        double slotX = player.getX() + Math.cos(angle) * SLOT_RADIUS;
+        double slotZ = player.getZ() + Math.sin(angle) * SLOT_RADIUS;
+        if (distSqr <= DIRECT_STEER_RANGE * DIRECT_STEER_RANGE && hasLineOfSight(player)) {
+            // Final approach: the path navigator stops within a block of its goal, which can leave a Token
+            // idling just outside bite range forever. Steer straight at the slot instead (set every tick).
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(slotX, player.getY(), slotZ, 1.0);
+        } else if (--this.repathIn <= 0) {
             this.repathIn = REPATH_INTERVAL;
-            // Personal slot: on the Token's own side of the target, fanned out by an id-based offset of up to +-40 degrees.
-            double approach = Mth.atan2(-dz, -dx);
-            double offset = Math.toRadians(Math.floorMod(getId() * 37, 81) - 40);
-            double angle = approach + offset;
-            getNavigation().moveTo(player.getX() + Math.cos(angle) * SLOT_RADIUS, player.getY(),
-                    player.getZ() + Math.sin(angle) * SLOT_RADIUS, 1.0);
+            getNavigation().moveTo(slotX, player.getY(), slotZ, 1.0);
         }
     }
 

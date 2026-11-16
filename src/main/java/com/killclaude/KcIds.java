@@ -18,7 +18,14 @@ public final class KcIds {
     }
 
     // Dimensions
-    public static final ResourceKey<Level> ARENA = ResourceKey.create(Registries.DIMENSION, id("arena"));
+    /**
+     * Dev hook: -Dkillclaude.dev.arenaDimension=minecraft:the_nether hosts the arena in another
+     * dimension. Only for the game-test server, which cannot load datapack dimensions.
+     */
+    public static final ResourceKey<Level> ARENA = ResourceKey.create(Registries.DIMENSION,
+            System.getProperty("killclaude.dev.arenaDimension") != null
+                    ? ResourceLocation.parse(System.getProperty("killclaude.dev.arenaDimension"))
+                    : id("arena"));
 
     // Damage type every pipeline hit uses. Anything else is cancelled inside combat zones.
     public static final ResourceKey<DamageType> COMBAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("combat"));

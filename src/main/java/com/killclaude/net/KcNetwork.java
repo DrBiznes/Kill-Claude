@@ -2,7 +2,9 @@ package com.killclaude.net;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -11,7 +13,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * this class never references module or client code. All handlers run on the main thread of
  * their side.
  *
- * Send with {@code PacketDistributor.sendToServer / sendToPlayer / sendToPlayersTrackingEntityAndSelf}.
+ * Send S2C with {@link #sendToPlayer}; C2S with {@code PacketDistributor.sendToServer}.
  */
 public final class KcNetwork {
     private KcNetwork() {}
@@ -27,6 +29,16 @@ public final class KcNetwork {
     public static volatile Consumer<HitFeedbackPayload> onHitFeedback = payload -> {};
     /** Wired by KillClaudeClient into ClientCombatState. */
     public static volatile Consumer<CooldownPayload> onCooldown = payload -> {};
+
+    /**
+     * Sends a payload to one player, skipping connections that never negotiated our channels
+     * (fake players, game-test players). All server code sends through this.
+     */
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        if (player.connection != null && player.connection.hasChannel(payload)) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);

@@ -1,5 +1,6 @@
 package com.killclaude.combat.core;
 
+import com.killclaude.net.KcNetwork;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.CombatApi;
@@ -217,13 +218,13 @@ public final class CombatCore implements CombatApi {
         List<ServerPlayer> watchers = level.getChunkSource().chunkMap.getPlayersWatching(target);
         for (int i = 0, n = watchers.size(); i < n; i++) {
             ServerPlayer watcher = watchers.get(i);
-            PacketDistributor.sendToPlayer(watcher, payload);
+            KcNetwork.sendToPlayer(watcher, payload);
             if (watcher == attacker) attackerSent = true;
         }
         if (target instanceof ServerPlayer self) {
-            PacketDistributor.sendToPlayer(self, payload);
+            KcNetwork.sendToPlayer(self, payload);
             if (self == attacker) attackerSent = true;
         }
-        if (!attackerSent && attacker instanceof ServerPlayer shooter) PacketDistributor.sendToPlayer(shooter, payload);
+        if (!attackerSent && attacker instanceof ServerPlayer shooter) KcNetwork.sendToPlayer(shooter, payload);
     }
 }
