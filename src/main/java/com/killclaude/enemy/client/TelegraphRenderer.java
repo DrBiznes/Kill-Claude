@@ -1,0 +1,144 @@
+package com.killclaude.enemy.client;
+
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.KcEnemyEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+
+/**
+ * White floor telegraphs ("this area is about to be hit"), drawn in world space from a level render
+ * stage rather than from the entity renderers, so a telegraph still draws when its enemy is
+ * off-screen or frustum-culled. Everything needed comes from the enemy's synced data.
+ *
+ * Each telegraph is a dark underlay + faint white outline of the whole area + a bright white fill
+ * that grows with telegraph progress + a flash over the last few ticks. The dark underlay is what
+ * keeps a white telegraph readable on a white floor.
+ */
+final class TelegraphRenderer {
+    private TelegraphRenderer() {}
+
+    private static final double MAX_DISTANCE = 96;
+    private static final float FLASH_TICKS = 5f;
+
+    private static final float LINE_HALF_WIDTH = 0.25f;
+    private static final float LINE_EDGE = 0.08f;
+
+    private static final float RING_INNER = 1.0f;
+    private static final float RING_OUTER = 2.2f;
+    private static final float RING_EDGE = 0.12f;
+    private static final int RING_SEGMENTS = 40;
+
+    static void onRenderStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        PoseStack poseStack = event.getPoseStack();
+        if (level == null || poseStack == null) return;
+
+        Vec3 camera = event.getCamera().getPosition();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        VertexConsumer buffer = null;
+
+        for (Entity entity : level.entitiesForRendering()) {
+            if (!(entity instanceof KcEnemyEntity enemy)) continue;
+            if (enemy.getEnemyState() != EnemyState.TELEGRAPH) continue;
+            KcEnemyEntity.TelegraphShape shape = enemy.telegraphShape();
+            if (shape == KcEnemyEntity.TelegraphShape.NONE) continue;
+            if (enemy.distanceToSqr(camera) > MAX_DISTANCE * MAX_DISTANCE) continue;
+
+            if (buffer == null) {
+                poseStack.pushPose();
+                poseStack.translate(-camera.x, -camera.y, -camera.z);
+                buffer = buffers.getBuffer(KcRenderTypes.FLOOR);
+            }
+            PoseStack.Pose pose = poseStack.last();
+            float x = (float) Mth.lerp(partial, enemy.xo, enemy.getX());
+            float z = (float) Mth.lerp(partial, enemy.zo, enemy.getZ());
+            float y = enemy.telegraphFloorY();
+            float progress = enemy.telegraphProgress(partial);
+            boolean flash = isFlashing(enemy, partial);
+
+            if (shape == KcEnemyEntity.TelegraphShape.LINE) {
+                drawLine(buffer, pose, x, y, z, enemy.aimYaw(), enemy.telegraphLength(), progress, flash);
+            } else {
+                drawRing(buffer, pose, x, y, z, progress, flash);
+            }
+        }
+
+        if (buffer != null) {
+            buffers.endBatch(KcRenderTypes.FLOOR);
+            poseStack.popPose();
+        }
+    }
+
+    /** Over the last few ticks the whole shape blinks at full brightness, 2 ticks on / 1 off. */
+    private static boolean isFlashing(KcEnemyEntity enemy, float partial) {
+        float ticks = enemy.clientTelegraphTicks(partial);
+        float remaining = enemy.telegraphDuration() - ticks;
+        return remaining <= FLASH_TICKS && ((int) ticks) % 3 != 0;
+    }
+
+    private static void drawLine(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
+                                 float yaw, float length, float progress, boolean flash) {
+        float rad = yaw * Mth.DEG_TO_RAD;
+        float dx = -Mth.sin(rad);
+        float dz = Mth.cos(rad);
+        strip(buffer, pose, x, y + 0.020f, z, dx, dz, -LINE_EDGE, length + LINE_EDGE, LINE_HALF_WIDTH + LINE_EDGE, 12, 12, 20, 125);
+        strip(buffer, pose, x, y + 0.025f, z, dx, dz, 0f, length, LINE_HALF_WIDTH, 255, 255, 255, 60);
+        strip(buffer, pose, x, y + 0.030f, z, dx, dz, 0f, length * progress, LINE_HALF_WIDTH, 255, 255, 255, 175);
+        if (flash) strip(buffer, pose, x, y + 0.035f, z, dx, dz, 0f, length, LINE_HALF_WIDTH, 255, 255, 255, 255);
+    }
+
+    /** A flat strip along (dx, dz) from distance s0 to s1, {@code half} wide on each side. */
+    private static void strip(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float dx, float dz,
+                              float s0, float s1, float half, int r, int g, int b, int a) {
+        if (s1 <= s0) return;
+        float px = -dz * half;
+        float pz = dx * half;
+        float ax = x + dx * s0;
+        float az = z + dz * s0;
+        float bx = x + dx * s1;
+        float bz = z + dz * s1;
+        KcRenderTypes.quad(buffer, pose,
+                ax - px, y, az - pz,
+                ax + px, y, az + pz,
+                bx + px, y, bz + pz,
+                bx - px, y, bz - pz,
+                r, g, b, a);
+    }
+
+    private static void drawRing(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float progress, boolean flash) {
+        annulus(buffer, pose, x, y + 0.020f, z, RING_INNER - RING_EDGE, RING_OUTER + RING_EDGE, 12, 12, 20, 125);
+        annulus(buffer, pose, x, y + 0.025f, z, RING_INNER, RING_OUTER, 255, 255, 255, 60);
+        annulus(buffer, pose, x, y + 0.030f, z, RING_INNER, RING_INNER + (RING_OUTER - RING_INNER) * progress, 255, 255, 255, 175);
+        if (flash) annulus(buffer, pose, x, y + 0.035f, z, RING_INNER, RING_OUTER, 255, 255, 255, 255);
+    }
+
+    private static void annulus(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float r0, float r1,
+                                int r, int g, int b, int a) {
+        if (r1 <= r0) return;
+        float step = Mth.TWO_PI / RING_SEGMENTS;
+        float c0 = 1f;
+        float s0 = 0f;
+        for (int i = 1; i <= RING_SEGMENTS; i++) {
+            float c1 = Mth.cos(step * i);
+            float s1 = Mth.sin(step * i);
+            KcRenderTypes.quad(buffer, pose,
+                    x + c0 * r0, y, z + s0 * r0,
+                    x + c0 * r1, y, z + s0 * r1,
+                    x + c1 * r1, y, z + s1 * r1,
+                    x + c1 * r0, y, z + s1 * r0,
+                    r, g, b, a);
+            c0 = c1;
+            s0 = s1;
+        }
+    }
+}
