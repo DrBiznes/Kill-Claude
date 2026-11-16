@@ -20,7 +20,7 @@ the contract file `EnemyTimings`; everything else below is a constant in the ene
 | Telegraph | 10 (T) | 16 (T), white floor line | 20 (T), white floor ring |
 | Attack | lunge 0.45 b/tick, hit window first 3 ticks, state lasts 6 | 3 shots, 3 ticks apart | 80 ticks, 2 arms, volley every 3 ticks, 13° per volley |
 | Damage | 8 MELEE `ATK_TOKEN_BITE` | 12 RANGED `ATK_CURSOR_BEAM` per shot | 10 RANGED `ATK_SPINNER_SPIRAL` per shot |
-| Projectile | — | ORANGE, 12 b/s, lives to the end of the line | ORANGE, 7 b/s, 70 ticks (24.5 blocks) |
+| Projectile | — | ORANGE, 12 b/s, lives to the end of the line | ORANGE, 7 b/s, 55 ticks (19 blocks) |
 | Recover | 15–21 ticks (random, so a swarm desyncs) | 25 ticks, then blink | 40 ticks, rotation direction flips |
 | Spawn / death | 16 (T) harmless / 12 (T) then particle pop | same | same |
 
@@ -149,8 +149,8 @@ Names are the model contract's. Three controllers per enemy:
 is driven from code; the model's `head` bone is not auto-rotated.
 
 ## Known limits / first things to tune
-- One Spinner alone peaks at ~47 live shots (2 per 3 ticks × 70 ticks), above the solo cap of 40: the tail
-  of every burst is thinned and Cursor shots can be refused while a Spinner fires. Needs a decision
-  (shorter Spinner shot lifetime, or a cap policy).
+- Spinner shot lifetime is 55 ticks (director call, was 70): one Spinner peaks at ~36 live shots, under the
+  solo cap of 40. A Spinner plus Cursors can still hit the cap; aimed shots are then refused. Revisit the cap
+  policy (evict oldest spiral shot) if that shows up in play.
 - Token bite reach and jump window; Token speed versus player walk speed.
 - Enemies are not solid: players can walk through a Spinner.

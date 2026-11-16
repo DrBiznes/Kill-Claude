@@ -30,7 +30,7 @@ public class SpinnerEntity extends KcEnemyEntity {
     private static final int ARMS = 2;
     private static final int VOLLEY_INTERVAL = 3;
     private static final float DEGREES_PER_VOLLEY = 13f;
-    private static final int SHOT_LIFETIME = 70;
+    private static final int SHOT_LIFETIME = 55; // ~36 live shots per Spinner, under the 40-per-player cap (director call)
     static final double SHOT_HEIGHT = 0.9;
     /** Shots appear just outside the body. */
     private static final double MUZZLE_RADIUS = 0.7;
