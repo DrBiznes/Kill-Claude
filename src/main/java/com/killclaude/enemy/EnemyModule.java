@@ -7,5 +7,7 @@ public final class EnemyModule {
     private EnemyModule() {}
 
     public static void init(IEventBus modBus) {
+        EnemyEntities.ENTITY_TYPES.register(modBus);
+        modBus.addListener(EnemyEntities::registerAttributes);
     }
 }

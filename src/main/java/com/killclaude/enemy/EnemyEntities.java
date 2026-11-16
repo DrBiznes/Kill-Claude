@@ -1,0 +1,62 @@
+package com.killclaude.enemy;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Entity type registry for the enemy module. Other modules look these up by {@link KcIds} id. */
+public final class EnemyEntities {
+    private EnemyEntities() {}
+
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, KillClaude.MODID);
+
+    // MISC, not MONSTER: never naturally spawned, never counted in mob caps, never removed on peaceful.
+    public static final DeferredHolder<EntityType<?>, EntityType<TokenEntity>> TOKEN = ENTITY_TYPES.register(KcIds.TOKEN.getPath(),
+            () -> EntityType.Builder.of(TokenEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f).eyeHeight(0.4f).fireImmune().clientTrackingRange(10)
+                    .build(KcIds.TOKEN.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CursorEntity>> CURSOR = ENTITY_TYPES.register(KcIds.CURSOR.getPath(),
+            () -> EntityType.Builder.of(CursorEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.6f).eyeHeight(0.8f).fireImmune().clientTrackingRange(10)
+                    .build(KcIds.CURSOR.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SpinnerEntity>> SPINNER = ENTITY_TYPES.register(KcIds.SPINNER.getPath(),
+            () -> EntityType.Builder.of(SpinnerEntity::new, MobCategory.MISC)
+                    .sized(1.0f, 1.4f).eyeHeight(1.0f).fireImmune().clientTrackingRange(10)
+                    .build(KcIds.SPINNER.toString()));
+
+    // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
+    // the flight itself from the spawn packet and is never snapped by position corrections.
+    public static final DeferredHolder<EntityType<?>, EntityType<EnemyProjectileEntity>> ENEMY_PROJECTILE = ENTITY_TYPES.register(KcIds.ENEMY_PROJECTILE.getPath(),
+            () -> EntityType.Builder.<EnemyProjectileEntity>of(EnemyProjectileEntity::new, MobCategory.MISC)
+                    .sized(EnemyProjectileEntity.SIZE, EnemyProjectileEntity.SIZE).fireImmune().noSave().noSummon()
+                    .clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(true)
+                    .build(KcIds.ENEMY_PROJECTILE.toString()));
+
+    static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(TOKEN.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, TokenEntity.MAX_HP)
+                .add(Attributes.MOVEMENT_SPEED, TokenEntity.MOVE_SPEED)
+                .add(Attributes.FOLLOW_RANGE, 48)
+                .build());
+        event.put(CURSOR.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, CursorEntity.MAX_HP)
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.FOLLOW_RANGE, 48)
+                .build());
+        event.put(SPINNER.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, SpinnerEntity.MAX_HP)
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 48)
+                .build());
+    }
+}
