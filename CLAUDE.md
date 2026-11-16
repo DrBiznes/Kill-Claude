@@ -1,0 +1,93 @@
+# Kill Claude
+
+Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, mod id `killclaude`,
+base package `com.killclaude`.
+
+Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
+design decisions there, not only in code:
+- `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
+- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M0**)
+
+## Build and run
+
+```bash
+./gradlew build          # compile + jar -> build/libs/killclaude-<version>.jar
+./gradlew runClient      # dev client (game dir: run/)
+./gradlew runServer      # dedicated server, --nogui
+./gradlew runGameTestServer
+./gradlew runData        # datagen -> src/generated/resources/
+```
+
+On Windows use `gradlew.bat` from PowerShell/cmd. A dev client is "up" when `run/logs/latest.log` shows
+`Kill Claude client loaded` followed by `Sound engine started`.
+
+**Known environment issue (Claude sessions on this machine):** Gradle fails immediately with
+`java.io.IOException: Unable to establish loopback connection` because the JDK can't create its
+internal AF_UNIX socket in the session temp dir. Fix by pointing it at a project-local dir:
+
+```powershell
+$env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\hackerman\Kill-Claude\.gradle\udtmp'
+```
+
+(`.gradle/` is gitignored; create `udtmp` inside it if missing.)
+
+Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Change them there only.
+
+## Code layout
+
+`src/main/java/com/killclaude/` — one package per module; each `package-info.java` states its job.
+
+| Package | Responsibility |
+|---|---|
+| `invite` | Playtime timer, chat consent flow, portal entity, admin commands |
+| `world` | Hub and run dimensions, room stamping, cleanup |
+| `isolation` | Inventory/state stash and restore, outside-gear blocking |
+| `run` | Run state machine, party, layers, difficulty clock, revive |
+| `layout` | Seeded layer graph, room selection, validation |
+| `rooms` | Room builder API, baked templates, metadata, puzzle controllers |
+| `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
+| `items` | Passive item registry, proc handlers |
+| `enemy` | Entities, AI goals, projectile patterns, wave composer |
+| `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
+| `meta` | Unlocks, challenges, per-player save data |
+| `client` | HUD, keybinds, effects, damage numbers |
+| `net` | Custom payloads |
+
+Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod(dist = CLIENT)`).
+
+## Conventions
+
+- **Client/server split.** Anything touching `net.minecraft.client` lives in `client` (or a
+  `client` subpackage of a module) and is never referenced from common code. Must run on a dedicated server.
+- **Server-authoritative.** Gameplay state and damage are decided on the server. The client only predicts
+  its own animations and movement abilities. Animation triggers go out from the server (`triggerAnim`).
+- **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`
+  constructor via the mod event bus. No static-init side effects.
+- **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers so a
+  later port touches few files.
+- **AI calls** never run on the server tick thread; every call has a hard timeout and a rule-based
+  fallback returning the same schema.
+- **Dev commands** live under `/killclaude ...` (see tech doc §6).
+- Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
+  The survival stash is written to disk immediately.
+- Translation keys go in `assets/killclaude/lang/en_us.json`; no hard-coded player-facing strings.
+
+## Models and animation (GeckoLib + Blockbench)
+
+- Blockbench runs with the GeckoLib plugin and the Blockbench MCP (`.mcp.json`, `localhost:3000/bb-mcp`).
+  Blockbench must be open for the `mcp__blockbench__*` tools to connect. Load the `blockbench-use`
+  skill before driving it.
+- Project format: **GeckoLib Animated Model** (`geckolib_model`), mod id `killclaude`, model type Entity.
+  Run `geckolib_validate_model` before exporting.
+- Runtime files under `src/main/resources/assets/killclaude/`:
+  - `geo/entity/<name>.geo.json`
+  - `animations/entity/<name>.animation.json`
+  - `textures/entity/<name>.png` (+ `<name>_glowmask.png` for emissive parts)
+- Editable sources: `art/models/<name>.bbmodel` (committed; `.bbmodel` is excluded from the jar).
+- Fixed animation names on every enemy: `idle`, `move`, `telegraph_<attack>`, `attack_<attack>`,
+  `hurt`, `death`, `spawn`. Telegraph animation length **is** the telegraph time.
+
+## Working style
+
+Claude co-directs: make design calls, record them in `docs/`, bring a short list of real questions,
+and ship work in playtestable slices. The user playtests.
