@@ -91,9 +91,6 @@ final class KitServer {
 
     static void onActionInput(ActionInputPayload payload, ServerPlayer player) {
         ActionSlot slot = payload.slot();
-        // Ability, tool and movement inputs are accepted but do nothing in M1.
-        if (slot != ActionSlot.PRIMARY && slot != ActionSlot.SECONDARY) return;
-
         if (!canAct(player)) {
             forget(player);
             return;
@@ -278,6 +275,8 @@ final class KitServer {
         s.risingReadyAt = now + cooldown;
         // The client refills its own air jump when it receives this fresh SECONDARY cooldown.
         sendCooldown(player, ActionSlot.SECONDARY, cooldown, cooldown);
+        // Shown as the vanilla cooldown sweep on the item in the hotbar (HUD_AND_UI §1.3).
+        player.getCooldowns().addCooldown(KitRegistry.BLADE.get(), cooldown);
         s.primaryReadyAt = Math.max(s.primaryReadyAt, now + KitTuning.RISING_PRIMARY_LOCKOUT);
         s.airJumpsUsed = 0;
 
@@ -354,6 +353,7 @@ final class KitServer {
         s.chargedTotal = cooldown;
         s.chargedReadyAt = now + cooldown;
         sendCooldown(player, ActionSlot.SECONDARY, cooldown, cooldown);
+        player.getCooldowns().addCooldown(KitRegistry.REPEATER.get(), cooldown);
         // A held LMB resumes on the normal cadence, not on the same tick as the big shot.
         s.primaryReadyAt = Math.max(s.primaryReadyAt, now + KitTuning.BOLT_INTERVAL);
 

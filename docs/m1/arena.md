@@ -59,7 +59,7 @@ the old volume and stamps the new one.
 /killclaude arena spawn token|cursor|spinner [<count 1..32>]
 /killclaude arena wave [<n 1..4>]         no n: the wave after the last one, wrapping
 /killclaude arena clear                   discard every KcEnemy / KcEnemyProjectile in the arena
-/killclaude arena heal [<players>]        Combat.api().heal(player, maxHealth)
+/killclaude arena heal [<players>]        Combat.api().heal(player, maxHealth); food 20, saturation 5
 /killclaude arena rebuild                 force re-stamp of the arena
 ```
 

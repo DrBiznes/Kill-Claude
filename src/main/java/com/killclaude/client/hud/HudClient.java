@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** HUD layers (health bar, cooldowns), damage numbers, client hit-stop. OWNER: HUD agent. */
+/** HUD layers (crosshair widgets, vignette), damage numbers, client hit-stop. OWNER: HUD agent. */
 public final class HudClient {
     private HudClient() {}
 

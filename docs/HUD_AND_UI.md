@@ -1,57 +1,136 @@
-# HUD and UI (v0.2, direction only)
+# HUD and UI (v0.3, direction only)
 
-Status: **planning.** The M1 HUD ([m1/hud.md](m1/hud.md)) stays in code as it is.
+Status: **planning / prototyping.** The M1 HUD ([m1/hud.md](m1/hud.md)) is still in code. v0.3 replaces
+its look; the code follows in small playtest slices (§5).
 
-**A full visual restyle is planned for its own later session.** It's a lot of work, and it comes after
-the guns-and-spells slice is playable. This doc records the rules the restyle has to follow and what
-the HUD needs to show for the new kit ([COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2).
+## 1. Direction
 
-## 1. Direction (decided 2026-11-16)
+Decided 2026-11-16 (v0.2), revised the same day after playtest feedback (v0.3). The feedback was that
+the M1 HUD **doesn't feel like Minecraft**: the flat custom health bar and boxes clash with the vanilla
+hotbar and font.
 
-1. **Vanilla HUD plus additions, not a replacement.**
-   - The vanilla hotbar, item cooldown sweep, item bars, stack counts, selected-item name, chat,
-     effects and titles all stay.
-   - We add widgets around them. We hide a vanilla element only where our game makes it meaningless:
-     hearts (our 100-HP bar replaces them) and XP in combat zones.
-   - **Food, armour and air bars come back** from M1b, now that hunger and armour are live. That's
-     a change from the M1 hider.
-2. **Let items carry their own state on the hotbar:**
+1. **Vanilla HUD, plus a few additions that look vanilla.**
+   - The vanilla **hearts, food, armour and air** stay, in their vanilla spots. Hearts come back too:
+     combat drops to vanilla 20 HP and grows with heart containers ([COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.10).
+     The custom 100-HP bar is retired.
+   - The hotbar, item cooldown sweep, item bars, stack counts, selected-item name, chat, effects,
+     titles and boss bar all stay.
+   - We still hide XP in combat zones. It means nothing in a run.
+2. **Vanilla-native art for everything we add.** Use vanilla GUI sprites (or ones drawn in their style),
+   the vanilla pixel font with its shadow, and grey inventory-style panels with the bevelled
+   light/dark edge. No flat colour rectangles, no custom fonts. If a widget would look out of place
+   next to the hotbar, it's wrong.
+3. **Let items carry their own state on the hotbar.** There are no ability slots or extra
+   cooldown boxes: we have no combat keys, only items and input combos (COMBAT §2, §2.5).
+   - weapon cooldown (Blade rising slash, Repeater charged shot) = vanilla item cooldown sweep;
    - wand cooldown = vanilla item cooldown sweep;
-   - spellbook charges = item bar (the durability-style bar);
+   - spellbook charges = item bar;
    - scrolls (including Interrupts) = stack count;
    - offhand shield charge = item bar;
    - gun magazine = Iron's Arms' ammo HUD.
+4. **The centre belongs to the fight.** Only crosshair widgets go near it: Iron's Arms' reload and
+   spread crosshair, our charge bar, combo pips and air-jump pips. They get redrawn as small vanilla-style
+   sprites in the manner of the attack indicator.
+5. **Colour language is reserved.** No orange, blue, purple or white floor-outline look for
+   decoration. Player things are teal; warnings are red.
+6. **Scales with GUI scale; positions configurable** client-side.
+7. **Combat zones only.** Outside a zone the vanilla HUD is untouched.
 
-   That's the cheapest, most Minecraft-native answer and needs no new HUD.
-3. **The centre belongs to the fight.** Only crosshair widgets live near it: Iron's Arms' reload
-   and spread crosshair, and our charge bar, combo pips and air-jump pips.
-4. **Colour language is reserved.** No orange, blue, purple, or white floor-outline look for decoration.
-   Player things are teal; warnings are red.
-5. **Scales with GUI scale; positions configurable** client-side, like Iron's Arms' ammo HUD.
-6. **Combat zones only.** Outside a zone the vanilla HUD is untouched.
+## 2. Screen layout
 
-## 2. Additions the new kit needs
+```
++------------------------------------------------------------------------------+
+| [party frames]            [ boss / Guardian bar ]           [effects]  .----.|
+| (co-op only)              [ Engagement / Patience ]                    |map ||
+|                                                                        '----'|
+|                          [ pickup card, ~2 s ]                               |
+|                                                                              |
+|                                   +                                         |
+|                                 pips                                        |
+|                                                                              |
+|                     [ Iron's Arms ammo ]                                    |
+|               ♥♥♥♥♥♥♥♥♥♥  (rows grow)      ▒▒▒▒▒▒▒▒▒▒ food                 |
+|               armour                              air                       |
+|     tokens    [ vanilla hotbar ]                                           |
++------------------------------------------------------------------------------+
+```
 
-| Addition | Shows | Where (first guess) |
-|---|---|---|
-| Health bar | M1 bar, unchanged | Above the hotbar |
-| Ammo | Iron's Arms `ammo_hud` (magazine, reserve) | Its default, above the hotbar; check it doesn't overlap our health bar |
-| Tool / Movement | M1 small slots, reworked. The Ability slot is removed | Right of the hotbar |
-| Tokens | Currency | Near the hotbar |
-| Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s |
-| Engagement / Patience | The difficulty clock | Top edge |
-| Party frames | Teammates' HP, downed/ghost state | Top-left (co-op only) |
-| Guardian / boss bar | Name + HP | Vanilla boss-bar slot, our style |
-| Layer map | Rooms seen, current room | Open question |
+| Addition | Shows | Where | Look |
+|---|---|---|---|
+| Hearts, food, armour, air | Vanilla | Vanilla | Vanilla |
+| Ammo | Iron's Arms `ammo_hud` | Its default. With more heart rows it may collide, so check at 3 rows | Iron's Arms |
+| Tokens | Currency | Left of the hotbar, where the offhand slot sits for right-handed players | Token item icon + count, drawn like a stack count |
+| Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s | Toast-style panel (the advancement toast frame) |
+| Engagement / Patience | The difficulty clock | Under the boss bar | Vanilla boss-bar sprite style, thin |
+| Party frames | Teammates' head, hearts, downed/ghost state | Top-left (co-op only) | Player head + mini heart row |
+| Guardian / boss bar | Name + HP | Vanilla boss-bar slot | Vanilla boss bar |
+| Minimap | §3 | Top-right, **below the vanilla effect icons** | Map-item-style frame |
 
-In M1b, only make the changes playtesting needs: remove the Ability slot, and stop hiding the
-food, armour and air bars. The rest waits for
-the restyle session.
+## 3. Minimap (decided 2026-11-16)
 
-## 3. Questions for the restyle session
+A Zelda-style dungeon map, made by **stitching one top-down PNG per room template** onto the layer's
+cell grid ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §1: 24 × 24-block cells).
 
-- What specifically feels wrong in the current HUD? Look, size, placement, or missing information?
-- Art direction for frames: flat terminal/monospace "Claude UI", or chunky Minecraft-Dungeons panels?
-- Map: corner minimap, or a full map on a held key?
-- How much of Iron's Arms' ammo HUD and crosshair can be restyled through its client config, versus
-  drawing our own and hiding its `ammo_hud` layer?
+### 3.1 Room PNGs: map-colour pixels, baked automatically
+
+- The room bake step (builder API → `.nbt`) also writes
+  `assets/killclaude/textures/gui/map/rooms/<room_id>.png`, at **1 px per block**: a 1×1 room is 24×24 px,
+  a 2×1 room is 48×24.
+- Pixel colour = vanilla `MapColor` of the **highest solid block below the ceiling**, so the room is
+  not just a picture of its roof. Vanilla map shading (darker/lighter by height difference to the
+  north neighbour) gives depth for free.
+- Tall rooms (2 cells high) bake one PNG per floor; the map shows the floor you're on.
+- Door sockets are baked **open**. When the layout seals an unused socket, the client paints it over
+  in wall colour at stitch time.
+- No hand-painted art. A room changes → re-bake → the PNG changes.
+- If the layout ever rotates or mirrors templates, the stitcher rotates the PNG to match.
+
+### 3.2 Stitching and reveal (client)
+
+- On entering a layer the server sends the layer graph once: room id, cell position, size, rotation,
+  open sockets, room type. A small `net` payload.
+- The client composes the full layer into one `DynamicTexture`. The minimap and the full map draw
+  from it.
+- **Fog of war** per room, shared by the party:
+  - **unseen:** not drawn;
+  - **known:** you saw its door or it's next to a visited room; drawn as a dim outline only;
+  - **visited:** full colour.
+- Markers, sprites in the vanilla map-decoration style:
+  - you (teal arrow) and teammates (teal dots, a downed teammate blinks red);
+  - type icons for Shop, Treasure and the Guardian door once known;
+  - a "room cleared" tick.
+- **North-up**, not rotating, like a Zelda dungeon map. The current room is centred and the map
+  scrolls smoothly as you cross doors.
+
+### 3.3 Two views
+
+- **Corner minimap:** top-right, about 72×72 scaled px, map-item frame, showing the current room and
+  its neighbours. It sits below the effect icons, which vanilla draws top-right, so it moves down
+  when effects are active.
+- **Full layer map on a held key** (default **M**): centred, the whole layer at a larger scale, with
+  the room-type legend. It's an overlay, not a `Screen`, so you can keep moving. Release it to close.
+
+### 3.4 Later hooks
+
+- **Layer 4, Context Collapse:** the map lies. Tiles drawn at the wrong offset, rooms from Layers 1–3
+  ghosting in. It costs only map-side work and sells the theme.
+- The Phase Lens could reveal map secrets (hidden chests as `?` once found).
+
+## 4. Iron's Arms HUD
+
+Still open. How much of its ammo HUD and crosshair can be restyled through its client config, and how
+much do we draw ourselves (hiding its `ammo_hud` layer)? Its default look is already close to vanilla,
+so leave it alone unless it collides with three heart rows.
+
+## 5. Slices
+
+1. **Vanilla back — done 2026-11-16, awaiting playtest.**
+   - Hearts, food, armour and air are unhidden. The 100-HP bar and all our cooldown slots are removed.
+   - Weapon cooldowns are vanilla item cooldowns on the hotbar.
+   - The Ability, Tool and Movement keybinds are gone.
+   - Player max HP is 20 and M1 enemy damage is ×1/5. Hunger and food regen are on in zones.
+   - Code notes: [m1/hud.md](m1/hud.md).
+2. **Minimap v0:** bake PNGs for the arena and test rooms, stitch a hard-coded graph, show the corner
+   map and the full map on M. No fog.
+3. **Minimap v1:** layer-graph payload, fog of war, markers, co-op reveal.
+4. **The rest:** tokens, pickup toast, party frames, Engagement bar, crosshair sprites.

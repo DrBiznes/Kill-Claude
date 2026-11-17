@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CursorEntity extends KcEnemyEntity {
     public static final double MAX_HP = 40;
-    public static final float BEAM_DAMAGE = 12;
+    public static final float BEAM_DAMAGE = 2.4f;
     public static final double BEAM_SPEED = 12; // blocks/s
 
     private static final double HOVER_HEIGHT = 1.2;

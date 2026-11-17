@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class SpinnerEntity extends KcEnemyEntity {
     public static final double MAX_HP = 80;
-    public static final float SPIRAL_DAMAGE = 10;
+    public static final float SPIRAL_DAMAGE = 2.0f;
     public static final double SPIRAL_SPEED = 7; // blocks/s
 
     static final double TRIGGER_RANGE = 24;

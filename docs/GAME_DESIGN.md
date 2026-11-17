@@ -38,7 +38,7 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
 - Menus are physical places:
   | Place | Function |
   |---|---|
-  | Armory | Pick a starting class (Duelist, Gunslinger, Mage, Thrower) and a movement ability from pedestals |
+  | Armory | Pick a starting class (Duelist, Gunslinger, Mage, Thrower) from pedestals. Movement upgrades are found in runs, not picked here |
   | Logbook Gallery | Every unlocked item/enemy on display; locked ones are silhouettes with their challenge |
   | Challenge Board | RoR2-style challenges that unlock items, weapons, spell items, classes, rooms |
   | Temperature Dial | Difficulty: 0.2 (easy) / 0.7 (normal) / 1.0 (hard) |

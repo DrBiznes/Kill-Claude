@@ -41,8 +41,6 @@ public final class CombatCore implements CombatApi {
 
     /** Copy-on-write per trigger type: registration is rare, firing iterates a plain array. */
     private final TriggerHandler[][] handlers = new TriggerHandler[TriggerType.values().length][];
-    /** Greater than zero while {@link #heal} is running, so the zone rules let that heal through. */
-    private int healDepth;
 
     private @Nullable RegistryAccess damageTypeOwner;
     private @Nullable Holder<DamageType> damageType;
@@ -118,17 +116,8 @@ public final class CombatCore implements CombatApi {
     @Override
     public void heal(LivingEntity target, double amount) {
         if (target == null || target.level().isClientSide || !(amount > 0.0) || !target.isAlive()) return;
-        healDepth++;
-        try {
-            // LivingEntity.heal -> setHealth clamps to max health.
-            target.heal((float) amount);
-        } finally {
-            healDepth--;
-        }
-    }
-
-    boolean isApiHeal() {
-        return healDepth > 0;
+        // LivingEntity.heal -> setHealth clamps to max health.
+        target.heal((float) amount);
     }
 
     @Override

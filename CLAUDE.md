@@ -7,7 +7,7 @@ Design and architecture live in `docs/` — read the relevant doc before changin
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
 - `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M1b**, weapons + spells slice)
-- `docs/HUD_AND_UI.md` — HUD direction (vanilla HUD + additions); full restyle is a later session
+- `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
 - `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `CTM_MAPS.md`: vanilla-plus / CTM inspiration)
 
 ## Build and run

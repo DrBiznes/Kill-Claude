@@ -31,19 +31,22 @@ and builds that feel different in the hands, not just in the numbers.
 - We do **not** use Iron's Spells 'n Spellbooks.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
 
-Everything you fight with is an **item**. Switch with number keys or the scroll wheel, the way Minecraft
-players already do. There are no dedicated combat buttons beyond Tool and Movement.
+Everything you fight with, and every tool, is an **item**. Switch with number keys or the scroll
+wheel, the way Minecraft players already do. **We add no keybinds of our own (decided 2026-11-16).**
+Movement is vanilla controls plus input combos (§2.5). Weapon cooldowns show as the vanilla item
+cooldown sweep on the hotbar.
 
 | Input | Does |
 |---|---|
 | LMB | Use the held item: attack, fire, cast |
-| RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast). Otherwise an offhand shield raises (vanilla rule) |
+| RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
+| F | Vanilla swap with offhand |
 | R | Reload the held gun (Iron's Arms binding) |
 | G | Gun modifier screen (Iron's Arms). Only works while the room has no live enemies |
-| F | Tool (unchanged) |
-| Space in air / Ctrl | Double Jump + chosen movement ability (unchanged) |
+| Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
+| Sneak in air / Sneak + jump | Slam / Leap once found (§2.5) |
 
-The M1 Ability key (`key.killclaude.ability`, R) is removed, so R goes back to Iron's Arms reload. No Interrupt key
+The M1 Ability (R), Tool (F) and Movement (Left Ctrl) keys are removed. There's no Interrupt key
 either: it is a scroll.
 
 **Carrying (vanilla rules).**
@@ -55,15 +58,18 @@ either: it is a scroll.
 - Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
-HP is 100 base, shown on a custom bar. **Vanilla hunger is on** and food drives natural regen. Healing
-items replace potions, and armour slots and accessories are used (§2.9).
+HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
+That replaced the old 100-HP custom bar on 2026-11-16. **HP figures elsewhere in this doc are still on
+the old 100 scale. Divide them by 5 (round to half a heart) when you implement them.** A retune pass
+rewrites them. **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
+and armour slots and accessories are used (§2.9).
 
 ### 2.1 Starting classes
 
 You pick a class in the Armory. The class only decides your **starting weapon** (plus one small
 starting item; every class also starts with 1 Scroll of Interrupt). Everything else can be found by
-anyone during a run. Every class gets Double Jump and
-the movement ability chosen in the Armory.
+anyone during a run. Every class gets Double Jump; the other movement upgrades are found during
+the run (§2.5).
 
 | Class | Starts with | Plays like |
 |---|---|---|
@@ -210,15 +216,41 @@ ticks and slows you).
 | **Scroll of Garbage Collect** | Scroll | — | Instant | Pulls in every Token and ammo pickup in the room; heals 1 HP per enemy projectile deleted within 6 blocks |
 | **Scroll of Interrupt** | Scroll | — | Instant | Our "blank", §2.6 |
 
-Blinks and dashes are **not** spells. Needing to swap items to dodge would feel bad, so movement
-stays on the movement key.
+Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
+never swap items to dodge. Extra mobility can be an item, though, such as a Blink scroll or the
+Glider, because that's traversal or a panic button rather than your dodge.
 
-### 2.5 Movement abilities
-Everyone always has **Double Jump** (rooms may require it). In the Armory you pick one more:
-- **Leap** — forward lunge, damages on landing
-- **Wall Kick** — jump off walls, brief slow-fall
-- **Glide** — hold to float, shoot while gliding
-- **Slam** — fast drop from the air, shockwave scales with fall height
+### 2.5 Movement: input combos and Zelda-style upgrades (decided 2026-11-16)
+
+No movement key and no Armory pick. Everyone always has **Double Jump**. The other moves are
+**dungeon items found during the run**, Zelda style: once found, they're yours for the rest of the run,
+and later rooms are built around them.
+
+| Move | Input | Effect | How you get it |
+|---|---|---|---|
+| **Double Jump** | Space in the air | Second jump | Always |
+| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
+| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
+| **Leap** | Jump while sneaking, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
+| **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
+
+**Upgrades (Slam, Wall Kick, Leap).**
+- Each Act 1 layer has one **big chest** on the main path holding that layer's upgrade. The order is
+  random per run, so 3 layers give all 3.
+- An upgrade is **party-wide**: when one player opens the big chest, everyone gets it, with a title
+  card naming the move and its input. This keeps rooms gated on it fair in co-op.
+- Not an inventory item, so it can't be dropped, lost or stolen by the Rebalance. It's run state
+  (`run` module), undone on exit like everything else.
+- Rooms after the big chest may require it (`"requires": ["slam"]`). Before it, only shortcuts and
+  secrets may use it. Same rules as tools (ROOMS §3).
+- Layers 4–5 assume all three.
+
+**Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
+teleport in the look direction), and the Hookshot (§2.7). They're never required on the main path
+unless the layer gave them.
+
+Open for playtest: Leap on sneak + jump may misfire for players who sneak to a ledge and then jump.
+If it does, move Leap to "jump right after a sprint-sneak tap".
 
 ### 2.6 Interrupt (our "blank", a scroll)
 
@@ -232,14 +264,20 @@ room (all colours) and pushes nearby enemies back. It deals no damage.
 - An Interrupt also resets timed puzzle hazards.
 
 ### 2.7 Tools (Zelda layer — the Director gives one per Act 1 layer, shared by the party)
-| Tool | Combat use | Puzzle use |
-|---|---|---|
-| **Grapple Line** | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
-| **Mirror Plate** | Reflect purple projectiles and beams | Light-beam routing |
-| **Charge Cell** | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
-| **Phase Lens** | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
-| **Weight Cube** | Summon cover that blocks shots | Pressure plates, stepping stones |
-| **Build Kit** | None: puzzle-only tool | Break marked blocks, carry them, build a route (ROOMS §5, Construction) |
+
+Tools are **items** (decided 2026-11-16). When the Director gives the party a tool, every player gets
+their own copy. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
+Tool items can't be dropped or traded and are restored if lost, so a tool-gated room can never
+soft-lock.
+
+| Tool (item) | How you use it | Combat use | Puzzle use |
+|---|---|---|---|
+| **Hookshot** (was Grapple Line) | RMB fires; hits an anchor or enemy and pulls | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
+| **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
+| **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
+| **Weight Cube** | RMB places, RMB again picks up | Cover that blocks shots | Pressure plates, stepping stones |
+| **Build Kit** | Refactor Pick + carried blocks | None: puzzle-only tool | Break marked blocks, carry them, build a route (ROOMS §5, Construction) |
 
 **Build Kit.**
 - A pickaxe (*Refactor Pick*) that can only break blocks tagged `killclaude:buildable`.
@@ -249,7 +287,6 @@ room (all colours) and pushes nearby enemies back. It deals no damage.
 - Building is otherwise disabled in runs: the run dimension is adventure mode.
 - **No blocks as cover.** Build surfaces exist only in Construction rooms, never in combat rooms or
   Guardian arenas, so stored blocks can't be placed during a fight.
-- Unlike the other tools, the Build Kit is held in the hotbar, not used with F.
 
 The layout generator only places tool-gated puzzles for tools the party owns.
 
@@ -271,9 +308,10 @@ The layout generator only places tool-gated puzzles for tools the party owns.
 
 **Hunger is fully on in runs.** Vanilla food bar, exhaustion from sprinting and jumping, natural regen
 when fed, starving when empty. Food is a resource you manage, CTM style. Our damage type keeps
-`exhaustion: 0`, so getting hit doesn't drain hunger; moving and fighting do. HP stays at 100, so
-vanilla regen (1 HP per step, faster with saturation) is about five times weaker in relative terms. That's deliberate:
-regen tops you up between rooms, not mid-fight.
+`exhaustion: 0`, so getting hit doesn't drain hunger; moving and fighting do. At 20 HP, vanilla regen
+is vanilla-strength again (half a heart per step). That's a lot stronger relative to max HP than it was
+at 100 HP. Watch it in playtests; if fights get topped up mid-room, slow regen in combat zones, not
+food. The goal is still that regen tops you up between rooms, not mid-fight.
 
 **Food** drops from chests, some enemies and shops: vanilla food, plus a few of our own named foods
 (e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
@@ -307,7 +345,7 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 | Accessory | Kind | Rarity | Effect |
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
-| **Redundancy Ring** | Ring | Common | +15 max HP |
+| **Redundancy Ring** | Ring | Common | +1 heart (2 max HP) |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 30 damage in 1 s: the excess is halved |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
@@ -325,6 +363,25 @@ Rules:
 **Claude's call, veto at playtest:** all passive items in §3 follow the same rule: they're physical
 items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
 Accessories are just the defensive part of that pool, with jewellery looks.
+
+### 2.10 Max HP: heart containers (decided 2026-11-16)
+
+This is the only levelling in a run. There's no XP and no stat points. It's Zelda heart containers.
+
+- **Start:** 10 hearts (vanilla 20 HP).
+- **Heart Container:** +2 hearts, and heals you to full when used. This is a consumable item: right-click
+  to use. It's an item, not an instant pickup, so in co-op it can be handed to the teammate who needs it.
+- **Heart Piece:** collect 4 and they combine into a container. Usually hidden in CTM-style secret
+  chests, so exploring pays off.
+- **Sources per layer:**
+  - each Guardian drops 1 container;
+  - about 1 Heart Piece is hidden per layer;
+  - a shop sometimes sells a container at a steep Token price.
+- **Expected curve:** 5 Guardians plus about 1 container from pieces gives about 22 hearts (2 rows and
+  a bit) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Redundancy Rings,
+  every piece found. Past three rows should be rare and feel like a story.
+- Max HP is per run. It's stashed and restored like the rest of survival state on exit.
+- Enemy damage is tuned against this curve. Layer N enemies assume about 10 + 2(N−1) hearts, since the Guardian's container comes at the end of the layer.
 
 ## 3. Items (passives)
 

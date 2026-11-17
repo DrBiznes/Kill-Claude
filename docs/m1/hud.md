@@ -8,8 +8,8 @@ hides all of it, including damage numbers.
 | Class | Job |
 |---|---|
 | `hud/HudClient` | Entry. Registers layers and listeners, assigns `KcNetwork.onHitFeedback`, clears state on level change / logout |
-| `hud/CombatHud` | Health bar, cooldown slots, crosshair widgets, hurt vignette |
-| `hud/VanillaHudHider` | Cancels vanilla layers, suppresses the attack indicator |
+| `hud/CombatHud` | Crosshair widgets, hurt vignette |
+| `hud/VanillaHudHider` | Cancels the XP layers, suppresses the attack indicator |
 | `hud/HudTuning` | HUD layout / colour / timing constants |
 | `fx/DamageNumbers` | World-space numbers |
 | `fx/ImpactFx` | Camera shake, FOV punch, vignette timer, arm hold |
@@ -17,8 +17,13 @@ hides all of it, including damage numbers.
 
 ## Layout
 
+> **Changed 2026-11-16 (HUD_AND_UI v0.3, slice 1).**
+> - The custom 100-HP bar and all cooldown slots are gone, and vanilla hearts, food, armour and air are back.
+> - Weapon cooldowns are vanilla item cooldowns: `KitServer` calls `player.getCooldowns().addCooldown(item, ticks)` for
+>   the Blade's rising slash and the Repeater's charged shot, and vanilla draws the sweep on the hotbar.
+> - The swing / bolt rate has no display; you feel it.
+
 All positions come from the scaled screen size (`guiWidth/guiHeight`), so the HUD follows GUI scale.
-`cx = w/2`, hotbar is the vanilla 182 × 22 at the bottom centre.
 
 ```
                                   +                      <- crosshair (vanilla), centre
@@ -26,41 +31,22 @@ All positions come from the scaled screen size (`guiWidth/guiHeight`), so the HU
                                == == ==                  <- combo pips 3 x (5x2), cy+15 (Blade held or combo > 0)
                                  [] []                   <- air-jump pips 3x3, cy+20 (only in the air)
 
-
-
-              +----------------------------------------+
-              |##########################::::|         |   <- health bar 182x11, 4 px above hotbar
-              +-------------- 73 / 100 ----------------+      # fill   : ghost   | 10-HP dividers
-              +----------------------------------------+ +----++----+ +---++---++---+
-              |  vanilla hotbar (182 x 22)             | | P  || S  | | R || F || C |
-              +----------------------------------------+ +----++----+ +---++---++---+
-                                                     6px  20x20 20x20  16x16 placeholders
+              (everything at the bottom is vanilla: hearts, armour, food, air, hotbar)
 ```
 
-- **Health bar**: 1 px dark border, dark backing, fill green → amber (50 %) → red (0 %), 1 px
-  highlight/shade rows, a divider every 10 HP, `ceil(hp) / max` centred with shadow. On damage the lost
-  chunk stays as a pale-yellow ghost for 0.5 s, then drains at 0.9 bar/s; the whole filled part flashes
-  white for 180 ms. Under 25 % the border and backing pulse red on a 1.2 s period.
-- **PRIMARY slot**: held main-hand item icon with a constant dim. **SECONDARY slot**: label from
-  `hud.killclaude.slot.secondary`. Both: dark bottom-anchored sweep from
-  `ClientCombatState.cooldownFraction`, remaining seconds (one decimal) while > 0.5 s, white flash for
-  250 ms when the cooldown ends.
-- **ABILITY / TOOL / MOVEMENT**: greyed 16 px slots showing the bound key of `key.killclaude.ability`,
-  `.tool`, `.movement` (looked up by name in `Options.keyMappings`, so the kit's classes are not
-  referenced; long names become initials, e.g. "Left Control" → "LC"). They already run the same
-  cooldown sweep. If the trio does not fit to the right (scaled width < ~400) it stacks above the big pair.
-- **Crosshair widgets** are drawn only in first person, small and translucent. The charge bar blinks
-  gold/white at 1.0. The third combo pip turns all lit pips gold.
-- Not handled: a left-handed main arm puts the vanilla off-hand slot on the right, where it would
-  overlap the PRIMARY slot if an off-hand item is held (the arena kit has none).
+- **Crosshair widgets** are drawn only in first person, small and translucent, unchanged from M1. The
+  charge bar blinks gold/white at 1.0. The third combo pip turns all lit pips gold. A vanilla-sprite
+  restyle is slice 4.
+- `ClientCombatState` still mirrors PRIMARY/SECONDARY cooldowns from `CooldownPayload`. The kit uses
+  them for charge prediction and combo timing, and the HUD no longer draws them.
 
 ## Vanilla layers
 
-Cancelled via `RenderGuiLayerEvent.Pre` by `VanillaGuiLayers` id: `PLAYER_HEALTH`, `ARMOR_LEVEL`,
-`FOOD_LEVEL`, `AIR_LEVEL`, `EXPERIENCE_BAR`, `EXPERIENCE_LEVEL`.
+Cancelled via `RenderGuiLayerEvent.Pre` by `VanillaGuiLayers` id: `EXPERIENCE_BAR`, `EXPERIENCE_LEVEL`
+only.
 
-Kept: hotbar, crosshair, chat, selected item name, effects, boss bar, titles, and also `JUMP_METER` /
-`VEHICLE_HEALTH` (no mounts in the zone).
+Kept: hearts (`PLAYER_HEALTH`), `ARMOR_LEVEL`, `FOOD_LEVEL`, `AIR_LEVEL`, hotbar, crosshair, chat,
+selected item name, effects, boss bar, titles, and `JUMP_METER` / `VEHICLE_HEALTH`.
 
 **Attack-cooldown indicator.** It has no layer id: vanilla draws it inside the `CROSSHAIR` and `HOTBAR`
 layers. For those two layers only, `Pre` sets `options.attackIndicator` to `OFF` and `Post` restores the
@@ -147,19 +133,6 @@ From `HitFeedbackPayload`, cosmetic only — input, movement and the client tick
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `HEALTH_WIDTH` × `HEALTH_HEIGHT` | 182 × 11 | bar size incl. border |
-| `HEALTH_GAP` | 4 | gap above the hotbar |
-| `HEALTH_PER_SEGMENT` / `HEALTH_MAX_SEGMENTS` | 10 / 40 | dividers |
-| `HEALTH_COLOR_FULL` / `MID` / `LOW` / `GHOST` | 3FD24A / F2B01E / E0352B / FFE9A0 | fill colours |
-| `HEALTH_GHOST_HOLD_MS` | 500 | ghost wait |
-| `HEALTH_GHOST_DRAIN_PER_S` | 0.9 | ghost drain, bars per second |
-| `HEALTH_FLASH_MS` / `HEALTH_FLASH_ALPHA` | 180 / 0.75 | damage flash |
-| `HEALTH_LOW_FRACTION` / `HEALTH_PULSE_PERIOD_MS` | 0.25 / 1200 | low-HP pulse |
-| `SLOT_BIG` / `SLOT_SMALL` | 20 / 16 | slot sizes |
-| `SLOT_HOTBAR_GAP` / `SLOT_GAP` / `SLOT_GROUP_GAP` | 6 / 2 / 5 | spacing |
-| `SLOT_COLOR_ICON_DIM` / `SLOT_COLOR_SWEEP` | 48000000 / B0000000 | icon dim, cooldown sweep (ARGB) |
-| `SLOT_SECONDS_MIN` | 0.5 | show seconds above this |
-| `SLOT_READY_FLASH_MS` / `SLOT_READY_FLASH_ALPHA` | 250 / 0.8 | ready flash |
 | `CHARGE_WIDTH` × `CHARGE_HEIGHT`, `CHARGE_OFFSET_Y` | 24 × 2, +10 | charge bar |
 | `CHARGE_FULL_BLINK_MS` | 160 | blink half-period at full charge |
 | `COMBO_PIP_WIDTH` × `HEIGHT`, `COMBO_PIP_GAP`, `COMBO_OFFSET_Y` | 5 × 2, 2, +15 | combo pips |
@@ -169,5 +142,4 @@ Remaining colour constants are listed in `HudTuning` itself.
 
 ## Lang keys
 
-`hud.killclaude.health` (`%s / %s`), `hud.killclaude.slot.secondary` (`ALT`),
 `hud.killclaude.damage.crit` (`%s!`).

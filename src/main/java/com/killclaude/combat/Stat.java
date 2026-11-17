@@ -2,7 +2,7 @@ package com.killclaude.combat;
 
 /** Every number a build can change. Base values are the player defaults. */
 public enum Stat {
-    MAX_HEALTH(100.0),
+    MAX_HEALTH(20.0),
     /** Multiplier on outgoing damage. */
     DAMAGE(1.0),
     /** Multiplier on attack rate (weapon cooldowns divide by this). */

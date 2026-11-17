@@ -154,6 +154,9 @@ final class ArenaCommands {
         for (ServerPlayer player : targets) {
             try {
                 Combat.api().heal(player, player.getMaxHealth());
+                // Hunger is live in combat zones and the arena kit has no food, so heal also feeds.
+                player.getFoodData().setFoodLevel(20);
+                player.getFoodData().setSaturation(5.0f);
             } catch (IllegalStateException e) {
                 source.sendFailure(Component.translatable("killclaude.arena.error.no_combat"));
                 return healed;

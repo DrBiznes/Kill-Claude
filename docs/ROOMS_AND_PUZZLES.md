@@ -77,8 +77,11 @@ Every mechanic follows **introduce → practise → twist → exam**, and later 
 Rules that make this work with shuffled rooms:
 
 - **Double Jump is universal — PROVISIONAL, pending playtest.** It is taught in the first two rooms
-  of Layer 1 and any room may require it. The Armory movement pick (Leap, Wall Kick, Glide, Slam) is
-  extra: it never gates the main path, only shortcuts and secrets.
+  of Layer 1 and any room may require it.
+- **Movement upgrades gate like tools** (COMBAT §2.5). Slam, Wall Kick and Leap come from each
+  Act 1 layer's big chest, in random order. Rooms after the big chest may require the upgrade
+  (`"requires": ["slam"]`, `"wall_kick"`, `"leap"`). Before it, only shortcuts and secrets may use it.
+  The big chest's room is the upgrade's Introduce step. The Glider is loot and never gates the main path.
   - Until this is playtested and confirmed, build only the M1 arena and a handful of Layer 1 rooms,
     and tag every room that depends on it with `"requires": ["double_jump"]` so they can be found and reworked.
   - Alternative on the table: Double Jump becomes a sixth Tool ("Spring Boots") that only some runs

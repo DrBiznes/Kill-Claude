@@ -63,9 +63,10 @@ players and spawn protection are respected).
   `Stat.MAX_HEALTH`. Applied with a full heal on login / dimension change / respawn into a zone (default
   priority) and re-checked every player tick, which also picks up stat changes and any missed route.
   Raising the stat does not heal; lowering clamps. Leaving removes the modifier and clamps health.
-- **No regen.** `LivingHealEvent` is cancelled in a zone unless it comes from `CombatApi.heal`.
-  `heal` works anywhere and clamps to max health.
-- **No hunger.** Each tick: food 17, saturation 0, exhaustion 0 (no natural regen, sprint works).
+- **Hunger and regen are vanilla (M1b, 2026-11-16).** The food pin and the `LivingHealEvent` cancel
+  are gone. Starving (`minecraft:starve`) and drowning (`minecraft:drown`) damage pass the
+  only-pipeline rule. `CombatApi.heal` works anywhere and clamps to max health.
+- `Stat.MAX_HEALTH` base is **20** (was 100).
 
 ## Hit-stop (server)
 

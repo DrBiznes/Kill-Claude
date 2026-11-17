@@ -6,13 +6,13 @@ Each module adds its own notes beside this file (`docs/m1/<module>.md`).
 ## Design calls (director)
 
 1. **Combat HP is vanilla health.** Inside a combat zone the combat core adds a transient max-health
-   modifier so `getMaxHealth()` equals `Stat.MAX_HEALTH` (100) and heals to full. The HUD hides
-   hearts/food/armor/XP and draws our bar from `getHealth()/getMaxHealth()`. Death, syncing and
+   modifier so `getMaxHealth()` equals `Stat.MAX_HEALTH` and heals to full. *(Was 100 with a custom
+   bar; since 2026-11-16 it is 20 with vanilla hearts, HUD_AND_UI v0.3.)* The HUD hides XP only. Death, syncing and
    client prediction come for free; leaving the zone removes the modifier (undoable by construction).
 2. **Only pipeline damage counts in a combat zone.** Every hit is `Combat.api().damage(DamageEvent)`,
    applied with damage type `killclaude:combat`. Any other damage source (fall, vanilla mobs, fire…)
    is cancelled there, except void / `/kill`. No i-frames: `invulnerableTime` is zeroed per hit.
-   Hunger and natural regen are off in the zone; only `CombatApi.heal` heals.
+   *(M1b: hunger and natural regen are on; starving and drowning damage are allowed.)*
 3. **Combat zone** = `CombatZones.isCombatZone` = the arena dimension for now (run dimension in M2).
 4. **Weapons are real items** in the hotbar (Blade slot 1, Repeater slot 2). The held weapon decides
    what LMB/RMB do. Vanilla attack/use/break is suppressed while holding one in a combat zone.

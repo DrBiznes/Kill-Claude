@@ -95,8 +95,8 @@ public final class SmokeGameTests {
             check(helper, !player.getInventory().contains(new ItemStack(Items.DIAMOND)), "survival items still in inventory");
             check(helper, BuiltInRegistries.ITEM.getKey(player.getInventory().getItem(0).getItem()).equals(KcIds.BLADE), "Blade not in slot 0");
             check(helper, BuiltInRegistries.ITEM.getKey(player.getInventory().getItem(1).getItem()).equals(KcIds.REPEATER), "Repeater not in slot 1");
-            check(helper, Math.abs(player.getMaxHealth() - 100f) < 0.01f, "max health is " + player.getMaxHealth() + ", expected 100");
-            check(helper, Math.abs(player.getHealth() - 100f) < 0.01f, "health is " + player.getHealth() + ", expected 100");
+            check(helper, Math.abs(player.getMaxHealth() - 20f) < 0.01f, "max health is " + player.getMaxHealth() + ", expected 20");
+            check(helper, Math.abs(player.getHealth() - 20f) < 0.01f, "health is " + player.getHealth() + ", expected 20");
         });
         helper.runAtTickTime(20, () -> command(server, player, "killclaude arena clear"));
         helper.runAtTickTime(21, () -> command(server, player, "killclaude arena wave 1"));
@@ -106,7 +106,7 @@ public final class SmokeGameTests {
             KillClaude.LOGGER.info("[smoke] idle phase: hits taken {}, health {}", hitsTaken.get(), player.getHealth());
             dump(player);
             check(helper, hitsTaken.get() > 0, "Tokens never damaged an idle player in 200 ticks");
-            check(helper, lowestHealth[0] < 100f, "player was hit " + hitsTaken.get() + " times but lost no health");
+            check(helper, lowestHealth[0] < 20f, "player was hit " + hitsTaken.get() + " times but lost no health");
             command(server, player, "killclaude arena clear");
             command(server, player, "killclaude arena heal");
             check(helper, count(player, KcEnemy.class) == 0, "arena clear left enemies behind");

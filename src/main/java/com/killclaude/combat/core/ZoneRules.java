@@ -7,17 +7,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodData;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -26,15 +25,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Game-bus wiring for the combat core: combat-zone rules (only pipeline damage, custom max HP, no
- * regen, no hunger), the hit-stop tick gate, and cleanup of per-entity state. All handlers act on
- * the logical server only.
+ * Game-bus wiring for the combat core: combat-zone rules (only pipeline damage plus starving and
+ * drowning, custom max HP; vanilla hunger and natural regen stay on), the hit-stop tick gate, and
+ * cleanup of per-entity state. All handlers act on the logical server only.
  */
 public final class ZoneRules {
     /** Transient modifier that makes vanilla max health equal Stat.MAX_HEALTH while in a combat zone. */
     public static final ResourceLocation MAX_HEALTH_MODIFIER = KcIds.id("combat_max_health");
-    /** Below the natural-regen threshold (18), above the sprint threshold (6). */
-    private static final int PINNED_FOOD = 17;
     private static final int SWEEP_INTERVAL = 200;
 
     private final CombatCore core;
@@ -47,7 +44,6 @@ public final class ZoneRules {
     public static void register(IEventBus gameBus, CombatCore core) {
         ZoneRules rules = new ZoneRules(core);
         gameBus.addListener(rules::onIncomingDamage);
-        gameBus.addListener(rules::onHeal);
         gameBus.addListener(rules::onPlayerTick);
         gameBus.addListener(rules::onLogin);
         gameBus.addListener(rules::onChangedDimension);
@@ -66,26 +62,18 @@ public final class ZoneRules {
         if (entity.level().isClientSide || !CombatZones.isCombatZone(entity)) return;
         DamageSource source = event.getSource();
         if (source.is(KcIds.COMBAT_DAMAGE) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        // Hunger and air are live survival pressure in runs (COMBAT_AND_ITEMS §2.9).
+        if (source.is(DamageTypes.STARVE) || source.is(DamageTypes.DROWN)) return;
         event.setCanceled(true);
     }
 
-    private void onHeal(LivingHealEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || core.isApiHeal() || !CombatZones.isCombatZone(entity)) return;
-        event.setCanceled(true);
-    }
-
-    // --- Players: max health and hunger --------------------------------------------------------
+    // --- Players: max health -------------------------------------------------------------------
 
     private void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (CombatZones.isCombatZone(player)) {
             // Also the safety net for any entry route the events below do not cover.
             syncMaxHealth(player);
-            FoodData food = player.getFoodData();
-            if (food.getFoodLevel() != PINNED_FOOD) food.setFoodLevel(PINNED_FOOD);
-            if (food.getSaturationLevel() != 0.0F) food.setSaturation(0.0F);
-            if (food.getExhaustionLevel() != 0.0F) food.setExhaustion(0.0F);
         } else {
             leave(player);
         }

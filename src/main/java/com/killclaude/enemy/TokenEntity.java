@@ -23,7 +23,7 @@ public class TokenEntity extends KcEnemyEntity {
     public static final double MAX_HP = 12;
     /** Mob ground speed is about 44 * attr^2 blocks/s: 0.34 -> ~5.1 b/s (player walk 4.3, sprint 5.6). */
     public static final double MOVE_SPEED = 0.34;
-    public static final float BITE_DAMAGE = 8;
+    public static final float BITE_DAMAGE = 1.6f;
 
     static final double BITE_TRIGGER_RANGE = 1.8;
     private static final double BITE_TRIGGER_MAX_DY = 1.2;

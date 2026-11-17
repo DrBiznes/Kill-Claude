@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Captures weapon and ability inputs and sends press/release edges to the server. Also keeps the
+ * Captures the held weapon's LMB/RMB and sends press/release edges to the server. Also keeps the
  * HUD mirrors the kit owns in {@link ClientCombatState}: charge progress and the blade combo step.
  */
 final class KitInputClient {
@@ -63,14 +63,6 @@ final class KitInputClient {
         }
     }
 
-    static void preTick() {
-        Minecraft mc = Minecraft.getInstance();
-        if (weaponActive(mc.player)) {
-            // F is also swap-offhand by default; a weapon must not end up in the off hand mid-fight.
-            while (mc.options.keySwapOffhand.consumeClick()) { }
-        }
-    }
-
     static void postTick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -107,10 +99,6 @@ final class KitInputClient {
             send(ActionSlot.PRIMARY, armed && mc.options.keyAttack.isDown());
             send(ActionSlot.SECONDARY, armed && useDown && !secondaryStale);
         }
-
-        send(ActionSlot.ABILITY, zone && free && KitClient.ABILITY.isDown());
-        send(ActionSlot.TOOL, zone && free && KitClient.TOOL.isDown());
-        send(ActionSlot.MOVEMENT, zone && free && KitClient.MOVEMENT.isDown());
 
         tickCharge(player, secondaryWasSent);
         tickCombo();

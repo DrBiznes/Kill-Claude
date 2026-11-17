@@ -80,8 +80,8 @@ Times are ticks (20 per second), distances blocks, speeds blocks per tick.
    - After a weapon switch a still-held LMB re-presses under the new weapon, so fire carries across a swap.
    - A still-held RMB does not: it must be released and pressed again. Otherwise swapping to the Blade
      while charging would fire a rising slash.
-4. Ability (R), Tool (F) and Movement (Left Ctrl) send their own slots while in a zone, whatever is held.
-   The server ignores them in M1.
+4. *(Removed 2026-11-16: the Ability/Tool/Movement keys. `ActionSlot` is now just PRIMARY and SECONDARY,
+   and vanilla F swap-offhand is no longer swallowed while a weapon is held.)*
 5. On the server `KitServer.onActionInput` checks alive, not spectator, in a zone, and re-reads the held
    weapon. A press acts at once (not on the next tick); `KitServer.tick` (player tick, server side) keeps
    held inputs going.
@@ -143,14 +143,7 @@ with a collision shape.
 
 ## Key conflicts
 
-| Our mapping | Default | Vanilla mapping on the same key | What happens in M1 |
-|---|---|---|---|
-| Ability | R | none | — |
-| Tool | F | Swap Item With Offhand | Both fire. While a weapon is held in a zone the swap is discarded; with any other item it still swaps. |
-| Movement Ability | Left Ctrl | Sprint | Both fire. NeoForge delivers a key to every mapping bound to it, so sprint is unaffected. |
-
-Our mappings use the in-game conflict context (inactive while a screen is open). The Controls screen will
-show F and Left Ctrl as conflicting. Rebinding policy is a later decision.
+None. We register no keybinds (COMBAT_AND_ITEMS §2, decided 2026-11-16).
 
 ## Decisions made here
 
