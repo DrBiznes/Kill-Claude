@@ -1,11 +1,13 @@
-# KILL CLAUDE — Game Design (v0.1)
+# KILL CLAUDE — Game Design (v0.3)
 
 Working title. A co-op roguelite total conversion that lives inside a normal modded survival world.
-Zelda-style dungeon rooms + Risk of Rain 2 build-crafting + escape-room puzzles, run by an AI director
-who is also the villain.
+Zelda-style dungeon rooms + Enter the Gungeon gun-collecting + Risk of Rain 2 item stacking + escape-room
+puzzles, run by an AI director who is also the villain. Guns build on **Iron's Arms 'n Artifice** (a required
+dependency); spells are our own items (see [research/IRONS_MODS.md](research/IRONS_MODS.md)). It plays as
+**vanilla-plus** in the CTM-map tradition (see [research/CTM_MAPS.md](research/CTM_MAPS.md)).
 
 Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) ·
-[AI_DIRECTOR.md](AI_DIRECTOR.md) · [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md)
+[AI_DIRECTOR.md](AI_DIRECTOR.md) · [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) · [HUD_AND_UI.md](HUD_AND_UI.md)
 
 ## 1. Pillars
 
@@ -14,6 +16,9 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
 3. **Claude is a character, not a feature.** He talks, remembers, bargains, cheats, and finally fights.
 4. **Readable chaos.** Bullet-hell-lite: lots on screen, everything telegraphed, vanilla-plus movement.
 5. **Cheap to run.** A full run should cost cents. With no API key the game still works.
+6. **Vanilla-plus, CTM heritage.** It should feel like Minecraft with more, not a different game: full
+   inventory, vanilla HUD with additions, vanilla blocks, chests, signs and books, and a monument to
+   complete. Replace a vanilla system only when the game needs it (e.g. HP in combat zones).
 
 ## 2. The player journey
 
@@ -33,18 +38,33 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
 - Menus are physical places:
   | Place | Function |
   |---|---|
-  | Armory | Pick starting weapon and movement ability from pedestals |
+  | Armory | Pick a starting class (Duelist, Gunslinger, Mage, Thrower) and a movement ability from pedestals |
   | Logbook Gallery | Every unlocked item/enemy on display; locked ones are silhouettes with their challenge |
-  | Challenge Board | RoR2-style challenges that unlock items, weapons, rooms |
+  | Challenge Board | RoR2-style challenges that unlock items, weapons, spell items, classes, rooms |
   | Temperature Dial | Difficulty: 0.2 (easy) / 0.7 (normal) / 1.0 (hard) |
   | Ready Pads + Gate | All players stand on pads to start the run |
-  | Firing Range | Test weapons on dummies |
+  | Firing Range | Test guns and spells on dummies |
   | Memorial Wall | Signs with Claude-written epitaphs for past runs |
+  | Monument | Permanent copy of the run monument: each player's best run fills its wool slots |
+  | Rules sign | By the Gate, CTM style: Claude's "rules of the game". Earnest in Act 1, quietly edited after the fake-out |
   | Terminal | Talk to Claude directly |
 
 ### 2.3 Entering a run
-- Stepping through the Gate swaps to the **run inventory**. Survival items, XP, health, hunger and
-  effects are stashed and nothing from outside works inside a run. Restored on return to the hub.
+- Stepping through the Gate swaps to the **run inventory**: a full, empty vanilla inventory plus the
+  class kit. Survival items, XP, health, hunger and effects are stashed and nothing from outside works
+  inside a run. Restored on return to the hub.
+
+### 2.3a The Monument (CTM)
+- Every Act 1 Guardian drops its layer's **wool**: real vanilla wool, named and glowing. The colours
+  avoid the combat colour language (e.g. white, lime, pink).
+- Placing it in the **monument** in the transition room between layers opens the way on.
+- The monument has three slots. The Exit room shows it complete, with fireworks.
+- **The fake-out uses it.** When Claude kills the portal, the monument grows two more empty slots
+  (black and grey wool) and a third, odd-shaped slot that takes no wool at all: the boss.
+  *"It wasn't finished."*
+- Layers 4–5 drop the black and grey wool. Beating Claude fills the last slot.
+- **Bonus objectives:** 1–2 hidden per layer, like CTM's optional gems. They never gate the win.
+  They unlock challenges and Logbook entries and show on the Lobby monument.
 
 ### 2.4 Run structure (target 60 min new player, 40 min skilled)
 
@@ -63,12 +83,12 @@ and a Guardian (mini-boss) behind a locked door.
 
 ### 2.5 Act 1 — sincere Claude
 - Claude is a genuinely warm game host. Compliments, hints, a visible **Engagement meter** that fills over time.
-- Players collect items, one Tool per layer, and settle into a build.
+- Players collect weapons, spell items, gun modifiers, passive items, wool and one Tool per layer, and settle into a build.
 
 ### 2.6 The fake-out
 - The Exit room plays a victory sequence. Stats screen, fireworks, a portal that looks like home.
 - When the first player touches the portal it dies. Chat name changes colour. *"Hm. No. That was too easy. I made it too easy."*
-- **The Rebalance:** Claude takes one item from each player (Director picks, biased to something
+- **The Rebalance:** Claude takes one item or weapon from each player (Director picks, biased to something
   build-defining but not run-killing). Those items come back in the boss fight, used against you.
 - The Engagement meter flips and is renamed **Patience**. It was the difficulty timer all along.
 
@@ -87,10 +107,20 @@ and a Guardian (mini-boss) behind a locked door.
 - **Death:** a downed player becomes a ghost who can fly, ping, and see hidden puzzle hints.
   They revive at 50% HP when the room is cleared. Full party down = run over.
   Solo players start with one **Second Draft** (auto-revive), more can be bought.
-- **Currency:** *Tokens*, dropped by enemies, spent at chests and shops. Lost at run end.
-- **Loot is per-player.** Every chest gives each player their own pick. No loot fights.
+- **Currency:** *Tokens*, dropped by enemies, spent at chests and shops (weapons, modifiers, scrolls, ammo, Interrupts). Lost at run end.
+- **Loot is per-player.** Every chest gives each player their own pick. No loot fights. Players may
+  still hand items to each other.
+- **Survival layer (decided 2026-11-16):**
+  - Vanilla hunger is fully on.
+  - Food and our own healing items replace potions.
+  - Armour slots hold run armour.
+  - Accessories (rings, bracelets, necklaces) and all passive items work from anywhere in the
+    inventory.
+  - See COMBAT §2.9.
+- **Building is disabled** in runs (adventure mode), except with the **Build Kit** tool on marked
+  blocks (COMBAT §2.7, ROOMS §5).
 - **Co-op scaling:** enemy HP and spawn budget scale with party size; puzzles have 1–4 player variants where needed.
-- **Meta-progression:** challenges unlock new items, weapons, movement abilities, tools and rooms into
+- **Meta-progression:** challenges unlock new items, weapons, spell items, classes, movement abilities, tools and rooms into
   the pool. No stat grind. Claude's memory of each player also persists (see AI doc).
 
 ## 4. Open questions
@@ -99,3 +129,5 @@ and a Guardian (mini-boss) behind a locked door.
 - Does Layer 4 also un-revive-able "permadeath rooms"? Probably too mean.
 - Hard-mode ending / secret second boss phase for a "true ending" video?
 - Final name.
+- Dodge roll: Gungeon's signature move with i-frames, which our rule 6 currently forbids. Keep "no
+  i-frames" and lean on the Interrupt and movement, or add a short roll? Decide after the gun slice.

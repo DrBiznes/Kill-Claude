@@ -1,4 +1,4 @@
-# Tech Architecture (v0.1)
+# Tech Architecture (v0.2)
 
 ## 1. Platform
 
@@ -6,6 +6,12 @@
   are and where my API knowledge is most reliable. Porting to 26.x later is possible; keep
   version-specific code behind thin wrappers.
 - **GeckoLib** for animated entity models (authored in Blockbench).
+- **Iron's Arms 'n Artifice** (required, `1.21.1-1.2.0`, plus its own dependency irons_lib) is our gun
+  framework. We register our own guns and modifiers on its API and use its guns and modifiers as loot.
+  We ship none of its files. Iron's Spells 'n Spellbooks was evaluated and rejected; spells are ours.
+  See [research/IRONS_MODS.md](research/IRONS_MODS.md). Pin its version in `gradle.properties` and keep
+  every call to it behind `combat/gun/ArtificeBridge` (thin-wrapper rule).
+- No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, keybinds).
 - Mod id: `killclaude`.
 
@@ -55,7 +61,8 @@
 
 - **Hub:** survival inventory stays on the player, untouched.
 - **Entering a run:** snapshot inventory, armour, offhand, XP, health, hunger, effects → player data
-  attachment → clear → give run kit. Restored on leaving the run by any route (win, wipe, disconnect, crash).
+  attachment → clear → give run kit. The run inventory is a full vanilla inventory (hotbar, main,
+  armour, offhand) that players use freely. Restored on leaving the run by any route (win, wipe, disconnect, crash).
   The snapshot is written to disk immediately so a crash cannot eat items.
 - **Other mods' slots** (Curios, Accessories, backpacks): never touched. Inside the run dimension:
   - strip attribute modifiers and effects that do not come from `killclaude`,
@@ -66,7 +73,19 @@
   existing modpack is unofficial: we try (Curios/Accessories suspension, attribute stripping) but do not
   advertise or promise it. The mod page and a first-launch message tell players to use a copy of their
   world, or at minimum make a backup first.
-- Vanilla damage, hunger, natural regen and XP are disabled in the run dimension; combat uses our own pipeline.
+- Vanilla damage and XP are disabled in the run dimension; combat uses our own pipeline.
+- **From M1b, vanilla hunger and natural regen are on in combat zones.** This replaces the M1 contract
+  rules that pinned food at 17 and cancelled every `LivingHealEvent` that wasn't `CombatApi.heal`.
+  Natural regen and food heals are allowed.
+- Vanilla potions are removed from run loot. Our healing items call `CombatApi.heal`.
+- **Armour:** worn armour points become a `DAMAGE_REDUCTION` modifier on the `StatSheet`. Our damage
+  type still bypasses vanilla armour maths. Our armour sets add their stat modifiers and set bonuses
+  the same way.
+- **Inventory passives** (accessories and passive items) are found by scanning the inventory on
+  change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
+  with diminishing returns per duplicate.
+- **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
+  `can_break` / `can_place_on` item components with our block tags. Room reset tracks placed blocks.
 
 ## 5. Combat pipeline
 
@@ -81,6 +100,33 @@ input → action (weapon/ability/tool) → hit detection → DamageEvent
 - Items are data plus small handler classes registered against triggers. Proc chains carry a
   coefficient and a depth cap so loops cannot run away.
 - Enemy projectiles are lightweight entities driven by pattern scripts (ring, spiral, aimed, wall-with-gap).
+
+### 5a. Weapons, guns and spells (M1b plan)
+
+Code lives in subpackages of `combat`, each with a `client/` subpackage where needed:
+
+| Package | Contents |
+|---|---|
+| `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
+| `combat/weapon/**` | Our own weapons: Blade, Repeater (moved from `combat/kit`), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
+| `combat/spell/**` | Wands, spellbooks, scrolls: `SpellDef` (school, cast type, numbers) + handler per spell |
+| `run/classes` (or `meta`) | Class definitions: starting items |
+
+- **Bullet damage.** In a combat zone a `LivingIncomingDamageEvent` handler runs at higher priority
+  than the zone rule. It catches `irons_artifice:bullet`, cancels it and re-issues it as
+  `Combat.api().damage(DamageEvent)` (attacker = bullet owner, direct = bullet, kind RANGED). Stats,
+  crits, triggers, hit-stop and damage numbers then apply to guns.
+- **Aim.** We clamp Iron's Arms' client-sent fire direction to the server-side look (small tolerance)
+  in combat zones.
+- **Spell items.**
+  - Wands use vanilla `ItemCooldowns`, so the hotbar shows the sweep for free.
+  - Spellbook charges are an item data component shown through the item bar, refilled by `ON_ROOM_CLEAR`.
+  - Scrolls are stackable consumables.
+  - All casting is server-side on use. Only animations are client-side.
+- **Triggers.** New triggers `ON_SHOT`, `ON_RELOAD`, `ON_EMPTY` come from Iron's Arms events
+  (`GunShootEvent.Post`, reload result, empty magazine). `ON_CAST` comes from our spell items.
+- **Passive items → guns.** Use Iron's Arms attribute modifiers where an attribute exists, otherwise
+  `ComposeShotEvent` / `BulletImpactEvent`.
 
 **M1 contract and design calls:** see [m1/CONTRACT.md](m1/CONTRACT.md) (HP on vanilla health,
 pipeline-only damage in combat zones, weapons as items, arena stash, module ownership).
@@ -113,7 +159,8 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 | # | Goal | Playtest question |
 |---|---|---|
 | M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
-| M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena | Is hitting things fun? |
+| M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
+| M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting classes via `/killclaude arena <class>`, full vanilla inventory in the arena, Ability key removed, hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. HUD restyle is **not** in M1b ([HUD_AND_UI.md](HUD_AND_UI.md)) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four classes play differently? |
 | M2 | Room builder, Layer 1 with 8 rooms, layout generator, 1 tool | Is a layer fun? |
 | M3 | 20 items, chests, shops, statuses, 1 Guardian | Do builds feel different? |
 | M4 | Voice + Director + memory + fallbacks | Does Claude feel alive? What does a run cost? |
