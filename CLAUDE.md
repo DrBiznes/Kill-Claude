@@ -53,7 +53,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `enemy` | Entities, AI goals, projectile patterns, wave composer |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
 | `meta` | Unlocks, challenges, per-player save data |
-| `client` | HUD, keybinds, effects, damage numbers |
+| `client` | HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
 
 Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod(dist = CLIENT)`).

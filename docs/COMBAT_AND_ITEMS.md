@@ -14,7 +14,7 @@ and builds that feel different in the hands, not just in the numbers.
    - **White outline on floor** — area about to be hit.
 4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
-6. No dodge roll, no i-frames. Safety comes from position, jump height, movement abilities, spells
+6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
    Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
    deliberately not imported (open question for playtest).
 7. **Physics follows the same rules (decided 2026-11-20).**
@@ -64,9 +64,8 @@ either: it is a scroll.
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
 HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
-That replaced the old 100-HP custom bar on 2026-11-16. **HP figures elsewhere in this doc are still on
-the old 100 scale. Divide them by 5 (round to half a heart) when you implement them.** A retune pass
-rewrites them. **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
+That replaced the old 100-HP custom bar on 2026-11-16. Every HP figure in this doc is on the 20-HP
+scale (retuned 2026-11-20). Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
 and armour slots and accessories are used (§2.9).
 
 ### 2.1 Starting classes
@@ -218,7 +217,7 @@ ticks and slows you).
 | **Scroll of Pulse** | Scroll | — | Instant | Knockback ring, clears orange projectiles near you |
 | **Scroll of Snapshot** | Scroll | Echo | Instant | Marks your position and HP; after 4 s you snap back to both |
 | **Scroll of Overclock** | Scroll | — | Instant | 5 s of +50% attack speed and reload speed |
-| **Scroll of Garbage Collect** | Scroll | — | Instant | Pulls in every Token and ammo pickup in the room; heals 1 HP per enemy projectile deleted within 6 blocks |
+| **Scroll of Garbage Collect** | Scroll | — | Instant | Pulls in every Token and ammo pickup in the room; heals 1 HP (half a heart) per 5 enemy projectiles deleted within 6 blocks, up to 4 HP |
 | **Scroll of Interrupt** | Scroll | — | Instant | Our "blank", §2.6 |
 
 Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
@@ -376,10 +375,10 @@ in runs, and outside potions are stashed at the Gate. Instead:
 
 | Item | Use | Effect |
 |---|---|---|
-| **Hotfix** | Instant (0.5 s use) | Heal 25 HP |
-| **Patch** | 1 s use | Heal 40 HP over 8 s. Stops if you're hit by an orange projectile |
+| **Hotfix** | Instant (0.5 s use) | Heal 5 HP (2.5 hearts) |
+| **Patch** | 1 s use | Heal 8 HP (4 hearts) over 8 s. Stops if you're hit by an orange projectile |
 | **Rollback** | Instant | Restore the HP you lost in the last 3 s |
-| **Hot Reload** | Instant | Heal 15 HP and refill the held gun's magazine |
+| **Hot Reload** | Instant | Heal 3 HP and refill the held gun's magazine |
 | **Golden Apple** (vanilla) | Eat | Rare; vanilla regen + absorption, as in survival |
 
 Healing items stack to 8. They come from chests, shops and the Guardian, and there's a room-clear
@@ -401,10 +400,10 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Redundancy Ring** | Ring | Common | +1 heart (2 max HP) |
-| **Rate Limit Bracelet** | Bracelet | Common | Taking more than 30 damage in 1 s: the excess is halved |
+| **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
-| **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP every 2 s |
+| **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP (half a heart) every 10 s |
 | **Failover Necklace** | Necklace | Rare | Once per room, a lethal hit leaves you at 1 HP instead |
 | **Warm Standby Locket** | Necklace | Rare | The room-clear heal tick is doubled |
 
@@ -457,7 +456,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 ### Sample pool
 | Rarity | Item | Effect |
 |---|---|---|
-| Common | Extra Tokens | +15 max HP |
+| Common | Extra Tokens | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
 | Common | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
@@ -538,6 +537,7 @@ Elites get one affix: Ignited, Shocking, Frozen, Echoing (attacks twice), Verbos
 
 1. Blade + Repeater, Double Jump, Token / Cursor / Spinner, HUD, a flat test arena. *(M1, done)*
 2. Add hit-stop, damage numbers, projectile colour language. Playtest until this alone is fun.
-3. Iron's Arms integration, classes, Chakram, wands/books/scrolls, Interrupt (M1b, see TECH_ARCHITECTURE §9).
+3. Iron's Arms integration, classes, Chakram, wands/books/scrolls, Interrupt, the Slam / Wall Kick / Leap
+   combos and heart containers (M1b, see TECH_ARCHITECTURE §9).
 3a. Sable physics: Tool Use, physics Weight Cube and crates, moving platforms in the arena (M1c).
 4. Then items, then everything else.

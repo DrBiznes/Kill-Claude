@@ -19,7 +19,7 @@
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, keybinds).
+- Required on both client and server (custom HUD, models, renderers). We register no keybinds.
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)
@@ -38,7 +38,7 @@
 | `enemy` | Entities, AI goals, projectile patterns, wave composer |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
 | `meta` | Unlocks, challenges, per-player save data |
-| `client` | HUD, keybinds, effects, damage numbers |
+| `client` | HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
 
 ## 2a. Models and animation (GeckoLib + Blockbench)
@@ -98,12 +98,12 @@
 ## 5. Combat pipeline
 
 ```
-input → action (weapon/ability/tool) → hit detection → DamageEvent
+input (held item LMB/RMB, movement combos) → action (weapon/spell/tool/move) → hit detection → DamageEvent
       → attacker modifiers → triggers (on-hit, on-crit…) → defender modifiers
       → apply → statuses → feedback packet (numbers, hit-stop, sound)
 ```
 
-- Server-authoritative. Client predicts only its own animations and movement abilities.
+- Server-authoritative. Client predicts only its own animations and movement (double jump and the combo moves).
 - Stats live in one `StatSheet` per player, rebuilt when items change.
 - Items are data plus small handler classes registered against triggers. Proc chains carry a
   coefficient and a depth cap so loops cannot run away.
@@ -187,10 +187,10 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 |---|---|---|
 | M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
 | M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
-| M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting classes via `/killclaude arena <class>`, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. HUD restyle is **not** in M1b ([HUD_AND_UI.md](HUD_AND_UI.md)) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four classes play differently? |
+| M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting classes via `/killclaude arena <class>`, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. **Movement combos** Slam, Wall Kick, Leap (COMBAT §2.5), granted in the arena with `/killclaude arena grant <move>\|all` until big chests exist (M2); they fire `ON_MOVE`. **Heart Container + Heart Piece** items (COMBAT §2.10), also via `/killclaude arena give`. Stretch: Glider item and Scroll of Blink. HUD: slice 1 (vanilla back) is done; no other HUD work in M1b ([HUD_AND_UI.md](HUD_AND_UI.md) §5) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four classes play differently? Do the combo moves misfire (Leap on sneak + jump)? |
 | M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three arena test rooms via `/killclaude arena physics <puzzle\|sandbox\|platforms>`: a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
-| M2 | Room builder (with physics markers), Layer 1 with 8 rooms, layout generator, 1 tool | Is a layer fun? |
-| M3 | 20 items, chests, shops, statuses, 1 Guardian | Do builds feel different? |
+| M2 | Room builder (with physics markers), Layer 1 with 8 rooms, layout generator, 1 tool **as an item** (COMBAT §2.7, e.g. the Hookshot). **Big chest** granting the layer's movement upgrade party-wide, plus `requires` gating for it (ROOMS §4). Room bake also writes the top-down map PNG; **minimap v0** (HUD slice 2): corner map + Layer Map item, no fog | Is a layer fun? Can players find their way with the map? |
+| M3 | 20 items, chests, shops, statuses, 1 Guardian (drops a Heart Container), Heart Pieces in secret chests. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? |
 | M4 | Voice + Director + memory + fallbacks | Does Claude feel alive? What does a run cost? |
 | M5 | Layers 2–3, fake-out, Act 2, boss | Does the twist land? |
 | M6 | Lobby, challenges, unlocks, polish | Do you want another run? |

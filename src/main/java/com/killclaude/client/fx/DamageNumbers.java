@@ -43,6 +43,13 @@ public final class DamageNumbers {
     private static final ArrayDeque<Num> LIVE = new ArrayDeque<>();
     private static final Random RANDOM = new Random();
 
+    /** One decimal, trailing ".0" dropped; never below 0.1. */
+    private static String playerAmount(double amount) {
+        double rounded = Math.max(0.1, Math.round(amount * 10.0) / 10.0);
+        long whole = Math.round(rounded);
+        return Math.abs(rounded - whole) < 1.0e-6 ? Long.toString(whole) : String.format(java.util.Locale.ROOT, "%.1f", rounded);
+    }
+
     public static void spawn(HitFeedbackPayload p) {
         Minecraft mc = Minecraft.getInstance();
         Num n = new Num();
@@ -51,7 +58,8 @@ public final class DamageNumbers {
         n.y = p.y() + (RANDOM.nextFloat() * 2f - 1f) * j;
         n.z = p.z() + (RANDOM.nextFloat() * 2f - 1f) * j;
 
-        String amount = Integer.toString(Math.max(1, Math.round(p.amount())));
+        // Hits on you are small at 20 HP (a Token bite is 1.6), so they keep one decimal; hits on enemies stay whole.
+        String amount = p.targetIsPlayer() ? playerAmount(p.amount()) : Integer.toString(Math.max(1, Math.round(p.amount())));
         n.text = p.crit() ? I18n.get(KEY_CRIT, amount) : amount;
         n.halfWidth = mc.font.width(n.text) / 2f;
 

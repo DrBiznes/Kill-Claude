@@ -107,8 +107,12 @@ cell grid ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §1: 24 × 24-block cell
 - **Corner minimap:** top-right, about 72×72 scaled px, map-item frame, showing the current room and
   its neighbours. It sits below the effect icons, which vanilla draws top-right, so it moves down
   when effects are active.
-- **Full layer map on a held key** (default **M**): centred, the whole layer at a larger scale, with
-  the room-type legend. It's an overlay, not a `Screen`, so you can keep moving. Release it to close.
+- **Full layer map: hold the Layer Map item** (decided 2026-11-20; we register no keybinds).
+  - Every player gets one at the start of each layer. It sits in the inventory like a vanilla filled map.
+  - Holding it in the main hand or offhand draws the whole layer centred, at a larger scale, with
+    the room-type legend.
+  - It's an overlay, not a `Screen`, so you can keep moving. Switch away to close it.
+  - It can't be dropped, and it's restored if lost.
 
 ### 3.4 Later hooks
 
@@ -130,7 +134,11 @@ so leave it alone unless it collides with three heart rows.
    - The Ability, Tool and Movement keybinds are gone.
    - Player max HP is 20 and M1 enemy damage is ×1/5. Hunger and food regen are on in zones.
    - Code notes: [m1/hud.md](m1/hud.md).
-2. **Minimap v0:** bake PNGs for the arena and test rooms, stitch a hard-coded graph, show the corner
-   map and the full map on M. No fog.
-3. **Minimap v1:** layer-graph payload, fog of war, markers, co-op reveal.
-4. **The rest:** tokens, pickup toast, party frames, Engagement bar, crosshair sprites.
+2. **Minimap v0 (M2, with the room builder).**
+   - Bake the room PNGs and stitch the real layer graph.
+   - Show the corner map, and the full map while holding the Layer Map item. No fog.
+3. **Minimap v1 (M3):** layer-graph payload, fog of war, markers, co-op reveal.
+4. **The rest (M3):** tokens and shops land in M3; with them come the pickup toast, party frames, the
+   Engagement bar, and the crosshair widgets redrawn as vanilla-style sprites.
+
+M1b and M1c add no HUD beyond what their items carry on the hotbar.

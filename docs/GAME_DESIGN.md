@@ -129,7 +129,7 @@ and a Guardian (mini-boss) behind a locked door.
 
   See COMBAT §2.7a and ROOMS §5a, §6a.
 - **Co-op scaling:** enemy HP and spawn budget scale with party size; puzzles have 1–4 player variants where needed.
-- **Meta-progression:** challenges unlock new items, weapons, spell items, classes, movement abilities, tools and rooms into
+- **Meta-progression:** challenges unlock new items, weapons, spell items, classes, movement upgrades (new combo moves for the big-chest pool), tools and rooms into
   the pool. No stat grind. Claude's memory of each player also persists (see AI doc).
 
 ## 4. Open questions

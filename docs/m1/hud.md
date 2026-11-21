@@ -65,7 +65,7 @@ crosshair and everything else), `killclaude:combat_hud` above `AIR_LEVEL`.
   stack is identity at that point, so the event's model-view matrix is applied to our own `PoseStack`.
 - Depth: **depth test off** (`Font.DisplayMode.SEE_THROUGH`, full-bright). Numbers read through
   enemies and walls. Numbers behind the camera plane are skipped.
-- Text: whole number, min 1; crits use `hud.killclaude.damage.crit` (`%s!`). 8-direction dark outline
+- Text: hits on enemies are whole numbers, min 1. Hits on you keep one decimal, dropping a trailing ".0", min 0.1, because they are small at 20 HP. Crits use `hud.killclaude.damage.crit` (`%s!`). 8-direction dark outline
   drawn first, fill last.
 - Motion: rise 0.8 block over 16 ticks with ease-out cubic, random sideways drift up to ±0.35 block
   along the camera's left axis, ±0.12 block spawn jitter, back-ease pop-in over 4 ticks, linear fade

@@ -17,11 +17,11 @@ public interface CombatApi {
         public static final DamageResult NONE = new DamageResult(false, 0, false, false);
     }
 
-    enum TriggerType { ON_HIT, ON_CRIT, ON_KILL, ON_DAMAGE_TAKEN, ON_JUMP, ON_LAND, ON_ABILITY, ON_ROOM_CLEAR }
+    enum TriggerType { ON_HIT, ON_CRIT, ON_KILL, ON_DAMAGE_TAKEN, ON_JUMP, ON_LAND, ON_MOVE, ON_ROOM_CLEAR }
 
     /**
      * @param owner the entity whose trigger this is (attacker for ON_HIT/ON_CRIT/ON_KILL, victim for ON_DAMAGE_TAKEN)
-     * @param damage the hit that caused it, or null for movement/ability/room triggers
+     * @param damage the hit that caused it, or null for movement/room triggers (ON_MOVE: Slam, Wall Kick, Leap; COMBAT §2.5)
      * @param other the other party to the hit, if any
      */
     record TriggerContext(TriggerType type, LivingEntity owner, @Nullable DamageEvent damage, @Nullable LivingEntity other,

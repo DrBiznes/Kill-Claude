@@ -27,7 +27,7 @@ encounters, item balance) is done by Opus and Fable agents during development.
 | `give_hint(room)` | 0 | Only when a player asks: gives the next authored hint tier. Never the solution |
 | `reroll_chest(player)` | 1 | Rerolls that player's next chest |
 | `open_shortcut()` | 2 | Opens a pre-authored shortcut door in this layer |
-| `small_heal(player)` | 1 | 20 HP |
+| `small_heal(player)` | 1 | 4 HP (2 hearts) |
 | `spite_spawn(player)` | 0 (Act 2 only) | One elite near that player |
 | `offer_deal(player, deal_id)` | 1 | Presents a cursed-item deal from the list |
 | `remember(player, note)` | 0 | Appends to that player's memory |

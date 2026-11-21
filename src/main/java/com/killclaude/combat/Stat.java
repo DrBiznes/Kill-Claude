@@ -11,7 +11,7 @@ public enum Stat {
     CRIT_MULTIPLIER(2.0),
     /** Fraction of incoming damage removed, clamped to [0, 0.9] by the pipeline. */
     DAMAGE_REDUCTION(0.0),
-    /** Multiplier on ability/secondary cooldown recovery. */
+    /** Multiplier on weapon-secondary and item cooldown recovery. */
     COOLDOWN_RATE(1.0),
     MOVE_SPEED(1.0),
     /** Jumps available in the air. Double Jump is 1. */
