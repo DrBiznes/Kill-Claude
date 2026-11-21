@@ -41,6 +41,11 @@ wheel, the way Minecraft players already do. **We add no keybinds of our own (de
 Movement is vanilla controls plus input combos (§2.5). Weapon cooldowns show as the vanilla item
 cooldown sweep on the hotbar.
 
+**Exception: Iron's Arms' own keybinds (decided 2026-11-20).** Iron's Arms registers its own keys,
+Reload (R) and the gun modifier screen (G). They belong to that mod, not to us, and that's fine:
+every gun we add is registered through its API and uses its reload and its keys. The rule is that
+*we* never register a keybind; keys owned by a required dependency are allowed.
+
 | Input | Does |
 |---|---|
 | LMB | Use the held item: attack, fire, cast |

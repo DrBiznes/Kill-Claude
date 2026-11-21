@@ -143,7 +143,7 @@ with a collision shape.
 
 ## Key conflicts
 
-None. We register no keybinds (COMBAT_AND_ITEMS §2, decided 2026-11-16).
+None. We register no keybinds (COMBAT_AND_ITEMS §2, decided 2026-11-16). From M1b, Iron's Arms brings its own Reload (R) and modifier-screen (G) keys; our guns use them.
 
 ## Decisions made here
 
