@@ -1,14 +1,14 @@
 # Kill Claude
 
 Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice
-(gun framework, required dependency from M1b), mod id `killclaude`, base package `com.killclaude`.
+(gun framework, required dependency from M1b), Sable (physics sub-levels, required from M1c; no Create), mod id `killclaude`, base package `com.killclaude`.
 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
-- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M1b**, weapons + spells slice)
+- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M1b**, weapons + spells slice; next **M1c**, Sable physics slice)
 - `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
-- `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `CTM_MAPS.md`: vanilla-plus / CTM inspiration)
+- `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration)
 
 ## Build and run
 
@@ -49,6 +49,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Room builder API, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
+| `physics` | Sable bridge (only place that imports Sable), per-room body registry, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, wave composer |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
 | `meta` | Unlocks, challenges, per-player save data |

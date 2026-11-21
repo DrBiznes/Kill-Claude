@@ -1,4 +1,4 @@
-# Tech Architecture (v0.2)
+# Tech Architecture (v0.3)
 
 ## 1. Platform
 
@@ -11,6 +11,13 @@
   We ship none of its files. Iron's Spells 'n Spellbooks was evaluated and rejected; spells are ours.
   See [research/IRONS_MODS.md](research/IRONS_MODS.md). Pin its version in `gradle.properties` and keep
   every call to it behind `combat/gun/ArtificeBridge` (thin-wrapper rule).
+- **Sable** (required from M1c, `dev.ryanhcode.sable:sable-common-1.21.1`, 2.0.6+, Maven
+  `maven.ryanhcode.dev/releases`) is our physics engine. It provides sub-levels (moving block
+  bodies on Rapier) for physics puzzles, the Tool Use tool and moving arena parts.
+  - We don't use Create, Create Aeronautics or any Sable add-on.
+  - Every call goes through `physics/SableBridge`.
+  - PolyForm Shield license: we depend on it and never bundle or fork it.
+  - See [research/SABLE.md](research/SABLE.md).
 - No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, keybinds).
 - Mod id: `killclaude`.
@@ -26,6 +33,7 @@
 | `layout` | Seeded layer graph, room selection, validation |
 | `rooms` | Room builder API, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
+| `physics` | Sable bridge, body registry per room, assembly from markers, kinematic paths, grab/launch, physics damage |
 | `items` | Passive item registry, proc handlers |
 | `enemy` | Entities, AI goals, projectile patterns, wave composer |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
@@ -131,6 +139,25 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 **M1 contract and design calls:** see [m1/CONTRACT.md](m1/CONTRACT.md) (HP on vanilla health,
 pipeline-only damage in combat zones, weapons as items, arena stash, module ownership).
 
+### 5b. Physics (M1c plan)
+
+| Class (in `physics`) | Job |
+|---|---|
+| `SableBridge` | The only class that imports `dev.ryanhcode.sable.*`. It assembles, removes, applies impulses and forces, adds joints, and answers "which body is this entity on?" |
+| `PhysicsRegistry` | Maps room id (or arena session) → body ids. Removes everything on reset, run end, wipe, disconnect and server stop |
+| `BodyAssembler` | Reads body, joint and path markers from a stamped room and builds the bodies through the bridge |
+| `KinematicMover` | Drives authored platforms along paths in `SablePrePhysicsTickEvent` |
+| `GrabController` | Tool Use's server-side hold spring, launch and shove (COMBAT §2.7a) |
+| `PhysicsDamage` | Turns body–entity impacts into a capped `DamageEvent` (kind `PHYSICS`), crediting the last launcher |
+| `PlayerPush` | Applies a small impulse when a player walks into a loose body |
+
+- **Everything server-side.** Clients get Sable's own sync. We send no custom packets for physics.
+- **Room fit.** `PuzzleController.reset()` calls `PhysicsRegistry.reset(room)` before the room's
+  own reset, then `BodyAssembler` rebuilds the bodies.
+- **Tests.** A GameTest per physics room:
+  - stamp the room, simulate 30 s, and assert every body stays in the room's bounds;
+  - reset and assert the body count matches the template.
+
 ## 6. Rooms
 
 - Builder API → baked `.nbt` + metadata JSON at build time → validator.
@@ -161,7 +188,8 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 | M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
 | M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
 | M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting classes via `/killclaude arena <class>`, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. HUD restyle is **not** in M1b ([HUD_AND_UI.md](HUD_AND_UI.md)) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four classes play differently? |
-| M2 | Room builder, Layer 1 with 8 rooms, layout generator, 1 tool | Is a layer fun? |
+| M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three arena test rooms via `/killclaude arena physics <puzzle\|sandbox\|platforms>`: a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
+| M2 | Room builder (with physics markers), Layer 1 with 8 rooms, layout generator, 1 tool | Is a layer fun? |
 | M3 | 20 items, chests, shops, statuses, 1 Guardian | Do builds feel different? |
 | M4 | Voice + Director + memory + fallbacks | Does Claude feel alive? What does a run cost? |
 | M5 | Layers 2–3, fake-out, Act 2, boss | Does the twist land? |
@@ -188,3 +216,6 @@ leave the server, and submitted runs need basic validation against cheating.
 2. Trapping players in the hub can lock someone out of their survival world; the admin release command and config exist for this.
 3. Custom animation volume. Each enemy needs a model, 4–6 animations and projectile visuals.
 4. Content volume: ~90 rooms and ~60 items for v1. The first playable needs about a quarter of that.
+5. Sable is intrusive (many mixins) and ships Rust natives. The risks are compat with GeckoLib and
+   Iron's Arms, macOS/Linux natives, and performance with 4 players. The M1c spike answers these
+   before any room depends on physics (research/SABLE.md §5).

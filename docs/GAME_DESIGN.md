@@ -3,7 +3,9 @@
 Working title. A co-op roguelite total conversion that lives inside a normal modded survival world.
 Zelda-style dungeon rooms + Enter the Gungeon gun-collecting + Risk of Rain 2 item stacking + escape-room
 puzzles, run by an AI director who is also the villain. Guns build on **Iron's Arms 'n Artifice** (a required
-dependency); spells are our own items (see [research/IRONS_MODS.md](research/IRONS_MODS.md)). It plays as
+dependency); spells are our own items (see [research/IRONS_MODS.md](research/IRONS_MODS.md)). Physics puzzles,
+the Tool Use physics tool and moving arenas run on **Sable** (a required dependency; see
+[research/SABLE.md](research/SABLE.md)). It plays as
 **vanilla-plus** in the CTM-map tradition (see [research/CTM_MAPS.md](research/CTM_MAPS.md)).
 
 Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) ·
@@ -119,6 +121,13 @@ and a Guardian (mini-boss) behind a locked door.
   - See COMBAT §2.9.
 - **Building is disabled** in runs (adventure mode), except with the **Build Kit** tool on marked
   blocks (COMBAT §2.7, ROOMS §5).
+- **Physics (decided 2026-11-20):** loose crates, seesaws, ropes and moving platforms are Sable
+  bodies. They show up three ways:
+  - tool-free physics puzzles in any run,
+  - a Tool Use route (grab and throw) when the Director gives that tool,
+  - moving ground and loose cover in combat rooms.
+
+  See COMBAT §2.7a and ROOMS §5a, §6a.
 - **Co-op scaling:** enemy HP and spawn budget scale with party size; puzzles have 1–4 player variants where needed.
 - **Meta-progression:** challenges unlock new items, weapons, spell items, classes, movement abilities, tools and rooms into
   the pool. No stat grind. Claude's memory of each player also persists (see AI doc).

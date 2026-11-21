@@ -1,4 +1,4 @@
-# Rooms and Puzzles (v0.2)
+# Rooms and Puzzles (v0.3)
 
 Rooms are authored in code, baked to structure files, playtested, and then shuffled per run.
 Nothing a player has to solve is generated at runtime. The building style takes cues from CTM maps
@@ -107,6 +107,8 @@ Rules that make this work with shuffled rooms:
 | Power routing | Charge Cells into sockets, limited cells | *Three Doors, Two Batteries* |
 | Piston mazes | Floors and walls that shift on a rhythm | *Piston Bridge* |
 | Weight and plates | Pressure plates, Weight Cube, mobs as weights | *Hold the Door* |
+| Physics (tool-free) | Sable bodies anyone can use: push, stand on, tip over, balance (§5a) | *Seesaw*, *Swing Set* |
+| Physics (Tool Use) | Grab, carry, stack and throw loose objects (§5a) | *Stack Overflow*, *Hello, World* |
 | Hidden information | Phase Lens reveals a code written elsewhere in the layer | *The Redacted Room* |
 | Traversal | Grapple anchors, wall kicks, timed platforms | *The Atrium* |
 | Sequence and sound | Note blocks play an order to repeat | *Call and Response* |
@@ -119,6 +121,50 @@ Rules that make this work with shuffled rooms:
 - The validator checks that a route exists within the budget.
 - Blocks can be placed only on `killclaude:build_surface`, so players can't build around the puzzle.
 - A twist room: enemies that shoot placed blocks.
+
+## 5a. Physics rooms (Sable, decided 2026-11-20)
+
+All physics uses Sable sub-levels ([research/SABLE.md](research/SABLE.md)).
+
+**Authoring.**
+- Moving parts are authored in the room like any other blocks, then marked:
+  - a **body marker** means "assemble this connected region as one body",
+  - a **joint marker** means "hinge / weld / rope here, on this axis",
+  - a **path marker** gives the waypoints for kinematic platforms.
+- When the room is stamped, `physics` assembles the bodies and registers them to the room.
+- `reset()` removes them and assembles fresh ones from the template, so no physics state can make
+  a room unsolvable.
+- Metadata gains `"physics": { "bodies": 4, "kinematic": 1 }` so the layout generator and the
+  performance budget can see the cost.
+- Budget: at most 12 dynamic bodies per room and 64 blocks per body. Bodies sleep until the party
+  enters the room.
+
+**Tool-free physics (any run).** Things you push, stand on and time. Players walking into a loose
+body push it (we apply the impulse; Sable alone doesn't).
+
+| Room | Idea |
+|---|---|
+| *Seesaw* | A hinged plank over a pit. Push a crate onto one end to raise the other to a ledge. Solo works; co-op is faster (one player stands as the weight) |
+| *Swing Set* | Platforms hanging on ropes over a void. Time the jumps to the swing |
+| *Counterweight* | Two platforms joined over a pulley. Stand on one and the other rises. Solo: load it with crates |
+| *Domino* | A tall pillar on a hinge. Push it over and it becomes the bridge. If it falls wrong, reset |
+| *Barge* | A raft on water. Push off walls to steer it through a flooded hall *(depends on buoyancy, unverified in Sable)* |
+| *Rolling Release* (combat-pressure variant) | A corridor where boulders roll down at telegraphed intervals. Dodge into side alcoves |
+
+**Tool Use route (tool-gated, Zelda steps from §4a).**
+
+| Step | Room | Idea |
+|---|---|---|
+| Introduce | *Hello, World* | The exit is blocked by one crate. You can't leave without grabbing it once. No enemies |
+| Practise | *Stack Overflow* | Stack crates to reach a high door. Too few crates if you waste one by throwing it into the pit |
+| Practise | *Load Balancer* | A seesaw that needs exactly the right mass. Carry crates of different weights onto it |
+| Twist | *Hot Potato* | Throw explosive barrels at a cracked wall before their fuse runs out |
+| Twist | *Umbrella* | Hold a crate overhead as a moving roof through a corridor of droppers |
+| Twist | *Pull the Rug* | Yank the platform an enemy turret stands on into the void |
+| Exam | Guardian | A Guardian that throws debris. Its weak point can only be hit by throwing the debris back |
+
+Rooms combine Tool Use with older tools in later layers: grab a Charge Cell crate and throw it
+into a socket; Hookshot onto a platform you threw.
 
 Act 2 corrupts them: the Diff room has a third copy that lies, the note blocks play slightly wrong,
 a Layer 1 room is stamped upside down with the door on the ceiling.
@@ -136,6 +182,33 @@ a Layer 1 room is stamped upside down with the door on the ceiling.
   - The doors don't lock, so pushing through is a choice.
   - Spawners telegraph each spawn (rule 1), and each has a cap so it can't flood the room.
   - Classic CTM feel, under our readability rules.
+
+### 6a. Physics in combat rooms (decided 2026-11-20)
+
+Arenas may use Sable for movement and cover. Any party can use all of it; it never needs the
+Tool Use.
+
+- **Moving platforms.** Kinematic platforms on authored paths: lifts, platforms circling a pit, a
+  slowly rotating ring arena. Players standing on them ride along (Sable entity tracking).
+- **Tilting floors.** A floor on a hinge that tips toward the side with more weight. Party spacing
+  matters.
+- **Loose cover.** Crates and barrels that enemy shots and explosions push around. Cover degrades
+  during a fight instead of being permanent.
+- **Ledges and knock-off.** Shove, explosions and punted crates can knock enemies (and players)
+  into pits.
+  - A player falling into a pit takes damage and respawns on the nearest ledge. It isn't a down
+    or a death (decided 2026-11-20).
+  - Players are never knocked down or ragdolled.
+- **Hazards.** Swinging pendulum blades and falling platforms, telegraphed under combat rule 7.
+- **Enemies on moving ground.** Ground-walking AI on moving sub-levels is a risk. Until it's
+  proven, moving-platform arenas use flyers and turrets (Cursor, Spinner) on the platforms, and
+  walkers only on fixed ground.
+- **Act 2.** The Director can trigger a set-piece event in authored arenas:
+  - a section of floor detaches and falls,
+  - gravity briefly weakens,
+  - every loose object gets a shove.
+
+  Each event is telegraphed, and each arena lists which events it allows.
 
 ## 7. Special rooms
 

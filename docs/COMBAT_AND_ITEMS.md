@@ -1,4 +1,4 @@
-# Combat and Items (v0.5)
+# Combat and Items (v0.6)
 
 This is the heart of the game. Goal: bullet-hell-lite that is readable with Minecraft movement,
 and builds that feel different in the hands, not just in the numbers.
@@ -17,6 +17,11 @@ and builds that feel different in the hands, not just in the numbers.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement abilities, spells
    Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
    deliberately not imported (open question for playtest).
+7. **Physics follows the same rules (decided 2026-11-20).**
+   - Moving hazards (swinging blades, falling platforms, rolling boulders) telegraph like attacks:
+     a floor outline or a sound cue at least 0.5 s before they can hit.
+   - Physics damage goes through the pipeline as kind `PHYSICS` and is capped per hit (§2.7a), so a
+     stray crate never one-shots anyone.
 
 ## 2. Player kit (v0.5: classes, guns, spell items, vanilla inventory, survival layer)
 
@@ -276,7 +281,8 @@ soft-lock.
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
-| **Weight Cube** | RMB places, RMB again picks up | Cover that blocks shots | Pressure plates, stepping stones |
+| **Weight Cube** | RMB places, RMB again picks up. Once placed it's a Sable physics body: it can be pushed, knocked off ledges, and thrown with Tool Use | Cover that blocks shots | Pressure plates, stepping stones, seesaw weight |
+| **Tool Use** (physics tool, new 2026-11-20) | Hold RMB to grab a loose physics object (*call*), LMB to launch it (*return*). LMB with nothing held is a short shove | Throw crates and barrels at enemies, hold a crate as a moving shield, shove light enemies off ledges | Stack, carry, balance, counterweight, knock things down (ROOMS §5a) |
 | **Build Kit** | Refactor Pick + carried blocks | None: puzzle-only tool | Break marked blocks, carry them, build a route (ROOMS §5, Construction) |
 
 **Build Kit.**
@@ -289,6 +295,55 @@ soft-lock.
   Guardian arenas, so stored blocks can't be placed during a fight.
 
 The layout generator only places tool-gated puzzles for tools the party owns.
+
+### 2.7a Tool Use and physics objects (decided 2026-11-20)
+
+Our take on the physics-manipulator tool from classic physics shooters. It's built on Sable
+(TECH §1, [research/SABLE.md](research/SABLE.md)) and is the tool behind the **physics route**:
+when the Director gives Tool Use, that layer's tool-gated rooms come from the physics pool.
+
+**Grab (*call*): hold RMB.**
+- Range is 8 blocks. It only grabs bodies tagged `killclaude:grabbable`: crates, barrels, Weight
+  Cubes, debris, room props.
+- Never platforms, never fixed or kinematic parts, never players or enemies.
+- The held object floats 2.5 blocks in front of you, pulled there by a spring force rather than
+  teleported. It still collides, so it can't pass through walls and can be knocked out of your grip.
+- Mass limit: up to 1.0 cube-mass lifts freely, up to 3.0 drags along the floor, anything heavier
+  won't move.
+- Two players grabbing the same object add their pull. Heavy co-op lifts are possible, and a solo
+  route always exists (ROOMS §4 rule 6).
+- Holding is the vanilla "use item" duration. Nothing new needs to be networked; the hold point is
+  computed on the server.
+
+**Launch (*return*): LMB while holding.**
+- One impulse along your look direction, with a 0.6 s cooldown shown on the hotbar as the vanilla
+  item cooldown.
+
+**Shove: LMB with nothing held.**
+- A short cone (4 blocks). It pushes physics objects and knocks back light enemies (Tokens, Cursors).
+- No damage on its own.
+
+**Physics damage.**
+- A body hitting an entity faster than 6 blocks/s deals `PHYSICS` damage: `mass × (speed − 6) ×
+  k`, capped at 6 HP on players and 20 HP on enemies.
+- The thrower gets the kill and procs (attacker = the last player who launched or shoved it within
+  3 s). That way physics hits get stats, crits and triggers like any other hit.
+- Friendly fire follows the same zone rules as other damage.
+
+**Combat role.** It's a utility weapon:
+- weak damage unless the room provides heavy things,
+- strong control (shield, knock-off, interrupting a Linter's advance with a crate).
+
+Items may scale it later ("Echo": the launch fires twice).
+
+**Other tools on physics bodies.**
+- Hookshot: pulls light bodies toward you, or pulls you toward heavy ones.
+- Charge Cell: its explosion applies a radial impulse.
+- Mirror Plate: doesn't interact.
+
+**Act 2 corruption (Petty Claude).** Sometimes Tool Use hallucinates a call. The
+object you launch is swapped for another loose object in the room. That's rare, telegraphed with a
+glitch sound, and never used in a room where it could soft-lock the puzzle.
 
 ### 2.8 Loot flow and synergies
 
@@ -484,4 +539,5 @@ Elites get one affix: Ignited, Shocking, Frozen, Echoing (attacks twice), Verbos
 1. Blade + Repeater, Double Jump, Token / Cursor / Spinner, HUD, a flat test arena. *(M1, done)*
 2. Add hit-stop, damage numbers, projectile colour language. Playtest until this alone is fun.
 3. Iron's Arms integration, classes, Chakram, wands/books/scrolls, Interrupt (M1b, see TECH_ARCHITECTURE §9).
+3a. Sable physics: Tool Use, physics Weight Cube and crates, moving platforms in the arena (M1c).
 4. Then items, then everything else.
