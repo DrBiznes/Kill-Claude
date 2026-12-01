@@ -1,4 +1,4 @@
-package com.killclaude.combat.kit;
+package com.killclaude.combat.weapon;
 
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;

@@ -1,0 +1,214 @@
+package com.killclaude.combat.gun;
+
+import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.CombatApi.TriggerContext;
+import com.killclaude.combat.CombatApi.TriggerType;
+import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.KcEnemy;
+import io.redspace.irons_artifice.api.AmmoEvent;
+import io.redspace.irons_artifice.api.GunShootEvent;
+import io.redspace.irons_artifice.damage.DamageSources;
+import io.redspace.irons_artifice.entity.Bullet;
+import io.redspace.irons_artifice.item.GunItem;
+import io.redspace.irons_artifice.menu.GunModifierMenu;
+import java.util.HashMap;
+import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The only class that imports Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Iron's Arms is a
+ * port branch on 1.21.1; when its API moves, this file is what changes.
+ *
+ * <ul>
+ *   <li>Bullet (and modifier side-effect) damage in a combat zone is cancelled and re-issued as a
+ *       {@link DamageEvent}, so stats, crits, triggers, hit-stop and damage numbers apply to guns.</li>
+ *   <li>The client-sent fire direction is clamped to the server's view of the look.</li>
+ *   <li>Starter guns never use ammo.</li>
+ *   <li>Shots, empty magazines and finished reloads fire ON_SHOT / ON_EMPTY / ON_RELOAD.</li>
+ *   <li>The modifier screen (G) is refused while enemies are alive nearby.</li>
+ * </ul>
+ * Server side only, except {@link #isGun}.
+ */
+public final class ArtificeBridge {
+    private ArtificeBridge() {}
+
+    public static final String MODID = io.redspace.irons_artifice.IronsArtifice.MODID;
+
+    /** Magazine count when a reload started, per player, to fire ON_RELOAD when it finishes. */
+    private static final HashMap<UUID, Integer> RELOAD_START = new HashMap<>();
+
+    static void register(IEventBus gameBus) {
+        // Above ZoneRules (NORMAL), which cancels every non-pipeline damage type in a zone.
+        gameBus.addListener(EventPriority.HIGH, ArtificeBridge::onIncomingDamage);
+        gameBus.addListener(ArtificeBridge::onShootPre);
+        gameBus.addListener(ArtificeBridge::onShootPost);
+        gameBus.addListener(ArtificeBridge::onAmmoConsume);
+        gameBus.addListener(ArtificeBridge::onContainerOpen);
+        gameBus.addListener(ArtificeBridge::onPlayerTick);
+        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> RELOAD_START.remove(event.getEntity().getUUID()));
+        gameBus.addListener((ServerStoppedEvent event) -> RELOAD_START.clear());
+    }
+
+    // --- Items ----------------------------------------------------------------------------------------
+
+    public static boolean isGun(ItemStack stack) {
+        return stack.getItem() instanceof GunItem;
+    }
+
+    // --- Damage ---------------------------------------------------------------------------------------
+
+    private static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide || !CombatZones.isCombatZone(target)) return;
+        DamageSource source = event.getSource();
+        if (!source.is(GunTuning.CONVERTED_DAMAGE)) return;
+        // The original hit never lands in a zone; the pipeline hit below replaces it.
+        event.setCanceled(true);
+        // Player-caused only, and no friendly fire. Enemy gunmen would need their own rule (none in M1b).
+        if (!(source.getEntity() instanceof Player shooter) || target instanceof Player) return;
+
+        Entity direct = source.getDirectEntity();
+        boolean bullet = source.is(DamageSources.BULLET_DAMAGE_TYPE);
+        DamageEvent hit = DamageEvent.of(shooter, target, attackId(source, direct),
+                        bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount())
+                .direct(direct);
+        if (bullet) {
+            hit.hitStop(direct instanceof Bullet b && b.getProfile().fireDelayTicks() <= GunTuning.FAST_FIRE_DELAY_TICKS
+                    ? GunTuning.FAST_HIT_STOP_TICKS : GunTuning.SLOW_HIT_STOP_TICKS);
+        } else {
+            hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
+        }
+        // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
+        Combat.api().damage(hit);
+    }
+
+    /** The gun's item id for bullets ("which gun hit"), otherwise the damage type id. */
+    private static ResourceLocation attackId(DamageSource source, @Nullable Entity direct) {
+        if (direct instanceof Bullet bullet && !bullet.getProfile().itemStack().isEmpty()) {
+            return BuiltInRegistries.ITEM.getKey(bullet.getProfile().itemStack().getItem());
+        }
+        return source.typeHolder().unwrapKey().map(k -> k.location())
+                .orElse(ResourceLocation.fromNamespaceAndPath(MODID, "unknown"));
+    }
+
+    // --- Aim ------------------------------------------------------------------------------------------
+
+    private static void onShootPre(GunShootEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !CombatZones.isCombatZone(player)) return;
+        event.setDirection(clampDirection(event.getDirection(), player.getLookAngle(), Math.toRadians(GunTuning.AIM_TOLERANCE_DEGREES)));
+    }
+
+    /** {@code wanted} rotated toward {@code look} until it is at most {@code maxAngle} radians away. */
+    static Vec3 clampDirection(Vec3 wanted, Vec3 look, double maxAngle) {
+        if (wanted.lengthSqr() < 1.0e-8) return look;
+        Vec3 a = look.normalize();
+        Vec3 b = wanted.normalize();
+        double cos = Math.max(-1.0, Math.min(1.0, a.dot(b)));
+        double angle = Math.acos(cos);
+        if (angle <= maxAngle) return wanted;
+        // Slerp from the look toward the wanted direction, stopping at maxAngle.
+        double sin = Math.sin(angle);
+        if (sin < 1.0e-6) return a; // opposite: no defined plane, fall back to the look
+        double t = maxAngle / angle;
+        double wa = Math.sin((1.0 - t) * angle) / sin;
+        double wb = Math.sin(t * angle) / sin;
+        return a.scale(wa).add(b.scale(wb)).normalize().scale(wanted.length());
+    }
+
+    // --- Triggers -------------------------------------------------------------------------------------
+
+    private static void onShootPost(GunShootEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !CombatZones.isCombatZone(player)) return;
+        fire(TriggerType.ON_SHOT, player);
+        ItemStack gun = event.getShotProfile().itemStack();
+        // The magazine was depleted before the shot was spawned, so this is the post-shot count.
+        if (gun.getItem() instanceof GunItem && GunItem.getMagazine(gun).isEmpty()) fire(TriggerType.ON_EMPTY, player);
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        UUID id = player.getUUID();
+        ItemStack held = player.getMainHandItem();
+        boolean reloading = CombatZones.isCombatZone(player) && held.getItem() instanceof GunItem && GunItem.isReloading(held);
+        Integer start = RELOAD_START.get(id);
+        if (reloading) {
+            if (start == null) RELOAD_START.put(id, GunItem.getMagazine(held).count());
+            return;
+        }
+        if (start == null) return;
+        RELOAD_START.remove(id);
+        // Only a reload that actually loaded rounds counts (a weapon swap cancels it).
+        if (held.getItem() instanceof GunItem && GunItem.getMagazine(held).count() > start) fire(TriggerType.ON_RELOAD, player);
+    }
+
+    private static void fire(TriggerType type, LivingEntity owner) {
+        Combat.api().fireTrigger(new TriggerContext(type, owner, null, null, 1.0, 0));
+    }
+
+    // --- Ammo -----------------------------------------------------------------------------------------
+
+    /** Starter guns never run out (COMBAT §2.1): the magazine is never depleted, so they never need a reload. */
+    private static void onAmmoConsume(AmmoEvent.Consume event) {
+        if (GunKit.isStarter(event.getShotProfile().itemStack())) event.setCanceled(true);
+    }
+
+    // --- Modifier screen ------------------------------------------------------------------------------
+
+    /** COMBAT §2: G only works while the room has no live enemies. */
+    private static void onContainerOpen(PlayerContainerEvent.Open event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getContainer() instanceof GunModifierMenu)) return;
+        if (!CombatZones.isCombatZone(player) || !enemiesNearby(player)) return;
+        player.closeContainer();
+        player.displayClientMessage(Component.translatable("killclaude.gun.modifiers_locked"), true);
+        KillClaude.LOGGER.debug("Refused gun modifier screen for {}: enemies alive", player.getGameProfile().getName());
+    }
+
+    private static boolean enemiesNearby(ServerPlayer player) {
+        return !player.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(GunTuning.ROOM_RADIUS),
+                e -> e instanceof KcEnemy && e.isAlive()).isEmpty();
+    }
+
+    // --- Dev / tests ----------------------------------------------------------------------------------
+
+    /**
+     * Hits {@code target} exactly the way an Iron's Arms bullet from {@code shooter} does (vanilla
+     * {@code hurt} with {@code irons_artifice:bullet}), without spawning a projectile. For game tests.
+     *
+     * @return what vanilla {@code hurt} returned (false when the zone rules took over)
+     */
+    public static boolean hurtAsBullet(Player shooter, LivingEntity target, float amount) {
+        Bullet bullet = new Bullet(io.redspace.irons_artifice.registry.IronsArtificeEntities.BULLET.get(), shooter.level());
+        bullet.setOwner(shooter);
+        bullet.setPos(shooter.getEyePosition());
+        return target.hurt(DamageSources.bullet(shooter.level(), bullet, shooter), amount);
+    }
+
+    /** Pulls the trigger of the held gun as if the client sent a fire packet. For game tests. */
+    public static boolean fireForTest(ServerPlayer shooter, Vec3 direction) {
+        return io.redspace.irons_artifice.item.GunplayManager.tryFire(shooter, direction) == io.redspace.irons_artifice.item.FireOutcome.FIRED;
+    }
+
+    public static int magazineCount(ItemStack gun) {
+        return gun.getItem() instanceof GunItem ? GunItem.getMagazine(gun).count() : -1;
+    }
+}

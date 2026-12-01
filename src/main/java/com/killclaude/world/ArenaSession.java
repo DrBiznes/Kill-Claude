@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -25,6 +26,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Entering and leaving the arena, and the stash that makes it undoable.
@@ -67,6 +69,13 @@ public final class ArenaSession {
     }
 
     public static EnterResult enter(ServerPlayer player) {
+        return enter(player, null);
+    }
+
+    /**
+     * @param kit hotbar items in order, slot 0 first; null for the M1 kit (Blade, Repeater)
+     */
+    public static EnterResult enter(ServerPlayer player, @Nullable List<ItemStack> kit) {
         MinecraftServer server = player.server;
         ServerLevel arena = server.getLevel(KcIds.ARENA);
         if (arena == null) return EnterResult.NO_DIMENSION;
@@ -111,8 +120,36 @@ public final class ArenaSession {
             return EnterResult.FAILED;
         }
 
-        giveKit(player);
+        if (kit != null) giveKit(player, kit);
+        else giveKit(player);
         return EnterResult.ENTERED;
+    }
+
+    /**
+     * Swaps the kit of a player already in the arena (class switch): the whole run inventory is
+     * replaced, armour and offhand included. Arena items are disposable, so nothing is kept.
+     *
+     * @return false if the player is not in the arena
+     */
+    public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
+        if (!ArenaLayout.isArena(player.level())) return false;
+        player.containerMenu.setCarried(ItemStack.EMPTY);
+        player.closeContainer();
+        player.getInventory().clearContent();
+        giveKit(player, kit);
+        return true;
+    }
+
+    /** Adds items to a player in the arena; anything that doesn't fit drops at their feet. */
+    public static int give(ServerPlayer player, List<ItemStack> items) {
+        int given = 0;
+        for (ItemStack stack : items) {
+            if (stack.isEmpty()) continue;
+            player.getInventory().placeItemBackInInventory(stack.copy());
+            given++;
+        }
+        player.inventoryMenu.broadcastChanges();
+        return given;
     }
 
     public static LeaveResult leave(ServerPlayer player) {
@@ -177,10 +214,25 @@ public final class ArenaSession {
         PENDING_HEALTH.clear();
     }
 
+    /** The M1 kit: Blade in slot 1, Repeater in slot 2. */
     public static void giveKit(ServerPlayer player) {
         Inventory inv = player.getInventory();
         setKitSlot(player, 0, KcIds.BLADE);
         setKitSlot(player, 1, KcIds.REPEATER);
+        inv.selected = 0;
+        player.connection.send(new ClientboundSetCarriedItemPacket(0));
+        player.inventoryMenu.broadcastChanges();
+    }
+
+    /** Hotbar items in order from slot 1; overflow goes to the main inventory. Selects slot 1. */
+    public static void giveKit(ServerPlayer player, List<ItemStack> kit) {
+        Inventory inv = player.getInventory();
+        int slot = 0;
+        for (ItemStack stack : kit) {
+            if (stack.isEmpty()) continue;
+            if (slot < Inventory.getSelectionSize()) inv.setItem(slot++, stack.copy());
+            else inv.placeItemBackInInventory(stack.copy());
+        }
         inv.selected = 0;
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         player.inventoryMenu.broadcastChanges();

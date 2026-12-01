@@ -19,6 +19,13 @@ sourceSets.main.resources {
 
 repositories {
     maven {
+        name = 'Redspace'  // Iron's Arms 'n Artifice, irons_lib
+        url = 'https://code.redspace.io/releases'
+        content {
+            includeGroup('io.redspace')
+        }
+    }
+    maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
@@ -87,6 +94,10 @@ configurations {
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // Iron's Arms 'n Artifice: gun framework (research/IRONS_MODS.md). Non-transitive: its POM also
+    // lists sable-companion, which it ships jar-in-jar, and we pin irons_lib ourselves.
+    implementation("io.redspace:irons_artifice:${irons_artifice_version}") { transitive = false }
+    implementation "io.redspace:irons_lib:${irons_lib_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -96,6 +107,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             neo_version            : neo_version,
             loader_version_range   : loader_version_range,
             geckolib_version_range : geckolib_version_range,
+            irons_artifice_version_range : irons_artifice_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

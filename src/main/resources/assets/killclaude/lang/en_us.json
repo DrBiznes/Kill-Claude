@@ -26,5 +26,16 @@
   "killclaude.arena.error.leave_failed": "Could not move %s out of the test arena. Their stash is kept.",
   "killclaude.arena.error.empty": "Nobody is in the test arena.",
   "killclaude.arena.error.not_registered": "Entity type %s is not registered.",
-  "killclaude.arena.error.no_combat": "The combat core is not installed."
+  "killclaude.arena.error.no_combat": "The combat core is not installed.",
+  "item.killclaude.starter_gun": "Starting weapon: never runs out",
+  "killclaude.gun.modifiers_locked": "Clear the room before changing gun modifiers.",
+  "killclaude.class.duelist": "Duelist",
+  "killclaude.class.gunslinger": "Gunslinger",
+  "killclaude.class.mage": "Mage",
+  "killclaude.class.thrower": "Thrower",
+  "killclaude.class.engineer": "Engineer",
+  "killclaude.arena.class": "%s is playing %s.",
+  "killclaude.arena.give": "Gave %s stacks.",
+  "killclaude.arena.error.class_not_built": "The %s's starting weapon isn't built yet.",
+  "killclaude.arena.error.give_empty": "Nothing to give for '%s' (is Iron's Arms installed?)."
 }

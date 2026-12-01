@@ -2,7 +2,8 @@ package com.killclaude.client;
 
 import com.killclaude.KillClaude;
 import com.killclaude.client.hud.HudClient;
-import com.killclaude.combat.kit.client.KitClient;
+import com.killclaude.combat.gun.client.GunClient;
+import com.killclaude.combat.weapon.client.KitClient;
 import com.killclaude.enemy.client.EnemyClient;
 import com.killclaude.net.KcNetwork;
 import net.neoforged.api.distmarker.Dist;
@@ -22,6 +23,7 @@ public final class KillClaudeClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
         KitClient.init(modBus);
+        GunClient.init();
         EnemyClient.init(modBus);
         HudClient.init(modBus);
         KillClaude.LOGGER.info("Kill Claude client loaded");

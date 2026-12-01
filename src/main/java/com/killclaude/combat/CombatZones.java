@@ -5,7 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 /**
- * Where our combat rules replace vanilla's (custom HP, no hunger/regen, vanilla damage cancelled,
+ * Where our combat rules replace vanilla's (custom max HP, armour as damage reduction, vanilla damage cancelled,
  * weapon inputs live, custom HUD). Safe on both sides. The run dimension joins this in M2.
  */
 public final class CombatZones {

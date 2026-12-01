@@ -1,4 +1,4 @@
-package com.killclaude.combat.kit;
+package com.killclaude.combat.weapon;
 
 /**
  * Every player-kit tuning number. Mirrored in docs/m1/player-kit.md; change both.

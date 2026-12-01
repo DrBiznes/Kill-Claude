@@ -1,4 +1,4 @@
-package com.killclaude.combat.kit;
+package com.killclaude.combat.weapon;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;

@@ -30,11 +30,11 @@ public final class KcIds {
     // Damage type every pipeline hit uses. Anything else is cancelled inside combat zones.
     public static final ResourceKey<DamageType> COMBAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("combat"));
 
-    // Items (owned by combat.kit)
+    // Items (owned by combat.weapon)
     public static final ResourceLocation BLADE = id("blade");
     public static final ResourceLocation REPEATER = id("repeater");
 
-    // Entity types (owned by enemy, except BOLT which is owned by combat.kit)
+    // Entity types (owned by enemy, except BOLT which is owned by combat.weapon)
     public static final ResourceLocation TOKEN = id("token");
     public static final ResourceLocation CURSOR = id("cursor");
     public static final ResourceLocation SPINNER = id("spinner");

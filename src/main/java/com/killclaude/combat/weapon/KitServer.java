@@ -1,4 +1,4 @@
-package com.killclaude.combat.kit;
+package com.killclaude.combat.weapon;
 
 import com.killclaude.net.KcNetwork;
 import com.killclaude.KcIds;
@@ -8,7 +8,7 @@ import com.killclaude.combat.CombatApi;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Stat;
-import com.killclaude.combat.kit.KitRegistry.Weapon;
+import com.killclaude.combat.weapon.KitRegistry.Weapon;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.net.ActionInputPayload;
 import com.killclaude.net.AirJumpPayload;

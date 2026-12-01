@@ -1,4 +1,4 @@
-package com.killclaude.combat.kit;
+package com.killclaude.combat.weapon;
 
 import java.util.ArrayList;
 import java.util.List;

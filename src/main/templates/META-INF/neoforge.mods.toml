@@ -30,3 +30,10 @@ A co-op roguelite run by an AI director who is also the villain.
     versionRange="${geckolib_version_range}"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="irons_artifice"
+    type="required"
+    versionRange="${irons_artifice_version_range}"
+    ordering="AFTER"
+    side="BOTH"

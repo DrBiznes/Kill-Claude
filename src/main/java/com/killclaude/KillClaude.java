@@ -1,7 +1,8 @@
 package com.killclaude;
 
 import com.killclaude.combat.CombatModule;
-import com.killclaude.combat.kit.KitModule;
+import com.killclaude.combat.gun.GunModule;
+import com.killclaude.combat.weapon.KitModule;
 import com.killclaude.enemy.EnemyModule;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.world.ArenaModule;
@@ -22,6 +23,7 @@ public final class KillClaude {
         // Combat first: it installs the CombatApi the others call.
         CombatModule.init(modBus);
         KitModule.init(modBus);
+        GunModule.init(modBus);
         EnemyModule.init(modBus);
         ArenaModule.init(modBus);
         LOGGER.info("Kill Claude loaded");

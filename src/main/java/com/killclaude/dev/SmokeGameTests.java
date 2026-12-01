@@ -5,6 +5,10 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.ActionSlot;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.weapon.BoltEntity;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.net.ActionInputPayload;
@@ -12,9 +16,11 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.world.ArenaSession;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -26,23 +32,27 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Server-side end-to-end smoke test for the M1 combat slice, run by {@code gradlew runGameTestServer}.
+ * Server-side end-to-end smoke test for the M1/M1b combat slice, run by {@code gradlew runGameTestServer}.
  * A fake player enters the arena, gets attacked, fights back with the Blade, sits through a mixed
- * wave, and leaves; the survival inventory must come back. Covers no client code.
+ * wave, switches to the Gunslinger and shoots a Token with the starter revolver (bullet damage must
+ * go through the pipeline, the starter must not use ammo), and leaves; the survival inventory must
+ * come back. Covers no client code.
  */
 @GameTestHolder(KillClaude.MODID)
 public final class SmokeGameTests {
     private SmokeGameTests() {}
 
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", timeoutTicks = 800)
+    @GameTest(template = "empty", timeoutTicks = 900)
     public static void combatSlice(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         ServerPlayer player = fakePlayer(helper.getLevel());
@@ -57,6 +67,17 @@ public final class SmokeGameTests {
         });
         Combat.api().registerTrigger(TriggerType.ON_KILL, ctx -> {
             if (ctx.owner().getUUID().equals(id)) kills.incrementAndGet();
+        });
+        AtomicInteger rangedHits = new AtomicInteger();
+        AtomicInteger shots = new AtomicInteger();
+        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
+            if (ctx.owner().getUUID().equals(id) && ctx.damage() != null && ctx.damage().kind == DamageEvent.Kind.RANGED
+                    && ctx.damage().direct != null && !(ctx.damage().direct instanceof BoltEntity)) {
+                rangedHits.incrementAndGet();
+            }
+        });
+        Combat.api().registerTrigger(TriggerType.ON_SHOT, ctx -> {
+            if (ctx.owner().getUUID().equals(id)) shots.incrementAndGet();
         });
 
         // Lowest health seen in the arena: the idle player can die and be reset to full between checks.
@@ -141,19 +162,76 @@ public final class SmokeGameTests {
             KillClaude.LOGGER.info("[smoke] mixed wave +220: enemies {}, live projectiles {}, hits taken total {}, health {}",
                     count(player, KcEnemy.class), count(player, KcEnemyProjectile.class), hitsTaken.get(), player.getHealth());
             command(server, player, "killclaude arena clear");
+            command(server, player, "killclaude arena heal");
+
+            // --- M1b guns: Gunslinger kit, bullet damage through the pipeline, starter ammo ---
+            command(server, player, "killclaude arena gunslinger");
+            ItemStack revolver = player.getInventory().getItem(0);
+            check(helper, GunKit.isGun(revolver), "Gunslinger slot 0 is " + revolver + ", expected a gun");
+            check(helper, GunKit.isStarter(revolver), "Gunslinger revolver is not marked as a starter");
+            check(helper, ArenaSession.hasStash(player), "class switch lost the stash");
+        });
+        LivingEntity[] dummy = {null};
+        int[] magazineBefore = {0};
+        helper.runAtTickTime(702, () -> {
+            dummy[0] = spawnToken(helper, player);
+            float healthBefore = dummy[0].getHealth();
+            int before = rangedHits.get();
+            boolean vanillaLanded = ArtificeBridge.hurtAsBullet(player, dummy[0], 5f);
+            float lost = healthBefore - dummy[0].getHealth();
+            KillClaude.LOGGER.info("[smoke] synthetic bullet: vanilla hurt {}, token lost {}", vanillaLanded, lost);
+            check(helper, !vanillaLanded, "the raw irons_artifice:bullet hit landed instead of being converted");
+            check(helper, rangedHits.get() == before + 1, "bullet hit did not fire ON_HIT through the pipeline");
+            check(helper, Math.abs(lost - 5f) < 0.01f || Math.abs(lost - 10f) < 0.01f,
+                    "bullet for 5 took " + lost + " HP (expected 5, or 10 on a crit)");
+        });
+        helper.runAtTickTime(706, () -> {
+            // Real shot: the held starter revolver, aimed at the Token's middle.
+            LivingEntity target = dummy[0] != null && dummy[0].isAlive() ? dummy[0] : spawnToken(helper, player);
+            Vec3 middle = target.position().add(0, target.getBbHeight() * 0.5, 0);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, middle);
+            Vec3 aim = middle.subtract(player.getEyePosition()).normalize();
+            ItemStack gun = player.getMainHandItem();
+            magazineBefore[0] = ArtificeBridge.magazineCount(gun);
+            boolean fired = ArtificeBridge.fireForTest(player, aim);
+            KillClaude.LOGGER.info("[smoke] real shot: fired {}, magazine {} -> {}", fired, magazineBefore[0], ArtificeBridge.magazineCount(gun));
+            check(helper, fired, "starter revolver did not fire");
+            check(helper, shots.get() > 0, "firing did not fire ON_SHOT");
+            check(helper, ArtificeBridge.magazineCount(gun) == magazineBefore[0],
+                    "starter revolver used ammo: " + magazineBefore[0] + " -> " + ArtificeBridge.magazineCount(gun));
+        });
+        helper.runAtTickTime(730, () -> {
+            KillClaude.LOGGER.info("[smoke] after real shot: ranged hits {}, shots {}", rangedHits.get(), shots.get());
+            check(helper, rangedHits.get() >= 2, "the real revolver bullet never hit the Token through the pipeline");
+            command(server, player, "killclaude arena clear");
 
             ArenaSession.leave(player);
             check(helper, player.level() == home, "player not returned to the home dimension");
             check(helper, !ArenaSession.hasStash(player), "stash still present after leave");
             check(helper, player.getInventory().countItem(Items.DIAMOND) == 7, "diamonds not restored: " + player.getInventory().countItem(Items.DIAMOND));
             check(helper, player.getInventory().countItem(BuiltInRegistries.ITEM.get(KcIds.BLADE)) == 0, "Blade leaked out of the arena");
+            check(helper, player.getInventory().items.stream().noneMatch(GunKit::isGun), "a gun leaked out of the arena");
             check(helper, Math.abs(player.getMaxHealth() - 20f) < 0.01f, "max health after leave is " + player.getMaxHealth());
         });
-        helper.runAtTickTime(705, () -> {
+        helper.runAtTickTime(735, () -> {
             check(helper, player.getHealth() <= 20f && player.getHealth() > 0f, "health after leave is " + player.getHealth());
             server.getPlayerList().remove(player);
             helper.succeed();
         });
+    }
+
+    /** A Token 4 blocks in front of the arena centre, with the player put back on the centre facing it. */
+    private static LivingEntity spawnToken(GameTestHelper helper, ServerPlayer player) {
+        ServerLevel arena = player.serverLevel();
+        player.teleportTo(arena, 0.0, 65.0, 0.0, Set.of(), 0.0f, 0.0f);
+        Entity token = BuiltInRegistries.ENTITY_TYPE.get(KcIds.TOKEN).create(arena);
+        if (!(token instanceof LivingEntity living)) {
+            helper.fail("could not create a Token");
+            throw new IllegalStateException();
+        }
+        token.moveTo(0.0, 65.0, 4.0, 180.0f, 0.0f);
+        arena.addFreshEntity(token);
+        return living;
     }
 
     private static void dump(ServerPlayer player) {
@@ -189,6 +267,9 @@ public final class SmokeGameTests {
         ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        // Act like a fully negotiated NeoForge client, so mods that send payloads unchecked (irons_lib at login,
+        // Iron's Arms gun animations) don't throw.
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         return player;
     }

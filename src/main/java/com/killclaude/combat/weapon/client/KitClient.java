@@ -1,6 +1,6 @@
-package com.killclaude.combat.kit.client;
+package com.killclaude.combat.weapon.client;
 
-import com.killclaude.combat.kit.KitRegistry;
+import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.net.CooldownPayload;
 import com.killclaude.net.KcNetwork;
 import java.util.function.Consumer;

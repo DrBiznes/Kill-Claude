@@ -1,13 +1,13 @@
-package com.killclaude.combat.kit.client;
+package com.killclaude.combat.weapon.client;
 
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.ActionSlot;
 import com.killclaude.combat.CombatZones;
-import com.killclaude.combat.kit.KitFx;
-import com.killclaude.combat.kit.KitRegistry;
-import com.killclaude.combat.kit.KitRegistry.Weapon;
-import com.killclaude.combat.kit.KitTargeting;
-import com.killclaude.combat.kit.KitTuning;
+import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.combat.weapon.KitRegistry;
+import com.killclaude.combat.weapon.KitRegistry.Weapon;
+import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.net.ActionInputPayload;
 import com.killclaude.net.CooldownPayload;
 import java.util.Arrays;

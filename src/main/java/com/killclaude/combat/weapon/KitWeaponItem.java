@@ -1,4 +1,4 @@
-package com.killclaude.combat.kit;
+package com.killclaude.combat.weapon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;

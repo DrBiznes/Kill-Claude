@@ -1,4 +1,4 @@
 /**
- * HUD, keybinds, effects, damage numbers. Client-only code; never reference from common code.
+ * HUD, effects, damage numbers (no keybinds of our own). Client-only code; never reference from common code.
  */
 package com.killclaude.client;

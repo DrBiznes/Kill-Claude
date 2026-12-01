@@ -1,6 +1,6 @@
-package com.killclaude.combat.kit.client;
+package com.killclaude.combat.weapon.client;
 
-import com.killclaude.combat.kit.BoltEntity;
+import com.killclaude.combat.weapon.BoltEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;

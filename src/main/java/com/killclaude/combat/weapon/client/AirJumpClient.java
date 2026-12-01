@@ -1,9 +1,9 @@
-package com.killclaude.combat.kit.client;
+package com.killclaude.combat.weapon.client;
 
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.CombatZones;
-import com.killclaude.combat.kit.KitFx;
-import com.killclaude.combat.kit.KitTuning;
+import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.net.AirJumpPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
