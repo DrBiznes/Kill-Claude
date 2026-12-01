@@ -5,8 +5,8 @@ mirrors it, so change both together. Design: COMBAT_AND_ITEMS §2.1–2.2, TECH 
 
 First playtest uses **Iron's Arms' own seven guns**. Token Stream (our first gun on its API) comes next.
 
-> **Plan change 2026-11-30 (not yet in code).** This page describes what is built. The design has
-> moved on in three ways (COMBAT §2.1–2.2, TECH §9 slice 1a):
+> **Plan change 2026-11-30, now in code** ([arsenal.md](arsenal.md)). Where this page and arsenal.md
+> disagree, arsenal.md wins. The three changes (COMBAT §2.1–2.2, TECH §9 slice 1a):
 > - no classes: these become starting item sets, and `StartingClass` / `arena <class>` get renamed;
 > - no player modding: the modifier screen is closed everywhere, not only while enemies are near,
 >   and the Revolver set no longer starts with a loose modifier;
@@ -45,7 +45,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 | No friendly fire | Player bullets never hurt players in a zone |
 | **Aim clamp** | `GunShootEvent.Pre`: the fire direction is rotated toward the server's view of the look until it's within **20°**. The server look is about a tick old, so 20° allows a fast flick and only stops shots aimed somewhere you aren't looking |
 | **Starter guns never run out** | Stacks with `killclaude:starter` cancel `AmmoEvent.Consume`, so the magazine never empties and never needs a reload. Tooltip: "Starting weapon: never runs out" |
-| **G only when the room is clear** | `PlayerContainerEvent.Open` for `GunModifierMenu` in a zone: closed again if a live `KcEnemy` is within 48 blocks (stand-in for "room clear" until M2 rooms), with an action-bar message |
+| **G is locked** (replaced the room-clear rule, 2026-11-30) | Mixin on Iron's Arms' open-menu packet: refused for every gun in a zone and for our builds everywhere (`GunLock`), with an action-bar message. A `PlayerContainerEvent.Open` backstop closes the menu if anything else opens it |
 | Triggers | `ON_SHOT` on `GunShootEvent.Post`. `ON_EMPTY` when that shot left the magazine empty. `ON_RELOAD` when a reload of the held gun finishes having loaded rounds (polled per player tick; Iron's Arms has no reload event) |
 | Glass | Iron's Arms bullets always break `#c:glass_blocks` / panes. `ZoneRules` now cancels every `BreakEvent` in a zone unless the block is `killclaude:buildable` (empty for now; the Build Kit fills it). Blocks still show crack progress, but never break |
 

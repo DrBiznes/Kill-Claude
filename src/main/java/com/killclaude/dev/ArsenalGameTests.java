@@ -1,0 +1,283 @@
+package com.killclaude.dev;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.combat.ProjectileColor;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.gun.GunBuilds.GunBuild;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunModule;
+import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.spell.SpellItems.SpellbookItem;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.Spells;
+import com.killclaude.combat.thrown.ChakramEntity;
+import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.enemy.EnemyProjectiles;
+import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.run.kits.StartingSet;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Checks for the arsenal slice (docs/m1b/arsenal.md): the gun lock, the 30 builds, the Chakram, a
+ * grenade, spells and the starting sets. Runs in the overworld test level, outside a combat zone:
+ * item hooks are called directly, as {@code ActionServer} would after a validated input.
+ */
+@GameTestHolder(KillClaude.MODID)
+public final class ArsenalGameTests {
+    private ArsenalGameTests() {}
+
+    private static final String BATCH = "arsenal";
+
+    /** Every build bakes, carries its id, rarity and exact modifier list; Iron's Arms reads the slots back. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void gunBuildsBake(GameTestHelper helper) {
+        List<GunBuild> builds = GunBuilds.all();
+        check(helper, builds.size() == 30, "expected 30 builds, got " + builds.size());
+        Set<String> names = new HashSet<>();
+        for (GunBuild build : builds) {
+            check(helper, names.add(build.id()), "duplicate build " + build.id());
+            ItemStack gun = GunBuilds.create(build);
+            check(helper, !gun.isEmpty(), "build " + build.id() + " made no stack");
+            check(helper, build.id().equals(gun.get(GunModule.GUN_BUILD.get())), build.id() + ": no build component");
+            check(helper, ArtificeBridge.bakedModifiers(gun).equals(build.modifiers()),
+                    build.id() + ": baked " + ArtificeBridge.bakedModifiers(gun) + " != " + build.modifiers());
+            check(helper, gun.getRarity() == build.tier().vanilla, build.id() + ": rarity " + gun.getRarity());
+            check(helper, ArtificeBridge.magazineCount(gun) > 0, build.id() + ": empty magazine");
+        }
+        helper.succeed();
+    }
+
+    /** G opens for a survival player's own gun outside a zone, never for a build. Goes through the mixin. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void gunModifierLock(GameTestHelper helper) {
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.SIX_SHOOTER));
+        ArtificeBridge.pressModifierKeyForTest(player);
+        check(helper, ArtificeBridge.isModifierMenuOpen(player), "plain gun outside a zone: menu should open");
+        player.closeContainer();
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("live_wire"));
+        ArtificeBridge.pressModifierKeyForTest(player);
+        check(helper, !ArtificeBridge.isModifierMenuOpen(player), "build: menu opened, the lock mixin did not apply");
+
+        // In a combat zone even a plain gun is locked.
+        ServerLevel arena = arena(helper);
+        player.teleportTo(arena, 0.5, 108, 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.SIX_SHOOTER));
+        ArtificeBridge.pressModifierKeyForTest(player);
+        check(helper, !ArtificeBridge.isModifierMenuOpen(player), "plain gun in a zone: menu opened");
+        leave(player);
+        helper.succeed();
+    }
+
+    /** Thrown at a wall past a Token: it hits, ricochets, comes back and is caught. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void chakramRicochetsAndReturns(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 86, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 8f); // facing +Z, aimed a little down
+        player.hasChangedDimension();
+        // A wall 10 blocks ahead, a Token 5 ahead.
+        for (int x = -3; x <= 3; x++) {
+            for (int y = 1; y <= 4; y++) level.setBlock(base.offset(x, y, 10), Blocks.STONE.defaultBlockState(), 3);
+        }
+        LivingEntity token = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 5)));
+        float startHp = token.getHealth();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ThrownModule.CHAKRAM.get()));
+        ThrownModule.CHAKRAM.get().press(player, player.getMainHandItem(), false);
+        check(helper, player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "no cooldown while the chakram is out");
+
+        int[] maxBounces = {0};
+        helper.onEachTick(() -> {
+            if (!player.isRemoved()) player.doTick();
+            for (Entity e : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(40))) {
+                maxBounces[0] = Math.max(maxBounces[0], ((ChakramEntity) e).bounces());
+            }
+        });
+        helper.runAtTickTime(160, () -> {
+            KillClaude.LOGGER.info("[arsenal] chakram: token hp {} -> {}, bounces {}", startHp, token.getHealth(), maxBounces[0]);
+            for (ChakramEntity c : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(40))) {
+                KillClaude.LOGGER.info("[arsenal] chakram left at {} vel {} returning {} age {} player at {}", c.position(),
+                        c.getDeltaMovement(), c.isReturning(), c.tickCount, player.position());
+            }
+            check(helper, token.getHealth() < startHp || !token.isAlive(), "token not hit (hp " + token.getHealth() + ")");
+            check(helper, maxBounces[0] >= 1, "chakram never bounced");
+            check(helper, level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(40)).isEmpty(), "chakram never came back");
+            check(helper, !player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "still on cooldown after the catch");
+            token.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** A Hard Reset dropped at a Token's feet explodes on its fuse and hurts it. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void grenadeExplodes(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 94, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 60f); // looking down
+        LivingEntity token = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 2)));
+        float startHp = token.getHealth();
+        ItemStack stack = new ItemStack(ThrownModule.HARD_RESET.get(), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+        ThrownModule.HARD_RESET.get().press(player, stack, true);
+        check(helper, player.getMainHandItem().getCount() == 2, "grenade not used up");
+        helper.runAtTickTime(70, () -> {
+            check(helper, token.getHealth() < startHp || !token.isAlive(), "token not hurt by the grenade (hp " + token.getHealth() + ")");
+            token.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Spark hits a Token; a book spends and refills a charge; Interrupt deletes enemy shots. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
+    public static void spellsWork(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 102, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+        LivingEntity token = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 6)));
+        float startHp = token.getHealth();
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpellModule.SPARK_WAND.get()));
+        SpellModule.SPARK_WAND.get().press(player, player.getMainHandItem(), false);
+        check(helper, player.getCooldowns().isOnCooldown(SpellModule.SPARK_WAND.get()), "wand has no cooldown after a cast");
+
+        ItemStack book = new ItemStack(SpellModule.BOOK_OF_COLD_STORAGE.get());
+        check(helper, SpellbookItem.charges(book) == 1, "new book should be full");
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        SpellModule.BOOK_OF_COLD_STORAGE.get().press(player, book, false);
+        check(helper, SpellbookItem.charges(book) == 0, "book did not spend a charge");
+        player.getInventory().add(book.copy());
+        check(helper, SpellModule.refillBooks(player) >= 1, "refill found no empty book");
+
+        for (int i = 0; i < 3; i++) {
+            EnemyProjectiles.spawn(level, null, Vec3.atCenterOf(base.offset(i - 1, 2, 8)), new Vec3(0, 0, -1), 6,
+                    ProjectileColor.ORANGE, 1f, KcIds.id("test"), 200);
+        }
+        helper.runAtTickTime(20, () -> {
+            check(helper, token.getHealth() < startHp || !token.isAlive(), "spark missed the token (hp " + token.getHealth() + ")");
+            int deleted = Spells.interrupt(player);
+            check(helper, deleted >= 1, "interrupt deleted nothing");
+            check(helper, level.getEntities((Entity) null, new AABB(base).inflate(40), e -> e instanceof KcEnemyProjectile).isEmpty(),
+                    "enemy shots left after interrupt");
+            token.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Every starting set is one weapon (plus a scroll for the Wand set) and a Scroll of Interrupt. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void startingSets(GameTestHelper helper) {
+        for (StartingSet set : StartingSet.values()) {
+            List<ItemStack> items = set.startingItems();
+            check(helper, items.size() >= 2 && items.size() <= 3, set.id() + ": " + items.size() + " items");
+            check(helper, items.get(items.size() - 1).is(SpellModule.SCROLL_OF_INTERRUPT.get()), set.id() + ": no Interrupt last");
+        }
+        check(helper, StartingSet.byId("gunslinger") == StartingSet.REVOLVER, "legacy id gunslinger");
+        check(helper, BuiltInRegistries.ITEM.getKey(StartingSet.BLADE.startingItems().get(0).getItem()).equals(KcIds.BLADE), "blade set");
+        helper.succeed();
+    }
+
+    // --- helpers --------------------------------------------------------------------------------
+
+    /**
+     * A 15x24 stone floor in the arena dimension (a combat zone: pipeline damage only lands there; on the
+     * test server it is the Nether stand-in), clear air above it, chunks kept loaded. It must sit inside
+     * the arena's bounds ({@code ArenaLayout.inBounds}) or the player is put back on the arena spawn.
+     */
+    private static BlockPos floor(GameTestHelper helper, BlockPos base) {
+        ServerLevel level = arena(helper);
+        int cx = base.getX() >> 4, cz = base.getZ() >> 4;
+        for (int x = cx - 4; x <= cx + 4; x++) {
+            for (int z = cz - 4; z <= cz + 4; z++) level.getChunk(x, z);
+        }
+        // Wide enough that a returning chakram that overshoots the player stays in ticking chunks.
+        for (int x = cx - 2; x <= cx + 2; x++) {
+            for (int z = cz - 2; z <= cz + 2; z++) level.setChunkForced(x, z, true);
+        }
+        for (int x = -7; x <= 7; x++) {
+            for (int z = -6; z <= 18; z++) {
+                level.setBlock(base.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
+                for (int y = 1; y <= 6; y++) level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        return base;
+    }
+
+    private static ServerLevel arena(GameTestHelper helper) {
+        ServerLevel arena = helper.getLevel().getServer().getLevel(KcIds.ARENA);
+        if (arena == null) throw new IllegalStateException("no arena dimension " + KcIds.ARENA.location());
+        return arena;
+    }
+
+    private static LivingEntity token(ServerLevel level, Vec3 at) {
+        Entity e = BuiltInRegistries.ENTITY_TYPE.get(KcIds.TOKEN).create(level);
+        if (!(e instanceof LivingEntity living)) throw new IllegalStateException("no Token");
+        e.moveTo(at.x, at.y, at.z, 180f, 0f);
+        if (e instanceof Mob mob) mob.setNoAi(true);
+        level.addFreshEntity(e);
+        return living;
+    }
+
+    private static void check(GameTestHelper helper, boolean ok, String message) {
+        if (ok) return;
+        KillClaude.LOGGER.error("[arsenal] FAIL {}", message);
+        helper.fail(message);
+    }
+
+    private static void leave(ServerPlayer player) {
+        player.getServer().getPlayerList().remove(player);
+    }
+
+    private static ServerPlayer fakePlayer(ServerLevel level) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "kc-arsenal");
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        return player;
+    }
+}

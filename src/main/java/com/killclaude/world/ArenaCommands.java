@@ -8,7 +8,10 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
-import com.killclaude.run.classes.StartingClass;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.run.kits.StartingSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -62,11 +65,14 @@ final class ArenaCommands {
                 .then(Commands.literal("rebuild").executes(ArenaCommands::rebuild))
                 .then(giveBranch(event.getBuildContext()));
         // In the playground these same commands act on the playground: its consoles run them from command blocks.
-        for (StartingClass cls : StartingClass.values()) {
-            arena.then(Commands.literal(cls.id())
-                    .executes(ctx -> enterAsClass(ctx, cls, List.of(ctx.getSource().getPlayerOrException())))
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> enterAsClass(ctx, cls, EntityArgument.getPlayers(ctx, "targets")))));
+        // Starting item sets (no classes, COMBAT §2.1). The old class names stay as aliases for old buttons.
+        for (StartingSet set : StartingSet.values()) {
+            for (String name : List.of(set.id(), set.legacyId)) {
+                arena.then(Commands.literal(name)
+                        .executes(ctx -> enterWithSet(ctx, set, List.of(ctx.getSource().getPlayerOrException())))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> enterWithSet(ctx, set, EntityArgument.getPlayers(ctx, "targets")))));
+            }
         }
 
         event.getDispatcher().register(Commands.literal("killclaude")
@@ -86,12 +92,17 @@ final class ArenaCommands {
     }
 
     /**
-     * {@code give guns|ammo [count]|modifiers|item <item> [count]}: test loadouts for players already in
-     * the arena. Stand-in for chests and shops (M3).
+     * {@code give guns|builds|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
+     * {@code give refill}: test loadouts for players already in the arena. Stand-in for chests and shops
+     * (M3). {@code modifiers} is dev wiring only: no kit or button hands out modifier items (COMBAT §2.2).
      */
     private static LiteralArgumentBuilder<CommandSourceStack> giveBranch(CommandBuildContext build) {
         return Commands.literal("give")
                 .then(Commands.literal("guns").executes(ctx -> give(ctx, "guns", withAmmo(GunKit.artificeArsenal()))))
+                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack()))))
+                .then(Commands.literal("spells").executes(ctx -> give(ctx, "spells", SpellModule.allSpellItems())))
+                .then(Commands.literal("weapons").executes(ctx -> give(ctx, "weapons", weapons())))
+                .then(Commands.literal("refill").executes(ArenaCommands::refill))
                 .then(Commands.literal("ammo")
                         .executes(ctx -> give(ctx, "ammo", GunKit.bullets(GunTuning.ARENA_BULLETS)))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 64 * 36))
@@ -103,6 +114,21 @@ final class ArenaCommands {
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
                                         .executes(ctx -> give(ctx, "item", List.of(ItemArgument.getItem(ctx, "item")
                                                 .createItemStack(IntegerArgumentType.getInteger(ctx, "count"), false)))))));
+    }
+
+    private static List<ItemStack> weapons() {
+        List<ItemStack> out = new ArrayList<>();
+        out.add(new ItemStack(ThrownModule.CHAKRAM.get()));
+        out.addAll(ThrownModule.grenades());
+        return out;
+    }
+
+    /** Spellbook charges back to full (stand-in for room clear) and the grenade stacks topped up. */
+    private static int refill(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        int books = SpellModule.refillBooks(player);
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.arena.refill", books), false);
+        return books;
     }
 
     private static List<ItemStack> withAmmo(List<ItemStack> guns) {
@@ -127,29 +153,25 @@ final class ArenaCommands {
         return given;
     }
 
-    /** Enters the arena with the class's starting items, or swaps to them if already inside. */
-    private static int enterAsClass(CommandContext<CommandSourceStack> ctx, StartingClass cls, Collection<ServerPlayer> targets) {
+    /** Enters the arena with a starting set, or swaps to it if already inside. */
+    private static int enterWithSet(CommandContext<CommandSourceStack> ctx, StartingSet set, Collection<ServerPlayer> targets) {
         CommandSourceStack source = ctx.getSource();
-        if (!cls.available()) {
-            source.sendFailure(Component.translatable("killclaude.arena.error.class_not_built", cls.displayName()));
-            return 0;
-        }
         int done = 0;
         for (ServerPlayer player : targets) {
             Component name = player.getDisplayName();
-            var kit = cls.startingItems(player.getRandom());
+            var kit = set.startingItems();
             boolean inPlayground = Playground.isPlayground(player.level());
             if (inPlayground || (ArenaLayout.isArena(player.level()) && ArenaSession.hasStash(player))) {
                 ArenaSession.rekit(player, kit);
                 done++;
-                source.sendSuccess(() -> Component.translatable("killclaude.arena.class", name, cls.displayName()), true);
+                source.sendSuccess(() -> Component.translatable("killclaude.arena.set", name, set.displayName()), true);
                 continue;
             }
             switch (ArenaSession.enter(player, kit)) {
                 case ENTERED -> {
                     done++;
                     source.sendSuccess(() -> Component.translatable("killclaude.arena.enter", name), true);
-                    source.sendSuccess(() -> Component.translatable("killclaude.arena.class", name, cls.displayName()), true);
+                    source.sendSuccess(() -> Component.translatable("killclaude.arena.set", name, set.displayName()), true);
                 }
                 case ALREADY_INSIDE -> source.sendFailure(Component.translatable("killclaude.arena.error.already_inside", name));
                 case NO_DIMENSION -> source.sendFailure(Component.translatable("killclaude.arena.error.no_dimension"));

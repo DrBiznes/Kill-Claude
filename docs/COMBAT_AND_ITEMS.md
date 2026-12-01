@@ -82,8 +82,7 @@ sometimes one small extra, and 1 Scroll of Interrupt.
   no restrictions.
 - Everything else can be found by anyone during a run.
 - Everyone has Double Jump; the other movement upgrades are found during the run (§2.5).
-- Code still calls these `StartingClass` and `/killclaude arena <class>`. The rename follows
-  (TECH §9).
+- Code: `run/kits/StartingSet`, `/killclaude arena blade|revolver|wand|chakram` (renamed 2026-11-30).
 
 | Set | Contents | Plays like |
 |---|---|---|
@@ -128,10 +127,13 @@ We ship none of its files. Players install it, and we only reference its registr
   - pre-built guns let us control tiers exactly.
 - **Tier is the build.** First guess: Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or
   more, or one of our own modifiers.
-- To check in the next gun slice: that a modifier set we write onto the stack behaves the same as
-  one installed through the screen, and that nothing else in Iron's Arms can change it.
+- **How (decided 2026-11-30):** a mixin cancels Iron's Arms' open-menu packet for every gun in a
+  combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
+  the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**Target for v1: 25–30 guns.** About 7 plain frames, 12 builds on them, and 10 of our own.
+**Target for v1 (revised 2026-11-30): 30 builds from Iron's Arms' own modifiers first**, listed in
+[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. The examples below are
+in that list.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -233,7 +235,8 @@ gamble it.
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, cleave, rising slash. Blade set |
-| **Chakram** | Thrown | Returns to you. You can't throw again until you catch it, and catching it mid-air resets its cooldown. Bounces off walls once. Chakram set |
+| **Chakram** | Thrown | Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each) and pierces every enemy it passes. Then returns to you; you can't throw again until you catch it, and catching it while airborne refunds the cooldown. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
+| **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
 
@@ -250,6 +253,38 @@ Melee and thrown weapons are found in runs like guns. They never use ammo.
 - Rarer variants: *Moderation Layer* (wider arc), *Refusal* (parries also stagger), all Rare+.
 - The Gauntlets keep their own melee parry. The Mirror Plate tool still handles beam routing and
   puzzle reflection.
+
+### 2.3a Bows (decided 2026-11-30, design next)
+
+User call after the first arsenal playtest: a bow line with magic effects, so a bow is worth carrying
+beside the guns rather than being a worse gun. Our own items on the action-item path (arsenal §3),
+not vanilla bows.
+- **Why carry one:** no reload and no ammo (magic arrows); a held draw that pays off (damage, pierce,
+  speed grow with the draw); arrows arc, so they reach over cover and onto ledges a gun can't.
+- **The magic is the identity:** each bow's arrows do one special thing (split, home, chain, mark,
+  leave a field), as gun builds do with modifiers.
+- Draw is hold LMB, release fires; the draw shows as the item bar. Exact bows: in the next weapons
+  pass ([m1b/arsenal.md](m1b/arsenal.md) §10).
+
+### 2.3b The summoner line and companions (decided 2026-11-30, design next)
+
+Melee, guns and spells cover three of Terraria's four classes. The fourth, **summoner**, is the next
+weapon class. It is also how companions come in.
+- **Summon items** (a staff, a whistle, a bell, ...) add a companion that follows you and fights on its
+  own. **Whips** are the summoner's hand weapon: a reach strike that tags an enemy so your companions
+  focus it.
+- **Companions are items' doing, never permanent pets:** at least one item in the pool grants a
+  companion. Ideas:
+  - a wolf-like construct;
+  - **Little Claude**: a small floating monitor-headed helper that zaps what you hit;
+  - the Rubber Duck that taunts (already a passive, §3).
+- **Rules (first guess):**
+  - a cap of 2 companions per player;
+  - their hits go through the pipeline with you as the attacker, so passives and procs apply
+    (the **Minions** theme in §3);
+  - they can be hurt and knocked out, and come back on room clear;
+  - they exist only inside a run and are removed on every exit route, like the rest of run state.
+- Not before the bow. Needs: a companion entity base (GeckoLib), follow/target AI, and the cap.
 
 ### 2.4 Spells (items, no spell button)
 

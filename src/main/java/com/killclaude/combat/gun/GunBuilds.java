@@ -1,0 +1,172 @@
+package com.killclaude.combat.gun;
+
+import com.killclaude.KillClaude;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemLore;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Pre-built guns (COMBAT §2.2, docs/m1b/arsenal.md §2): an Iron's Arms frame with a fixed modifier set,
+ * our name, a lore line and a rarity. Only Iron's Arms' own modifiers for now. The table here is
+ * mirrored in arsenal.md; change both together.
+ */
+public final class GunBuilds {
+    private GunBuilds() {}
+
+    public enum Tier {
+        COMMON(Rarity.COMMON), UNCOMMON(Rarity.UNCOMMON), RARE(Rarity.RARE), LEGENDARY(Rarity.EPIC);
+
+        public final Rarity vanilla;
+
+        Tier(Rarity vanilla) {
+            this.vanilla = vanilla;
+        }
+
+        /** Rarity = modifier count (arsenal §2). */
+        static Tier forModifierCount(int n) {
+            return n <= 1 ? COMMON : n == 2 ? UNCOMMON : n == 3 ? RARE : LEGENDARY;
+        }
+    }
+
+    /** @param id short id, also the lang key suffix: {@code killclaude.gun.<id>} and {@code .lore} */
+    public record GunBuild(String id, ResourceLocation frame, List<ResourceLocation> modifiers, Tier tier) {
+        public Component name() {
+            return Component.translatable("killclaude.gun." + id);
+        }
+    }
+
+    // Modifier ids (Iron's Arms registry names; some differ from their display names).
+    private static final ResourceLocation GUN_OIL = mod("gun_oil");
+    private static final ResourceLocation HAIR_TRIGGER = mod("hair_trigger");
+    private static final ResourceLocation STEEL_CORE = mod("steel_core");
+    private static final ResourceLocation LEAD_CORE = mod("lead_core");
+    private static final ResourceLocation OVERCHARGED = mod("overcharged_powder");
+    private static final ResourceLocation WIND_CHAMBER = mod("wind_chamber");
+    private static final ResourceLocation VOLTAIC = mod("voltaic_core");
+    private static final ResourceLocation BLACKPOWDER = mod("blackpowder_charge");
+    private static final ResourceLocation FROZEN_JACKET = mod("frozen_jacket");
+    private static final ResourceLocation INCENDIARY = mod("incendiary_tip");
+    private static final ResourceLocation CHAIN_SHOT = mod("chain_shot");
+    private static final ResourceLocation HOOK_SHOT = mod("hook_shot");
+    private static final ResourceLocation SCATTERSHOT = mod("scattershot");
+    private static final ResourceLocation SEEKING = mod("seeking_powder");
+    private static final ResourceLocation ANTIGRAVITY = mod("antigravity_powder");
+    private static final ResourceLocation TRICK_BULLET = mod("trick_bullet");
+    private static final ResourceLocation REPEATER = mod("mechanical_repeater");
+    private static final ResourceLocation ACCELERATOR = mod("mechanical_accelerator");
+    private static final ResourceLocation ENCHANTED = mod("enchanted_bullet");
+    private static final ResourceLocation GAS_VENT = mod("gas_vent");
+    private static final ResourceLocation BUFFER_SPRING = mod("buffer_spring");
+    private static final ResourceLocation SINGULARITY = mod("singularity_charge");
+    private static final ResourceLocation SOULFIRE = mod("soulfire_coin");
+    private static final ResourceLocation SCOPE = mod("scope_attachment");
+
+    private static ResourceLocation mod(String name) {
+        return ResourceLocation.fromNamespaceAndPath("irons_artifice", name + "_modifier");
+    }
+
+    private static final Map<String, GunBuild> BUILDS = new LinkedHashMap<>();
+
+    private static void build(String id, ResourceLocation frame, ResourceLocation... modifiers) {
+        List<ResourceLocation> mods = List.of(modifiers);
+        BUILDS.put(id, new GunBuild(id, frame, mods, Tier.forModifierCount(mods.size())));
+    }
+
+    static {
+        ResourceLocation revolver = GunTuning.BLACKPOWDER_REVOLVER, six = GunTuning.SIX_SHOOTER,
+                flintlock = GunTuning.FLINTLOCK, blunderbuss = GunTuning.BLUNDERBUSS, musket = GunTuning.MUSKET,
+                arquebus = GunTuning.ARQUEBUS, clockwork = GunTuning.CLOCKWORK_RIFLE;
+        // Common
+        build("hello_world", revolver, GUN_OIL);
+        build("quick_reply", six, HAIR_TRIGGER);
+        build("long_poll", musket, SCOPE);
+        build("hard_stop", flintlock, LEAD_CORE);
+        build("batch_job", blunderbuss, STEEL_CORE);
+        build("steady_state", clockwork, BUFFER_SPRING);
+        build("straight_line", arquebus, ANTIGRAVITY);
+        // Uncommon
+        build("live_wire", revolver, VOLTAIC, HAIR_TRIGGER);
+        build("deep_copy", musket, STEEL_CORE, LEAD_CORE);
+        build("air_gapped", six, WIND_CHAMBER, GUN_OIL);
+        build("cold_cache", flintlock, FROZEN_JACKET, GUN_OIL);
+        build("hot_path", six, INCENDIARY, HAIR_TRIGGER);
+        build("linked_list", arquebus, CHAIN_SHOT, STEEL_CORE);
+        build("pull_request", musket, HOOK_SHOT, SCOPE);
+        build("spray_and_pray", clockwork, SCATTERSHOT, GAS_VENT);
+        build("bounce_rate", revolver, TRICK_BULLET, ANTIGRAVITY);
+        build("heuristic", six, SEEKING, GUN_OIL);
+        build("autopilot", arquebus, REPEATER, GUN_OIL);
+        // Rare
+        build("breaking_change", blunderbuss, BLACKPOWDER, OVERCHARGED, LEAD_CORE);
+        build("garbage_collector", musket, SINGULARITY, SCOPE, STEEL_CORE);
+        build("spin_up", clockwork, ACCELERATOR, HAIR_TRIGGER, GAS_VENT);
+        build("ghost_in_the_machine", revolver, SOULFIRE, TRICK_BULLET, GUN_OIL);
+        build("broadcast_storm", blunderbuss, VOLTAIC, SCATTERSHOT, GAS_VENT);
+        build("freeze_frame", arquebus, FROZEN_JACKET, REPEATER, GUN_OIL);
+        build("flame_war", clockwork, INCENDIARY, SCATTERSHOT, HAIR_TRIGGER);
+        build("infinite_loop", six, ENCHANTED, ENCHANTED, HAIR_TRIGGER);
+        // Legendary
+        build("zero_day", arquebus, SEEKING, STEEL_CORE, OVERCHARGED, SCOPE, VOLTAIC);
+        build("context_collapse", musket, SINGULARITY, BLACKPOWDER, LEAD_CORE, STEEL_CORE);
+        build("edge_case", revolver, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
+        build("monolith", clockwork, ACCELERATOR, OVERCHARGED, FROZEN_JACKET, VOLTAIC, GUN_OIL);
+    }
+
+    public static List<GunBuild> all() {
+        return Collections.unmodifiableList(new ArrayList<>(BUILDS.values()));
+    }
+
+    public static @Nullable GunBuild get(String id) {
+        return BUILDS.get(id);
+    }
+
+    /** The build id stamped on this stack, or null for a plain gun. */
+    public static @Nullable String buildId(ItemStack stack) {
+        return stack.isEmpty() ? null : stack.get(GunModule.GUN_BUILD.get());
+    }
+
+    public static boolean isBuild(ItemStack stack) {
+        return buildId(stack) != null;
+    }
+
+    /** A fresh gun of this build, full magazine, modifiers baked. Empty if Iron's Arms is missing a piece. */
+    public static ItemStack create(GunBuild build) {
+        ItemStack stack = GunKit.gun(build.frame());
+        if (stack.isEmpty()) return stack;
+        if (!ArtificeBridge.bakeModifiers(stack, build.modifiers())) {
+            KillClaude.LOGGER.warn("Gun build {} could not be baked", build.id());
+            return ItemStack.EMPTY;
+        }
+        stack.set(GunModule.GUN_BUILD.get(), build.id());
+        stack.set(DataComponents.ITEM_NAME, build.name());
+        stack.set(DataComponents.RARITY, build.tier().vanilla);
+        stack.set(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("killclaude.gun." + build.id() + ".lore").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))));
+        return stack;
+    }
+
+    public static ItemStack create(String id) {
+        GunBuild build = get(id);
+        return build == null ? ItemStack.EMPTY : create(build);
+    }
+
+    /** Every build, in table order. For the playground gun rack. */
+    public static List<ItemStack> rack() {
+        List<ItemStack> out = new ArrayList<>();
+        for (GunBuild build : BUILDS.values()) {
+            ItemStack stack = create(build);
+            if (!stack.isEmpty()) out.add(stack);
+        }
+        return out;
+    }
+}

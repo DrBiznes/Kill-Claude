@@ -2,7 +2,9 @@ package com.killclaude.combat.gun;
 
 import com.killclaude.KillClaude;
 import net.minecraft.core.component.DataComponentType;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Unit;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +22,10 @@ public final class GunModule {
     /** Marks a class starting gun: it never uses ammo. Synced so the tooltip can say so. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> STARTER =
             COMPONENTS.registerComponentType("starter", b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+
+    /** A pre-built gun (COMBAT §2.2): the build id. Its modifier slots are locked everywhere ({@link GunLock}). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GUN_BUILD =
+            COMPONENTS.registerComponentType("gun_build", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
     public static void init(IEventBus modBus) {
         COMPONENTS.register(modBus);

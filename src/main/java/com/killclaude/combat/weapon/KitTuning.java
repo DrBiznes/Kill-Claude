@@ -21,7 +21,7 @@ public final class KitTuning {
     public static final double BLADE_LIGHT_KNOCKBACK_Y = 0.1;
     public static final double BLADE_CLEAVE_DAMAGE = 20;
     public static final double BLADE_CLEAVE_RANGE = 3.8;
-    public static final double BLADE_CLEAVE_ARC = 200;
+    public static final double BLADE_CLEAVE_ARC = 360; // hit 3 is a spin (arsenal §6)
     public static final double BLADE_CLEAVE_KNOCKBACK = 0.9;
     public static final double BLADE_CLEAVE_KNOCKBACK_Y = 0.25;
     public static final int BLADE_CLEAVE_HIT_STOP = 3;

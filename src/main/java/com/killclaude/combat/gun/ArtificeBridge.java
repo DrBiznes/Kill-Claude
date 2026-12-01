@@ -6,13 +6,15 @@ import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
-import com.killclaude.enemy.KcEnemy;
 import io.redspace.irons_artifice.api.AmmoEvent;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
 import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.item.GunItem;
+import io.redspace.irons_artifice.menu.GunContainer;
 import io.redspace.irons_artifice.menu.GunModifierMenu;
+import io.redspace.irons_artifice.modifier.ModifierItem;
+import java.util.List;
 import java.util.HashMap;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,7 +46,8 @@ import org.jetbrains.annotations.Nullable;
  *   <li>The client-sent fire direction is clamped to the server's view of the look.</li>
  *   <li>Starter guns never use ammo.</li>
  *   <li>Shots, empty magazines and finished reloads fire ON_SHOT / ON_EMPTY / ON_RELOAD.</li>
- *   <li>The modifier screen (G) is refused while enemies are alive nearby.</li>
+ *   <li>The modifier screen (G) is closed by {@link GunLock} (packet mixin, plus a menu-open backstop here).</li>
+ *   <li>Gun builds are baked into the gun's own modifier container ({@link #bakeModifiers}).</li>
  * </ul>
  * Server side only, except {@link #isGun}.
  */
@@ -173,19 +176,70 @@ public final class ArtificeBridge {
 
     // --- Modifier screen ------------------------------------------------------------------------------
 
-    /** COMBAT §2: G only works while the room has no live enemies. */
+    /**
+     * Backstop for {@link GunLock}: the open-menu packet is already cancelled by a mixin, but if anything
+     * else opens the modifier menu on a locked gun, close it again.
+     */
     private static void onContainerOpen(PlayerContainerEvent.Open event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getContainer() instanceof GunModifierMenu)) return;
-        if (!CombatZones.isCombatZone(player) || !enemiesNearby(player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getContainer() instanceof GunModifierMenu menu)) return;
+        if (!GunLock.isLocked(player, menu.gunstack)) return;
         player.closeContainer();
-        player.displayClientMessage(Component.translatable("killclaude.gun.modifiers_locked"), true);
-        KillClaude.LOGGER.debug("Refused gun modifier screen for {}: enemies alive", player.getGameProfile().getName());
+        GunLock.tellLocked(player);
     }
 
-    private static boolean enemiesNearby(ServerPlayer player) {
-        return !player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(GunTuning.ROOM_RADIUS),
-                e -> e instanceof KcEnemy && e.isAlive()).isEmpty();
+    /**
+     * Fills the gun's modifier slots with these modifier items, the same way the modifier screen does
+     * (Iron's Arms' own container: same component, same patch rebuild).
+     *
+     * @return false if the stack isn't a gun, an id isn't a modifier, or there are more modifiers than slots
+     */
+    public static boolean bakeModifiers(ItemStack gun, List<ResourceLocation> modifierIds) {
+        if (!(gun.getItem() instanceof GunItem)) return false;
+        GunContainer container = new GunContainer(gun);
+        if (modifierIds.size() > container.getContainerSize()) {
+            KillClaude.LOGGER.warn("{} modifiers for a gun with {} slots", modifierIds.size(), container.getContainerSize());
+            return false;
+        }
+        for (int i = 0; i < modifierIds.size(); i++) {
+            var item = BuiltInRegistries.ITEM.getOptional(modifierIds.get(i)).orElse(null);
+            if (!(item instanceof ModifierItem)) {
+                KillClaude.LOGGER.warn("{} is not an Iron's Arms modifier", modifierIds.get(i));
+                return false;
+            }
+            container.setItem(i, new ItemStack(item));
+        }
+        container.setChanged();
+        return true;
+    }
+
+    /** The modifier item ids baked into a gun, slot order, empties skipped. For tests and tooltips. */
+    public static List<ResourceLocation> bakedModifiers(ItemStack gun) {
+        if (!(gun.getItem() instanceof GunItem)) return List.of();
+        GunContainer container = new GunContainer(gun);
+        java.util.ArrayList<ResourceLocation> out = new java.util.ArrayList<>();
+        for (ItemStack item : container.getItems()) {
+            if (!item.isEmpty()) out.add(BuiltInRegistries.ITEM.getKey(item.getItem()));
+        }
+        return out;
+    }
+
+    /** Opens the modifier menu exactly like Iron's Arms' G packet would, mixin included. For game tests. */
+    public static void pressModifierKeyForTest(ServerPlayer player) {
+        io.redspace.irons_artifice.network.packets.ServerboundOpenModifierMenuPacket.handle(
+                io.redspace.irons_artifice.network.packets.ServerboundOpenModifierMenuPacket.INSTANCE,
+                fakeContext(player));
+    }
+
+    /** A payload context that only knows its player (everything else returns null). */
+    private static net.neoforged.neoforge.network.handling.IPayloadContext fakeContext(ServerPlayer player) {
+        return (net.neoforged.neoforge.network.handling.IPayloadContext) java.lang.reflect.Proxy.newProxyInstance(
+                ArtificeBridge.class.getClassLoader(),
+                new Class<?>[] {net.neoforged.neoforge.network.handling.IPayloadContext.class},
+                (proxy, method, args) -> method.getName().equals("player") ? player : null);
+    }
+
+    public static boolean isModifierMenuOpen(ServerPlayer player) {
+        return player.containerMenu instanceof GunModifierMenu;
     }
 
     // --- Dev / tests ----------------------------------------------------------------------------------

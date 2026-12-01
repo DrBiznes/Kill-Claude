@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -59,11 +58,6 @@ public final class GunKit {
             if (!stack.isEmpty()) out.add(stack);
         }
         return out;
-    }
-
-    public static ItemStack randomCommonModifier(RandomSource random) {
-        List<ResourceLocation> pool = GunTuning.COMMON_MODIFIERS;
-        return stack(pool.get(random.nextInt(pool.size())), 1);
     }
 
     /** Every modifier item Iron's Arms registers (for dev commands). */

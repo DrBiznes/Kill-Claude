@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 5;
+    public static final int BUILD_VERSION = 7;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -267,9 +267,19 @@ public final class PlaygroundBuilder {
                         buttonSub("clear", "killclaude arena clear"))),
                 new Console(new BlockPos(-3, Y, -31), Direction.WEST, Direction.NORTH, "kits", Blocks.BLUE_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_BLUE, List.of(
-                        buttonSub("duelist", "execute as @p run killclaude arena duelist"),
-                        buttonSub("gunslinger", "execute as @p run killclaude arena gunslinger"),
+                        // Starting sets (no classes, COMBAT §2.1). Each replaces the inventory.
+                        buttonSub("set_blade", "execute as @p run killclaude arena blade"),
+                        buttonSub("set_revolver", "execute as @p run killclaude arena revolver"),
+                        buttonSub("set_wand", "execute as @p run killclaude arena wand"),
+                        buttonSub("set_chakram", "execute as @p run killclaude arena chakram"))),
+                // Loot you'd find in a run (docs/m1b/arsenal.md): added to the inventory, nothing replaced.
+                new Console(new BlockPos(-7, Y, -31), Direction.WEST, Direction.NORTH, "arsenal", Blocks.YELLOW_CONCRETE.defaultBlockState(),
+                        ChatFormatting.GOLD, List.of(
+                        buttonSub("arsenal_builds", "execute as @p run killclaude arena give builds"),
                         buttonSub("guns", "execute as @p run killclaude arena give guns"),
+                        buttonSub("arsenal_spells", "execute as @p run killclaude arena give spells"),
+                        buttonSub("arsenal_weapons", "execute as @p run killclaude arena give weapons"),
+                        buttonSub("arsenal_refill", "execute as @p run killclaude arena give refill"),
                         button("ammo", "execute as @p run killclaude arena give ammo"))),
                 // To the left of the spawn (east).
                 new Console(new BlockPos(6, Y, -38), Direction.SOUTH, Direction.WEST, "player", Blocks.GREEN_CONCRETE.defaultBlockState(),
@@ -277,6 +287,7 @@ public final class PlaygroundBuilder {
                         buttonSub("heal", "execute as @p run killclaude arena heal"),
                         buttonSub("fight", "gamemode adventure @p"),
                         buttonSub("build", "gamemode creative @p"),
+                        buttonSub("clear_inv", "clear @p"),
                         buttonSub("rebuild", "killclaude playground rebuild"))),
                 // To the right of the spawn (west), on the edge of the physics yard.
                 new Console(new BlockPos(-14, Y, -32), Direction.NORTH, Direction.EAST, "physics", Blocks.PURPLE_CONCRETE.defaultBlockState(),

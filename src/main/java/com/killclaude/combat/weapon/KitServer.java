@@ -211,7 +211,8 @@ final class KitServer {
         swingFx(player, step, range);
 
         ServerLevel level = player.serverLevel();
-        for (LivingEntity target : KitTargeting.cone(player, range, arc)) {
+        List<LivingEntity> hits = KitTargeting.cone(player, range, arc);
+        for (LivingEntity target : hits) {
             Vec3 away = KitTargeting.away(player, target);
             DamageEvent event = DamageEvent.of(player, target, KcIds.ATK_BLADE_COMBO,
                             cleave ? DamageEvent.Kind.AREA : DamageEvent.Kind.MELEE, damage)
@@ -220,36 +221,68 @@ final class KitServer {
             Combat.api().damage(event);
             KitFx.particles(level, ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), cleave ? 8 : 4, 0.15, 0.3);
         }
+        if (!hits.isEmpty()) {
+            // The landing sound climbs with the combo; the spin lands heavy.
+            KitFx.sound(player, cleave ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG,
+                    cleave ? 0.9f : 0.7f, cleave ? 0.8f : (step == 1 ? 1.0f : 1.2f));
+        }
     }
 
+
+    /**
+     * Each hit reads on its own, Zelda-style, with no HUD (docs/m1b/arsenal.md §6): hit 1 slashes one way
+     * and down, hit 2 the other way and up, hit 3 is a full spin. The arc is drawn over a few ticks so it
+     * moves, and the pitch climbs with the combo.
+     */
     private static void swingFx(ServerPlayer player, int step, double range) {
         ServerLevel level = player.serverLevel();
         Vec3 forward = KitTargeting.horizontalLook(player);
-        // Looking up or down tilts where the sweep is drawn, so it sits where the player is aiming.
+        // Looking up or down tilts where the arc is drawn, so it sits where the player is aiming.
         double height = player.getBbHeight() * 0.55 - Mth.clamp(player.getXRot() / 90.0, -1.0, 1.0) * 0.8;
-        Vec3 centre = player.position().add(0, height, 0);
-        double reach = range * 0.5;
+        double reach = range * 0.85;
 
         if (step == 3) {
-            // The cleave draws three sweeps across its arc and a ring of teal at full reach.
-            for (int i = -1; i <= 1; i++) {
-                Vec3 dir = forward.yRot((float) Math.toRadians(i * 65.0));
-                KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(dir.scale(reach)), 1, 0, 0);
+            // The spin: a full teal circle drawn round the player over four ticks, sweeps on every side.
+            int points = 32, ticks = 4;
+            for (int t = 0; t < ticks; t++) {
+                int from = t * points / ticks, to = (t + 1) * points / ticks;
+                Runnable draw = () -> {
+                    if (!player.isAlive()) return;
+                    Vec3 centre = player.position().add(0, height, 0);
+                    for (int i = from; i < to; i++) {
+                        Vec3 dir = forward.yRot((float) Math.toRadians(-i * 360.0 / points));
+                        KitFx.particles(level, KitFx.TEAL, centre.add(dir.scale(reach)), 1, 0.02, 0);
+                        if (i % 8 == 0) KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(dir.scale(range * 0.55)), 1, 0, 0);
+                    }
+                };
+                if (t == 0) draw.run();
+                else com.killclaude.combat.arsenal.DelayedHits.later(t, draw);
             }
-            for (int deg = -100; deg <= 100; deg += 20) {
-                Vec3 dir = forward.yRot((float) Math.toRadians(deg));
-                KitFx.particles(level, KitFx.TEAL, centre.add(dir.scale(range * 0.9)), 1, 0.05, 0);
-            }
-            KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.35f);
-            KitFx.sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7f, 0.9f);
-        } else {
-            // Hits 1 and 2 come from alternate sides.
-            double side = step == 1 ? -20.0 : 20.0;
-            Vec3 dir = forward.yRot((float) Math.toRadians(side));
-            KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(dir.scale(reach)), 1, 0, 0);
-            KitFx.particles(level, KitFx.TEAL_SMALL, centre.add(dir.scale(range * 0.8)), 3, 0.25, 0);
-            KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, step == 1 ? 0.95f : 1.12f);
+            KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.85f);
+            KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5f, 1.8f);
+            return;
         }
+        // Hit 1 sweeps from the right, high to low; hit 2 from the left, low to high.
+        double fromDeg = step == 1 ? 60 : -60, toDeg = -fromDeg;
+        double fromY = step == 1 ? 0.45 : -0.35, toY = -fromY;
+        int points = 12, ticks = 3;
+        for (int t = 0; t < ticks; t++) {
+            int a = t * points / ticks, b = (t + 1) * points / ticks;
+            Runnable draw = () -> {
+                if (!player.isAlive()) return;
+                Vec3 centre = player.position().add(0, height, 0);
+                for (int i = a; i < b; i++) {
+                    double f = i / (double) (points - 1);
+                    Vec3 dir = forward.yRot((float) Math.toRadians(fromDeg + (toDeg - fromDeg) * f));
+                    Vec3 p = centre.add(dir.scale(reach)).add(0, fromY + (toY - fromY) * f, 0);
+                    KitFx.particles(level, i == points / 2 ? KitFx.TEAL_BIG : KitFx.TEAL, p, 1, 0.01, 0);
+                }
+                if (a <= points / 2 && points / 2 < b) KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(forward.scale(range * 0.5)), 1, 0, 0);
+            };
+            if (t == 0) draw.run();
+            else com.killclaude.combat.arsenal.DelayedHits.later(t, draw);
+        }
+        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, step == 1 ? 1.0f : 1.15f);
     }
 
     private static void risingSlash(ServerPlayer player, State s, int now) {

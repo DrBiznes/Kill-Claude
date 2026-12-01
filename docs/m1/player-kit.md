@@ -31,7 +31,8 @@ Times are ticks (20 per second), distances blocks, speeds blocks per tick.
 | Combo reset | 16 after the last swing started (or swing cooldown + 7 if that is longer) |
 | Hits 1 and 2 | 12 damage, range 3.2, 110° arc, kind MELEE |
 | Hits 1 and 2 knockback | 0.35 away, 0.1 up |
-| Hit 3 (cleave) | 20 damage, range 3.8, 200° arc, kind AREA, hit-stop 3 |
+| Hit 3 (cleave) | 20 damage, range 3.8, **360° (a spin, since 2026-11-30)**, kind AREA, hit-stop 3 |
+| Combo feedback | No HUD pips (removed 2026-11-30). Arcs drawn over 3–4 ticks, alternate directions, rising pitch, own first-person hand motion per hit ([../m1b/arsenal.md](../m1b/arsenal.md) §6) |
 | Cleave knockback | 0.9 away, 0.25 up |
 | Cleave step | client adds 0.45 forward to its own velocity |
 | Point-blank | within 0.9 of the target's edge always hits, whatever the facing |

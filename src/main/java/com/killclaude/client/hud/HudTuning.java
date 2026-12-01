@@ -12,14 +12,6 @@ public final class HudTuning {
     public static final int RED = 0xFFDC3030;
 
     // ---- Crosshair-adjacent ---------------------------------------------------------------
-    /** Combo pips: three, under the crosshair. */
-    public static final int COMBO_PIP_WIDTH = 5;
-    public static final int COMBO_PIP_HEIGHT = 2;
-    public static final int COMBO_PIP_GAP = 2;
-    public static final int COMBO_OFFSET_Y = 15;
-    public static final int COMBO_COLOR_OFF = 0x40000000;
-    public static final int COMBO_COLOR_ON = 0xC0FFFFFF;
-    public static final int COMBO_COLOR_FINISHER = 0xD0FFD23A;
 
     // ---- Mobility strip (right of the hotbar, §2b) ------------------------------------------
     /** Gap between the hotbar's right edge and the first slot. */

@@ -88,23 +88,8 @@ final class CombatHud {
         int cx = w / 2;
         int cy = h / 2;
 
-        int combo = Mth.clamp(ClientCombatState.comboStep, 0, 3);
-        if (combo > 0 || holdingBlade(player)) {
-            int pw = HudTuning.COMBO_PIP_WIDTH;
-            int total = 3 * pw + 2 * HudTuning.COMBO_PIP_GAP;
-            int x0 = cx - total / 2;
-            int y0 = cy + HudTuning.COMBO_OFFSET_Y;
-            int lit = combo >= 3 ? HudTuning.COMBO_COLOR_FINISHER : HudTuning.COMBO_COLOR_ON;
-            for (int i = 0; i < 3; i++) {
-                int x = x0 + i * (pw + HudTuning.COMBO_PIP_GAP);
-                g.fill(x, y0, x + pw, y0 + HudTuning.COMBO_PIP_HEIGHT, i < combo ? lit : HudTuning.COMBO_COLOR_OFF);
-            }
-        }
-    }
-
-    private static boolean holdingBlade(LocalPlayer player) {
-        ItemStack held = player.getMainHandItem();
-        return !held.isEmpty() && KcIds.BLADE.equals(BuiltInRegistries.ITEM.getKey(held.getItem()));
+        // Nothing here now. The Blade combo is read from the swing itself, Zelda-style: alternate slash
+        // directions, a sweep arc, rising pitch and a spin on hit 3 (docs/m1b/arsenal.md §6). The pips are gone.
     }
 
     // ---- Draw helpers ---------------------------------------------------------------------

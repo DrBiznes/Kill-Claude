@@ -27,6 +27,7 @@ public final class KillClaudeClient {
 
         KitClient.init(modBus);
         GunClient.init();
+        com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         EnemyClient.init(modBus);
         HudClient.init(modBus);
         PlaygroundAutoJoin.init();

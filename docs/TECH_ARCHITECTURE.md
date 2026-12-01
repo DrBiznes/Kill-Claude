@@ -120,7 +120,9 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
 | `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
 | `combat/spell/**` | Wands, spellbooks, scrolls: `SpellDef` (school, cast type, numbers) + handler per spell |
-| `run/classes` → `run/kits` | Starting item sets. There are no classes (COMBAT §2.1); the code still says `StartingClass` and the rename is pending |
+| `run/kits` | Starting item sets (`StartingSet`). There are no classes (COMBAT §2.1) |
+| `combat/arsenal/**` | Shared input path for our own weapons and spell items (`ActionItem`), delayed-hit queue |
+| `combat/thrown/**` | Chakram and grenades |
 
 - **Gun builds.** A build is a gun stack with a modifier set written by us, plus a name, lore and
   rarity. Builds are data (`GunBuild`: frame id, modifier ids, name key, rarity) resolved through
@@ -244,10 +246,11 @@ M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothin
 | Slice | Status |
 |---|---|
 | 1. Iron's Arms dependency, bullet damage → pipeline, aim clamp, starter ammo, `ON_SHOT`/`ON_RELOAD`/`ON_EMPTY`, G gated on room clear, classes `duelist`/`gunslinger` (`engineer` removed with the Repeater) via `/killclaude arena <class>`, `/killclaude arena give guns\|ammo\|modifiers\|item`, armour → `DAMAGE_REDUCTION`, `combat/kit` → `combat/weapon` | **Done 2026-11-21, awaiting playtest** ([m1b/guns.md](m1b/guns.md)) |
-| 1a. Plan change 2026-11-30: lock the modifier screen in every zone (drop the "room clear" rule), remove `arena give modifiers` from play kits, first gun builds as baked modifier sets, rename class → starting set in code and commands | Next |
+| 1a. Plan change 2026-11-30: lock the modifier screen in every zone (drop the "room clear" rule), remove `arena give modifiers` from play kits, first gun builds as baked modifier sets, rename class → starting set in code and commands | **Done 2026-11-30, awaiting playtest**: mixin lock, 30 builds, `run/kits/StartingSet` ([m1b/arsenal.md](m1b/arsenal.md)) |
+| 1b. The arsenal: action-item input path, Chakram, 2 grenades, 5 wands, 3 spellbooks, 4 scrolls, Blade combo feel (no pips) | **Done 2026-11-30, awaiting playtest** ([m1b/arsenal.md](m1b/arsenal.md)) |
 | 2. Token Stream (our first gun on the API, own art) | After 1a |
-| 3. Chakram (Chakram set) | — |
-| 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | — |
+| 3. Chakram (Chakram set) | Done in 1b |
+| 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | Done in 1b (more than planned) |
 | 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | — |
 | 6. Slam, Wall Kick, Leap + `arena grant` | — |
 

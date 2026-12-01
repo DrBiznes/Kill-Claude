@@ -30,17 +30,7 @@ public final class GunTuning {
 
     public static final ResourceLocation BULLET = artifice("bullet");
 
-    /**
-     * Claude's first-guess "common" modifier pool (Iron's Arms has no rarity): plain stat changes that
-     * work in a combat zone. Tune at playtest.
-     */
-    public static final List<ResourceLocation> COMMON_MODIFIERS = List.of(
-            artifice("gun_oil_modifier"),            // reload +25%
-            artifice("hair_trigger_modifier"),       // fire rate +50%
-            artifice("steel_core_modifier"),         // +2 piercing
-            artifice("lead_core_modifier"),          // +25% damage, slower fire and reload
-            artifice("overcharged_powder_modifier"), // +15% damage, faster bullets, more recoil
-            artifice("wind_chamber_modifier"));      // halves the in-air accuracy penalty
+    // halves the in-air accuracy penalty
 
     // --- Damage conversion ---------------------------------------------------------------------------
 
@@ -66,11 +56,6 @@ public final class GunTuning {
      * aimed somewhere the player isn't looking.
      */
     public static final double AIM_TOLERANCE_DEGREES = 20.0;
-
-    // --- Modifier screen ------------------------------------------------------------------------------
-
-    /** G (Iron's Arms modifier screen) is refused while a live enemy is this close. Stand-in for "room clear" until M2 rooms. */
-    public static final double ROOM_RADIUS = 48.0;
 
     /** Bullets handed out with the arena gun loadouts. */
     public static final int ARENA_BULLETS = 128;
