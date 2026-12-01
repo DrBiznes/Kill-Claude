@@ -31,7 +31,7 @@ final class AirJumpClient {
     /** Rising slash refund. */
     static void refill() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && CombatZones.isCombatZone(player)) ClientCombatState.airJumpsLeft = KitTuning.AIR_JUMPS_CLIENT;
+        if (player != null && CombatZones.isCombatZone(player)) ClientCombatState.airJumpsLeft = ClientCombatState.airJumpsMax;
     }
 
     static void preTick() {
@@ -39,7 +39,8 @@ final class AirJumpClient {
         groundedAtTickStart = player != null && player.onGround();
     }
 
-    static void postTick() {
+    /** @param pressTaken a movement upgrade (Wall Kick) already used this tick's jump press */
+    static void postTick(boolean pressTaken) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             reset();
@@ -55,11 +56,11 @@ final class AirJumpClient {
             return;
         }
         if (player.onGround()) {
-            ClientCombatState.airJumpsLeft = KitTuning.AIR_JUMPS_CLIENT;
+            ClientCombatState.airJumpsLeft = ClientCombatState.airJumpsMax;
             return;
         }
         // Holding space never fires it: only a new press, and not the press that left the ground.
-        if (!freshPress || groundedAtTickStart || ClientCombatState.airJumpsLeft <= 0) return;
+        if (!freshPress || pressTaken || groundedAtTickStart || ClientCombatState.airJumpsLeft <= 0) return;
         if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isFallFlying()
                 || player.isPassenger() || player.isInWater() || player.isInLava() || player.onClimbable()) return;
 

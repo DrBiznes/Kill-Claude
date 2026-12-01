@@ -23,12 +23,18 @@ public final class KcNetwork {
     // Server-side hooks. OWNER: player-kit agent assigns both.
     public static volatile BiConsumer<ActionInputPayload, ServerPlayer> onActionInput = (payload, player) -> {};
     public static volatile BiConsumer<AirJumpPayload, ServerPlayer> onAirJump = (payload, player) -> {};
+    /** OWNER: player-kit agent (movement upgrades). */
+    public static volatile BiConsumer<MovePayload, ServerPlayer> onMove = (payload, player) -> {};
 
     // Client-side hooks. Assigned only from client entry code.
     /** OWNER: HUD agent (damage numbers, hit-stop). */
     public static volatile Consumer<HitFeedbackPayload> onHitFeedback = payload -> {};
     /** Wired by KillClaudeClient into ClientCombatState. */
     public static volatile Consumer<CooldownPayload> onCooldown = payload -> {};
+    /** Wired by KillClaudeClient into ClientCombatState. */
+    public static volatile Consumer<MovesPayload> onMoves = payload -> {};
+    /** OWNER: HUD agent (locator bar). */
+    public static volatile Consumer<LocatorPayload> onLocator = payload -> {};
 
     /**
      * Sends a payload to one player, skipping connections that never negotiated our channels
@@ -48,6 +54,11 @@ public final class KcNetwork {
         registrar.playToServer(AirJumpPayload.TYPE, AirJumpPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onAirJump.accept(payload, player);
         });
+        registrar.playToServer(MovePayload.TYPE, MovePayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onMove.accept(payload, player);
+        });
+        registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
+        registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
         registrar.playToClient(CooldownPayload.TYPE, CooldownPayload.CODEC, (payload, ctx) -> onCooldown.accept(payload));
     }

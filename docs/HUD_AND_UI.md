@@ -15,7 +15,9 @@ hotbar and font.
      The custom 100-HP bar is retired.
    - The hotbar, item cooldown sweep, item bars, stack counts, selected-item name, chat, effects,
      titles and boss bar all stay.
-   - We still hide XP in combat zones. It means nothing in a run.
+   - We still hide XP in combat zones. It means nothing in a run, and we won't make it a mechanic:
+     heart containers are the only levelling and Tokens the only currency (COMBAT §2.10). Its slot
+     holds the **locator bar** (§2a).
 2. **Vanilla-native art for everything we add.** Use vanilla GUI sprites (or ones drawn in their style),
    the vanilla pixel font with its shadow, and grey inventory-style panels with the bevelled
    light/dark edge. No flat colour rectangles, no custom fonts. If a widget would look out of place
@@ -29,8 +31,9 @@ hotbar and font.
    - offhand shield charge = item bar;
    - gun magazine = Iron's Arms' ammo HUD.
 4. **The centre belongs to the fight.** Only crosshair widgets go near it: Iron's Arms' reload and
-   spread crosshair, our charge bar, combo pips and air-jump pips. They get redrawn as small vanilla-style
-   sprites in the manner of the attack indicator.
+   spread crosshair, our charge bar and combo pips. They get redrawn as small vanilla-style
+   sprites in the manner of the attack indicator. **Movement does not go there** (decided
+   2026-11-30, user): it lives with the items, in the mobility strip beside the hotbar (§2b).
 5. **Colour language is reserved.** No orange, blue, purple or white floor-outline look for
    decoration. Player things are teal; warnings are red.
 6. **Scales with GUI scale; positions configurable** client-side.
@@ -49,9 +52,10 @@ hotbar and font.
 |                                 pips                                        |
 |                                                                              |
 |                     [ Iron's Arms ammo ]                                    |
-|               ♥♥♥♥♥♥♥♥♥♥  (rows grow)      ▒▒▒▒▒▒▒▒▒▒ food                 |
+|               ♥♥♥♥♥♥♥♥♥♥  (rows grow)  24  ▒▒▒▒▒▒▒▒▒▒ food                 |
 |               armour                              air                       |
-|     tokens    [ vanilla hotbar ]                                           |
+|               [=====☻=========▣========]  locator bar (XP bar slot)        |
+|     tokens    [ vanilla hotbar ]  [^^][|↗][↓][⌒]  mobility strip          |
 +------------------------------------------------------------------------------+
 ```
 
@@ -65,6 +69,64 @@ hotbar and font.
 | Party frames | Teammates' head, hearts, downed/ghost state | Top-left (co-op only) | Player head + mini heart row |
 | Guardian / boss bar | Name + HP | Vanilla boss-bar slot | Vanilla boss bar |
 | Minimap | §3 | Top-right, **below the vanilla effect icons** | Map-item-style frame |
+| Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
+| Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
+
+## 2a. Locator bar (decided 2026-11-30)
+
+The XP bar's slot holds a locator bar, after the one vanilla added in 1.21.6. We are on 1.21.1, so
+it is ours (`client/hud/LocatorBar`, fed by `run/Locator`). The minimap answers "where am I"; the
+locator answers "which way do I turn".
+
+**What it shows.**
+- **Teammates:** every other player in the zone, as their face with a teal border. A downed
+  teammate's border blinks red and draws on top of everything else: in co-op, "where do I go to revive"
+  matters more than anything else on the bar.
+- **Objectives:** at most **2** at once, the nearest. Icons: Guardian door (red skull), big chest,
+  exit. The run or layout code adds them once the party knows about them (door seen, chest found);
+  the locator never reveals what the map hasn't.
+- Nothing to show → the bar is hidden. Solo with no objectives, the slot is empty.
+
+**How to read it.**
+- The bar spans **60° either side** of where you look; the centre notch is straight ahead.
+- Further round than that, a marker **pins to the bar's end** with a pointer, so you know which way to
+  turn. Behind you still reads as "turn left" or "turn right".
+- **Up/down arrow** when the target is more than 20° above or below and 3+ blocks off level.
+- Markers more than 48 blocks away are dimmed.
+- **Distance in the level number's place.** Look straight at a marker (within 6 px of the centre) and
+  its distance in blocks shows where the XP level number goes, in the vanilla outlined number style:
+  teal for a teammate, red for a downed one or the Guardian, white otherwise. It's only a number,
+  because that slot is narrow between the hearts and the food.
+
+**Data.** The server sends the list every 4 ticks while it isn't empty (`LocatorPayload`), then
+one empty update. Teammates the client has loaded are drawn at their smooth client position.
+
+## 2b. Mobility strip (decided 2026-11-30)
+
+Movement state sits beside the items, not at the crosshair (user call): a row of 22×22 slots drawn
+in the hotbar's style (black edge, grey bevel, dark see-through well), level with the hotbar and
+4 px to its right. For a left-handed player holding an offhand item, the strip
+moves past the offhand slot.
+
+**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap once
+owned. Each slot has three looks:
+
+| Look | Meaning |
+|---|---|
+| **Ready**: bright icon, teal frame, a 160 ms pop as it turns ready | Your input would do it *right now* |
+| **Idle**: icon at 75% | Owned, not possible this instant |
+| **Spent**: icon at 30% | Used up (air jumps gone) or on cooldown |
+
+| Move | Ready when | Extra |
+|---|---|---|
+| Double Jump | Airborne with jumps left | With more than 1 air jump, a stack-count number shows jumps left (red at 0) |
+| Wall Kick | Airborne, touching a wall you didn't just kick off | |
+| Slam | Airborne, 2+ blocks above the floor | Item-bar style height bar while airborne (teal once high enough, full at 12 blocks: the shockwave stops growing there) |
+| Leap | On the ground, sprinting, off cooldown | Vanilla item-cooldown veil while on cooldown |
+
+The strip also teaches the input combos. We have no keybinds, so a slot lighting up the moment a combo
+becomes possible is how players find the moves. The Iron's Arms ammo counter sits in the bottom-right
+corner; check at narrow GUI widths that it doesn't collide with a full strip.
 
 ## 3. Minimap (decided 2026-11-16)
 
@@ -147,5 +209,11 @@ so leave it alone unless it collides with three heart rows.
 3. **Minimap v1 (M3):** layer-graph payload, fog of war, markers, co-op reveal.
 4. **The rest (M3):** tokens and shops land in M3; with them come the pickup toast, party frames, the
    Engagement bar, and the crosshair widgets redrawn as vanilla-style sprites.
-
-M1b and M1c add no HUD beyond what their items carry on the hotbar.
+5. **Locator bar + mobility strip — done 2026-11-30, awaiting playtest.**
+   - Locator bar (§2a) with teammates and objective marks; the playground's Locator console places
+     stand-in teammates and objectives.
+   - Mobility strip (§2b). The old cyan air-jump squares at the crosshair are gone.
+   - First versions of Wall Kick, Slam and Leap exist so the strip has real moves to show
+     (COMBAT §2.5). The playground's Moves console grants them.
+   - Sprites are drawn by `art/gui/hud_sprites.py` into `textures/gui/sprites/hud/`; edit the
+     script, not the PNGs.

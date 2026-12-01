@@ -1,6 +1,8 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Move;
+import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
@@ -156,6 +158,26 @@ public final class PlaygroundSelfTest {
             else KillClaude.LOGGER.error("[selftest] FAIL platforms/plat_stop left {} bodies", left);
         });
         then(5, PlaygroundSelfTest::logBodies);
+
+        // Moves console and course, then the locator console, from the hub's north edge looking north.
+        view(30, -2.0, Playground.STAND_Y, -38.5, 180, 15, false);
+        for (String id : new String[] {"moves_wall_kick", "moves_slam", "moves_leap", "moves_none", "moves_all", "moves_air_jump"}) {
+            press(buttons, "moves/" + id, 15);
+        }
+        then(5, player -> {
+            boolean all = true;
+            for (Move move : Move.values()) all &= MoveServer.has(player, move);
+            if (all && MoveServer.extraAirJumps(player) == 1) KillClaude.LOGGER.info("[selftest] PASS moves: all three owned, 2 air jumps");
+            else KillClaude.LOGGER.error("[selftest] FAIL moves: all owned {}, extra air jumps {}", all, MoveServer.extraAirJumps(player));
+        });
+        view(40, -2.0, Playground.STAND_Y, -38.5, 180, 15, false);
+        for (String id : new String[] {"loc_teammates", "loc_downed", "loc_guardian", "loc_chest", "loc_exit"}) press(buttons, "locator/" + id, 15);
+        // Face each way so the screenshots show the bar from different headings.
+        view(40, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+        view(40, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 90, 8, false);
+        view(40, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 180, -20, false);
+        press(buttons, "locator/loc_clear", 15);
+        press(buttons, "moves/moves_none", 10);
 
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);

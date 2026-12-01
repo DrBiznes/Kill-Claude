@@ -55,7 +55,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 | F | Vanilla swap with offhand |
 | R | Reload the held gun (Iron's Arms binding) |
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
-| Sneak in air / Sneak + jump | Slam / Leap once found (§2.5) |
+| Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 The M1 Ability (R), Tool (F) and Movement (Left Ctrl) keys are removed. There's no Interrupt key
 either: it is a scroll.
@@ -300,7 +300,7 @@ and later rooms are built around them.
 | **Double Jump** | Space in the air | Second jump | Always |
 | **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
 | **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
-| **Leap** | Jump while sneaking, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
+| **Leap** | Jump while sprinting, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
 **Upgrades (Slam, Wall Kick, Leap).**
@@ -319,8 +319,24 @@ and later rooms are built around them.
 teleport in the look direction), and the Hookshot (§2.7). They're never required on the main path
 unless the layer gave them.
 
-Open for playtest: Leap on sneak + jump may misfire for players who sneak to a ledge and then jump.
-If it does, move Leap to "jump right after a sprint-sneak tap".
+Leap is **sprint + jump** (user call 2026-11-30, replacing sneak + jump, which misfired for players
+who sneak to a ledge and then jump). Once you have Leap, every sprint jump off cooldown is a Leap;
+during the cooldown a sprint jump is the vanilla one. Open for playtest: whether that takes away
+plain sprint-jumping that players still want.
+
+**v0 in code (2026-11-30).** Built so the HUD's mobility strip (HUD_AND_UI §2b) has real moves to
+show. The playground grants them; the big chest comes with the run module. Client-predicted like
+Double Jump (`combat/weapon/client/MoveClient`); the server checks ownership and deals the landing
+damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first guesses.
+- **Wall Kick:** a wall within 0.2 blocks of your side. Kicks up and away, with a slow fall for
+  8 ticks. Not the same wall face twice in a row until you land, so a two-wall shaft is climbable
+  by alternating sides but one wall is not. It takes the jump press, so it never also spends the air jump.
+- **Slam:** a fresh sneak press, 2+ blocks above the floor. Drops at 1.6 blocks/tick. Shockwave
+  damage 10 + 2 per block fallen, radius 2 + 0.25 per block, both capped at 12 blocks of fall.
+- **Leap:** a ground jump while sprinting becomes a lunge in the look direction. **1.5 s cooldown**
+  (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
+  damage in a 2-block radius.
+- Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
 
 ### 2.6 Interrupt (our "blank", a scroll)
 

@@ -29,6 +29,7 @@ public final class HudClient {
         modBus.addListener(RegisterGuiLayersEvent.class, HudClient::registerLayers);
 
         KcNetwork.onHitFeedback = HudClient::onHitFeedback;
+        KcNetwork.onLocator = LocatorBar::accept;
 
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(RenderGuiLayerEvent.Pre.class, VanillaHudHider::onLayerPre);
@@ -45,6 +46,7 @@ public final class HudClient {
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, KcIds.id("hurt_vignette"), CombatHud::renderVignette);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, KcIds.id("combat_hud"), CombatHud::renderHud);
+        event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, KcIds.id("locator_bar"), CombatHud::renderLocator);
     }
 
     /** Runs on the client main thread (KcNetwork contract). */
@@ -70,6 +72,7 @@ public final class HudClient {
         DamageNumbers.clear();
         ImpactFx.reset();
         CombatHud.reset();
+        LocatorBar.reset();
         VanillaHudHider.restoreIndicator();
     }
 }

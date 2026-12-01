@@ -1,6 +1,9 @@
 package com.killclaude.world;
 
 import com.killclaude.KcIds;
+import com.killclaude.combat.Move;
+import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.run.Locator;
 import com.killclaude.physics.PhysicsProps;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PlatformProps;
@@ -48,7 +51,105 @@ final class PlaygroundCommands {
                 .then(platform)
                 .then(Commands.literal("kick").executes(PlaygroundCommands::kick))
                 .then(Commands.literal("clear").executes(PlaygroundCommands::clear))
-                .then(Commands.literal("bodies").executes(PlaygroundCommands::bodies));
+                .then(Commands.literal("bodies").executes(PlaygroundCommands::bodies))
+                .then(moves())
+                .then(locator());
+    }
+
+    // ---- Moves console: grant movement upgrades (in a run, the layer's big chest does) -------
+
+    private static LiteralArgumentBuilder<CommandSourceStack> moves() {
+        LiteralArgumentBuilder<CommandSourceStack> moves = Commands.literal("moves");
+        for (Move move : Move.values()) moves.then(Commands.literal(move.id()).executes(ctx -> toggleMove(ctx, move)));
+        return moves
+                .then(Commands.literal("all").executes(ctx -> allMoves(ctx, true)))
+                .then(Commands.literal("none").executes(ctx -> allMoves(ctx, false)))
+                .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps));
+    }
+
+    private static @Nullable ServerPlayer playgroundPlayer(CommandSourceStack source) {
+        if (playground(source) == null) return null;
+        ServerPlayer player = source.getPlayer();
+        if (player == null) source.sendFailure(Component.translatable("killclaude.playground.error.no_player"));
+        return player;
+    }
+
+    private static int toggleMove(CommandContext<CommandSourceStack> ctx, Move move) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        boolean had = MoveServer.has(player, move);
+        if (had) MoveServer.revoke(player, move);
+        else MoveServer.grant(player, move);
+        ctx.getSource().sendSuccess(() -> Component.translatable(had ? "killclaude.playground.moves.off" : "killclaude.playground.moves.on",
+                Component.translatable("killclaude.move." + move.id())), true);
+        return 1;
+    }
+
+    private static int allMoves(CommandContext<CommandSourceStack> ctx, boolean on) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        for (Move move : Move.values()) {
+            if (on) MoveServer.grant(player, move);
+            else MoveServer.revoke(player, move);
+        }
+        if (!on) MoveServer.setExtraAirJumps(player, 0);
+        ctx.getSource().sendSuccess(() -> Component.translatable(on ? "killclaude.playground.moves.all" : "killclaude.playground.moves.none"), true);
+        return 1;
+    }
+
+    /** Air jumps 1, 2, 3, then back to 1. */
+    private static int cycleAirJumps(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        int extra = (MoveServer.extraAirJumps(player) + 1) % 3;
+        MoveServer.setExtraAirJumps(player, extra);
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.air_jumps", 1 + extra), true);
+        return 1;
+    }
+
+    // ---- Locator console: test marks for the locator bar -------------------------------------
+
+    private static LiteralArgumentBuilder<CommandSourceStack> locator() {
+        return Commands.literal("locator")
+                .then(Commands.literal("teammates").executes(ctx -> {
+                    ServerLevel level = playground(ctx.getSource());
+                    if (level == null) return 0;
+                    int n = PlaygroundMarkers.teammates(level);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.locator.teammates", n), true);
+                    return n;
+                }))
+                .then(Commands.literal("downed").executes(ctx -> {
+                    if (playground(ctx.getSource()) == null) return 0;
+                    Boolean downed = PlaygroundMarkers.toggleDowned();
+                    if (downed == null) {
+                        ctx.getSource().sendFailure(Component.translatable("killclaude.playground.locator.no_teammate"));
+                        return 0;
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.translatable(downed
+                            ? "killclaude.playground.locator.downed" : "killclaude.playground.locator.up"), true);
+                    return 1;
+                }))
+                .then(objective("guardian", Locator.Kind.GUARDIAN, PlaygroundMarkers.GUARDIAN_SPOT))
+                .then(objective("chest", Locator.Kind.CHEST, PlaygroundMarkers.CHEST_SPOT))
+                .then(objective("exit", Locator.Kind.EXIT, PlaygroundMarkers.EXIT_SPOT))
+                .then(Commands.literal("clear").executes(ctx -> {
+                    ServerLevel level = playground(ctx.getSource());
+                    if (level == null) return 0;
+                    int n = PlaygroundMarkers.clear(level);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.locator.clear", n), true);
+                    return Math.max(n, 1);
+                }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> objective(String name, Locator.Kind kind, BlockPos at) {
+        return Commands.literal(name).executes(ctx -> {
+            ServerLevel level = playground(ctx.getSource());
+            if (level == null) return 0;
+            PlaygroundMarkers.objective(level, name, kind, at);
+            ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.locator.objective",
+                    Component.translatable("killclaude.playground.btn.loc_" + name), at.getX(), at.getY(), at.getZ()), true);
+            return 1;
+        });
     }
 
     /** Goes to the hub spawn. From another dimension only in playground dev mode, so a survival inventory can't wander in. */

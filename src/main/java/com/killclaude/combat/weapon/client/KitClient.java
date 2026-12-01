@@ -9,7 +9,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Client side of the player kit: input capture (LMB/RMB of the held weapon), double-jump prediction.
+ * Client side of the player kit: input capture (LMB/RMB of the held weapon), double-jump and movement-upgrade prediction.
  * No keybinds of its own: tools and movement are items or input combos. OWNER: player-kit agent.
  */
 public final class KitClient {
@@ -23,15 +23,20 @@ public final class KitClient {
             KitInputClient.onCooldown(payload);
         };
 
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> AirJumpClient.preTick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> {
+            AirJumpClient.preTick();
+            MoveClient.preTick();
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             KitInputClient.postTick();
-            AirJumpClient.postTick();
+            // Moves first: a Wall Kick takes the jump press, so it doesn't also spend the air jump.
+            AirJumpClient.postTick(MoveClient.postTick());
         });
         NeoForge.EVENT_BUS.addListener(KitInputClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             KitInputClient.reset();
             AirJumpClient.reset();
+            MoveClient.reset();
         });
     }
 }

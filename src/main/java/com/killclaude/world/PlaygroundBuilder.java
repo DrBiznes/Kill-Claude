@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 4;
+    public static final int BUILD_VERSION = 5;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -114,6 +114,8 @@ public final class PlaygroundBuilder {
         hub(level);
         yard(level);
         platformYard(level);
+        movesCourse(level);
+        PlaygroundMarkers.clear(level);
         consoles(level);
         ArenaBuilder.BuildState state = state(level);
         state.version = BUILD_VERSION;
@@ -210,6 +212,29 @@ public final class PlaygroundBuilder {
     }
 
     /**
+     * The moves course, north of the hub behind the moves console: a wall-kick shaft (left), a
+     * slam tower with a ladder (middle) and a leap gap between two raised pads (right).
+     */
+    private static void movesCourse(ServerLevel level) {
+        BlockState wall = Blocks.QUARTZ_BRICKS.defaultBlockState();
+        BlockState stone = Blocks.STONE_BRICKS.defaultBlockState();
+        // Wall-kick shaft: two walls 2 apart, 12 high, joined by a ledge at the top of the north end.
+        fill(level, -13, Y + 1, -55, -13, Y + 12, -46, wall);
+        fill(level, -10, Y + 1, -55, -10, Y + 12, -46, wall);
+        fill(level, -13, Y + 12, -57, -10, Y + 12, -56, wall);
+        fillGround(level, -12, -55, -11, -45, MARK);
+        // Slam tower: 3x3, 10 high, ladder on its south face.
+        fill(level, -2, Y + 1, -53, 0, Y + 10, -51, stone);
+        fill(level, -1, Y + 1, -50, -1, Y + 10, -50,
+                Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        // Leap gap: two pads 2 high with a 6-block gap that a plain jump does not clear.
+        fill(level, 6, Y + 1, -47, 9, Y + 2, -45, stone);
+        fill(level, 6, Y + 1, -57, 9, Y + 2, -54, stone);
+        fill(level, 5, Y + 1, -45, 5, Y + 1, -45, stone);
+        fillGround(level, 6, -53, 9, -48, SWEEP);
+    }
+
+    /**
      * @param first  ground position under the first button
      * @param along  direction the row runs in; chosen so the row reads left to right from where the player stands
      * @param facing direction the signs face, which is where the player stands
@@ -276,7 +301,24 @@ public final class PlaygroundBuilder {
                         buttonSub("plat_cargo", "killclaude playground platform cargo"),
                         buttonSub("plat_tokens", "killclaude playground platform tokens"),
                         buttonSub("plat_float", "killclaude playground platform float"),
-                        buttonSub("plat_stop", "killclaude playground platform stop"))));
+                        buttonSub("plat_stop", "killclaude playground platform stop"))),
+                // Behind the spawn (north edge of the hub), in front of the moves course.
+                new Console(new BlockPos(-12, Y, -41), Direction.EAST, Direction.SOUTH, "moves", Blocks.CYAN_CONCRETE.defaultBlockState(),
+                        ChatFormatting.DARK_AQUA, List.of(
+                        buttonSub("moves_wall_kick", "execute as @p run killclaude playground moves wall_kick"),
+                        buttonSub("moves_slam", "execute as @p run killclaude playground moves slam"),
+                        buttonSub("moves_leap", "execute as @p run killclaude playground moves leap"),
+                        buttonSub("moves_all", "execute as @p run killclaude playground moves all"),
+                        buttonSub("moves_none", "execute as @p run killclaude playground moves none"),
+                        buttonSub("moves_air_jump", "execute as @p run killclaude playground moves air_jump"))),
+                new Console(new BlockPos(-2, Y, -41), Direction.EAST, Direction.SOUTH, "locator", Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),
+                        ChatFormatting.BLUE, List.of(
+                        buttonSub("loc_teammates", "killclaude playground locator teammates"),
+                        buttonSub("loc_downed", "killclaude playground locator downed"),
+                        buttonSub("loc_guardian", "killclaude playground locator guardian"),
+                        buttonSub("loc_chest", "killclaude playground locator chest"),
+                        buttonSub("loc_exit", "killclaude playground locator exit"),
+                        buttonSub("loc_clear", "killclaude playground locator clear"))));
     }
 
     public static List<PlacedButton> placedButtons() {

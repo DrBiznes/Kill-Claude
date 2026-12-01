@@ -18,7 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 
 /**
- * The combat-zone HUD additions: crosshair-adjacent indicators and the hurt vignette. Everything
+ * The combat-zone HUD additions: crosshair-adjacent indicators, the mobility strip beside the
+ * hotbar, the locator bar in the XP bar's place, and the hurt vignette. Everything
  * else is vanilla: hearts, food, armour, air, and weapon cooldowns as the item cooldown sweep on the
  * hotbar (HUD_AND_UI §1). Animation runs on wall-clock time so it stays smooth regardless of tick
  * rate. Client thread only.
@@ -30,6 +31,7 @@ final class CombatHud {
 
     static void reset() {
         wasActive = false;
+        MobilityHud.reset();
     }
 
     private static boolean active(Minecraft mc) {
@@ -70,6 +72,14 @@ final class CombatHud {
         long now = Util.getMillis();
 
         if (mc.options.getCameraType().isFirstPerson()) renderCrosshairWidgets(g, player, w, h, now);
+        MobilityHud.render(g, player, w, h, now);
+    }
+
+    /** XP bar slot (the vanilla XP bar and level are hidden in zones): the locator bar. */
+    static void renderLocator(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!active(mc) || mc.player.isSpectator()) return;
+        LocatorBar.render(g, mc.player, g.guiWidth(), g.guiHeight(), delta.getGameTimeDeltaPartialTick(false), Util.getMillis());
     }
 
     // ---- Crosshair-adjacent ---------------------------------------------------------------
@@ -88,18 +98,6 @@ final class CombatHud {
             for (int i = 0; i < 3; i++) {
                 int x = x0 + i * (pw + HudTuning.COMBO_PIP_GAP);
                 g.fill(x, y0, x + pw, y0 + HudTuning.COMBO_PIP_HEIGHT, i < combo ? lit : HudTuning.COMBO_COLOR_OFF);
-            }
-        }
-
-        int jumps = Mth.clamp(ClientCombatState.airJumpsLeft, 0, HudTuning.AIR_PIP_MAX);
-        if (jumps > 0 && !player.onGround()) {
-            int ps = HudTuning.AIR_PIP_SIZE;
-            int total = jumps * ps + (jumps - 1) * HudTuning.AIR_PIP_GAP;
-            int x0 = cx - total / 2;
-            int y0 = cy + HudTuning.AIR_OFFSET_Y;
-            for (int i = 0; i < jumps; i++) {
-                int x = x0 + i * (ps + HudTuning.AIR_PIP_GAP);
-                g.fill(x, y0, x + ps, y0 + ps, HudTuning.AIR_COLOR);
             }
         }
     }

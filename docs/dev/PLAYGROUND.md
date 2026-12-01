@@ -45,6 +45,23 @@ player, purple physics, orange platforms.
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Rebuild playground |
 | **Physics** (right of spawn, at the yard) | Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
+| **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
+| **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+
+**The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
+watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
+
+| Piece | Where | Try |
+|---|---|---|
+| Wall-kick shaft | Left: two quartz walls 2 apart, 12 high, lantern floor | Jump in, then jump against alternate walls to climb. The Wall Kick slot lights while you touch a wall |
+| Slam tower | Middle: stone bricks, 10 high, ladder on the south face | Climb, jump off, sneak in the air. Watch the height bar fill; spawn enemies in the arena to feel the shockwave |
+| Leap gap | Right: two raised pads with a 6-block gap (terracotta floor) | Sprint along the near pad and jump. The Leap slot shows the cooldown veil afterwards |
+
+**The locator marks:** teammate A stands in the physics yard and teammate B on top of the lift tower
+(above you, so it gets the up arrow). Both are armour stands, invulnerable. Guardian is at the
+arena's far side, Big chest in the platform yard's far corner, Exit floating 24 blocks above the
+moves course. Each objective sits on a lodestone so you can see where it is. Only the nearest 2
+objectives show at once. Look straight at a marker to see its distance above the bar.
 
 **The platforms** (M1c slice 3, `physics/PlatformProps`). Pressing a platform's button again restarts
 it from the beginning of its path.
@@ -71,7 +88,8 @@ it from the beginning of its path.
 |---|---|
 | `world/Playground` | Ids, spawn, `enter`, dev-mode flag (`-Dkillclaude.dev.playground=true`) |
 | `world/PlaygroundBuilder` | Stamps hub, arena (`ArenaBuilder.stampOpen`), yard and consoles. `BUILD_VERSION` bump = rebuild on next login |
-| `world/PlaygroundCommands` | `/killclaude playground [rebuild\|prop <id>\|platform <id>\|kick\|clear\|bodies]` |
+| `world/PlaygroundCommands` | `/killclaude playground [rebuild\|prop <id>\|platform <id>\|kick\|clear\|bodies\|moves <id>\|locator <id>]` |
+| `world/PlaygroundMarkers` | Locator test marks: stand-in teammates and objective lodestones, all under the `playground/` mark prefix |
 | `world/PlaygroundEvents` | Dev mode: send players to the playground on login; mark the experimental-settings warning as answered |
 | `client/dev/PlaygroundAutoJoin` | Dev mode: create or open the save from the title screen |
 | `physics/PhysicsProps` | The test props (blocks stamped, then handed to `SableBridge`) |

@@ -19,6 +19,25 @@ public final class ClientCombatState {
     /** Blade combo step last performed (0 = none, 1..3). Set by the kit client for the HUD pips. */
     public static int comboStep;
 
+    // ---- Movement (server-synced ownership; context computed each tick by the kit client) ----
+    /** Air jumps per airtime, from the server's Stat.AIR_JUMPS. */
+    public static int airJumpsMax = 1;
+    /** Owned movement upgrades, {@code Move.bit()} mask. */
+    public static int moveMask;
+    /** True on the ticks where pressing the move's input would perform it. */
+    public static boolean wallKickReady;
+    public static boolean slamReady;
+    public static boolean leapReady;
+    /** Blocks between the feet and the floor while airborne (capped), 0 on the ground. */
+    public static double heightAboveFloor;
+    /** Leap cooldown, 0 = ready, 1 = just used. */
+    public static float leapCooldown;
+
+    public static void setMoves(int mask, int airJumps) {
+        moveMask = mask;
+        airJumpsMax = Math.max(0, airJumps);
+    }
+
     public static void setCooldown(ActionSlot slot, int totalTicks, int remainingTicks) {
         cooldownTotal[slot.ordinal()] = Math.max(totalTicks, 0);
         cooldownRemaining[slot.ordinal()] = Math.max(remainingTicks, 0);
@@ -50,5 +69,12 @@ public final class ClientCombatState {
         }
         airJumpsLeft = 0;
         comboStep = 0;
+        airJumpsMax = 1;
+        moveMask = 0;
+        wallKickReady = false;
+        slamReady = false;
+        leapReady = false;
+        heightAboveFloor = 0;
+        leapCooldown = 0;
     }
 }

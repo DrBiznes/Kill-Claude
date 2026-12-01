@@ -45,6 +45,8 @@ public final class KcIds {
     // Attack ids (DamageEvent.sourceId)
     public static final ResourceLocation ATK_BLADE_COMBO = id("blade_combo");
     public static final ResourceLocation ATK_BLADE_RISING = id("blade_rising");
+    public static final ResourceLocation ATK_SLAM = id("slam");
+    public static final ResourceLocation ATK_LEAP = id("leap");
     public static final ResourceLocation ATK_TOKEN_BITE = id("token_bite");
     public static final ResourceLocation ATK_CURSOR_BEAM = id("cursor_beam");
     public static final ResourceLocation ATK_SPINNER_SPIRAL = id("spinner_spiral");
