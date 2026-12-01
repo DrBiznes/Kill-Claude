@@ -87,6 +87,15 @@ public final class Frame {
         return p.roll(x(u, d), y(v), z(u, d), salt);
     }
 
+    /** The same in every skin of the room: for choices that change collision. */
+    public double shapeRoll(int u, int v, int d, int salt) {
+        return p.shapeRoll(x(u, d), y(v), z(u, d), salt);
+    }
+
+    public BlockState pick(Slot slot, int u, int v, int d) {
+        return p.pick(slot, x(u, d), y(v), z(u, d));
+    }
+
     /**
      * A kit stair. {@code high} is the side its full-height part is on.
      *

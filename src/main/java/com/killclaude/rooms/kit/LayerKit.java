@@ -4,6 +4,9 @@ import com.killclaude.rooms.kit.Frame.Rel;
 import com.killclaude.rooms.shell.ShellResult.ZoneArea;
 import com.killclaude.rooms.shell.Zone;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -14,6 +17,13 @@ import org.jetbrains.annotations.Nullable;
  * <p>The wall language is a tileable module: a pilaster with a base, a band and a capital that
  * step into the room, and between pilasters a panel recessed one block into the wall, with a
  * corbel in each corner. Special bays keep that frame and change what is in the recess.
+ *
+ * <p><b>Shape belongs to this class, looks to the kit</b> (ROOM_KIT §5, decided 2026-11-30). Every
+ * skin of a room must collide the same wherever a player can get to, recesses and pilaster steps
+ * included. So the module's numbers, the bay weights, the prop sizes and where the motif falls are
+ * fixed here, and a kit that overrides a piece may only swap a block for one with the same
+ * collision shape, or work behind a full-cube pane where nobody can go. Choices that change
+ * collision roll on {@code shapeRoll}, never {@code roll}. The bake's re-skin check enforces it.
  */
 public abstract class LayerKit {
     /** Fill every {@link Slot}. */
@@ -26,23 +36,15 @@ public abstract class LayerKit {
 
     // ---- Numbers every room on the layer shares -----------------------------------------------
 
-    public int pilasterWidth() {
-        return 1;
-    }
-
+    public static final int PILASTER_WIDTH = 1;
     /** Also the width of a door bay, so a door takes the place of exactly one panel. */
-    public int panelWidth() {
-        return 5;
-    }
+    public static final int PANEL_WIDTH = 5;
+    /** Every n-th panel of a wall is a light bay. */
+    public static final int LIGHT_EVERY = 3;
 
     /** The accent band's height above the floor: the door-head line, just over a 4-high socket. */
     public int bandHeight() {
         return 4;
-    }
-
-    /** Every n-th panel of a wall is a light bay. */
-    public int lightEvery() {
-        return 3;
     }
 
     /** No walkable block may be darker than this (ROOM_KIT §3b rule 9). */
@@ -55,8 +57,8 @@ public abstract class LayerKit {
         return 0;
     }
 
-    /** A weighted pick of a panel role from a number in [0, 1). */
-    public Roles.Bay pickBay(double unit) {
+    /** A weighted pick of a panel role from a number in [0, 1). The same for every kit: bays differ in collision. */
+    public static Roles.Bay pickBay(double unit) {
         if (unit < 0.52) return Roles.Bay.PLAIN;
         if (unit < 0.64) return Roles.Bay.ALCOVE;
         if (unit < 0.76) return Roles.Bay.WINDOW;
@@ -214,12 +216,34 @@ public abstract class LayerKit {
         }
     }
 
+    /** Free to the kit, as long as it collides like a plain panel: build behind a full-cube pane. */
     public void featureA(Frame f) {
         plain(f);
     }
 
-    public void featureB(Frame f) {
-        plain(f);
+    /**
+     * A shelf along the sill with things standing on it, under a lamp. The shape is fixed: full cubes
+     * along the sill, a full cube on top of the middle one and, more often with depth, on the others.
+     * A kit says what they are with {@link #shelf} and {@link #shelfTop}.
+     */
+    public final void featureB(Frame f) {
+        recess(f);
+        for (int u = 1; u < f.w - 1; u++) {
+            f.put(u, 1, 0, shelf(f, u));
+            if (u % 2 == 0 || f.shapeRoll(u, 2, 0, 19) < 0.4 + 0.6 * f.depth()) f.put(u, 2, 0, shelfTop(f, u));
+        }
+        f.put(f.mid(), f.h - 2, -1, Slot.GLASS);
+        f.put(f.mid(), f.h - 2, -2, Slot.LIGHT);
+    }
+
+    /** Feature B's shelf block at {@code u}. Must be a full cube. */
+    protected BlockState shelf(Frame f, int u) {
+        return f.pick(Slot.PLATFORM, u, 1, 0);
+    }
+
+    /** What stands on feature B's shelf at {@code u}. Must be a full cube. */
+    protected BlockState shelfTop(Frame f, int u) {
+        return f.pick(Slot.PILLAR, u, 2, 0);
     }
 
     // ---- Floors and ceilings -------------------------------------------------------------------
@@ -295,16 +319,74 @@ public abstract class LayerKit {
         }
     }
 
-    /** Called for every floor-level block that touches a wall, except in front of doors. {@code y} is where feet go. */
-    public void motif(Painter p, int x, int y, int z) {}
+    /**
+     * The motif's floor litter: the kit's {@code GROWTH} film on some of the floor blocks that touch
+     * a wall (never in front of doors), a trace by the hall and a border by the capstone. Which
+     * blocks get it is the room's roll, because even a carpet is collision; what it is, is the kit's.
+     * {@code y} is where feet go.
+     */
+    public final void motif(Painter p, int x, int y, int z) {
+        if (p.isAir(x, y, z) && p.shapeRoll(x, y, z, 13) < 0.03 + 0.45 * p.depth) p.set(x, y, z, Slot.GROWTH);
+    }
 
     // ---- Props ---------------------------------------------------------------------------------
 
-    /** @return width along the wall, depth into the room and height, or null if this kit has no such prop */
-    public int @Nullable [] propSize(Roles.Prop role) {
-        return null;
+    /**
+     * A prop's box: width along the wall, depth into the room and height. The same in every kit, and
+     * so is what collides inside it (ROOM_KIT §2b lists each prop's mould).
+     */
+    public static int[] propSize(Roles.Prop role) {
+        return switch (role) {
+            case TABLE -> new int[] {3, 2, 2};
+            case SEAT -> new int[] {1, 1, 1};
+            case STORAGE -> new int[] {2, 1, 3};
+            case MACHINE -> new int[] {2, 1, 2};
+            case GREENERY -> new int[] {1, 1, 2};
+            case SIGNAGE -> new int[] {1, 1, 1};
+            case CLUTTER -> new int[] {1, 1, 2};
+        };
     }
 
-    /** Draws a prop. In its frame, {@code d = 0} is the row of floor against the wall. */
-    public void prop(Roles.Prop role, Frame f) {}
+    /**
+     * Draws a prop to its mould. In its frame, {@code d = 0} is the row of floor against the wall.
+     * A kit overrides this to change the blocks, keeping each block's collision shape.
+     */
+    public void prop(Roles.Prop role, Frame f) {
+        switch (role) {
+            case TABLE -> {
+                // A top-slab counter three wide, a pot and a rod on it, a stair seat in front.
+                for (int u = 0; u < 3; u++) f.slab(u, 0, 0, true);
+                f.put(0, 1, 0, Blocks.FLOWER_POT.defaultBlockState());
+                f.put(2, 1, 0, Blocks.LIGHTNING_ROD.defaultBlockState());
+                f.stairs(1, 0, 1, Rel.FRONT, false);
+            }
+            case SEAT -> f.stairs(0, 0, 0, Rel.BACK, false);
+            case STORAGE -> {
+                // Two columns of two full cubes under a bottom slab.
+                for (int u = 0; u < 2; u++) {
+                    f.put(u, 0, 0, Slot.PLATFORM);
+                    f.put(u, 1, 0, Slot.PLATFORM);
+                    f.slab(u, 2, 0, false);
+                }
+            }
+            case MACHINE -> {
+                // Two columns of two full cubes.
+                for (int u = 0; u < 2; u++) {
+                    f.put(u, 0, 0, Slot.PLATFORM);
+                    f.put(u, 1, 0, Slot.GLASS);
+                }
+            }
+            case GREENERY -> {
+                // A full cube with a flower pot on it.
+                f.put(0, 0, 0, Slot.PLATFORM);
+                f.put(0, 1, 0, Blocks.FLOWER_POT.defaultBlockState());
+            }
+            case SIGNAGE -> { }
+            case CLUTTER -> {
+                // A full cube with three candles on it.
+                f.put(0, 0, 0, Slot.PILLAR);
+                f.put(0, 1, 0, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3));
+            }
+        }
+    }
 }

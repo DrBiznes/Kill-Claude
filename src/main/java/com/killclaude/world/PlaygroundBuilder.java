@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 12;
+    public static final int BUILD_VERSION = 14;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -292,6 +292,8 @@ public final class PlaygroundBuilder {
                 // To the right of the spawn (west), on the edge of the physics yard.
                 new Console(new BlockPos(-14, Y, -32), Direction.NORTH, Direction.EAST, "physics", Blocks.PURPLE_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_PURPLE, List.of(
+                        buttonSub("tool_use", "execute as @p run killclaude playground tool"),
+                        buttonSub("yard_targets", "killclaude playground targets"),
                         button("crate", "killclaude playground prop crate"),
                         buttonSub("weight", "killclaude playground prop weight"),
                         buttonSub("big_crate", "killclaude playground prop big_crate"),
@@ -323,11 +325,15 @@ public final class PlaygroundBuilder {
                         buttonSub("moves_none", "execute as @p run killclaude playground moves none"),
                         buttonSub("moves_air_jump", "execute as @p run killclaude playground moves air_jump"))),
                 // Behind the spawn, far right: baked rooms, stamped north of the moves course (ROOM_KIT §12).
-                new Console(new BlockPos(6, Y, -41), Direction.EAST, Direction.SOUTH, "rooms", Blocks.LIME_CONCRETE.defaultBlockState(),
+                // The first three are the Onboarding skin, the next three the same rooms in the Workshop greybox.
+                new Console(new BlockPos(5, Y, -41), Direction.EAST, Direction.SOUTH, "rooms", Blocks.LIME_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_GREEN, List.of(
-                        buttonSub("room_specimen", "execute as @p run killclaude room load dev/specimen"),
-                        buttonSub("room_specimen_deep", "execute as @p run killclaude room load dev/specimen_deep"),
-                        buttonSub("room_arena", "execute as @p run killclaude room load dev/arena"),
+                        buttonSub("room_specimen", "execute as @p run killclaude room load dev/specimen onboarding"),
+                        buttonSub("room_specimen_deep", "execute as @p run killclaude room load dev/specimen_deep onboarding"),
+                        buttonSub("room_arena", "execute as @p run killclaude room load dev/arena onboarding"),
+                        buttonSub("room_specimen_ws", "execute as @p run killclaude room load dev/specimen workshop"),
+                        buttonSub("room_specimen_deep_ws", "execute as @p run killclaude room load dev/specimen_deep workshop"),
+                        buttonSub("room_arena_ws", "execute as @p run killclaude room load dev/arena workshop"),
                         buttonSub("room_wave", "killclaude room wave"),
                         buttonSub("room_markers", "killclaude room markers"))),
                 new Console(new BlockPos(-2, Y, -41), Direction.EAST, Direction.SOUTH, "locator", Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),

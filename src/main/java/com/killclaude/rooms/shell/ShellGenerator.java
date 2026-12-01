@@ -58,7 +58,7 @@ public final class ShellGenerator {
         volumes(r, p);
         Long2IntOpenHashMap faces = faces(r);
         traceRuns(r, faces);
-        layout(shell, r, kit, p.seed);
+        layout(shell, r, kit, p.shapeSeed);
         areas(shell, r, kit);
         for (ZoneArea area : r.areas) {
             kit.floor(p, area);
@@ -183,7 +183,7 @@ public final class ShellGenerator {
                     run.z(mid) + out.getStepZ() * (ENVELOPE - 1), out, spec.zone()));
         }
 
-        int pilaster = kit.pilasterWidth(), panel = kit.panelWidth();
+        int pilaster = LayerKit.PILASTER_WIDTH, panel = LayerKit.PANEL_WIDTH;
         for (Run run : r.runs) {
             byte[] mark = new byte[run.length];
             Map<Integer, String> runDoors = doors.getOrDefault(run, Map.of());
@@ -318,14 +318,15 @@ public final class ShellGenerator {
      * Gives each panel a role. Light bays go in first, at the kit's spacing; the rest is a seeded
      * weighted pick for the first half of the wall, reflected onto the second. Two special bays
      * never sit side by side. The seed uses the wall's axis and length, not its place, so two
-     * walls that face each other get the same sequence.
+     * walls that face each other get the same sequence. It is the room's shape seed, so every skin
+     * gets the same bays: an alcove is a foothold, and dressing stands in front of plain panels.
      */
     private static void pickPanels(Run run, LayerKit kit, long seed) {
         List<Bay> panels = panels(run);
         int n = panels.size();
         if (n == 0) return;
         Roles.Bay[] roles = new Roles.Bay[n];
-        int every = Math.max(2, kit.lightEvery());
+        int every = LayerKit.LIGHT_EVERY;
         if (n >= 3 && n % 2 == 1) {
             for (int i = n / 2; i >= 0; i -= every) roles[i] = roles[n - 1 - i] = Roles.Bay.LIGHT;
         } else if (n >= 4) {
@@ -338,7 +339,7 @@ public final class ShellGenerator {
             boolean afterSpecial = i > 0 && roles[i - 1] != Roles.Bay.PLAIN;
             boolean beforeLight = i + 1 < n && roles[i + 1] != null;
             boolean meetsItsMirror = n % 2 == 0 && i == half - 1;
-            roles[i] = afterSpecial || beforeLight || meetsItsMirror ? Roles.Bay.PLAIN : kit.pickBay(Mix.unit(Mix.hash(runSeed, i, 0, 0)));
+            roles[i] = afterSpecial || beforeLight || meetsItsMirror ? Roles.Bay.PLAIN : LayerKit.pickBay(Mix.unit(Mix.hash(runSeed, i, 0, 0)));
             roles[n - 1 - i] = roles[i];
         }
         for (int i = 0; i < n; i++) panels.get(i).role = roles[i];
@@ -376,7 +377,7 @@ public final class ShellGenerator {
                 break;
             }
         }
-        if (bays == null) bays = fill(min, length, false, false, kit.pilasterWidth(), kit.panelWidth());
+        if (bays == null) bays = fill(min, length, false, false, LayerKit.PILASTER_WIDTH, LayerKit.PANEL_WIDTH);
         byte[] kinds = new byte[length];
         for (Bay bay : bays) {
             for (int i = 0; i < bay.width; i++) {

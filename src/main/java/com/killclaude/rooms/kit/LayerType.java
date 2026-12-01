@@ -5,7 +5,9 @@ import java.util.function.Supplier;
 
 /** The layer types that have a kit. A room lists the ones it may be skinned for. */
 public enum LayerType {
-    ONBOARDING(OnboardingKit::new);
+    ONBOARDING(OnboardingKit::new),
+    /** A greybox, to prove re-skinning (ROOM_KIT §12 step 6). */
+    WORKSHOP(WorkshopKit::new);
 
     private final Supplier<LayerKit> kit;
 

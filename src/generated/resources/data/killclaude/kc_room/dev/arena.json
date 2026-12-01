@@ -2,7 +2,8 @@
   "id": "dev/arena",
   "type": "combat",
   "layers": [
-    "onboarding"
+    "onboarding",
+    "workshop"
   ],
   "requires": [
     "double_jump"
@@ -20,16 +21,16 @@
     0,
     0,
     0,
-    52,
+    46,
     11,
-    52
+    46
   ],
   "sockets": {
     "in": {
       "pos": [
-        26,
+        20,
         0,
-        56
+        50
       ],
       "facing": "south"
     },
@@ -46,275 +47,275 @@
     {
       "kind": "spawn",
       "pos": [
-        42,
+        39,
         0,
-        26
+        23
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        41,
+        38,
         0,
-        32
+        29
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        37,
+        34,
         0,
-        37
+        34
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        32,
+        29,
         0,
-        41
+        38
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        26,
+        23,
         0,
-        42
+        39
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        20,
+        17,
         0,
-        41
+        38
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        15,
+        12,
         0,
-        37
+        34
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        11,
+        8,
         0,
-        32
+        29
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        10,
+        7,
         0,
-        26
+        23
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        11,
+        8,
         0,
-        20
+        17
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        15,
+        12,
         0,
-        15
+        12
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        20,
+        17,
         0,
-        11
+        8
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        26,
+        23,
         0,
-        10
+        7
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        32,
+        29,
         0,
-        11
+        8
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        37,
+        34,
         0,
-        15
+        12
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        41,
+        38,
         0,
-        20
+        17
       ],
       "mode": "ground"
     },
     {
       "kind": "spawn",
       "pos": [
-        36,
+        33,
         5,
-        30
+        27
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        30,
+        27,
         5,
-        36
+        33
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        22,
+        19,
         5,
-        36
+        33
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        16,
+        13,
         5,
-        30
+        27
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        16,
+        13,
         5,
-        22
+        19
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        22,
+        19,
         5,
-        16
+        13
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        30,
+        27,
         5,
-        16
+        13
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        36,
+        33,
         5,
-        22
+        19
       ],
       "mode": "air"
     },
     {
       "kind": "spawn",
       "pos": [
-        5,
+        2,
         0,
-        5
+        2
       ],
       "mode": "turret"
     },
     {
       "kind": "spawn",
       "pos": [
-        5,
+        2,
         0,
-        47
+        44
       ],
       "mode": "turret"
     },
     {
       "kind": "spawn",
       "pos": [
-        47,
+        44,
         0,
-        5
+        2
       ],
       "mode": "turret"
     },
     {
       "kind": "spawn",
       "pos": [
-        47,
+        44,
         0,
-        47
+        44
       ],
       "mode": "turret"
     },
     {
       "kind": "pickup",
       "pos": [
-        14,
+        11,
         0,
-        26
+        23
       ]
     },
     {
       "kind": "pickup",
       "pos": [
-        38,
+        35,
         0,
-        26
+        23
       ]
     },
     {
       "kind": "chest",
       "pos": [
-        26,
+        23,
         0,
         4
       ]
@@ -322,9 +323,9 @@
     {
       "kind": "chest",
       "pos": [
-        32,
+        29,
         4,
-        32
+        29
       ],
       "hidden": true
     },
@@ -332,14 +333,14 @@
       "kind": "camera",
       "name": "hero",
       "pos": [
-        26,
+        23,
         3,
-        48
+        42
       ],
       "look": [
-        26,
+        23,
         2,
-        26
+        23
       ]
     },
     {
@@ -351,23 +352,23 @@
         3
       ],
       "look": [
-        26,
+        23,
         0,
-        26
+        23
       ]
     },
     {
       "kind": "camera",
       "name": "pillars",
       "pos": [
-        14,
+        11,
         2,
-        26
+        23
       ],
       "look": [
-        33,
+        30,
         2,
-        26
+        23
       ]
     }
   ],
@@ -380,9 +381,22 @@
         -4
       ],
       "size": [
-        61,
+        55,
         18,
-        61
+        55
+      ]
+    },
+    "workshop": {
+      "structure": "killclaude:room/workshop/dev/arena",
+      "origin": [
+        -4,
+        -3,
+        -4
+      ],
+      "size": [
+        55,
+        18,
+        55
       ]
     }
   }

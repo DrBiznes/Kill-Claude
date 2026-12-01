@@ -14,11 +14,13 @@ import net.minecraft.core.Direction;
 /**
  * The M1 test arena rebuilt as a kit room (ROOM_KIT §12 step 5), to check that a kit room plays
  * like what already plays well: the same spawn ring, tall pillars near the middle, low cover on
- * the axes and see-through blocks further out. 53 wide so a door sits in the middle panel of a
- * wall; the M1 arena was 48.
+ * the axes and see-through blocks further out. 47 wide, a block under the M1 arena's 48 (user,
+ * 2026-11-30: the 53-wide first version was too big). 47 is eight whole panels, so the middle of a
+ * wall is a pilaster and each door takes the panel beside it: the two doors are three blocks off
+ * centre, on opposite sides.
  */
 public final class Arena implements RoomDef {
-    private static final int SIZE = 53, C = 26;
+    private static final int SIZE = 47, C = 23;
     private static final double RING = 16.0;
     private static final int SLOTS = 16;
 
@@ -31,8 +33,8 @@ public final class Arena implements RoomDef {
     @Override
     public void shape(Shell s) {
         Zone floor = s.zone("floor", Shape.rect(SIZE, SIZE)).floor(0).ceiling(12, Roles.Ceiling.SKYLIGHT).flatFloor().dress(0);
-        s.socket("in", floor, Direction.SOUTH, C - 1);
-        s.socket("out", floor, Direction.NORTH, C - 1);
+        s.socket("in", floor, Direction.SOUTH, C - 4);
+        s.socket("out", floor, Direction.NORTH, C + 2);
     }
 
     @Override
@@ -77,7 +79,7 @@ public final class Arena implements RoomDef {
         // On top of a pillar: out of reach of a double jump, so it takes another way up.
         b.chest(C + 6, 4, C + 6).hide();
 
-        b.camera("hero", C, 3, 48, C, 2, C);
+        b.camera("hero", C, 3, SIZE - 5, C, 2, C);
         b.camera("corner", 3, 9, 3, C, 0, C);
         b.camera("pillars", C - 12, 2, C, C + 7, 2, C);
     }

@@ -2,7 +2,8 @@
   "id": "dev/specimen_deep",
   "type": "dev",
   "layers": [
-    "onboarding"
+    "onboarding",
+    "workshop"
   ],
   "requires": [
     "double_jump"
@@ -127,6 +128,19 @@
   "skins": {
     "onboarding": {
       "structure": "killclaude:room/onboarding/dev/specimen_deep",
+      "origin": [
+        -4,
+        -7,
+        -4
+      ],
+      "size": [
+        50,
+        19,
+        25
+      ]
+    },
+    "workshop": {
+      "structure": "killclaude:room/workshop/dev/specimen_deep",
       "origin": [
         -4,
         -7,

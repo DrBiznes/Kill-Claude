@@ -34,14 +34,20 @@ import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 /**
- * The room bake (ROOM_KIT §1, §9), run by datagen: {@code gradlew roomBake [-Proom=<id>]}. For
- * every room and every layer type it allows: shell, bespoke pass, dressing, checks, then the
- * structure, the metadata, the map texture and the review folder. Throws at the end if any room
+ * The room bake (ROOM_KIT §1, §9), run by datagen: {@code gradlew roomBake [-Proom=<id>]
+ * [-Player=<layer>]}. For every room and every layer type it allows: shell, bespoke pass, dressing,
+ * checks, then the structure, the metadata, the map texture and the review folder. Then the
+ * re-skin check across the room's skins, and {@code skins.png}. Throws at the end if any room
  * failed, so the Gradle task fails.
+ *
+ * <p>{@code -Player} writes one skin's structure, map and review folder and leaves the others'
+ * files alone. Every skin is still built in memory, so the metadata and the re-skin check are whole.
  */
 public final class RoomBake implements DataProvider {
     /** Bake only this room id. Empty: all of them. */
     private static final String ONLY = System.getProperty("killclaude.bake.room", "");
+    /** Write only this layer type's skin. Empty: all of them. */
+    private static final String ONLY_LAYER = System.getProperty("killclaude.bake.layer", "");
     /** {@code src/generated/resources}, set by the Gradle run. */
     private static final String OUT_DIR = System.getProperty("killclaude.bake.out", "src/generated/resources");
     private static final String REVIEW_DIR = System.getProperty("killclaude.bake.review", "build/room-review");
@@ -72,10 +78,12 @@ public final class RoomBake implements DataProvider {
             Path review = Path.of(REVIEW_DIR);
             List<String> failed = new ArrayList<>();
             int baked = 0;
+            if (!ONLY_LAYER.isEmpty()) LayerType.byId(ONLY_LAYER);
             java.util.Map<String, String> footprints = new java.util.HashMap<>();
             for (RoomDef def : RoomIndex.all()) {
                 String id = def.meta().id;
                 if (!ONLY.isEmpty() && !ONLY.equals(id)) continue;
+                if (!ONLY_LAYER.isEmpty() && def.meta().layers.stream().noneMatch(layer -> layer.id().equals(ONLY_LAYER))) continue;
                 baked++;
                 try {
                     Baked result = bake(def, data, assets, review);
@@ -91,7 +99,9 @@ public final class RoomBake implements DataProvider {
                     failed.add(id + " (" + e + ")");
                 }
             }
-            if (baked == 0) throw new IllegalStateException("[roomBake] no room has the id '" + ONLY + "'");
+            if (baked == 0) {
+                throw new IllegalStateException("[roomBake] no room has the id '" + ONLY + "'" + (ONLY_LAYER.isEmpty() ? "" : " and a '" + ONLY_LAYER + "' skin"));
+            }
             KillClaude.LOGGER.info("[roomBake] baked {} rooms, {} failed; data in {}, review in {}", baked, failed.size(), data.toAbsolutePath(), review.toAbsolutePath());
             if (!failed.isEmpty()) throw new IllegalStateException("[roomBake] failed: " + failed);
         });
@@ -109,11 +119,15 @@ public final class RoomBake implements DataProvider {
         JsonObject skins = new JsonObject();
         ShellResult last = null;
         RoomBuilder lastBuilder = null;
+        List<Reskin.Skin> built = new ArrayList<>();
+        List<RoomBuilder> builders = new ArrayList<>();
+        // The same in every skin: whatever changes collision rolls on this (ROOM_KIT §5).
+        long shapeSeed = Mix.hash(meta.id.hashCode() * 31L, 0, 0, 0);
         for (LayerType layer : meta.layers) {
             LayerKit kit = layer.kit();
             long seed = Mix.hash(meta.id.hashCode() * 31L + layer.id().hashCode(), 0, 0, 0);
             Canvas canvas = new Canvas();
-            Painter painter = new Painter(canvas, kit, seed, meta.depth);
+            Painter painter = new Painter(canvas, kit, seed, shapeSeed, meta.depth);
             Shell shell = new Shell();
             def.shape(shell);
             ShellResult result = ShellGenerator.generate(shell, kit, painter);
@@ -122,34 +136,48 @@ public final class RoomBake implements DataProvider {
             int props = Dressing.run(result, painter, builder.keepClearBoxes());
             int lamps = new Lighting(canvas).fill(result, kit.lightFloor());
             BakeReport report = Checks.run(meta, layer.id(), kit, canvas, result, builder, props, lamps);
-            ok &= !report.failed();
+            built.add(new Reskin.Skin(layer.id(), canvas, result, report));
+            builders.add(builder);
             last = result;
             lastBuilder = builder;
-
-            write(data.resolve("structure/room/" + layer.id() + "/" + meta.id + ".nbt"), StructureWriter.write(canvas));
-            write(assets.resolve("textures/gui/map/rooms/" + layer.id() + "/" + meta.id + ".png"), Renders.png(Renders.plan(canvas, result, 1, false)));
-
-            Path folder = review.resolve(layer.id()).resolve(meta.id);
-            write(folder.resolve("report.txt"), report.text().getBytes(StandardCharsets.UTF_8));
-            write(folder.resolve("report.json"), GSON.toJson(report.json()).getBytes(StandardCharsets.UTF_8));
-            write(folder.resolve("plan.png"), Renders.png(Renders.plan(canvas, result, REVIEW_SCALE, true, builder.markers(), report.criticalPath)));
-            for (Direction side : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
-                write(folder.resolve("elev_" + side.getName() + ".png"), Renders.png(Renders.elevation(canvas, result, side, REVIEW_SCALE)));
-            }
-            write(folder.resolve("section_x.png"), Renders.png(Renders.section(canvas, true, (canvas.minZ() + canvas.maxZ()) / 2, REVIEW_SCALE)));
-            write(folder.resolve("section_z.png"), Renders.png(Renders.section(canvas, false, (canvas.minX() + canvas.maxX()) / 2, REVIEW_SCALE)));
-            KillClaude.LOGGER.info("[roomBake] {}", report.text().lines().findFirst().orElse(""));
-            for (BakeReport.Line line : report.lines) {
-                if (line.level() == BakeReport.Level.FAIL || line.level() == BakeReport.Level.WARN) {
-                    KillClaude.LOGGER.warn("[roomBake]   {} {}: {}", line.level(), line.check(), line.message());
-                }
-            }
 
             JsonObject skin = new JsonObject();
             skin.addProperty("structure", KillClaude.MODID + ":room/" + layer.id() + "/" + meta.id);
             skin.add("origin", ints(canvas.minX(), canvas.minY(), canvas.minZ()));
             skin.add("size", ints(canvas.sizeX(), canvas.sizeY(), canvas.sizeZ()));
             skins.add(layer.id(), skin);
+        }
+        Reskin.check(built);
+        byte[] skinsPng = Renders.png(Renders.skins(built, REVIEW_SCALE));
+
+        for (int i = 0; i < built.size(); i++) {
+            Reskin.Skin skin = built.get(i);
+            Canvas canvas = skin.canvas();
+            ShellResult result = skin.shell();
+            BakeReport report = skin.report();
+            String layer = skin.layer();
+            ok &= !report.failed();
+            if (!ONLY_LAYER.isEmpty() && !ONLY_LAYER.equals(layer)) continue;
+
+            write(data.resolve("structure/room/" + layer + "/" + meta.id + ".nbt"), StructureWriter.write(canvas));
+            write(assets.resolve("textures/gui/map/rooms/" + layer + "/" + meta.id + ".png"), Renders.png(Renders.plan(canvas, result, 1, false)));
+
+            Path folder = review.resolve(layer).resolve(meta.id);
+            write(folder.resolve("report.txt"), report.text().getBytes(StandardCharsets.UTF_8));
+            write(folder.resolve("report.json"), GSON.toJson(report.json()).getBytes(StandardCharsets.UTF_8));
+            write(folder.resolve("plan.png"), Renders.png(Renders.plan(canvas, result, REVIEW_SCALE, true, builders.get(i).markers(), report.criticalPath)));
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+                write(folder.resolve("elev_" + side.getName() + ".png"), Renders.png(Renders.elevation(canvas, result, side, REVIEW_SCALE)));
+            }
+            write(folder.resolve("section_x.png"), Renders.png(Renders.section(canvas, true, (canvas.minZ() + canvas.maxZ()) / 2, REVIEW_SCALE)));
+            write(folder.resolve("section_z.png"), Renders.png(Renders.section(canvas, false, (canvas.minX() + canvas.maxX()) / 2, REVIEW_SCALE)));
+            write(folder.resolve("skins.png"), skinsPng);
+            KillClaude.LOGGER.info("[roomBake] {}", report.text().lines().findFirst().orElse(""));
+            for (BakeReport.Line line : report.lines) {
+                if (line.level() == BakeReport.Level.FAIL || line.level() == BakeReport.Level.WARN) {
+                    KillClaude.LOGGER.warn("[roomBake]   {} {}: {}", line.level(), line.check(), line.message());
+                }
+            }
         }
         if (last == null) throw new IllegalStateException("The room lists no layer types");
 

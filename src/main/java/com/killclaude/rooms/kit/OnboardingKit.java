@@ -8,20 +8,23 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 /**
- * Layer 1: a clean test lab inside a high plateau (ROOM_KIT §2d). White concrete and quartz, light
- * gray accents, sea-lantern panels. Motif: moss in the joints, which spreads as a wing goes deeper.
+ * Layer 1: a clean test lab inside a high plateau (ROOM_KIT §2d). A white quartz frame around dark
+ * panels, light gray accents, sea-lantern panels. Motif: moss in the joints, which spreads as a
+ * wing goes deeper.
  */
 public final class OnboardingKit extends LayerKit {
     private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
 
     @Override
     public void slots(SlotTable t) {
-        t.put(Slot.WALL_MAIN, Mix.patches(Blocks.WHITE_CONCRETE, 6, Blocks.SMOOTH_QUARTZ, 3));
+        // Dark infill in a white frame (user, 2026-11-30). Not sculk: that is the hijack's look for these same walls.
+        t.put(Slot.WALL_MAIN, Mix.patches(Blocks.GRAY_CONCRETE, 6, Blocks.SMOOTH_BASALT, 3));
         t.put(Slot.WALL_BASE, Mix.of(Blocks.QUARTZ_BRICKS));
         t.put(Slot.WALL_ACCENT, Mix.of(Blocks.LIGHT_GRAY_CONCRETE));
         t.put(Slot.PILLAR, Mix.of(Blocks.QUARTZ_PILLAR));
@@ -79,12 +82,6 @@ public final class OnboardingKit extends LayerKit {
         else f.put(u, v, d, Slot.WALL_MAIN);
     }
 
-    /** Moss carpet where floor meets wall: a trace in a clean room, a border by the capstone. */
-    @Override
-    public void motif(Painter p, int x, int y, int z) {
-        if (p.isAir(x, y, z) && p.roll(x, y, z, 13) < 0.03 + 0.45 * p.depth) p.set(x, y, z, Slot.GROWTH);
-    }
-
     /** The window looks into a terrarium cut in the plateau rock. */
     @Override
     public void window(Frame f) {
@@ -112,35 +109,20 @@ public final class OnboardingKit extends LayerKit {
         f.put(f.mid(), 3, -3, Blocks.OBSERVER.defaultBlockState().setValue(DirectionalBlock.FACING, f.dir(Rel.FRONT)));
     }
 
-    /** Planter: a moss trough with azaleas under a grow-light. */
+    /** Planter: a moss trough with azalea bushes under a grow-light. */
     @Override
-    public void featureB(Frame f) {
-        recess(f);
-        for (int u = 1; u < f.w - 1; u++) {
-            f.put(u, 1, 0, MOSS);
-            boolean overgrown = f.roll(u, 2, 0, 19) < 0.4 + 0.6 * f.depth();
-            if (u % 2 == 0 || overgrown) {
-                f.put(u, 2, 0, (f.roll(u, 2, 0, 23) < 0.4 ? Blocks.FLOWERING_AZALEA : Blocks.AZALEA).defaultBlockState());
-            }
-        }
-        f.put(f.mid(), f.h - 2, -1, Slot.GLASS);
-        f.put(f.mid(), f.h - 2, -2, Slot.LIGHT);
+    protected BlockState shelf(Frame f, int u) {
+        return MOSS;
+    }
+
+    @Override
+    protected BlockState shelfTop(Frame f, int u) {
+        return (f.roll(u, 2, 0, 23) < 0.4 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES).defaultBlockState()
+                .setValue(LeavesBlock.PERSISTENT, true);
     }
 
     // ---- Props: lab bench, chair, lockers, monitor bank, specimen planter, chamber sign, clutter ----
-
-    @Override
-    public int[] propSize(Roles.Prop role) {
-        return switch (role) {
-            case TABLE -> new int[] {3, 2, 2};
-            case SEAT -> new int[] {1, 1, 1};
-            case STORAGE -> new int[] {2, 1, 3};
-            case MACHINE -> new int[] {2, 1, 2};
-            case GREENERY -> new int[] {1, 1, 2};
-            case SIGNAGE -> new int[] {1, 1, 1};
-            case CLUTTER -> new int[] {1, 1, 2};
-        };
-    }
+    // Each keeps the collision of its mould in LayerKit.prop.
 
     @Override
     public void prop(Roles.Prop role, Frame f) {
@@ -167,7 +149,7 @@ public final class OnboardingKit extends LayerKit {
             }
             case GREENERY -> {
                 f.put(0, 0, 0, MOSS);
-                f.put(0, 1, 0, Blocks.FLOWERING_AZALEA.defaultBlockState());
+                f.put(0, 1, 0, Blocks.POTTED_FLOWERING_AZALEA.defaultBlockState());
             }
             case SIGNAGE -> {
                 f.put(0, 0, 0, Blocks.BIRCH_SIGN.defaultBlockState()

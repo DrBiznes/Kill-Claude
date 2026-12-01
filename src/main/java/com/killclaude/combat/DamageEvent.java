@@ -16,7 +16,8 @@ public final class DamageEvent {
     /** Proc chains stop at this depth so loops cannot run away. */
     public static final int MAX_PROC_DEPTH = 3;
 
-    public enum Kind { MELEE, RANGED, AREA, STATUS }
+    /** {@code PHYSICS}: a moving Sable body hit the target (COMBAT §2.7a). Capped per hit by {@code physics/PhysicsDamage}. */
+    public enum Kind { MELEE, RANGED, AREA, STATUS, PHYSICS }
 
     public final @Nullable LivingEntity attacker;
     public final LivingEntity target;

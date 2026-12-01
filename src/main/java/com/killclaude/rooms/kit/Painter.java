@@ -8,15 +8,19 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Painter {
     public final Canvas canvas;
     public final LayerKit kit;
+    /** Seeds looks: the room id and the layer type. */
     public final long seed;
+    /** Seeds anything that changes collision: the room id alone, so every skin rolls the same shape (ROOM_KIT §5). */
+    public final long shapeSeed;
     /** 0.0 at the hall, 1.0 at the capstone (ROOM_KIT §2c). */
     public final float depth;
     private final SlotTable slots;
 
-    public Painter(Canvas canvas, LayerKit kit, long seed, float depth) {
+    public Painter(Canvas canvas, LayerKit kit, long seed, long shapeSeed, float depth) {
         this.canvas = canvas;
         this.kit = kit;
         this.seed = seed;
+        this.shapeSeed = shapeSeed;
         this.depth = depth;
         this.slots = new SlotTable();
         kit.slots(slots);
@@ -46,6 +50,14 @@ public final class Painter {
     /** A reproducible roll in [0, 1) for this block; {@code salt} separates unrelated rolls. */
     public double roll(int x, int y, int z, int salt) {
         return Mix.unit(Mix.hash(seed + salt * 0x632BE59BD9B4E019L, x, y, z));
+    }
+
+    /**
+     * A roll that is the same in every skin of the room. Use it for any choice that changes what a
+     * player can bump into or stand on; {@link #roll} is for looks.
+     */
+    public double shapeRoll(int x, int y, int z, int salt) {
+        return Mix.unit(Mix.hash(shapeSeed + salt * 0x632BE59BD9B4E019L, x, y, z));
     }
 
     /**

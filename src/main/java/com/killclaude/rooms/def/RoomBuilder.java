@@ -1,6 +1,7 @@
 package com.killclaude.rooms.def;
 
 import com.killclaude.rooms.kit.Frame;
+import com.killclaude.rooms.kit.LayerKit;
 import com.killclaude.rooms.kit.Painter;
 import com.killclaude.rooms.kit.Roles;
 import com.killclaude.rooms.kit.Slot;
@@ -102,8 +103,7 @@ public final class RoomBuilder {
      * @param facing the way the prop faces: away from the wall behind it
      */
     public void prop(Roles.Prop role, int x, int y, int z, Direction facing) {
-        int[] size = p.kit.propSize(role);
-        if (size == null) return;
+        int[] size = LayerKit.propSize(role);
         Frame frame = p.frame(x, y, z, facing.getCounterClockWise(), facing, size[0], size[2]);
         p.kit.prop(role, frame);
     }

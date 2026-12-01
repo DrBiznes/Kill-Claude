@@ -220,6 +220,47 @@ public final class Renders {
     }
 
     /**
+     * Every skin of one room in one picture, for comparing them at a glance: a row per skin with its
+     * name, the north and south elevations side by side, in the order the room lists its layers.
+     */
+    public static BufferedImage skins(java.util.List<Reskin.Skin> skins, int scale) {
+        int gap = scale, label = Math.max(18, scale * 2);
+        java.util.List<BufferedImage[]> rows = new java.util.ArrayList<>();
+        int width = 0, height = 0;
+        for (Reskin.Skin skin : skins) {
+            BufferedImage north = elevation(skin.canvas(), skin.shell(), Direction.NORTH, scale);
+            BufferedImage south = elevation(skin.canvas(), skin.shell(), Direction.SOUTH, scale);
+            rows.add(new BufferedImage[] {north, south});
+            width = Math.max(width, north.getWidth() + gap + south.getWidth());
+            height += label + Math.max(north.getHeight(), south.getHeight()) + gap;
+        }
+        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        try {
+            g.setColor(new Color(ENVELOPE));
+            g.fillRect(0, 0, image.getWidth(), image.getHeight());
+            int y = 0;
+            for (int i = 0; i < rows.size(); i++) {
+                BufferedImage[] row = rows.get(i);
+                try {
+                    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, label - 6));
+                    g.setColor(Color.WHITE);
+                    g.drawString(skins.get(i).layer() + "   (north wall, south wall)", 4, y + label - 5);
+                } catch (RuntimeException e) {
+                    // No fonts on this machine: the rows are still in layer order.
+                }
+                y += label;
+                g.drawImage(row[0], 0, y, null);
+                g.drawImage(row[1], row[0].getWidth() + gap, y, null);
+                y += Math.max(row[0].getHeight(), row[1].getHeight()) + gap;
+            }
+        } finally {
+            g.dispose();
+        }
+        return image;
+    }
+
+    /**
      * A cut through the room. Blocks in the cut plane are dark; behind them is what you would see
      * looking on (north for a cut along x, west for a cut along z).
      *

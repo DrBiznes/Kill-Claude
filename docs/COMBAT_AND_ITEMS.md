@@ -457,6 +457,32 @@ it is found in the Tool Use wing, whose rooms come from the physics pool (ROOMS 
 
 Items may scale it later ("Echo": the launch fires twice).
 
+**As built (2026-12-01, M1c slices 1 and 2; numbers in `physics/PhysicsTuning`, all untuned until a playtest).**
+- **What can be grabbed.** Bodies have no tags yet, so the rule is: any loose body that is not a
+  platform and not hinged to the world. The `killclaude:grabbable` tag becomes a flag on the room
+  kit's body markers (ROOM_KIT §5a).
+- **Mass and co-op.** One holder carries up to mass 1 and drags up to mass 3. Every extra holder
+  adds the same again: two players carry up to 2 and drag up to 6. A plank crate is 0.5, a normal
+  block 1, an iron block 4 (so one player cannot move it, two can drag it).
+- **Hold.** The body heads for the hold point at 10 blocks/s per block of distance, at most 14
+  blocks/s, and its spin is damped. The grip breaks if the body ends up more than 5 blocks from
+  the hold point (a wall is in the way) or 11 from the holder.
+- **Launch.** A body of mass 1 or less leaves at 22 blocks/s; heavier ones proportionally slower.
+- **Shove.** A cone of about 40 degrees, 4 blocks. Bodies gain 9 blocks/s (less if heavier than
+  1). Enemies with at most 40 max health are knocked back and up.
+- **Damage** uses the body's speed relative to the target, and only while the body is coming at
+  it. `k` is 1. The same body cannot hit the same target twice within 0.6 s. No crit: the cap is
+  the point. A body swung into an enemy while held is the holder's hit. The thrower is safe from
+  their own throw for 0.5 s.
+- **Aim note:** a crate thrown at a small enemy's middle hits the floor first and skids. Aim at
+  head height. Watch for this in the playtest; a little aim help may be wanted.
+- **Walking into a body** pushes it (`PlayerPush`): up to 4 blocks/s, lighter is quicker, nothing
+  over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
+- **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
+  telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
+- **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Hookshot and Charge
+  Cell on bodies, the item's own art and sounds (placeholders: an echo shard, vanilla sounds).
+
 **Other tools on physics bodies.**
 - Hookshot: pulls light bodies toward you, or pulls you toward heavy ones.
 - Charge Cell: its explosion applies a radial impulse.

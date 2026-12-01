@@ -1,6 +1,7 @@
 package com.killclaude.rooms.shell;
 
 import com.killclaude.rooms.kit.Frame;
+import com.killclaude.rooms.kit.LayerKit;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.kit.Painter;
 import com.killclaude.rooms.kit.Roles;
@@ -11,7 +12,8 @@ import java.util.List;
 
 /**
  * Kit props in the space the bespoke pass left over. v0: a prop may stand in front of a plain wall
- * panel, at the zone's dress density, and only where every block it needs is still free.
+ * panel, at the zone's dress density, and only where every block it needs is still free. Which prop
+ * stands where is rolled from the room's shape seed, so it is the same in every skin (ROOM_KIT §5).
  */
 public final class Dressing {
     private Dressing() {}
@@ -28,11 +30,11 @@ public final class Dressing {
             if (zone.isPit() || zone.dress() <= 0) continue;
             for (Bay bay : run.bays) {
                 if (bay.kind != BayKind.PANEL || bay.role != Roles.Bay.PLAIN) continue;
-                long roll = Mix.hash(p.seed ^ 0xD2E55, run.x(bay.start), zone.floor(), run.z(bay.start));
+                long roll = Mix.hash(p.shapeSeed ^ 0xD2E55, run.x(bay.start), zone.floor(), run.z(bay.start));
                 if (Mix.unit(roll) >= zone.dress()) continue;
                 Roles.Prop role = WALL_PROPS[(int) Math.floorMod(roll >>> 20, (long) WALL_PROPS.length)];
-                int[] size = p.kit.propSize(role);
-                if (size == null || size[0] > bay.width) continue;
+                int[] size = LayerKit.propSize(role);
+                if (size[0] > bay.width) continue;
                 int pos = bay.start + (bay.width - size[0]) / 2;
                 int x = run.x(pos) + run.in.getStepX(), z = run.z(pos) + run.in.getStepZ();
                 Frame frame = p.frame(x, zone.floor(), z, run.along, run.in, size[0], size[2]);

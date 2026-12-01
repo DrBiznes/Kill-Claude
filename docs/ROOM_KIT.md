@@ -6,31 +6,45 @@ design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITE
 
 ## 0. What is built (2026-11-30)
 
-Steps 1 to 5 of §12 (5b, the physics pieces, is not started). Everything else in this doc is still design.
+Steps 1 to 6 of §12 (5b, the physics pieces, is not started but is next and no longer blocked). Everything else in this doc is still design.
 
 | Built | Where |
 |---|---|
 | Canvas, structure writer, bake as a datagen provider, `gradlew roomBake [-Proom=<id>]` | `rooms/bake` |
 | Onboarding kit v0: every slot, the wall module, six bays, door, floor, three ceilings, seven props, the moss motif and its depth response | `rooms/kit` |
+| **Workshop kit, a greybox** (§2e): its own slots, window, forge-mouth and workbench bays, props and depth response | `rooms/kit/WorkshopKit` |
+| **Shape is the room's, looks are the kit's** (§5): the shape seed, the fixed module numbers and bay weights, the prop moulds, the shared motif cells | `rooms/kit/LayerKit`, `Painter.shapeRoll` |
 | Shell generator: zones from shape ops, envelope, runs, bay rhythm, sockets, pins, `bare`, risers, corner posts, pits | `rooms/shell` |
 | Light fill | `rooms/bake/Lighting` |
 | Bespoke API and markers: spawn, chest, pickup, hint sign, reset button, pit respawn ledge, anchor, camera, controller bindings, `keepClear` | `rooms/def/RoomBuilder`, `Marker` |
 | Room metadata with the ROOMS §1 fields, play bounds, sockets, markers and skins | `data/killclaude/kc_room/<id>.json`, read by `rooms/RoomLibrary` |
-| Validator: identity (and one footprint per wing), sockets, markers, reachability, kit rules, light | `rooms/bake/Checks`, `Reach` |
-| Flat renders: plan with markers and the critical path, four elevations, two sections; `report.txt` and `report.json` | `build/room-review/<layer>/<room>/` |
+| Validator: identity (and one footprint per wing), sockets, markers, reachability, kit rules, light, **re-skin** | `rooms/bake/Checks`, `Reach`, `Reskin` |
+| Flat renders: plan with markers and the critical path, four elevations, two sections, `skins.png`; `report.txt` and `report.json` | `build/room-review/<layer>/<room>/` |
+| `-Player=<layer>` on the bake | `rooms/bake/RoomBake` |
 | Photo mode: `gradlew roomShots [-Proom=<id>]` | `dev/RoomShots`, `client/dev/RoomShotsClient` |
-| The specimen room, clean and deep, and the **M1 arena rebuilt as a room** | `rooms/content/dev/Specimen`, `Arena` |
+| The specimen room, clean and deep, and the **M1 arena rebuilt as a room**, each baked in both skins | `rooms/content/dev/Specimen`, `Arena` |
 | `/killclaude room load`, `room markers`, `room wave` and the playground's **Rooms** console | `rooms/RoomCommands`, `RoomReview`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
 | Nucleation, part 1: a docs-only evaluation | [research/NUCLEATION.md](research/NUCLEATION.md) |
 
 **Not built yet, though the text below describes it:** physics markers and pieces, Build Kit
 markers, `vista`, controllers themselves (rooms can bind one, nothing runs it), reset, `link`,
-`flush`, `whenKit`, `mood`, `reseed`, `route`, tall-wall tiers, vaulted and beamed ceilings, the
-`-Player` filter, `roomNew`, `roomSim`, `roomCheck`, connectors, the hijack pass, patches,
-`skins.png`, and the re-skin, physics, construction and hall validator groups.
+`flush`, `whenKit`, `mood`, `reseed`, `route`, tall-wall tiers, vaulted and beamed ceilings,
+`roomNew`, `roomSim`, `roomCheck`, connectors, the hijack pass, patches, and the physics,
+construction and hall validator groups.
 
-**Waiting on the user:** the first-look review of the specimen room (§12 step 3), and a playtest
-of the arena room against the M1 arena (step 5): Rooms console, **Arena room** then **Room wave**.
+**The user's review, 2026-11-30** (first look at the specimen room, arena playtest):
+- **Walls:** white on white was too flat. The user's reference was sculk panels in white frames and
+  left the call to Claude. Decision: Onboarding gets a **dark infill in the white frame** (§2c-1),
+  and sculk in those same frames is kept for the hijack (§8).
+- **Props:** fine for now as a rough pass.
+- **Arena room:** make it a bit smaller. It is now 47 wide (was 53; M1 is 48). It is only a
+  playtest room: the real Layer 1 centre is the handcrafted hall (§6), which the user wants as a
+  complex, unique layout in the spirit of a Half-Life lab or a huge central hub.
+- **Collision rule:** covers everything a player can reach, not only the play volume (§5).
+- **Nucleation experiment:** not to be run. **The branch** stays local for now.
+
+**Waiting on the user:** a look at the new dark walls and at the Workshop skin (Rooms console,
+the three **Workshop** buttons), and the smaller arena.
 
 **The goal:** rooms on a layer look like they belong together, and every room is still its own thing.
 
@@ -41,7 +55,7 @@ of the arena room against the M1 arena (step 5): Rooms console, **Arena room** t
 | Authoring | Three passes: layer kit → shell generator → bespoke room file. All Java, in `rooms` |
 | Rooms name roles, not blocks | A room uses material slots, bay roles and prop roles. The kit turns them into blocks |
 | Re-skin | Each room is baked once per layer type it allows. No palette swap at runtime |
-| Same room, same play | Every skin of a room has identical collision in the play volume |
+| Same room, same play | Every skin of a room has identical collision wherever a player can reach (§5) |
 | Outside a wing | Nothing. Wings are sealed interiors out of the hall's sight. Views are faked (§7) |
 | Markers | Stored in the room's metadata JSON, not as marker blocks |
 | Physics | Sable first: anything that moves is a Sable body, and every wing and hall uses it (§5a) |
@@ -135,6 +149,9 @@ Rooms may only use these names. Every kit provides all of them.
 
 - Full-cube slots may not hold ice, slime, soul sand, honey or anything with odd friction or
   collision. That keeps movement identical across skins.
+- The slots that need not be full cubes must still collide alike in every kit, because rooms and
+  the shell place them where players go (§5): `TRIM` is a stair and a slab, `GLASS` and `LIGHT`
+  are full cubes in both kits so far, `METAL` is iron bars, `GROWTH` is a carpet-thin film.
 - No slot may use the reserved colour language for decoration: orange, blue, purple, teal, red, or
   white outlines on floors (HUD §1).
 - A kit has at most about 12 structural blocks. A short palette is most of what makes a layer read
@@ -150,7 +167,8 @@ Rooms may only use these names. Every kit provides all of them.
 | `WINDOW` | Glass with a lit diorama behind it (§7). Never a real opening |
 | `LIGHT` | A wall light |
 | `DOOR` | The frame around a socket, 5 wide |
-| `FEATURE_A`, `FEATURE_B` | Two bays unique to this kit |
+| `FEATURE_A` | Unique to the kit, but it collides like `PLAIN`: the kit builds behind a full-cube pane |
+| `FEATURE_B` | A shelf along the sill with things standing on it, under a lamp. The shape is shared; the kit says what the shelf and the things are |
 
 | Prop role | Meaning |
 |---|---|
@@ -158,6 +176,22 @@ Rooms may only use these names. Every kit provides all of them.
 
 - A decorative prop must never look like something you can use. Physics crates, Charge Cells and
   buttons are our own blocks and look the same in every skin.
+- **Every prop has a mould** (decided 2026-11-30, from the collision rule in §5): its box and what
+  collides inside it are the same in every kit. A kit chooses the blocks, each with the same
+  collision shape as the mould's.
+
+| Prop | Box (wide, deep, high) | Mould |
+|---|---|---|
+| `TABLE` | 3 × 2 × 2 | Three top slabs, a flower pot on the left one, a rod on the right one, a stair seat in front of the middle |
+| `SEAT` | 1 × 1 × 1 | One stair, back to the wall |
+| `STORAGE` | 2 × 1 × 3 | Two columns of two full cubes under a bottom slab |
+| `MACHINE` | 2 × 1 × 2 | Two columns of two full cubes |
+| `GREENERY` | 1 × 1 × 2 | A full cube with a flower pot on it |
+| `SIGNAGE` | 1 × 1 × 1 | A standing sign: no collision |
+| `CLUTTER` | 1 × 1 × 2 | A full cube with three candles on it |
+
+Shape families a kit can vary inside: any full cube, any slab, any stair, any potted plant (the
+pot is the shape), end rod or lightning rod, candles of any colour, lantern or soul lantern.
 
 ### 2c. How one kit makes one place
 
@@ -181,6 +215,7 @@ The user supplied reference pictures of tileable wall and floor designs. What th
 | Pilasters with a base, detail blocks, bands and a capital | Base and capital courses, a detail block above and below, an accent band at the door-head line and every 5 above it |
 | A sill and a lintel with a centre block | Both in the wall plane, with a keystone in the middle of each |
 | The infill is a mix that can grade with height (moss creeping up) | `infill()` is a kit hook. Onboarding grows moss up the bottom courses as `depth` rises |
+| Strong contrast between frame and infill (the sculk-in-white-frames picture) | **Decided 2026-11-30:** the frame is light and the infill dark. Onboarding: white quartz frame, gray concrete and smooth basalt panels. Sculk itself is not used: it is the hijack's material (§8), so the picture the user liked is what these walls turn into on a hijacked layer |
 | Floors are symmetric tiles with cross bands and nodes | The floor follows the wall rhythm: a line under every pilaster, a node where two lines cross, an inset at each panel's centre, a border along the walls |
 | Recessed floor detail | Not used on walkable floors: the collision rule (§5) and readable ground telegraphs come first |
 
@@ -189,6 +224,9 @@ The user supplied reference pictures of tileable wall and floor designs. What th
 - Ceiling beams sit over the pilaster lines, so wall, floor and ceiling share one grid.
 - `LayerKit` is a complete plain kit drawn from slots alone. A real kit sets the slots and
   overrides the pieces that give the layer its character.
+- **The module is the game's, not the layer's** (decided 2026-11-30, from §5). Pilaster 1 + panel
+  5, a light bay every third panel, the bay weights and the corbel and step shapes are fixed in
+  `LayerKit` for every kit. A kit changes materials and what sits behind the panes.
 
 ### 2d. Worked example: the Onboarding kit
 
@@ -196,7 +234,7 @@ A clean test lab inside a high plateau (GAME_DESIGN §2.4).
 
 | Slot | Mix |
 |---|---|
-| `WALL_MAIN` | White concrete 6, smooth quartz 3, in patches |
+| `WALL_MAIN` | Gray concrete 6, smooth basalt 3, in patches: the dark infill (§2c-1). Was white concrete and smooth quartz until 2026-11-30 |
 | `WALL_BASE` | Quartz bricks |
 | `WALL_ACCENT` | Light gray concrete |
 | `PILLAR` | Quartz pillar |
@@ -216,10 +254,10 @@ A clean test lab inside a high plateau (GAME_DESIGN §2.4).
 | Wall recipe | Quartz-brick sill and lintel courses, light gray accent band at the door-head line (the fifth course), chiseled quartz detail blocks on the pilasters |
 | Bay module | Pilaster 1 + panel 5 (§2c-1) |
 | `FEATURE_A` | **Observation window:** tinted glass with a dark booth and one light behind it. Claude is watching |
-| `FEATURE_B` | **Planter:** a moss trough with an azalea under a grow-light |
+| `FEATURE_B` | **Planter:** a moss trough with azalea-leaf bushes under a grow-light (leaf blocks, not azalea plants: the shelf's things are full cubes in every kit) |
 | Ceilings | Coffered with light panels by default. Skylight for rooms that ask |
 | Props | Lab bench, monitor bank, specimen planter, storage lockers, chamber-number sign |
-| Motif | **Moss in the joints.** Moss carpet and azalea where floor meets wall |
+| Motif | **Moss in the joints.** Moss carpet where floor meets wall. Which floor blocks get litter is shared by every kit (§5); the carpet is Onboarding's |
 | Depth | At 0.0 the lab is spotless. By 1.0 moss has spread up the base course, planters have overgrown and some light panels are out |
 
 In code a kit is data plus small functions. Each wall piece draws in a local `Frame`: `u` along
@@ -247,6 +285,31 @@ public final class OnboardingKit extends LayerKit {
     }
 }
 ```
+
+### 2e. The Workshop kit (a greybox, built 2026-11-30)
+
+`rooms/kit/WorkshopKit.java`. It exists to prove re-skinning (§12 step 6), not to look finished;
+the real Workshop kit is M5 work and may keep none of it. Copper, deepslate and timber
+(GAME_DESIGN §2.4).
+
+| Part | Workshop greybox |
+|---|---|
+| Frame | Waxed cut copper base, sill and lintel; stripped spruce pilasters with chiseled copper detail blocks; an exposed-copper band |
+| Infill | Deepslate bricks and tiles in patches. **Depth:** the bricks crack |
+| Floor | Polished deepslate, deepslate tile lines and insets, a copper border |
+| Ceiling | Deepslate tiles, spruce beams |
+| `GLASS`, `LIGHT` | Waxed copper grate (a full cube you can see through) over a lit waxed copper bulb |
+| `WINDOW` | A grate over a machine pit: pistons and rods on a copper bed |
+| `FEATURE_A` | **Forge mouth:** a grate with a magma glow behind it |
+| `FEATURE_B` | **Workbench:** a spruce-log bench with copper stock on it |
+| Props | Copper bench with a pot and a rod, parts shelf, piston-and-grate press, a potted fern on a log, "Assembly Bay" sign, a copper block with candles |
+| Motif | Sawdust: brown carpet along the walls |
+| Light floor | 8 (the lab is 10) |
+
+- **Waxed copper only.** Plain copper weathers in a live world, so a room would change under the
+  players.
+- **Copper bulbs, not redstone lamps.** A lit bulb keeps its light without power; a lamp goes out
+  on the first block update.
 
 ## 3. The shell generator
 
@@ -434,10 +497,46 @@ A room that lists `layers(ONBOARDING, WORKSHOP, GALLERY)` is baked three times.
 | Mechanism blocks and our own blocks are identical in every skin | That dressing appears anywhere in particular |
 | The envelope sizes in §1 | Anything outside its own bounds |
 
-- **The collision rule.** For one room, the collision shape of the play volume is identical in every
-  skin. The validator compares them block by block. Skins change how a room looks, never how it plays.
+- **The collision rule (user, 2026-11-30: everything reachable).** For one room, collision is
+  identical in every skin **wherever a player can get to**, not only in the play volume. A wall
+  recess is a ledge and a pilaster base is a step, so they count. The validator compares the
+  skins block by block. Skins change how a room looks, never how it plays.
 - A wing that belongs to one layer type only (ROOMS §2b) may use that kit's blocks directly.
 - **A rough second kit comes early** (§12). One kit cannot show whether a room cheats on these rules.
+
+**What the rule does to kits: shape is the room's, looks are the kit's.**
+
+| Shared by every kit (in `LayerKit`) | The kit's own |
+|---|---|
+| The module: pilaster 1 + panel 5, a light bay every third panel, the bay weights | Every slot's blocks |
+| The shape of each bay: the recess, corbels and steps, the alcove's niche, the door | What is behind a full-cube pane: window dioramas, `FEATURE_A`, light boxes |
+| `FEATURE_B`'s shelf and how many things stand on it | What the shelf and the things are |
+| Each prop's box and mould (§2b) | The prop's blocks |
+| Which floor blocks get the motif's litter, and how that grows with depth | What the litter is (the `GROWTH` slot) |
+| Which bay each panel is, and which prop dressing puts where | Everything that is only colour: mixes, moss or cracks on the infill, which lights are out |
+
+- **Two seeds.** The look seed is the room id plus the layer type, as before. The **shape seed**
+  is the room id alone. Anything that changes collision rolls on the shape seed
+  (`Painter.shapeRoll`, `Frame.shapeRoll`): bay picks, dressing, motif litter, the things on the
+  shelf. A kit that rolls collision on the look seed fails the check.
+- **A kit may swap a block only for one with the same collision shape.** The table in §2b lists
+  the shape families.
+- This narrows what a feature bay can be. If the kits start to feel alike, the way out is more
+  shared shapes with kit-chosen blocks (a third feature mould), not kit-private collision.
+
+**The re-skin check as built** (`rooms/bake/Reskin`).
+- "Reachable" is taken generously, so no tool or trick finds a place the check skipped: the open
+  space connected to the play volume through anything that is not a full cube.
+- For every block of that space and every block touching it, the collision shape and the block's
+  friction, speed factor and jump factor must equal the first skin's.
+- What sits behind a full-cube pane is out of reach and free.
+- A fail names the count and the first differing block, lowest first: `3 reachable block(s)
+  collide differently in [onboarding] and [workshop]. First at 18,1,16: potted_flowering_azalea_bush
+  (0.375 x 0.375 x 0.375) in [onboarding], lantern (0.375 x 0.5625 x 0.375) in [workshop]`.
+- The bake compares shapes as baked. The game then joins stairs and panes when it stamps a room;
+  GameTest `roomSkinsCollideAlike` stamps two skins of the deep specimen and compares them in the
+  world, after that.
+- Not covered yet: the hijack variant (§8) and physics bodies (§5a), which do not exist.
 
 ## 5a. Physics in rooms (Sable)
 
@@ -622,7 +721,7 @@ gets a second structure, the `hijack` variant.
 
 | Operator | Effect |
 |---|---|
-| Infection | Seeded points spread sculk veins over floors and swap wall mixes toward blackstone, fading with distance |
+| Infection | Seeded points spread sculk veins over floors and swap wall infill for sculk (and blackstone at the fringe), fading with distance. The frame stays: sculk panels in the layer's own frames is the look (user's reference, 2026-11-30; §2c-1) |
 | Lights | Some fixtures go dark or change to the kit's hijack light |
 | Props | Dressing is swapped for the kit's broken versions |
 | Signs | Sign and book text switches to the "other hand" translation keys |
@@ -665,7 +764,7 @@ The review folder holds:
 | `elev_<north\|east\|south\|west>.png` | A flat view of the walls on each side, seen from inside. Bay rhythm problems show here first |
 | `section_x.png`, `section_z.png` | Cuts through the middle of the room, for heights and split levels |
 | `shot_<camera>.png` | Real screenshots (§9c) |
-| `skins.png` | The same camera in every skin, side by side |
+| `skins.png` | Every skin of the room in one picture: a row per skin, its north and south elevations side by side. The same file is written into each skin's folder **(built; a version from real screenshots is not)** |
 
 ### 9b. Validator
 
@@ -675,15 +774,15 @@ The review folder holds:
 | Markers | Counts fit the room type: spawns in a combat room, a reset button in a puzzle room, two hint keys |
 | Reachability | A walk-and-jump flood fill from `in` reaches `out`, the reset button and every non-hidden chest. Moves in `requires` widen the flood. A hidden chest is off the critical path |
 | Kit rules | Only slot blocks, mechanism blocks and our own blocks. No reserved colours. No gravity blocks or loose fluids |
-| Re-skin | The collision rule (§5), across all skins and the hijack variant |
+| Re-skin | The collision rule (§5), across all skins and the hijack variant: everything reachable |
 | Light | No walkable block under the kit's light floor unless the room set a mood |
 | Physics | At most 12 dynamic bodies, 64 blocks each, each body connected and inside the bounds. Sweep volumes clear, hazards telegraphed, no walker spawns on moving bodies, bodies equal across skins. `roomSim` adds the 30-second run and the reset count (§5a) |
 | Construction | A route exists within the block budget (ROOMS §5) |
 | Identity | `unique(...)` is set, and no two rooms in a wing share the same footprint |
 | Halls | Stations present, sightlines clear (§6) |
 
-**Built so far:** identity, sockets, markers, reachability, kit rules and light. The rest of the
-table arrives with its step.
+**Built so far:** identity, sockets, markers, reachability, kit rules, light and re-skin (across
+skins; §5 says how). The rest of the table arrives with its step.
 
 **Reachability as built** (`rooms/bake/Reach`). A flood fill over the blocks a player can stand
 on, from the `in` socket.
@@ -764,7 +863,7 @@ bot in a live world, with no kit, sockets, markers or validation.
 | Command | Does |
 |---|---|
 | `gradlew roomNew -Pid=wing/<wing>/<nn>_<name>` | Scaffolds a room file from the template and adds it to `RoomIndex` |
-| `gradlew roomBake [-Proom=<id>] [-Player=<layer>]` | Bakes, validates and writes the review folder. Exit code is non-zero on a fail **(built, without `-Player`)** |
+| `gradlew roomBake [-Proom=<id>] [-Player=<layer>]` | Bakes, validates and writes the review folder. Exit code is non-zero on a fail **(built)**. `-Player` writes one skin's files and skips rooms without that skin; every skin is still built in memory, so the re-skin check runs |
 | `gradlew roomShots [-Proom=<id>]` | Real screenshots into the review folder **(built)** |
 | `gradlew roomSim -Proom=<id>` | Runs the room's physics for 30 seconds and reports what moved (§5a) |
 | `gradlew roomCheck` | Bakes everything and runs the layout GameTest |
@@ -803,17 +902,21 @@ Ends at the M2 goal: the Onboarding hall plus one wing.
 |---|---|---|
 | 1 | Canvas, `.nbt` writer, datagen bake, `/killclaude room load` **(done)** | A box written in code can be stamped and walked in |
 | 2 | Onboarding kit v0 (slots, wall recipe, four bays, floor, ceiling, light) and the flat renders **(done)** | The kit reads as a lab |
-| 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop **(done; octagon, circle and ellipse are written but no room uses them yet; first look pending)** | First look review with the user |
+| 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop **(done; octagon, circle and ellipse are written but no room uses them yet; first look done 2026-11-30, see §0)** | First look review with the user |
 | 4 | Photo mode screenshots. Nucleation spike alongside **(done: `roomShots`; the spike is docs-only so far)** | Agents can judge looks |
-| 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room **(done; the arena room awaits a playtest)** | Parity with what already plays well |
+| 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room **(done; playtested 2026-11-30 and made smaller, 47 wide)** | Parity with what already plays well |
 | 5b | **Physics in the kit:** body, joint and path markers into `BodyAssembler`, the first physics pieces (crates, loose cover, platform, seesaw), sweep volumes, `roomSim`. The three M1c test rooms rebuilt as kit rooms | Sable rooms can be authored, reset and checked like any other |
-| 6 | Rough second kit (Workshop greybox) and the collision rule | Re-skin works |
+| 6 | Rough second kit (Workshop greybox) and the collision rule **(done 2026-11-30: §2e, §5; every dev room bakes in both skins and passes the re-skin check)** | Re-skin works |
 | 7 | Sockets, connector pieces, party gate, lift, wing chaining, `layer gen` | A chain of rooms can be walked as a party |
 | 8 | `roomNew`, `AGENTS.md`, `ROOM_AUTHORING.md`, the Hookshot wing brief | Another agent can write a room unaided |
 | 9 | **The Hookshot wing:** four rooms, its tool item, the wool. At least one room uses physics, such as grappling to moving platforms | Is a wing fun? |
 | 10 | **The Onboarding hall:** terrain, stations, monument, lifts, wool stages, and its physics set piece | Does the hall work as a place to return to? |
 | 11 | Patch and note commands. Map PNGs into minimap v0 | The tweak loop and the map |
 | 12 | Wings two and three | The full Onboarding layer |
+
+**Step 5b is next (user, 2026-12-01: Sable is a first-class priority).** M1c slices 1 and 2
+(player push, physics damage, the Tool Use grab) are built, so nothing blocks it any more. It goes
+ahead of step 7.
 
 M1c (the Sable slice) comes before M2, so step 5b builds on a proven `physics` module. If M1c
 finds a Sable problem, 5b and the physics rooms wait and the rest of the order still stands.
@@ -823,20 +926,23 @@ finds a Sable problem, 5b and the physics rooms wait and the rest of the order s
 - **The hall needs the patch loop early.** The Onboarding hall is built in code and then edited
   in-game by the user (§6), so `room edit` and `room patch save` (§10, step 11) should move ahead
   of the hall (step 10).
-- **The collision rule and what stands in the envelope.** Recessed panels make a one-block ledge a
-  player can stand in, pilaster bases are steps, and the moss motif is a carpet. Decide in step 6
-  whether the rule compares the whole reachable volume or only the play volume.
+- **Kits have little room to differ in shape** now that the collision rule covers everything
+  reachable (§5). Watch for it when the second real kit is written; the answer is more shared
+  moulds, not kit-private collision.
+- **The Workshop kit is a greybox** (§2e). Its look has not been designed or reviewed.
+- **`skins.png` is flat elevations.** A version from `roomShots` (the same camera in every skin)
+  would show more; the shots already land per skin under the same file names.
 - **Props are a first pass.** Lockers are iron blocks and the monitor bank is tinted glass over
-  iron. They need the first-look review, and maybe blocks of our own.
+  iron. Accepted for now (user, 2026-11-30); revisit with real rooms, maybe with blocks of our own.
 - **Light fill density.** Onboarding's light floor of 10 hangs about one invisible light per six
   floor blocks. Fine for now; revisit if rooms get large.
-- **Nucleation, part 2.** Part 1 is in [research/NUCLEATION.md](research/NUCLEATION.md). The
-  experiment there installs a PyPI package, so it needs the user's go-ahead. Low priority:
-  `roomShots` covers what we need.
+- **Nucleation, part 2: declined** (user, 2026-11-30). The experiment in
+  [research/NUCLEATION.md](research/NUCLEATION.md) is not to be run; `roomShots` covers what we need.
 - **Reachability's jump numbers** (§9b) are guesses on the safe side: 2 up and a 4-block gap for
   Double Jump. Measure the real ones on the playground's moves course and tighten them.
-- **The arena room is 53 wide, the M1 arena 48,** so a door can sit in the middle panel of a wall.
-  If the playtest says it is too big, the fix is a 47-wide room with the doors off centre.
+- **The arena room is 47 wide** (user, 2026-11-30: 53 was too big). Its doors are three blocks off
+  centre, on opposite sides, because the middle of a 47 wall is a pilaster. A second playtest
+  would confirm the size; it matters little, the room is a test piece.
 - **Sable questions for the M1c spike**, which §5a depends on. Answered 2026-11-30; evidence in
   [research/SABLE.md](research/SABLE.md) §7a:
   - Can we set a body's mass ourselves, so skins weigh the same? **Yes** (GameTest).
