@@ -38,45 +38,46 @@ public enum PhysicsProps {
     /**
      * @param drop   where loose props appear (the lowest block of the prop)
      * @param ground a ground-level block for props that are built in place
+     * @param owner  who the bodies belong to in {@link PhysicsRegistry}
      * @return how many bodies were made
      */
-    public int spawn(ServerLevel level, BlockPos drop, BlockPos ground) {
+    public int spawn(ServerLevel level, BlockPos drop, BlockPos ground, String owner) {
         return switch (this) {
-            case CRATE -> box(level, drop, 1, 1, 1, Blocks.OAK_PLANKS.defaultBlockState());
-            case WEIGHT -> box(level, drop, 1, 1, 1, Blocks.IRON_BLOCK.defaultBlockState());
-            case BIG_CRATE -> box(level, drop, 2, 2, 2, Blocks.SPRUCE_PLANKS.defaultBlockState());
-            case BEAM -> box(level, drop, 5, 1, 1, Blocks.STRIPPED_OAK_LOG.defaultBlockState());
+            case CRATE -> box(level, drop, 1, 1, 1, Blocks.OAK_PLANKS.defaultBlockState(), owner);
+            case WEIGHT -> box(level, drop, 1, 1, 1, Blocks.IRON_BLOCK.defaultBlockState(), owner);
+            case BIG_CRATE -> box(level, drop, 2, 2, 2, Blocks.SPRUCE_PLANKS.defaultBlockState(), owner);
+            case BEAM -> box(level, drop, 5, 1, 1, Blocks.STRIPPED_OAK_LOG.defaultBlockState(), owner);
             case STACK -> {
                 int made = 0;
-                for (int i = 0; i < 3; i++) made += box(level, drop.above(i * 2), 1, 1, 1, Blocks.OAK_PLANKS.defaultBlockState());
+                for (int i = 0; i < 3; i++) made += box(level, drop.above(i * 2), 1, 1, 1, Blocks.OAK_PLANKS.defaultBlockState(), owner);
                 yield made;
             }
             case WALL -> {
                 int made = 0;
                 for (int y = 0; y < 3; y++) {
-                    for (int x = 0; x < 4; x++) made += box(level, ground.offset(x, y, 0), 1, 1, 1, Blocks.BRICKS.defaultBlockState());
+                    for (int x = 0; x < 4; x++) made += box(level, ground.offset(x, y, 0), 1, 1, 1, Blocks.BRICKS.defaultBlockState(), owner);
                 }
                 yield made;
             }
-            case SEESAW -> seesaw(level, ground);
+            case SEESAW -> seesaw(level, ground, owner + "/seesaw");
         };
     }
 
-    private static int box(ServerLevel level, BlockPos min, int sx, int sy, int sz, BlockState state) {
+    private static int box(ServerLevel level, BlockPos min, int sx, int sy, int sz, BlockState state, String owner) {
         BlockPos max = min.offset(sx - 1, sy - 1, sz - 1);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, state, FLAGS);
-        return SableBridge.assemble(level, min, max, min, null) != null ? 1 : 0;
+        return PhysicsRegistry.track(level, owner, SableBridge.assemble(level, min, max, min, null)) != null ? 1 : 0;
     }
 
     /** A pin on the ground with a plank across it; pressing the button again replaces the old one. */
-    private static int seesaw(ServerLevel level, BlockPos ground) {
-        SableBridge.removeNamed(level, SEESAW_NAME);
+    private static int seesaw(ServerLevel level, BlockPos ground, String owner) {
+        PhysicsRegistry.remove(level, owner);
         // A thin pin, so the plank can tilt without grinding on its support.
         level.setBlock(ground, Blocks.LIGHTNING_ROD.defaultBlockState(), FLAGS);
         BlockPos pivot = ground.above();
         BlockPos min = pivot.west(3);
         BlockPos max = pivot.east(3);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), FLAGS);
-        return SableBridge.assembleHinged(level, min, max, pivot, new Vec3(0, 0, 1), SEESAW_NAME) != null ? 1 : 0;
+        return PhysicsRegistry.track(level, owner, SableBridge.assembleHinged(level, min, max, pivot, new Vec3(0, 0, 1), SEESAW_NAME)) != null ? 1 : 0;
     }
 }

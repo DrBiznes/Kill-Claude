@@ -73,6 +73,11 @@ public final class ArenaSpawner {
         return new Result(spawned, null);
     }
 
+    /** Spawns one enemy at an exact spot, for set pieces that put enemies somewhere other than the spawn rings. */
+    public static boolean spawnAt(ServerLevel level, ResourceLocation typeId, Vec3 pos) {
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).map(type -> spawnOne(level, type, pos)).orElse(false);
+    }
+
     private static boolean spawnOne(ServerLevel arena, EntityType<?> type, Vec3 pos) {
         Entity entity = type.create(arena);
         if (entity == null) return false;

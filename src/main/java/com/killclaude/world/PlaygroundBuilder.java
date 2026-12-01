@@ -1,7 +1,10 @@
 package com.killclaude.world;
 
 import com.killclaude.KillClaude;
+import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.PlatformProps;
 import com.killclaude.physics.SableBridge;
+import java.lang.ref.WeakReference;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -19,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 /**
- * Stamps the playground: hub pad, the open arena, the physics yard and the button consoles.
+ * Stamps the playground: hub pad, the open arena, the physics yard, the platform yard and the button consoles.
  * Idempotent; rebuilds when {@link #BUILD_VERSION} changes. Everything a button does is a plain
  * command in a command block, so a console can be read and edited in game.
  */
@@ -27,14 +30,14 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 3;
+    public static final int BUILD_VERSION = 4;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int Y = Playground.GROUND_Y;
 
     /** Everything we ever place is inside this box (x, z); rebuild resets it to flat grass. */
-    private static final int MIN_X = -50, MAX_X = 30, MIN_Z = -56, MAX_Z = 30, CLEAR_TOP_Y = Y + 40;
+    private static final int MIN_X = -50, MAX_X = 60, MIN_Z = -58, MAX_Z = 30, CLEAR_TOP_Y = Y + 40;
 
     // Physics yard, west of the hub. The physics console stands on its east edge, looking in.
     static final int YARD_MIN_X = -46, YARD_MAX_X = -17, YARD_MIN_Z = -52, YARD_MAX_Z = -23;
@@ -45,6 +48,21 @@ public final class PlaygroundBuilder {
     public static final BlockPos SEESAW_SPOT = new BlockPos(-33, Y + 1, -46);
     private static final BlockPos JENGA_SPOT = new BlockPos(-41, Y + 1, -42);
 
+    /** Owners in {@link PhysicsRegistry}: everything the playground makes sits under {@link #OWNER}. */
+    public static final String OWNER = "playground";
+    public static final String OWNER_PROPS = OWNER + "/props";
+    public static final String OWNER_PLATFORMS = OWNER + "/platforms";
+
+    // Platform yard, east of the hub. Its console stands on the hub's east edge, looking in.
+    static final int PLAT_MIN_X = 16, PLAT_MAX_X = 56, PLAT_MIN_Z = -56, PLAT_MAX_Z = -20;
+    /** Lowest north-west deck block of each platform; the docks below are built around these. */
+    public static final BlockPos SHUTTLE_MIN = new BlockPos(20, Y + 2, -50);
+    public static final BlockPos LIFT_MIN = new BlockPos(30, Y + 2, -50);
+    public static final BlockPos TURNTABLE_MIN = new BlockPos(40, Y + 1, -48);
+    /** Inside of the glass water tank (5x5, 3 deep), lowest north-west block. */
+    public static final BlockPos TANK_MIN = new BlockPos(40, Y + 1, -32);
+    public static final int TANK_SIZE = 5, TANK_DEPTH = 3;
+
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState HUB_FLOOR = Blocks.SMOOTH_STONE.defaultBlockState();
@@ -52,6 +70,15 @@ public final class PlaygroundBuilder {
     private static final BlockState YARD_FLOOR = Blocks.POLISHED_ANDESITE.defaultBlockState();
     private static final BlockState YARD_EDGE = Blocks.YELLOW_CONCRETE.defaultBlockState();
     private static final BlockState MARK = Blocks.SEA_LANTERN.defaultBlockState();
+    private static final BlockState PLAT_FLOOR = Blocks.POLISHED_DIORITE.defaultBlockState();
+    private static final BlockState PLAT_EDGE = Blocks.ORANGE_CONCRETE.defaultBlockState();
+    /** Floor under a platform's sweep: stay off it, or expect to be run over. */
+    private static final BlockState SWEEP = Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+    private static final BlockState DOCK = Blocks.STONE_BRICKS.defaultBlockState();
+    private static final BlockState GLASS = Blocks.GLASS.defaultBlockState();
+
+    /** The server whose leftover bodies we already swept; see {@link #ensureBuilt}. */
+    private static WeakReference<net.minecraft.server.MinecraftServer> swept = new WeakReference<>(null);
 
     /** One button: sign text comes from {@code killclaude.playground.btn.<id>} (and {@code .sub} if set). */
     private record Button(String id, boolean sub, String command) {}
@@ -65,17 +92,28 @@ public final class PlaygroundBuilder {
     }
 
     public static void ensureBuilt(ServerLevel level) {
-        if (state(level).version != BUILD_VERSION) rebuild(level);
+        if (state(level).version != BUILD_VERSION) {
+            rebuild(level);
+        } else if (swept.get() != level.getServer()) {
+            // Sable saves bodies with the world, but who owned them and which were platforms is
+            // memory only: after a restart they are strays, and a platform would be a loose deck.
+            int strays = SableBridge.removeAll(level);
+            if (strays > 0) KillClaude.LOGGER.info("Removed {} physics bodies left in the playground by an earlier session", strays);
+        }
+        swept = new WeakReference<>(level.getServer());
     }
 
     public static void rebuild(ServerLevel level) {
         long start = System.nanoTime();
         ArenaSpawner.clear(level);
+        PhysicsRegistry.remove(level, OWNER);
+        // Then whatever we never tracked: Sable's own jenga, bodies left by an earlier session.
         SableBridge.removeAll(level);
         flatten(level);
         ArenaBuilder.stampOpen(level);
         hub(level);
         yard(level);
+        platformYard(level);
         consoles(level);
         ArenaBuilder.BuildState state = state(level);
         state.version = BUILD_VERSION;
@@ -124,6 +162,51 @@ public final class PlaygroundBuilder {
         fillGround(level, YARD_MAX_X + 1, -38, -14, -35, PATH);
         // Where loose props land.
         fillGround(level, PROP_DROP.getX() - 1, PROP_DROP.getZ() - 1, PROP_DROP.getX() + 1, PROP_DROP.getZ() + 1, MARK);
+    }
+
+    private static void platformYard(ServerLevel level) {
+        fillGround(level, PLAT_MIN_X, PLAT_MIN_Z, PLAT_MAX_X, PLAT_MAX_Z, PLAT_EDGE);
+        fillGround(level, PLAT_MIN_X + 1, PLAT_MIN_Z + 1, PLAT_MAX_X - 1, PLAT_MAX_Z - 1, PLAT_FLOOR);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = PLAT_MIN_X; x <= PLAT_MAX_X; x++) {
+            for (int z = PLAT_MIN_Z; z <= PLAT_MAX_Z; z++) {
+                boolean edge = x == PLAT_MIN_X || x == PLAT_MAX_X || z == PLAT_MIN_Z || z == PLAT_MAX_Z;
+                boolean gate = x == PLAT_MIN_X && z >= -38 && z <= -35;
+                if (edge && !gate) level.setBlock(pos.set(x, Y + 1, z), PLAT_EDGE, FLAGS);
+            }
+        }
+        // Path from the hub; the console's own blocks sit on its first column.
+        fillGround(level, 13, -38, PLAT_MIN_X, -35, PATH);
+
+        // Shuttle: a dock at each end of the lane, level with the deck's top, and a step beside each.
+        int sx0 = SHUTTLE_MIN.getX(), sx1 = sx0 + PlatformProps.SHUTTLE_SIZE - 1;
+        int laneNorth = SHUTTLE_MIN.getZ(), laneSouth = laneNorth + PlatformProps.SHUTTLE_LANE - 1;
+        fillGround(level, sx0, laneNorth, sx1, laneSouth, SWEEP);
+        fill(level, sx0, Y + 1, laneNorth - 3, sx1, SHUTTLE_MIN.getY(), laneNorth - 1, DOCK);
+        fill(level, sx0, Y + 1, laneSouth + 1, sx1, SHUTTLE_MIN.getY(), laneSouth + 3, DOCK);
+        fill(level, sx0 - 1, Y + 1, laneNorth - 3, sx0 - 1, Y + 1, laneNorth - 1, DOCK);
+        fill(level, sx0 - 1, Y + 1, laneSouth + 1, sx0 - 1, Y + 1, laneSouth + 3, DOCK);
+
+        // Lift: a low dock to its west, and a tower to its north whose top is level with the deck at the top of its run.
+        int lx0 = LIFT_MIN.getX(), lx1 = lx0 + PlatformProps.LIFT_SIZE - 1;
+        int lz0 = LIFT_MIN.getZ(), lz1 = lz0 + PlatformProps.LIFT_SIZE - 1;
+        fillGround(level, lx0, lz0, lx1 + 1, lz1 + 1, SWEEP);
+        fill(level, lx0 - 2, Y + 1, lz0, lx0 - 1, LIFT_MIN.getY(), lz1, DOCK);
+        fill(level, lx0 - 3, Y + 1, lz0, lx0 - 3, Y + 1, lz1, DOCK);
+        int towerTop = LIFT_MIN.getY() + PlatformProps.LIFT_RISE;
+        fill(level, lx0, Y + 1, lz0 - 3, lx1, towerTop, lz0 - 1, DOCK);
+        // A ladder up the tower's west face: the way down that is not a jump.
+        fill(level, lx0 - 1, Y + 1, lz0 - 2, lx0 - 1, towerTop, lz0 - 2,
+                Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+
+        // Turntable: only its footprint is marked; it turns just above the floor and you jump on.
+        int tx0 = TURNTABLE_MIN.getX(), tz0 = TURNTABLE_MIN.getZ(), box = PlatformProps.TURNTABLE_BOX;
+        fillGround(level, tx0, tz0, tx0 + box - 1, tz0 + box - 1, SWEEP);
+
+        // Water tank for the float test: glass sides, so what sinks and what floats shows from outside.
+        int wx0 = TANK_MIN.getX(), wz0 = TANK_MIN.getZ(), wy1 = TANK_MIN.getY() + TANK_DEPTH - 1;
+        fill(level, wx0 - 1, TANK_MIN.getY(), wz0 - 1, wx0 + TANK_SIZE, wy1, wz0 + TANK_SIZE, GLASS);
+        fill(level, wx0, TANK_MIN.getY(), wz0, wx0 + TANK_SIZE - 1, wy1, wz0 + TANK_SIZE - 1, Blocks.WATER.defaultBlockState());
     }
 
     /**
@@ -184,7 +267,17 @@ public final class PlaygroundBuilder {
                         buttonSub("jenga", "execute positioned " + JENGA_SPOT.getX() + " " + JENGA_SPOT.getY() + " " + JENGA_SPOT.getZ()
                                 + " run sable spawn jenga 6"),
                         buttonSub("kick", "killclaude playground kick"),
-                        buttonSub("clear_bodies", "killclaude playground clear"))));
+                        buttonSub("clear_bodies", "killclaude playground clear"))),
+                // Further left of the spawn (east), on the hub's edge, looking into the platform yard.
+                new Console(new BlockPos(13, Y, -41), Direction.SOUTH, Direction.WEST, "platforms", Blocks.ORANGE_CONCRETE.defaultBlockState(),
+                        ChatFormatting.GOLD, List.of(
+                        buttonSub("plat_shuttle", "killclaude playground platform shuttle"),
+                        buttonSub("plat_lift", "killclaude playground platform lift"),
+                        buttonSub("plat_turntable", "killclaude playground platform turntable"),
+                        buttonSub("plat_cargo", "killclaude playground platform cargo"),
+                        buttonSub("plat_tokens", "killclaude playground platform tokens"),
+                        buttonSub("plat_float", "killclaude playground platform float"),
+                        buttonSub("plat_stop", "killclaude playground platform stop"))));
     }
 
     public static List<PlacedButton> placedButtons() {
@@ -241,6 +334,10 @@ public final class PlaygroundBuilder {
                 sign.setChanged();
             }
         }
+    }
+
+    private static void fill(ServerLevel level, int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
+        for (BlockPos pos : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) level.setBlock(pos, state, FLAGS);
     }
 
     private static void fillGround(ServerLevel level, int x0, int z0, int x1, int z1, BlockState state) {
