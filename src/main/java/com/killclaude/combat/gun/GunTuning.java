@@ -51,7 +51,7 @@ public final class GunTuning {
      */
     public static final TagKey<DamageType> CONVERTED_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, KcIds.id("converted_in_combat"));
 
-    /** Guns that fire at least this often (fire delay in ticks or less) use 1 tick of hit-stop, like the Repeater bolt. */
+    /** Guns that fire at least this often (fire delay in ticks or less) use 1 tick of hit-stop. */
     public static final int FAST_FIRE_DELAY_TICKS = 5;
     public static final int FAST_HIT_STOP_TICKS = 1;
     public static final int SLOW_HIT_STOP_TICKS = 2;

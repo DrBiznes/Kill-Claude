@@ -49,10 +49,6 @@ final class KitServer {
         int comboExpiresAt;
         int risingReadyAt;
         int risingTotal;
-        int chargedReadyAt;
-        int chargedTotal;
-        /** Tick the Repeater charge began, or -1. */
-        int chargeStartedAt = -1;
         int airJumpsUsed;
         boolean wasOnGround;
     }
@@ -104,12 +100,6 @@ final class KitServer {
             } else {
                 s.secondaryHeld = false;
                 s.secondaryConsumed = false;
-                if (s.chargeStartedAt >= 0) {
-                    releaseCharge(player, s);
-                } else if (s.weapon == Weapon.REPEATER) {
-                    // No charge was running here, but the client may have predicted a shot: send the truth.
-                    sendCooldown(player, ActionSlot.SECONDARY, s.chargedTotal, s.chargedReadyAt - now(player));
-                }
             }
             return;
         }
@@ -150,7 +140,7 @@ final class KitServer {
         if (s != null) s.airJumpsUsed = 0;
     }
 
-    /** Stops held fire and any charge when the held weapon changes, and re-syncs the client's cooldown display. */
+    /** Stops held fire when the held weapon changes, and re-syncs the client's cooldown display. */
     private static void syncWeapon(ServerPlayer player, State s) {
         Weapon held = KitRegistry.heldWeapon(player);
         if (held == s.weapon) return;
@@ -158,14 +148,12 @@ final class KitServer {
         s.primaryHeld = false;
         s.secondaryHeld = false;
         s.secondaryConsumed = false;
-        s.chargeStartedAt = -1;
         s.comboStep = 0;
 
         int now = now(player);
         sendCooldown(player, ActionSlot.PRIMARY, 0, 0);
         switch (held) {
             case BLADE -> sendCooldown(player, ActionSlot.SECONDARY, s.risingTotal, s.risingReadyAt - now);
-            case REPEATER -> sendCooldown(player, ActionSlot.SECONDARY, s.chargedTotal, s.chargedReadyAt - now);
             case NONE -> sendCooldown(player, ActionSlot.SECONDARY, 0, 0);
         }
     }
@@ -187,11 +175,6 @@ final class KitServer {
                     risingSlash(player, s, now);
                 }
                 if (s.primaryHeld && now >= s.primaryReadyAt) bladeSwing(player, s, now);
-            }
-            case REPEATER -> {
-                // Holding RMB through the cooldown starts the charge the moment it is ready.
-                if (s.secondaryHeld && s.chargeStartedAt < 0 && now >= s.chargedReadyAt) s.chargeStartedAt = now;
-                if (s.primaryHeld && s.chargeStartedAt < 0 && now >= s.primaryReadyAt) fireBolt(player, s, now);
             }
             case NONE -> { }
         }
@@ -312,59 +295,6 @@ final class KitServer {
                     .knockback(impulse));
             KitFx.particles(level, ParticleTypes.ENCHANTED_HIT, target.getBoundingBox().getCenter(), 6, 0.15, 0.3);
         }
-    }
-
-    // --------------------------------------------------------------- repeater
-
-    private static Vec3 muzzle(ServerPlayer player, Vec3 look) {
-        return player.getEyePosition().add(look.scale(0.2)).add(0, -0.1, 0);
-    }
-
-    private static void fireBolt(ServerPlayer player, State s, int now) {
-        startPrimaryCooldown(player, s, now, KitTuning.BOLT_INTERVAL);
-
-        Vec3 look = player.getLookAngle();
-        double spread = Math.tan(Math.toRadians(KitTuning.BOLT_SPREAD));
-        Vec3 direction = look.add(
-                (player.getRandom().nextDouble() * 2 - 1) * spread,
-                (player.getRandom().nextDouble() * 2 - 1) * spread,
-                (player.getRandom().nextDouble() * 2 - 1) * spread);
-        Vec3 from = muzzle(player, look);
-
-        ServerLevel level = player.serverLevel();
-        BoltEntity.shoot(level, player, from, direction);
-        KitFx.particles(level, KitFx.TEAL_SMALL, from.add(look.scale(0.5)), 2, 0.03, 0);
-        KitFx.sound(player, SoundEvents.ARROW_SHOOT, 0.5f, 1.7f + player.getRandom().nextFloat() * 0.2f);
-        KitFx.sound(player, SoundEvents.NOTE_BLOCK_HAT.value(), 0.5f, 1.5f);
-    }
-
-    private static void releaseCharge(ServerPlayer player, State s) {
-        int now = now(player);
-        int held = now - s.chargeStartedAt;
-        s.chargeStartedAt = -1;
-        if (held < KitTuning.CHARGE_MIN_TICKS_SERVER) {
-            // The client may have predicted a shot; tell it the secondary is still ready.
-            sendCooldown(player, ActionSlot.SECONDARY, 0, 0);
-            return;
-        }
-        double charge = Mth.clamp((held - KitTuning.CHARGE_MIN_TICKS) / (double) (KitTuning.CHARGE_FULL_TICKS - KitTuning.CHARGE_MIN_TICKS), 0.0, 1.0);
-
-        int cooldown = Mth.ceil(KitTuning.scaled(KitTuning.CHARGED_COOLDOWN, stat(player, Stat.COOLDOWN_RATE)));
-        s.chargedTotal = cooldown;
-        s.chargedReadyAt = now + cooldown;
-        sendCooldown(player, ActionSlot.SECONDARY, cooldown, cooldown);
-        player.getCooldowns().addCooldown(KitRegistry.REPEATER.get(), cooldown);
-        // A held LMB resumes on the normal cadence, not on the same tick as the big shot.
-        s.primaryReadyAt = Math.max(s.primaryReadyAt, now + KitTuning.BOLT_INTERVAL);
-
-        Vec3 look = player.getLookAngle();
-        Vec3 from = muzzle(player, look);
-        ServerLevel level = player.serverLevel();
-        BoltEntity.shootCharged(level, player, from, look, charge);
-        player.swing(InteractionHand.MAIN_HAND, true);
-        KitFx.particles(level, KitFx.TEAL_BIG, from.add(look.scale(0.6)), 6, 0.1, 0);
-        KitFx.sound(player, SoundEvents.TRIDENT_THROW.value(), 0.9f, 1.2f + (float) charge * 0.4f);
-        KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f, 0.8f + (float) charge * 0.8f);
     }
 
     // ------------------------------------------------------------ double jump

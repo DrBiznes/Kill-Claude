@@ -35,20 +35,16 @@ public final class KcIds {
 
     // Items (owned by combat.weapon)
     public static final ResourceLocation BLADE = id("blade");
-    public static final ResourceLocation REPEATER = id("repeater");
 
-    // Entity types (owned by enemy, except BOLT which is owned by combat.weapon)
+    // Entity types (owned by enemy)
     public static final ResourceLocation TOKEN = id("token");
     public static final ResourceLocation CURSOR = id("cursor");
     public static final ResourceLocation SPINNER = id("spinner");
     public static final ResourceLocation ENEMY_PROJECTILE = id("enemy_projectile");
-    public static final ResourceLocation BOLT = id("bolt");
 
     // Attack ids (DamageEvent.sourceId)
     public static final ResourceLocation ATK_BLADE_COMBO = id("blade_combo");
     public static final ResourceLocation ATK_BLADE_RISING = id("blade_rising");
-    public static final ResourceLocation ATK_REPEATER_BOLT = id("repeater_bolt");
-    public static final ResourceLocation ATK_REPEATER_CHARGED = id("repeater_charged");
     public static final ResourceLocation ATK_TOKEN_BITE = id("token_bite");
     public static final ResourceLocation ATK_CURSOR_BEAM = id("cursor_beam");
     public static final ResourceLocation ATK_SPINNER_SPIRAL = id("spinner_spiral");

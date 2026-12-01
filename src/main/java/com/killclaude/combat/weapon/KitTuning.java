@@ -50,34 +50,6 @@ public final class KitTuning {
     /** Primary lockout after the slash, so the launch reads before the air combo starts. */
     public static final int RISING_PRIMARY_LOCKOUT = 3;
 
-    // ---- Repeater primary: bolts ----
-    public static final double BOLT_INTERVAL = 4;
-    public static final double BOLT_DAMAGE = 5;
-    public static final double BOLT_SPEED = 2.4;
-    public static final double BOLT_RANGE = 32;
-    public static final double BOLT_SPREAD = 1.5;
-    public static final double BOLT_KNOCKBACK = 0.08;
-    /** 1, not the default 2: at 5 hits a second the default would freeze a target half the time. */
-    public static final int BOLT_HIT_STOP = 1;
-    /** Enemy hitboxes are inflated by this for bolt collision. */
-    public static final double BOLT_HIT_INFLATE = 0.25;
-
-    // ---- Repeater secondary: charged piercing shot ----
-    public static final double CHARGED_COOLDOWN = 60;
-    public static final int CHARGE_MIN_TICKS = 5;
-    /** The server accepts one tick less than the client asks for, to absorb network jitter. */
-    public static final int CHARGE_MIN_TICKS_SERVER = 4;
-    public static final int CHARGE_FULL_TICKS = 20;
-    public static final double CHARGED_DAMAGE_MIN = 15;
-    public static final double CHARGED_DAMAGE_MAX = 45;
-    /** Must stay below 3.9: the spawn packet clamps velocity per axis. */
-    public static final double CHARGED_SPEED = 3.6;
-    public static final double CHARGED_RANGE = 48;
-    public static final double CHARGED_KNOCKBACK_MIN = 0.3;
-    public static final double CHARGED_KNOCKBACK_MAX = 0.8;
-    public static final double CHARGED_KNOCKBACK_Y = 0.15;
-    public static final int CHARGED_FULL_HIT_STOP = 3;
-
     // ---- Double jump ----
     /** Client constant in M1; the server checks Stat.AIR_JUMPS. */
     public static final int AIR_JUMPS_CLIENT = 1;

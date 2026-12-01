@@ -3,7 +3,6 @@ package com.killclaude.combat.weapon.client;
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.ActionSlot;
 import com.killclaude.combat.CombatZones;
-import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.combat.weapon.KitRegistry.Weapon;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -13,14 +12,13 @@ import com.killclaude.net.CooldownPayload;
 import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Captures the held weapon's LMB/RMB and sends press/release edges to the server. Also keeps the
- * HUD mirrors the kit owns in {@link ClientCombatState}: charge progress and the blade combo step.
+ * HUD mirror the kit owns in {@link ClientCombatState}: the blade combo step.
  */
 final class KitInputClient {
     private KitInputClient() {}
@@ -34,7 +32,6 @@ final class KitInputClient {
     private static boolean secondaryStale;
     /** The held weapon changed last tick; the releases for the old one go out this tick. */
     private static boolean switchPending;
-    private static int chargeTicks;
     private static int comboTicksLeft;
 
     static void reset() {
@@ -42,7 +39,6 @@ final class KitInputClient {
         weapon = Weapon.NONE;
         secondaryStale = false;
         switchPending = false;
-        chargeTicks = 0;
         comboTicksLeft = 0;
     }
 
@@ -75,15 +71,13 @@ final class KitInputClient {
         Weapon held = zone ? KitRegistry.heldWeapon(player) : Weapon.NONE;
 
         boolean useDown = mc.options.keyUse.isDown();
-        boolean secondaryWasSent = sent[ActionSlot.SECONDARY.ordinal()];
         if (held != weapon) {
             // Say nothing this tick. A hotbar key changes the slot after this tick's carried-item packet
-            // has gone, so a release sent now would reach the server while it still sees the old weapon
-            // (and a Repeater charge would fire). Next tick the slot packet goes first.
+            // has gone, so a release sent now would reach the server while it still sees the old weapon.
+            // Next tick the slot packet goes first.
             weapon = held;
             switchPending = true;
             secondaryStale = useDown;
-            chargeTicks = 0;
             ClientCombatState.comboStep = 0;
             comboTicksLeft = 0;
         } else {
@@ -92,7 +86,6 @@ final class KitInputClient {
                 switchPending = false;
                 send(ActionSlot.PRIMARY, false);
                 send(ActionSlot.SECONDARY, false);
-                secondaryWasSent = false;
             }
             if (!useDown) secondaryStale = false;
             boolean armed = held != Weapon.NONE && free;
@@ -100,7 +93,6 @@ final class KitInputClient {
             send(ActionSlot.SECONDARY, armed && useDown && !secondaryStale);
         }
 
-        tickCharge(player, secondaryWasSent);
         tickCombo();
     }
 
@@ -109,35 +101,6 @@ final class KitInputClient {
         if (sent[i] == pressed) return;
         sent[i] = pressed;
         PacketDistributor.sendToServer(new ActionInputPayload(slot, pressed));
-    }
-
-    /** Mirrors the server's charge rule: charging while RMB is held on the Repeater and the secondary is ready. */
-    private static void tickCharge(LocalPlayer player, boolean secondaryWasSent) {
-        boolean holding = weapon == Weapon.REPEATER && !switchPending && sent[ActionSlot.SECONDARY.ordinal()];
-        if (holding && ClientCombatState.cooldownRemainingTicks(ActionSlot.SECONDARY) == 0) {
-            chargeTicks++;
-            float progress = Math.min(1f, chargeTicks / (float) KitTuning.CHARGE_FULL_TICKS);
-            ClientCombatState.chargeProgress = progress;
-            if (chargeTicks == KitTuning.CHARGE_FULL_TICKS) {
-                player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f, 1.8f);
-                for (int i = 0; i < 12; i++) {
-                    double angle = i * Math.PI / 6.0;
-                    player.level().addParticle(KitFx.TEAL_BIG, player.getX() + Math.cos(angle) * 0.7, player.getY() + 1.0,
-                            player.getZ() + Math.sin(angle) * 0.7, 0, 0, 0);
-                }
-            } else if (chargeTicks < KitTuning.CHARGE_FULL_TICKS && chargeTicks % 3 == 1) {
-                player.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.35f, 0.6f + progress * 1.3f);
-            }
-            return;
-        }
-        if (chargeTicks >= KitTuning.CHARGE_MIN_TICKS && secondaryWasSent && !holding && weapon == Weapon.REPEATER) {
-            // Released a valid charge: show the cooldown now. The server's payload replaces it (or
-            // clears it if the server refused the shot).
-            int predicted = (int) KitTuning.CHARGED_COOLDOWN;
-            ClientCombatState.setCooldown(ActionSlot.SECONDARY, predicted, predicted);
-        }
-        chargeTicks = 0;
-        ClientCombatState.chargeProgress = 0f;
     }
 
     private static void tickCombo() {

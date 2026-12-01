@@ -9,14 +9,6 @@ public final class HudTuning {
 
     // ---- Crosshair-adjacent ---------------------------------------------------------------
     /** Charge bar: centred under the crosshair. */
-    public static final int CHARGE_WIDTH = 24;
-    public static final int CHARGE_HEIGHT = 2;
-    public static final int CHARGE_OFFSET_Y = 10;
-    public static final int CHARGE_COLOR_BACK = 0x50000000;
-    public static final int CHARGE_COLOR_FILL = 0xB0FFFFFF;
-    public static final int CHARGE_COLOR_FULL_A = 0xD0FFE15A;
-    public static final int CHARGE_COLOR_FULL_B = 0xD0FFFFFF;
-    public static final float CHARGE_FULL_BLINK_MS = 160f;
     /** Combo pips: three, under the charge bar. */
     public static final int COMBO_PIP_WIDTH = 5;
     public static final int COMBO_PIP_HEIGHT = 2;

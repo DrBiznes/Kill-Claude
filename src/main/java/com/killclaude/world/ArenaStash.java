@@ -124,7 +124,7 @@ public record ArenaStash(CompoundTag data) {
     public static boolean isKitItem(ItemStack stack) {
         if (stack.isEmpty()) return false;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return id.equals(KcIds.BLADE) || id.equals(KcIds.REPEATER);
+        return id.equals(KcIds.BLADE);
     }
 
     /** Kit items only exist inside the arena; remove any that reached a survival inventory. */

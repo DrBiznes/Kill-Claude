@@ -1,5 +1,7 @@
 # M1 player kit — Blade, Repeater, double jump, input
 
+> **2026-11-30: the Repeater, its Bolt entity and the charge bar are removed.** Guns are Iron's Arms guns (COMBAT_AND_ITEMS §2.2). The Repeater sections below are history.
+
 Code: `combat/weapon/**` (common) and `combat/weapon/client/**` (moved from `combat/kit` at the start of M1b) (client only). Numbers live in
 `KitTuning`; the table below mirrors it. Change both together.
 

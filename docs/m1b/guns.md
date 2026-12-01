@@ -39,7 +39,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 | Rule | How |
 |---|---|
 | **Bullet damage → our pipeline** | `LivingIncomingDamageEvent` at HIGH (above `ZoneRules`). In a combat zone, damage types in the tag `killclaude:converted_in_combat` are cancelled. When a player caused them and the target isn't a player, they're re-issued as `Combat.api().damage(DamageEvent)` with attacker = shooter, direct = the bullet, amount = Iron's Arms' amount |
-| Bullets | Kind `RANGED`, can crit. `sourceId` = the gun's item id. Hit-stop is 1 tick if the gun fires every ≤ 5 ticks (Clockwork Rifle, like the Repeater bolt), otherwise 2 |
+| Bullets | Kind `RANGED`, can crit. `sourceId` = the gun's item id. Hit-stop is 1 tick if the gun fires every ≤ 5 ticks (Clockwork Rifle), otherwise 2 |
 | Modifier side effects | Blackpowder Charge explosions (`explosion`/`player_explosion`), Voltaic Core chains (`indirect_magic`), Soulfire (`irons_artifice:soul`): kind `AREA`, no crit, proc coefficient 0.5, no hit-stop. Without this they'd silently do nothing in a zone |
 | Knockback | Iron's Arms applies its own bullet knockback after `hurt()`. Hit-stop parks it and releases it, so we add none |
 | No friendly fire | Player bullets never hurt players in a zone |
@@ -52,7 +52,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 ## Classes and commands
 
 ```
-/killclaude arena                       enter with the M1 kit (Blade, Repeater), unchanged
+/killclaude arena                       enter with the M1 kit (Blade; the Repeater was removed)
 /killclaude arena <class> [<players>]   enter as that class, or swap kit in place if already inside
 /killclaude arena give guns             all 7 Iron's Arms guns (full magazines) + 128 bullets
 /killclaude arena give ammo [<count>]   bullets (default 128)
@@ -64,7 +64,6 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 |---|---|---|
 | `duelist` | Blade | Scroll of Interrupt |
 | `gunslinger` | Blackpowder Revolver (starter) + 1 random common modifier **as an item**, to install with G when the room is clear | Scroll of Interrupt |
-| `engineer` | Repeater (unlockable class, available in the arena) | Scroll of Interrupt |
 | `mage` | refused: Spark Wand not built | everything |
 | `thrower` | refused: Chakram not built | everything |
 
@@ -90,7 +89,7 @@ stat and crits. Bullet damage also falls off with bullet speed.
 | Arquebus | 12 | 20 | 1 |
 | Clockwork Rifle (AUTO) | 7 | 4 | 2 |
 
-For comparison: Blade hits 12, Repeater bolt 5 at 5/s.
+For comparison: Blade hits 12.
 
 ## Verified
 
@@ -109,7 +108,7 @@ For comparison: Blade hits 12, Repeater bolt 5 at 5/s.
 
 **Not verified (needs the playtest):**
 - gun feel;
-- Iron's Arms' ammo HUD and crosshair next to our HUD and the Blade/Repeater crosshair widgets;
+- Iron's Arms' ammo HUD and crosshair next to our HUD and the Blade crosshair widgets;
 - R and G in adventure mode;
 - whether its first-person arms and animations fight our hit-stop or the client camera feel;
 - recoil against the aim clamp;

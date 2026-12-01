@@ -8,7 +8,6 @@ import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunKit;
-import com.killclaude.combat.weapon.BoltEntity;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.net.ActionInputPayload;
@@ -91,7 +90,7 @@ public final class SmokeGameTests {
         AtomicInteger shots = new AtomicInteger();
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (ctx.owner().getUUID().equals(id) && ctx.damage() != null && ctx.damage().kind == DamageEvent.Kind.RANGED
-                    && ctx.damage().direct != null && !(ctx.damage().direct instanceof BoltEntity)) {
+                    && ctx.damage().direct != null) {
                 rangedHits.incrementAndGet();
             }
         });
@@ -134,7 +133,6 @@ public final class SmokeGameTests {
             check(helper, ArenaSession.hasStash(player), "no stash after enter");
             check(helper, !player.getInventory().contains(new ItemStack(Items.DIAMOND)), "survival items still in inventory");
             check(helper, BuiltInRegistries.ITEM.getKey(player.getInventory().getItem(0).getItem()).equals(KcIds.BLADE), "Blade not in slot 0");
-            check(helper, BuiltInRegistries.ITEM.getKey(player.getInventory().getItem(1).getItem()).equals(KcIds.REPEATER), "Repeater not in slot 1");
             check(helper, Math.abs(player.getMaxHealth() - 20f) < 0.01f, "max health is " + player.getMaxHealth() + ", expected 20");
             check(helper, Math.abs(player.getHealth() - 20f) < 0.01f, "health is " + player.getHealth() + ", expected 20");
         });

@@ -244,7 +244,6 @@ public final class PlaygroundBuilder {
                         ChatFormatting.DARK_BLUE, List.of(
                         buttonSub("duelist", "execute as @p run killclaude arena duelist"),
                         buttonSub("gunslinger", "execute as @p run killclaude arena gunslinger"),
-                        buttonSub("engineer", "execute as @p run killclaude arena engineer"),
                         buttonSub("guns", "execute as @p run killclaude arena give guns"),
                         button("ammo", "execute as @p run killclaude arena give ammo"))),
                 // To the left of the spawn (east).

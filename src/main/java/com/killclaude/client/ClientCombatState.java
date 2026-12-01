@@ -14,8 +14,6 @@ public final class ClientCombatState {
     private static final int[] cooldownTotal = new int[SLOTS];
     private static final int[] cooldownRemaining = new int[SLOTS];
 
-    /** 0..1 while a hold-to-charge action is charging (Repeater secondary), else 0. Set by the kit client. */
-    public static float chargeProgress;
     /** Air jumps the local player has left before landing. Set by the kit client. */
     public static int airJumpsLeft;
     /** Blade combo step last performed (0 = none, 1..3). Set by the kit client for the HUD pips. */
@@ -50,7 +48,6 @@ public final class ClientCombatState {
             cooldownTotal[i] = 0;
             cooldownRemaining[i] = 0;
         }
-        chargeProgress = 0f;
         airJumpsLeft = 0;
         comboStep = 0;
     }

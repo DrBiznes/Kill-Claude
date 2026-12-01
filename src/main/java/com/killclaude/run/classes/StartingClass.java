@@ -26,9 +26,7 @@ public enum StartingClass {
     /** Spark Wand + 1 Pulse scroll. Not built yet (M1b spell slice). */
     MAGE(false),
     /** Chakram. Not built yet (M1b). */
-    THROWER(false),
-    /** Unlockable (challenge): Repeater. */
-    ENGINEER(true);
+    THROWER(false);
 
     private final boolean available;
 
@@ -58,7 +56,6 @@ public enum StartingClass {
                 items.add(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
                 items.add(GunKit.randomCommonModifier(random));
             }
-            case ENGINEER -> add(items, KcIds.REPEATER);
             case MAGE, THROWER -> {}
         }
         items.removeIf(ItemStack::isEmpty);

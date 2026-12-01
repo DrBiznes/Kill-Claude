@@ -41,7 +41,7 @@ player, purple physics, orange platforms.
 | Console | Buttons |
 |---|---|
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
-| **Kits** (ahead, right) | Duelist, Gunslinger, Engineer (each replaces your inventory), All guns + ammo, Ammo |
+| **Kits** (ahead, right) | Duelist, Gunslinger (each replaces your inventory), All guns + ammo, Ammo |
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Rebuild playground |
 | **Physics** (right of spawn, at the yard) | Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |

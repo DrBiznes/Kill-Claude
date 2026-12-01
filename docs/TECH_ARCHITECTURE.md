@@ -118,7 +118,7 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 | Package | Contents |
 |---|---|
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
-| `combat/weapon/**` | Our own weapons: Blade, Repeater (moved from `combat/kit`), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
+| `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
 | `combat/spell/**` | Wands, spellbooks, scrolls: `SpellDef` (school, cast type, numbers) + handler per spell |
 | `run/classes` → `run/kits` | Starting item sets. There are no classes (COMBAT §2.1); the code still says `StartingClass` and the rename is pending |
 
@@ -243,7 +243,7 @@ M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothin
 
 | Slice | Status |
 |---|---|
-| 1. Iron's Arms dependency, bullet damage → pipeline, aim clamp, starter ammo, `ON_SHOT`/`ON_RELOAD`/`ON_EMPTY`, G gated on room clear, classes `duelist`/`gunslinger`/`engineer` via `/killclaude arena <class>`, `/killclaude arena give guns\|ammo\|modifiers\|item`, armour → `DAMAGE_REDUCTION`, `combat/kit` → `combat/weapon` | **Done 2026-11-21, awaiting playtest** ([m1b/guns.md](m1b/guns.md)) |
+| 1. Iron's Arms dependency, bullet damage → pipeline, aim clamp, starter ammo, `ON_SHOT`/`ON_RELOAD`/`ON_EMPTY`, G gated on room clear, classes `duelist`/`gunslinger` (`engineer` removed with the Repeater) via `/killclaude arena <class>`, `/killclaude arena give guns\|ammo\|modifiers\|item`, armour → `DAMAGE_REDUCTION`, `combat/kit` → `combat/weapon` | **Done 2026-11-21, awaiting playtest** ([m1b/guns.md](m1b/guns.md)) |
 | 1a. Plan change 2026-11-30: lock the modifier screen in every zone (drop the "room clear" rule), remove `arena give modifiers` from play kits, first gun builds as baked modifier sets, rename class → starting set in code and commands | Next |
 | 2. Token Stream (our first gun on the API, own art) | After 1a |
 | 3. Chakram (Chakram set) | — |

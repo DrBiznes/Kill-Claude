@@ -94,7 +94,7 @@ public final class PlaygroundSelfTest {
         view(40, 3.5, Playground.STAND_Y, -36.0, -90, 30, false);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
 
-        for (String id : new String[] {"duelist", "gunslinger", "engineer", "guns", "ammo"}) press(buttons, "kits/" + id, 10);
+        for (String id : new String[] {"duelist", "gunslinger", "guns", "ammo"}) press(buttons, "kits/" + id, 10);
         for (String id : new String[] {"heal", "build", "fight"}) press(buttons, "player/" + id, 10);
         for (String id : new String[] {"token", "tokens", "cursor", "spinner"}) press(buttons, "enemies/" + id, 10);
         then(80, p -> {});

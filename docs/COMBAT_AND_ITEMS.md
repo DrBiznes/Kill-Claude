@@ -95,8 +95,9 @@ sometimes one small extra, and 1 Scroll of Interrupt.
 The starting weapon never runs out. The starter revolver ignores ammo (see "Ammo" in §2.2).
 More sets can be unlocked later through challenges:
 - **Shield set:** Flintlock Pistol + Content Filter shield (§2.3);
-- **Gauntlets set:** Gauntlets;
-- **Repeater set:** Repeater.
+- **Gauntlets set:** Gauntlets.
+
+(The M1 **Repeater** and its set were removed on 2026-11-30: guns are Iron's Arms guns for now. We may add our own guns later, built on Iron's Arms, rather than as separate code.)
 
 ### 2.2 Guns (Iron's Arms 'n Artifice)
 
@@ -172,7 +173,6 @@ our name and lore. Only guns we register ourselves need our own art.
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
 | **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy |
-| **Repeater** | Uncommon | *own code* | The M1 bolt caster. Alt-fire: charged piercing shot |
 | **Long Context** | Uncommon | *own code* (charge) | Rail shot. Pierces everything. Damage grows with distance |
 | **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
 
@@ -242,7 +242,7 @@ Melee and thrown weapons are found in runs like guns. They never use ammo.
 **Offhand shield: Content Filter** (Rare, and part of the unlockable Shield set).
 - An offhand item. Hold RMB to raise it (vanilla shield rule: it only works when the main-hand item
   has no RMB action of its own). So it pairs with most guns, the Chakram and scrolls, but not with the
-  Blade or Repeater. That trade-off is part of the build.
+  Blade. That trade-off is part of the build.
 - Blocks enemy projectiles from the front. Each block drains its charge bar (the item bar); it refills
   over time and breaks for 5 s at zero.
 - A block that lands within 0.3 s of raising is a **parry**: purple projectiles are reflected back at
@@ -634,7 +634,7 @@ phase 3 (open question, GAME_DESIGN §4).
 
 ## 7. Build order for playtesting
 
-1. Blade + Repeater, Double Jump, Token / Cursor / Spinner, HUD, a flat test arena. *(M1, done)*
+1. Blade + Repeater (Repeater removed 2026-11-30), Double Jump, Token / Cursor / Spinner, HUD, a flat test arena. *(M1, done)*
 2. Add hit-stop, damage numbers, projectile colour language. Playtest until this alone is fun.
 3. Iron's Arms integration, starting sets, pre-built guns, Chakram, wands/books/scrolls, Interrupt, the Slam / Wall Kick / Leap
    combos and heart containers (M1b, see TECH_ARCHITECTURE §9).

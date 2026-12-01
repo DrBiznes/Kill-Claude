@@ -78,22 +78,6 @@ final class CombatHud {
         int cx = w / 2;
         int cy = h / 2;
 
-        float charge = Mth.clamp(ClientCombatState.chargeProgress, 0f, 1f);
-        if (charge > 0f) {
-            int x0 = cx - HudTuning.CHARGE_WIDTH / 2;
-            int y0 = cy + HudTuning.CHARGE_OFFSET_Y;
-            g.fill(x0 - 1, y0 - 1, x0 + HudTuning.CHARGE_WIDTH + 1, y0 + HudTuning.CHARGE_HEIGHT + 1, HudTuning.CHARGE_COLOR_BACK);
-            int color;
-            if (charge >= 1f) {
-                boolean blink = ((long) (now / HudTuning.CHARGE_FULL_BLINK_MS) & 1L) == 0L;
-                color = blink ? HudTuning.CHARGE_COLOR_FULL_A : HudTuning.CHARGE_COLOR_FULL_B;
-            } else {
-                color = HudTuning.CHARGE_COLOR_FILL;
-            }
-            int fill = Math.max(1, Math.round(HudTuning.CHARGE_WIDTH * charge));
-            g.fill(x0, y0, x0 + fill, y0 + HudTuning.CHARGE_HEIGHT, color);
-        }
-
         int combo = Mth.clamp(ClientCombatState.comboStep, 0, 3);
         if (combo > 0 || holdingBlade(player)) {
             int pw = HudTuning.COMBO_PIP_WIDTH;

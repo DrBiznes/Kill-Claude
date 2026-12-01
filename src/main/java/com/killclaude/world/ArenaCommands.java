@@ -175,7 +175,7 @@ final class ArenaCommands {
                 case ENTERED -> {
                     entered++;
                     source.sendSuccess(() -> Component.translatable("killclaude.arena.enter", name), true);
-                    if (!BuiltInRegistries.ITEM.containsKey(KcIds.BLADE) || !BuiltInRegistries.ITEM.containsKey(KcIds.REPEATER)) {
+                    if (!BuiltInRegistries.ITEM.containsKey(KcIds.BLADE)) {
                         source.sendFailure(Component.translatable("killclaude.arena.warn.no_kit"));
                     }
                 }

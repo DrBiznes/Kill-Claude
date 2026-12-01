@@ -73,7 +73,7 @@ public final class ArenaSession {
     }
 
     /**
-     * @param kit hotbar items in order, slot 0 first; null for the M1 kit (Blade, Repeater)
+     * @param kit hotbar items in order, slot 0 first; null for the M1 kit (Blade)
      */
     public static EnterResult enter(ServerPlayer player, @Nullable List<ItemStack> kit) {
         MinecraftServer server = player.server;
@@ -214,11 +214,10 @@ public final class ArenaSession {
         PENDING_HEALTH.clear();
     }
 
-    /** The M1 kit: Blade in slot 1, Repeater in slot 2. */
+    /** The M1 kit: Blade in slot 1. */
     public static void giveKit(ServerPlayer player) {
         Inventory inv = player.getInventory();
         setKitSlot(player, 0, KcIds.BLADE);
-        setKitSlot(player, 1, KcIds.REPEATER);
         inv.selected = 0;
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         player.inventoryMenu.broadcastChanges();

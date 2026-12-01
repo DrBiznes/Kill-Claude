@@ -65,7 +65,7 @@ the old volume and stamps the new one.
 /killclaude arena clear                   discard every KcEnemy / KcEnemyProjectile in the arena
 /killclaude arena heal [<players>]        Combat.api().heal(player, maxHealth); food 20, saturation 5
 /killclaude arena rebuild                 force re-stamp of the arena
-/killclaude arena duelist|gunslinger|engineer|mage|thrower [<players>]   (M1b) enter as a class, or swap kit if inside
+/killclaude arena duelist|gunslinger|mage|thrower [<players>]   (M1b) enter as a class, or swap kit if inside
 /killclaude arena give guns|ammo [n]|modifiers|item <item> [n]          (M1b) test loadouts, see ../m1b/guns.md
 ```
 
