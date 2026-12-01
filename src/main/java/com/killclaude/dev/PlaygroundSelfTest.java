@@ -89,6 +89,11 @@ public final class PlaygroundSelfTest {
                 .collect(Collectors.toMap(b -> b.console() + "/" + b.id(), b -> b));
 
         then(40, p -> PlaygroundBuilder.rebuild(p.serverLevel()));
+        // KC_SELFTEST_ONLY=rooms: just the room shots, for looking at a kit change in a minute.
+        if ("rooms".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            rooms(buttons);
+            return;
+        }
         view(60, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
         // Look down each front console.
         view(40, 6.0, Playground.STAND_Y, -34.5, 0, 35, false);
@@ -182,9 +187,31 @@ public final class PlaygroundSelfTest {
         press(buttons, "locator/loc_clear", 15);
         press(buttons, "moves/moves_none", 10);
 
+        rooms(buttons);
+
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+    }
+
+    /**
+     * Rooms console: loads each specimen room and stands in it at fixed viewpoints, so the
+     * screenshots are comparable from one kit change to the next. Positions are the room's local
+     * coordinates moved to where {@code /killclaude room load} puts it.
+     */
+    private static void rooms(Map<String, PlacedButton> buttons) {
+        double ox = -21, oz = -82, y = Playground.STAND_Y;
+        for (String id : new String[] {"room_specimen", "room_specimen_deep"}) {
+            press(buttons, "rooms/" + id, 60);
+            view(45, ox + 15.5, y, oz + 14.5, 180, -5, false);  // from the door
+            view(45, ox + 8.0, y, oz + 12.0, 180, -8, false);   // bay catalogue, left
+            view(45, ox + 22.0, y, oz + 12.0, 180, -8, false);  // bay catalogue, right
+            view(45, ox + 20.0, y, oz + 8.5, -90, -5, false);   // the steps and the upper level
+            view(45, ox + 6.0, y, oz + 9.0, 0, 0, false);       // props, left
+            view(45, ox + 22.0, y, oz + 9.0, 0, 0, false);      // props, right
+            view(45, ox + 40.0, y + 2, oz + 8.5, 90, 0, false); // from the upper level
+            view(45, ox + 2.5, y, oz + 2.5, -50, -25, false);   // ceiling, from a corner
+        }
     }
 
     private static void then(int delay, Consumer<ServerPlayer> action) {

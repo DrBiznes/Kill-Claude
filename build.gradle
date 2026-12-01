@@ -70,6 +70,10 @@ neoForge {
             if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
             }
+            // KC_SELFTEST_ONLY=rooms: only the room shots.
+            if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
+                systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
+            }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -93,10 +97,15 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Datagen is the room bake (docs/ROOM_KIT.md §9): gradlew roomBake [-Proom=<id>]
         data {
             data()
+            systemProperty 'killclaude.bake.room', (project.findProperty('room') ?: '').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+            // The bake writes into the project itself; datagen's own output folder is a throwaway (it purges what it did not write).
+            systemProperty 'killclaude.bake.out', file('src/generated/resources').getAbsolutePath()
             programArguments.addAll '--mod', project.mod_id, '--all',
-                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--output', file('build/datagen-out/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -150,6 +159,13 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// The room kit's harness (docs/ROOM_KIT.md §11). Bakes every room, or one with -Proom=<id>; fails if a check fails.
+tasks.register('roomBake') {
+    group = 'kill claude'
+    description = 'Bakes rooms to structures, metadata, map textures and build/room-review.'
+    dependsOn 'runData'
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

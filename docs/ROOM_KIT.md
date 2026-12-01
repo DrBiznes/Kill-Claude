@@ -1,8 +1,30 @@
-# Room Kit (v0.1)
+# Room Kit (v0.2)
 
 How rooms, halls and connectors get built. Decided 2026-11-30 (user + Claude). This doc is the full
 design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6.
-Nothing here is built yet; §12 is the build order.
+§12 is the build order; §0 says what exists today.
+
+## 0. What is built (2026-11-30)
+
+Steps 1 to 3 of §12, and a first cut of step 4. Everything else in this doc is still design.
+
+| Built | Where |
+|---|---|
+| Canvas, structure writer, bake as a datagen provider, `gradlew roomBake [-Proom=<id>]` | `rooms/bake` |
+| Onboarding kit v0: every slot, the wall module, six bays, door, floor, three ceilings, seven props, the moss motif and its depth response | `rooms/kit` |
+| Shell generator: zones from shape ops, envelope, runs, bay rhythm, sockets, pins, `bare`, risers, corner posts, pits | `rooms/shell` |
+| Light fill and validator v0 (identity, sockets, light) | `rooms/bake/Lighting`, `Checks` |
+| Flat renders: plan, four elevations, two sections; `report.txt` and `report.json` | `build/room-review/<layer>/<room>/` |
+| The specimen room, clean and deep | `rooms/content/dev/Specimen` |
+| `/killclaude room load <id> [layer]` and the playground's **Rooms** console | `rooms/RoomCommands`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
+| Real screenshots, v0: the playground self-test stands in each specimen at fixed viewpoints | `KC_SELFTEST_ONLY=rooms`, PLAYGROUND.md |
+
+**Not built yet, though the text below describes it:** markers other than sockets, controllers,
+physics pieces, `link`, `flush`, `keepClear`, `whenKit`, `mood`, `vista`, `reseed`, tall-wall tiers,
+vaulted and beamed ceilings, the `-Player` filter, `roomNew`, `roomShots`, `roomSim`, `roomCheck`,
+connectors, the hijack pass, patches, `skins.png`, and every validator group except the three above.
+
+**Waiting on the user:** the first-look review of the specimen room (§12 step 3).
 
 **The goal:** rooms on a layer look like they belong together, and every room is still its own thing.
 
@@ -47,8 +69,13 @@ validator → .nbt + metadata JSON + map PNG + review renders
 - No kit, shell or room code runs in a live game. The game only stamps baked structures and reads
   metadata.
 
-**Coordinates.** A room is authored in its own space: origin at the minimum corner, `y = 0` at the
-main floor surface, north is `-z`. Bounds include the envelope (below).
+**Coordinates.** A room is authored in its own space. North is `-z`.
+- `(0, 0)` is the minimum corner of the **play volume** by convention. The envelope (below) sits at
+  negative coordinates around it.
+- **`y` is where feet go.** A zone with `floor(0)` has its floor block at `y = -1` and a player
+  standing at `y = 0`. `ceiling(7)` puts the ceiling block at `y = 7`, so the room is 7 high.
+- The baked structure's corner is the minimum corner of everything written. The metadata stores
+  that corner as `origin`, so the game can turn a room-local position into a world one.
 
 **Envelope.** Around the play volume every room has:
 
@@ -93,6 +120,7 @@ Rooms may only use these names. Every kit provides all of them.
 | `PLATFORM` | Anything the bespoke pass builds for players to stand on | Yes |
 | `RIM` | Pit and ledge edges | Yes |
 | `CEILING` | Ceiling field | Yes |
+| `BEAM` | Ceiling beams between coffers | Yes |
 | `GLASS` | Windows, screens | — |
 | `LIGHT` | Light source block | — |
 | `METAL` | Bars, grates, chains | No |
@@ -135,6 +163,27 @@ Rooms may only use these names. Every kit provides all of them.
 5. **Depth.** Every room gets `depth` from 0.0 (the hall) to 1.0 (the capstone). Mixes and the
    motif respond to it, so a wing changes as you go in and you can tell how deep you are.
 
+### 2c-1. The wall module (decided 2026-11-30, from the user's reference builds)
+
+The user supplied reference pictures of tileable wall and floor designs. What the kit takes from them:
+
+| From the references | In the kit |
+|---|---|
+| A wall is one tile repeated: pilaster, panel, pilaster | The module is **pilaster 1 + panel 5**. A door bay is also 5 wide, so a door replaces exactly one panel |
+| Real depth: the frame stands proud of the infill | Panels are **recessed one block** into the service depth. The pilaster's base and capital step one block into the bay margin |
+| Stepped corners that close the opening like an arch | A corbel stair in each bottom corner of a panel, a stepped pair in each top corner |
+| Pilasters with a base, detail blocks, bands and a capital | Base and capital courses, a detail block above and below, an accent band at the door-head line and every 5 above it |
+| A sill and a lintel with a centre block | Both in the wall plane, with a keystone in the middle of each |
+| The infill is a mix that can grade with height (moss creeping up) | `infill()` is a kit hook. Onboarding grows moss up the bottom courses as `depth` rises |
+| Floors are symmetric tiles with cross bands and nodes | The floor follows the wall rhythm: a line under every pilaster, a node where two lines cross, an inset at each panel's centre, a border along the walls |
+| Recessed floor detail | Not used on walkable floors: the collision rule (§5) and readable ground telegraphs come first |
+
+- Special bays keep the panel frame and change what is in the recess, so every bay belongs to the
+  same wall.
+- Ceiling beams sit over the pilaster lines, so wall, floor and ceiling share one grid.
+- `LayerKit` is a complete plain kit drawn from slots alone. A real kit sets the slots and
+  overrides the pieces that give the layer its character.
+
 ### 2d. Worked example: the Onboarding kit
 
 A clean test lab inside a high plateau (GAME_DESIGN §2.4).
@@ -158,8 +207,8 @@ A clean test lab inside a high plateau (GAME_DESIGN §2.4).
 
 | Part | Onboarding |
 |---|---|
-| Wall recipe | Skirting at 1, light gray accent band at the door-head line (5), cornice under the ceiling |
-| Bay module | Pilaster 1 + panel 4 |
+| Wall recipe | Quartz-brick sill and lintel courses, light gray accent band at the door-head line (the fifth course), chiseled quartz detail blocks on the pilasters |
+| Bay module | Pilaster 1 + panel 5 (§2c-1) |
 | `FEATURE_A` | **Observation window:** tinted glass with a dark booth and one light behind it. Claude is watching |
 | `FEATURE_B` | **Planter:** a moss trough with an azalea under a grow-light |
 | Ceilings | Coffered with light panels by default. Skylight for rooms that ask |
@@ -167,19 +216,28 @@ A clean test lab inside a high plateau (GAME_DESIGN §2.4).
 | Motif | **Moss in the joints.** Moss carpet and azalea where floor meets wall |
 | Depth | At 0.0 the lab is spotless. By 1.0 moss has spread up the base course, planters have overgrown and some light panels are out |
 
-In code a kit is data plus small functions:
+In code a kit is data plus small functions. Each wall piece draws in a local `Frame`: `u` along
+the wall, `v` up from the floor, `d` for depth (0 is the wall plane, negative is behind it, 1 is
+the bay margin), so a piece is written once and works on any wall.
 
 ```java
-public final class OnboardingKit implements LayerKit {
+public final class OnboardingKit extends LayerKit {
     public void slots(SlotTable t) {
-        t.put(WALL_MAIN, Mix.patches(WHITE_CONCRETE, 6, SMOOTH_QUARTZ, 3));
-        t.put(WALL_BASE, Mix.of(QUARTZ_BRICKS));
-        t.put(GROWTH, Mix.byDepth(d -> Mix.of(MOSS_CARPET, 2 + 6 * d, AZALEA, d)));
+        t.put(Slot.WALL_MAIN, Mix.patches(Blocks.WHITE_CONCRETE, 6, Blocks.SMOOTH_QUARTZ, 3));
+        t.put(Slot.WALL_BASE, Mix.of(Blocks.QUARTZ_BRICKS));
+        // ... every slot
     }
-    public WallRecipe wall() { return WallRecipe.skirting(1).band(5, WALL_ACCENT).cornice(TRIM); }
-    public BayModule module() { return BayModule.of(PILASTER, 1, PLAIN, 4); }
-    public void bays(BayTable t) {
-        t.put(FEATURE_A, 4, (b, w, h) -> { /* tinted glass, booth, one light */ });
+    public Block stairs() { return Blocks.SMOOTH_QUARTZ_STAIRS; }
+
+    /** Observation window: tinted glass, a dark booth, one lamp, and something watching. */
+    public void featureA(Frame f) {
+        recess(f);                                    // the shared panel frame
+        for (int u = 1; u < f.w - 1; u++) {
+            for (int v = 2; v <= 3; v++) {
+                f.put(u, v, -1, Blocks.TINTED_GLASS.defaultBlockState());
+                f.air(u, v, -2);
+            }
+        }
     }
 }
 ```
@@ -193,7 +251,7 @@ A room is a set of **zones**. A zone is a piece of floor plan with its own heigh
 | Zone field | Values |
 |---|---|
 | Footprint | A block mask from shape ops: `rect`, `poly` (right-angled outline), `octagon`, `circle`, `ellipse`, with `union` and `cut` |
-| Floor | A height, or `NONE` (a pit: nothing to stand on) |
+| Floor | A height. `pit(depth)` makes it a pit: nothing to stand on, open down to `depth` below that height |
 | Ceiling | A height and a type, or `OPEN` |
 | Wall mode | `FULL`, `PARAPET` (low wall, barrier above), `NONE` (the edge is a drop) |
 | Floor pattern | A kit pattern, or `FLAT` for combat floors so ground telegraphs read cleanly |
@@ -206,7 +264,7 @@ How the listed shapes come out:
 | Octagon, round | One zone, `octagon` or `circle` |
 | Split-level | Two zones with different floor heights. The shell builds the riser between them |
 | Tall shaft | One zone with a high ceiling. The wall recipe tiers it |
-| Pit in the middle | A floor zone with a `cut`, and a zone with floor `NONE` in the hole |
+| Pit in the middle | A floor zone, then a `pit(depth)` zone declared after it. A later zone wins where two overlap |
 | Balcony | A zone whose floor sits above another zone's floor, with a rail on the open edge |
 
 Stairs, ramps and ladders between zones are declared with `link(zoneA, zoneB, STAIRS, at)` or
@@ -234,8 +292,13 @@ built by hand in the bespoke pass.
    and upper tiers use fewer feature bays.
 8. **Floors and ceilings.** The floor pattern is laid from the zone's centre so it is symmetric,
    with the kit's border along walls. The ceiling type sets its own lights.
-9. **Light check.** If any walkable block is under the kit's light floor, the shell adds fixtures.
-   A room may set a darker mood on purpose (`mood(DIM)`).
+9. **Light fill.** After the bespoke pass and dressing, the bake spreads block light the way the
+   game does and hangs an **invisible light block** over every standing block that is under the
+   kit's light floor (Onboarding 10, default 8).
+   - Why: a ceiling panel seven blocks up gives light 6 at the floor, however many there are. The
+     kit's fixtures are what a player sees; the invisible lights are what lights the floor.
+   - They have no collision, so they do not touch the collision rule.
+   - A room may set a darker mood on purpose (`mood(DIM)`, not built yet).
 
 ### 3c. Seeding
 
@@ -249,6 +312,11 @@ Every room is one Java file. **Rule: each room has one thing that exists nowhere
 file must name it. The validator fails a room that does not.
 
 ### 4a. The room file
+
+This is a sketch of the target API. For a room file that compiles today, read
+`rooms/content/dev/Specimen.java`: the calls that exist are `zone`, `floor`, `ceiling`, `pit`,
+`dress`, `socket`, `wall(...).pin(...)` and `.bare(...)` in `shape()`, and `set`, `fill`, `clear`,
+`block`, `stairs` and `prop` in `build()`.
 
 ```java
 public final class GapA implements RoomDef {
@@ -440,6 +508,16 @@ platforms with riders are proven in M1c. Connector pieces may carry a physics pi
 
 ## 6. Central halls
 
+**The Onboarding hall is handcrafted (user, 2026-11-30).** Layer 1's central room is not generated
+by the room kit: it is a huge connecting area built by hand. The kit still gives it what makes it
+part of the layer: the same slots and door frame at its wing gates, its station and wing-anchor
+markers, and the hall checks below.
+
+**Claude builds it in code (user, 2026-11-30).** "Handcrafted" means every part is placed on
+purpose in a bespoke file, in the main session, not delegated to a room agent and not run through
+the shell generator. The user then edits it in-game and the changes come back as patches (§10).
+The tools in the table below are what that file is written with.
+
 A hall is a bespoke file (`rooms/content/hall/OnboardingHall.java`) on the same canvas and bake.
 It skips the automatic shell and calls kit pieces directly:
 
@@ -555,14 +633,21 @@ gets a second structure, the `hijack` variant.
 Generated files go under `src/generated/resources/` and are committed, so a normal build does not
 need a bake.
 
+- The bake is a datagen provider (`rooms/bake/RoomBake`), run by `gradlew roomBake`. It takes about
+  10 seconds for the two specimen rooms.
+- It writes its files itself. Datagen's own output folder is a throwaway under `build/`, because
+  datagen deletes every file there that it did not write through its cache in the same run, which
+  would wipe the other rooms on a one-room bake.
+- A room removed from `RoomIndex` leaves its old files behind; delete them by hand.
+
 The review folder holds:
 
 | File | What it shows |
 |---|---|
-| `report.json`, `report.txt` | Every validator check with pass, warn or fail |
-| `plan_<level>.png` | Top-down plan at 8× with markers, sockets and the critical path drawn on |
-| `elev_<wall>.png` | A flat view of each wall. Bay rhythm problems show here first |
-| `section_<n>.png` | Cuts through the room, for heights and split levels |
+| `report.json`, `report.txt` | Every validator check with pass, warn or fail, then each wall's bay sequence in text and a block count |
+| `plan.png` | Top-down plan at 12× with sockets and zone names drawn on (markers and the critical path later; one per level later) |
+| `elev_<north\|east\|south\|west>.png` | A flat view of the walls on each side, seen from inside. Bay rhythm problems show here first |
+| `section_x.png`, `section_z.png` | Cuts through the middle of the room, for heights and split levels |
 | `shot_<camera>.png` | Real screenshots (§9c) |
 | `skins.png` | The same camera in every skin, side by side |
 
@@ -589,7 +674,11 @@ says so.
 
 - **Flat renders** (plan, elevations, sections) are drawn by the bake itself from block colours.
   They are instant and need no game.
-- **Real screenshots** come from a dev-client photo mode: `gradlew roomShots -Proom=<id>`. It
+- **Real screenshots today (v0)** come from the playground self-test in rooms-only mode
+  ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)): it presses each Rooms button, stands at eight fixed
+  viewpoints in the room and saves a screenshot a second to `run/screenshots/`. About a minute and
+  a half for both specimens. The viewpoints are hard-coded for the specimen room.
+- **Real screenshots, planned** come from a dev-client photo mode: `gradlew roomShots -Proom=<id>`. It
   starts the client, stamps the room in a review dimension, flies each `camera(...)` plus a few
   automatic ones (from every socket looking in, and a high corner), saves the PNGs and quits. It
   uses a client window for about a minute per batch.
@@ -650,7 +739,10 @@ bot in a live world, with no kit, sockets, markers or validation.
 | `docs/rooms/<wing>.md` | The **wing brief**: the idea, the four steps (ROOMS §4a), what each room must do, and a status table |
 
 **Roles (decided 2026-11-30).**
-- Any agent may write any kind of room, hall or connector, and any agent may review.
+- **Who writes what (user, 2026-11-30).** The kit, the shell generator, the validator and the wing
+  briefs are written in the main session. Once those exist (step 8), rooms are written by cheaper
+  Opus agents, each from a wing brief, and checked by the validator and a reviewing agent.
+- Any agent may write any kind of room or connector, and any agent may review.
 - The validator is the hard gate. Nothing that fails it is merged.
 - A room is reviewed by an agent other than the one that wrote it where possible. The reviewer
   reads the brief, the report and the pictures, and writes its verdict into the wing brief.
@@ -670,10 +762,10 @@ Ends at the M2 goal: the Onboarding hall plus one wing.
 
 | # | Step | Shows that |
 |---|---|---|
-| 1 | Canvas, `.nbt` writer, datagen bake, `/killclaude room load` | A box written in code can be stamped and walked in |
-| 2 | Onboarding kit v0 (slots, wall recipe, four bays, floor, ceiling, light) and the flat renders | The kit reads as a lab |
-| 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop | First look review with the user |
-| 4 | Photo mode screenshots. Nucleation spike alongside | Agents can judge looks |
+| 1 | Canvas, `.nbt` writer, datagen bake, `/killclaude room load` **(done)** | A box written in code can be stamped and walked in |
+| 2 | Onboarding kit v0 (slots, wall recipe, four bays, floor, ceiling, light) and the flat renders **(done)** | The kit reads as a lab |
+| 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop **(done; octagon, circle and ellipse are written but no room uses them yet; first look pending)** | First look review with the user |
+| 4 | Photo mode screenshots. Nucleation spike alongside **(v0 through the playground self-test; `roomShots` and the spike not started)** | Agents can judge looks |
 | 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room | Parity with what already plays well |
 | 5b | **Physics in the kit:** body, joint and path markers into `BodyAssembler`, the first physics pieces (crates, loose cover, platform, seesaw), sweep volumes, `roomSim`. The three M1c test rooms rebuilt as kit rooms | Sable rooms can be authored, reset and checked like any other |
 | 6 | Rough second kit (Workshop greybox) and the collision rule | Re-skin works |
@@ -689,6 +781,16 @@ finds a Sable problem, 5b and the physics rooms wait and the rest of the order s
 
 ## 13. Open items
 
+- **The hall needs the patch loop early.** The Onboarding hall is built in code and then edited
+  in-game by the user (§6), so `room edit` and `room patch save` (§10, step 11) should move ahead
+  of the hall (step 10).
+- **The collision rule and what stands in the envelope.** Recessed panels make a one-block ledge a
+  player can stand in, pilaster bases are steps, and the moss motif is a carpet. Decide in step 6
+  whether the rule compares the whole reachable volume or only the play volume.
+- **Props are a first pass.** Lockers are iron blocks and the monitor bank is tinted glass over
+  iron. They need the first-look review, and maybe blocks of our own.
+- **Light fill density.** Onboarding's light floor of 10 hangs about one invisible light per six
+  floor blocks. Fine for now; revisit if rooms get large.
 - **Nucleation spike.** Does it read our `.nbt`, render our own blocks from the mod's assets, and
   run on this machine? Write `docs/research/NUCLEATION.md` with the result.
 - **Sable questions for the M1c spike**, which §5a depends on. Answered 2026-11-30; evidence in

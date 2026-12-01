@@ -189,7 +189,12 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
   path markers plus a sweep volume. `BodyAssembler` (§5b) builds them when the room is stamped.
   Each body marker carries its mass so every skin weighs the same.
 - Build commands (the agent harness, ROOM_KIT §11): `gradlew roomNew`, `roomBake`, `roomShots`,
-  `roomSim`, `roomCheck`.
+  `roomSim`, `roomCheck`. Only `roomBake [-Proom=<id>]` exists so far.
+- **`gradlew runData` is the room bake.** The mod has no other datagen. The bake writes into
+  `src/generated/resources/` itself; datagen's own output folder is `build/datagen-out/` (ROOM_KIT §9a).
+- **Room code layout:** `rooms` itself holds what runs in play (`RoomLibrary`, `RoomStamper`,
+  `RoomCommands`). The authoring side is in `rooms/kit`, `rooms/shell`, `rooms/def`,
+  `rooms/content` and `rooms/bake`, and runs only in the bake.
 - **Playtests use the playground**, a flat dev world where every test action is a button
   (`gradlew runPlayground`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Anything the user is meant to
   playtest gets a playground button in the same slice; the commands below are wiring.
@@ -263,6 +268,23 @@ M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothin
 | 2. Tool Use tool (`GrabController`) | — |
 | 3. `KinematicMover`, `PhysicsRegistry`, body mass override. Playground platform yard: shuttle, lift, turntable, cargo, Tokens on the shuttle, float test. The room kit's Sable questions answered, with GameTests `sableMassOverride`, `sablePlatformCarries`, `sableTurntableTurns`, `sableWalkerOnBody`, `sableBuoyancy` | **Done 2026-11-30 (ahead of 1 and 2), awaiting playtest** (answers in [research/SABLE.md](research/SABLE.md) §7a) |
 | 4. The three test rooms as playground stations (Tool Use puzzle, tool-free room, platform arena with loose cover) | After 1 and 2 |
+
+**M2a progress** (started 2026-11-30, alongside M1b and M1c as planned; steps are ROOM_KIT §12,
+and ROOM_KIT §0 lists exactly what exists):
+
+| Step | Status |
+|---|---|
+| 1. Canvas, `.nbt` writer, datagen bake (`gradlew roomBake`), `/killclaude room load` | **Done 2026-11-30.** GameTest `roomSpecimenStamps` |
+| 2. Onboarding kit v0 and the flat renders | **Done 2026-11-30.** The wall module follows the user's reference builds (ROOM_KIT §2c-1) |
+| 3. Shell generator and the specimen room | **Done 2026-11-30, awaiting the user's first look**: playground **Rooms** console ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)) |
+| 4. Photo mode, Nucleation spike | v0 only: the playground self-test takes fixed-viewpoint screenshots of the specimens. `roomShots` and the spike are not started |
+| 5–8. Bespoke API and markers, validator, physics pieces, second kit, connectors, harness | Not started. 5b waits for M1c slices 1 and 2 |
+
+- **The Onboarding hall is handcrafted, not generated** (user, 2026-11-30; ROOM_KIT §6). Claude
+  builds it in code in the main session, as a bespoke file without the shell generator; the user
+  edits it in-game through patches. That is M2b work, and the patch commands move ahead of it.
+- **Rooms will be written by cheaper Opus agents** once the kit, the validator and the wing briefs
+  exist (user, 2026-11-30; ROOM_KIT §11).
 
 ## 9a. Super stretch (only after the main game is finished and polished)
 

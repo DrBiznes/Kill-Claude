@@ -1,0 +1,218 @@
+package com.killclaude.rooms.bake;
+
+import com.killclaude.rooms.shell.ShellResult;
+import com.killclaude.rooms.shell.Zone;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+
+/**
+ * Flat review pictures drawn from block map colours (ROOM_KIT §9c): plan, wall elevations and
+ * sections. Instant and game-free, so an agent can look at a room right after a bake.
+ */
+public final class Renders {
+    private Renders() {}
+
+    private static final int ENVELOPE = 0xFF34343A;
+    private static final int CUT = 0xFF26262B;
+
+    public static byte[] png(BufferedImage image) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return out.toByteArray();
+    }
+
+    /** -1 for air and blocks with no map colour. */
+    private static int color(BlockState state) {
+        if (state == null || state.isAir()) return -1;
+        MapColor color = state.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return color == MapColor.NONE ? -1 : color.col;
+    }
+
+    private static boolean seeThrough(BlockState state) {
+        return state.getBlock() instanceof TransparentBlock;
+    }
+
+    private static int shade(int rgb, double factor) {
+        int r = (int) Math.max(0, Math.min(255, ((rgb >> 16) & 0xFF) * factor));
+        int g = (int) Math.max(0, Math.min(255, ((rgb >> 8) & 0xFF) * factor));
+        int b = (int) Math.max(0, Math.min(255, (rgb & 0xFF) * factor));
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private static int blend(int rgb, int tint, double amount) {
+        int r = (int) (((rgb >> 16) & 0xFF) * (1 - amount) + ((tint >> 16) & 0xFF) * amount);
+        int g = (int) (((rgb >> 8) & 0xFF) * (1 - amount) + ((tint >> 8) & 0xFF) * amount);
+        int b = (int) ((rgb & 0xFF) * (1 - amount) + (tint & 0xFF) * amount);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private static BufferedImage scaled(int[][] argb, int scale) {
+        int w = argb.length, h = argb[0].length;
+        BufferedImage image = new BufferedImage(w * scale, h * scale, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < w; i++) {
+            for (int j = 0; j < h; j++) {
+                for (int a = 0; a < scale; a++) {
+                    for (int b = 0; b < scale; b++) image.setRGB(i * scale + a, j * scale + b, argb[i][j]);
+                }
+            }
+        }
+        return image;
+    }
+
+    /**
+     * Top-down with the ceiling off. Walls are cut two blocks above the floor beside them; lower is
+     * darker. North is up.
+     *
+     * @param overlay draw sockets and zone names (the review plan); off for the 1 px map texture
+     */
+    public static BufferedImage plan(Canvas c, ShellResult r, int scale, boolean overlay) {
+        int[][] px = new int[c.sizeX()][c.sizeZ()];
+        for (int x = c.minX(); x <= c.maxX(); x++) {
+            for (int z = c.minZ(); z <= c.maxZ(); z++) {
+                Zone zone = r.zoneAt(x, z);
+                int from, base;
+                if (zone != null) {
+                    from = zone.ceiling() - 1;
+                    base = zone.floor() - 1;
+                } else {
+                    from = Integer.MIN_VALUE;
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            Zone near = r.zoneAt(x + dx, z + dz);
+                            if (near != null) from = Math.max(from, near.floor() + 2);
+                        }
+                    }
+                    if (from == Integer.MIN_VALUE) {
+                        px[x - c.minX()][z - c.minZ()] = overlay ? ENVELOPE : 0;
+                        continue;
+                    }
+                    base = from - 3;
+                }
+                int tint = -1, found = 0xFF000000;
+                for (int y = from; y >= c.minY(); y--) {
+                    BlockState state = c.get(x, y, z);
+                    int rgb = color(state);
+                    if (rgb == -1) continue;
+                    if (seeThrough(state)) {
+                        tint = rgb;
+                        continue;
+                    }
+                    found = shade(rgb, Math.max(0.4, Math.min(1.12, 0.84 + 0.045 * (y - base))));
+                    break;
+                }
+                px[x - c.minX()][z - c.minZ()] = tint == -1 ? found : blend(found, tint, 0.35);
+            }
+        }
+        BufferedImage image = scaled(px, scale);
+        if (!overlay) return image;
+        Graphics2D g = image.createGraphics();
+        try {
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(9, scale + 3)));
+            for (ShellResult.Socket socket : r.sockets) {
+                int sx = (socket.x() - c.minX()) * scale, sz = (socket.z() - c.minZ()) * scale;
+                g.setColor(new Color(0xFF8A00));
+                g.fillRect(sx - scale, sz - scale, scale * 3, scale * 3);
+                g.setColor(Color.BLACK);
+                g.drawString(socket.name(), sx - scale + 2, sz + scale / 2 + 2);
+            }
+            for (ShellResult.ZoneArea area : r.areas) {
+                g.setColor(new Color(0x2060C0));
+                g.drawString(area.zone.name + " y" + area.zone.floor(), (area.minX - c.minX()) * scale + 3 * scale, (area.minZ - c.minZ()) * scale + 4 * scale);
+            }
+        } catch (RuntimeException e) {
+            // No fonts on this machine: the plan is still useful without labels.
+        } finally {
+            g.dispose();
+        }
+        return image;
+    }
+
+    /**
+     * A flat view of the walls on one side of the room, seen from inside. For each column it starts at
+     * the play-volume block nearest that side and looks outward, so recesses, alcoves and window
+     * boxes show as darker the deeper they go. Floors and ceilings appear as a dark cut.
+     */
+    public static BufferedImage elevation(Canvas c, ShellResult r, Direction side, int scale) {
+        boolean alongX = side.getAxis() == Direction.Axis.Z;
+        int span = alongX ? c.sizeX() : c.sizeZ();
+        int[][] px = new int[span][c.sizeY()];
+        // Seen from inside: looking north or east, the lower coordinate is on the left.
+        boolean flip = side == Direction.SOUTH || side == Direction.WEST;
+        for (int i = 0; i < span; i++) {
+            int a = (alongX ? c.minX() : c.minZ()) + i;
+            // The play-volume block of this column that is nearest the wall.
+            int near = Integer.MIN_VALUE;
+            int lo = alongX ? c.minZ() : c.minX(), hi = alongX ? c.maxZ() : c.maxX();
+            boolean towardsLow = side == Direction.NORTH || side == Direction.WEST;
+            for (int b = towardsLow ? lo : hi; towardsLow ? b <= hi : b >= lo; b += towardsLow ? 1 : -1) {
+                if (r.zoneAt(alongX ? a : b, alongX ? b : a) != null) {
+                    near = b;
+                    break;
+                }
+            }
+            int col = flip ? span - 1 - i : i;
+            if (near == Integer.MIN_VALUE) continue;
+            for (int y = c.maxY(); y >= c.minY(); y--) {
+                int tint = -1, found = 0;
+                for (int step = 0; step <= 8; step++) {
+                    int x = (alongX ? a : near) + side.getStepX() * step, z = (alongX ? near : a) + side.getStepZ() * step;
+                    BlockState state = c.get(x, y, z);
+                    if (state == null) break;
+                    int rgb = color(state);
+                    if (rgb == -1) continue;
+                    if (seeThrough(state)) {
+                        tint = rgb;
+                        continue;
+                    }
+                    found = step == 0 ? CUT : shade(rgb, Math.max(0.35, 1.08 - 0.14 * (step - 1)));
+                    break;
+                }
+                px[col][c.maxY() - y] = found != 0 && tint != -1 && found != CUT ? blend(found, tint, 0.35) : found;
+            }
+        }
+        return scaled(px, scale);
+    }
+
+    /**
+     * A cut through the room. Blocks in the cut plane are dark; behind them is what you would see
+     * looking on (north for a cut along x, west for a cut along z).
+     *
+     * @param alongX true: the plane {@code z = at}, x across the picture. false: the plane {@code x = at}, z across
+     */
+    public static BufferedImage section(Canvas c, boolean alongX, int at, int scale) {
+        int span = alongX ? c.sizeX() : c.sizeZ();
+        int[][] px = new int[span][c.sizeY()];
+        for (int i = 0; i < span; i++) {
+            int a = (alongX ? c.minX() : c.minZ()) + i;
+            for (int y = c.maxY(); y >= c.minY(); y--) {
+                int found = 0, tint = -1;
+                for (int step = 0; step <= 64; step++) {
+                    int x = alongX ? a : at - step, z = alongX ? at - step : a;
+                    BlockState state = c.get(x, y, z);
+                    if (state == null) break;
+                    int rgb = color(state);
+                    if (rgb == -1) continue;
+                    if (step > 0 && seeThrough(state)) {
+                        tint = rgb;
+                        continue;
+                    }
+                    found = step == 0 ? CUT : shade(rgb, Math.max(0.45, 0.95 - 0.02 * step));
+                    break;
+                }
+                px[i][c.maxY() - y] = found != 0 && tint != -1 && found != CUT ? blend(found, tint, 0.35) : found;
+            }
+        }
+        return scaled(px, scale);
+    }
+}

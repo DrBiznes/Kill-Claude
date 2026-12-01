@@ -48,6 +48,19 @@ player, purple physics, orange platforms.
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing). Each stamps a baked room and puts you inside its door |
+
+**The rooms** (M2a, [../ROOM_KIT.md](../ROOM_KIT.md)). A Rooms button stamps a baked room north of
+the moves course, replacing the last one, and puts you two blocks inside its `in` door.
+- The **specimen room** is a catalogue of the layer kit, not a room to play. North wall, left to
+  right: alcove, window, light, observation window, planter. South wall: every prop. It has a
+  pit, a split level with two steps, a coffered ceiling and a skylight.
+- **Specimen (deep)** is the same room at depth 1.0, the capstone end of a wing: moss up the
+  walls, moss carpet along them, overgrown planters, some ceiling panels out, and automatic
+  dressing on.
+- Walk out of either door to get back to the hub: the south door faces it.
+- The buttons load what is baked. After changing a kit or a room, run `gradlew roomBake` and
+  restart the playground.
 
 **The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
@@ -135,6 +148,16 @@ and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the 
 how far they slipped), counts the cargo crates still on the shuttle, stands on the shuttle with
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
+
+**Rooms only.** To look at a kit or room change without the whole four minutes:
+
+```powershell
+$env:KC_PLAYGROUND_SELFTEST='1'; $env:KC_SELFTEST_ONLY='rooms'; .\gradlew.bat runPlayground
+```
+
+It presses both Rooms buttons and stands at eight fixed viewpoints in each room (from the door,
+the bay catalogue, the steps, the props, the upper level, the ceiling). About a minute and a half.
+Bake first (`gradlew roomBake`).
 
 ## Not there yet
 

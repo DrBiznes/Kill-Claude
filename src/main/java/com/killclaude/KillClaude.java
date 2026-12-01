@@ -30,6 +30,7 @@ public final class KillClaude {
         EnemyModule.init(modBus);
         PhysicsModule.init();
         ArenaModule.init(modBus);
+        com.killclaude.rooms.RoomsModule.init(modBus);
         com.killclaude.run.Locator.init();
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         LOGGER.info("Kill Claude loaded");

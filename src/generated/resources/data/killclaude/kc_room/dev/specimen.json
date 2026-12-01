@@ -1,0 +1,42 @@
+{
+  "id": "dev/specimen",
+  "type": "dev",
+  "layers": [
+    "onboarding"
+  ],
+  "depth": 0.0,
+  "unique": "Every bay and prop of the kit in one room, in a fixed order",
+  "sockets": {
+    "in": {
+      "pos": [
+        14,
+        0,
+        20
+      ],
+      "facing": "south"
+    },
+    "out": {
+      "pos": [
+        45,
+        2,
+        8
+      ],
+      "facing": "east"
+    }
+  },
+  "skins": {
+    "onboarding": {
+      "structure": "killclaude:room/onboarding/dev/specimen",
+      "origin": [
+        -4,
+        -7,
+        -4
+      ],
+      "size": [
+        50,
+        19,
+        25
+      ]
+    }
+  }
+}
