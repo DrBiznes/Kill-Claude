@@ -232,10 +232,18 @@ gamble it.
 
 ### 2.3 Other weapons (our own)
 
+**Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
+guns, bows, chakrams (thrown), blades (melee), utility (grenades, scrolls, books, shields) and summoner.
+What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
+tiers within each class (e.g. Chakram tiers, Blade variants, bow and gun lines). Code follows this: a
+class is one item class plus a stats record, a tier is a new item with its own stats and art
+(`ChakramItem` + `ChakramStats`, arsenal §4). Starting weapons are balanced against each other by DPS
+(arsenal §4 has the Chakram's numbers): comparable, none clearly best.
+
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, cleave, rising slash. Blade set |
-| **Chakram** | Thrown | Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each) and pierces every enemy it passes. Then returns to you; you can't throw again until you catch it, and catching it while airborne refunds the cooldown. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
+| **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
@@ -275,7 +283,7 @@ weapon class. It is also how companions come in.
   focus it.
 - **Companions are items' doing, never permanent pets:** at least one item in the pool grants a
   companion. Ideas:
-  - a wolf-like construct;
+  - a wolf (user call, 2026-11-30: the first summon item summons a wolf, for now);
   - **Little Claude**: a small floating monitor-headed helper that zaps what you hit;
   - the Rubber Duck that taunts (already a passive, §3).
 - **Rules (first guess):**

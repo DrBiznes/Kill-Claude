@@ -21,7 +21,7 @@ public final class ThrownModule {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, KillClaude.MODID);
 
     public static final DeferredItem<ChakramItem> CHAKRAM = ITEMS.register("chakram",
-            () -> new ChakramItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            () -> new ChakramItem(ChakramStats.BASE, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<GrenadeItem> HARD_RESET = ITEMS.register("hard_reset",
             () -> new GrenadeItem(new Item.Properties().stacksTo(ThrownTuning.GRENADE_STACK)));
     public static final DeferredItem<GrenadeItem> RATE_LIMITER = ITEMS.register("rate_limiter",

@@ -95,19 +95,41 @@ The server re-reads the held item on every input and ticks held items. Everythin
 
 ## 4. Thrown weapons and grenades
 
-**Chakram** (Chakram set; Uncommon as loot).
-- LMB throws it flat along your look: 1.6 blocks/tick, no gravity for the first 14 blocks.
+**Chakram** (Chakram set; Uncommon as loot). Reworked 2026-11-30 after the first playtest (§9).
+
+The Chakram is a **weapon class**: `ChakramItem` takes a `ChakramStats` record, and the entity reads
+its stats from the item it was thrown from and draws that item. A new tier is one more registered item
+with its own stats and art. The Chakram here is the base tier (`ChakramStats.BASE`). Direction (user
+pick): **trick-shot ricochet**.
+
+- LMB throws it flat along your look: 1.8 blocks/tick, no gravity for the first 14 blocks.
 - **Ricochet:** it bounces off any solid block face (reflects), up to 3 times. Each bounce adds +25%
-  damage and gives it a little more airtime.
-- **Pierce:** it hits every enemy it passes, each once per throw: 9 damage, kind RANGED. Its hit box reaches 0.7 blocks up and down, so a level throw still clips Tokens.
-- **Return:** after its last bounce, 20 blocks out, or 1.8 s, it homes back to you through walls
-  (noclip, like a loyal trident). On the way back it can hit enemies it hasn't hit yet.
-- **Catch:** it's caught when it reaches you. A catch **in the air** (you're off the ground) refunds
-  the cooldown and plays a bright chime: the trick shot reward.
-- One in flight per Chakram item. While it's out the hotbar item shows the cooldown sweep and LMB
-  does nothing. RMB **recalls** it early.
-- If you die, leave or swap dimension it vanishes and the item is ready again. The item never
-  leaves your inventory, so it can't be lost.
+  damage and a little airtime. **Bank-shot assist:** after a bounce, if an enemy is in sight within
+  35° of the new course and 14 blocks, it steers straight at it (a chime marks the lock). Bank shots
+  are meant to land.
+- **Cuts:** 9 damage, kind RANGED, to every enemy it passes, on the way out and on the way back. One
+  enemy can be hit at most once every 5 ticks, so out + back = two hits, and a tight ricochet can
+  hit the same enemy again. Hit box reaches 0.7 blocks up and down.
+- **Return:** after its last bounce, 18 blocks out, or 1.5 s, it homes back to you through walls.
+  RMB recalls it early.
+- **Catch (the rule the first playtest couldn't read):** it is always caught on its own when it
+  reaches you, then there's a 10-tick recovery (the hotbar sweep). **Perfect catch:** on the way back,
+  within 4.5 blocks, the disc slows to 0.9 blocks/tick, grows, pulses and flashes, and you alone hear
+  a bell. Press LMB then (or up to 3 ticks before) and it is caught out of the air and **thrown
+  again at once** with no recovery. The old "airborne catch refunds the cooldown" rule is gone.
+- While it's out, the hotbar icon turns into a hollow dashed ring (item property `killclaude:thrown`),
+  not a fake cooldown. One in flight per Chakram item.
+- If you die, leave or swap dimension it vanishes and the item is ready again. The item never leaves
+  your inventory.
+- **Feel:** the client flies its own copy of the disc between server updates (no 20 Hz stepping).
+  Full-bright, banked into its course, spinning fast. A teal trail that brightens and sparks with
+  each bounce. A rising-pitch slice on each enemy cut in one throw. Crit and spark bursts on banked
+  hits. A ping that rises with each bounce. Placeholder art: `textures/item/chakram.png`
+  (+ `chakram_thrown.png`), painted by script until Blockbench.
+- **DPS (balanced against the other starting weapons, user call):** a plain throw at one enemy is
+  2 × 9 per ~30-tick cycle ≈ 12 DPS. Perfect catches cut the cycle to ~20 ticks ≈ 18 DPS. Bank shots
+  add +25% per bounce. For reference: Spark Wand ≈ 15 DPS (homing, ranged), Blade ≈ 35 (melee,
+  in reach). The Chakram trades single-target DPS for crowd cutting and bank shots around cover.
 
 **Grenades** (stackable to 8, consumed on throw; LMB throws, RMB lobs short):
 | Item | Effect |
@@ -181,7 +203,11 @@ returning chakram doesn't freeze in an unticked chunk.
 
 - **Blade:** feels great. The Zelda-style combo (no pips, direction + sound + spin) is kept.
 - **Wands:** feel great.
-- **Chakram:** needs a lot of work. Next pass, with the user's specifics.
+- **Chakram:** needs a lot of work. Specifics (asked 2026-11-30): aiming felt good and it always came
+  back, but the catch was unreadable ("does it auto catch? does catching reduce the cooldown?"), the
+  flight looked bad, and it felt weak and boring. Reworked (§4): Perfect catch, client flight, juice,
+  bank-shot assist, DPS matched to the other starters. Second playtest (2026-11-30): "it all feels
+  great". Kept as the base Chakram.
 - Requests: a bow line with magic effects (COMBAT §2.3a), a fourth weapon class in the Terraria
   sense, the summoner (COMBAT §2.3b), and companions from items, including a Claude-themed one.
 
@@ -189,7 +215,11 @@ returning chakram doesn't freeze in an unticked chunk.
 
 1. Chakram rework from the user's playtest notes.
 2. Bows (COMBAT §2.3a): the draw-and-release input on `ActionItem`, then 3–4 bows.
-3. Summoner line and companions (COMBAT §2.3b): companion base, one summon item, one whip.
+3. Summoner line and companions (COMBAT §2.3b): companion base, one summon item (a **wolf** for now,
+   user call), one whip.
+
+Weapons are classes (COMBAT §2.3): each of these is the base weapon of its class. Many more unique
+weapons and tiers per class come later.
 
 ## 11. Not done yet
 

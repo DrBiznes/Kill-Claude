@@ -117,7 +117,7 @@ public final class ArsenalGameTests {
         float startHp = token.getHealth();
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ThrownModule.CHAKRAM.get()));
         ThrownModule.CHAKRAM.get().press(player, player.getMainHandItem(), false);
-        check(helper, player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "no cooldown while the chakram is out");
+        check(helper, !level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(40)).isEmpty(), "no chakram in flight");
 
         int[] maxBounces = {0};
         helper.onEachTick(() -> {
@@ -136,6 +136,84 @@ public final class ArsenalGameTests {
             check(helper, maxBounces[0] >= 1, "chakram never bounced");
             check(helper, level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(40)).isEmpty(), "chakram never came back");
             check(helper, !player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "still on cooldown after the catch");
+            token.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Recalled, then LMB as it enters the catch window: caught and rethrown at once, no recovery. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void chakramPerfectCatch(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 78, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        ItemStack stack = new ItemStack(ThrownModule.CHAKRAM.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        ThrownModule.CHAKRAM.get().press(player, stack, false);
+        Set<Integer> seen = new HashSet<>();
+        boolean[] pressed = {false};
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            if (!player.isRemoved()) player.doTick();
+            tick[0]++;
+            if (tick[0] == 5) ThrownModule.CHAKRAM.get().press(player, stack, true); // recall
+            for (ChakramEntity c : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(30, 3, 30))) {
+                seen.add(c.getId());
+                if (!pressed[0] && c.inCatchWindow()) {
+                    pressed[0] = true;
+                    ThrownModule.CHAKRAM.get().press(player, stack, false);
+                }
+            }
+        });
+        helper.runAtTickTime(40, () -> {
+            check(helper, pressed[0], "the recalled chakram never entered the catch window");
+            check(helper, seen.size() >= 2, "no rethrow after the Perfect catch (chakrams seen: " + seen.size() + ")");
+            check(helper, !player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "a Perfect catch left a cooldown");
+            for (ChakramEntity c : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(30, 3, 30))) c.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Thrown at a side wall at an angle: the bounce steers it into a Token the plain reflection would miss. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void chakramBankShotAssist(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 70, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        // yaw -30: heading +X/+Z at 30 degrees off +Z, into a wall at x+5.
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), -30f, 0f);
+        player.hasChangedDimension();
+        for (int z = 0; z <= 15; z++) {
+            for (int y = 1; y <= 4; y++) level.setBlock(base.offset(5, y, z), Blocks.STONE.defaultBlockState(), 3);
+        }
+        // The plain reflection passes about 3 blocks to the side of this Token.
+        LivingEntity token = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 12)));
+        float startHp = token.getHealth();
+        ItemStack stack = new ItemStack(ThrownModule.CHAKRAM.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        ThrownModule.CHAKRAM.get().press(player, stack, false);
+        int[] maxBounces = {0};
+        boolean[] hitOutbound = {false};
+        helper.onEachTick(() -> {
+            if (!player.isRemoved()) player.doTick();
+            for (ChakramEntity c : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(30, 3, 30))) {
+                if (c.isReturning()) continue;
+                maxBounces[0] = Math.max(maxBounces[0], c.bounces());
+                // The way back passes the Token too; only an outbound (banked) hit counts.
+                if (token.getHealth() < startHp || !token.isAlive()) hitOutbound[0] = true;
+            }
+        });
+        helper.runAtTickTime(20, () -> {
+            KillClaude.LOGGER.info("[arsenal] bank shot: token hp {} -> {}, bounces {}", startHp, token.getHealth(), maxBounces[0]);
+            check(helper, maxBounces[0] >= 1, "chakram never bounced off the side wall");
+            check(helper, hitOutbound[0], "bank shot missed the Token (hp " + token.getHealth() + ")");
+            for (ChakramEntity c : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(30, 3, 30))) c.discard();
             token.discard();
             leave(player);
             helper.succeed();
