@@ -321,8 +321,8 @@ unless the layer gave them.
 
 Leap is **sprint + jump** (user call 2026-11-30, replacing sneak + jump, which misfired for players
 who sneak to a ledge and then jump). Once you have Leap, every sprint jump off cooldown is a Leap;
-during the cooldown a sprint jump is the vanilla one. Open for playtest: whether that takes away
-plain sprint-jumping that players still want.
+during the cooldown a sprint jump is the vanilla one. Playtested 2026-11-30: feels great, and losing
+plain sprint-jumping didn't get in the way. Keep it.
 
 **v0 in code (2026-11-30).** Built so the HUD's mobility strip (HUD_AND_UI §2b) has real moves to
 show. The playground grants them; the big chest comes with the run module. Client-predicted like
