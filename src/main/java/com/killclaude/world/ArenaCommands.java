@@ -61,6 +61,7 @@ final class ArenaCommands {
                                 .executes(ctx -> heal(ctx, EntityArgument.getPlayers(ctx, "targets")))))
                 .then(Commands.literal("rebuild").executes(ArenaCommands::rebuild))
                 .then(giveBranch(event.getBuildContext()));
+        // In the playground these same commands act on the playground: its consoles run them from command blocks.
         for (StartingClass cls : StartingClass.values()) {
             arena.then(Commands.literal(cls.id())
                     .executes(ctx -> enterAsClass(ctx, cls, List.of(ctx.getSource().getPlayerOrException())))
@@ -70,14 +71,15 @@ final class ArenaCommands {
 
         event.getDispatcher().register(Commands.literal("killclaude")
                 .requires(ArenaCommands::mayUse)
-                .then(arena));
+                .then(arena)
+                .then(PlaygroundCommands.branch()));
     }
 
     /**
      * Operators, plus the owner of a singleplayer world even with cheats off: the arena is a playtest
      * tool and must be reachable from an ordinary survival world.
      */
-    private static boolean mayUse(CommandSourceStack source) {
+    static boolean mayUse(CommandSourceStack source) {
         if (source.hasPermission(2)) return true;
         return source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
                 && source.getServer().isSingleplayerOwner(player.getGameProfile());
@@ -112,7 +114,7 @@ final class ArenaCommands {
     private static int give(CommandContext<CommandSourceStack> ctx, String what, List<ItemStack> items) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        if (!ArenaLayout.isArena(player.level())) {
+        if (!ArenaLayout.isArena(player.level()) && !Playground.isPlayground(player.level())) {
             source.sendFailure(Component.translatable("killclaude.arena.error.not_inside", player.getDisplayName()));
             return 0;
         }
@@ -136,7 +138,8 @@ final class ArenaCommands {
         for (ServerPlayer player : targets) {
             Component name = player.getDisplayName();
             var kit = cls.startingItems(player.getRandom());
-            if (ArenaLayout.isArena(player.level()) && ArenaSession.hasStash(player)) {
+            boolean inPlayground = Playground.isPlayground(player.level());
+            if (inPlayground || (ArenaLayout.isArena(player.level()) && ArenaSession.hasStash(player))) {
                 ArenaSession.rekit(player, kit);
                 done++;
                 source.sendSuccess(() -> Component.translatable("killclaude.arena.class", name, cls.displayName()), true);
@@ -225,7 +228,7 @@ final class ArenaCommands {
 
     private static int clear(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        ServerLevel arena = source.getServer().getLevel(KcIds.ARENA);
+        ServerLevel arena = Playground.isPlayground(source.getLevel()) ? source.getLevel() : source.getServer().getLevel(KcIds.ARENA);
         if (arena == null) {
             source.sendFailure(Component.translatable("killclaude.arena.error.no_dimension"));
             return 0;
@@ -257,6 +260,7 @@ final class ArenaCommands {
 
     private static int rebuild(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
+        if (Playground.isPlayground(source.getLevel())) return PlaygroundCommands.rebuild(source);
         ServerLevel arena = source.getServer().getLevel(KcIds.ARENA);
         if (arena == null) {
             source.sendFailure(Component.translatable("killclaude.arena.error.no_dimension"));
@@ -269,6 +273,10 @@ final class ArenaCommands {
 
     /** The arena level if it exists and someone is in it (so its chunks are loaded and ticking). */
     private static @Nullable ServerLevel occupiedArena(CommandSourceStack source) {
+        if (Playground.isPlayground(source.getLevel())) {
+            PlaygroundBuilder.ensureBuilt(source.getLevel());
+            return source.getLevel();
+        }
         ServerLevel arena = source.getServer().getLevel(KcIds.ARENA);
         if (arena == null) {
             source.sendFailure(Component.translatable("killclaude.arena.error.no_dimension"));

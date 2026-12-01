@@ -1,6 +1,8 @@
 package com.killclaude.client;
 
 import com.killclaude.KillClaude;
+import com.killclaude.client.dev.PlaygroundAutoJoin;
+import com.killclaude.client.dev.PlaygroundSelfTestClient;
 import com.killclaude.client.hud.HudClient;
 import com.killclaude.combat.gun.client.GunClient;
 import com.killclaude.combat.weapon.client.KitClient;
@@ -26,6 +28,8 @@ public final class KillClaudeClient {
         GunClient.init();
         EnemyClient.init(modBus);
         HudClient.init(modBus);
+        PlaygroundAutoJoin.init();
+        PlaygroundSelfTestClient.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }
 }

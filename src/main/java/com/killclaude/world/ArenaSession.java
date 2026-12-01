@@ -126,13 +126,13 @@ public final class ArenaSession {
     }
 
     /**
-     * Swaps the kit of a player already in the arena (class switch): the whole run inventory is
-     * replaced, armour and offhand included. Arena items are disposable, so nothing is kept.
+     * Swaps the kit of a player already in the arena or the playground (class switch): the whole
+     * inventory is replaced, armour and offhand included. Items there are disposable, so nothing is kept.
      *
-     * @return false if the player is not in the arena
+     * @return false if the player is in neither
      */
     public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
-        if (!ArenaLayout.isArena(player.level())) return false;
+        if (!ArenaLayout.isArena(player.level()) && !Playground.isPlayground(player.level())) return false;
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.closeContainer();
         player.getInventory().clearContent();

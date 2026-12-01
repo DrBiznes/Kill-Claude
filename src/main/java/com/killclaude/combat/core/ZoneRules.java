@@ -77,6 +77,8 @@ public final class ZoneRules {
      */
     private void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel().isClientSide() || !(event.getLevel() instanceof net.minecraft.world.level.Level level)) return;
+        // The playground is a dev sandbox: a creative player may rearrange it.
+        if (level.dimension() == KcIds.PLAYGROUND && event.getPlayer() != null && event.getPlayer().isCreative()) return;
         if (CombatZones.isCombatZone(level) && !event.getState().is(BUILDABLE)) event.setCanceled(true);
     }
 

@@ -27,6 +27,9 @@ public final class KcIds {
                     ? ResourceLocation.parse(System.getProperty("killclaude.dev.arenaDimension"))
                     : id("arena"));
 
+    /** The dev playground: a flat test world with button consoles (docs/dev/PLAYGROUND.md). */
+    public static final ResourceKey<Level> PLAYGROUND = ResourceKey.create(Registries.DIMENSION, id("playground"));
+
     // Damage type every pipeline hit uses. Anything else is cancelled inside combat zones.
     public static final ResourceKey<DamageType> COMBAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("combat"));
 

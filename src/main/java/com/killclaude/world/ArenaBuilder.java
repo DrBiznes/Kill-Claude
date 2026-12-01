@@ -38,7 +38,7 @@ public final class ArenaBuilder {
         BuildState state = state(arena);
         long start = System.nanoTime();
         if (state.version != 0) clear(arena);
-        build(arena);
+        build(arena, true);
         state.version = ArenaLayout.BUILD_VERSION;
         state.setDirty();
         KillClaude.LOGGER.info("Built test arena v{} in {} ms", ArenaLayout.BUILD_VERSION, (System.nanoTime() - start) / 1_000_000);
@@ -60,7 +60,15 @@ public final class ArenaBuilder {
         }
     }
 
-    private static void build(ServerLevel level) {
+    /**
+     * Stamps the arena floor and cover with no boundary wall, for the playground: same coordinates,
+     * so {@link ArenaSpawner} works there unchanged. The caller owns clearing and versioning.
+     */
+    static void stampOpen(ServerLevel level) {
+        build(level, false);
+    }
+
+    private static void build(ServerLevel level, boolean walls) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int floorY = ArenaLayout.FLOOR_Y;
 
@@ -72,7 +80,7 @@ public final class ArenaBuilder {
         }
 
         // Boundary: visible low wall, barriers above it so no jump clears it.
-        for (int x = ArenaLayout.WALL_MIN; x <= ArenaLayout.WALL_MAX; x++) {
+        for (int x = ArenaLayout.WALL_MIN; walls && x <= ArenaLayout.WALL_MAX; x++) {
             for (int z = ArenaLayout.WALL_MIN; z <= ArenaLayout.WALL_MAX; z++) {
                 boolean onX = x == ArenaLayout.WALL_MIN || x == ArenaLayout.WALL_MAX;
                 boolean onZ = z == ArenaLayout.WALL_MIN || z == ArenaLayout.WALL_MAX;

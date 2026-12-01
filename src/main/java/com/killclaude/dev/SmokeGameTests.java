@@ -13,6 +13,7 @@ import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.net.ActionInputPayload;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.world.ArenaSession;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -216,6 +217,33 @@ public final class SmokeGameTests {
         helper.runAtTickTime(735, () -> {
             check(helper, player.getHealth() <= 20f && player.getHealth() > 0f, "health after leave is " + player.getHealth());
             server.getPlayerList().remove(player);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * M1c spike, first question: does Sable run next to our mod at all? A block handed to the bridge
+     * must leave the world, become a body, fall, and be removable again.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void sableCrateFalls(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos start = helper.absolutePos(BlockPos.ZERO).above(12);
+        level.setBlock(start, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        UUID body = SableBridge.assemble(level, start, start, start, "kc_smoke_crate");
+        check(helper, body != null, "Sable assembled nothing");
+        check(helper, level.getBlockState(start).isAir(), "the crate block is still in the world after assembly");
+        Vec3 before = SableBridge.position(level, body);
+        check(helper, before != null, "no position for the new body");
+        KillClaude.LOGGER.info("[smoke] sable crate block {} assembled at {}", start, before);
+        helper.runAtTickTime(80, () -> {
+            Vec3 after = SableBridge.position(level, body);
+            KillClaude.LOGGER.info("[smoke] sable crate after 80 ticks: {}", after);
+            check(helper, after != null, "the body vanished while falling");
+            check(helper, after.y < before.y - 3.0, "the body did not fall: y " + before.y + " -> " + after.y);
+            check(helper, SableBridge.removeNamed(level, "kc_smoke_crate") == 1, "could not remove the body");
+            check(helper, SableBridge.position(level, body) == null, "the body is still there after removal");
             helper.succeed();
         });
     }

@@ -1,0 +1,98 @@
+# The playground (dev test world)
+
+Decided 2026-11-30 (user): playtests must not need typed commands. There is one flat test world with
+things to do in it, and every test action is a button.
+
+**Rule for every later slice:** anything the user is meant to playtest gets a button in the
+playground in the same slice. A typed `/killclaude` command is wiring, not a way to play.
+
+## Start it
+
+```powershell
+.\gradlew.bat runPlayground
+```
+
+- The first run creates a save called `kc_playground` (creative, cheats on, no mob spawning, fixed
+  noon) and opens it. Later runs open it directly; there is no menu to click through.
+- You land on the hub pad in adventure mode, facing the arena.
+- The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**.
+- `gradlew runClient` is unchanged and still shows the normal title screen.
+
+Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-command-block=true` in
+`run/server.properties`, and the Minecraft EULA accepted in `run/eula.txt`.
+
+## What is in it
+
+Dimension `killclaude:playground`: flat grass at Y 64, void biome (no mobs, no weather), permanent
+noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the HUD all work.
+
+| Place | Where | What |
+|---|---|---|
+| Hub pad | spawn `(0, 65, -36)`, facing south | Stone pad with the consoles around it |
+| Arena | centre `(0, 0)`, south of the hub | The M1 arena floor, cover and spawn ring at the same coordinates as `killclaude:arena`, with **no walls** |
+| Physics yard | west of the hub, `x -46..-17`, `z -52..-23` | Andesite pad with a yellow curb. Props drop on the lantern mark |
+
+### Consoles
+
+A console is a row of floor buttons with a sign behind each. Colours: red enemies, blue kits, green
+player, purple physics.
+
+| Console | Buttons |
+|---|---|
+| **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
+| **Kits** (ahead, right) | Duelist, Gunslinger, Engineer (each replaces your inventory), All guns + ammo, Ammo |
+| **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Rebuild playground |
+| **Physics** (right of spawn, at the yard) | Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
+
+- Dying resets you to the hub and clears the enemies, as in the arena.
+- In Build mode you can break and place blocks; in Fight mode the playground is protected like a room.
+- Feedback for each press shows in chat as grey `[@: ...]` lines.
+
+## How it is built
+
+| Class | Job |
+|---|---|
+| `world/Playground` | Ids, spawn, `enter`, dev-mode flag (`-Dkillclaude.dev.playground=true`) |
+| `world/PlaygroundBuilder` | Stamps hub, arena (`ArenaBuilder.stampOpen`), yard and consoles. `BUILD_VERSION` bump = rebuild on next login |
+| `world/PlaygroundCommands` | `/killclaude playground [rebuild\|prop <id>\|kick\|clear\|bodies]` |
+| `world/PlaygroundEvents` | Dev mode: send players to the playground on login; mark the experimental-settings warning as answered |
+| `client/dev/PlaygroundAutoJoin` | Dev mode: create or open the save from the title screen |
+| `physics/PhysicsProps` | The test props (blocks stamped, then handed to `SableBridge`) |
+
+- **A button is a real command block.** Each button stands on a coloured ground block with a command
+  block directly underneath, holding one plain command (`killclaude arena wave 2`,
+  `execute as @p run killclaude arena gunslinger`, `killclaude playground prop crate`, ...). In Build
+  mode you can dig one up and edit it; Rebuild puts the originals back.
+- **Why the command block is under the ground block:** a button strongly powers the block it sits
+  on, and a command block next to a strongly powered block fires too. With the buttons directly on
+  the command blocks, one press ran its neighbours as well (found by the self-test).
+- **Arena commands work in the playground.** `/killclaude arena spawn|wave|clear|heal|give|<kit>|rebuild`
+  act on the playground when run there. Kits replace the inventory with no stash, because nothing in
+  the playground is real.
+- **Outside dev mode** the dimension exists but is empty, and `/killclaude playground` refuses to
+  take a player there, so a survival inventory can't wander in.
+
+### Adding a button
+
+Add a `button(...)` or `buttonSub(...)` line to the console in `PlaygroundBuilder.layout()`, add
+`killclaude.playground.btn.<id>` (and `.sub`) to `en_us.json`, and bump `BUILD_VERSION`. Sign lines
+fit about 14 characters. A new area gets its own console, base colour and floor pad.
+
+## Self-test
+
+```powershell
+$env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
+```
+
+`dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
+what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
+second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
+layout. Add new buttons to its script.
+
+## Not there yet
+
+- No moving platforms, no grab tool, no physics damage: those are the rest of M1c
+  ([TECH_ARCHITECTURE.md](../TECH_ARCHITECTURE.md) §9).
+- No target dummy or DPS readout.
+- The old `killclaude:arena` dimension and its stash still exist for testing entry and exit from a
+  survival world. The playground replaces it for everyday playtests.

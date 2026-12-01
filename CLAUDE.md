@@ -6,7 +6,9 @@ Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
-- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M1b**, weapons + spells slice; next **M1c**, Sable physics slice)
+- `docs/ROOM_KIT.md` — how rooms get built: layer kit, shell generator, bespoke room files, Sable physics pieces, bake and validator, the agent harness
+- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M1b**, weapons + spells slice; next **M1c**, Sable physics slice; then **M2a** room kit, **M2b** Onboarding hall + Hookshot wing, **M2c** two more wings)
+- `docs/dev/PLAYGROUND.md` — the playground: the flat test world where every playtest action is a button. Anything the user is meant to playtest gets a button there; don't ask them to type commands
 - `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
 - `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration)
 
@@ -15,6 +17,7 @@ design decisions there, not only in code:
 ```bash
 ./gradlew build          # compile + jar -> build/libs/killclaude-<version>.jar
 ./gradlew runClient      # dev client (game dir: run/)
+./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer
 ./gradlew runData        # datagen -> src/generated/resources/
@@ -42,7 +45,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | Package | Responsibility |
 |---|---|
 | `invite` | Playtime timer, chat consent flow, portal entity, admin commands |
-| `world` | Hub and run dimensions, room stamping, cleanup |
+| `world` | Hub and run dimensions, room stamping, cleanup, the test arena and the playground |
 | `isolation` | Inventory/state stash and restore, outside-gear blocking |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |

@@ -95,6 +95,29 @@ arenas, without Create or Create Aeronautics?
      floor telegraph or a sound cue first.
    - Physics damage is capped per hit, so a stray crate never one-shots a player.
 
+## 7. Spike findings so far (2026-11-30, Sable 2.0.6)
+
+Checked by GameTest, the playground self-test and its screenshots; not yet by a human playtest.
+
+- **Loads on NeoForge 21.1.266** next to GeckoLib 4.9.3 and Iron's Arms 1.2.0. The jar carries Veil,
+  the Rapier natives and sable-companion 1.6.0 jar-in-jar (the same companion version Iron's Arms
+  ships), so the dependency is one non-transitive line.
+- **The M1/M1b smoke test still passes** with Sable installed (arena stash, enemies, Blade, bullet
+  damage through the pipeline).
+- **Assembly works from plain blocks**: stamp blocks, call `assembleBlocks`, and the body falls,
+  tumbles and comes to rest. 38 bodies at once ran without trouble on the dev machine.
+- **A hinge to the world works** (`RotaryConstraintConfiguration`, second body `null`): the seesaw
+  stays on its pin when every body is thrown upward.
+- **Bodies render on the client** alongside GeckoLib enemies and our HUD.
+- Sable's own `/sable` command is useful for testing (`spawn jenga`, `assemble area`, `joint add`,
+  `physics impulse`).
+- Noise, harmless so far: `Failed to apply tag physics properties. Unknown block: create:flywheel`
+  on every data load, and a few `Received a sub-level movement packet for a non-existent sub-level`
+  on the client when many bodies are removed in one tick.
+
+Still open (need a player): bullets vs bodies, standing and fighting on bodies, pushing, `HitStop`,
+body mass, kinematic platforms, buoyancy, 2+ players, Linux and macOS natives.
+
 ## 6. Not adopted
 
 - **Create / Create Aeronautics:** not needed. Our moving machinery is our own code on the Sable API.

@@ -71,7 +71,7 @@ final class ArenaEvents {
     /** Design call 6: lethal damage in the arena resets the player instead of killing them. */
     private static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!ArenaLayout.isArena(player.level())) return;
+        if (!ArenaLayout.isArena(player.level()) && !Playground.isPlayground(player.level())) return;
         event.setCanceled(true);
         player.setHealth(player.getMaxHealth());
         PENDING_RESET.add(player.getUUID());
@@ -112,18 +112,19 @@ final class ArenaEvents {
         MinecraftServer server = event.getServer();
         ArenaSession.applyPendingHealth(server);
         if (PENDING_RESET.isEmpty()) return;
-        ServerLevel arena = server.getLevel(KcIds.ARENA);
-        boolean cleared = false;
+        Set<ServerLevel> cleared = new HashSet<>();
         for (UUID id : PENDING_RESET) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (arena == null || player == null || player.level() != arena) continue;
-            if (!cleared) {
-                ArenaSpawner.clear(arena);
-                cleared = true;
-            }
+            if (player == null) continue;
+            ServerLevel level = player.serverLevel();
+            boolean playground = Playground.isPlayground(level);
+            if (!playground && !ArenaLayout.isArena(level)) continue;
+            if (cleared.add(level)) ArenaSpawner.clear(level);
             player.removeAllEffects();
             player.setHealth(player.getMaxHealth());
-            ArenaSession.teleportToArenaSpawn(player, arena);
+            player.getFoodData().setFoodLevel(20);
+            if (playground) Playground.teleportToSpawn(player, level);
+            else ArenaSession.teleportToArenaSpawn(player, level);
             player.sendSystemMessage(Component.translatable("killclaude.arena.death"));
         }
         PENDING_RESET.clear();

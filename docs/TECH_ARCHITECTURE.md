@@ -12,8 +12,8 @@
   We ship none of its files. Iron's Spells 'n Spellbooks was evaluated and rejected; spells are ours.
   See [research/IRONS_MODS.md](research/IRONS_MODS.md). Pin its version in `gradle.properties` and keep
   every call to it behind `combat/gun/ArtificeBridge` (thin-wrapper rule).
-- **Sable** (required from M1c, `dev.ryanhcode.sable:sable-common-1.21.1`, 2.0.6+, Maven
-  `maven.ryanhcode.dev/releases`) is our physics engine. It provides sub-levels (moving block
+- **Sable** (required since 2026-11-30, `dev.ryanhcode.sable:sable-neoforge-1.21.1`, pinned at `2.0.6`
+  in `gradle.properties`, Maven `maven.ryanhcode.dev/releases`) is our physics engine. It provides sub-levels (moving block
   bodies on Rapier) for physics puzzles, the Tool Use tool and moving arena parts.
   - We don't use Create, Create Aeronautics or any Sable add-on.
   - Every call goes through `physics/SableBridge`.
@@ -188,6 +188,9 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
   Each body marker carries its mass so every skin weighs the same.
 - Build commands (the agent harness, ROOM_KIT §11): `gradlew roomNew`, `roomBake`, `roomShots`,
   `roomSim`, `roomCheck`.
+- **Playtests use the playground**, a flat dev world where every test action is a button
+  (`gradlew runPlayground`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Anything the user is meant to
+  playtest gets a playground button in the same slice; the commands below are wiring.
 - Dev commands: `/killclaude room load <id> [layer]`, `room reset`, `room edit`, `room patch save`,
   `room note`, `room markers`, `layer gen <n> <seed>`, `run start`, `run skip`,
   `give item <id>`, `ai dryrun <checkpoint>` (prints the prompt and response without playing).
@@ -218,14 +221,23 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
 | M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
 | M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
 | M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting item sets via `/killclaude arena <set>` (no classes), the modifier screen locked and the first pre-built guns, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. **Movement combos** Slam, Wall Kick, Leap (COMBAT §2.5), granted in the arena with `/killclaude arena grant <move>\|all` until big chests exist (M2); they fire `ON_MOVE`. **Heart Container + Heart Piece** items (COMBAT §2.10), also via `/killclaude arena give`. Stretch: Glider item and Scroll of Blink. HUD: slice 1 (vanilla back) is done; no other HUD work in M1b ([HUD_AND_UI.md](HUD_AND_UI.md) §5) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four starting sets play differently? Do pre-built guns feel distinct? Do the combo moves misfire (Leap on sneak + jump)? |
-| M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three arena test rooms via `/killclaude arena physics <puzzle\|sandbox\|platforms>`: a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
-| M2 | **Onboarding layer, first pass.** Room kit (layer kit, shell generator, bespoke pass, physics markers; designed in `ROOM_KIT.md`). The Onboarding central hall and **one wing** first, then two more. Wing placement, party gate, monument and wool, return shortcut. 1 tool **as an item** found in its wing (COMBAT §2.7, e.g. the Hookshot). **Big chest** in the hall granting the movement upgrade party-wide, plus `requires` gating (ROOMS §4a). **Pacer v0** (intensity, wave timing, need-based health and ammo, telemetry). Room bake also writes the top-down map PNG; **minimap v0** (HUD slice 2) | Is a wing fun? Does the hall work as a place to return to? How long does a layer really take? |
+| M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three test rooms reached from playground buttons ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)): a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset. **The spike must also answer what the room kit needs** (ROOM_KIT §13): can we set a body's mass, do players ride kinematic platforms smoothly enough for a lift, do walkers work on moving bodies, does buoyancy work | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
+| M2a | **Room kit** ([ROOM_KIT.md](ROOM_KIT.md) §12 steps 1–8). Canvas, datagen bake and `/killclaude room load`. Onboarding kit. Shell generator and a specimen room. Review renders, photo-mode screenshots and a Nucleation spike. Bespoke API, markers, metadata and validator, with the M1 arena rebuilt as a room. Physics pieces, sweep volumes and `roomSim`, with the M1c test rooms rebuilt as kit rooms. A rough second kit to prove re-skinning. Connector pieces, party gate, lift and wing chaining. The agent harness: `roomNew`, `AGENTS.md`, `ROOM_AUTHORING.md` and the first wing brief | Do kit rooms look like one place? Can a second agent (Gemini) write a room that passes? |
+| M2b | **Onboarding hall and the Hookshot wing** (ROOM_KIT §12 steps 9–11). Four wing rooms, at least one using physics. The **Hookshot as an item** found in the wing's first room (COMBAT §2.7). The hall: terrain, stations, monument and wool, lift gates, return shortcut, wool stages, a physics set piece. **Big chest** in the hall granting the movement upgrade party-wide, plus `requires` gating (ROOMS §4a). **Pacer v0** (intensity, wave timing, need-based health and ammo, telemetry). Patch and note commands. Map PNGs into **minimap v0** (HUD slice 2) | Is a wing fun? Does the hall work as a place to return to? |
+| M2c | **Onboarding wings two and three** (ROOM_KIT §12 step 12), written from wing briefs through the harness. One is a combat wing and one a puzzle wing, so every core kind but parkour is covered | How long does a layer really take? Do rooms from different agents feel like one game? |
 | M3 | 20 items, chests, shop, **Reroll Shrine**, statuses, the Onboarding Guardian (drops a Heart Container), Heart Pieces in secret chests. **Pacer v1** (loot rolls, elites, hall ambushes, profiles). More gun builds. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? Does the Pacer keep fights tense without feeling unfair? |
 | M4 | Voice + Director (wing choice, Pacer knobs, override barks) + memory + personas + fallbacks | Does Claude feel alive? What does a run cost? |
-| M5 | Two more layer types, the fake-out, the hijack pass, the boss layer and Mecha Grok. Legal check on the parody before anything public (GAME_DESIGN §2.9) | Does the reveal land? Is a full run the right length? |
+| M5 | Two more layer types (a kit and a hall each; shared wings re-baked in the new skins), the fake-out, the hijack pass as a bake variant (ROOM_KIT §8), the boss layer and Mecha Grok. Legal check on the parody before anything public (GAME_DESIGN §2.9) | Does the reveal land? Is a full run the right length? |
 | M6 | Lobby, challenges, unlocks, polish. More layer types and wings as content updates | Do you want another run? |
 
 M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothing else matters.
+
+**Order from here (updated 2026-11-30):** M1b slices 1a–6 → M1c → M2a → M2b → M2c → M3.
+- M2a steps 1–4 (canvas, kit, shell, renders) need neither guns nor Sable, so they can run
+  alongside M1b and M1c when there is a spare session.
+- M2a's physics step waits for M1c. If the spike finds a Sable problem, the physics rooms wait and
+  the rest of M2 goes ahead.
+- The user's first look at the kit is the specimen room, before any real room is written.
 
 **M1b progress** (code notes in [m1b/](m1b/)):
 
@@ -238,6 +250,15 @@ M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothin
 | 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | — |
 | 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | — |
 | 6. Slam, Wall Kick, Leap + `arena grant` | — |
+
+**M1c progress** (started early, 2026-11-30, because the user wanted to play with Sable):
+
+| Slice | Status |
+|---|---|
+| 0. Sable dependency (2.0.6, NeoForge 21.1.266). `physics/SableBridge`: assemble, hinge to world, remove, add velocity, readout. Test props in the playground's physics yard (crate, iron block, 2x2x2, stack, beam, brick wall, hinged seesaw, Sable's jenga). GameTest `sableCrateFalls`. M1/M1b smoke test still passes with Sable installed | **Done 2026-11-30, awaiting playtest** ([dev/PLAYGROUND.md](dev/PLAYGROUND.md), findings in [research/SABLE.md](research/SABLE.md) §7) |
+| 1. `PhysicsRegistry`, body mass, `PlayerPush`, physics damage | After M1b |
+| 2. Tool Use tool (`GrabController`) | — |
+| 3. `KinematicMover`, moving platforms, the three test rooms as playground stations | — |
 
 ## 9a. Super stretch (only after the main game is finished and polished)
 
@@ -265,3 +286,8 @@ leave the server, and submitted runs need basic validation against cheating.
 5. Sable is intrusive (many mixins) and ships Rust natives. The risks are compat with GeckoLib and
    Iron's Arms, macOS/Linux natives, and performance with 4 players. The M1c spike answers these
    before any room depends on physics (research/SABLE.md §5).
+7. Rooms written by more than one agent (Claude, Gemini) may drift in quality and style. The
+   validator, the wing briefs and review by a second agent are the guard (ROOM_KIT §11); the
+   user's playtest is the last word.
+8. Physics is now part of every wing and hall (ROOM_KIT §5a). That raises the cost of risk 5: a
+   Sable problem found late would touch many rooms, so M1c has to answer the kit's questions.

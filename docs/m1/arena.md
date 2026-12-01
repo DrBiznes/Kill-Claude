@@ -1,5 +1,9 @@
 # M1 — Test arena (`world` module)
 
+> Everyday playtests now happen in the playground ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)),
+> which holds an open copy of this arena and runs these commands from buttons. This dimension and
+> its stash stay for testing entry and exit from a survival world.
+
 Owner: arena agent. Code: `src/main/java/com/killclaude/world/`. Data:
 `data/killclaude/dimension/arena.json`, `data/killclaude/dimension_type/arena.json`.
 

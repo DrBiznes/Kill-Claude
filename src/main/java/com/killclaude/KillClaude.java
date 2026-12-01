@@ -3,6 +3,7 @@ package com.killclaude;
 import com.killclaude.combat.CombatModule;
 import com.killclaude.combat.gun.GunModule;
 import com.killclaude.combat.weapon.KitModule;
+import com.killclaude.dev.PlaygroundSelfTest;
 import com.killclaude.enemy.EnemyModule;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.world.ArenaModule;
@@ -26,6 +27,7 @@ public final class KillClaude {
         GunModule.init(modBus);
         EnemyModule.init(modBus);
         ArenaModule.init(modBus);
+        PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         LOGGER.info("Kill Claude loaded");
     }
 }
