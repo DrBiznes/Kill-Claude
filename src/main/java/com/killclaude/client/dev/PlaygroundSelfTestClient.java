@@ -17,7 +17,7 @@ public final class PlaygroundSelfTestClient {
     private PlaygroundSelfTestClient() {}
 
     private static final int EVERY_TICKS = 20;
-    private static final int MAX_SHOTS = 120;
+    private static final int MAX_SHOTS = 240;
 
     private static int ticks;
     private static int shots;

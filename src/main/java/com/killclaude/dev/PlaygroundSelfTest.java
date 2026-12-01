@@ -1,6 +1,8 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.KcEnemy;
+import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.world.Playground;
 import com.killclaude.world.PlaygroundBuilder;
@@ -9,15 +11,18 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -112,6 +117,46 @@ public final class PlaygroundSelfTest {
         press(buttons, "physics/clear_bodies", 20);
         then(5, PlaygroundSelfTest::logBodies);
 
+        // Platform yard: start everything, look at it from two sides, then ride each platform as a real player.
+        view(30, 11.5, Playground.STAND_Y, -37.5, -90, 15, false);
+        for (String id : new String[] {"plat_shuttle", "plat_lift", "plat_turntable"}) press(buttons, "platforms/" + id, 15);
+        view(140, 14.0, Playground.STAND_Y + 14, -16.0, -135, 25, true);
+        then(5, PlaygroundSelfTest::logBodies);
+        view(140, 36.0, Playground.STAND_Y + 34, -38.0, -90, 89, true);
+        then(5, PlaygroundSelfTest::logBodies);
+        ride("shuttle", 0.0, 0.0);
+        ride("lift", 0.0, 0.0);
+        ride("turntable", 2.0, 0.0);
+
+        // Loose crates on the shuttle, seen from beside the lane.
+        view(20, 17.5, Playground.STAND_Y + 5, -39.0, -90, 20, true);
+        press(buttons, "platforms/plat_cargo", 160);
+        then(5, PlaygroundSelfTest::logCargo);
+
+        // A fight on moving ground: the player stands on the shuttle, three Tokens are dropped next to them.
+        press(buttons, "player/heal", 5);
+        then(20, player -> standOn(player, "shuttle", 0.0, -1.0));
+        float[] healthBefore = {0f};
+        then(2, player -> healthBefore[0] = player.getHealth());
+        press(buttons, "platforms/plat_tokens", 20);
+        for (int i = 0; i < 4; i++) then(40, player -> logFight(player, healthBefore[0]));
+        press(buttons, "enemies/clear", 10);
+        press(buttons, "player/heal", 5);
+
+        // Buoyancy: a wooden crate and an iron block into the tank.
+        view(20, 37.0, Playground.STAND_Y + 3, -25.0, -150, 20, true);
+        press(buttons, "platforms/plat_float", 200);
+        then(5, PlaygroundSelfTest::logFloat);
+
+        view(40, 14.0, Playground.STAND_Y + 14, -16.0, -135, 25, true);
+        press(buttons, "platforms/plat_stop", 20);
+        then(5, player -> {
+            int left = PhysicsRegistry.count(player.serverLevel(), PlaygroundBuilder.OWNER_PLATFORMS);
+            if (left == 0) KillClaude.LOGGER.info("[selftest] platforms/plat_stop left no platform bodies");
+            else KillClaude.LOGGER.error("[selftest] FAIL platforms/plat_stop left {} bodies", left);
+        });
+        then(5, PlaygroundSelfTest::logBodies);
+
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
@@ -157,6 +202,104 @@ public final class PlaygroundSelfTest {
                 KillClaude.LOGGER.error("[selftest] FAIL {}: no command block at {}", key, button.commandBlock());
             }
         });
+    }
+
+    private static UUID platform(ServerLevel level, String id) {
+        var bodies = PhysicsRegistry.bodies(level, PlaygroundBuilder.OWNER_PLATFORMS + "/" + id);
+        return bodies.isEmpty() ? null : bodies.get(0);
+    }
+
+    /** Puts the player on a platform's deck, on foot, {@code dx}/{@code dz} from its centre. */
+    private static boolean standOn(ServerPlayer player, String id, double dx, double dz) {
+        ServerLevel level = player.serverLevel();
+        UUID deck = platform(level, id);
+        Vec3 at = deck == null ? null : SableBridge.position(level, deck);
+        if (at == null) {
+            KillClaude.LOGGER.error("[selftest] FAIL no {} platform to stand on", id);
+            return false;
+        }
+        player.setGameMode(GameType.ADVENTURE);
+        player.teleportTo(level, at.x + dx, at.y + 0.55, at.z + dz, Set.of(), 0f, 20f);
+        return true;
+    }
+
+    /**
+     * Rides a platform for five seconds as the real client player and reports how far the deck went,
+     * how far the player went, and how much the player slipped on the deck. This is the coarse answer
+     * to "do players ride platforms"; how it feels still needs a person.
+     */
+    private static void ride(String id, double dx, double dz) {
+        Vec3[] start = new Vec3[2];
+        then(30, player -> standOn(player, id, dx, dz));
+        then(100, player -> {
+            UUID deck = platform(player.serverLevel(), id);
+            start[0] = deck == null ? null : SableBridge.position(player.serverLevel(), deck);
+            start[1] = player.position();
+        });
+        then(5, player -> {
+            ServerLevel level = player.serverLevel();
+            UUID deck = platform(level, id);
+            Vec3 deckNow = deck == null ? null : SableBridge.position(level, deck);
+            if (deckNow == null || start[0] == null) {
+                KillClaude.LOGGER.error("[selftest] FAIL ride {}: the platform is gone", id);
+                return;
+            }
+            Vec3 before = start[1].subtract(start[0]);
+            Vec3 after = player.position().subtract(deckNow);
+            // On a turntable the offset turns with the deck: compare its length, not its direction.
+            double slip = Math.abs(after.horizontalDistance() - before.horizontalDistance()) + Math.abs(after.y - before.y);
+            double carried = player.position().distanceTo(start[1]);
+            boolean tracking = deck.equals(SableBridge.bodyUnder(player));
+            boolean ok = slip < 0.75 && carried > 0.75;
+            String line = String.format(java.util.Locale.ROOT, "ride %s: deck moved %.2f, player carried %.2f, slip %.2f, on ground %s, tracking body %s",
+                    id, deckNow.distanceTo(start[0]), carried, slip, player.onGround(), tracking);
+            if (ok) KillClaude.LOGGER.info("[selftest] PASS {}", line);
+            else KillClaude.LOGGER.error("[selftest] FAIL {}", line);
+        });
+    }
+
+    private static void logCargo(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        UUID deck = platform(level, "shuttle");
+        Vec3 deckAt = deck == null ? null : SableBridge.position(level, deck);
+        int on = 0, total = 0;
+        for (UUID crate : PhysicsRegistry.bodies(level, PlaygroundBuilder.OWNER_PLATFORMS + "/cargo")) {
+            Vec3 at = SableBridge.position(level, crate);
+            total++;
+            if (deckAt != null && at != null && Math.abs(at.x - deckAt.x) < 2.6 && Math.abs(at.z - deckAt.z) < 2.6 && at.y > deckAt.y) on++;
+        }
+        KillClaude.LOGGER.info("[selftest] cargo: {} of {} crates still on the shuttle after 8 s (deck at {}, tilt {})", on, total, deckAt,
+                deck == null ? 0 : SableBridge.tilt(level, deck));
+    }
+
+    private static void logFight(ServerPlayer player, float healthBefore) {
+        ServerLevel level = player.serverLevel();
+        UUID deck = platform(level, "shuttle");
+        Vec3 deckAt = deck == null ? null : SableBridge.position(level, deck);
+        int alive = 0, onDeck = 0;
+        double nearest = Double.MAX_VALUE;
+        for (Entity entity : level.getAllEntities()) {
+            if (!(entity instanceof KcEnemy) || !entity.isAlive()) continue;
+            alive++;
+            nearest = Math.min(nearest, entity.distanceTo(player));
+            if (deckAt != null && Math.abs(entity.getX() - deckAt.x) < 2.8 && Math.abs(entity.getZ() - deckAt.z) < 2.8
+                    && Math.abs(entity.getY() - (deckAt.y + 0.5)) < 0.6) onDeck++;
+        }
+        boolean playerOnDeck = deckAt != null && Math.abs(player.getX() - deckAt.x) < 2.8 && Math.abs(player.getZ() - deckAt.z) < 2.8
+                && Math.abs(player.getY() - (deckAt.y + 0.5)) < 0.6;
+        KillClaude.LOGGER.info("[selftest] fight on the shuttle: {} Tokens alive, {} on the deck, nearest {} from the player, player on deck {}, health {} -> {}",
+                alive, onDeck, alive == 0 ? "-" : String.format(java.util.Locale.ROOT, "%.2f", nearest), playerOnDeck, healthBefore, player.getHealth());
+    }
+
+    private static void logFloat(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        double floor = PlaygroundBuilder.TANK_MIN.getY();
+        double surface = floor + PlaygroundBuilder.TANK_DEPTH;
+        for (UUID body : PhysicsRegistry.bodies(level, PlaygroundBuilder.OWNER_PLATFORMS + "/float")) {
+            Vec3 at = SableBridge.position(level, body);
+            KillClaude.LOGGER.info("[selftest] float: body of mass {} rests with its centre at y {} (tank floor {}, water surface {})",
+                    SableBridge.mass(level, body), at == null ? "gone" : String.format(java.util.Locale.ROOT, "%.2f", at.y), floor, surface);
+        }
     }
 
     private static void logBodies(ServerPlayer player) {
