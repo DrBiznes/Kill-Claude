@@ -38,7 +38,7 @@ Each module adds its own notes beside this file (`docs/m1/<module>.md`).
 | director (contract) | `KcIds`, `KillClaude`, `client/KillClaudeClient`, `client/ClientCombatState`, `net/*`, `combat/{Stat,StatSheet,DamageEvent,CombatApi,Combat,CombatZones,ActionSlot,ProjectileColor}`, `enemy/{KcEnemy,KcEnemyProjectile,EnemyTimings}` |
 | arena | `world/**`, `data/killclaude/dimension*/**`, `/killclaude` command root |
 | combat-core | `combat/CombatModule` + `combat/core/**`, `data/**/damage_type/**` and its tags |
-| player-kit | `combat/kit/**` (incl. `client/`), item models/textures |
+| player-kit | `combat/weapon/**` (was `combat/kit`, moved for M1b; incl. `client/`), item models/textures |
 | enemies | `enemy/**` except the three contract files (incl. `client/`) |
 | hud | `client/hud/**`, `client/fx/**` |
 | models | `art/models/**`, `assets/killclaude/{geo,animations,textures}/entity/**` |

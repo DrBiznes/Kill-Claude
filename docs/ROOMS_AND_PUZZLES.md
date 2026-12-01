@@ -1,23 +1,34 @@
-# Rooms and Puzzles (v0.3)
+# Rooms and Puzzles (v0.4)
 
-Rooms are authored in code, baked to structure files, playtested, and then shuffled per run.
+Rooms are authored in code, baked to structure files and playtested. A run shuffles **layers and
+wings**; the rooms inside a wing keep their authored order (decided 2026-11-30).
 Nothing a player has to solve is generated at runtime. The building style takes cues from CTM maps
 ([research/CTM_MAPS.md](research/CTM_MAPS.md)): vanilla blocks, hidden chests, signs, a landmark area per layer.
 
-## 1. Room grid
+## 1. Room shapes and sockets (free-size, decided 2026-11-30)
 
-- Cell size: 24 × 24 blocks, 12 high. Rooms are 1×1, 2×1, 2×2 cells, or tall (2 cells high).
-- Door sockets sit at the centre of cell edges, 3 wide × 4 high. Unused sockets are sealed with wall.
+- **The 24-block cell grid is gone.** A room is whatever size and footprint its idea needs: an
+  L-shape, an octagon, a round chamber, a split-level, a tall dropper shaft.
+- Rooms join at **door sockets**, 3 wide × 4 high, on a wall face. A wing is a chain, so every wing
+  room has an `in` and an `out` socket. The last room also has a `return` socket for the shortcut
+  back to the hall.
+- **Connectors** are short corridors built from the layer kit (§8). They join one room's `out` to
+  the next room's `in` and absorb differences in height and direction.
+- Layout only has to stop rooms overlapping. Each wing leaves the hall in its own direction or at
+  its own height, so that check is cheap.
 - Each room has a metadata file:
 
 ```json
 {
-  "id": "workshop/piston_bridge",
-  "layer": 2,
+  "id": "wing/hookshot/02_gap_a",
+  "wing": "hookshot",
+  "slot": 2,
+  "alt": "a",
+  "layers": ["onboarding", "workshop", "gallery"],
   "type": "puzzle",
-  "size": [2, 1],
-  "sockets": ["W", "E"],
-  "requires": ["double_jump", "charge_cell"],
+  "bounds": [31, 14, 22],
+  "sockets": { "in": "W", "out": "N" },
+  "requires": ["double_jump", "hookshot"],
   "teaches": [],
   "players": [1, 4],
   "difficulty": 2,
@@ -26,31 +37,123 @@ Nothing a player has to solve is generated at runtime. The building style takes 
 }
 ```
 
-## 2. Room types and counts per layer
+- `layers` lists the layer types this room may be skinned for (§2b).
+- `slot` is its place in the wing; `alt` names an alternate room for the same slot.
 
-| Type | Per layer | Notes |
+## 2. Layer anatomy: a central hall and its wings (decided 2026-11-30)
+
+Every layer is one **Central Hall** with **wings** leading off it. It is a Zelda dungeon and a CTM
+hub at once: a big place you keep returning to, and branches that each end in an objective.
+
+### 2a. The Central Hall
+
+- One massive, bespoke area per layer type. It is the layer's identity (GAME_DESIGN §2.4 lists the types).
+- **It doesn't have to be a room.** A plateau you can't leave because it's too high, a vertical
+  shaft with wings at different heights, an open field, a flooded cavern. Height, void, water and
+  cliffs do the bounding, not walls.
+- **Zelda design language stays.** From the entry you can see the wing entrances and the Guardian's
+  seal. Landmarks tell you where you are.
+- A fall off the edge follows the pit rule (§6a): damage and a respawn on the nearest ledge.
+- What it holds:
+
+| In the hall | Notes |
+|---|---|
+| Entry | Safe. Claude greets you |
+| Monument | Three wool slots, one per wing offered. Two wake the Guardian (GAME_DESIGN §2.3a) |
+| Wing gates | Three, each with a party gate (§3a) |
+| Guardian | Fought in the hall, or in a part of it that opens up |
+| Shop | Spend Tokens; Claude may offer a deal here |
+| Reroll Shrine | Gamble a gun (COMBAT §2.2a) |
+| Big chest | The layer's movement upgrade. Opens with the first wool (COMBAT §2.5) |
+| Secrets | Hidden chests, a Heart Piece, a bonus objective |
+
+- **It changes as you return.** Each wool placed changes something: a shortcut opens, the water
+  drops, the Pacer sends an ambush (AI doc §2). Coming back should never feel like backtracking.
+
+### 2b. Wings
+
+- A wing is a chain of **about four rooms** (3–5) on one idea, in authored order, following §4a:
+  introduce, practise, twist, capstone.
+- The **capstone** room holds the wing's wool. A return shortcut then opens back to the hall.
+- **Three wings are offered** per layer and **two wools** wake the Guardian. The third is optional:
+  more loot, more Patience.
+
+**Wing kinds:**
+
+| Kind | How common | What it is |
 |---|---|---|
-| Entry | 1 | Safe, Claude greets you |
-| Combat | 3–4 | Doors lock, waves spawn, doors open. One may be a **Spawner Hall** (§6) |
-| Puzzle | 2 | One tool-free, one using an owned tool |
-| Tool room | 1 | Act 1 only: Claude gives the party the tool he chose |
-| Treasure | 1 | Off the main path, often behind a small puzzle |
-| Shop | 1 | Spend Tokens; Claude may offer a deal here |
-| Landmark Area | 1 | CTM-style set piece, 2×2 or 3×2 cells: loops, height, spawners, secret chests. Holds the Guardian key |
-| Guardian | 1 | Behind a locked door; the key is elsewhere in the layer (usually the Landmark Area). Drops the layer's wool |
-| Monument | 1 | Transition room between layers: place the wool to continue (GAME_DESIGN §2.3a) |
-| Wildcard | 0–1 | Live AI room (see AI doc) |
+| **Puzzle** | Core | One puzzle family (§5) built up over the rooms |
+| **Idea** | Core | Built around a tool or mechanic found in its first room (COMBAT §2.7) |
+| **Combat** | Core | An arena shape and an enemy lesson that escalate; ends in an elite fight |
+| **Parkour** | Core | The movement system: double jump, wall kick, leap, slam, moving platforms |
+| **Novelty** | Rare | A classic Minecraft map idea with a twist from our movement or combat (below) |
 
-Content target for v1: **~20 rooms per Act 1 layer, ~15 per Act 2 layer**, so each layer shows less
-than half its pool per run. Start with 8 per layer for the first playable.
+- Core wings are nearly every wing, and they mix: a puzzle wing has a fight in it, a combat wing has
+  a traversal beat. First rule of thumb: every wing has at least one fight and at least one room
+  with no enemies.
+- **Novelty wings.** At most one is offered per layer, at least two core wings are always offered,
+  and none appear on Layer 1 while we prototype.
+
+| Novelty wing | Twist |
+|---|---|
+| Dropper | Steer with Double Jump and Slam; shoot targets on the way down |
+| Glider course | Rings to fly through, turrets to dodge |
+| Ice boat race | Against the clock, or a ghost boat Claude drives |
+| Mini golf | The ball is a Sable body. Hit it with a shove or a thrown crate; fewer strokes, better loot |
+
+  Not on the list: spleef and TNT run. They don't fit.
+
+**Sharing wings between layers.**
+- A wing is written against mechanics and shapes, not blocks. The layer kit skins it (§8), so the
+  same wing can appear on several layer types.
+- Each room lists the layer types it allows (`layers`). Not every wing fits every layer.
+- Each layer type also gets 1–2 wings of its own.
+- Later, a slot can have 2–3 alternate rooms (`alt`) so a repeated wing isn't identical.
+
+### 2c. Counts and content targets
+
+| Per layer | Count |
+|---|---|
+| Central Hall | 1 |
+| Wings offered / needed | 3 / 2 |
+| Rooms per wing | About 4 |
+| Rooms seen | 8–12, plus the hall |
+| Guardian | 1, in the hall |
+| Treasure and secret rooms | Side rooms off a wing room or the hall |
+| Wildcard | 0–1 per run, as a side room (AI doc §6) |
+
+| Stage | Content |
+|---|---|
+| Prototype | Onboarding only: its hall and 3 wings (12 rooms) |
+| v1 | 3–4 layer types and the boss layer, about 10 wing types |
+| Full | 7–8 layer types, about 14 wing types |
 
 ## 3. Layout generation
 
-1. Seeded random walk on the grid for the critical path: Entry → … → Guardian.
-2. Add 2–3 branches for Treasure, Shop, key room.
-3. Lock the Guardian door; place the key at the end of a branch (always reachable — verified by graph search).
-4. Fill each slot from the pool by type, socket fit, owned tools, party size, and not-seen-last-run.
-5. Validate the whole graph, then stamp the structures.
+1. **Pick layer types.** Layer 1 is Onboarding. Layers 2–4 are random from the pool with no
+   repeats. Layer 4 gets the hijack pass (§8). The boss layer is fixed.
+2. **Pick three wings** for each layer when the party arrives:
+   - code filters by `layers`, tools owned, party size and not-seen-last-run;
+   - at least two core wings, at most one novelty wing;
+   - on layers 1–3, at least one idea wing with a tool the party lacks;
+   - the Director picks from the filtered list (AI doc §4). Without a model, a weighted random pick.
+3. **Pick an alternate** for each slot where there are several.
+4. **Place.** The hall goes at the origin. Each wing is assigned a hall gate and chained outward
+   with connectors. Check for overlap.
+5. **Validate, then stamp:**
+   - every socket is joined;
+   - nothing is required before it's taught in this run;
+   - each wool and each return shortcut is reachable.
+
+### 3a. The party gate
+
+- The connector into a wing's first room is a **party gate**. It stays shut until every party
+  member is standing in it. Ghosts count.
+- While anyone is waiting, everyone sees **"Waiting for players 2/3"** on screen (action bar,
+  translation key, no hard-coded text).
+- When it opens and the party goes through, it shuts behind them. The party is together for the
+  whole wing and comes back by the return shortcut.
+- The Guardian's seal uses the same gate.
 
 ## 4. Puzzle design rules
 
@@ -68,35 +171,38 @@ Every mechanic follows **introduce → practise → twist → exam**, and later 
 
 | Step | Where | What happens |
 |---|---|---|
-| Introduce | Tool room / first room of a mechanic | You get the thing in a safe room that cannot be left without using it once. No enemies, no timer. |
-| Practise | Next 1–2 rooms in the layer | The same idea with a little pressure or a second step. |
-| Twist | A later room in the layer | The mechanic used in a way you did not expect (grapple an *enemy* to cross; reflect a shot onto a switch). |
-| Exam | The layer's Guardian | The fight cannot be won without the layer's tool. |
-| Combine | Later layers | Old tools are required alongside new ones (Layer 3 rooms assume the Layer 1 and 2 tools). |
+| Introduce | First room of the wing | You get the thing in a safe room that cannot be left without using it once. No enemies, no timer. |
+| Practise | Next 1–2 rooms of the wing | The same idea with a little pressure or a second step. |
+| Twist | A later room of the wing | The mechanic used in a way you did not expect (grapple an *enemy* to cross; reflect a shot onto a switch). |
+| Exam | The wing's capstone room | Can't be finished without the wing's idea. Holds the wool. |
+| Final | The layer's Guardian, in the hall | Draws on the wings the party finished (COMBAT §4). Always winnable without them. |
+| Combine | Later layers | Wings may require older tools alongside their own, but only tools the party owns (§3). |
+
+A wing *is* this table: its rooms are written in this order and never shuffled.
 
 Rules that make this work with shuffled rooms:
 
 - **Double Jump is universal — PROVISIONAL, pending playtest.** It is taught in the first two rooms
   of Layer 1 and any room may require it.
-- **Movement upgrades gate like tools** (COMBAT §2.5). Slam, Wall Kick and Leap come from each
-  Act 1 layer's big chest, in random order. Rooms after the big chest may require the upgrade
-  (`"requires": ["slam"]`, `"wall_kick"`, `"leap"`). Before it, only shortcuts and secrets may use it.
-  The big chest's room is the upgrade's Introduce step. The Glider is loot and never gates the main path.
+- **Movement upgrades gate like tools** (COMBAT §2.5). Slam, Wall Kick and Leap come from the big
+  chest in the hall of layers 1–3, in random order. It opens with the first wool, so wings entered
+  after that may require the upgrade (`"requires": ["slam"]`, `"wall_kick"`, `"leap"`). Before it,
+  only shortcuts and secrets may use it. The hall around the big chest is the upgrade's Introduce
+  step. The Glider is loot and never gates a wing.
   - Until this is playtested and confirmed, build only the M1 arena and a handful of Layer 1 rooms,
     and tag every room that depends on it with `"requires": ["double_jump"]` so they can be found and reworked.
   - Alternative on the table: Double Jump becomes a sixth Tool ("Spring Boots") that only some runs
     get, with its own set of traversal rooms.
-- **The Director chooses the party's tools.** At the start of each Act 1 layer Claude *gives* the
-  party one tool (in character: a gift). There is no player choice. The next rooms are then drawn
-  from the pool for that tool, so the tool decision shapes the layer.
-  - Code first filters the candidates: not already owned, and not the tool this party got in the
-    same slot in its last two runs. The Director picks from what is left, using build and memory.
-  - Without AI, a weighted random pick over the same filtered list.
+- **Tools are found in wings, and the Director chooses which wings open** (decided 2026-11-30).
+  - A tool sits in the first room of its idea wing. The party chooses whether to take that wing.
+  - Claude no longer hands out a tool. He picks the three wings on offer from a code-filtered list
+    (§3, AI doc §4), so he still shapes the layer.
   - This rides on the existing layer checkpoint call, so it costs no extra tokens.
-- Each room's metadata lists `requires` (tools/mechanics) and `teaches`. The layout generator orders
-  rooms so nothing is required before it has been taught **in this run**, and places the tool room early on the critical path.
+- Each room's metadata lists `requires` (tools/mechanics) and `teaches`. Inside a wing the authored
+  order handles teaching. The layout generator only offers wings whose outside requirements the
+  party already has **in this run**.
 - Projectile mechanics are taught the same way: a quiet room with one Spinner before any room mixes it with other enemies; one purple shot and a switch before reflection is ever needed under fire.
-- Act 2 assumes everything from Act 1 and stops teaching. That contrast is part of the tone shift.
+- The hijacked layer assumes what the party owns and stops teaching. That contrast is part of the tone shift.
 - **Hints are asked for, never pushed** (rule 4 above). Claude does not interrupt a stuck party and never gives the solution.
 
 ## 5. Puzzle families (vanilla mechanics)
@@ -151,7 +257,8 @@ body push it (we apply the impulse; Sable alone doesn't).
 | *Barge* | A raft on water. Push off walls to steer it through a flooded hall *(depends on buoyancy, unverified in Sable)* |
 | *Rolling Release* (combat-pressure variant) | A corridor where boulders roll down at telegraphed intervals. Dodge into side alcoves |
 
-**Tool Use route (tool-gated, Zelda steps from §4a).**
+**Tool Use wing (an idea wing; Zelda steps from §4a). More rooms are listed than a wing uses, so
+they are its alternates.**
 
 | Step | Room | Idea |
 |---|---|---|
@@ -161,7 +268,7 @@ body push it (we apply the impulse; Sable alone doesn't).
 | Twist | *Hot Potato* | Throw explosive barrels at a cracked wall before their fuse runs out |
 | Twist | *Umbrella* | Hold a crate overhead as a moving roof through a corridor of droppers |
 | Twist | *Pull the Rug* | Yank the platform an enemy turret stands on into the void |
-| Exam | Guardian | A Guardian that throws debris. Its weak point can only be hit by throwing the debris back |
+| Exam | *Return to Sender* (capstone) | An elite that throws debris. Its weak point can only be hit by throwing the debris back. Holds the wool |
 
 Rooms combine Tool Use with older tools in later layers: grab a Charge Cell crate and throw it
 into a socket; Hookshot onto a platform you threw.
@@ -172,9 +279,10 @@ a Layer 1 room is stamped upside down with the door on the ceiling.
 ## 6. Combat room design rules
 
 - Each arena has a shape idea: pit, pillars, ring, two-level, corridor. Cover matters because there is no dodge.
-- Spawn markers are authored; the **wave composer** (plain code) fills them from a threat budget
-  set by layer, Patience and party size. The Director can bias the mix but not the budget.
-- Chest and pickup positions are authored markers. What is inside is rolled by code.
+- Spawn markers are authored; the **Pacer** (plain code, AI doc §2) fills them from a threat budget
+  set by layer, Patience and party size, and times the waves by how the party is doing. Claude can
+  bias the mix but not the budget.
+- Chest and pickup positions are authored markers. What is inside is rolled by the Pacer.
 - **Hidden chests (CTM).** Most rooms, not only Treasure rooms, hide 0–1 vanilla chests off the obvious
   route: behind a waterfall, up a wall-kick ledge, under the floor. Exploring pays.
 - **Spawner Hall.** Instead of waves, 2–4 spawner constructs keep producing enemies until they are
@@ -220,8 +328,36 @@ Tool Use.
 
 ## 8. How rooms get built
 
-Rooms are written with a small builder API in the mod's dev tools (fill, hollow box, pillar, palette
-swap, socket, marker), baked to `.nbt` at build time, and checked by a validator (sockets aligned,
-markers present, reset button reachable). Room, puzzle and encounter design is done at development time by Opus- and Fable-class agents
-(never by the in-game models). Workflow: I write the room → `/killclaude room load <id>`
-→ you play it → notes → I revise.
+**Direction decided 2026-11-30. The full design gets its own doc (`ROOM_KIT.md`), written in a
+separate session.** The goal: rooms on a layer look like they belong together, and every room is
+still its own thing.
+
+Three layers of authoring:
+
+1. **Layer kit** (one per layer type, written once):
+   - weighted block mixes for walls, floors and ceilings;
+   - wall bays a few blocks wide: pilaster, alcove, window, pipe run, buttress;
+   - trims, floor patterns, ceiling types, door frames, light fixtures, prop clusters;
+   - connector corridors.
+2. **Shell generator.** A room declares a footprint and a height profile. The generator skins it
+   from the kit with a seeded rhythm (bay spacing, symmetry around doors), so shapes can be
+   interesting without every wall being hand-placed.
+3. **Bespoke pass.** Every room is still its own code file: the puzzle, the set piece, overrides to
+   the shell ("this wall is one big window onto the void"). **Rule: each room has one thing that
+   exists nowhere else.** Puzzles are complex enough that this pass is never optional.
+
+Also:
+- **Central halls are fully bespoke**, built with kit pieces so they match their wings.
+- **Shared wings** work because of this split: the room file says what the room is, the kit says
+  what it's made of (§2b).
+- **The hijack pass** is a kit-level transform over an ordinary layer: sculk and blackstone
+  bleeding in, a room stamped wrong.
+- **Bake.** Rooms are baked to `.nbt` at build time with their metadata, a top-down map PNG and
+  review screenshots, then checked by a validator (sockets joined, markers present, reset button
+  reachable, physics budget).
+- **Review loop.** I read the screenshots and fix what looks wrong before you see it → `/killclaude room load <id>`
+  → you play it → notes → I revise. A command to save a block tweak you made in-game as a patch is
+  on the list for the kit doc.
+
+Room, puzzle and encounter design is done at development time by Opus- and Fable-class agents
+(never by the in-game models).

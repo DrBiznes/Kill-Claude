@@ -31,9 +31,9 @@ different game, and take inspiration from classic and modern **Complete the Monu
 
 | CTM convention | Kill Claude version | Doc |
 |---|---|---|
-| Victory Monument with wool slots | **The Monument.** Each Act 1 layer's Guardian drops that layer's wool. You place it in a monument in the transition room, and the Lobby shows a permanent copy. The fake-out adds more slots | GAME_DESIGN §2.3a |
+| Victory Monument with wool slots | **The Monument.** Each layer's central hall has one. Wools come from the ends of wings, and two wake the Guardian. The Lobby monument has a slot per wing type. The fake-out adds more slots (updated 2026-11-30) | GAME_DESIGN §2.3a |
 | Optional objectives and gems | **Bonus objectives:** 1–2 hidden per layer. They never gate the win; they unlock challenges and Logbook entries | ROOMS §7 |
-| Big branching areas | **Landmark Area:** one larger multi-cell set piece per layer, with loops, height and secrets. It holds the Guardian key | ROOMS §2 |
+| Big branching areas | **Central Hall and wings:** every layer is a massive central area with wings branching off it, each ending in a wool. This replaced the Landmark Area on 2026-11-30 | ROOMS §2 |
 | Spawner-heavy halls | **Spawner Hall:** a combat variant whose enemies come from breakable spawner constructs until you destroy them, instead of from waves | ROOMS §6 |
 | Hidden loot chests | Vanilla chests tucked into normal rooms, not only Treasure rooms | ROOMS §6 |
 | Signs for hints and jokes; modern written-book lore | Claude's signs and books: authored text Claude can rephrase, plus Claude's "rules" sign at the Gate | GAME_DESIGN §2.2, AI doc |

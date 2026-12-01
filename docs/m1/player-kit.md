@@ -1,6 +1,6 @@
 # M1 player kit — Blade, Repeater, double jump, input
 
-Code: `combat/kit/**` (common) and `combat/kit/client/**` (client only). Numbers live in
+Code: `combat/weapon/**` (common) and `combat/weapon/client/**` (moved from `combat/kit` at the start of M1b) (client only). Numbers live in
 `KitTuning`; the table below mirrors it. Change both together.
 
 | File | Job |

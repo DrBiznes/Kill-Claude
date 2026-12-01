@@ -7,7 +7,8 @@
   version-specific code behind thin wrappers.
 - **GeckoLib** for animated entity models (authored in Blockbench).
 - **Iron's Arms 'n Artifice** (required, `1.21.1-1.2.0`, plus its own dependency irons_lib) is our gun
-  framework. We register our own guns and modifiers on its API and use its guns and modifiers as loot.
+  framework. Every run gun is built on it: its seven guns as base frames, modifier sets we bake in, and
+  our own guns on its API. Its modifier screen is closed in runs (COMBAT §2.2, decided 2026-11-30).
   We ship none of its files. Iron's Spells 'n Spellbooks was evaluated and rejected; spells are ours.
   See [research/IRONS_MODS.md](research/IRONS_MODS.md). Pin its version in `gradle.properties` and keep
   every call to it behind `combat/gun/ArtificeBridge` (thin-wrapper rule).
@@ -30,13 +31,14 @@
 | `world` | Hub and run dimensions, room stamping, cleanup |
 | `isolation` | Inventory/state stash and restore, outside-gear blocking |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
-| `layout` | Seeded layer graph, room selection, validation |
-| `rooms` | Room builder API, baked templates, metadata, puzzle controllers |
+| `layout` | Layer type and wing selection, hall-and-wing placement, validation |
+| `rooms` | Layer kits, shell generator, room builder API, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `physics` | Sable bridge, body registry per room, assembly from markers, kinematic paths, grab/launch, physics damage |
 | `items` | Passive item registry, proc handlers |
-| `enemy` | Entities, AI goals, projectile patterns, wave composer |
-| `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
+| `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
+| `director` | The Pacer: intensity tracking, pacing states, wave timing, pickup and loot rolls, knobs and profiles, telemetry. Plain code, no model calls |
+| `ai` | Providers, prompt builders, schemas (including Pacer knobs), budgets, fallbacks, memory, personas |
 | `meta` | Unlocks, challenges, per-player save data |
 | `client` | HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
@@ -118,7 +120,13 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
 | `combat/weapon/**` | Our own weapons: Blade, Repeater (moved from `combat/kit`), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
 | `combat/spell/**` | Wands, spellbooks, scrolls: `SpellDef` (school, cast type, numbers) + handler per spell |
-| `run/classes` (or `meta`) | Class definitions: starting items |
+| `run/classes` → `run/kits` | Starting item sets. There are no classes (COMBAT §2.1); the code still says `StartingClass` and the rename is pending |
+
+- **Gun builds.** A build is a gun stack with a modifier set written by us, plus a name, lore and
+  rarity. Builds are data (`GunBuild`: frame id, modifier ids, name key, rarity) resolved through
+  `ArtificeBridge`.
+- **Modifier screen locked.** `PlayerContainerEvent.Open` for `GunModifierMenu` is closed in every
+  combat zone and run dimension, with no "room clear" exception. Modifier items are in no loot table.
 
 - **Bullet damage.** In a combat zone a `LivingIncomingDamageEvent` handler runs at higher priority
   than the zone rule. It catches `irons_artifice:bullet`, cancels it and re-issues it as
@@ -160,7 +168,12 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 
 ## 6. Rooms
 
-- Builder API → baked `.nbt` + metadata JSON at build time → validator.
+- **Layer kit → shell generator → bespoke room code** (ROOMS §8; full design to come in `ROOM_KIT.md`)
+  → baked `.nbt` + metadata JSON + map PNG + review screenshots at build time → validator.
+- Rooms are free-size and join at sockets through kit-built connectors. There is no cell grid.
+- A layer is a central hall plus three wings; `layout` picks and places them (ROOMS §3).
+- The party gate (ROOMS §3a) is a `rooms` controller: it counts players in the connector and sends
+  the "Waiting for players" action-bar text.
 - Puzzle logic is a `PuzzleController` per room type, attached by marker blocks, with a guaranteed `reset()`.
 - Dev commands: `/killclaude room load <id>`, `room reset`, `layer gen <n> <seed>`, `run start`, `run skip`,
   `give item <id>`, `ai dryrun <checkpoint>` (prints the prompt and response without playing).
@@ -170,6 +183,9 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 - All model calls run on a worker pool, never on the server tick thread. Hard timeouts (Voice 4 s, Director 15 s).
 - Director calls happen during natural pauses (layer transitions) and are requested early so the result is ready.
 - Every call has a rule-based fallback returning the same schema.
+- **The Pacer is not part of `ai`.** It lives in `director`, runs on the server tick (about once a
+  second), is seeded and deterministic, and never waits on a model. The model only writes knob
+  values, which `director` clamps (AI doc §2).
 - Token usage and estimated spend are tracked per run and written to a log for tuning.
 
 ## 8. Persistence
@@ -187,15 +203,27 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 |---|---|---|
 | M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
 | M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
-| M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting classes via `/killclaude arena <class>`, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. **Movement combos** Slam, Wall Kick, Leap (COMBAT §2.5), granted in the arena with `/killclaude arena grant <move>\|all` until big chests exist (M2); they fire `ON_MOVE`. **Heart Container + Heart Piece** items (COMBAT §2.10), also via `/killclaude arena give`. Stretch: Glider item and Scroll of Blink. HUD: slice 1 (vanilla back) is done; no other HUD work in M1b ([HUD_AND_UI.md](HUD_AND_UI.md) §5) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four classes play differently? Do the combo moves misfire (Leap on sneak + jump)? |
+| M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting item sets via `/killclaude arena <set>` (no classes), the modifier screen locked and the first pre-built guns, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. **Movement combos** Slam, Wall Kick, Leap (COMBAT §2.5), granted in the arena with `/killclaude arena grant <move>\|all` until big chests exist (M2); they fire `ON_MOVE`. **Heart Container + Heart Piece** items (COMBAT §2.10), also via `/killclaude arena give`. Stretch: Glider item and Scroll of Blink. HUD: slice 1 (vanilla back) is done; no other HUD work in M1b ([HUD_AND_UI.md](HUD_AND_UI.md) §5) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four starting sets play differently? Do pre-built guns feel distinct? Do the combo moves misfire (Leap on sneak + jump)? |
 | M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three arena test rooms via `/killclaude arena physics <puzzle\|sandbox\|platforms>`: a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
-| M2 | Room builder (with physics markers), Layer 1 with 8 rooms, layout generator, 1 tool **as an item** (COMBAT §2.7, e.g. the Hookshot). **Big chest** granting the layer's movement upgrade party-wide, plus `requires` gating for it (ROOMS §4). Room bake also writes the top-down map PNG; **minimap v0** (HUD slice 2): corner map + Layer Map item, no fog | Is a layer fun? Can players find their way with the map? |
-| M3 | 20 items, chests, shops, statuses, 1 Guardian (drops a Heart Container), Heart Pieces in secret chests. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? |
-| M4 | Voice + Director + memory + fallbacks | Does Claude feel alive? What does a run cost? |
-| M5 | Layers 2–3, fake-out, Act 2, boss | Does the twist land? |
-| M6 | Lobby, challenges, unlocks, polish | Do you want another run? |
+| M2 | **Onboarding layer, first pass.** Room kit (layer kit, shell generator, bespoke pass, physics markers; designed in `ROOM_KIT.md`). The Onboarding central hall and **one wing** first, then two more. Wing placement, party gate, monument and wool, return shortcut. 1 tool **as an item** found in its wing (COMBAT §2.7, e.g. the Hookshot). **Big chest** in the hall granting the movement upgrade party-wide, plus `requires` gating (ROOMS §4a). **Pacer v0** (intensity, wave timing, need-based health and ammo, telemetry). Room bake also writes the top-down map PNG; **minimap v0** (HUD slice 2) | Is a wing fun? Does the hall work as a place to return to? How long does a layer really take? |
+| M3 | 20 items, chests, shop, **Reroll Shrine**, statuses, the Onboarding Guardian (drops a Heart Container), Heart Pieces in secret chests. **Pacer v1** (loot rolls, elites, hall ambushes, profiles). More gun builds. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? Does the Pacer keep fights tense without feeling unfair? |
+| M4 | Voice + Director (wing choice, Pacer knobs, override barks) + memory + personas + fallbacks | Does Claude feel alive? What does a run cost? |
+| M5 | Two more layer types, the fake-out, the hijack pass, the boss layer and Mecha Grok. Legal check on the parody before anything public (GAME_DESIGN §2.9) | Does the reveal land? Is a full run the right length? |
+| M6 | Lobby, challenges, unlocks, polish. More layer types and wings as content updates | Do you want another run? |
 
 M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothing else matters.
+
+**M1b progress** (code notes in [m1b/](m1b/)):
+
+| Slice | Status |
+|---|---|
+| 1. Iron's Arms dependency, bullet damage → pipeline, aim clamp, starter ammo, `ON_SHOT`/`ON_RELOAD`/`ON_EMPTY`, G gated on room clear, classes `duelist`/`gunslinger`/`engineer` via `/killclaude arena <class>`, `/killclaude arena give guns\|ammo\|modifiers\|item`, armour → `DAMAGE_REDUCTION`, `combat/kit` → `combat/weapon` | **Done 2026-11-21, awaiting playtest** ([m1b/guns.md](m1b/guns.md)) |
+| 1a. Plan change 2026-11-30: lock the modifier screen in every zone (drop the "room clear" rule), remove `arena give modifiers` from play kits, first gun builds as baked modifier sets, rename class → starting set in code and commands | Next |
+| 2. Token Stream (our first gun on the API, own art) | After 1a |
+| 3. Chakram (Chakram set) | — |
+| 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | — |
+| 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | — |
+| 6. Slam, Wall Kick, Leap + `arena grant` | — |
 
 ## 9a. Super stretch (only after the main game is finished and polished)
 
@@ -215,7 +243,11 @@ leave the server, and submitted runs need basic validation against cheating.
 1. Outside-mod isolation is never perfect (see §4).
 2. Trapping players in the hub can lock someone out of their survival world; the admin release command and config exist for this.
 3. Custom animation volume. Each enemy needs a model, 4–6 animations and projectile visuals.
-4. Content volume: ~90 rooms and ~60 items for v1. The first playable needs about a quarter of that.
+4. Content volume. The full plan is 7–8 layer types and about 14 wing types, which is well over 100
+   rooms plus a kit and a hall per layer type. v1 is 3–4 layer types (about 50 rooms) and ~60 items.
+   The prototype is one layer: a hall and 12 rooms. Shared wings and the layer kit are what make the
+   rest affordable, so the kit has to be proven on Onboarding first.
+6. Parody of a real product (Grok). Needs a legal check before public release (GAME_DESIGN §2.9).
 5. Sable is intrusive (many mixins) and ships Rust natives. The risks are compat with GeckoLib and
    Iron's Arms, macOS/Linux natives, and performance with 4 players. The M1c spike answers these
    before any room depends on physics (research/SABLE.md §5).

@@ -45,12 +45,13 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `world` | Hub and run dimensions, room stamping, cleanup |
 | `isolation` | Inventory/state stash and restore, outside-gear blocking |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
-| `layout` | Seeded layer graph, room selection, validation |
-| `rooms` | Room builder API, baked templates, metadata, puzzle controllers |
+| `layout` | Layer type and wing selection, hall-and-wing placement, validation |
+| `rooms` | Layer kits, shell generator, room builder API, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, Tool Use grab, physics damage |
-| `enemy` | Entities, AI goals, projectile patterns, wave composer |
+| `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
+| `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
 | `meta` | Unlocks, challenges, per-player save data |
 | `client` | HUD, effects, damage numbers (no keybinds of our own) |

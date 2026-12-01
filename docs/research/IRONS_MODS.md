@@ -7,6 +7,11 @@ Question: should we depend on either mod for spells or guns, or build our own?
   its guns and modifiers are in our loot.
 - **Iron's Spells 'n Spellbooks: no.** Our spells are our own items (see `COMBAT_AND_ITEMS.md` §2.4).
 
+**Update 2026-11-30:** players never mod guns. We use the modifier system only to pre-build guns
+(a base gun with a baked modifier set, our name and a rarity). Modifier items are not loot, and the
+modifier screen is closed in runs. See `COMBAT_AND_ITEMS.md` §2.2. Where this note says modifiers
+are loot, that is superseded.
+
 ## 1. What they are
 
 | | Iron's Spells 'n Spellbooks (ISS) | Iron's Arms 'n Artifice |
@@ -38,12 +43,12 @@ Verified in its 1.21.1 source (commit e03c78c):
 | Fire modes | `FireMode` is only `SEMI` and `AUTO` | Charge, beam and burst guns stay on our own M1 kit code for now |
 | Ammo | Magazine on the gun stack (`MagazineContents`). Reload pulls Iron's Arms bullet items from the player's inventory. Creative skips ammo. `AmmoEvent.Consume` (cancellable) and `AmmoEvent.Amount` hook firing | Starter gun's infinite ammo via `AmmoEvent`. Bullets are ordinary stacks in the run inventory |
 | Damage | `Bullet` calls vanilla `target.hurt()` with `irons_artifice:bullet` (a `RandomizableDamageSource`) | Our combat-zone rule cancels non-`killclaude:combat` damage, so we convert bullet hits into our `DamageEvent` |
-| Modifiers | `GunModifier.apply(ShotComponentMap)`, `ModifierItem`; on-shot / on-hit / post-hit effect lists | Theirs go into loot. Ours register the same way |
+| Modifiers | `GunModifier.apply(ShotComponentMap)`, `ModifierItem`; on-shot / on-hit / post-hit effect lists | We bake theirs, and a few of ours, into pre-built guns. Never loot (update 2026-11-30) |
 | Attributes | 22 gun attributes (`irons_artifice:damage`, `spread`, `piercing`, `seeking`…) | Our passive items add attribute modifiers to these |
 | Events | `ComposeShotEvent`, `GunAboutToShootEvent`, `GunShootEvent.Pre/Post`, `BulletImpactEvent` | Proc hooks for our triggers (`ON_SHOT`, `ON_RELOAD`, `ON_EMPTY`) |
 | Aim | `ServerboundFireGunPacket(direction)` is not validated against the player's look | We clamp it in combat zones |
 | UI | `ammo_hud` GUI layer above the hotbar; custom crosshair via a mixin on `Gui.renderCrosshair`; modifier screen on G; reload on R | Keep their ammo HUD and crosshair (they fit "vanilla HUD + additions"). Check that our M1 crosshair widgets still draw |
-| Maven | group `io.redspace`, artifact `irons_artifice`; irons_lib comes from `code.redspace.io` | Confirm that the artifact itself is published there, or use CurseMaven (project 1650193) |
+| Maven | group `io.redspace`, artifact `irons_artifice`; irons_lib comes from `code.redspace.io` | **Confirmed 2026-11-21:** both are published at `code.redspace.io/releases`, sources jar included. Its POM lists sable-companion, which it ships jar-in-jar, so we depend on it with `transitive = false` |
 
 **Risks we accept, and how we handle them:**
 - **1.21.1 is a port branch.** Pin the exact version in `gradle.properties` and keep every Iron's Arms

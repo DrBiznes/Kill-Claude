@@ -68,8 +68,15 @@ hotbar and font.
 
 ## 3. Minimap (decided 2026-11-16)
 
-A Zelda-style dungeon map, made by **stitching one top-down PNG per room template** onto the layer's
-cell grid ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §1: 24 × 24-block cells).
+A Zelda-style dungeon map, made by **stitching one top-down PNG per room template** at each room's
+placed position in the layer.
+
+> **Plan change 2026-11-30.** The 24-block cell grid is gone: rooms are free-size and a layer is a
+> central hall with wings ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §1–3). The approach below
+> still holds at 1 px per block, but read "cell position" as "block offset", and the hall is one
+> large PNG. Open halls (a plateau, a field) and vertical halls need a rule for what the map
+> shows; decide that with minimap v0. The party gate's "Waiting for players 2/3" text uses the
+> vanilla action bar (ROOMS §3a).
 
 ### 3.1 Room PNGs: map-colour pixels, baked automatically
 
@@ -116,7 +123,7 @@ cell grid ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §1: 24 × 24-block cell
 
 ### 3.4 Later hooks
 
-- **Layer 4, Context Collapse:** the map lies. Tiles drawn at the wrong offset, rooms from Layers 1–3
+- **Layer 4, the hijacked layer:** the map lies. Tiles drawn at the wrong offset, rooms from Layers 1–3
   ghosting in. It costs only map-side work and sells the theme.
 - The Phase Lens could reveal map secrets (hidden chests as `?` once found).
 
