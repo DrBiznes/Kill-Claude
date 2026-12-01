@@ -210,6 +210,21 @@ public final class SableBridge {
         return true;
     }
 
+    /**
+     * A point as the world sees it. Raycasts that hit a body (vanilla {@code clip}, which Sable extends)
+     * report the hit in the body's plot coordinates, millions of blocks away; this moves it back onto
+     * the body where it sits now. Points not inside a plot come back unchanged. Safe on either side.
+     */
+    public static Vec3 toWorld(net.minecraft.world.level.Level level, Vec3 point) {
+        return Sable.HELPER.projectOutOfSubLevel(level, point);
+    }
+
+    /** A direction at a plot point (a hit face's normal), turned with the body into world space. Unit length. */
+    public static Vec3 toWorldDirection(net.minecraft.world.level.Level level, Vec3 point, Vec3 direction) {
+        Vec3 turned = toWorld(level, point.add(direction)).subtract(toWorld(level, point));
+        return turned.lengthSqr() < 1e-9 ? direction : turned.normalize();
+    }
+
     /** The body an entity is standing on or riding, or null. */
     public static @Nullable UUID bodyUnder(Entity entity) {
         SubLevel body = Sable.HELPER.getTrackingSubLevel(entity);

@@ -102,6 +102,7 @@ final class ArenaCommands {
                 .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack()))))
                 .then(Commands.literal("spells").executes(ctx -> give(ctx, "spells", SpellModule.allSpellItems())))
                 .then(Commands.literal("weapons").executes(ctx -> give(ctx, "weapons", weapons())))
+                .then(Commands.literal("summoner").executes(ctx -> give(ctx, "summoner", com.killclaude.combat.summon.SummonModule.summonerItems())))
                 .then(Commands.literal("refill").executes(ArenaCommands::refill))
                 .then(Commands.literal("ammo")
                         .executes(ctx -> give(ctx, "ammo", GunKit.bullets(GunTuning.ARENA_BULLETS)))
@@ -127,6 +128,8 @@ final class ArenaCommands {
     private static int refill(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         int books = SpellModule.refillBooks(player);
+        // Also tops up bullets (the old Ammo button lives here now).
+        for (ItemStack ammo : GunKit.bullets(GunTuning.ARENA_BULLETS)) player.getInventory().add(ammo);
         ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.arena.refill", books), false);
         return books;
     }

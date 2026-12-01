@@ -12,6 +12,9 @@ import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.spell.SpellItems.SpellbookItem;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.spell.Spells;
+import com.killclaude.combat.summon.CompanionWolf;
+import com.killclaude.combat.summon.SummonModule;
+import com.killclaude.combat.summon.SummonTuning;
 import com.killclaude.combat.thrown.ChakramEntity;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.enemy.EnemyProjectiles;
@@ -23,6 +26,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -137,6 +141,45 @@ public final class ArsenalGameTests {
             check(helper, level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(40)).isEmpty(), "chakram never came back");
             check(helper, !player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "still on cooldown after the catch");
             token.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Playtest bug: a Chakram that hit a Sable body jumped into the body's far-away plot, stopped
+     * ticking and could never be thrown again. It must bounce off the body like a wall and come back.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void chakramBouncesOffSableBody(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 70, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 2f);
+        player.hasChangedDimension();
+        BlockPos min = base.offset(-3, 1, 8), max = base.offset(3, 4, 8);
+        for (BlockPos p : BlockPos.betweenClosed(min, max)) level.setBlock(p, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        UUID body = com.killclaude.physics.SableBridge.assemble(level, min, max, min, "kc_test_chakram_wall");
+        check(helper, body != null, "Sable assembled no wall");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ThrownModule.CHAKRAM.get()));
+        helper.runAtTickTime(5, () -> ThrownModule.CHAKRAM.get().press(player, player.getMainHandItem(), false));
+        int[] maxBounces = {0};
+        boolean[] strayed = {false};
+        helper.onEachTick(() -> {
+            if (!player.isRemoved()) player.doTick();
+            for (ChakramEntity c : level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(200))) {
+                maxBounces[0] = Math.max(maxBounces[0], c.bounces());
+                if (c.distanceTo(player) > 40) strayed[0] = true;
+            }
+        });
+        helper.runAtTickTime(150, () -> {
+            KillClaude.LOGGER.info("[arsenal] chakram vs sable: bounces {}, strayed {}", maxBounces[0], strayed[0]);
+            com.killclaude.physics.SableBridge.removeNamed(level, "kc_test_chakram_wall");
+            check(helper, !strayed[0], "the chakram flew off into the body's plot");
+            check(helper, maxBounces[0] >= 1, "the chakram never bounced off the body");
+            check(helper, level.getEntitiesOfClass(ChakramEntity.class, new AABB(base).inflate(200)).isEmpty(), "the chakram never came back");
+            check(helper, !player.getCooldowns().isOnCooldown(ThrownModule.CHAKRAM.get()), "still on cooldown after the catch");
             leave(player);
             helper.succeed();
         });
@@ -295,6 +338,109 @@ public final class ArsenalGameTests {
         check(helper, StartingSet.byId("gunslinger") == StartingSet.REVOLVER, "legacy id gunslinger");
         check(helper, BuiltInRegistries.ITEM.getKey(StartingSet.BLADE.startingItems().get(0).getItem()).equals(KcIds.BLADE), "blade set");
         helper.succeed();
+    }
+
+    // --- Summoner (arsenal §4b). Floors in the x-16 column.
+
+    /** Three whistles leave two wolves (the oldest replaced); they all vanish when the owner leaves the zone. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void summonCapAndExit(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 78, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        ItemStack whistle = new ItemStack(SummonModule.WOLF_WHISTLE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+        List<CompanionWolf> made = new java.util.ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            player.getCooldowns().removeCooldown(whistle.getItem());
+            SummonModule.WOLF_WHISTLE.get().press(player, whistle, false);
+            made.add(SummonModule.live(player).peekLast());
+        }
+        check(helper, SummonModule.live(player).size() == SummonTuning.CAP, "live wolves " + SummonModule.live(player).size());
+        check(helper, made.get(0).isRemoved(), "the oldest wolf was not replaced at the cap");
+        check(helper, !made.get(1).isRemoved() && !made.get(2).isRemoved(), "a newer wolf was removed");
+        check(helper, player.getCooldowns().isOnCooldown(whistle.getItem()), "no whistle cooldown");
+        helper.runAtTickTime(5, () -> {
+            // The owner dies: every companion must remove itself on its next tick. (Logout is covered by
+            // companionsAreAllies; a fake player can't change dimension on the test server.)
+            player.setHealth(0f);
+        });
+        helper.runAtTickTime(12, () -> {
+            check(helper, level.getEntitiesOfClass(CompanionWolf.class, new AABB(base).inflate(24, 3, 24)).isEmpty(),
+                    "companions outlived their owner");
+            check(helper, SummonModule.live(player).isEmpty(), "live list not cleared");
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Whipping the far Token tags it: the wolf runs past the near Token and bites the tagged one, through the pipeline. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 140)
+    public static void whipTagsForWolf(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 86, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        // Near Token beside the player; tagged Token 4 blocks ahead.
+        LivingEntity near = token(level, Vec3.atBottomCenterOf(base.offset(-3, 1, 1)));
+        LivingEntity far = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 4)));
+        float nearHp = near.getHealth(), farHp = far.getHealth();
+        ItemStack whistle = new ItemStack(SummonModule.WOLF_WHISTLE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+        SummonModule.WOLF_WHISTLE.get().press(player, whistle, false);
+        CompanionWolf wolf = SummonModule.live(player).peekLast();
+        check(helper, wolf != null, "no wolf summoned");
+        wolf.moveTo(base.getX() - 2.5, base.getY() + 1, base.getZ() + 0.5); // start next to the near Token
+
+        ItemStack whip = new ItemStack(SummonModule.TAGGING_WHIP.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, whip);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, far.getBoundingBox().getCenter());
+        SummonModule.TAGGING_WHIP.get().press(player, whip, false);
+        check(helper, SummonModule.tagged(player) == far, "the whip did not tag the Token ahead");
+        float afterWhip = far.getHealth();
+        boolean[] nearFirst = {false};
+        helper.onEachTick(() -> {
+            // Once the tagged Token is dead the wolf may move on; before that, the near one must be untouched.
+            if (far.isAlive() && near.getHealth() < nearHp) nearFirst[0] = true;
+        });
+        check(helper, afterWhip < farHp, "the whip did no damage");
+        helper.runAtTickTime(80, () -> {
+            KillClaude.LOGGER.info("[arsenal] whip+wolf: far {} -> {} -> {}, near {} -> {}", farHp, afterWhip, far.getHealth(),
+                    nearHp, near.getHealth());
+            check(helper, far.getHealth() < afterWhip || !far.isAlive(), "the wolf never bit the tagged Token");
+            check(helper, !nearFirst[0], "the wolf bit the untagged Token while the tagged one was alive");
+            check(helper, !wolf.isRemoved(), "the wolf vanished while its owner was in the zone");
+            near.discard();
+            far.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Player attacks never hit a companion. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void companionsAreAllies(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 94, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        ItemStack whistle = new ItemStack(SummonModule.WOLF_WHISTLE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, whistle);
+        SummonModule.WOLF_WHISTLE.get().press(player, whistle, false);
+        CompanionWolf wolf = SummonModule.live(player).peekLast();
+        check(helper, !com.killclaude.combat.weapon.KitTargeting.isValidTarget(player, wolf), "a companion is a valid player target");
+        leave(player);
+        helper.runAtTickTime(3, () -> {
+            check(helper, wolf.isRemoved(), "companion outlived its owner logging out");
+            helper.succeed();
+        });
     }
 
     // --- helpers --------------------------------------------------------------------------------

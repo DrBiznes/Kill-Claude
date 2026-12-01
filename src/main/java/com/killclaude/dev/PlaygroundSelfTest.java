@@ -97,7 +97,7 @@ public final class PlaygroundSelfTest {
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
 
         for (String id : new String[] {"set_blade", "set_revolver", "set_wand", "set_chakram"}) press(buttons, "kits/" + id, 10);
-        for (String id : new String[] {"arsenal_builds", "guns", "arsenal_spells", "arsenal_weapons", "arsenal_refill", "ammo"}) {
+        for (String id : new String[] {"arsenal_builds", "guns", "arsenal_spells", "arsenal_weapons", "arsenal_refill", "arsenal_summoner"}) {
             press(buttons, "arsenal/" + id, 10);
         }
         for (String id : new String[] {"heal", "build", "fight"}) press(buttons, "player/" + id, 10);

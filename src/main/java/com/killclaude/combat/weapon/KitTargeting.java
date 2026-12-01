@@ -17,10 +17,11 @@ import org.jetbrains.annotations.Nullable;
 public final class KitTargeting {
     private KitTargeting() {}
 
-    /** Any living non-player thing in the attacker's level. No PvP. */
+    /** Any living non-player thing in the attacker's level that isn't on the players' side. No PvP. */
     public static boolean isValidTarget(@Nullable Entity attacker, Entity candidate) {
         if (!(candidate instanceof LivingEntity living)) return false;
         if (candidate == attacker || candidate instanceof Player || candidate instanceof ArmorStand) return false;
+        if (candidate instanceof com.killclaude.combat.PlayerAlly) return false;
         if (!living.isAlive() || living.isRemoved() || living.isSpectator()) return false;
         return attacker == null || attacker.level() == candidate.level();
     }

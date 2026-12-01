@@ -233,9 +233,10 @@ gamble it.
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
-guns, bows, chakrams (thrown), blades (melee), utility (grenades, scrolls, books, shields) and summoner.
+guns, chakrams (thrown), blades (melee), utility (grenades, scrolls, books, shields) and summoner
+(bows were cut, §2.3a).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
-tiers within each class (e.g. Chakram tiers, Blade variants, bow and gun lines). Code follows this: a
+tiers within each class (e.g. Chakram tiers, Blade variants, gun lines). Code follows this: a
 class is one item class plus a stats record, a tier is a new item with its own stats and art
 (`ChakramItem` + `ChakramStats`, arsenal §4). Starting weapons are balanced against each other by DPS
 (arsenal §4 has the Chakram's numbers): comparable, none clearly best.
@@ -262,19 +263,11 @@ Melee and thrown weapons are found in runs like guns. They never use ammo.
 - The Gauntlets keep their own melee parry. The Mirror Plate tool still handles beam routing and
   puzzle reflection.
 
-### 2.3a Bows (decided 2026-11-30, design next)
+### 2.3a Bows (cut)
 
-User call after the first arsenal playtest: a bow line with magic effects, so a bow is worth carrying
-beside the guns rather than being a worse gun. Our own items on the action-item path (arsenal §3),
-not vanilla bows.
-- **Why carry one:** no reload and no ammo (magic arrows); a held draw that pays off (damage, pierce,
-  speed grow with the draw); arrows arc, so they reach over cover and onto ledges a gun can't.
-- **The magic is the identity:** each bow's arrows do one special thing (split, home, chain, mark,
-  leave a field), as gun builds do with modifiers.
-- Draw is hold LMB, release fires; the draw shows as the item bar. Exact bows: in the next weapons
-  pass ([m1b/arsenal.md](m1b/arsenal.md) §10).
+Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
 
-### 2.3b The summoner line and companions (decided 2026-11-30, design next)
+### 2.3b The summoner line and companions (decided 2026-11-30, first pieces built)
 
 Melee, guns and spells cover three of Terraria's four classes. The fourth, **summoner**, is the next
 weapon class. It is also how companions come in.
@@ -292,7 +285,10 @@ weapon class. It is also how companions come in.
     (the **Minions** theme in §3);
   - they can be hurt and knocked out, and come back on room clear;
   - they exist only inside a run and are removed on every exit route, like the rest of run state.
-- Not before the bow. Needs: a companion entity base (GeckoLib), follow/target AI, and the cap.
+- **Built (2026-11-30, [m1b/arsenal.md](m1b/arsenal.md) §4 Summoner):** the Wolf Whistle (summons a
+  wolf, cap 2) and the Tagging Whip (tagged enemy: companions switch to it, +30% damage). The wolf is
+  a vanilla-wolf subclass with our AI, not a GeckoLib model. Knock-out and come-back-on-room-clear wait
+  for rooms; today a dead wolf is just gone until you whistle again.
 
 ### 2.4 Spells (items, no spell button)
 

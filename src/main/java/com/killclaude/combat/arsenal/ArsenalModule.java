@@ -1,6 +1,7 @@
 package com.killclaude.combat.arsenal;
 
 import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import java.util.function.BiConsumer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,6 +26,7 @@ public final class ArsenalModule {
     public static void init(IEventBus modBus) {
         ThrownModule.init(modBus);
         SpellModule.init(modBus);
+        SummonModule.init(modBus);
         modBus.addListener(ArsenalModule::registerPayloads);
         modBus.addListener(ArsenalModule::addToCreativeTab);
         SpellModule.registerTriggers();

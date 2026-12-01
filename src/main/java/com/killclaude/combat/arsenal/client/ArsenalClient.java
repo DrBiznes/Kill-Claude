@@ -7,6 +7,7 @@ import com.killclaude.combat.thrown.ChakramItem;
 import com.killclaude.combat.thrown.ThrownModule;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -42,6 +43,8 @@ public final class ArsenalClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ThrownModule.CHAKRAM_ENTITY.get(), ChakramRenderer::new);
         event.registerEntityRenderer(ThrownModule.GRENADE_ENTITY.get(), ThrownItemRenderer::new);
+        // The companion wolf is a vanilla wolf to look at (teal collar from CompanionWolf).
+        event.registerEntityRenderer(com.killclaude.combat.summon.SummonModule.COMPANION_WOLF.get(), WolfRenderer::new);
         // Spell bolts are particle trails only.
         event.registerEntityRenderer(SpellModule.BOLT_ENTITY.get(), NoopRenderer::new);
     }

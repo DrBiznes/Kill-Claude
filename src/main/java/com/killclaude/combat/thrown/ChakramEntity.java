@@ -4,6 +4,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.physics.SableBridge;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -56,6 +57,8 @@ public class ChakramEntity extends Entity {
     private static final Map<String, Long> CLIENT_OUT = new ConcurrentHashMap<>();
     /** A press this many ticks before the disc enters the catch window still counts as a Perfect catch. */
     private static final int PERFECT_BUFFER = 3;
+    /** Farther than this from its thrower, a live disc is stray (see {@link #live}). */
+    private static final double STRAY_DISTANCE = 96;
 
     private @Nullable UUID ownerId;
     private int age;
@@ -88,8 +91,16 @@ public class ChakramEntity extends Entity {
     static @Nullable ChakramEntity live(ServerPlayer owner, ChakramItem item) {
         String key = key(owner, item);
         ChakramEntity c = LIVE.get(key);
-        if (c != null && c.isRemoved()) {
+        if (c == null) return null;
+        if (c.isRemoved()) {
             LIVE.remove(key);
+            return null;
+        }
+        // Backstop: a disc that ended up far away or in a chunk that doesn't tick would never come
+        // back or time out, and the Chakram could never be thrown again. Drop it; the throw goes ahead.
+        if (c.level() != owner.level() || c.distanceToSqr(owner) > STRAY_DISTANCE * STRAY_DISTANCE
+                || !owner.serverLevel().isPositionEntityTicking(c.blockPosition())) {
+            c.vanish(owner);
             return null;
         }
         return c;
@@ -197,11 +208,11 @@ public class ChakramEntity extends Entity {
 
         Vec3 vel = getDeltaMovement();
         Vec3 from = position().add(0, ThrownTuning.CHAKRAM_SIZE / 2, 0);
-        BlockHitResult block = level().clip(new ClipContext(from, from.add(vel), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        hitAlong(owner, block.getType() == HitResult.Type.MISS ? vel : block.getLocation().subtract(from), stats);
-        if (block.getType() != HitResult.Type.MISS) {
-            moveToHit(block, vel);
-            bounce(owner, block.getDirection(), stats);
+        Surface hit = surface(from, vel);
+        hitAlong(owner, hit == null ? vel : hit.at.subtract(from), stats);
+        if (hit != null) {
+            moveToHit(hit.at, vel);
+            bounce(owner, hit.normal, stats);
             return;
         }
         advance(vel);
@@ -225,11 +236,11 @@ public class ChakramEntity extends Entity {
         } else {
             Vec3 vel = getDeltaMovement();
             Vec3 from = position().add(0, ThrownTuning.CHAKRAM_SIZE / 2, 0);
-            BlockHitResult block = level().clip(new ClipContext(from, from.add(vel), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            if (block.getType() != HitResult.Type.MISS) {
+            Surface hit = surface(from, vel);
+            if (hit != null) {
                 // Predict the plain reflection; the server's (maybe steered) course arrives next update.
-                moveToHit(block, vel);
-                Vec3 n = Vec3.atLowerCornerOf(block.getDirection().getNormal());
+                moveToHit(hit.at, vel);
+                Vec3 n = hit.normal;
                 setDeltaMovement(vel.subtract(n.scale(2 * vel.dot(n))).scale(ThrownTuning.CHAKRAM_BOUNCE_KEEP));
             } else {
                 advance(vel);
@@ -264,8 +275,26 @@ public class ChakramEntity extends Entity {
         return to.normalize().scale(Math.min(speed, dist));
     }
 
-    private void moveToHit(BlockHitResult block, Vec3 vel) {
-        Vec3 at = block.getLocation();
+    /** Where this tick's path meets a surface, in world space, and that surface's outward normal. */
+    private record Surface(Vec3 at, Vec3 normal) {}
+
+    /**
+     * The first block face along this tick's path, world or Sable body. A body hit comes back from
+     * {@code clip} in the body's plot coordinates, so it is projected onto the body first; a hit that
+     * still isn't on the path is ignored (flying into a far-away plot is what used to lose the disc).
+     */
+    private @Nullable Surface surface(Vec3 from, Vec3 vel) {
+        BlockHitResult block = level().clip(new ClipContext(from, from.add(vel), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (block.getType() == HitResult.Type.MISS) return null;
+        Vec3 raw = block.getLocation();
+        Vec3 face = Vec3.atLowerCornerOf(block.getDirection().getNormal());
+        Vec3 at = SableBridge.toWorld(level(), raw);
+        Vec3 normal = SableBridge.toWorldDirection(level(), raw, face);
+        if (at.distanceToSqr(from) > Math.pow(vel.length() + 1.5, 2)) return null;
+        return new Surface(at, normal);
+    }
+
+    private void moveToHit(Vec3 at, Vec3 vel) {
         setPos(at.x - vel.x * 0.05, at.y - ThrownTuning.CHAKRAM_SIZE / 2 - vel.y * 0.05, at.z - vel.z * 0.05);
     }
 
@@ -276,9 +305,8 @@ public class ChakramEntity extends Entity {
         if (travelled > ThrownTuning.CHAKRAM_FLAT_BLOCKS) setDeltaMovement(vel.add(0, -ThrownTuning.CHAKRAM_GRAVITY, 0));
     }
 
-    private void bounce(ServerPlayer owner, Direction face, ChakramStats stats) {
+    private void bounce(ServerPlayer owner, Vec3 n, ChakramStats stats) {
         Vec3 v = getDeltaMovement();
-        Vec3 n = Vec3.atLowerCornerOf(face.getNormal());
         Vec3 reflected = v.subtract(n.scale(2 * v.dot(n))).scale(ThrownTuning.CHAKRAM_BOUNCE_KEEP);
         int bounces = bounces() + 1;
         this.entityData.set(BOUNCES, bounces);

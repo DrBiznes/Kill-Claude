@@ -131,6 +131,31 @@ pick): **trick-shot ricochet**.
   add +25% per bounce. For reference: Spark Wand ≈ 15 DPS (homing, ranged), Blade ≈ 35 (melee,
   in reach). The Chakram trades single-target DPS for crowd cutting and bank shots around cover.
 
+**Bows:** Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
+
+**Summoner** (COMBAT §2.3b; loot). Built 2026-11-30. The first companion is a **wolf** (user call,
+for now). Little Claude and other companions come later. Code: `combat/summon`.
+
+- **Wolf Whistle** (Uncommon): LMB summons a wolf beside you, with a howl and a teal puff. 5 s
+  recharge cooldown. **Cap: 2 companions per player** across all summon items. At the cap, a whistle
+  replaces the oldest wolf with a fresh one, which is also how you heal them.
+- **Companion wolf** (`CompanionWolf`, a `Wolf` subclass): vanilla wolf model and renderer, teal
+  collar, the vanilla angry face while hunting. Our own AI: hunt, else follow its owner (vanilla
+  follow-owner, teleports if left behind). It hunts the whip-tagged enemy first, else the enemy
+  nearest to it within 14 blocks of its owner. Bite: 4 damage (MELEE) every 16 ticks = 5 DPS a wolf,
+  10 for a pair, through the pipeline with **the owner as attacker** (the wolf is the direct
+  entity), so procs apply. 20 HP. It can't be petted, fed, bred or sat, drops nothing, and its owner
+  gets no death message.
+- **Tagging Whip** (Common): LMB cracks the nearest enemy in a 5-block, 40° reach: 5 damage (MELEE),
+  12-tick cooldown, a teal lash line and a crack. The hit enemy is **tagged** for 5 s: your
+  companions switch to it and deal +30% to it (13 DPS for a pair). A teal mote over it shows the tag.
+  A new tag replaces the old one.
+- **Allies:** companions implement `combat/PlayerAlly`. `KitTargeting.isValidTarget` rejects allies,
+  so no player attack hits them, and they never target each other.
+- **Every exit route removes them:** never saved (`noSave`, `shouldBeSaved` false), and each wolf
+  removes itself on the tick its owner is dead, gone (logout), in another level, or out of a combat
+  zone. A crash can't leave one behind.
+
 **Grenades** (stackable to 8, consumed on throw; LMB throws, RMB lobs short):
 | Item | Effect |
 |---|---|
@@ -192,6 +217,11 @@ Weapons and grenades, Refill charges. Kits console's Gunslinger no longer gets a
 - Playground self-test: every Start set and Loot button answers `success 1`; no model or texture
   errors in the log.
 
+Second weapons pass (2026-11-30), `gradlew runGameTestServer`: all 18 pass. New: `chakramPerfectCatch`,
+`chakramBankShotAssist`, `summonCapAndExit` (cap 2, oldest replaced, wolves gone when the owner
+dies), `whipTagsForWolf`, `companionsAreAllies` (no player target, gone on logout). Summoner floors are in the x−16 column. Changing dimension isn't testable with a fake player on the test
+server. The playground self-test (client) was not run this pass.
+
 **Not verified (needs the playtest):** how any of it feels: Chakram catch timing, grenade arcs, spell
 readability, the Blade swing and hand motion, the guns' balance against our enemies, co-op.
 
@@ -208,15 +238,15 @@ returning chakram doesn't freeze in an unticked chunk.
   flight looked bad, and it felt weak and boring. Reworked (§4): Perfect catch, client flight, juice,
   bank-shot assist, DPS matched to the other starters. Second playtest (2026-11-30): "it all feels
   great". Kept as the base Chakram.
-- Requests: a bow line with magic effects (COMBAT §2.3a), a fourth weapon class in the Terraria
+- Requests: a bow line with magic effects (COMBAT §2.3a; later cut, §10), a fourth weapon class in the Terraria
   sense, the summoner (COMBAT §2.3b), and companions from items, including a Claude-themed one.
 
 ## 10. Next weapons pass
 
 1. Chakram rework from the user's playtest notes.
-2. Bows (COMBAT §2.3a): the draw-and-release input on `ActionItem`, then 3–4 bows.
+2. ~~Bows~~: Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
 3. Summoner line and companions (COMBAT §2.3b): companion base, one summon item (a **wolf** for now,
-   user call), one whip.
+   user call), one whip. **Built** (§4, Summoner): Wolf Whistle + Tagging Whip. Awaiting playtest.
 
 Weapons are classes (COMBAT §2.3): each of these is the base weapon of its class. Many more unique
 weapons and tiers per class come later.

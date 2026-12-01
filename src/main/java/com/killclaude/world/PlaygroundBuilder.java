@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 8;
+    public static final int BUILD_VERSION = 10;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -279,9 +279,8 @@ public final class PlaygroundBuilder {
                         buttonSub("guns", "execute as @p run killclaude arena give guns"),
                         buttonSub("arsenal_spells", "execute as @p run killclaude arena give spells"),
                         buttonSub("arsenal_weapons", "execute as @p run killclaude arena give weapons"),
-                        buttonSub("arsenal_chakram", "execute as @p run killclaude arena give item killclaude:chakram"),
                         buttonSub("arsenal_refill", "execute as @p run killclaude arena give refill"),
-                        button("ammo", "execute as @p run killclaude arena give ammo"))),
+                        buttonSub("arsenal_summoner", "execute as @p run killclaude arena give summoner"))),
                 // To the left of the spawn (east).
                 new Console(new BlockPos(6, Y, -38), Direction.SOUTH, Direction.WEST, "player", Blocks.GREEN_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_GREEN, List.of(
