@@ -254,7 +254,7 @@ body push it (we apply the impulse; Sable alone doesn't).
 | *Swing Set* | Platforms hanging on ropes over a void. Time the jumps to the swing |
 | *Counterweight* | Two platforms joined over a pulley. Stand on one and the other rises. Solo: load it with crates |
 | *Domino* | A tall pillar on a hinge. Push it over and it becomes the bridge. If it falls wrong, reset |
-| *Barge* | A raft on water. Push off walls to steer it through a flooded hall *(depends on buoyancy, unverified in Sable)* |
+| *Barge* | A raft on water. Push off walls to steer it through a flooded hall *(buoyancy verified in M1c: wood floats, research/SABLE.md §7a)* |
 | *Rolling Release* (combat-pressure variant) | A corridor where boulders roll down at telegraphed intervals. Dodge into side alcoves |
 
 **Tool Use wing (an idea wing; Zelda steps from §4a). More rooms are listed than a wing uses, so

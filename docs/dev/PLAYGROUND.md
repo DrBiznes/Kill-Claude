@@ -31,11 +31,12 @@ noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the H
 | Hub pad | spawn `(0, 65, -36)`, facing south | Stone pad with the consoles around it |
 | Arena | centre `(0, 0)`, south of the hub | The M1 arena floor, cover and spawn ring at the same coordinates as `killclaude:arena`, with **no walls** |
 | Physics yard | west of the hub, `x -46..-17`, `z -52..-23` | Andesite pad with a yellow curb. Props drop on the lantern mark |
+| Platform yard | east of the hub, `x 16..56`, `z -56..-20` | Diorite pad with an orange curb: a shuttle lane with a dock at each end, a lift with a tower, a turntable, and a glass water tank. Orange terracotta floor marks where a platform sweeps |
 
 ### Consoles
 
 A console is a row of floor buttons with a sign behind each. Colours: red enemies, blue kits, green
-player, purple physics.
+player, purple physics, orange platforms.
 
 | Console | Buttons |
 |---|---|
@@ -43,6 +44,22 @@ player, purple physics.
 | **Kits** (ahead, right) | Duelist, Gunslinger, Engineer (each replaces your inventory), All guns + ammo, Ammo |
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Rebuild playground |
 | **Physics** (right of spawn, at the yard) | Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
+| **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
+
+**The platforms** (M1c slice 3, `physics/PlatformProps`). Pressing a platform's button again restarts
+it from the beginning of its path.
+
+| Button | What it starts | How to get on |
+|---|---|---|
+| Shuttle | A 5x5 copper deck that runs 16.5 blocks along the orange lane and back: 5.5 s each way, 2 s at each dock | Jump up the step onto either dock and walk across the gap |
+| Lift | A 4x4 deck that rises 10 blocks beside the tower and comes back: 4 s each way, 3 s at each end | From the low dock on its west side. At the top, step north onto the tower. A ladder on the tower's west face is the other way down |
+| Turntable | A round deck 7 across, just above the floor, one turn every 12.5 s. A row of copper bulbs runs from its centre to one edge | Jump on anywhere |
+| Cargo | Three loose crates dropped onto the shuttle (it starts the shuttle if needed) | |
+| Tokens | Three Tokens dropped onto the shuttle. Stand on it first. The enemy console's buttons still spawn on the arena's rings | |
+| Float test | A wooden crate and an iron block dropped into the tank | |
+| Stop | Removes the platforms and everything these buttons dropped. The docks stay | |
+
+**Clear bodies** on the physics console removes every body in the playground, platforms included.
 
 - Dying resets you to the hub and clears the enemies, as in the arena.
 - In Build mode you can break and place blocks; in Fight mode the playground is protected like a room.
@@ -54,10 +71,12 @@ player, purple physics.
 |---|---|
 | `world/Playground` | Ids, spawn, `enter`, dev-mode flag (`-Dkillclaude.dev.playground=true`) |
 | `world/PlaygroundBuilder` | Stamps hub, arena (`ArenaBuilder.stampOpen`), yard and consoles. `BUILD_VERSION` bump = rebuild on next login |
-| `world/PlaygroundCommands` | `/killclaude playground [rebuild\|prop <id>\|kick\|clear\|bodies]` |
+| `world/PlaygroundCommands` | `/killclaude playground [rebuild\|prop <id>\|platform <id>\|kick\|clear\|bodies]` |
 | `world/PlaygroundEvents` | Dev mode: send players to the playground on login; mark the experimental-settings warning as answered |
 | `client/dev/PlaygroundAutoJoin` | Dev mode: create or open the save from the title screen |
 | `physics/PhysicsProps` | The test props (blocks stamped, then handed to `SableBridge`) |
+| `physics/PlatformProps` | The test platforms: a deck, its mass, and its `KinematicMover` path. The yard's docks are built around its constants |
+| `physics/PhysicsRegistry` | Who made which body. The playground's bodies sit under `playground/props` and `playground/platforms/...`, so Stop and Rebuild remove exactly those |
 
 - **A button is a real command block.** Each button stands on a coloured ground block with a command
   block directly underneath, holding one plain command (`killclaude arena wave 2`,
@@ -69,6 +88,9 @@ player, purple physics.
 - **Arena commands work in the playground.** `/killclaude arena spawn|wave|clear|heal|give|<kit>|rebuild`
   act on the playground when run there. Kits replace the inventory with no stash, because nothing in
   the playground is real.
+- **Bodies do not survive a restart.** Sable saves bodies with the world, but which ones are ours and
+  which are platforms is memory only. The first login after a server start removes whatever an
+  earlier session left, so a saved platform never comes back as a loose deck.
 - **Outside dev mode** the dimension exists but is empty, and `/killclaude playground` refuses to
   take a player there, so a survival inventory can't wander in.
 
@@ -87,12 +109,18 @@ $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 `dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
 what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
 second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
-layout. Add new buttons to its script.
+layout. Add new buttons to its script. It takes about four minutes.
+
+In the platform yard it also plays a little: it stands the player on each platform for five seconds
+and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the player was carried,
+how far they slipped), counts the cargo crates still on the shuttle, stands on the shuttle with
+three Tokens and logs where they are and the player's health, and logs where the float-test bodies
+came to rest. That says whether riding works at all. It does not say how riding feels.
 
 ## Not there yet
 
-- No moving platforms, no grab tool, no physics damage: those are the rest of M1c
-  ([TECH_ARCHITECTURE.md](../TECH_ARCHITECTURE.md) §9).
+- No grab tool, no physics damage, no player push, and the three M1c test rooms are not built:
+  those are the rest of M1c ([TECH_ARCHITECTURE.md](../TECH_ARCHITECTURE.md) §9).
 - No target dummy or DPS readout.
 - The old `killclaude:arena` dimension and its stash still exist for testing entry and exit from a
   survival world. The playground replaces it for everyday playtests.

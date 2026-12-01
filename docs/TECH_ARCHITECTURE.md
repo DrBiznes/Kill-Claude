@@ -152,9 +152,9 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 | Class (in `physics`) | Job |
 |---|---|
 | `SableBridge` | The only class that imports `dev.ryanhcode.sable.*`. It assembles, removes, applies impulses and forces, adds joints, and answers "which body is this entity on?" |
-| `PhysicsRegistry` | Maps room id (or arena session) → body ids. Removes everything on reset, run end, wipe, disconnect and server stop |
+| `PhysicsRegistry` | Maps an owner string (room id; `playground/...` today) → body ids. Removing an owner removes its bodies, those of owners under it, and stops their platforms. Memory only |
 | `BodyAssembler` | Reads body, joint and path markers from a stamped room and builds the bodies through the bridge |
-| `KinematicMover` | Drives authored platforms along paths in `SablePrePhysicsTickEvent` |
+| `KinematicMover` | Drives authored platforms along paths, before every physics substep. A path is a function of time (`shuttle`, `turntable`, `hold`); the platform is a normal body steered by `SableBridge.drive`, because Sable has no kinematic bodies for world space |
 | `GrabController` | Tool Use's server-side hold spring, launch and shove (COMBAT §2.7a) |
 | `PhysicsDamage` | Turns body–entity impacts into a capped `DamageEvent` (kind `PHYSICS`), crediting the last launcher |
 | `PlayerPush` | Applies a small impulse when a player walks into a loose body |
@@ -256,9 +256,10 @@ M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothin
 | Slice | Status |
 |---|---|
 | 0. Sable dependency (2.0.6, NeoForge 21.1.266). `physics/SableBridge`: assemble, hinge to world, remove, add velocity, readout. Test props in the playground's physics yard (crate, iron block, 2x2x2, stack, beam, brick wall, hinged seesaw, Sable's jenga). GameTest `sableCrateFalls`. M1/M1b smoke test still passes with Sable installed | **Done 2026-11-30, awaiting playtest** ([dev/PLAYGROUND.md](dev/PLAYGROUND.md), findings in [research/SABLE.md](research/SABLE.md) §7) |
-| 1. `PhysicsRegistry`, body mass, `PlayerPush`, physics damage | After M1b |
+| 1. `PlayerPush`, physics damage | After M1b |
 | 2. Tool Use tool (`GrabController`) | — |
-| 3. `KinematicMover`, moving platforms, the three test rooms as playground stations | — |
+| 3. `KinematicMover`, `PhysicsRegistry`, body mass override. Playground platform yard: shuttle, lift, turntable, cargo, Tokens on the shuttle, float test. The room kit's Sable questions answered, with GameTests `sableMassOverride`, `sablePlatformCarries`, `sableTurntableTurns`, `sableWalkerOnBody`, `sableBuoyancy` | **Done 2026-11-30 (ahead of 1 and 2), awaiting playtest** (answers in [research/SABLE.md](research/SABLE.md) §7a) |
+| 4. The three test rooms as playground stations (Tool Use puzzle, tool-free room, platform arena with loose cover) | After 1 and 2 |
 
 ## 9a. Super stretch (only after the main game is finished and polished)
 

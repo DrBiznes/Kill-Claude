@@ -396,7 +396,11 @@ A room may also mark any blocks it built as a body with `body(name, box)` (§4c)
 - **Structural bodies are skinned.** A platform, plank, bridge or ring is built from `PLATFORM`,
   `METAL` and `TRIM`, so it matches the layer.
 - **Mass does not change with the skin.** Each body marker carries its mass. The collision rule
-  (§5) covers bodies too: same shape, same mass, same joints in every skin.
+  (§5) covers bodies too: same shape, same mass, same joints in every skin. Proven in M1c:
+  `SableBridge.setMass` makes a wooden and an iron body behave the same (research/SABLE.md §7a).
+- **"Kinematic" means driven.** Sable has no kinematic bodies for world space, so a platform is a
+  normal body that `KinematicMover` steers every physics substep. It still pushes and carries
+  things by contact, and it is heavy (mass 100) so cargo does not disturb it.
 - The hijack pass never changes a body's blocks.
 
 **Space for motion.**
@@ -409,8 +413,9 @@ A room may also mark any blocks it built as a body with `body(name, box)` (§4c)
 **Readability and safety** (combat rule 1 applies to physics).
 - A moving hazard needs a telegraph: `telegraph(FLOOR)` or `telegraph(SOUND)` on the body. The
   validator fails a hazard without one.
-- Ground-walking spawn markers may not sit on a moving body until walkers on moving ground are
-  proven. Air and turret markers may (ROOMS §6a).
+- Ground-walking spawn markers may sit on a body that holds still: walkers path across one
+  (research/SABLE.md §7a). On a body that moves they stay forbidden until a playtest of fights on
+  the playground shuttle says otherwise. Air and turret markers may (ROOMS §6a).
 - A room lists the Act 2 events it allows: `allowsEvent(FLOOR_DROP)`, `LOW_GRAVITY`, `SHOVE_ALL`.
 - Budget: at most 12 dynamic bodies per room and 64 blocks per body. Kinematic bodies are
   counted separately. Bodies sleep until the party enters.
@@ -686,12 +691,22 @@ finds a Sable problem, 5b and the physics rooms wait and the rest of the order s
 
 - **Nucleation spike.** Does it read our `.nbt`, render our own blocks from the mod's assets, and
   run on this machine? Write `docs/research/NUCLEATION.md` with the result.
-- **Sable questions for the M1c spike**, which §5a depends on:
-  - Can we set a body's mass ourselves, so skins weigh the same?
-  - Do players ride kinematic platforms smoothly enough for a real lift?
-  - Do ground-walking enemies work on moving bodies?
-  - Does buoyancy work (the *Barge* room, ROOMS §5a)?
-  - Does the hookshot hit and hold a moving body?
+- **Sable questions for the M1c spike**, which §5a depends on. Answered 2026-11-30; evidence in
+  [research/SABLE.md](research/SABLE.md) §7a:
+  - Can we set a body's mass ourselves, so skins weigh the same? **Yes** (GameTest).
+  - Do players ride kinematic platforms smoothly enough for a real lift? **Carried: yes**, with no
+    slip on a shuttle, a lift and a turntable (self-test, a real client player standing still).
+    **Smooth enough: needs the user's playtest** on the playground's Lift button.
+  - Do ground-walking enemies work on moving bodies? **Standing and riding: yes. Pathing across a
+    body that holds still: yes** (GameTests). On the moving shuttle three Tokens stayed aboard and bit the player (self-test,
+    one run); whether such fights are fair needs a playtest.
+  - Does buoyancy work (the *Barge* room, ROOMS §5a)? **Yes**: wood floats, iron sinks (GameTest).
+  - Does the hookshot hit and hold a moving body? Still open; it waits for the Hookshot item (M2b).
+- **Limits M1c found, which the kit must build in** (research/SABLE.md §7a):
+  - Rooms with bodies must sit within a few thousand blocks of the dimension's origin: Sable
+    simulates in 32-bit floats. The layout's placement offsets have to respect this.
+  - `roomSim` must force-load the room's chunks: a body in an unloaded chunk goes into storage.
+  - A run dimension removes every body in it when it starts: bodies are saved with the world.
 - **Stacked wings on the map.** Onboarding's wings sit under the hall, so their plans overlap.
   The map shows the level you are on; decide the details with minimap v0 (HUD §3).
 - **Walk-kit return shortcuts** (§7d).

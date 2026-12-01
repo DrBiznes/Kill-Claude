@@ -32,7 +32,7 @@ arenas, without Create or Create Aeronautics?
 | Continuous forces (hover, hold in the air) | `ForceGroup` / `ForceTotal` → `applyForcesAndReset` |
 | Hinges, seesaws, doors, welds | `physics.constraint`: `RotaryConstraint*` (hinge), `FixedConstraint*` (weld), `FreeConstraint*`, `GenericConstraint*` with `ConstraintJointAxis` |
 | Ropes and simple boxes without building a sub-level | `physics.object.rope.RopePhysicsObject`, `physics.object.box.BoxPhysicsObject` |
-| Scripted platforms (rails, rotating rings) | `KinematicContraption` added to the pipeline, or a body driven by velocity/teleport each tick |
+| Scripted platforms (rails, rotating rings) | A normal body whose velocity we replace before every physics substep (`SableBridge.drive`, §7a). `KinematicContraption` is not for this: it is a collider carried inside another body (Create contraptions) and draws nothing |
 | Our per-tick logic (hold point, damage checks) | `SablePrePhysicsTickEvent` / `SablePostPhysicsTickEvent` |
 | Collisions → gameplay | `BlockSubLevelCollisionCallback`, `BlockWithSubLevelCollisionCallback` |
 | Mass and centre of mass per block | `BlockSubLevelCustomCenterOfMass`, `MassData`, block physics properties (datapack) |
@@ -115,8 +115,53 @@ Checked by GameTest, the playground self-test and its screenshots; not yet by a 
   on every data load, and a few `Received a sub-level movement packet for a non-existent sub-level`
   on the client when many bodies are removed in one tick.
 
-Still open (need a player): bullets vs bodies, standing and fighting on bodies, pushing, `HitStop`,
-body mass, kinematic platforms, buoyancy, 2+ players, Linux and macOS natives.
+Still open (need a player): bullets vs bodies, pushing, `HitStop`, 2+ players, Linux and macOS
+natives. Mass, platforms, walkers and buoyancy are answered in §7a.
+
+## 7a. Room-kit answers (2026-11-30, Sable 2.0.6, M1c slice 3)
+
+How each was checked: **GameTest** means a headless test in `dev/SmokeGameTests` that
+`gradlew runGameTestServer` runs every time; **self-test** means the playground self-test, with a
+real client player; **source** means read in Sable's decompiled jar.
+
+| Question | Answer | What was observed |
+|---|---|---|
+| Can we set a body's mass? | **Yes** | `SableBridge.setMass` scales every block of the body by one factor through Sable's `MassTracker`, then tells the solver. GameTest `sableMassOverride`: a plank block (0.5) and an iron block (4.0) both set to 5; the same impulse then gives both 0.198 b/s, and an untouched plank block 1.98 b/s, the expected 10x |
+| Do platforms follow a path and stay level? | **Yes** | GameTests `sablePlatformCarries` and `sableTurntableTurns`: a shuttle ends within 0.15 blocks of its path's end with a crate and a Token landing on it; a turntable at 1 rad/s reads yaw 3.000 after 3 s, drifts 0.003 blocks after a sideways kick of 3 b/s, tilt 0 |
+| Do loose bodies ride a platform? | **Yes, with slip** | Same GameTest: a crate on a deck that accelerates to 6.3 b/s travels 7.3 of the deck's 8 blocks. Friction carries it; hard starts slide it |
+| Do our enemies stand on a moving body? | **Yes** | Same GameTest: an idle Token stays on the deck for the whole run, on the ground, and Sable reports it as tracking the body |
+| Do our walkers path on a body? | **Yes** | GameTest `sableWalkerOnBody`: a Token 9 blocks from a player on a 13-block deck (so the path navigator, not direct steering, has to find the way) crosses it and bites. Tested on a body that holds still |
+| Does buoyancy work? | **Yes** | GameTest `sableBuoyancy`: in water 4 deep a plank block comes to rest with its centre 0.02 below the surface; an iron block sinks to the floor. The native library has its own `buoyancy.rs`; fluids are sent to it as fluid colliders |
+| Do players ride platforms? | **Yes, they are carried. Feel needs a playtest** | Self-test, real client player standing still for 5 s on each platform: shuttle carried 10.12 of the deck's 10.12 blocks, lift 7.94 of 7.94, turntable 3.81 blocks around its centre; slip 0.00 on all three, on the ground and tracking the body throughout. Not checked: walking, jumping and shooting while riding, camera smoothness, getting on and off at the docks, standing under a lift as it comes down, a second player |
+| Do walkers fight on a *moving* body? | **Yes, in one run. Fairness needs a playtest** | Self-test: three Tokens dropped on the moving shuttle next to the player stayed on the deck, closed to 0.1-1.1 blocks and bit the player from 20 to 12 HP in 8 s. One Token was off the deck at the end. Loose crates dropped on the shuttle: 3 of 3 still aboard after 8 s, deck tilt 0 |
+
+**How platforms work.** Sable 2.0.6 has no kinematic body for world space. A platform is an ordinary
+body: before every physics substep `KinematicMover` asks `SableBridge.drive` to set the velocity
+that puts the body on its path at the end of the substep (gravity taken out, turned to stay level).
+Riders and cargo are carried by contact, as on any body. Platforms are set to mass 100 so cargo
+barely nudges them inside a substep.
+
+**Things the room kit has to respect** (found while testing):
+
+1. **Physics is 32-bit, in world coordinates.** The test server builds its structures millions of
+   blocks out; there a body's X and Z snapped to whole blocks and a platform with speed 13 b/s did
+   not move. At 100,000 blocks the step is about 0.008. Keep every room that has bodies within a
+   few thousand blocks of the dimension's origin: run-dimension offsets for rooms must be small.
+2. **A body is put into storage when its chunk unloads**, and its id then answers "gone". Rooms the
+   party is in are loaded anyway; anything simulated with nobody near (`roomSim`, a room being
+   prepared) needs its chunks forced or Sable's force-load tickets.
+3. **Bodies are saved with the world.** `PhysicsRegistry` is memory only, so after a restart old
+   bodies are strays and a platform is a loose deck. Whoever owns a dimension removes all bodies in
+   it on start (the playground does; run dimensions must).
+4. **Impulses are in the body's own frame**, velocities in world space. The bridge converts.
+5. **Sable steps physics twice per game tick by default** (`sub_level_substeps_per_tick`, server
+   config). Our pre-physics listener runs once per substep.
+6. **Default block masses come from Sable's block tags** (`#sable:light` 0.5: planks, logs, slabs;
+   normal 1; heavy 2; an iron block measured 4). Our own blocks can get a mass from a datapack file
+   under `data/<ns>/physics_block_properties/`, but the kit does not need that: body markers carry
+   a mass and `setMass` applies it.
+7. **A mass override is lost if Sable rebuilds the body's mass**, which it does when it recovers a
+   body from a broken physics state or loads it from disk. We never load bodies from disk (point 3).
 
 ## 6. Not adopted
 
