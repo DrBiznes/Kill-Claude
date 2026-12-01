@@ -328,9 +328,9 @@ Tool Use.
 
 ## 8. How rooms get built
 
-**Direction decided 2026-11-30. The full design gets its own doc (`ROOM_KIT.md`), written in a
-separate session.** The goal: rooms on a layer look like they belong together, and every room is
-still its own thing.
+**Decided 2026-11-30. The full design is in [ROOM_KIT.md](ROOM_KIT.md); this section is the
+summary.** The goal: rooms on a layer look like they belong together, and every room is still its
+own thing.
 
 Three layers of authoring:
 
@@ -350,14 +350,27 @@ Also:
 - **Central halls are fully bespoke**, built with kit pieces so they match their wings.
 - **Shared wings** work because of this split: the room file says what the room is, the kit says
   what it's made of (§2b).
-- **The hijack pass** is a kit-level transform over an ordinary layer: sculk and blackstone
-  bleeding in, a room stamped wrong.
+- **Re-skin.** A shared room is baked once per layer type it allows, and every skin has identical
+  collision, so a room plays the same everywhere (ROOM_KIT §5).
+- **Wings are sealed.** A wing room has no outside and is placed out of the hall's sight. Windows
+  and vista connectors show faked views (ROOM_KIT §7).
+- **Markers** (spawns, chests, signs, physics bodies, joints and paths) are stored in the room's
+  metadata, not as blocks (ROOM_KIT §4c).
+- **Physics is first-class.** Anything that moves is a Sable body, built from ready physics pieces
+  (seesaw, platform, swing, loose cover). Every wing has at least one tool-free physics room and
+  every hall has a physics set piece (ROOM_KIT §5a).
+- **The party gate** may be a walk-through chamber or a lift, chosen by the kit. Onboarding uses a
+  lift down into the plateau (ROOM_KIT §7d).
+- **The hijack pass** is a kit-level transform over an ordinary layer, run at bake time: sculk and
+  blackstone bleeding in. A room stamped wrong is a layout step (ROOM_KIT §8).
 - **Bake.** Rooms are baked to `.nbt` at build time with their metadata, a top-down map PNG and
-  review screenshots, then checked by a validator (sockets joined, markers present, reset button
-  reachable, physics budget).
-- **Review loop.** I read the screenshots and fix what looks wrong before you see it → `/killclaude room load <id>`
-  → you play it → notes → I revise. A command to save a block tweak you made in-game as a patch is
-  on the list for the kit doc.
+  review renders, then checked by a validator (sockets, markers, reachability, kit rules, physics
+  budget) (ROOM_KIT §9).
+- **Review loop.** An agent reads the report and the pictures and fixes what is wrong → a second
+  agent reviews → `/killclaude room load <id>` → you play it → notes → revise.
+- **Patches.** `/killclaude room patch save` stores a block tweak you made in-game. Patches are an
+  inbox: they get folded into code (ROOM_KIT §10).
 
-Room, puzzle and encounter design is done at development time by Opus- and Fable-class agents
-(never by the in-game models).
+Room, puzzle and encounter design is done at development time by coding agents (never by the
+in-game models). The kit is a plain command-line harness, so any capable agent can write and
+review rooms: Claude, or Gemini through Antigravity (ROOM_KIT §11).

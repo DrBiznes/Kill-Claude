@@ -168,14 +168,28 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 
 ## 6. Rooms
 
-- **Layer kit → shell generator → bespoke room code** (ROOMS §8; full design to come in `ROOM_KIT.md`)
-  → baked `.nbt` + metadata JSON + map PNG + review screenshots at build time → validator.
-- Rooms are free-size and join at sockets through kit-built connectors. There is no cell grid.
-- A layer is a central hall plus three wings; `layout` picks and places them (ROOMS §3).
-- The party gate (ROOMS §3a) is a `rooms` controller: it counts players in the connector and sends
-  the "Waiting for players" action-bar text.
-- Puzzle logic is a `PuzzleController` per room type, attached by marker blocks, with a guaranteed `reset()`.
-- Dev commands: `/killclaude room load <id>`, `room reset`, `layer gen <n> <seed>`, `run start`, `run skip`,
+Full design: [ROOM_KIT.md](ROOM_KIT.md).
+
+- **Layer kit → shell generator → bespoke room code** → baked `.nbt` + metadata JSON + map PNG +
+  review renders → validator.
+- The bake runs in datagen on an in-memory canvas, once per (room, layer type). No kit, shell or
+  room code runs in a live game; it only stamps baked structures and reads metadata.
+- Rooms are free-size and join at sockets through kit-built connector pieces. There is no cell
+  grid. The layout may rotate a room in 90° steps and never mirrors it.
+- A layer is a central hall plus three wings; `layout` picks and places them (ROOMS §3, ROOM_KIT §7).
+- **Markers live in the metadata JSON**, not in the `.nbt`: sockets, spawns, chests, signs, named
+  anchors, physics bodies, joints and paths.
+- The party gate (ROOMS §3a) is a `rooms` controller: it counts players in the gate connector and
+  sends the "Waiting for players" action-bar text. A kit may make it a lift (ROOM_KIT §7d).
+- Puzzle logic is a `PuzzleController` registered by id and bound to named anchors. `reset()` is
+  guaranteed by restamping the room's reset box from the baked structure.
+- **Physics authoring** (ROOM_KIT §5a): rooms use kit physics pieces that write body, joint and
+  path markers plus a sweep volume. `BodyAssembler` (§5b) builds them when the room is stamped.
+  Each body marker carries its mass so every skin weighs the same.
+- Build commands (the agent harness, ROOM_KIT §11): `gradlew roomNew`, `roomBake`, `roomShots`,
+  `roomSim`, `roomCheck`.
+- Dev commands: `/killclaude room load <id> [layer]`, `room reset`, `room edit`, `room patch save`,
+  `room note`, `room markers`, `layer gen <n> <seed>`, `run start`, `run skip`,
   `give item <id>`, `ai dryrun <checkpoint>` (prints the prompt and response without playing).
 
 ## 7. AI integration

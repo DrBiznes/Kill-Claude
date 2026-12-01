@@ -57,9 +57,10 @@ arenas, without Create or Create Aeronautics?
   - Run end, wipe, disconnect and crash recovery remove every registered body. Our dimension is
     discarded anyway, but we still clean up so a run-dimension offset can be reused.
   - No physics state is saved across a server restart (a restart ends the run, TECH §8).
-- **Hand-made rooms.** Physics bodies are authored: marker blocks in the baked `.nbt` say "assemble
-  this region as a body". Joint markers say "hinge here, axis X". Bodies are never generated at
-  runtime.
+- **Hand-made rooms.** Physics bodies are authored: body markers in the room's metadata say
+  "assemble the blocks in this box as a body". Joint markers say "hinge here, axis X". Markers are
+  metadata entries, not blocks (updated 2026-11-30, [ROOM_KIT.md](../ROOM_KIT.md) §4c). Bodies are
+  never generated at runtime.
 - **Validator.** It checks that marked bodies are connected and under the block cap. It also runs
   the simulation headless for N seconds in a GameTest and asserts nothing falls out of the room's
   bounds.

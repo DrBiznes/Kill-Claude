@@ -81,8 +81,8 @@ placed position in the layer.
 ### 3.1 Room PNGs: map-colour pixels, baked automatically
 
 - The room bake step (builder API → `.nbt`) also writes
-  `assets/killclaude/textures/gui/map/rooms/<room_id>.png`, at **1 px per block**: a 1×1 room is 24×24 px,
-  a 2×1 room is 48×24.
+  `assets/killclaude/textures/gui/map/rooms/<layer>/<room_id>.png`, at **1 px per block**. There is
+  one PNG per layer type the room is skinned for, because the colours differ ([ROOM_KIT.md](ROOM_KIT.md) §9a).
 - Pixel colour = vanilla `MapColor` of the **highest solid block below the ceiling**, so the room is
   not just a picture of its roof. Vanilla map shading (darker/lighter by height difference to the
   north neighbour) gives depth for free.
