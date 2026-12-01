@@ -1,0 +1,69 @@
+package com.killclaude.world;
+
+import com.killclaude.KcIds;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The dev playground: a flat dimension holding an open copy of the test arena, a physics yard and
+ * button consoles, so playtests need no typed commands. See docs/dev/PLAYGROUND.md.
+ */
+public final class Playground {
+    private Playground() {}
+
+    /**
+     * Set by {@code gradlew runPlayground} (or {@code -Dkillclaude.dev.playground=true} on a server):
+     * players are sent to the playground when they log in, and the client opens the playground world
+     * by itself.
+     */
+    public static final boolean DEV_MODE = Boolean.getBoolean("killclaude.dev.playground");
+
+    /** Save folder of the world the dev client creates and opens. */
+    public static final String WORLD_ID = "kc_playground";
+
+    /** Ground block Y; the same as the arena floor so arena coordinates work unchanged. */
+    public static final int GROUND_Y = ArenaLayout.FLOOR_Y;
+    public static final double STAND_Y = GROUND_Y + 1;
+
+    /** Hub spawn, north of the arena, facing it. */
+    public static final Vec3 SPAWN = new Vec3(0.0, STAND_Y, -36.0);
+    public static final float SPAWN_YAW = 0.0f;
+
+    public static boolean isPlayground(Level level) {
+        return level != null && level.dimension() == KcIds.PLAYGROUND;
+    }
+
+    /**
+     * Sends a player to the hub spawn, building the playground first if needed. Coming from another
+     * dimension they arrive in adventure mode and respawn here from then on.
+     *
+     * @return false if this world has no playground dimension or the move was vetoed
+     */
+    public static boolean enter(ServerPlayer player) {
+        ServerLevel playground = player.server.getLevel(KcIds.PLAYGROUND);
+        if (playground == null || !player.isAlive()) return false;
+        // An arena stash holds the player's real inventory: put it back before going anywhere.
+        if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
+        PlaygroundBuilder.ensureBuilt(playground);
+        boolean arriving = !isPlayground(player.level());
+        player.stopRiding();
+        teleportToSpawn(player, playground);
+        if (!isPlayground(player.level())) return false;
+        if (arriving) player.setGameMode(GameType.ADVENTURE);
+        player.setRespawnPosition(KcIds.PLAYGROUND, BlockPos.containing(SPAWN), SPAWN_YAW, true, false);
+        return true;
+    }
+
+    static void teleportToSpawn(ServerPlayer player, ServerLevel playground) {
+        player.teleportTo(playground, SPAWN.x, SPAWN.y, SPAWN.z, Set.of(), SPAWN_YAW, 0.0f);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        player.fallDistance = 0;
+        player.clearFire();
+    }
+}

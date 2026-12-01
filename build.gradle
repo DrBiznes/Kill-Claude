@@ -19,6 +19,20 @@ sourceSets.main.resources {
 
 repositories {
     maven {
+        name = 'Redspace'  // Iron's Arms 'n Artifice, irons_lib
+        url = 'https://code.redspace.io/releases'
+        content {
+            includeGroup('io.redspace')
+        }
+    }
+    maven {
+        name = 'Sable'  // physics sub-levels (research/SABLE.md)
+        url = 'https://maven.ryanhcode.dev/releases'
+        content {
+            includeGroupByRegex('dev\\.ryanhcode\\..*')
+        }
+    }
+    maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
@@ -48,6 +62,24 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Dev client that boots straight into the playground world (docs/dev/PLAYGROUND.md).
+        playground {
+            client()
+            systemProperty 'killclaude.dev.playground', 'true'
+            // KC_PLAYGROUND_SELFTEST=1: press every console button and take screenshots (dev/PlaygroundSelfTest).
+            if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
+                systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
+            }
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
+        playgroundServer {
+            server()
+            programArgument '--nogui'
+            systemProperty 'killclaude.dev.playground', 'true'
+        }
+
         server {
             server()
             programArgument '--nogui'
@@ -56,6 +88,8 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
+            // The game-test server has no datapack dimensions; host the arena in the Nether for the smoke test.
+            systemProperty 'killclaude.dev.arenaDimension', 'minecraft:the_nether'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -85,6 +119,14 @@ configurations {
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // Iron's Arms 'n Artifice: gun framework (research/IRONS_MODS.md). Non-transitive: its POM also
+    // lists sable-companion, which it ships jar-in-jar, and we pin irons_lib ourselves.
+    implementation("io.redspace:irons_artifice:${irons_artifice_version}") { transitive = false }
+    implementation "io.redspace:irons_lib:${irons_lib_version}"
+    // Sable: physics sub-levels (research/SABLE.md). Non-transitive: the jar carries Veil, the Rapier
+    // natives and sable-companion jar-in-jar, and its POM drags in Create's dev setup.
+    implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -94,6 +136,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             neo_version            : neo_version,
             loader_version_range   : loader_version_range,
             geckolib_version_range : geckolib_version_range,
+            irons_artifice_version_range : irons_artifice_version_range,
+            sable_version_range    : sable_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

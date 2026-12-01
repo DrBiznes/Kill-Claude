@@ -1,5 +1,13 @@
 package com.killclaude;
 
+import com.killclaude.combat.CombatModule;
+import com.killclaude.combat.gun.GunModule;
+import com.killclaude.combat.weapon.KitModule;
+import com.killclaude.dev.PlaygroundSelfTest;
+import com.killclaude.enemy.EnemyModule;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.physics.PhysicsModule;
+import com.killclaude.world.ArenaModule;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -13,6 +21,17 @@ public final class KillClaude {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public KillClaude(IEventBus modBus, ModContainer container) {
+        modBus.addListener(KcNetwork::register);
+        // Combat first: it installs the CombatApi the others call.
+        CombatModule.init(modBus);
+        KitModule.init(modBus);
+        GunModule.init(modBus);
+        com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
+        EnemyModule.init(modBus);
+        PhysicsModule.init();
+        ArenaModule.init(modBus);
+        com.killclaude.run.Locator.init();
+        PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         LOGGER.info("Kill Claude loaded");
     }
 }

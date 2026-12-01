@@ -1,0 +1,9 @@
+{
+  "values": [
+    { "id": "irons_artifice:bullet", "required": false },
+    { "id": "irons_artifice:soul", "required": false },
+    "minecraft:explosion",
+    "minecraft:player_explosion",
+    "minecraft:indirect_magic"
+  ]
+}

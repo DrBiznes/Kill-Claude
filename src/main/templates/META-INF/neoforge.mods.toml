@@ -2,6 +2,9 @@ modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
 
+[[mixins]]
+config="killclaude.mixins.json"
+
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
@@ -28,5 +31,19 @@ A co-op roguelite run by an AI director who is also the villain.
     modId="geckolib"
     type="required"
     versionRange="${geckolib_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="irons_artifice"
+    type="required"
+    versionRange="${irons_artifice_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="sable"
+    type="required"
+    versionRange="${sable_version_range}"
     ordering="AFTER"
     side="BOTH"

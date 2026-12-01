@@ -1,0 +1,24 @@
+package com.killclaude.enemy.client;
+
+import com.killclaude.KcIds;
+import com.killclaude.enemy.EnemyEntities;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Enemy renderers (GeckoLib), projectile and telegraph rendering. OWNER: enemies agent. */
+public final class EnemyClient {
+    private EnemyClient() {}
+
+    public static void init(IEventBus modBus) {
+        modBus.addListener(EnemyClient::registerRenderers);
+        NeoForge.EVENT_BUS.addListener(TelegraphRenderer::onRenderStage);
+    }
+
+    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(EnemyEntities.TOKEN.get(), ctx -> new KcEnemyRenderer<>(ctx, KcIds.TOKEN, 0.3f));
+        event.registerEntityRenderer(EnemyEntities.CURSOR.get(), ctx -> new KcEnemyRenderer<>(ctx, KcIds.CURSOR, 0.3f));
+        event.registerEntityRenderer(EnemyEntities.SPINNER.get(), ctx -> new KcEnemyRenderer<>(ctx, KcIds.SPINNER, 0.6f));
+        event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
+    }
+}

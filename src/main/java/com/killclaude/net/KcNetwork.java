@@ -1,0 +1,65 @@
+package com.killclaude.net;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/**
+ * Registers every payload. Handlers are hooks that the owning module assigns during its init, so
+ * this class never references module or client code. All handlers run on the main thread of
+ * their side.
+ *
+ * Send S2C with {@link #sendToPlayer}; C2S with {@code PacketDistributor.sendToServer}.
+ */
+public final class KcNetwork {
+    private KcNetwork() {}
+
+    public static final String VERSION = "1";
+
+    // Server-side hooks. OWNER: player-kit agent assigns both.
+    public static volatile BiConsumer<ActionInputPayload, ServerPlayer> onActionInput = (payload, player) -> {};
+    public static volatile BiConsumer<AirJumpPayload, ServerPlayer> onAirJump = (payload, player) -> {};
+    /** OWNER: player-kit agent (movement upgrades). */
+    public static volatile BiConsumer<MovePayload, ServerPlayer> onMove = (payload, player) -> {};
+
+    // Client-side hooks. Assigned only from client entry code.
+    /** OWNER: HUD agent (damage numbers, hit-stop). */
+    public static volatile Consumer<HitFeedbackPayload> onHitFeedback = payload -> {};
+    /** Wired by KillClaudeClient into ClientCombatState. */
+    public static volatile Consumer<CooldownPayload> onCooldown = payload -> {};
+    /** Wired by KillClaudeClient into ClientCombatState. */
+    public static volatile Consumer<MovesPayload> onMoves = payload -> {};
+    /** OWNER: HUD agent (locator bar). */
+    public static volatile Consumer<LocatorPayload> onLocator = payload -> {};
+
+    /**
+     * Sends a payload to one player, skipping connections that never negotiated our channels
+     * (fake players, game-test players). All server code sends through this.
+     */
+    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        if (player.connection != null && player.connection.hasChannel(payload)) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToServer(ActionInputPayload.TYPE, ActionInputPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onActionInput.accept(payload, player);
+        });
+        registrar.playToServer(AirJumpPayload.TYPE, AirJumpPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onAirJump.accept(payload, player);
+        });
+        registrar.playToServer(MovePayload.TYPE, MovePayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onMove.accept(payload, player);
+        });
+        registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
+        registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
+        registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
+        registrar.playToClient(CooldownPayload.TYPE, CooldownPayload.CODEC, (payload, ctx) -> onCooldown.accept(payload));
+    }
+}

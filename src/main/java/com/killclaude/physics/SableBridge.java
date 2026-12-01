@@ -1,0 +1,344 @@
+package com.killclaude.physics;
+
+import com.killclaude.KillClaude;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
+import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.api.physics.mass.MassTracker;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
+import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.neoforge.event.ForgeSablePrePhysicsTickEvent;
+import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
+import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
+
+/**
+ * The only class that imports {@code dev.ryanhcode.sable.*} (thin-wrapper rule, TECH §5b). Bodies are
+ * Sable sub-levels; callers hold them by UUID. Server thread only.
+ */
+public final class SableBridge {
+    private SableBridge() {}
+
+    /**
+     * Turns the non-air blocks in a box into one loose body. The blocks leave the world.
+     *
+     * @param anchor a block inside the box; it becomes the centre of the body's own block grid
+     * @param name   optional label, used by {@link #removeNamed}
+     * @return the body id, or null if the box held no blocks
+     */
+    public static @Nullable UUID assemble(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, @Nullable String name) {
+        ServerSubLevel body = assembleBody(level, from, to, anchor, name);
+        return body == null ? null : body.getUniqueId();
+    }
+
+    /**
+     * Like {@link #assemble}, then pins the body to the world with a hinge through the centre of
+     * {@code pivot} (a block of the body), free to turn around {@code axis}.
+     */
+    public static @Nullable UUID assembleHinged(ServerLevel level, BlockPos from, BlockPos to, BlockPos pivot, Vec3 axis, @Nullable String name) {
+        ServerSubLevel body = assembleBody(level, from, to, pivot, name);
+        if (body == null) return null;
+        try {
+            // The pivot block was the assembly anchor, so it now sits on the body's centre block.
+            BlockPos local = body.getPlot().getCenterBlock();
+            Vector3d onBody = new Vector3d(local.getX() + 0.5, local.getY() + 0.5, local.getZ() + 0.5);
+            Vector3d inWorld = new Vector3d(pivot.getX() + 0.5, pivot.getY() + 0.5, pivot.getZ() + 0.5);
+            Vector3d normal = new Vector3d(axis.x, axis.y, axis.z).normalize();
+            PhysicsConstraintHandle hinge = container(level).physicsSystem().getPipeline()
+                    .addConstraint(body, null, new RotaryConstraintConfiguration(onBody, inWorld, normal, new Vector3d(normal)));
+            if (hinge == null) KillClaude.LOGGER.warn("Sable returned no hinge for body {}", body.getUniqueId());
+        } catch (RuntimeException e) {
+            KillClaude.LOGGER.warn("Could not hinge body {}; leaving it loose", body.getUniqueId(), e);
+        }
+        return body.getUniqueId();
+    }
+
+    private static @Nullable ServerSubLevel assembleBody(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, @Nullable String name) {
+        BoundingBox box = BoundingBox.fromCorners(from, to);
+        List<BlockPos> blocks = BlockPos.betweenClosedStream(box).map(BlockPos::immutable)
+                .filter(pos -> !level.getBlockState(pos).isAir()).toList();
+        if (blocks.isEmpty()) return null;
+        // One block of margin, as Sable's own area assembly does: entities resting on the blocks ride along.
+        BoundingBox3i bounds = new BoundingBox3i(box);
+        bounds.set(bounds.minX - 1, bounds.minY - 1, bounds.minZ - 1, bounds.maxX + 1, bounds.maxY + 1, bounds.maxZ + 1);
+        ServerSubLevel body = SubLevelAssemblyHelper.assembleBlocks(level, anchor, blocks, bounds);
+        if (name != null) body.setName(name);
+        return body;
+    }
+
+    /** Removes every body in the level, ours or not. Prefer {@link PhysicsRegistry}, which removes only what an owner made. */
+    public static int removeAll(ServerLevel level) {
+        return remove(level, body -> true);
+    }
+
+    /** Removes the bodies carrying this label. */
+    public static int removeNamed(ServerLevel level, String name) {
+        return remove(level, body -> name.equals(body.getName()));
+    }
+
+    /** Removes these bodies; ids that are already gone are skipped. */
+    public static int remove(ServerLevel level, Collection<UUID> ids) {
+        return ids.isEmpty() ? 0 : remove(level, body -> ids.contains(body.getUniqueId()));
+    }
+
+    private static int remove(ServerLevel level, Predicate<SubLevel> filter) {
+        ServerSubLevelContainer container = container(level);
+        if (container == null) return 0;
+        List<ServerSubLevel> doomed = new ArrayList<>();
+        for (ServerSubLevel body : container.getAllSubLevels()) {
+            if (!body.isRemoved() && filter.test(body)) doomed.add(body);
+        }
+        for (ServerSubLevel body : doomed) container.removeSubLevel(body, SubLevelRemovalReason.REMOVED);
+        return doomed.size();
+    }
+
+    public static int count(ServerLevel level) {
+        ServerSubLevelContainer container = container(level);
+        return container == null ? 0 : container.getAllSubLevels().size();
+    }
+
+    public static boolean exists(ServerLevel level, UUID id) {
+        return body(level, id) != null;
+    }
+
+    /** World position of a body's centre of mass, or null if it is gone. */
+    public static @Nullable Vec3 position(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        if (body == null) return null;
+        var pos = body.logicalPose().position();
+        return new Vec3(pos.x(), pos.y(), pos.z());
+    }
+
+    /** Velocity of a body's centre in blocks per second, or null if it is gone. */
+    public static @Nullable Vec3 velocity(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return null;
+        Vector3d v = handle.getLinearVelocity(new Vector3d());
+        return new Vec3(v.x, v.y, v.z);
+    }
+
+    /** How far a body has turned around the world Y axis, in radians (-pi..pi); 0 if it is gone. */
+    public static double yaw(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        if (body == null) return 0.0;
+        Vector3d forward = body.logicalPose().orientation().transform(new Vector3d(0, 0, 1));
+        return Math.atan2(forward.x, forward.z);
+    }
+
+    /** Angle between a body's own up axis and the world up axis, in radians: 0 while it is level. */
+    public static double tilt(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        if (body == null) return 0.0;
+        Vector3d up = body.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
+        return Math.acos(Math.max(-1.0, Math.min(1.0, up.y)));
+    }
+
+    /**
+     * Where a point fixed to a body is now.
+     *
+     * @param home  the body's {@link #position} right after assembly
+     * @param point a world position at that same moment
+     */
+    public static @Nullable Vec3 carried(ServerLevel level, UUID id, Vec3 home, Vec3 point) {
+        ServerSubLevel body = body(level, id);
+        if (body == null) return null;
+        Vector3d offset = body.logicalPose().orientation().transform(new Vector3d(point.x - home.x, point.y - home.y, point.z - home.z));
+        var pos = body.logicalPose().position();
+        return new Vec3(pos.x() + offset.x, pos.y() + offset.y, pos.z() + offset.z);
+    }
+
+    /** Mass of a body in Sable units (a normal full block is 1, planks 0.5, an iron block 2), or -1 if it is gone. */
+    public static double mass(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        return body == null ? -1.0 : body.getMassTracker().getMass();
+    }
+
+    /**
+     * Overrides a body's total mass, keeping its centre of mass and the shape of its inertia: every
+     * block is scaled by the same factor. This is how a prop weighs the same in every skin
+     * (ROOM_KIT §5a). The override lasts until Sable rebuilds the body's mass from its blocks, which
+     * it does only when it recovers a body from a broken physics state or loads it from disk.
+     *
+     * @return false if the body is gone or has no mass to scale
+     */
+    public static boolean setMass(ServerLevel level, UUID id, double mass) {
+        ServerSubLevel body = body(level, id);
+        if (body == null || mass <= 0.0) return false;
+        MassTracker tracker = body.getSelfMassTracker();
+        double current = tracker.getMass();
+        // The body's blocks live in the level, at the plot's own coordinates.
+        BoundingBox3ic bounds = body.getPlot().getBoundingBox();
+        double natural = 0.0;
+        List<BlockPos> blocks = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
+            double blockMass = PhysicsBlockPropertyHelper.getMass(level, pos, level.getBlockState(pos));
+            if (blockMass <= 0.0) continue;
+            natural += blockMass;
+            blocks.add(pos.immutable());
+        }
+        if (current <= 0.0 || natural <= 0.0) return false;
+        double perUnit = (mass - current) / natural;
+        for (BlockPos pos : blocks) {
+            BlockState state = level.getBlockState(pos);
+            double blockMass = PhysicsBlockPropertyHelper.getMass(level, pos, state);
+            tracker.addBlockMass(level, state, pos, blockMass * perUnit, PhysicsBlockPropertyHelper.getInertia(level, pos, state));
+        }
+        body.updateMergedMassData(1.0f);
+        container(level).physicsSystem().getPipeline().onStatsChanged(body);
+        return true;
+    }
+
+    /**
+     * A point as the world sees it. Raycasts that hit a body (vanilla {@code clip}, which Sable extends)
+     * report the hit in the body's plot coordinates, millions of blocks away; this moves it back onto
+     * the body where it sits now. Points not inside a plot come back unchanged. Safe on either side.
+     */
+    public static Vec3 toWorld(net.minecraft.world.level.Level level, Vec3 point) {
+        return Sable.HELPER.projectOutOfSubLevel(level, point);
+    }
+
+    /** A direction at a plot point (a hit face's normal), turned with the body into world space. Unit length. */
+    public static Vec3 toWorldDirection(net.minecraft.world.level.Level level, Vec3 point, Vec3 direction) {
+        Vec3 turned = toWorld(level, point.add(direction)).subtract(toWorld(level, point));
+        return turned.lengthSqr() < 1e-9 ? direction : turned.normalize();
+    }
+
+    /** The body an entity is standing on or riding, or null. */
+    public static @Nullable UUID bodyUnder(Entity entity) {
+        SubLevel body = Sable.HELPER.getTrackingSubLevel(entity);
+        return body == null || body.isRemoved() ? null : body.getUniqueId();
+    }
+
+    /** Called before every physics substep (Sable runs several per game tick) with the substep length in seconds. */
+    @FunctionalInterface
+    public interface PhysicsTick {
+        void tick(ServerLevel level, double seconds);
+    }
+
+    /** Registers a listener for Sable's pre-physics event. Call once, at mod setup. */
+    public static void onPrePhysicsTick(PhysicsTick listener) {
+        NeoForge.EVENT_BUS.addListener(ForgeSablePrePhysicsTickEvent.class,
+                event -> listener.tick(event.getPhysicsSystem().getLevel(), event.getTimeStep()));
+    }
+
+    /**
+     * Steers a body so that it is at {@code target}, level and turned {@code targetYaw} around Y, when
+     * the coming substep ends. Sable has no kinematic bodies for world-space platforms (its
+     * {@code KinematicContraption} is a collider carried inside another body), so a platform is a
+     * normal body whose velocity we replace every substep: it still carries riders and loose bodies
+     * by contact, and nothing that lands on it can push it off its path for longer than a substep.
+     *
+     * @param seconds  length of the coming substep
+     * @param maxSpeed cap on the speed used to catch up, blocks per second
+     * @param maxSpin  cap on the turn rate used to catch up, radians per second
+     * @return false if the body is gone
+     */
+    public static boolean drive(ServerLevel level, UUID id, Vec3 target, double targetYaw, double seconds, double maxSpeed, double maxSpin) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return false;
+        var pose = body.logicalPose();
+
+        Vector3d linear = new Vector3d(target.x, target.y, target.z).sub(pose.position()).div(seconds);
+        if (linear.length() > maxSpeed) linear.normalize(maxSpeed);
+        // The solver adds gravity to the velocity before it moves the body: take it out first.
+        linear.fma(-seconds, DimensionPhysicsData.getGravity(level));
+
+        // World-space rotation that takes the current orientation to the goal, as axis * angle.
+        Quaterniond turn = new Quaterniond().rotateY(targetYaw).mul(pose.orientation().conjugate(new Quaterniond()));
+        if (turn.w < 0.0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
+        Vector3d angular = new Vector3d(turn.x, turn.y, turn.z);
+        double sin = angular.length();
+        if (sin > 1.0e-9) {
+            double angle = 2.0 * Math.atan2(sin, turn.w);
+            angular.mul(Math.min(angle / seconds, maxSpin) / sin);
+        } else {
+            angular.zero();
+        }
+
+        handle.addLinearAndAngularVelocity(linear.sub(handle.getLinearVelocity(new Vector3d())),
+                angular.sub(handle.getAngularVelocity(new Vector3d())));
+        return true;
+    }
+
+    /** One line per body (label, position, speed), for dev output. */
+    public static List<String> describe(ServerLevel level) {
+        List<String> lines = new ArrayList<>();
+        ServerSubLevelContainer container = container(level);
+        if (container == null) return lines;
+        for (ServerSubLevel body : container.getAllSubLevels()) {
+            if (body.isRemoved()) continue;
+            var pos = body.logicalPose().position();
+            RigidBodyHandle handle = RigidBodyHandle.of(body);
+            double speed = handle != null && handle.isValid() ? handle.getLinearVelocity(new Vector3d()).length() : 0.0;
+            lines.add(String.format(java.util.Locale.ROOT, "%s at %.2f %.2f %.2f, speed %.2f, mass %.1f",
+                    body.getName() == null ? "body" : body.getName(), pos.x(), pos.y(), pos.z(), speed, body.getMassTracker().getMass()));
+        }
+        return lines;
+    }
+
+    /** Adds velocity to every body in the level (blocks per second, radians per second). */
+    public static int addVelocityToAll(ServerLevel level, Vec3 linear, Vec3 angular) {
+        ServerSubLevelContainer container = container(level);
+        if (container == null) return 0;
+        int moved = 0;
+        for (ServerSubLevel body : container.getAllSubLevels()) {
+            RigidBodyHandle handle = body.isRemoved() ? null : RigidBodyHandle.of(body);
+            if (handle == null || !handle.isValid()) continue;
+            handle.addLinearAndAngularVelocity(new Vector3d(linear.x, linear.y, linear.z), new Vector3d(angular.x, angular.y, angular.z));
+            moved++;
+        }
+        return moved;
+    }
+
+    /** Adds velocity to one body (blocks per second). */
+    public static boolean addVelocity(ServerLevel level, UUID id, Vec3 linear) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return false;
+        handle.addLinearAndAngularVelocity(new Vector3d(linear.x, linear.y, linear.z), new Vector3d());
+        return true;
+    }
+
+    /** Pushes one body through its centre with an impulse (mass times blocks per second): heavier bodies gain less speed. */
+    public static boolean applyImpulse(ServerLevel level, UUID id, Vec3 impulse) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return false;
+        // Sable takes impulses in the body's own frame (its /sable physics impulse command converts the same way).
+        handle.applyLinearImpulse(body.logicalPose().orientation().transformInverse(new Vector3d(impulse.x, impulse.y, impulse.z)));
+        return true;
+    }
+
+    private static @Nullable ServerSubLevel body(ServerLevel level, UUID id) {
+        ServerSubLevelContainer container = container(level);
+        SubLevel body = container == null ? null : container.getSubLevel(id);
+        return body instanceof ServerSubLevel server && !server.isRemoved() ? server : null;
+    }
+
+    private static @Nullable ServerSubLevelContainer container(ServerLevel level) {
+        return SubLevelContainer.getContainer(level);
+    }
+}

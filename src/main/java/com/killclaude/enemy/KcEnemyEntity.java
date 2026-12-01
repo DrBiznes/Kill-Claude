@@ -1,0 +1,417 @@
+package com.killclaude.enemy;
+
+import com.killclaude.combat.CombatZones;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+/**
+ * Shared base of every M1 enemy: an explicit state machine instead of vanilla goals, so each attack
+ * is a fixed TELEGRAPH -> ATTACK -> RECOVER sequence with tick counts from {@link EnemyTimings}.
+ *
+ * All timing uses {@link #stateTicks}, advanced once per executed AI tick. The combat core's hit-stop
+ * cancels whole entity ticks; a skipped tick simply does not advance the counter, so telegraphs are
+ * never shortened by it.
+ *
+ * Animation: three GeckoLib controllers.
+ *   base   - loops idle / move.
+ *   action - spawn and death follow the synced state (so late trackers see them); telegraph_<attack>,
+ *            attack_<attack> and death are triggered from the server with triggerAnim.
+ *   hurt   - triggered "hurt", on its own controller so a hit never cancels a telegraph animation.
+ */
+public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
+    public static final String CTRL_BASE = "base";
+    public static final String CTRL_ACTION = "action";
+    public static final String CTRL_HURT = "hurt";
+
+    /** What the client draws on the floor while this enemy is in TELEGRAPH. */
+    public enum TelegraphShape { NONE, LINE, RING }
+
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation ANIM_MOVE = RawAnimation.begin().thenLoop("move");
+    private static final RawAnimation ANIM_SPAWN = RawAnimation.begin().thenPlayAndHold("spawn");
+    private static final RawAnimation ANIM_DEATH = RawAnimation.begin().thenPlayAndHold("death");
+    private static final RawAnimation ANIM_HURT = RawAnimation.begin().thenPlay("hurt");
+
+    private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.BYTE);
+    /** Elapsed ticks of the current TELEGRAPH (0 in other states). */
+    private static final EntityDataAccessor<Integer> DATA_STATE_TICKS = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.INT);
+    /** Aim direction locked at telegraph start, as a Minecraft yaw in degrees. */
+    private static final EntityDataAccessor<Float> DATA_AIM_YAW = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.FLOAT);
+    /** Length of a LINE telegraph in blocks (already cut at the first wall). */
+    private static final EntityDataAccessor<Float> DATA_TELEGRAPH_LENGTH = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.FLOAT);
+    /** World Y of the floor surface the telegraph is painted on. */
+    private static final EntityDataAccessor<Float> DATA_FLOOR_Y = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.FLOAT);
+
+    protected static final double TARGET_RANGE = 48;
+    private static final int RETARGET_INTERVAL = 10;
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    /** Server: ticks spent in the current state. */
+    protected int stateTicks;
+    protected @Nullable Player target;
+    private int retargetIn;
+    private float lastKnownHealth = Float.NaN;
+    private int deathTicks;
+
+    // Client-only telegraph clock (smooth between synced values).
+    private EnemyState clientLastState = EnemyState.SPAWNING;
+    private int clientStateTicks;
+
+    protected KcEnemyEntity(EntityType<? extends KcEnemyEntity> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+        this.xpReward = 0;
+    }
+
+    // ---------------------------------------------------------------- per-enemy hooks
+
+    /** The attack name used in {@code telegraph_<attack>} / {@code attack_<attack>}. */
+    protected abstract String attackName();
+
+    /** True if {@code attack_<attack>} loops until the server stops it. */
+    protected boolean attackAnimLoops() {
+        return false;
+    }
+
+    /** True if the base controller should switch to {@code move} while the entity is moving. */
+    protected boolean usesMoveAnim() {
+        return false;
+    }
+
+    /** Server, once per executed AI tick, in every state except SPAWNING and DYING. */
+    protected abstract void tickState(EnemyState state, int ticks);
+
+    public TelegraphShape telegraphShape() {
+        return TelegraphShape.NONE;
+    }
+
+    /** Length of this enemy's telegraph in ticks. */
+    public abstract int telegraphDuration();
+
+    // ---------------------------------------------------------------- synced state
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_STATE, (byte) EnemyState.SPAWNING.ordinal());
+        builder.define(DATA_STATE_TICKS, 0);
+        builder.define(DATA_AIM_YAW, 0f);
+        builder.define(DATA_TELEGRAPH_LENGTH, 0f);
+        builder.define(DATA_FLOOR_Y, 0f);
+    }
+
+    public EnemyState getEnemyState() {
+        return EnemyState.byId(this.entityData.get(DATA_STATE));
+    }
+
+    protected void setEnemyState(EnemyState state) {
+        this.stateTicks = 0;
+        this.entityData.set(DATA_STATE, (byte) state.ordinal());
+        this.entityData.set(DATA_STATE_TICKS, 0);
+    }
+
+    public float aimYaw() {
+        return this.entityData.get(DATA_AIM_YAW);
+    }
+
+    public float telegraphLength() {
+        return this.entityData.get(DATA_TELEGRAPH_LENGTH);
+    }
+
+    public float telegraphFloorY() {
+        return this.entityData.get(DATA_FLOOR_Y);
+    }
+
+    /** Server: lock aim and publish what clients need to draw the telegraph. Never called again until the next attack. */
+    protected void lockTelegraph(float aimYaw, float length, double floorY) {
+        this.entityData.set(DATA_AIM_YAW, aimYaw);
+        this.entityData.set(DATA_TELEGRAPH_LENGTH, length);
+        this.entityData.set(DATA_FLOOR_Y, (float) floorY);
+    }
+
+    /** Client: 0..1 through the telegraph, smooth across frames. */
+    public float telegraphProgress(float partialTick) {
+        return Mth.clamp((this.clientStateTicks + partialTick) / Math.max(1, telegraphDuration()), 0f, 1f);
+    }
+
+    /** Client: ticks into the current telegraph (for end-of-telegraph flashing). */
+    public float clientTelegraphTicks(float partialTick) {
+        return this.clientStateTicks + partialTick;
+    }
+
+    // ---------------------------------------------------------------- ticking
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            EnemyState state = getEnemyState();
+            int synced = this.entityData.get(DATA_STATE_TICKS);
+            if (state != this.clientLastState) {
+                this.clientLastState = state;
+                this.clientStateTicks = synced;
+            } else {
+                this.clientStateTicks = Math.max(this.clientStateTicks + 1, synced);
+            }
+        }
+    }
+
+    @Override
+    protected final void customServerAiStep() {
+        this.stateTicks++;
+        EnemyState state = getEnemyState();
+        if (state == EnemyState.TELEGRAPH) {
+            this.entityData.set(DATA_STATE_TICKS, this.stateTicks);
+        }
+        checkHealthDrop();
+        if (state == EnemyState.DYING) return;
+        if (state == EnemyState.SPAWNING) {
+            if (this.stateTicks >= EnemyTimings.SPAWN_ANIMATION) setEnemyState(EnemyState.IDLE);
+            return;
+        }
+        updateTarget();
+        tickState(state, this.stateTicks);
+    }
+
+    // ---------------------------------------------------------------- targeting
+
+    protected boolean isValidTarget(@Nullable Player player) {
+        return player != null && player.isAlive() && !player.isSpectator() && player.level() == level()
+                && CombatZones.isCombatZone(player);
+    }
+
+    /** Nearest living non-spectator player, re-evaluated every 10 ticks; sticky unless another is clearly closer. */
+    private void updateTarget() {
+        if (!isValidTarget(this.target)) this.target = null;
+        if (this.target != null && --this.retargetIn > 0) return;
+        this.retargetIn = RETARGET_INTERVAL;
+        if (!CombatZones.isCombatZone(level())) {
+            this.target = null;
+            return;
+        }
+        Player best = null;
+        double bestSqr = TARGET_RANGE * TARGET_RANGE;
+        for (Player player : level().players()) {
+            if (!isValidTarget(player)) continue;
+            double d = distanceToSqr(player);
+            if (d < bestSqr) {
+                bestSqr = d;
+                best = player;
+            }
+        }
+        if (this.target != null && best != this.target) {
+            double current = distanceToSqr(this.target);
+            // Keep the current target unless the other one is at least 25% closer.
+            if (current <= TARGET_RANGE * TARGET_RANGE && bestSqr > current * 0.5625) best = this.target;
+        }
+        this.target = best;
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    protected void faceYaw(float yaw) {
+        setYRot(yaw);
+        this.yBodyRot = yaw;
+        this.yHeadRot = yaw;
+    }
+
+    /** Minecraft yaw (degrees) of the horizontal direction (dx, dz). */
+    public static float yawOf(double dx, double dz) {
+        return (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
+    }
+
+    /** Horizontal unit vector for a Minecraft yaw. */
+    public static Vec3 dirOfYaw(float yaw) {
+        float rad = yaw * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.sin(rad), 0, Mth.cos(rad));
+    }
+
+    /** Top of the first collidable block at or below (x, y, z), or NaN if none within {@code depth}. */
+    protected double findFloorY(double x, double y, double z, double depth) {
+        BlockHitResult hit = level().clip(new ClipContext(new Vec3(x, y, z), new Vec3(x, y - depth, z),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getType() == HitResult.Type.MISS ? Double.NaN : hit.getLocation().y;
+    }
+
+    /** Floor under this entity, falling back to its own feet if nothing is found. */
+    protected double floorBelow() {
+        double y = findFloorY(getX(), getY() + 0.5, getZ(), 8);
+        return Double.isNaN(y) ? getY() : y;
+    }
+
+    protected void triggerAction(String animName) {
+        triggerAnim(CTRL_ACTION, animName);
+    }
+
+    protected void playEnemySound(SoundEvent sound, float volume, float pitch) {
+        level().playSound(null, getX(), getY(), getZ(), sound, getSoundSource(), volume, pitch);
+    }
+
+    // ---------------------------------------------------------------- damage, death
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean applied = super.hurt(source, amount);
+        if (applied && !level().isClientSide) onDamaged();
+        return applied;
+    }
+
+    /** Fallback for damage applied without hurt() (direct setHealth). */
+    private void checkHealthDrop() {
+        float health = getHealth();
+        if (!Float.isNaN(this.lastKnownHealth) && health < this.lastKnownHealth - 0.01f) onDamaged();
+        this.lastKnownHealth = health;
+    }
+
+    private void onDamaged() {
+        this.lastKnownHealth = getHealth();
+        if (isAlive()) triggerAnim(CTRL_HURT, "hurt");
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        enterDying();
+    }
+
+    private void enterDying() {
+        if (!level().isClientSide && getEnemyState() != EnemyState.DYING) {
+            setEnemyState(EnemyState.DYING);
+            getNavigation().stop();
+            triggerAction("death");
+        }
+    }
+
+    /** Replaces the vanilla 20-tick topple-and-poof: play {@code death}, then pop. */
+    @Override
+    protected void tickDeath() {
+        // Also covers health zeroed without die() being called.
+        enterDying();
+        this.deathTicks++;
+        if (!level().isClientSide && this.deathTicks >= EnemyTimings.DEATH_ANIMATION && !isRemoved()) {
+            if (level() instanceof ServerLevel server) {
+                double cy = getY() + getBbHeight() * 0.5;
+                float spread = getBbWidth() * 0.35f;
+                server.sendParticles(ParticleTypes.POOF, getX(), cy, getZ(), 8, spread, spread, spread, 0.03);
+                server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), cy, getZ(), 10, spread, spread, spread, 0.25);
+            }
+            remove(RemovalReason.KILLED);
+        }
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return false;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return false;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    @Override
+    public void checkDespawn() {
+        // Never despawns: the room / arena owns enemy lifetime.
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.AMETHYST_BLOCK_HIT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.AMETHYST_BLOCK_BREAK;
+    }
+
+    // ---------------------------------------------------------------- save
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("KcSpawned", getEnemyState() != EnemyState.SPAWNING);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        // Mid-attack state is not saved: a reloaded enemy starts over from IDLE.
+        if (tag.getBoolean("KcSpawned")) setEnemyState(EnemyState.IDLE);
+    }
+
+    // ---------------------------------------------------------------- GeckoLib
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        String telegraph = "telegraph_" + attackName();
+        String attack = "attack_" + attackName();
+        RawAnimation attackAnim = attackAnimLoops() ? RawAnimation.begin().thenLoop(attack) : RawAnimation.begin().thenPlay(attack);
+
+        controllers.add(new AnimationController<>(this, CTRL_BASE, 3, this::baseAnimation));
+        // No transition blend on the action controller: the telegraph animation must start on the tick it is triggered.
+        controllers.add(new AnimationController<>(this, CTRL_ACTION, 0, this::actionAnimation)
+                .triggerableAnim(telegraph, RawAnimation.begin().thenPlayAndHold(telegraph))
+                .triggerableAnim(attack, attackAnim)
+                .triggerableAnim("death", ANIM_DEATH));
+        controllers.add(new AnimationController<KcEnemyEntity>(this, CTRL_HURT, 0, state -> PlayState.STOP)
+                .triggerableAnim("hurt", ANIM_HURT));
+    }
+
+    private PlayState baseAnimation(AnimationState<KcEnemyEntity> state) {
+        return state.setAndContinue(usesMoveAnim() && state.isMoving() ? ANIM_MOVE : ANIM_IDLE);
+    }
+
+    private PlayState actionAnimation(AnimationState<KcEnemyEntity> state) {
+        return switch (getEnemyState()) {
+            case SPAWNING -> state.setAndContinue(ANIM_SPAWN);
+            case DYING -> state.setAndContinue(ANIM_DEATH);
+            default -> PlayState.STOP;
+        };
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+}

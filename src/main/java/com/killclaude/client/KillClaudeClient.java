@@ -1,15 +1,37 @@
 package com.killclaude.client;
 
 import com.killclaude.KillClaude;
+import com.killclaude.client.dev.PlaygroundAutoJoin;
+import com.killclaude.client.dev.PlaygroundSelfTestClient;
+import com.killclaude.client.hud.HudClient;
+import com.killclaude.combat.gun.client.GunClient;
+import com.killclaude.combat.weapon.client.KitClient;
+import com.killclaude.enemy.client.EnemyClient;
+import com.killclaude.net.KcNetwork;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Client-only entry point. Never loaded on a dedicated server. */
 @Mod(value = KillClaude.MODID, dist = Dist.CLIENT)
 public final class KillClaudeClient {
     public KillClaudeClient(IEventBus modBus, ModContainer container) {
+        KcNetwork.onCooldown = p -> ClientCombatState.setCooldown(p.slot(), p.totalTicks(), p.remainingTicks());
+        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientCombatState.tick());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
+
+        KitClient.init(modBus);
+        GunClient.init();
+        com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
+        EnemyClient.init(modBus);
+        HudClient.init(modBus);
+        PlaygroundAutoJoin.init();
+        PlaygroundSelfTestClient.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }
 }

@@ -1,0 +1,70 @@
+package com.killclaude.run.kits;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.thrown.ThrownModule;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Starting item sets (COMBAT §2.1). There are no classes: a set is only what is in your inventory at
+ * the Gate, one weapon and a Scroll of Interrupt, with no label, stats or restrictions. Everything
+ * else is found during the run (RoR2 / Isaac style). Picked from a pedestal in the Armory (M6); for
+ * now with {@code /killclaude arena <set>} and the playground's Kits console.
+ */
+public enum StartingSet {
+    BLADE("duelist"),
+    /** The Blackpowder Revolver that never runs out. */
+    REVOLVER("gunslinger"),
+    /** Spark Wand + 1 Scroll of Pulse. */
+    WAND("mage"),
+    CHAKRAM("thrower");
+
+    /** The old class name, still accepted by the command so older buttons keep working. */
+    public final String legacyId;
+
+    StartingSet(String legacyId) {
+        this.legacyId = legacyId;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public Component displayName() {
+        return Component.translatable("killclaude.set." + id());
+    }
+
+    public static @Nullable StartingSet byId(String id) {
+        for (StartingSet set : values()) {
+            if (set.id().equals(id) || set.legacyId.equals(id)) return set;
+        }
+        return null;
+    }
+
+    /** Starting items in hotbar order, slot 0 first. */
+    public List<ItemStack> startingItems() {
+        List<ItemStack> items = new ArrayList<>();
+        switch (this) {
+            case BLADE -> BuiltInRegistries.ITEM.getOptional(KcIds.BLADE).ifPresentOrElse(item -> items.add(new ItemStack(item)),
+                    () -> KillClaude.LOGGER.warn("Starting item {} is not registered", KcIds.BLADE));
+            case REVOLVER -> items.add(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
+            case WAND -> {
+                items.add(new ItemStack(SpellModule.SPARK_WAND.get()));
+                items.add(new ItemStack(SpellModule.SCROLL_OF_PULSE.get()));
+            }
+            case CHAKRAM -> items.add(new ItemStack(ThrownModule.CHAKRAM.get()));
+        }
+        items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));
+        items.removeIf(ItemStack::isEmpty);
+        return items;
+    }
+}

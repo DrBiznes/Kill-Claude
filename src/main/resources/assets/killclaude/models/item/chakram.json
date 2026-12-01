@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "killclaude:item/chakram"
+  },
+  "overrides": [
+    { "predicate": { "killclaude:thrown": 1 }, "model": "killclaude:item/chakram_thrown" }
+  ]
+}

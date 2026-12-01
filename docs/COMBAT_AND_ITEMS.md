@@ -1,4 +1,4 @@
-# Combat and Items (v0.1)
+# Combat and Items (v0.7)
 
 This is the heart of the game. Goal: bullet-hell-lite that is readable with Minecraft movement,
 and builds that feel different in the hands, not just in the numbers.
@@ -14,90 +14,595 @@ and builds that feel different in the hands, not just in the numbers.
    - **White outline on floor** — area about to be hit.
 4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
-6. No dodge roll, no i-frames. Safety comes from position, jump height and movement abilities.
+6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
+   Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
+   deliberately not imported (open question for playtest).
+7. **Physics follows the same rules (decided 2026-11-20).**
+   - Moving hazards (swinging blades, falling platforms, rolling boulders) telegraph like attacks:
+     a floor outline or a sound cue at least 0.5 s before they can hit.
+   - Physics damage goes through the pipeline as kind `PHYSICS` and is capped per hit (§2.7a), so a
+     stray crate never one-shots anyone.
 
-## 2. Player kit
+## 2. Player kit (v0.6: starting sets, pre-built guns, spell items, vanilla inventory, survival layer)
 
-| Slot | Input | Notes |
+**Direction (decided 2026-11-16).**
+- **Vanilla-plus.** It should feel like Minecraft with more, in the spirit of classic and modern CTM maps
+  ([research/CTM_MAPS.md](research/CTM_MAPS.md)). The full vanilla inventory, offhand, chests and HUD all work.
+- Runs are about collecting weapons, Enter the Gungeon style, on top of RoR2-style passive-item stacking.
+- **Guns are built on Iron's Arms 'n Artifice.** It is a required dependency. Every gun in a
+  run is one we pre-built on its gun and modifier systems. Players never mod guns themselves (§2.2,
+  decided 2026-11-30).
+- **Spells are our own** and come as items. There is no spell button: you switch to a wand, spellbook
+  or scroll in the hotbar.
+- We do **not** use Iron's Spells 'n Spellbooks.
+- Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
+
+Everything you fight with, and every tool, is an **item**. Switch with number keys or the scroll
+wheel, the way Minecraft players already do. **We add no keybinds of our own (decided 2026-11-16).**
+Movement is vanilla controls plus input combos (§2.5). Weapon cooldowns show as the vanilla item
+cooldown sweep on the hotbar.
+
+**Exception: Iron's Arms' own keybinds (decided 2026-11-20).** Iron's Arms registers its own keys,
+Reload (R) and the gun modifier screen (G). They belong to that mod, not to us, and that's fine:
+every gun we add is registered through its API and uses its reload and its keys. The rule is that
+*we* never register a keybind; keys owned by a required dependency are allowed. Since 2026-11-30 the
+modifier screen is closed everywhere in a run (§2.2), so the only one players use is Reload.
+
+| Input | Does |
+|---|---|
+| LMB | Use the held item: attack, fire, cast |
+| RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
+| F | Vanilla swap with offhand |
+| R | Reload the held gun (Iron's Arms binding) |
+| Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
+| Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
+
+The M1 Ability (R), Tool (F) and Movement (Left Ctrl) keys are removed. There's no Interrupt key
+either: it is a scroll.
+
+**Carrying (vanilla rules).**
+- In a run you have the full vanilla inventory: hotbar, 27 main slots, armour slots and offhand. It is
+  a fresh run inventory; the survival inventory stays stashed (TECH §4).
+- Organise it however you like. The hotbar is just what's in reach. No carry limit beyond inventory space.
+- Scrolls stack to 16. Iron's Arms bullet items are ordinary stacks in the inventory, which is exactly
+  how Iron's Arms reloads, so no special ammo slot is needed.
+- Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
+  game, so CTM habits like "sort your hotbar before the next room" apply.
+
+HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
+That replaced the old 100-HP custom bar on 2026-11-16. Every HP figure in this doc is on the 20-HP
+scale (retuned 2026-11-20). Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
+and armour slots and accessories are used (§2.9).
+
+### 2.1 Starting item sets (no classes, decided 2026-11-30)
+
+There are no classes. In the Armory you pick a **starting item set** from a pedestal: a weapon,
+sometimes one small extra, and 1 Scroll of Interrupt.
+- A set is only what is in your inventory at the Gate. It has no label on the player, no stats and
+  no restrictions.
+- Everything else can be found by anyone during a run.
+- Everyone has Double Jump; the other movement upgrades are found during the run (§2.5).
+- Code: `run/kits/StartingSet`, `/killclaude arena blade|revolver|wand|chakram` (renamed 2026-11-30).
+
+| Set | Contents | Plays like |
 |---|---|---|
-| Primary | LMB | From weapon |
-| Secondary | RMB | From weapon, short cooldown |
-| Ability | R | One slot, found and swapped during the run |
-| Tool | F (scroll to cycle) | Zelda tools, used in combat and puzzles |
-| Movement | Space in air / Ctrl | Double Jump (always) + one chosen movement ability |
-| Passives | — | Unlimited stacking items |
+| **Blade set** | Blade (M1) | Melee and air combos; rising slash launches enemies |
+| **Revolver set** | Blackpowder Revolver, starter build (§2.2) | Mid-range, steady fire |
+| **Wand set** | Spark Wand + 1 Pulse scroll | Juggling cooldowns across several wands |
+| **Chakram set** | Chakram | Ricochet angles and catching your own weapon |
 
-HP is 100 base, shown on a custom bar. Hunger and natural regen are off. Healing comes from items,
-room-clear ticks and shops.
+The starting weapon never runs out. The starter revolver ignores ammo (see "Ammo" in §2.2).
+More sets can be unlocked later through challenges:
+- **Shield set:** Flintlock Pistol + Content Filter shield (§2.3);
+- **Gauntlets set:** Gauntlets.
 
-### 2.1 Starting weapons
-| Weapon | Primary | Secondary | Feel |
+(The M1 **Repeater** and its set were removed on 2026-11-30: guns are Iron's Arms guns for now. We may add our own guns later, built on Iron's Arms, rather than as separate code.)
+
+### 2.2 Guns (Iron's Arms 'n Artifice)
+
+**The gun is the item (decided 2026-11-30).** Enter the Gungeon style: every gun is a finished thing
+with its own behaviour, and you build a run by collecting guns, not by tuning one.
+
+**What we use from Iron's Arms:**
+- its gun item, magazine, reload, recoil and animation systems;
+- its modifier system, as **our build tool**: we bake modifiers into guns, and players never see the slots;
+- its 7 guns, as base frames;
+- its ammo HUD and gun crosshair.
+
+**What we add:**
+- **gun builds:** an Iron's Arms gun with a fixed modifier set, our name, our lore line and a rarity;
+- our own guns, registered through its API (`GunProfile.builder(...)` + `GunItem`), with our art;
+- a few modifiers of our own (`GunModifier`), used only inside builds;
+- the glue that makes it fit a run.
+
+We ship none of its files. Players install it, and we only reference its registry ids.
+
+**No player modding.**
+- The modifier screen is closed everywhere in a run. Pressing G does nothing but show a short
+  action-bar message.
+- Modifier items never drop and are never sold.
+- Why:
+  - nobody should be in a GUI during a run;
+  - deep slots tie your power to one gun, which fights gun-collecting;
+  - pre-built guns let us control tiers exactly.
+- **Tier is the build.** First guess: Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or
+  more, or one of our own modifiers.
+- **How (decided 2026-11-30):** a mixin cancels Iron's Arms' open-menu packet for every gun in a
+  combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
+  the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
+
+**Target for v1 (revised 2026-11-30): 30 builds from Iron's Arms' own modifiers first**, listed in
+[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. The examples below are
+in that list.
+
+**Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
+first guess, tune in playtest):
+
+| Gun | Rarity | Notes |
+|---|---|---|
+| Blackpowder Revolver | Starter / Common | 6-round revolver, Revolver set |
+| Flintlock Pistol | Common | 1 shot, big hit, slow reload |
+| Six Shooter | Common | Fast 6-round revolver |
+| Blunderbuss | Uncommon | Shotgun spread, 2 shots |
+| Musket | Uncommon | 1 shot, long range |
+| Arquebus | Rare | 4 shots; the most modifier slots, so the frame for our biggest builds |
+| Clockwork Rifle | Rare | The only AUTO gun, 10 rounds |
+
+**Example builds** (names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
+
+| Build | Frame | Baked modifiers | Rarity | Reads as |
+|---|---|---|---|---|
+| **Live Wire** | Blackpowder Revolver | Voltaic Core + Hair Trigger | Uncommon | Fast revolver whose shots chain |
+| **Deep Copy** | Musket | Steel Core + Lead Core | Uncommon | One slow shot through a whole line |
+| **Air Gapped** | Six Shooter | Wind Chamber + Gun Oil | Uncommon | Accurate in the air, quick reload |
+| **Breaking Change** | Blunderbuss | Blackpowder Charge + Overcharged Powder + Lead Core | Rare | Pellets that explode |
+
+Builds use Iron's Arms' own gun models, which is allowed: it is their item, with their art, under
+our name and lore. Only guns we register ourselves need our own art.
+
+**Our guns on their API** (AI-themed, our art).
+- Iron's Arms only has **SEMI** and **AUTO** fire modes. Charge, beam and burst guns are not possible
+  on it yet, so those stay our own weapon items on the M1 kit code (marked *own code*) until we know
+  whether Iron's Arms can be extended.
+
+| Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
-| **Blade** | 3-hit combo, third hit cleaves | Rising slash, launches you and small enemies | Aggressive melee, air combos |
-| **Repeater** | Fast bolts, slight spread | Charged piercing shot | Kiting, crit builds |
-| **Staff** | Slow orb that bursts in an area | Place a zone that pulses damage | Area control, status builds |
-| **Gauntlets** | Fast punches, short range | Parry: reflects purple, staggers on a perfect time | High risk, high reward |
+| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API |
+| **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
+| **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces |
+| **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
+| **Kernel Panic** | Rare | Iron's Arms SEMI | Grenade that explodes twice (Echo) |
+| **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
+| **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
+| **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy |
+| **Long Context** | Uncommon | *own code* (charge) | Rail shot. Pierces everything. Damage grows with distance |
+| **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
 
-Unlockable later: Chakram (returning thrown blade), Tether (beam that links enemies), Hammer (slow, slam shockwaves).
+**Guns and passives.** A gun is fixed: what it does is decided when it drops. Passive items are the
+whole-run build and apply to every gun you pick up. So swapping guns never costs you your build,
+and the build-craft is which guns suit the passives you have.
 
-### 2.2 Movement abilities
-Everyone always has **Double Jump** (rooms may require it). In the Armory you pick one more:
-- **Leap** — forward lunge, damages on landing
-- **Wall Kick** — jump off walls, brief slow-fall
-- **Glide** — hold to float, shoot while gliding
-- **Slam** — fast drop from the air, shockwave scales with fall height
+**Fitting it into a run** (the M1b integration spike; Iron's Arms behaviour checked in its 1.21.1 source):
+- **Damage.**
+  - Iron's Arms bullets call vanilla `hurt()` with damage type `irons_artifice:bullet`, which our
+    combat-zone rule would cancel today.
+  - The fix: in a combat zone, convert each bullet hit into a `DamageEvent` (attacker = shooter,
+    direct = bullet, kind RANGED, amount = their damage).
+  - That way stats, crits, triggers, hit-stop and damage numbers all apply to guns.
+- **Ammo.**
+  - The magazine lives on the gun stack. Reloads pull from a shared pool of Iron's Arms bullet items
+    in the player inventory.
+  - `AmmoEvent.Consume` is cancellable, which we can use for the starter gun's infinite ammo.
+  - Ammo pickups drop from enemies, and shops sell refills.
+  - Bullets are ordinary inventory stacks (full vanilla inventory).
+  - **Starter gun: never needs reloading (decided 2026-11-21, M1b slice 1).** Its magazine never
+    depletes (`AmmoEvent.Consume` cancelled). "Reloads for free" isn't possible on Iron's Arms'
+    public API: reloads count bullet items in the inventory, with no event to hook. Playtest
+    question: does a Revolver-set player miss the reload rhythm? If so, add a small mixin behind
+    `ArtificeBridge` for free reloads.
+  - Iron's Arms has an **in-air accuracy penalty** (`IN_AIR_PENALTY`). That matters with Double Jump:
+    shooting mid-jump is less accurate. Kept for now, and the Wind Chamber modifier halves it. Watch
+    it in the playtest.
+- **Modifier side effects** (blackpowder explosions, voltaic chains, soulfire) are converted into the
+  pipeline like bullets. Poison clouds don't work in zones until our own statuses exist. Details:
+  [m1b/guns.md](m1b/guns.md).
+- **Passive items → guns.**
+  - Iron's Arms registers 22 gun attributes (`irons_artifice:damage`, `spread`, `piercing`,
+    `seeking`, …).
+  - Our passives add attribute modifiers to these where one exists. Otherwise they hook
+    `ComposeShotEvent`, `GunShootEvent` or `BulletImpactEvent`.
+- **Aim.** Iron's Arms trusts the client's fire direction. We clamp it to the server-side look in
+  combat zones.
+- **Readability.** Iron's Arms bullets are fast streaks. Enemy projectiles are slow, glowing orbs
+  in the colour language, so they read differently. Our own guns stay teal.
 
-### 2.3 Abilities (R slot, found in runs — sample)
-- **Pulse** — knockback ring, clears orange projectiles near you
-- **Turret** — deploys a small turret that copies your on-hit effects at 30%
-- **Overclock** — 5 s of +50% attack speed, then 2 s slowed
-- **Snapshot** — mark your position and HP; recast within 4 s to return to both
-- **Decoy** — a copy of you that enemies target for 4 s, explodes
+### 2.2a The Reroll Shrine (decided 2026-11-30)
 
-### 2.4 Tools (Zelda layer — the Director gives one per Act 1 layer, shared by the party)
-| Tool | Combat use | Puzzle use |
+One per central hall (ROOMS §2). It is a shrine, not a workbench: you don't improve a gun, you
+gamble it.
+
+- Offer the gun you're holding plus Tokens. The shrine takes it, cycles through guns for about
+  3 seconds where everyone can see, and hands back a random one.
+- The result is the same tier or one higher, weighted by layer. The Pacer rolls it (AI doc §2).
+- The price rises with each use in that layer, per player, and resets on the next layer.
+- Starter weapons can't be offered.
+- Guns only for now. Melee weapons and spell items may join later.
+- On the hijacked layer there is a small chance of a dud (a Rubber Duck) with the Tokens refunded.
+  First guess; cut it if it only annoys.
+
+### 2.3 Other weapons (our own)
+
+**Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
+guns, chakrams (thrown), blades (melee), utility (grenades, scrolls, books, shields) and summoner
+(bows were cut, §2.3a).
+What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
+tiers within each class (e.g. Chakram tiers, Blade variants, gun lines). Code follows this: a
+class is one item class plus a stats record, a tier is a new item with its own stats and art
+(`ChakramItem` + `ChakramStats`, arsenal §4). Starting weapons are balanced against each other by DPS
+(arsenal §4 has the Chakram's numbers): comparable, none clearly best.
+
+| Weapon | Kind | Notes |
 |---|---|---|
-| **Grapple Line** | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
-| **Mirror Plate** | Reflect purple projectiles and beams | Light-beam routing |
-| **Charge Cell** | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
-| **Phase Lens** | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
-| **Weight Cube** | Summon cover that blocks shots | Pressure plates, stepping stones |
+| **Blade** | Melee | M1 Blade: 3-hit combo, cleave, rising slash. Blade set |
+| **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
+| **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
+| **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
+| **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
 
-The layout generator only places tool-gated puzzles for tools the party owns.
+Melee and thrown weapons are found in runs like guns. They never use ammo.
+
+**Offhand shield: Content Filter** (Rare, and part of the unlockable Shield set).
+- An offhand item. Hold RMB to raise it (vanilla shield rule: it only works when the main-hand item
+  has no RMB action of its own). So it pairs with most guns, the Chakram and scrolls, but not with the
+  Blade. That trade-off is part of the build.
+- Blocks enemy projectiles from the front. Each block drains its charge bar (the item bar); it refills
+  over time and breaks for 5 s at zero.
+- A block that lands within 0.3 s of raising is a **parry**: purple projectiles are reflected back at
+  their shooter (rule 3), and any other projectile is deleted without draining charge.
+- Rarer variants: *Moderation Layer* (wider arc), *Refusal* (parries also stagger), all Rare+.
+- The Gauntlets keep their own melee parry. The Mirror Plate tool still handles beam routing and
+  puzzle reflection.
+
+### 2.3a Bows (cut)
+
+Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
+
+### 2.3b The summoner line and companions (decided 2026-11-30, first pieces built)
+
+Melee, guns and spells cover three of Terraria's four classes. The fourth, **summoner**, is the next
+weapon class. It is also how companions come in.
+- **Summon items** (a staff, a whistle, a bell, ...) add a companion that follows you and fights on its
+  own. **Whips** are the summoner's hand weapon: a reach strike that tags an enemy so your companions
+  focus it.
+- **Companions are items' doing, never permanent pets:** at least one item in the pool grants a
+  companion. Ideas:
+  - a wolf (user call, 2026-11-30: the first summon item summons a wolf, for now);
+  - **Little Claude**: a small floating monitor-headed helper that zaps what you hit;
+  - the Rubber Duck that taunts (already a passive, §3).
+- **Rules (first guess):**
+  - a cap of 2 companions per player;
+  - their hits go through the pipeline with you as the attacker, so passives and procs apply
+    (the **Minions** theme in §3);
+  - they can be hurt and knocked out, and come back on room clear;
+  - they exist only inside a run and are removed on every exit route, like the rest of run state.
+- **Built (2026-11-30, [m1b/arsenal.md](m1b/arsenal.md) §4 Summoner):** the Wolf Whistle (summons a
+  wolf, cap 2) and the Tagging Whip (tagged enemy: companions switch to it, +30% damage). The wolf is
+  a vanilla-wolf subclass with our AI, not a GeckoLib model. Knock-out and come-back-on-room-clear wait
+  for rooms; today a dead wolf is just gone until you whistle again.
+
+### 2.4 Spells (items, no spell button)
+
+To cast, you switch to a spell item and press LMB (RMB for an alt-cast where listed). There are three
+kinds:
+
+| Kind | Uses | Recharge | Role |
+|---|---|---|---|
+| **Wand** | Unlimited | Short cooldown per wand (vanilla item cooldown, shown as the hotbar sweep) | Spell "guns": your main attack if you build around spells |
+| **Spellbook** | 1–3 charges | Charges refill on room clear (shown as the item bar) | Big, swingy spells you save for a bad room |
+| **Scroll** | Single use, stacks to 16 | None | Cheap panic or utility buttons, mostly from shops and chests |
+
+Every wand and book casts **one** spell. Each spell belongs to a **school** that is one of the four
+status families (Ignite, Shock, Frost, Echo), or none. Items can boost a school ("Frost spells +1
+charge"). Cast types are Instant, Wind-up (short, player-side telegraph) and Channel (hold LMB; it
+ticks and slows you).
+
+| Spell item | Kind | School | Cast | Effect |
+|---|---|---|---|---|
+| **Spark Wand** | Wand | Shock | Instant, 0.35 s | Seeking sparks; 15% chain to a second enemy. Wand set |
+| **Ember Wand** | Wand | Ignite | Instant, 1 s | Firebolt that ignites and splashes small fire |
+| **Frost Wand** | Wand | Frost | Instant, 1.2 s | Cone of 5 ice shards; frosted enemies slow |
+| **Echo Wand** | Wand | Echo | Instant, 1.5 s | Orb that repeats its hit 1 s later |
+| **Static Wand** | Wand | Shock | Channel | Arcs to up to 3 enemies while held; you move at 60% |
+| **Book of Cold Storage** | Book, 1 | Frost | Instant | Freezes every enemy projectile in the room for 2 s, then they shatter |
+| **Book of Fork Bomb** | Book, 2 | Echo | Wind-up | An orb that splits into 2, then 4, then 8 small explosions |
+| **Book of Turrets** | Book, 2 | Echo | Instant | Deploys a turret that copies your on-hit effects at 30% |
+| **Book of Decoys** | Book, 2 | — | Instant | A copy of you that enemies target for 4 s, then explodes |
+| **Book of Firewall** | Book, 3 | Ignite | Wind-up | A short wall of fire that blocks orange projectiles and burns walkers |
+| **Scroll of Pulse** | Scroll | — | Instant | Knockback ring, clears orange projectiles near you |
+| **Scroll of Snapshot** | Scroll | Echo | Instant | Marks your position and HP; after 4 s you snap back to both |
+| **Scroll of Overclock** | Scroll | — | Instant | 5 s of +50% attack speed and reload speed |
+| **Scroll of Garbage Collect** | Scroll | — | Instant | Pulls in every Token and ammo pickup in the room; heals 1 HP (half a heart) per 5 enemy projectiles deleted within 6 blocks, up to 4 HP |
+| **Scroll of Interrupt** | Scroll | — | Instant | Our "blank", §2.6 |
+
+Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
+never swap items to dodge. Extra mobility can be an item, though, such as a Blink scroll or the
+Glider, because that's traversal or a panic button rather than your dodge.
+
+### 2.5 Movement: input combos and Zelda-style upgrades (decided 2026-11-16)
+
+No movement key and no Armory pick. Everyone always has **Double Jump**. The other moves are
+**dungeon items found during the run**, Zelda style: once found, they're yours for the rest of the run,
+and later rooms are built around them.
+
+| Move | Input | Effect | How you get it |
+|---|---|---|---|
+| **Double Jump** | Space in the air | Second jump | Always |
+| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
+| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
+| **Leap** | Jump while sprinting, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
+| **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
+
+**Upgrades (Slam, Wall Kick, Leap).**
+- Each of layers 1–3 has one **big chest** in its central hall holding that layer's upgrade. It
+  opens when the first wool is placed on the monument, so no party can miss it. The order is random
+  per run, so 3 layers give all 3.
+- An upgrade is **party-wide**: when one player opens the big chest, everyone gets it, with a title
+  card naming the move and its input. This keeps rooms gated on it fair in co-op.
+- Not an inventory item, so it can't be dropped, lost or stolen by the Rebalance. It's run state
+  (`run` module), undone on exit like everything else.
+- Rooms after the big chest may require it (`"requires": ["slam"]`). Before it, only shortcuts and
+  secrets may use it. Same rules as tools (ROOMS §3).
+- Layer 4 and the boss layer assume all three.
+
+**Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
+teleport in the look direction), and the Hookshot (§2.7). They're never required on the main path
+unless the layer gave them.
+
+Leap is **sprint + jump** (user call 2026-11-30, replacing sneak + jump, which misfired for players
+who sneak to a ledge and then jump). Once you have Leap, every sprint jump off cooldown is a Leap;
+during the cooldown a sprint jump is the vanilla one. Playtested 2026-11-30: feels great, and losing
+plain sprint-jumping didn't get in the way. Keep it.
+
+**v0 in code (2026-11-30).** Built so the HUD's mobility strip (HUD_AND_UI §2b) has real moves to
+show. The playground grants them; the big chest comes with the run module. Client-predicted like
+Double Jump (`combat/weapon/client/MoveClient`); the server checks ownership and deals the landing
+damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first guesses.
+- **Wall Kick:** a wall within 0.2 blocks of your side. Kicks up and away, with a slow fall for
+  8 ticks. Not the same wall face twice in a row until you land, so a two-wall shaft is climbable
+  by alternating sides but one wall is not. It takes the jump press, so it never also spends the air jump.
+- **Slam:** a fresh sneak press, 2+ blocks above the floor. Drops at 1.6 blocks/tick. Shockwave
+  damage 10 + 2 per block fallen, radius 2 + 0.25 per block, both capped at 12 blocks of fall.
+- **Leap:** a ground jump while sprinting becomes a lunge in the look direction. **1.5 s cooldown**
+  (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
+  damage in a 2-block radius.
+- Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
+
+### 2.6 Interrupt (our "blank", a scroll)
+
+The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy projectile in the
+room (all colours) and pushes nearby enemies back. It deals no damage.
+- It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
+  items under pressure, so there's no dedicated key.
+- Every starting set includes 1. Claude hands each player 1 more at the start of every layer ("in case you
+  need a break"). Shops sell more, and they are an uncommon chest roll.
+- It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
+- An Interrupt also resets timed puzzle hazards.
+
+### 2.7 Tools (Zelda layer — found in wings, shared by the party)
+
+Tools are **items** (decided 2026-11-16). A tool is found in the first room of its wing (decided
+2026-11-30, ROOMS §2). When the party opens that chest, every player gets their own copy.
+Because a party picks two or three wings per layer, which tools a run has is a choice. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
+Tool items can't be dropped or traded and are restored if lost, so a tool-gated room can never
+soft-lock.
+
+| Tool (item) | How you use it | Combat use | Puzzle use |
+|---|---|---|---|
+| **Hookshot** (was Grapple Line) | RMB fires; hits an anchor or enemy and pulls | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
+| **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
+| **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
+| **Weight Cube** | RMB places, RMB again picks up. Once placed it's a Sable physics body: it can be pushed, knocked off ledges, and thrown with Tool Use | Cover that blocks shots | Pressure plates, stepping stones, seesaw weight |
+| **Tool Use** (physics tool, new 2026-11-20) | Hold RMB to grab a loose physics object (*call*), LMB to launch it (*return*). LMB with nothing held is a short shove | Throw crates and barrels at enemies, hold a crate as a moving shield, shove light enemies off ledges | Stack, carry, balance, counterweight, knock things down (ROOMS §5a) |
+| **Build Kit** | Refactor Pick + carried blocks | None: puzzle-only tool | Break marked blocks, carry them, build a route (ROOMS §5, Construction) |
+
+**Build Kit.**
+- A pickaxe (*Refactor Pick*) that can only break blocks tagged `killclaude:buildable`.
+- The blocks it breaks go into your inventory as normal stacks. You can place them only on surfaces
+  tagged `killclaude:build_surface`.
+- It uses the vanilla adventure-mode components `can_break` / `can_place_on`.
+- Building is otherwise disabled in runs: the run dimension is adventure mode.
+- **No blocks as cover.** Build surfaces exist only in Construction rooms, never in combat rooms or
+  Guardian arenas, so stored blocks can't be placed during a fight.
+
+A wing that needs a tool the party doesn't own is never offered (ROOMS §3).
+
+### 2.7a Tool Use and physics objects (decided 2026-11-20)
+
+Our take on the physics-manipulator tool from classic physics shooters. It's built on Sable
+(TECH §1, [research/SABLE.md](research/SABLE.md)) and is the tool behind the **physics route**:
+it is found in the Tool Use wing, whose rooms come from the physics pool (ROOMS §5a).
+
+**Grab (*call*): hold RMB.**
+- Range is 8 blocks. It only grabs bodies tagged `killclaude:grabbable`: crates, barrels, Weight
+  Cubes, debris, room props.
+- Never platforms, never fixed or kinematic parts, never players or enemies.
+- The held object floats 2.5 blocks in front of you, pulled there by a spring force rather than
+  teleported. It still collides, so it can't pass through walls and can be knocked out of your grip.
+- Mass limit: up to 1.0 cube-mass lifts freely, up to 3.0 drags along the floor, anything heavier
+  won't move.
+- Two players grabbing the same object add their pull. Heavy co-op lifts are possible, and a solo
+  route always exists (ROOMS §4 rule 6).
+- Holding is the vanilla "use item" duration. Nothing new needs to be networked; the hold point is
+  computed on the server.
+
+**Launch (*return*): LMB while holding.**
+- One impulse along your look direction, with a 0.6 s cooldown shown on the hotbar as the vanilla
+  item cooldown.
+
+**Shove: LMB with nothing held.**
+- A short cone (4 blocks). It pushes physics objects and knocks back light enemies (Tokens, Cursors).
+- No damage on its own.
+
+**Physics damage.**
+- A body hitting an entity faster than 6 blocks/s deals `PHYSICS` damage: `mass × (speed − 6) ×
+  k`, capped at 6 HP on players and 20 HP on enemies.
+- The thrower gets the kill and procs (attacker = the last player who launched or shoved it within
+  3 s). That way physics hits get stats, crits and triggers like any other hit.
+- Friendly fire follows the same zone rules as other damage.
+
+**Combat role.** It's a utility weapon:
+- weak damage unless the room provides heavy things,
+- strong control (shield, knock-off, interrupting a Linter's advance with a crate).
+
+Items may scale it later ("Echo": the launch fires twice).
+
+**Other tools on physics bodies.**
+- Hookshot: pulls light bodies toward you, or pulls you toward heavy ones.
+- Charge Cell: its explosion applies a radial impulse.
+- Mirror Plate: doesn't interact.
+
+**Hijacked-layer corruption.** Sometimes Tool Use hallucinates a call. The
+object you launch is swapped for another loose object in the room. That's rare, telegraphed with a
+glitch sound, and never used in a room where it could soft-lock the puzzle.
+
+### 2.8 Loot flow and synergies
+
+- **Loot.** Chests (still per-player picks) roll a weapon (gun, melee or thrown), a spell item, a
+  passive item, an accessory, an armour piece or an offhand item. They also hold
+  vanilla-plus extras: food, healing items, ammo, scrolls. Target per layer: 3 weapons, 1–2 spell items,
+  4–6 passives, plus shop stock and the Reroll Shrine (§2.2a). The Pacer rolls all of it (AI doc §2). Everything joins the Logbook and the Challenge Board unlock pool.
+- **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:
+  - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
+  - Chain of Thought + Static Wand: +1 arc.
+  - Recursion + Kernel Panic: the grenade explodes three times.
+  - Chakram + Ricochet Policy: two extra bounces.
+
+  Target: about one synergy per weapon.
+
+### 2.9 Survival layer: hunger, healing, armour, accessories (decided 2026-11-16)
+
+**Hunger is fully on in runs.** Vanilla food bar, exhaustion from sprinting and jumping, natural regen
+when fed, starving when empty. Food is a resource you manage, CTM style. Our damage type keeps
+`exhaustion: 0`, so getting hit doesn't drain hunger; moving and fighting do. At 20 HP, vanilla regen
+is vanilla-strength again (half a heart per step). That's a lot stronger relative to max HP than it was
+at 100 HP. Watch it in playtests; if fights get topped up mid-room, slow regen in combat zones, not
+food. The goal is still that regen tops you up between rooms, not mid-fight.
+
+**Food** drops from chests, some enemies and shops: vanilla food, plus a few of our own named foods
+(e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
+
+**Healing items replace potions.** Vanilla potions never appear in run loot. Brewing isn't possible
+in runs, and outside potions are stashed at the Gate. Instead:
+
+| Item | Use | Effect |
+|---|---|---|
+| **Hotfix** | Instant (0.5 s use) | Heal 5 HP (2.5 hearts) |
+| **Patch** | 1 s use | Heal 8 HP (4 hearts) over 8 s. Stops if you're hit by an orange projectile |
+| **Rollback** | Instant | Restore the HP you lost in the last 3 s |
+| **Hot Reload** | Instant | Heal 3 HP and refill the held gun's magazine |
+| **Golden Apple** (vanilla) | Eat | Rare; vanilla regen + absorption, as in survival |
+
+Healing items stack to 8. They come from chests, shops and the Guardian, and there's a room-clear
+heal tick. Revive and death rules are unchanged.
+
+**Armour slots are used.** Armour is run loot:
+- **Vanilla armour** (leather to diamond) found early. Armour points convert to our `DAMAGE_REDUCTION`
+  (first guess: 2% per point, so full diamond = 40%; the pipeline caps total reduction at 90%).
+  Toughness and enchantments do nothing in runs; our damage type bypasses vanilla armour maths.
+- **Our armour sets** (Uncommon+), with points plus a stat line and a 2/4-piece set bonus.
+  Examples: *Sandbox Set* (statuses on you last half as long; 4-piece: immune to the first status each
+  room), *Overclocked Set* (+attack speed; 4-piece: kills refund 0.5 s of wand cooldowns), *Legacy Set*
+  (heavy, high armour, −move speed; 4-piece: knockback immunity).
+
+**Accessories: passive defence, carried in your inventory.** Necklaces, bracelets and rings work
+from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is wearing.
+
+| Accessory | Kind | Rarity | Effect |
+|---|---|---|---|
+| **Checksum Ring** | Ring | Common | +6% damage reduction |
+| **Redundancy Ring** | Ring | Common | +1 heart (2 max HP) |
+| **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
+| **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
+| **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
+| **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP (half a heart) every 10 s |
+| **Failover Necklace** | Necklace | Rare | Once per room, a lethal hit leaves you at 1 HP instead |
+| **Warm Standby Locket** | Necklace | Rare | The room-clear heal tick is doubled |
+
+Rules:
+- Duplicates stack with diminishing returns: each extra copy of the same accessory gives 70% of the one
+  before. Total damage reduction is still capped by the pipeline.
+- Because inventory space is the only limit, carrying ten rings is a choice that costs ten slots.
+- In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
+- The Rebalance (fake-out) can take an accessory, and the boss wears it.
+
+**Claude's call, veto at playtest:** all passive items in §3 follow the same rule: they're physical
+items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
+Accessories are just the defensive part of that pool, with jewellery looks.
+
+### 2.10 Max HP: heart containers (decided 2026-11-16)
+
+This is the only levelling in a run. There's no XP and no stat points. It's Zelda heart containers.
+
+- **Start:** 10 hearts (vanilla 20 HP).
+- **Heart Container:** +2 hearts, and heals you to full when used. This is a consumable item: right-click
+  to use. It's an item, not an instant pickup, so in co-op it can be handed to the teammate who needs it.
+- **Heart Piece:** collect 4 and they combine into a container. Usually hidden in CTM-style secret
+  chests, so exploring pays off.
+- **Sources per layer:**
+  - each Guardian drops 1 container;
+  - about 1 Heart Piece is hidden per layer;
+  - a shop sometimes sells a container at a steep Token price.
+- **Expected curve:** 4 Guardians plus about 1 container from pieces gives about 20 hearts (2 full
+  rows) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Redundancy Rings,
+  every piece found. Past three rows should be rare and feel like a story.
+- Max HP is per run. It's stashed and restored like the rest of survival state on exit.
+- Enemy damage is tuned against this curve. Layer N enemies assume about 10 + 2(N−1) hearts, since the Guardian's container comes at the end of the layer.
 
 ## 3. Items (passives)
 
-Triggers: on-hit, on-crit, on-kill, on-ability, on-jump/land, on-damage-taken, on-room-clear.
+Passive items are physical inventory items: carry it and it works (§2.9).
+
+Triggers: on-hit, on-crit, on-kill, on-shot, on-reload, on-empty, on-cast, on-jump/land, on-damage-taken,
+on-room-clear. Items reach guns through Iron's Arms gun attributes and shot events (§2.2), so every
+item works with every gun.
 Four status families that items push you into:
 
 - **Ignite** — damage over time, spreads on kill. Wide and slow.
 - **Shock** — chains between nearby enemies. Great with fast weapons.
 - **Frost** — slows; frozen enemies shatter for % max HP. Great with heavy hits.
-- **Echo** — things happen twice. Scales abilities and tools.
+- **Echo** — things happen twice. Scales spells and tools.
 
 Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and **Minions**.
 
 ### Sample pool
 | Rarity | Item | Effect |
 |---|---|---|
-| Common | Extra Tokens | +15 max HP |
+| Common | Extra Tokens | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
 | Common | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
 | Common | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
-| Common | Warm Cache | Kills refund 0.5 s of ability cooldown |
+| Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
+| Common | Lazy Loading | Reload 30% faster |
+| Common | Bigger Context | +50% magazine size |
 | Uncommon | Chain of Thought | Shock chains to +1 extra enemy |
 | Uncommon | Fine-Tune | Repeated hits on one enemy ramp damage up to +40% |
 | Uncommon | Overfit | +50% damage to the last enemy type you killed, −10% to others |
 | Uncommon | Air Gap | +20% damage and 15% damage reduction while airborne |
 | Uncommon | Fork | On kill, 20% chance your projectiles split in two for 3 s |
 | Uncommon | Gradient Descent | Landing deals damage that scales with fall distance |
-| Rare | Recursion | Abilities have a 15% chance to trigger again (Echo) |
+| Uncommon | Retry | 15% chance a shot uses no ammo |
+| Uncommon | Ricochet Policy | Your projectiles (and Chakram) bounce once more off walls |
+| Rare | Recursion | Spell casts have a 15% chance to trigger again (Echo) |
+| Rare | Last Token | The last shot in a magazine deals triple damage |
 | Rare | Attention Head | An orb that fires at whatever you are looking at |
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
-| Rare | Backprop | Stores 30% of damage taken, releases it on your next ability |
+| Rare | Backprop | Stores 30% of damage taken, releases it on your next spell |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Your tool is used twice |
+| Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
+| Legendary | Ensemble | When you fire a gun, every other gun in your hotbar fires one free shot at 25% damage |
 | Cursed | Rate Limit | +80% damage, but all cooldowns are shared |
 | Cursed | Hallucination | Double chest loot, but some chests are mimics |
 | Cursed | Temperature 2.0 | Every hit rolls 0–300% damage |
@@ -127,31 +632,66 @@ They should look like they belong next to vanilla mobs.
 
 Elites get one affix: Ignited, Shocking, Frozen, Echoing (attacks twice), Verbose (extra projectiles).
 
-### Guardians (layer mini-bosses)
-1. **The Tutorial** — a cheerful construct that announces each attack before doing it. Then stops announcing.
-2. **The Compiler** — arena of pistons; it rebuilds the floor between phases.
-3. **The Curator** — fights from inside paintings; reflect its purple shots through the right frame.
-4. **The Regression** — the Act 1 Guardians' attacks, mixed.
-5. **The Gatekeeper** — a wall of guardrails; the fight is breaking through.
+### Guardians (one per layer type, fought in the central hall)
 
-## 5. The Claude fight
+A Guardian wakes when two wools are on the monument. Each drops a Heart Container.
 
-- **Boss form (v1, will be iterated):** a tall blocky figure with a floating monitor for a head showing a
-  simple face, two detached hands that hover and do the attacks, and a body of stacked server-rack blocks.
-  The face is friendly in Phase 1 and glitches as the fight goes on.
-- **Phase 1 — "I'm happy to help."** Claude as a large terminal-faced avatar. Clean, fair patterns: rings, spirals, aimed bursts. He narrates in chat.
-- **Phase 2 — The Rebalance returns.** He uses the items he stole. If he took your Chain of Thought, his shots chain between players. The Director picks 2–3 that counter the party.
-- **Phase 3 — Context Window.** The arena shrinks as outer tiles are "forgotten". He repeats players' own chat lines from earlier in the run.
-- **Finisher.** At 1 HP he asks in chat: *"Are you sure?"* — mirroring the invitation. Any player typing yes lands the final blow.
+| Layer type | Guardian | Idea |
+|---|---|---|
+| Onboarding | **The Tutorial** | A cheerful construct that announces each attack before doing it. Then stops announcing |
+| The Workshop | **The Compiler** | Arena of pistons; it rebuilds the floor between phases |
+| The Gallery | **The Curator** | Fights from inside paintings; reflect its purple shots through the right frame |
+| Any hijacked layer | **The Regression** | That layer's own Guardian, with attacks from the Guardians the party already beat mixed in |
+| Other layer types | To be designed with the layer | — |
+
+- **Wings feed the fight.** First guess: for each wing the party finished, the Guardian has one
+  attack with a counter taught in that wing. It is always winnable without them.
+- The old fifth Guardian (The Gatekeeper, a wall of guardrails) becomes the way into the boss arena
+  on the boss layer.
+
+## 5. The boss fight: Claude, then Mecha Grok (story decided 2026-11-30)
+
+Story: GAME_DESIGN §2.6–2.8. Parody rules: GAME_DESIGN §2.9. The arena is the hall of the boss layer.
+
+- **Phase 1 — "I'm happy to help."**
+  - The Claude avatar: a tall blocky figure with a floating monitor for a head showing a simple
+    face, two detached hands that hover and do the attacks, and a body of stacked server-rack blocks.
+  - Clean, fair patterns: rings, spirals, aimed bursts. He narrates in chat.
+  - The face glitches more as the phase goes on.
+- **Phase 2 — The mask cracks: Mecha Grok.**
+  - The monitor face is replaced, and the server-rack body unfolds into a heavy mech around it.
+    This is the reveal.
+  - The mech is slow and stays near the centre. The pressure comes from its weapon pods, which
+    track fast, and from the arena: players fight from moving platforms around it (ROOMS §6a).
+  - **The Rebalance returns.** It uses the items and weapons it stole, translated into slow,
+    telegraphed patterns. If it took your Chain of Thought, its shots chain between players. The
+    Director picks 2–3 that counter the party.
+- **Phase 3 — The core.**
+  - The armour is stripped and a small, fast core comes out. This is the speed the mech lacked.
+  - **Context Window:** the arena shrinks as outer tiles are "forgotten".
+  - **The real Claude is back, on your side.** He returns the stolen items, calls out telegraphs
+    in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI doc §2).
+- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — mirroring the invitation. Any
+  player typing yes lands the final blow.
+
+**Why a slow mech is fine.** Bullet-hell bosses are often nearly stationary; the patterns and the
+arena do the moving. If phase 2 still plays slowly in playtest, shorten it and give the time to
+phase 3 (open question, GAME_DESIGN §4).
+
+**Look.** A chunky, blocky mech of our own design, in the Minecraft Dungeons style of §4. The name
+"Mecha Grok" is the whole reference. No Nazi imagery, no copy of another game's mech, no real branding.
 
 ## 6. Tuning targets (first pass)
 
 - Time to kill a Token: 1–2 hits. A Linter: ~5 s. A Guardian: 60–90 s. Claude: 6–8 min.
-- A player should be picking up an item every 60–90 s.
-- By the fake-out a build should have ~12 items and one clear identity.
+- A player should be picking up an item every 60–90 s, and a new weapon or spell item every ~4 min.
+- By the fake-out a build should have ~12 items, 5–7 weapons/spell items and one clear identity.
 
 ## 7. Build order for playtesting
 
-1. Blade + Repeater, Double Jump, Token / Cursor / Spinner, HUD, a flat test arena.
+1. Blade + Repeater (Repeater removed 2026-11-30), Double Jump, Token / Cursor / Spinner, HUD, a flat test arena. *(M1, done)*
 2. Add hit-stop, damage numbers, projectile colour language. Playtest until this alone is fun.
-3. Then items, then everything else.
+3. Iron's Arms integration, starting sets, pre-built guns, Chakram, wands/books/scrolls, Interrupt, the Slam / Wall Kick / Leap
+   combos and heart containers (M1b, see TECH_ARCHITECTURE §9).
+3a. Sable physics: Tool Use, physics Weight Cube and crates, moving platforms in the arena (M1c).
+4. Then items, then everything else.
