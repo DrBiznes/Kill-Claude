@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 11;
+    public static final int BUILD_VERSION = 12;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -326,7 +326,10 @@ public final class PlaygroundBuilder {
                 new Console(new BlockPos(6, Y, -41), Direction.EAST, Direction.SOUTH, "rooms", Blocks.LIME_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_GREEN, List.of(
                         buttonSub("room_specimen", "execute as @p run killclaude room load dev/specimen"),
-                        buttonSub("room_specimen_deep", "execute as @p run killclaude room load dev/specimen_deep"))),
+                        buttonSub("room_specimen_deep", "execute as @p run killclaude room load dev/specimen_deep"),
+                        buttonSub("room_arena", "execute as @p run killclaude room load dev/arena"),
+                        buttonSub("room_wave", "killclaude room wave"),
+                        buttonSub("room_markers", "killclaude room markers"))),
                 new Console(new BlockPos(-2, Y, -41), Direction.EAST, Direction.SOUTH, "locator", Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),
                         ChatFormatting.BLUE, List.of(
                         buttonSub("loc_teammates", "killclaude playground locator teammates"),

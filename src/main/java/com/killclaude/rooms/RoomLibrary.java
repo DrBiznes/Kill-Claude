@@ -16,6 +16,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Baked room metadata, read from {@code data/killclaude/kc_room/<id>.json}. This and
@@ -38,7 +39,27 @@ public final class RoomLibrary {
      */
     public record Socket(BlockPos pos, Direction facing) {}
 
-    public record Room(String id, Map<String, Skin> skins, Map<String, Socket> sockets) {}
+    /**
+     * @param kind   spawn, chest, pickup, hint_sign, reset_button, respawn, anchor or camera
+     * @param pos    room-local
+     * @param data   the marker's other fields as baked: {@code mode}, {@code hidden}, {@code key}, {@code look}, {@code zone}
+     */
+    public record Marker(String kind, @Nullable String name, BlockPos pos, @Nullable Direction facing, JsonObject data) {
+        public String mode() {
+            return data.has("mode") ? data.get("mode").getAsString() : "";
+        }
+    }
+
+    /**
+     * @param type    dev, combat, puzzle, parkour or treasure
+     * @param playMin,playMax room-local corners of the play volume (the envelope is outside them)
+     */
+    public record Room(String id, String type, BlockPos playMin, BlockPos playMax, Map<String, Skin> skins, Map<String, Socket> sockets,
+            List<Marker> markers) {
+        public List<Marker> markers(String kind) {
+            return markers.stream().filter(marker -> marker.kind().equals(kind)).toList();
+        }
+    }
 
     public static Optional<Room> load(MinecraftServer server, String id) {
         ResourceLocation file = ResourceLocation.fromNamespaceAndPath(KillClaude.MODID, FOLDER + "/" + id + ".json");
@@ -59,7 +80,16 @@ public final class RoomLibrary {
                 if (facing == null) throw new IllegalStateException("bad facing");
                 sockets.put(entry.getKey(), new Socket(pos(socket.getAsJsonArray("pos")), facing));
             }
-            return Optional.of(new Room(id, skins, sockets));
+            List<Marker> markers = new ArrayList<>();
+            for (var element : json.getAsJsonArray("markers")) {
+                JsonObject marker = element.getAsJsonObject();
+                markers.add(new Marker(marker.get("kind").getAsString(), marker.has("name") ? marker.get("name").getAsString() : null,
+                        pos(marker.getAsJsonArray("pos")), marker.has("facing") ? Direction.byName(marker.get("facing").getAsString()) : null, marker));
+            }
+            JsonArray play = json.getAsJsonArray("play");
+            return Optional.of(new Room(id, json.get("type").getAsString(),
+                    new BlockPos(play.get(0).getAsInt(), play.get(1).getAsInt(), play.get(2).getAsInt()),
+                    new BlockPos(play.get(3).getAsInt(), play.get(4).getAsInt(), play.get(5).getAsInt()), skins, sockets, markers));
         } catch (Exception e) {
             KillClaude.LOGGER.error("Could not read room metadata {}", file, e);
             return Optional.empty();

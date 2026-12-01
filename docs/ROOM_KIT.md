@@ -6,25 +6,31 @@ design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITE
 
 ## 0. What is built (2026-11-30)
 
-Steps 1 to 3 of §12, and a first cut of step 4. Everything else in this doc is still design.
+Steps 1 to 5 of §12 (5b, the physics pieces, is not started). Everything else in this doc is still design.
 
 | Built | Where |
 |---|---|
 | Canvas, structure writer, bake as a datagen provider, `gradlew roomBake [-Proom=<id>]` | `rooms/bake` |
 | Onboarding kit v0: every slot, the wall module, six bays, door, floor, three ceilings, seven props, the moss motif and its depth response | `rooms/kit` |
 | Shell generator: zones from shape ops, envelope, runs, bay rhythm, sockets, pins, `bare`, risers, corner posts, pits | `rooms/shell` |
-| Light fill and validator v0 (identity, sockets, light) | `rooms/bake/Lighting`, `Checks` |
-| Flat renders: plan, four elevations, two sections; `report.txt` and `report.json` | `build/room-review/<layer>/<room>/` |
-| The specimen room, clean and deep | `rooms/content/dev/Specimen` |
-| `/killclaude room load <id> [layer]` and the playground's **Rooms** console | `rooms/RoomCommands`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
-| Real screenshots, v0: the playground self-test stands in each specimen at fixed viewpoints | `KC_SELFTEST_ONLY=rooms`, PLAYGROUND.md |
+| Light fill | `rooms/bake/Lighting` |
+| Bespoke API and markers: spawn, chest, pickup, hint sign, reset button, pit respawn ledge, anchor, camera, controller bindings, `keepClear` | `rooms/def/RoomBuilder`, `Marker` |
+| Room metadata with the ROOMS §1 fields, play bounds, sockets, markers and skins | `data/killclaude/kc_room/<id>.json`, read by `rooms/RoomLibrary` |
+| Validator: identity (and one footprint per wing), sockets, markers, reachability, kit rules, light | `rooms/bake/Checks`, `Reach` |
+| Flat renders: plan with markers and the critical path, four elevations, two sections; `report.txt` and `report.json` | `build/room-review/<layer>/<room>/` |
+| Photo mode: `gradlew roomShots [-Proom=<id>]` | `dev/RoomShots`, `client/dev/RoomShotsClient` |
+| The specimen room, clean and deep, and the **M1 arena rebuilt as a room** | `rooms/content/dev/Specimen`, `Arena` |
+| `/killclaude room load`, `room markers`, `room wave` and the playground's **Rooms** console | `rooms/RoomCommands`, `RoomReview`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
+| Nucleation, part 1: a docs-only evaluation | [research/NUCLEATION.md](research/NUCLEATION.md) |
 
-**Not built yet, though the text below describes it:** markers other than sockets, controllers,
-physics pieces, `link`, `flush`, `keepClear`, `whenKit`, `mood`, `vista`, `reseed`, tall-wall tiers,
-vaulted and beamed ceilings, the `-Player` filter, `roomNew`, `roomShots`, `roomSim`, `roomCheck`,
-connectors, the hijack pass, patches, `skins.png`, and every validator group except the three above.
+**Not built yet, though the text below describes it:** physics markers and pieces, Build Kit
+markers, `vista`, controllers themselves (rooms can bind one, nothing runs it), reset, `link`,
+`flush`, `whenKit`, `mood`, `reseed`, `route`, tall-wall tiers, vaulted and beamed ceilings, the
+`-Player` filter, `roomNew`, `roomSim`, `roomCheck`, connectors, the hijack pass, patches,
+`skins.png`, and the re-skin, physics, construction and hall validator groups.
 
-**Waiting on the user:** the first-look review of the specimen room (§12 step 3).
+**Waiting on the user:** the first-look review of the specimen room (§12 step 3), and a playtest
+of the arena room against the M1 arena (step 5): Rooms console, **Arena room** then **Room wave**.
 
 **The goal:** rooms on a layer look like they belong together, and every room is still its own thing.
 
@@ -314,9 +320,14 @@ file must name it. The validator fails a room that does not.
 ### 4a. The room file
 
 This is a sketch of the target API. For a room file that compiles today, read
-`rooms/content/dev/Specimen.java`: the calls that exist are `zone`, `floor`, `ceiling`, `pit`,
-`dress`, `socket`, `wall(...).pin(...)` and `.bare(...)` in `shape()`, and `set`, `fill`, `clear`,
-`block`, `stairs` and `prop` in `build()`.
+`rooms/content/dev/Arena.java` and `Specimen.java`. The calls that exist:
+- `shape()`: `zone`, `floor`, `ceiling`, `pit`, `flatFloor`, `dress`, `socket`, `wall(...).pin(...)` and `.bare(...)`.
+- `build()`: `set`, `fill`, `clear`, `block`, `stairs`, `prop`, `keepClear`, and the markers
+  `spawn(x, y, z)` with `.air()` or `.turret()`, `chest(x, y, z)` with `.hide()`, `pickup`,
+  `anchor(name, ...)`, `hintSign(x, y, z, facing, key)`, `resetButton(x, y, z, facing)`,
+  `pit(zone, ledgeName, x, y, z)`, `camera(name, x, y, z, lookX, lookY, lookZ)` and
+  `controller(id).bind(role, anchorName)`.
+- Positions are plain `x, y, z` numbers; the sketch's `at(...)` and `box(...)` helpers do not exist.
 
 ```java
 public final class GapA implements RoomDef {
@@ -387,10 +398,15 @@ nothing has to be stripped when a room is stamped and nothing can leak into play
 | Camera | `camera(name, pos, look)` | The review shots (§9) |
 | Vista | `vista(face)` | The dressing pass and the kit's diorama (§7) |
 
+- A marker that takes floor space (spawn, chest, pickup, sign, button, ledge) also keeps dressing
+  off it.
+- `hintSign` and `resetButton` place their block as well as the marker. A sign hangs on the block
+  behind it if there is one, otherwise it stands. A reset button must have a block behind it.
 - A physics body is the exact set of blocks in its box at bake time. There is no flood fill, so
   what moves is never a surprise. Most rooms use the ready physics pieces in §5a, which write
   these markers for them.
-- `/killclaude room markers` draws every marker in the loaded room (dev only).
+- `/killclaude room markers` shows every marker and socket of the loaded room as a floating
+  label, and hides them again (dev only; the playground's **Markers** button).
 
 ### 4d. Puzzle controllers
 
@@ -666,22 +682,45 @@ The review folder holds:
 | Identity | `unique(...)` is set, and no two rooms in a wing share the same footprint |
 | Halls | Stations present, sightlines clear (§6) |
 
-Reachability starts as walk, jump and double jump. Hookshot, wall kick and the rest are added as
-their rooms arrive. Until then those routes are marked by hand with `route(...)` and the report
-says so.
+**Built so far:** identity, sockets, markers, reachability, kit rules and light. The rest of the
+table arrives with its step.
+
+**Reachability as built** (`rooms/bake/Reach`). A flood fill over the blocks a player can stand
+on, from the `in` socket.
+- A move goes to a standing block within 5 blocks, up at most 2 (Double Jump, which everyone has)
+  or down any distance, with a clear lane three blocks high. Without `double_jump` in `requires`:
+  within 3 and up 1.
+- The numbers are a little short of what a player can do, so "reachable" means reachable in play.
+  "Unreachable" may only need a move the model lacks.
+- A fall into a pit zone is not a move.
+- Fails: another socket, a reset button, a respawn ledge or a non-hidden chest that cannot be
+  reached. Warns: a pickup, a hint sign or a ground spawn marker that cannot.
+- A hidden chest is not required to be reachable; the report says when plain movement gets to one.
+- The path from `in` to `out` is drawn on the plan.
+- Hookshot, wall kick and the rest are added as their rooms arrive. Until then those routes are
+  to be marked by hand with `route(...)` (not built yet).
+
+**Kit rules as built.** No block that falls, no fluid, and no block whose id starts with a reserved
+colour (orange, blue, purple, cyan, red). Blocks placed with `block()` are exempt. "Only slot
+blocks" is not checked: kits still use blocks of their own for features and props.
 
 ### 9c. Screenshots
 
 - **Flat renders** (plan, elevations, sections) are drawn by the bake itself from block colours.
   They are instant and need no game.
-- **Real screenshots today (v0)** come from the playground self-test in rooms-only mode
-  ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)): it presses each Rooms button, stands at eight fixed
-  viewpoints in the room and saves a screenshot a second to `run/screenshots/`. About a minute and
-  a half for both specimens. The viewpoints are hard-coded for the specimen room.
-- **Real screenshots, planned** come from a dev-client photo mode: `gradlew roomShots -Proom=<id>`. It
+- **Real screenshots** come from a dev-client photo mode: `gradlew roomShots [-Proom=<id>]`
+  (built). Bake first. For every skin of every chosen room it stamps the room on the playground's
+  review pad, flies a spectator with the HUD hidden to each camera, and saves
+  `shot_<camera>.png` into the review folder: the room's own `camera(...)` markers, one from two
+  blocks inside every socket (`shot_socket_<name>.png`) and one from a high corner
+  (`shot_corner.png`). Three rooms and 22 shots take about a minute. The original plan read: it
   starts the client, stamps the room in a review dimension, flies each `camera(...)` plus a few
   automatic ones (from every socket looking in, and a high corner), saves the PNGs and quits. It
   uses a client window for about a minute per batch.
+- **Nucleation, part 1 done** ([research/NUCLEATION.md](research/NUCLEATION.md), docs only, nothing
+  run). It has a headless renderer, but it does not read binary `.nbt`, has no camera position and
+  no block light. So it cannot replace `roomShots` for views from inside; it may be worth an
+  isometric cutaway later. The original idea read:
 - **Nucleation** ([Schem-at/Nucleation](https://docs.rs/crate/nucleation/latest)) may replace the
   client for most shots. It is a schematic engine that reads structure `.nbt` and renders PNGs
   headlessly from a resource pack. That would make real-texture shots take seconds. It is a render
@@ -725,8 +764,8 @@ bot in a live world, with no kit, sockets, markers or validation.
 | Command | Does |
 |---|---|
 | `gradlew roomNew -Pid=wing/<wing>/<nn>_<name>` | Scaffolds a room file from the template and adds it to `RoomIndex` |
-| `gradlew roomBake [-Proom=<id>] [-Player=<layer>]` | Bakes, validates and writes the review folder. Exit code is non-zero on a fail |
-| `gradlew roomShots -Proom=<id>` | Real screenshots |
+| `gradlew roomBake [-Proom=<id>] [-Player=<layer>]` | Bakes, validates and writes the review folder. Exit code is non-zero on a fail **(built, without `-Player`)** |
+| `gradlew roomShots [-Proom=<id>]` | Real screenshots into the review folder **(built)** |
 | `gradlew roomSim -Proom=<id>` | Runs the room's physics for 30 seconds and reports what moved (§5a) |
 | `gradlew roomCheck` | Bakes everything and runs the layout GameTest |
 
@@ -765,8 +804,8 @@ Ends at the M2 goal: the Onboarding hall plus one wing.
 | 1 | Canvas, `.nbt` writer, datagen bake, `/killclaude room load` **(done)** | A box written in code can be stamped and walked in |
 | 2 | Onboarding kit v0 (slots, wall recipe, four bays, floor, ceiling, light) and the flat renders **(done)** | The kit reads as a lab |
 | 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop **(done; octagon, circle and ellipse are written but no room uses them yet; first look pending)** | First look review with the user |
-| 4 | Photo mode screenshots. Nucleation spike alongside **(v0 through the playground self-test; `roomShots` and the spike not started)** | Agents can judge looks |
-| 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room | Parity with what already plays well |
+| 4 | Photo mode screenshots. Nucleation spike alongside **(done: `roomShots`; the spike is docs-only so far)** | Agents can judge looks |
+| 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room **(done; the arena room awaits a playtest)** | Parity with what already plays well |
 | 5b | **Physics in the kit:** body, joint and path markers into `BodyAssembler`, the first physics pieces (crates, loose cover, platform, seesaw), sweep volumes, `roomSim`. The three M1c test rooms rebuilt as kit rooms | Sable rooms can be authored, reset and checked like any other |
 | 6 | Rough second kit (Workshop greybox) and the collision rule | Re-skin works |
 | 7 | Sockets, connector pieces, party gate, lift, wing chaining, `layer gen` | A chain of rooms can be walked as a party |
@@ -791,8 +830,13 @@ finds a Sable problem, 5b and the physics rooms wait and the rest of the order s
   iron. They need the first-look review, and maybe blocks of our own.
 - **Light fill density.** Onboarding's light floor of 10 hangs about one invisible light per six
   floor blocks. Fine for now; revisit if rooms get large.
-- **Nucleation spike.** Does it read our `.nbt`, render our own blocks from the mod's assets, and
-  run on this machine? Write `docs/research/NUCLEATION.md` with the result.
+- **Nucleation, part 2.** Part 1 is in [research/NUCLEATION.md](research/NUCLEATION.md). The
+  experiment there installs a PyPI package, so it needs the user's go-ahead. Low priority:
+  `roomShots` covers what we need.
+- **Reachability's jump numbers** (§9b) are guesses on the safe side: 2 up and a 4-block gap for
+  Double Jump. Measure the real ones on the playground's moves course and tighten them.
+- **The arena room is 53 wide, the M1 arena 48,** so a door can sit in the middle panel of a wall.
+  If the playtest says it is too big, the fix is a 47-wide room with the doors off centre.
 - **Sable questions for the M1c spike**, which §5a depends on. Answered 2026-11-30; evidence in
   [research/SABLE.md](research/SABLE.md) §7a:
   - Can we set a body's mass ourselves, so skins weigh the same? **Yes** (GameTest).

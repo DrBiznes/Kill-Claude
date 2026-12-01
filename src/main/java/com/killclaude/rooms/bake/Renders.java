@@ -1,5 +1,6 @@
 package com.killclaude.rooms.bake;
 
+import com.killclaude.rooms.def.Marker;
 import com.killclaude.rooms.shell.ShellResult;
 import com.killclaude.rooms.shell.Zone;
 import java.awt.Color;
@@ -77,6 +78,16 @@ public final class Renders {
      * @param overlay draw sockets and zone names (the review plan); off for the 1 px map texture
      */
     public static BufferedImage plan(Canvas c, ShellResult r, int scale, boolean overlay) {
+        return plan(c, r, scale, overlay, java.util.List.of(), java.util.List.of());
+    }
+
+    /**
+     * The review plan with markers and the critical path drawn on. Marker colours: spawns red
+     * (ground), pink (air) and dark red (turret); chests gold, hidden ones brown; pickups green; the
+     * reset button blue; respawn ledges cyan; hint signs white; anchors grey; cameras black. The
+     * path from {@code in} to {@code out} is a green line.
+     */
+    public static BufferedImage plan(Canvas c, ShellResult r, int scale, boolean overlay, java.util.List<Marker> markers, java.util.List<int[]> path) {
         int[][] px = new int[c.sizeX()][c.sizeZ()];
         for (int x = c.minX(); x <= c.maxX(); x++) {
             for (int z = c.minZ(); z <= c.maxZ(); z++) {
@@ -129,6 +140,30 @@ public final class Renders {
             for (ShellResult.ZoneArea area : r.areas) {
                 g.setColor(new Color(0x2060C0));
                 g.drawString(area.zone.name + " y" + area.zone.floor(), (area.minX - c.minX()) * scale + 3 * scale, (area.minZ - c.minZ()) * scale + 4 * scale);
+            }
+            g.setColor(new Color(0x18A040));
+            g.setStroke(new java.awt.BasicStroke(Math.max(1f, scale / 5f)));
+            for (int i = 1; i < path.size(); i++) {
+                int[] a = path.get(i - 1), b = path.get(i);
+                g.drawLine((a[0] - c.minX()) * scale + scale / 2, (a[2] - c.minZ()) * scale + scale / 2,
+                        (b[0] - c.minX()) * scale + scale / 2, (b[2] - c.minZ()) * scale + scale / 2);
+            }
+            for (Marker marker : markers) {
+                int colour = switch (marker.kind) {
+                    case Marker.SPAWN -> marker.mode().equals("air") ? 0xFF70B0 : marker.mode().equals("turret") ? 0x901010 : 0xE02020;
+                    case Marker.CHEST -> marker.hidden() ? 0x8A5A20 : 0xE0A800;
+                    case Marker.PICKUP -> 0x20B020;
+                    case Marker.RESET_BUTTON -> 0x2050E0;
+                    case Marker.RESPAWN -> 0x00B0C0;
+                    case Marker.HINT_SIGN -> 0xFFFFFF;
+                    case Marker.CAMERA -> 0x000000;
+                    default -> 0x808080;
+                };
+                int mx = (marker.x - c.minX()) * scale, mz = (marker.z - c.minZ()) * scale, inset = Math.max(1, scale / 5);
+                g.setColor(Color.BLACK);
+                g.fillOval(mx + inset - 1, mz + inset - 1, scale - 2 * inset + 2, scale - 2 * inset + 2);
+                g.setColor(new Color(colour));
+                g.fillOval(mx + inset, mz + inset, scale - 2 * inset, scale - 2 * inset);
             }
         } catch (RuntimeException e) {
             // No fonts on this machine: the plan is still useful without labels.

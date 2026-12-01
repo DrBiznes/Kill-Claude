@@ -33,6 +33,7 @@ public final class KillClaude {
         com.killclaude.rooms.RoomsModule.init(modBus);
         com.killclaude.run.Locator.init();
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         LOGGER.info("Kill Claude loaded");
     }
 }

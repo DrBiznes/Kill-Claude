@@ -15,6 +15,8 @@ public final class BakeReport {
     public final List<Line> lines = new ArrayList<>();
     /** Free text after the checks: the wall sequences, block counts. */
     public final List<String> notes = new ArrayList<>();
+    /** Standing blocks from the {@code in} socket to {@code out}, drawn on the plan. Empty if there is none. */
+    public List<int[]> criticalPath = List.of();
 
     public BakeReport(String room, String layer) {
         this.room = room;

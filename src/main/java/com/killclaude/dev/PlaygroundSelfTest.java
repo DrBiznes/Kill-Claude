@@ -212,6 +212,12 @@ public final class PlaygroundSelfTest {
             view(45, ox + 40.0, y + 2, oz + 8.5, 90, 0, false); // from the upper level
             view(45, ox + 2.5, y, oz + 2.5, -50, -25, false);   // ceiling, from a corner
         }
+        // The arena room: its markers as labels, then a wave at them.
+        press(buttons, "rooms/room_arena", 80);
+        press(buttons, "rooms/room_markers", 60);
+        press(buttons, "rooms/room_markers", 10);
+        press(buttons, "rooms/room_wave", 80);
+        press(buttons, "enemies/clear", 10);
     }
 
     private static void then(int delay, Consumer<ServerPlayer> action) {

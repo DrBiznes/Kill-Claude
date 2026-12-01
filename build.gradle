@@ -77,6 +77,14 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Photo mode (docs/ROOM_KIT.md §9c): gradlew roomShots [-Proom=<id>]. Bake first.
+        roomShots {
+            client()
+            systemProperty 'killclaude.dev.playground', 'true'
+            systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+        }
+
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
         playgroundServer {
             server()
@@ -165,6 +173,12 @@ tasks.register('roomBake') {
     group = 'kill claude'
     description = 'Bakes rooms to structures, metadata, map textures and build/room-review.'
     dependsOn 'runData'
+}
+
+tasks.register('roomShots') {
+    group = 'kill claude'
+    description = 'Real screenshots of baked rooms into build/room-review (all rooms, or -Proom=<id>). Opens a client window.'
+    dependsOn 'runRoomShots'
 }
 
 tasks.withType(JavaCompile).configureEach {

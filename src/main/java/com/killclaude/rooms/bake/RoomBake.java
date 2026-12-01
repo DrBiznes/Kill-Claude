@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.RoomLibrary;
+import com.killclaude.rooms.def.Marker;
 import com.killclaude.rooms.def.RoomBuilder;
 import com.killclaude.rooms.def.RoomDef;
 import com.killclaude.rooms.def.RoomIndex;
@@ -71,12 +72,20 @@ public final class RoomBake implements DataProvider {
             Path review = Path.of(REVIEW_DIR);
             List<String> failed = new ArrayList<>();
             int baked = 0;
+            java.util.Map<String, String> footprints = new java.util.HashMap<>();
             for (RoomDef def : RoomIndex.all()) {
                 String id = def.meta().id;
                 if (!ONLY.isEmpty() && !ONLY.equals(id)) continue;
                 baked++;
                 try {
-                    if (!bake(def, data, assets, review)) failed.add(id);
+                    Baked result = bake(def, data, assets, review);
+                    if (!result.ok()) failed.add(id);
+                    String wing = def.meta().wing;
+                    if (wing != null) {
+                        // Identity (ROOM_KIT §9b): no two rooms of a wing share a floor plan.
+                        String twin = footprints.put(wing + "#" + result.footprint(), id);
+                        if (twin != null) failed.add(id + " (same footprint as " + twin + " in wing " + wing + ")");
+                    }
                 } catch (IOException | RuntimeException e) {
                     KillClaude.LOGGER.error("[roomBake] {} threw", id, e);
                     failed.add(id + " (" + e + ")");
@@ -88,12 +97,18 @@ public final class RoomBake implements DataProvider {
         });
     }
 
-    /** @return false if a check failed */
-    static boolean bake(RoomDef def, Path data, Path assets, Path review) throws IOException {
+    /**
+     * @param ok        no check failed
+     * @param footprint a hash of the play volume's floor plan, to catch two rooms of one wing with the same shape
+     */
+    record Baked(boolean ok, long footprint) {}
+
+    static Baked bake(RoomDef def, Path data, Path assets, Path review) throws IOException {
         RoomMeta meta = def.meta();
         boolean ok = true;
         JsonObject skins = new JsonObject();
         ShellResult last = null;
+        RoomBuilder lastBuilder = null;
         for (LayerType layer : meta.layers) {
             LayerKit kit = layer.kit();
             long seed = Mix.hash(meta.id.hashCode() * 31L + layer.id().hashCode(), 0, 0, 0);
@@ -102,12 +117,14 @@ public final class RoomBake implements DataProvider {
             Shell shell = new Shell();
             def.shape(shell);
             ShellResult result = ShellGenerator.generate(shell, kit, painter);
-            def.build(new RoomBuilder(painter, result));
-            int props = Dressing.run(result, painter);
+            RoomBuilder builder = new RoomBuilder(painter, result);
+            def.build(builder);
+            int props = Dressing.run(result, painter, builder.keepClearBoxes());
             int lamps = new Lighting(canvas).fill(result, kit.lightFloor());
-            BakeReport report = Checks.run(meta, layer.id(), kit, canvas, result, props, lamps);
+            BakeReport report = Checks.run(meta, layer.id(), kit, canvas, result, builder, props, lamps);
             ok &= !report.failed();
             last = result;
+            lastBuilder = builder;
 
             write(data.resolve("structure/room/" + layer.id() + "/" + meta.id + ".nbt"), StructureWriter.write(canvas));
             write(assets.resolve("textures/gui/map/rooms/" + layer.id() + "/" + meta.id + ".png"), Renders.png(Renders.plan(canvas, result, 1, false)));
@@ -115,7 +132,7 @@ public final class RoomBake implements DataProvider {
             Path folder = review.resolve(layer.id()).resolve(meta.id);
             write(folder.resolve("report.txt"), report.text().getBytes(StandardCharsets.UTF_8));
             write(folder.resolve("report.json"), GSON.toJson(report.json()).getBytes(StandardCharsets.UTF_8));
-            write(folder.resolve("plan.png"), Renders.png(Renders.plan(canvas, result, REVIEW_SCALE, true)));
+            write(folder.resolve("plan.png"), Renders.png(Renders.plan(canvas, result, REVIEW_SCALE, true, builder.markers(), report.criticalPath)));
             for (Direction side : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
                 write(folder.resolve("elev_" + side.getName() + ".png"), Renders.png(Renders.elevation(canvas, result, side, REVIEW_SCALE)));
             }
@@ -134,28 +151,72 @@ public final class RoomBake implements DataProvider {
             skin.add("size", ints(canvas.sizeX(), canvas.sizeY(), canvas.sizeZ()));
             skins.add(layer.id(), skin);
         }
+        if (last == null) throw new IllegalStateException("The room lists no layer types");
 
+        // The ROOMS §1 fields, then what the game needs to use the room: play bounds, sockets, markers, skins.
         JsonObject json = new JsonObject();
         json.addProperty("id", meta.id);
-        json.addProperty("type", meta.type);
-        JsonArray layers = new JsonArray();
-        meta.layers.forEach(layer -> layers.add(layer.id()));
-        json.add("layers", layers);
+        json.addProperty("type", meta.type.id());
+        if (meta.wing != null) {
+            json.addProperty("wing", meta.wing);
+            json.addProperty("slot", meta.slot);
+            json.addProperty("alt", meta.alt);
+        }
+        json.add("layers", strings(meta.layers.stream().map(LayerType::id).toList()));
+        json.add("requires", strings(meta.requires));
+        json.add("teaches", strings(meta.teaches));
+        json.add("players", ints(meta.minPlayers, meta.maxPlayers));
+        json.addProperty("difficulty", meta.difficulty);
+        json.add("hints", strings(meta.hints));
         json.addProperty("depth", meta.depth);
         json.addProperty("unique", meta.unique);
+
+        int[] play = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        long footprint = 0;
+        for (ShellResult.ZoneArea area : last.areas) {
+            play[0] = Math.min(play[0], area.minX);
+            play[1] = Math.min(play[1], area.zone.lo());
+            play[2] = Math.min(play[2], area.minZ);
+            play[3] = Math.max(play[3], area.maxX);
+            play[4] = Math.max(play[4], area.zone.ceiling() - 1);
+            play[5] = Math.max(play[5], area.maxZ);
+        }
+        for (ShellResult.ZoneArea area : last.areas) {
+            // Order-free, and relative to the play volume's corner, so the same shape hashes the same anywhere.
+            for (int[] column : area.columns) footprint += Mix.hash(0x5EED, column[0] - play[0], 0, column[1] - play[2]);
+        }
+        json.add("play", ints(play));
+
         JsonObject sockets = new JsonObject();
-        if (last != null) {
-            for (ShellResult.Socket socket : last.sockets) {
-                JsonObject entry = new JsonObject();
-                entry.add("pos", ints(socket.x(), socket.y(), socket.z()));
-                entry.addProperty("facing", socket.facing().getName());
-                sockets.add(socket.name(), entry);
-            }
+        for (ShellResult.Socket socket : last.sockets) {
+            JsonObject entry = new JsonObject();
+            entry.add("pos", ints(socket.x(), socket.y(), socket.z()));
+            entry.addProperty("facing", socket.facing().getName());
+            sockets.add(socket.name(), entry);
         }
         json.add("sockets", sockets);
+
+        JsonArray markers = new JsonArray();
+        for (Marker marker : lastBuilder.markers()) {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("kind", marker.kind);
+            if (marker.name != null) entry.addProperty("name", marker.name);
+            entry.add("pos", ints(marker.x, marker.y, marker.z));
+            if (marker.facing != null) entry.addProperty("facing", marker.facing.getName());
+            marker.data.forEach((key, value) -> entry.add(key, GSON.toJsonTree(value)));
+            markers.add(entry);
+        }
+        json.add("markers", markers);
+        if (!lastBuilder.controllers().isEmpty()) json.add("controllers", GSON.toJsonTree(lastBuilder.controllers()));
         json.add("skins", skins);
         write(data.resolve(RoomLibrary.FOLDER + "/" + meta.id + ".json"), (GSON.toJson(json) + "\n").getBytes(StandardCharsets.UTF_8));
-        return ok;
+        return new Baked(ok, footprint);
+    }
+
+    private static JsonArray strings(List<String> values) {
+        JsonArray array = new JsonArray();
+        values.forEach(array::add);
+        return array;
     }
 
     private static JsonArray ints(int... values) {

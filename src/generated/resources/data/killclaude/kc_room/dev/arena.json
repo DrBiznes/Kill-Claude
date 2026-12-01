@@ -1,0 +1,389 @@
+{
+  "id": "dev/arena",
+  "type": "combat",
+  "layers": [
+    "onboarding"
+  ],
+  "requires": [
+    "double_jump"
+  ],
+  "teaches": [],
+  "players": [
+    1,
+    4
+  ],
+  "difficulty": 1,
+  "hints": [],
+  "depth": 0.0,
+  "unique": "The M1 test arena as a room: a marked spawn ring around four tall pillars",
+  "play": [
+    0,
+    0,
+    0,
+    52,
+    11,
+    52
+  ],
+  "sockets": {
+    "in": {
+      "pos": [
+        26,
+        0,
+        56
+      ],
+      "facing": "south"
+    },
+    "out": {
+      "pos": [
+        26,
+        0,
+        -4
+      ],
+      "facing": "north"
+    }
+  },
+  "markers": [
+    {
+      "kind": "spawn",
+      "pos": [
+        42,
+        0,
+        26
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        41,
+        0,
+        32
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        37,
+        0,
+        37
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        32,
+        0,
+        41
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        26,
+        0,
+        42
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        20,
+        0,
+        41
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        15,
+        0,
+        37
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        11,
+        0,
+        32
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        10,
+        0,
+        26
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        11,
+        0,
+        20
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        15,
+        0,
+        15
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        20,
+        0,
+        11
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        26,
+        0,
+        10
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        32,
+        0,
+        11
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        37,
+        0,
+        15
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        41,
+        0,
+        20
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        36,
+        5,
+        30
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        30,
+        5,
+        36
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        22,
+        5,
+        36
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        16,
+        5,
+        30
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        16,
+        5,
+        22
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        22,
+        5,
+        16
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        30,
+        5,
+        16
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        36,
+        5,
+        22
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        5,
+        0,
+        5
+      ],
+      "mode": "turret"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        5,
+        0,
+        47
+      ],
+      "mode": "turret"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        47,
+        0,
+        5
+      ],
+      "mode": "turret"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        47,
+        0,
+        47
+      ],
+      "mode": "turret"
+    },
+    {
+      "kind": "pickup",
+      "pos": [
+        14,
+        0,
+        26
+      ]
+    },
+    {
+      "kind": "pickup",
+      "pos": [
+        38,
+        0,
+        26
+      ]
+    },
+    {
+      "kind": "chest",
+      "pos": [
+        26,
+        0,
+        4
+      ]
+    },
+    {
+      "kind": "chest",
+      "pos": [
+        32,
+        4,
+        32
+      ],
+      "hidden": true
+    },
+    {
+      "kind": "camera",
+      "name": "hero",
+      "pos": [
+        26,
+        3,
+        48
+      ],
+      "look": [
+        26,
+        2,
+        26
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "corner",
+      "pos": [
+        3,
+        9,
+        3
+      ],
+      "look": [
+        26,
+        0,
+        26
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "pillars",
+      "pos": [
+        14,
+        2,
+        26
+      ],
+      "look": [
+        33,
+        2,
+        26
+      ]
+    }
+  ],
+  "skins": {
+    "onboarding": {
+      "structure": "killclaude:room/onboarding/dev/arena",
+      "origin": [
+        -4,
+        -3,
+        -4
+      ],
+      "size": [
+        61,
+        18,
+        61
+      ]
+    }
+  }
+}

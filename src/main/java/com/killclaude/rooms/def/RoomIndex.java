@@ -1,5 +1,6 @@
 package com.killclaude.rooms.def;
 
+import com.killclaude.rooms.content.dev.Arena;
 import com.killclaude.rooms.content.dev.Specimen;
 import java.util.List;
 
@@ -10,6 +11,7 @@ public final class RoomIndex {
     public static List<RoomDef> all() {
         return List.of(
                 new Specimen("dev/specimen", 0.0f, 0.0f),
-                new Specimen("dev/specimen_deep", 1.0f, 1.0f));
+                new Specimen("dev/specimen_deep", 1.0f, 1.0f),
+                new Arena());
     }
 }

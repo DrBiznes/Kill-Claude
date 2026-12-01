@@ -48,7 +48,7 @@ player, purple physics, orange platforms.
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
-| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing). Each stamps a baked room and puts you inside its door |
+| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room): each stamps a baked room and puts you inside its door. Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
 **The rooms** (M2a, [../ROOM_KIT.md](../ROOM_KIT.md)). A Rooms button stamps a baked room north of
 the moves course, replacing the last one, and puts you two blocks inside its `in` door.
@@ -58,6 +58,15 @@ the moves course, replacing the last one, and puts you two blocks inside its `in
 - **Specimen (deep)** is the same room at depth 1.0, the capstone end of a wing: moss up the
   walls, moss carpet along them, overgrown planters, some ceiling panels out, and automatic
   dressing on.
+- The **arena room** is the M1 arena rebuilt with the kit: the spawn ring, four tall pillars, low
+  cover on the axes, glass-topped blocks further out, under a skylight. The playtest question is
+  whether it plays like the open arena south of the hub.
+- **Room wave** spawns 6 Tokens on ground markers, 2 Cursors on air markers and a Spinner on a
+  turret marker, never within six blocks of you. It stands in for the Pacer. The Enemies console's
+  **Clear** removes them; its other buttons still spawn in the open arena.
+- **Markers** shows every marker and socket of the loaded room as a floating label; press again to
+  hide them.
+- Loading a room clears the enemies and the labels of the last one.
 - Walk out of either door to get back to the hub: the south door faces it.
 - The buttons load what is baked. After changing a kit or a room, run `gradlew roomBake` and
   restart the playground.
@@ -155,9 +164,11 @@ came to rest. That says whether riding works at all. It does not say how riding 
 $env:KC_PLAYGROUND_SELFTEST='1'; $env:KC_SELFTEST_ONLY='rooms'; .\gradlew.bat runPlayground
 ```
 
-It presses both Rooms buttons and stands at eight fixed viewpoints in each room (from the door,
-the bay catalogue, the steps, the props, the upper level, the ceiling). About a minute and a half.
-Bake first (`gradlew roomBake`).
+It presses every Rooms button: the two specimens with eight fixed viewpoints each, then the arena
+room with its markers and a wave. About two minutes. Bake first (`gradlew roomBake`).
+
+For clean review pictures of rooms, use `gradlew roomShots` instead (ROOM_KIT §9c): no HUD, the
+room's own cameras, saved next to the bake's report.
 
 ## Not there yet
 

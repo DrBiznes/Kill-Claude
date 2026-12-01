@@ -20,6 +20,7 @@ public final class Specimen implements RoomDef {
     private final String id;
     private final float depth;
     private final float dress;
+    private Zone pit;
 
     /**
      * @param depth 0.0 for the kit as it looks by the hall, 1.0 for the capstone end
@@ -41,7 +42,7 @@ public final class Specimen implements RoomDef {
     public void shape(Shell s) {
         Zone main = s.zone("main", Shape.rect(30, 17)).floor(0).ceiling(7, Roles.Ceiling.COFFERED).dress(dress);
         Zone upper = s.zone("upper", Shape.rect(12, 17).at(30, 0)).floor(2).ceiling(9, Roles.Ceiling.SKYLIGHT).dress(dress);
-        s.zone("pit", Shape.rect(6, 5).at(12, 5)).floor(0).ceiling(7, Roles.Ceiling.COFFERED).pit(4);
+        pit = s.zone("pit", Shape.rect(6, 5).at(12, 5)).floor(0).ceiling(7, Roles.Ceiling.COFFERED).pit(4);
 
         s.socket("in", main, Direction.SOUTH, 13);
         s.socket("out", upper, Direction.EAST, 7);
@@ -57,6 +58,13 @@ public final class Specimen implements RoomDef {
 
     @Override
     public void build(RoomBuilder b) {
+        b.pit(pit, "south_ledge", 14, 0, 11);
+        b.camera("door", 14, 2, 15, 14, 2, 0);
+        b.camera("bays_left", 8, 2, 12, 8, 3, -1);
+        b.camera("bays_right", 22, 2, 12, 22, 3, -1);
+        b.camera("props", 14, 2, 3, 14, 1, 17);
+        b.camera("upper", 40, 4, 8, 0, 1, 8);
+
         // Two steps up to the upper level, three wide.
         for (int z = 7; z <= 9; z++) {
             b.stairs(28, 0, z, Direction.EAST);
