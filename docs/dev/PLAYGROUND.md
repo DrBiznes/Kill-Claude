@@ -48,7 +48,7 @@ player, purple physics, orange platforms.
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
-| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room): each stamps a baked room and puts you inside its door. Then the same three again in the **Workshop skin**. Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
+| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
 **The rooms** (M2a, [../ROOM_KIT.md](../ROOM_KIT.md)). A Rooms button stamps a baked room north of
 the moves course, replacing the last one, and puts you two blocks inside its `in` door.
@@ -57,11 +57,24 @@ the moves course, replacing the last one, and puts you two blocks inside its `in
   pit, a split level with two steps, a coffered ceiling and a skylight.
 - **The walls changed on 2026-11-30:** dark panels (gray concrete, smooth basalt) in the white
   quartz frame, after the first look found white on white too flat.
-- The three **Workshop skin** buttons load the same rooms built from the second kit: copper
+- **The Workshop skin** (press a room's button a second time) is the same room built from the second kit: copper
   frames, deepslate panels, grates for glass, copper bulbs. It is a greybox, there to show that a
   room re-skins and still plays the same, so judge "is it the same room" and not "is it pretty".
   Every ledge, step, prop and bit of floor litter is in the same place in both skins; the bake
   fails if one block collides differently (ROOM_KIT §5).
+- **The physics rooms** (ROOM_KIT §5a; built 2026-12-01, not played yet). Their crates, lift and
+  seesaw are real Sable bodies built from the room's markers. **Reset room**, or the stone button
+  inside the two puzzle rooms, puts everything back.
+  - **Push room:** the ledge is three blocks up, one more than a double jump. Walk into the crate
+    to push it to the ledge and climb it. The seesaw with a crate on its far end is meant as a
+    second way up. No tool needed.
+  - **Tool Use room:** the ledge is four up, so it takes two crates stacked, and the crates sit on
+    pillars. The room puts Tool Use in your inventory: pull the crates down (hold RMB) and stack
+    them at the ledge. The iron cube is too heavy to lift; it can be dragged.
+  - **Lift arena:** a combat room with loose crates for cover and a lift up to a gallery where the
+    turrets stand. Press **Room wave** for enemies. Crates can be pushed, shoved and thrown.
+  - What to look for: does pushing a crate feel controllable, does a crate stay where you put it,
+    is the lift smooth to ride and to step on and off, do enemies cope with crates in the way.
 - **Specimen (deep)** is the same room at depth 1.0, the capstone end of a wing: moss up the
   walls, moss carpet along them, overgrown planters, some ceiling panels out, and automatic
   dressing on.
@@ -186,10 +199,12 @@ came to rest. That says whether riding works at all. It does not say how riding 
 $env:KC_PLAYGROUND_SELFTEST='1'; $env:KC_SELFTEST_ONLY='rooms'; .\gradlew.bat runPlayground
 ```
 
-It presses every Rooms button: the two specimens in both skins with eight fixed viewpoints each,
-then the arena room in both skins with its markers and a wave. After each load it logs
-`[selftest] PASS rooms/<button>` if the right room is on the pad in the right skin with the
-player inside it. About four minutes. Bake first (`gradlew roomBake`).
+It presses every Rooms button, each twice for the two skins: the two specimens with eight fixed
+viewpoints each, the arena room with its markers and a wave, then the three physics rooms. After
+each load it logs `[selftest] PASS rooms/<button>` if the right room is on the pad in the right
+skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
+bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
+each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a
@@ -200,8 +215,9 @@ room's own cameras, saved next to the bake's report.
 
 ## Not there yet
 
-- The three M1c test rooms are not built: they come as kit rooms with ROOM_KIT step 5b
-  ([TECH_ARCHITECTURE.md](../TECH_ARCHITECTURE.md) §9). No Weight Cube or barrel items yet.
+- Crates and the heavy cube are oak planks and an iron block: stand-ins until we have blocks of
+  our own. No barrels yet.
+- The puzzle rooms have no door logic: nothing locks or opens, the ledge and its door are the goal.
 - No target dummy or DPS readout.
 - The old `killclaude:arena` dimension and its stash still exist for testing entry and exit from a
   survival world. The playground replaces it for everyday playtests.

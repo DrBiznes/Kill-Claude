@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
  * <ul>
  * <li>{@code load <id> [layer]} stamps a baked room on the review pad and puts the player inside its {@code in} socket</li>
  * <li>{@code markers} shows or hides the loaded room's markers as floating labels</li>
+ * <li>{@code reset} puts the loaded room and its physics bodies back as baked</li>
  * <li>{@code wave} spawns a test wave at the loaded room's spawn markers</li>
  * </ul>
  */
@@ -33,6 +34,7 @@ public final class RoomCommands {
                                         .then(Commands.argument("layer", StringArgumentType.word())
                                                 .executes(ctx -> load(ctx, StringArgumentType.getString(ctx, "layer"))))))
                         .then(Commands.literal("markers").executes(RoomCommands::markers))
+                        .then(Commands.literal("reset").executes(RoomCommands::reset))
                         .then(Commands.literal("wave").executes(RoomCommands::wave))));
     }
 
@@ -71,6 +73,19 @@ public final class RoomCommands {
         source.sendSuccess(() -> shown > 0
                 ? Component.translatable("killclaude.room.markers.shown", shown, loaded.room().id())
                 : Component.translatable("killclaude.room.markers.hidden"), true);
+        return 1;
+    }
+
+    private static int reset(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        RoomReview.Loaded loaded = loaded(source);
+        if (loaded == null) return 0;
+        int bodies = RoomReview.reset(source.getLevel(), loaded);
+        if (bodies < 0) {
+            source.sendFailure(Component.translatable("killclaude.room.error.structure", loaded.skin().structure().toString()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("killclaude.room.reset", loaded.room().id(), bodies), true);
         return 1;
     }
 

@@ -4,9 +4,10 @@ How rooms, halls and connectors get built. Decided 2026-11-30 (user + Claude). T
 design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6.
 §12 is the build order; §0 says what exists today.
 
-## 0. What is built (2026-11-30)
+## 0. What is built (2026-12-01)
 
-Steps 1 to 6 of §12 (5b, the physics pieces, is not started but is next and no longer blocked). Everything else in this doc is still design.
+Steps 1 to 6 of §12, including 5b, the physics pieces (2026-12-01; what of §5a exists is listed
+there under "As built"). Everything else in this doc is still design.
 
 | Built | Where |
 |---|---|
@@ -16,21 +17,27 @@ Steps 1 to 6 of §12 (5b, the physics pieces, is not started but is next and no 
 | **Shape is the room's, looks are the kit's** (§5): the shape seed, the fixed module numbers and bay weights, the prop moulds, the shared motif cells | `rooms/kit/LayerKit`, `Painter.shapeRoll` |
 | Shell generator: zones from shape ops, envelope, runs, bay rhythm, sockets, pins, `bare`, risers, corner posts, pits | `rooms/shell` |
 | Light fill | `rooms/bake/Lighting` |
-| Bespoke API and markers: spawn, chest, pickup, hint sign, reset button, pit respawn ledge, anchor, camera, controller bindings, `keepClear` | `rooms/def/RoomBuilder`, `Marker` |
+| Bespoke API and markers: spawn, chest, pickup, hint sign, reset button, pit respawn ledge, anchor, camera, controller bindings, `keepClear`, `route` | `rooms/def/RoomBuilder`, `Marker` |
+| **Physics in rooms** (§5a): body, hinge and path markers; the pieces `crate`, `crates`, `weight`, `looseCover`, `lift`, `shuttle`, `seesaw`; sweep volumes | `rooms/def/Phys`, `RoomBuilder.body` / `hinge` / `shuttle` |
+| **Bodies at runtime:** built from the markers when a room is stamped, removed and rebuilt by a reset | `physics/BodyAssembler`, `rooms/RoomReview.reset` |
+| **Physics validator group** and `gradlew roomSim [-Proom=<id>]` (GameTest `roomPhysicsSim`, writes `sim.txt`) | `rooms/bake/PhysicsChecks`, `dev/RoomGameTests` |
+| **The three physics test rooms**, each in both skins | `rooms/content/dev/PhysLedge` (`dev/phys_push`, `dev/phys_tool`), `PhysArena` (`dev/phys_arena`) |
 | Room metadata with the ROOMS §1 fields, play bounds, sockets, markers and skins | `data/killclaude/kc_room/<id>.json`, read by `rooms/RoomLibrary` |
-| Validator: identity (and one footprint per wing), sockets, markers, reachability, kit rules, light, **re-skin** | `rooms/bake/Checks`, `Reach`, `Reskin` |
+| Validator: identity (and one footprint per wing), sockets, markers, reachability, kit rules, light, **re-skin**, **physics** | `rooms/bake/Checks`, `Reach`, `Reskin`, `PhysicsChecks` |
 | Flat renders: plan with markers and the critical path, four elevations, two sections, `skins.png`; `report.txt` and `report.json` | `build/room-review/<layer>/<room>/` |
 | `-Player=<layer>` on the bake | `rooms/bake/RoomBake` |
 | Photo mode: `gradlew roomShots [-Proom=<id>]` | `dev/RoomShots`, `client/dev/RoomShotsClient` |
 | The specimen room, clean and deep, and the **M1 arena rebuilt as a room**, each baked in both skins | `rooms/content/dev/Specimen`, `Arena` |
-| `/killclaude room load`, `room markers`, `room wave` and the playground's **Rooms** console | `rooms/RoomCommands`, `RoomReview`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
+| `/killclaude room load`, `room reset`, `room markers`, `room wave` and the playground's **Rooms** console | `rooms/RoomCommands`, `RoomReview`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
 | Nucleation, part 1: a docs-only evaluation | [research/NUCLEATION.md](research/NUCLEATION.md) |
 
-**Not built yet, though the text below describes it:** physics markers and pieces, Build Kit
-markers, `vista`, controllers themselves (rooms can bind one, nothing runs it), reset, `link`,
-`flush`, `whenKit`, `mood`, `reseed`, `route`, tall-wall tiers, vaulted and beamed ceilings,
-`roomNew`, `roomSim`, `roomCheck`, connectors, the hijack pass, patches, and the physics,
-construction and hall validator groups.
+**Not built yet, though the text below describes it:** Build Kit markers, `vista`, controllers
+themselves (rooms can bind one, nothing runs it; reset exists only on the review pad), `link`,
+`flush`, `whenKit`, `mood`, `reseed`, tall-wall tiers, vaulted and beamed ceilings, `roomNew`,
+`roomCheck`, connectors, the hijack pass, patches, and the construction and hall validator
+groups. Of §5a: the pieces `ring`, `swing`, `counterweight`, `domino`, `drawbridge`, `tiltFloor`,
+`barrels`; `WELD` and `ROPE` joints; telegraphs; bodies that sleep until the party enters; crate
+and weight blocks of our own.
 
 **The user's review, 2026-11-30** (first look at the specimen room, arena playtest):
 - **Walls:** white on white was too flat. The user's reference was sculk panels in white frames and
@@ -454,9 +461,10 @@ nothing has to be stripped when a room is stamped and nothing can leak into play
 | Reset button | `resetButton(pos, facing)` | The room's controller |
 | Pit and respawn ledge | `pit(zone, respawnAt(...))` | The pit rule (ROOMS §6a) |
 | Named anchor | `anchor(name, pos)` | Controllers |
-| Physics body | `body(name, box).dynamic()` / `.kinematic()`, with `.mass(n)`, `.sweep(box)`, `.telegraph(...)` | `physics/BodyAssembler` |
-| Physics joint | `joint(HINGE, bodyA, bodyB, pos, axis)`, `WELD`, `ROPE` | `physics/BodyAssembler` |
-| Physics path | `path(name, body, waypoints…).speed(…)` | `physics/KinematicMover` |
+| Physics body | `body(name, box)`, loose by default; `.kinematic()`, `.mass(n)`, `.sweep(box)` **(built)**; `.telegraph(...)` (not built) | `physics/BodyAssembler` |
+| Physics joint | `hinge(body, pos, axis)`: a hinge to the world **(built)**. Body-to-body joints, `WELD`, `ROPE` (not built) | `physics/BodyAssembler` |
+| Physics path | `shuttle(body, from, to, speed, dwell)`: there and back between two offsets **(built)**. Waypoint paths and turntables in rooms (not built; `KinematicMover` has the turntable) | `physics/KinematicMover` |
+| Route | `route(from, to)`: tells the reachability check about a move it cannot model, one way **(built)** | The validator (§9b) |
 | Build Kit blocks | `buildable(box)`, `buildSurface(box)` | The Build Kit, reset |
 | Camera | `camera(name, pos, look)` | The review shots (§9) |
 | Vista | `vista(face)` | The dressing pass and the kit's diorama (§7) |
@@ -616,6 +624,38 @@ again from the template (§4d). No physics state can make a room unsolvable.
   draws bodies, joints, paths and sweep volumes. An agent can see what moved without watching.
 - Photo mode takes its shots at two moments of a path, so a screenshot shows a platform at both
   ends of its travel.
+
+**As built (step 5b, 2026-12-01).**
+
+| Part | What exists |
+|---|---|
+| Markers | `body`, `joint` (a hinge to the world) and `path` (a shuttle between two offsets) are entries in the room's metadata like any other marker. A body marker carries its box, `motion`, `mass`, block count and sweep volume |
+| Pieces (`rooms/def/Phys`) | `crate`, `crates` (a stack), `weight`, `looseCover`, `lift`, `shuttle`, `seesaw`. The rest of the table above is not built |
+| Loose objects | Oak planks (mass 0.5: Tool Use lifts it, walking pushes it) and an iron block (mass 3: drag or slow push only). **Stand-ins**, placed with `block()` so they are the same in every skin. Blocks of our own come later |
+| A lift's deck | Replaces the floor blocks it stands in, so walking on is level. It runs from 0.05 above its rest pose to its full rise. A shuttle's deck stops 0.2 short of each dock |
+| A seesaw | The plank is the **top** half of its blocks, half a block clear of the pin. Lying on the pin it could not tilt (found by `roomSim`) |
+| `BodyAssembler` | Builds every body right after a room is stamped: the non-air blocks in the marker's box (the bake's invisible lights are skipped), then mass, hinge, path. Tracked in `PhysicsRegistry` under the room's owner string |
+| Reset | `RoomReview.reset`: bodies out, the room stamped again, bodies built again. On the review pad only (the **Reset room** button, and a room's own stone button). Rooms in a run get it with controllers (§4d) |
+| Sweep volumes | Dressing stays out of them. The bake fails anything solid inside one that is not the body or a block the piece allowed (a seesaw's pin). `flush` walls are not built: a pilaster in a sweep volume is a bake failure to fix by moving the piece |
+| `route` | A lift and a shuttle tell the reachability check where a rider gets to. A puzzle that is solved by moving a crate marks the climb by hand |
+| Bake checks (`rooms/bake/PhysicsChecks`) | Names unique; joints and paths name a body; each body has blocks, at most 64, in one connected piece, inside the play volume, with a mass; no block in two bodies; at most 12 dynamic bodies; a driven body has a path and a hinged or driven one a sweep volume; sweep volumes clear of blocks, floor markers and sockets; no ground spawn on any body; bodies, joints and paths identical in every skin. Warns if a loose body rests on nothing |
+| `roomSim` | GameTest `roomPhysicsSim`: every baked room with bodies, first skin, 30 seconds, chunks forced. Fails if a body vanishes, leaves the room, leaves its sweep volume (one block of slack), a driven body does not get to the far end of its path, or the bodies are not all back after a reset. Writes `sim.txt` beside the bake's report: centre, distance moved, speed and tilt of every body at 0, 5, 15 and 30 seconds |
+| The plan render | Body boxes in magenta (driven ones violet), sweep volumes as a thin outline, hinges as a magenta dot |
+
+- **Not built:** telegraphs and hazards, `allowsEvent`, sleeping until the party enters, photo mode
+  at two moments of a path, joints between two bodies, walker spawns on a body that holds still
+  (the bake refuses a ground spawn on any body for now).
+- **The budget counts every loose crate.** The lift arena's nine cover spots, three of them stacked
+  two high, are exactly 12 bodies. If arenas want more loose cover than that, raise the budget
+  after measuring; do not weld crates together.
+
+**The three test rooms** (TECH §9, M1c slice 4), all in both skins:
+
+| Room | What it tests | How it is solved |
+|---|---|---|
+| `dev/phys_push` (puzzle, tool-free) | Pushing a body by walking; a hinged body | The ledge is 3 up, one more than a double jump. Push the crate to the ledge's face and climb it. A seesaw with a crate on its far end is meant as a second way up |
+| `dev/phys_tool` (puzzle, needs `tool_use`) | Grab, carry, stack, drag | The ledge is 4 up: two crates stacked. The crates stand on pillars too high to jump onto, so only Tool Use gets them. An iron cube that can only be dragged is the other possible bottom step |
+| `dev/phys_arena` (combat) | Loose cover in a fight; a lift with riders; `looseCover` | A lift is the only way up to the gallery where the turret markers and a hidden chest are |
 
 **Connectors and gates.** The Onboarding lift (§7d) becomes a real kinematic platform once
 platforms with riders are proven in M1c. Connector pieces may carry a physics piece of their own
@@ -781,8 +821,9 @@ The review folder holds:
 | Identity | `unique(...)` is set, and no two rooms in a wing share the same footprint |
 | Halls | Stations present, sightlines clear (§6) |
 
-**Built so far:** identity, sockets, markers, reachability, kit rules, light and re-skin (across
-skins; §5 says how). The rest of the table arrives with its step.
+**Built so far:** identity, sockets, markers, reachability, kit rules, light, re-skin (across
+skins; §5 says how) and physics (§5a "As built" lists the checks; telegraphs are not checked).
+The rest of the table arrives with its step.
 
 **Reachability as built** (`rooms/bake/Reach`). A flood fill over the blocks a player can stand
 on, from the `in` socket.
@@ -797,7 +838,9 @@ on, from the `in` socket.
 - A hidden chest is not required to be reachable; the report says when plain movement gets to one.
 - The path from `in` to `out` is drawn on the plan.
 - Hookshot, wall kick and the rest are added as their rooms arrive. Until then those routes are
-  to be marked by hand with `route(...)` (not built yet).
+  marked by hand with `route(from, to)` (built 2026-12-01): one way, from a standing block to a
+  place the flood then carries on from. The report says how many routes the flood used. A lift
+  and a shuttle mark their own.
 
 **Kit rules as built.** No block that falls, no fluid, and no block whose id starts with a reserved
 colour (orange, blue, purple, cyan, red). Blocks placed with `block()` are exempt. "Only slot
@@ -865,7 +908,7 @@ bot in a live world, with no kit, sockets, markers or validation.
 | `gradlew roomNew -Pid=wing/<wing>/<nn>_<name>` | Scaffolds a room file from the template and adds it to `RoomIndex` |
 | `gradlew roomBake [-Proom=<id>] [-Player=<layer>]` | Bakes, validates and writes the review folder. Exit code is non-zero on a fail **(built)**. `-Player` writes one skin's files and skips rooms without that skin; every skin is still built in memory, so the re-skin check runs |
 | `gradlew roomShots [-Proom=<id>]` | Real screenshots into the review folder **(built)** |
-| `gradlew roomSim -Proom=<id>` | Runs the room's physics for 30 seconds and reports what moved (§5a) |
+| `gradlew roomSim [-Proom=<id>]` | Runs the physics of every baked room that has bodies (or one) for 30 seconds and writes `sim.txt` into the review folder **(built)**. It is one of the game tests, so the others run with it: about five minutes. Bake first |
 | `gradlew roomCheck` | Bakes everything and runs the layout GameTest |
 
 **What an agent reads:**
@@ -905,7 +948,7 @@ Ends at the M2 goal: the Onboarding hall plus one wing.
 | 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop **(done; octagon, circle and ellipse are written but no room uses them yet; first look done 2026-11-30, see §0)** | First look review with the user |
 | 4 | Photo mode screenshots. Nucleation spike alongside **(done: `roomShots`; the spike is docs-only so far)** | Agents can judge looks |
 | 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room **(done; playtested 2026-11-30 and made smaller, 47 wide)** | Parity with what already plays well |
-| 5b | **Physics in the kit:** body, joint and path markers into `BodyAssembler`, the first physics pieces (crates, loose cover, platform, seesaw), sweep volumes, `roomSim`. The three M1c test rooms rebuilt as kit rooms | Sable rooms can be authored, reset and checked like any other |
+| 5b | **Physics in the kit:** body, joint and path markers into `BodyAssembler`, the first physics pieces (crates, loose cover, platform, seesaw), sweep volumes, `roomSim`. The three M1c test rooms rebuilt as kit rooms **(done 2026-12-01; §5a "As built"; not played yet)** | Sable rooms can be authored, reset and checked like any other |
 | 6 | Rough second kit (Workshop greybox) and the collision rule **(done 2026-11-30: §2e, §5; every dev room bakes in both skins and passes the re-skin check)** | Re-skin works |
 | 7 | Sockets, connector pieces, party gate, lift, wing chaining, `layer gen` | A chain of rooms can be walked as a party |
 | 8 | `roomNew`, `AGENTS.md`, `ROOM_AUTHORING.md`, the Hookshot wing brief | Another agent can write a room unaided |
@@ -914,9 +957,8 @@ Ends at the M2 goal: the Onboarding hall plus one wing.
 | 11 | Patch and note commands. Map PNGs into minimap v0 | The tweak loop and the map |
 | 12 | Wings two and three | The full Onboarding layer |
 
-**Step 5b is next (user, 2026-12-01: Sable is a first-class priority).** M1c slices 1 and 2
-(player push, physics damage, the Tool Use grab) are built, so nothing blocks it any more. It goes
-ahead of step 7.
+**Step 5b went ahead of step 7 (user, 2026-12-01: Sable is a first-class priority)** and is done.
+Step 7 is next, unless the playtest of the three physics rooms asks for more pieces first.
 
 M1c (the Sable slice) comes before M2, so step 5b builds on a proven `physics` module. If M1c
 finds a Sable problem, 5b and the physics rooms wait and the rest of the order still stands.
@@ -943,6 +985,16 @@ finds a Sable problem, 5b and the physics rooms wait and the rest of the order s
 - **The arena room is 47 wide** (user, 2026-11-30: 53 was too big). Its doors are three blocks off
   centre, on opposite sides, because the middle of a 47 wall is a pilaster. A second playtest
   would confirm the size; it matters little, the room is a test piece.
+- **Physics rooms are unplayed.** The three test rooms pass the bake and `roomSim`, and nobody has
+  pushed a crate in one. Open until the playtest: whether pushing is controllable enough to park a
+  crate at a wall, whether a tilted seesaw can be walked up, whether stepping on and off a lift
+  set into the floor is smooth, and how enemies cope with loose crates.
+- **Loose objects are vanilla stand-ins** (§5a). Crate, barrel and Weight Cube blocks of our own
+  are still to be made; a planks block reads as "wall" until then.
+- **`flush` is not built**, so a sweep volume that meets a pilaster is a bake failure, not
+  something the shell fixes.
+- **`roomSim` runs with every other game test.** If rooms multiply and five minutes becomes a
+  nuisance, give it a run of its own.
 - **Sable questions for the M1c spike**, which §5a depends on. Answered 2026-11-30; evidence in
   [research/SABLE.md](research/SABLE.md) §7a:
   - Can we set a body's mass ourselves, so skins weigh the same? **Yes** (GameTest).

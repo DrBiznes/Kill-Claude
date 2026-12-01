@@ -7,7 +7,7 @@ Design and architecture live in `docs/` — read the relevant doc before changin
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
 - `docs/ROOM_KIT.md` — how rooms get built: layer kit, shell generator, bespoke room files, Sable physics pieces, bake and validator, the agent harness
-- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (in progress: **M1b** weapons + spells slice, **M1c** Sable physics slice and **M2a** room kit, steps 1–6 done except 5b; then **M2b** Onboarding hall + Hookshot wing, **M2c** two more wings)
+- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (in progress: **M1b** weapons + spells slice, **M1c** Sable physics slice and **M2a** room kit, steps 1–6 done including 5b (physics pieces); then **M2b** Onboarding hall + Hookshot wing, **M2c** two more wings)
 - `docs/dev/PLAYGROUND.md` — the playground: the flat test world where every playtest action is a button. Anything the user is meant to playtest gets a button there; don't ask them to type commands
 - `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
 - `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration; `NUCLEATION.md`: headless room renders, evaluated on paper, not adopted)
@@ -22,6 +22,7 @@ design decisions there, not only in code:
 ./gradlew runGameTestServer
 ./gradlew roomBake       # bake rooms (-Proom=<id> for one, -Player=<layer> for one skin) -> src/generated/resources/ + build/room-review/ (docs/ROOM_KIT.md)
 ./gradlew roomShots      # real screenshots of baked rooms (-Proom=<id> for one) -> build/room-review/; opens a client
+./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
 ./gradlew runData        # the same bake: the mod has no other datagen
 ```
 
@@ -54,7 +55,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Layer kits, shell generator, room builder API, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
-| `physics` | Sable bridge (only place that imports Sable), per-room body registry, Tool Use grab, physics damage |
+| `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |

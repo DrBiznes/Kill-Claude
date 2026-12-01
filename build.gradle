@@ -103,6 +103,9 @@ neoForge {
             // The game-test server has no datapack dimensions; host the arena in the Nether for the smoke test.
             systemProperty 'killclaude.dev.arenaDimension', 'minecraft:the_nether'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // roomSim (docs/ROOM_KIT.md §5a) is one of the game tests: -Proom=<id> runs it for one room. It writes sim.txt here.
+            systemProperty 'killclaude.sim.room', (project.findProperty('room') ?: '').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
         // Datagen is the room bake (docs/ROOM_KIT.md §9): gradlew roomBake [-Proom=<id>]
@@ -180,6 +183,12 @@ tasks.register('roomShots') {
     group = 'kill claude'
     description = 'Real screenshots of baked rooms into build/room-review (all rooms, or -Proom=<id>). Opens a client window.'
     dependsOn 'runRoomShots'
+}
+
+tasks.register('roomSim') {
+    group = 'kill claude'
+    description = 'Runs baked physics rooms for 30 seconds (all, or -Proom=<id>) and writes sim.txt into build/room-review. Runs with the other game tests.'
+    dependsOn 'runGameTestServer'
 }
 
 tasks.withType(JavaCompile).configureEach {

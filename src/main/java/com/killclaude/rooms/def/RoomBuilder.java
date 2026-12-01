@@ -19,17 +19,19 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
  * The bespoke pass' tools (ROOM_KIT §4a, §4c). Positions are room-local; {@code y} is where feet
- * go, so the block under a zone's floor height is its floor. Physics pieces arrive with ROOM_KIT
- * §12 step 5b.
+ * go, so the block under a zone's floor height is its floor. Ready physics assemblies are in
+ * {@link Phys}.
  */
 public final class RoomBuilder {
     private final Painter p;
@@ -200,6 +202,87 @@ public final class RoomBuilder {
         marker.name = name;
         marker.data.put("look", List.of(lookX, lookY, lookZ));
         return marker;
+    }
+
+    // ---- Physics (ROOM_KIT §5a). Most rooms use the ready pieces in Phys. -----------------------
+
+    /** Hand-marked routes for the reachability check: {x0, y0, z0, x1, y1, z1}, standing block to standing block. */
+    private final List<int[]> routes = new ArrayList<>();
+
+    public List<int[]> routes() {
+        return routes;
+    }
+
+    /**
+     * Tells the reachability check that a player standing at the first position can get to the
+     * second by a move it does not model: riding a lift, climbing a crate they pushed there.
+     * One way. Positions are where feet go.
+     */
+    public void route(int x0, int y0, int z0, int x1, int y1, int z1) {
+        routes.add(new int[] {x0, y0, z0, x1, y1, z1});
+    }
+
+    /**
+     * Marks the blocks in a box as one physics body: exactly the blocks that are there when the room
+     * is baked. Build them first. Loose (dynamic) with a mass of half a unit per block unless chained
+     * otherwise. Both corners are included.
+     */
+    public Marker body(String name, int x0, int y0, int z0, int x1, int y1, int z1) {
+        Marker marker = marker(Marker.BODY, Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1));
+        marker.name = name;
+        marker.data.put("to", List.of(Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)));
+        marker.data.put("motion", "dynamic");
+        keepClear(x0, y0, z0, x1, y1, z1);
+        return marker;
+    }
+
+    /**
+     * Pins a body to the world with a hinge through the middle of a block of the body. Hinges to the
+     * world are the only joint so far.
+     *
+     * @param axis the axis the body turns around
+     */
+    public Marker hinge(String body, int x, int y, int z, Direction.Axis axis) {
+        Marker marker = marker(Marker.JOINT, x, y, z);
+        marker.name = body + "_hinge";
+        marker.data.put("type", "hinge");
+        marker.data.put("body", body);
+        marker.data.put("axis", axis.getName());
+        return marker;
+    }
+
+    /**
+     * Sends a kinematic body back and forth for ever between two offsets from where it was built,
+     * waiting {@code dwell} seconds at each end. A vertical run is a lift.
+     *
+     * @param speed average blocks per second while moving
+     */
+    public Marker shuttle(String body, double fromX, double fromY, double fromZ, double toX, double toY, double toZ, double speed, double dwell) {
+        Marker at = markers.stream().filter(m -> m.is(Marker.BODY) && body.equals(m.name)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("shuttle(): no body named '" + body + "'"));
+        Marker marker = marker(Marker.PATH, at.x, at.y, at.z);
+        marker.name = body + "_path";
+        marker.data.put("type", "shuttle");
+        marker.data.put("body", body);
+        marker.data.put("from", List.of(fromX, fromY, fromZ));
+        marker.data.put("to", List.of(toX, toY, toZ));
+        marker.data.put("speed", speed);
+        marker.data.put("dwell", dwell);
+        return marker;
+    }
+
+    /** A roll in [0, 1) that is the same in every skin (ROOM_KIT §5): for anything that places blocks by chance. */
+    public double shapeRoll(int x, int y, int z, int salt) {
+        return p.shapeRoll(x, y, z, salt);
+    }
+
+    public boolean isOpen(int x, int y, int z) {
+        return p.canvas.isOpen(x, y, z);
+    }
+
+    /** A kit slab, in the top or the bottom half of its block. The same shape in every skin. */
+    public void slab(int x, int y, int z, boolean top) {
+        p.set(x, y, z, p.kit.slab().defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM));
     }
 
     /** Binds a puzzle controller (ROOM_KIT §4d) to this room. Chain {@code .bind(role, anchorName)}. */

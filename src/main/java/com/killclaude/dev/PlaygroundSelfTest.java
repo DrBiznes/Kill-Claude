@@ -213,27 +213,62 @@ public final class PlaygroundSelfTest {
      */
     private static void rooms(Map<String, PlacedButton> buttons) {
         double ox = -21, oz = -82, y = Playground.STAND_Y;
-        for (String id : new String[] {"room_specimen", "room_specimen_deep", "room_specimen_ws", "room_specimen_deep_ws"}) {
-            press(buttons, "rooms/" + id, 60);
-            expectRoom(id, id.contains("deep") ? "dev/specimen_deep" : "dev/specimen");
-            view(45, ox + 15.5, y, oz + 14.5, 180, -5, false);  // from the door
-            view(45, ox + 8.0, y, oz + 12.0, 180, -8, false);   // bay catalogue, left
-            view(45, ox + 22.0, y, oz + 12.0, 180, -8, false);  // bay catalogue, right
-            view(45, ox + 20.0, y, oz + 8.5, -90, -5, false);   // the steps and the upper level
-            view(45, ox + 6.0, y, oz + 9.0, 0, 0, false);       // props, left
-            view(45, ox + 22.0, y, oz + 9.0, 0, 0, false);      // props, right
-            view(45, ox + 40.0, y + 2, oz + 8.5, 90, 0, false); // from the upper level
-            view(45, ox + 2.5, y, oz + 2.5, -50, -25, false);   // ceiling, from a corner
+        // A room button pressed again loads the next skin; the next room comes up in the skin the last one had.
+        String[] layer = {"onboarding"};
+        for (String id : new String[] {"room_specimen", "room_specimen_deep"}) {
+            for (int skin = 0; skin < 2; skin++) {
+                if (skin == 1) layer[0] = other(layer[0]);
+                press(buttons, "rooms/" + id, 60);
+                expectRoom(id, id.contains("deep") ? "dev/specimen_deep" : "dev/specimen", layer[0]);
+                view(45, ox + 15.5, y, oz + 14.5, 180, -5, false);  // from the door
+                view(45, ox + 8.0, y, oz + 12.0, 180, -8, false);   // bay catalogue, left
+                view(45, ox + 22.0, y, oz + 12.0, 180, -8, false);  // bay catalogue, right
+                view(45, ox + 20.0, y, oz + 8.5, -90, -5, false);   // the steps and the upper level
+                view(45, ox + 6.0, y, oz + 9.0, 0, 0, false);       // props, left
+                view(45, ox + 22.0, y, oz + 9.0, 0, 0, false);      // props, right
+                view(45, ox + 40.0, y + 2, oz + 8.5, 90, 0, false); // from the upper level
+                view(45, ox + 2.5, y, oz + 2.5, -50, -25, false);   // ceiling, from a corner
+            }
         }
         // The arena room in each skin: its markers as labels, then a wave at them.
-        for (String id : new String[] {"room_arena", "room_arena_ws"}) {
-            press(buttons, "rooms/" + id, 80);
-            expectRoom(id, "dev/arena");
+        for (int skin = 0; skin < 2; skin++) {
+            if (skin == 1) layer[0] = other(layer[0]);
+            press(buttons, "rooms/room_arena", 80);
+            expectRoom("room_arena", "dev/arena", layer[0]);
             press(buttons, "rooms/room_markers", 60);
             press(buttons, "rooms/room_markers", 10);
             press(buttons, "rooms/room_wave", 80);
             press(buttons, "enemies/clear", 10);
         }
+        // The physics rooms (ROOM_KIT §5a) in each skin: every body is built, the lift runs, and a reset brings them all back.
+        String[][] physics = {{"room_push", "dev/phys_push"}, {"room_tool", "dev/phys_tool"}, {"room_phys_arena", "dev/phys_arena"}};
+        for (String[] room : physics) {
+            for (int skin = 0; skin < 2; skin++) {
+                if (skin == 1) layer[0] = other(layer[0]);
+                press(buttons, "rooms/" + room[0], 60);
+                expectRoom(room[0], room[1], layer[0]);
+                expectBodies(room[0], "after loading");
+                then(120, player -> {});
+                then(5, PlaygroundSelfTest::logBodies);
+                press(buttons, "rooms/room_reset", 40);
+                expectBodies(room[0], "after a reset");
+            }
+        }
+    }
+
+    private static String other(String layer) {
+        return layer.equals("onboarding") ? "workshop" : "onboarding";
+    }
+
+    /** The room on the pad has one live body for each of its body markers. */
+    private static void expectBodies(String button, String when) {
+        then(0, player -> {
+            RoomReview.Loaded loaded = RoomReview.current();
+            int want = loaded == null ? -1 : loaded.room().markers("body").size();
+            int have = PhysicsRegistry.count(player.serverLevel(), RoomReview.OWNER);
+            if (want > 0 && want == have) KillClaude.LOGGER.info("[selftest] PASS rooms/{}: {} physics bodies {}", button, have, when);
+            else KillClaude.LOGGER.error("[selftest] FAIL rooms/{}: {} physics bodies {}, the room marks {}", button, have, when, want);
+        });
     }
 
     /**
@@ -310,9 +345,8 @@ public final class PlaygroundSelfTest {
         press(buttons, "physics/clear_bodies", 10);
     }
 
-    /** The button put its room on the pad in its skin (buttons ending {@code _ws} are the Workshop), and the player inside it. */
-    private static void expectRoom(String button, String room) {
-        String layer = button.endsWith("_ws") ? "workshop" : "onboarding";
+    /** The button put its room on the pad in this skin, and the player inside it. */
+    private static void expectRoom(String button, String room, String layer) {
         then(0, player -> {
             RoomReview.Loaded loaded = RoomReview.current();
             boolean inside = loaded != null && loaded.placed().box().isInside(player.blockPosition());

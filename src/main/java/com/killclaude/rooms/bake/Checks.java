@@ -43,9 +43,11 @@ public final class Checks {
 
         boolean doubleJump = meta.requires.contains("double_jump");
         Reach reach = new Reach(c, r, doubleJump ? Reach.DOUBLE_JUMP_UP : Reach.PLAIN_JUMP_UP, doubleJump ? Reach.DOUBLE_JUMP_GAP : Reach.PLAIN_JUMP_GAP);
+        reach.routes(b.routes());
         markers(report, meta, c, r, b, reach);
         reachability(report, r, b, reach, doubleJump);
         kitRules(report, c, b);
+        PhysicsChecks.run(report, c, r, b);
         light(report, kit, c, r, lampsAdded);
 
         report.notes.add("bounds: " + c.minX() + "," + c.minY() + "," + c.minZ() + " to " + c.maxX() + "," + c.maxY() + "," + c.maxZ()
@@ -180,6 +182,7 @@ public final class Checks {
         if (out != null) report.criticalPath = reach.path(out.x(), out.y(), out.z());
         if (bad == 0) {
             report.add(Level.PASS, "reach", reach.count() + " standing blocks reached from '" + start.name() + "' with " + moves
+                    + (reach.routesUsed() > 0 ? " and " + reach.routesUsed() + " hand-marked route(s)" : "")
                     + (hiddenOnPath > 0 ? "; " + hiddenOnPath + " hidden chest(s) are reachable by plain movement" : ""));
         }
     }

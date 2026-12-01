@@ -133,6 +133,7 @@ public final class RoomBake implements DataProvider {
             ShellResult result = ShellGenerator.generate(shell, kit, painter);
             RoomBuilder builder = new RoomBuilder(painter, result);
             def.build(builder);
+            PhysicsChecks.prepare(canvas, builder);
             int props = Dressing.run(result, painter, builder.keepClearBoxes());
             int lamps = new Lighting(canvas).fill(result, kit.lightFloor());
             BakeReport report = Checks.run(meta, layer.id(), kit, canvas, result, builder, props, lamps);
@@ -148,6 +149,20 @@ public final class RoomBake implements DataProvider {
             skins.add(layer.id(), skin);
         }
         Reskin.check(built);
+        // Bodies are part of the collision rule: same boxes, cells, masses, joints and paths in every skin.
+        List<String> firstBodies = PhysicsChecks.signature(built.get(0).canvas(), builders.get(0));
+        for (int i = 1; i < built.size(); i++) {
+            List<String> bodies = PhysicsChecks.signature(built.get(i).canvas(), builders.get(i));
+            if (bodies.equals(firstBodies)) continue;
+            String differs = "the number of bodies, joints and paths";
+            for (int line = 0; line < Math.min(bodies.size(), firstBodies.size()); line++) {
+                if (!bodies.get(line).equals(firstBodies.get(line))) {
+                    differs = firstBodies.get(line) + " in [" + built.get(0).layer() + "], " + bodies.get(line) + " here";
+                    break;
+                }
+            }
+            built.get(i).report().add(BakeReport.Level.FAIL, "physics", "bodies differ between skins: " + differs);
+        }
         byte[] skinsPng = Renders.png(Renders.skins(built, REVIEW_SCALE));
 
         for (int i = 0; i < built.size(); i++) {
@@ -198,7 +213,6 @@ public final class RoomBake implements DataProvider {
         json.add("hints", strings(meta.hints));
         json.addProperty("depth", meta.depth);
         json.addProperty("unique", meta.unique);
-
         int[] play = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
         long footprint = 0;
         for (ShellResult.ZoneArea area : last.areas) {

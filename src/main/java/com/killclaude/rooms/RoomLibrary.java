@@ -40,7 +40,7 @@ public final class RoomLibrary {
     public record Socket(BlockPos pos, Direction facing) {}
 
     /**
-     * @param kind   spawn, chest, pickup, hint_sign, reset_button, respawn, anchor or camera
+     * @param kind   spawn, chest, pickup, hint_sign, reset_button, respawn, anchor, camera, body, joint or path
      * @param pos    room-local
      * @param data   the marker's other fields as baked: {@code mode}, {@code hidden}, {@code key}, {@code look}, {@code zone}
      */
@@ -53,9 +53,10 @@ public final class RoomLibrary {
     /**
      * @param type    dev, combat, puzzle, parkour or treasure
      * @param playMin,playMax room-local corners of the play volume (the envelope is outside them)
+     * @param requires tools and moves the party must own, such as {@code tool_use}
      */
     public record Room(String id, String type, BlockPos playMin, BlockPos playMax, Map<String, Skin> skins, Map<String, Socket> sockets,
-            List<Marker> markers) {
+            List<Marker> markers, List<String> requires) {
         public List<Marker> markers(String kind) {
             return markers.stream().filter(marker -> marker.kind().equals(kind)).toList();
         }
@@ -86,10 +87,12 @@ public final class RoomLibrary {
                 markers.add(new Marker(marker.get("kind").getAsString(), marker.has("name") ? marker.get("name").getAsString() : null,
                         pos(marker.getAsJsonArray("pos")), marker.has("facing") ? Direction.byName(marker.get("facing").getAsString()) : null, marker));
             }
+            List<String> requires = new ArrayList<>();
+            if (json.has("requires")) json.getAsJsonArray("requires").forEach(entry -> requires.add(entry.getAsString()));
             JsonArray play = json.getAsJsonArray("play");
             return Optional.of(new Room(id, json.get("type").getAsString(),
                     new BlockPos(play.get(0).getAsInt(), play.get(1).getAsInt(), play.get(2).getAsInt()),
-                    new BlockPos(play.get(3).getAsInt(), play.get(4).getAsInt(), play.get(5).getAsInt()), skins, sockets, markers));
+                    new BlockPos(play.get(3).getAsInt(), play.get(4).getAsInt(), play.get(5).getAsInt()), skins, sockets, markers, requires));
         } catch (Exception e) {
             KillClaude.LOGGER.error("Could not read room metadata {}", file, e);
             return Optional.empty();

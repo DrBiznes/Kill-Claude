@@ -1,6 +1,9 @@
 package com.killclaude.rooms;
 
 import com.killclaude.KcIds;
+import com.killclaude.physics.BodyAssembler;
+import com.killclaude.physics.PhysicsModule;
+import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.world.ArenaSpawner;
 import com.killclaude.world.Playground;
 import java.util.ArrayList;
@@ -20,6 +23,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,6 +47,8 @@ public final class RoomReview {
     private static final String MARKER_TAG = "kc_room_marker";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final Random RANDOM = new Random();
+    /** The pad's physics bodies, in {@link PhysicsRegistry}. */
+    public static final String OWNER = "room/review";
 
     public record Loaded(RoomLibrary.Room room, String layer, RoomLibrary.Skin skin, RoomStamper.Placed placed) {
         public Vec3 center(BlockPos local) {
@@ -61,6 +68,8 @@ public final class RoomReview {
 
     /** What stands on the pad. Memory only: after a restart, load a room again. */
     private static @Nullable Loaded current;
+    /** The skin the last room was loaded in: the next room comes up in the same one if it has it. */
+    private static String lastLayer = "";
 
     public static @Nullable Loaded current() {
         return current;
@@ -69,14 +78,23 @@ public final class RoomReview {
     /**
      * Stamps a room on the pad, replacing the last one.
      *
-     * @param layer which skin; null for the room's first
+     * @param layer which skin; null for the skin the last room used, or the next skin if this room is the one loaded
      */
     public static Loaded load(ServerLevel level, String id, @Nullable String layer) throws Problem {
         if (!Playground.isPlayground(level)) throw new Problem(Component.translatable("killclaude.playground.error.not_inside"));
         Optional<RoomLibrary.Room> found = RoomLibrary.load(level.getServer(), id);
         if (found.isEmpty()) throw new Problem(Component.translatable("killclaude.room.error.unknown", id));
         RoomLibrary.Room room = found.get();
-        String skinId = layer != null ? layer : room.skins().keySet().stream().findFirst().orElse("");
+        List<String> skinIds = new ArrayList<>(room.skins().keySet());
+        String skinId;
+        if (layer != null) {
+            skinId = layer;
+        } else if (current != null && current.room().id().equals(id)) {
+            // The same room asked for again: its next skin. This is how the Rooms console switches skins.
+            skinId = skinIds.get((skinIds.indexOf(current.layer()) + 1) % skinIds.size());
+        } else {
+            skinId = skinIds.contains(lastLayer) ? lastLayer : skinIds.isEmpty() ? "" : skinIds.get(0);
+        }
         RoomLibrary.Skin skin = room.skins().get(skinId);
         if (skin == null) {
             throw new Problem(Component.translatable("killclaude.room.error.layer", id, skinId, String.join(", ", room.skins().keySet())));
@@ -88,14 +106,40 @@ public final class RoomReview {
         BlockPos origin = new BlockPos(-(skin.origin().getX() + skin.size().getX() / 2), Playground.GROUND_Y + 1,
                 REVIEW_SOUTH_Z - (skin.origin().getZ() + skin.size().getZ() - 1));
         ReviewState state = level.getDataStorage().computeIfAbsent(ReviewState.FACTORY, DATA_NAME);
+        // Bodies first: one left behind would fall onto the bare pad, or sit inside the next room.
+        BodyAssembler.remove(level, OWNER, state.box == null ? null : AABB.of(state.box).inflate(4));
         if (state.box != null) restoreGround(level, state.box);
         current = null;
         RoomStamper.Placed placed = RoomStamper.stamp(level, skin, origin);
         state.box = placed == null ? null : placed.box();
         state.setDirty();
         if (placed == null) throw new Problem(Component.translatable("killclaude.room.error.structure", skin.structure().toString()));
+        BodyAssembler.assemble(level, room, placed, OWNER);
         current = new Loaded(room, skinId, skin, placed);
+        lastLayer = skinId;
         return current;
+    }
+
+    /**
+     * The room's reset (ROOM_KIT §4d), as far as it exists: bodies out, the room stamped again from
+     * its baked structure, bodies built again. No physics state can leave a room unsolvable.
+     *
+     * @return how many bodies the room has again, or -1 if the structure is gone
+     */
+    public static int reset(ServerLevel level, Loaded loaded) {
+        BodyAssembler.remove(level, OWNER, AABB.of(loaded.placed().box()).inflate(4));
+        if (RoomStamper.stamp(level, loaded.skin(), loaded.placed().origin()) == null) return -1;
+        return BodyAssembler.assemble(level, loaded.room(), loaded.placed(), OWNER).bodies().size();
+    }
+
+    /** Is this block the loaded room's reset button? */
+    public static boolean isResetButton(ServerLevel level, BlockPos pos) {
+        Loaded loaded = current;
+        if (loaded == null || !Playground.isPlayground(level)) return false;
+        for (RoomLibrary.Marker marker : loaded.room().markers("reset_button")) {
+            if (loaded.placed().toWorld(marker.pos()).equals(pos)) return true;
+        }
+        return false;
     }
 
     /** Puts a player two blocks inside the room's {@code in} socket, looking in. */
@@ -113,6 +157,11 @@ public final class RoomReview {
         }
         player.teleportTo(player.serverLevel(), at.x, at.y, at.z, Set.of(), yaw, 0f);
         player.fallDistance = 0;
+        // A room that needs a tool hands it over on the pad: in a run the party would own it already.
+        if (loaded.room().requires().contains("tool_use")) {
+            ItemStack tool = new ItemStack(PhysicsModule.TOOL_USE.get());
+            if (!player.getInventory().contains(tool)) player.getInventory().add(tool);
+        }
     }
 
     // ---- Markers, shown as floating labels ---------------------------------------------------

@@ -79,7 +79,8 @@ public final class SableBridge {
     private static @Nullable ServerSubLevel assembleBody(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, @Nullable String name) {
         BoundingBox box = BoundingBox.fromCorners(from, to);
         List<BlockPos> blocks = BlockPos.betweenClosedStream(box).map(BlockPos::immutable)
-                .filter(pos -> !level.getBlockState(pos).isAir()).toList();
+                // The room bake's invisible lights are not part of anything (ROOM_KIT §5a).
+                .filter(pos -> !level.getBlockState(pos).isAir() && !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LIGHT)).toList();
         if (blocks.isEmpty()) return null;
         // One block of margin, as Sable's own area assembly does: entities resting on the blocks ride along.
         BoundingBox3i bounds = new BoundingBox3i(box);
@@ -102,6 +103,17 @@ public final class SableBridge {
     /** Removes these bodies; ids that are already gone are skipped. */
     public static int remove(ServerLevel level, Collection<UUID> ids) {
         return ids.isEmpty() ? 0 : remove(level, body -> ids.contains(body.getUniqueId()));
+    }
+
+    /**
+     * Removes every body whose centre is inside a box, whoever made it. For clearing a place whose
+     * bodies may come from an earlier server run: Sable saves bodies with the world, {@link PhysicsRegistry} does not.
+     */
+    public static int removeInside(ServerLevel level, AABB box) {
+        return remove(level, body -> {
+            var pos = body.logicalPose().position();
+            return box.contains(pos.x(), pos.y(), pos.z());
+        });
     }
 
     private static int remove(ServerLevel level, Predicate<SubLevel> filter) {

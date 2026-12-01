@@ -149,6 +149,19 @@ public final class Renders {
                         (b[0] - c.minX()) * scale + scale / 2, (b[2] - c.minZ()) * scale + scale / 2);
             }
             for (Marker marker : markers) {
+                // A physics body: its box in magenta (driven ones in violet), its sweep volume as a thin outline.
+                if (marker.is(Marker.BODY)) {
+                    g.setColor(new Color(marker.dynamic() ? 0xE020C0 : 0x7030E0));
+                    int[] sweep = marker.sweepBox(), box = marker.box();
+                    g.setStroke(new java.awt.BasicStroke(1f));
+                    if (sweep != null) {
+                        g.drawRect((sweep[0] - c.minX()) * scale, (sweep[2] - c.minZ()) * scale, (sweep[3] - sweep[0] + 1) * scale - 1, (sweep[5] - sweep[2] + 1) * scale - 1);
+                    }
+                    g.setStroke(new java.awt.BasicStroke(Math.max(2f, scale / 4f)));
+                    g.drawRect((box[0] - c.minX()) * scale + 1, (box[2] - c.minZ()) * scale + 1, (box[3] - box[0] + 1) * scale - 3, (box[5] - box[2] + 1) * scale - 3);
+                    continue;
+                }
+                if (marker.is(Marker.PATH)) continue;
                 int colour = switch (marker.kind) {
                     case Marker.SPAWN -> marker.mode().equals("air") ? 0xFF70B0 : marker.mode().equals("turret") ? 0x901010 : 0xE02020;
                     case Marker.CHEST -> marker.hidden() ? 0x8A5A20 : 0xE0A800;
@@ -157,6 +170,7 @@ public final class Renders {
                     case Marker.RESPAWN -> 0x00B0C0;
                     case Marker.HINT_SIGN -> 0xFFFFFF;
                     case Marker.CAMERA -> 0x000000;
+                    case Marker.JOINT -> 0xE020C0;
                     default -> 0x808080;
                 };
                 int mx = (marker.x - c.minX()) * scale, mz = (marker.z - c.minZ()) * scale, inset = Math.max(1, scale / 5);

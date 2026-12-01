@@ -45,6 +45,19 @@ public final class Reach {
         return zone == null || !zone.isPit() || y >= zone.floor();
     }
 
+    /** Hand-marked moves the model lacks (a lift ride, a climb over a pushed crate): {x0, y0, z0, x1, y1, z1}, one way. */
+    private final List<int[]> routes = new ArrayList<>();
+    private int routesUsed;
+
+    public void routes(List<int[]> routes) {
+        this.routes.addAll(routes);
+    }
+
+    /** How many hand-marked routes the flood took. */
+    public int routesUsed() {
+        return routesUsed;
+    }
+
     public void flood(int x, int y, int z) {
         if (!standable(x, y, z)) return;
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
@@ -55,6 +68,16 @@ public final class Reach {
         while (!queue.isEmpty()) {
             long at = queue.dequeueLong();
             int ax = BlockPos.getX(at), ay = BlockPos.getY(at), az = BlockPos.getZ(at);
+            // A route's far end need not be a standing block on the canvas (the top of a lift's run):
+            // it is a place to move on from all the same.
+            for (int[] route : routes) {
+                if (route[0] != ax || route[1] != ay || route[2] != az) continue;
+                long to = BlockPos.asLong(route[3], route[4], route[5]);
+                if (from.containsKey(to)) continue;
+                from.put(to, at);
+                queue.enqueue(to);
+                routesUsed++;
+            }
             for (int dx = -range; dx <= range; dx++) {
                 for (int dz = -range; dz <= range; dz++) {
                     if (dx == 0 && dz == 0) continue;
