@@ -295,8 +295,8 @@ public final class Halls {
     /** Glowing water at the bottom of a drop, so the depth reads. */
     public static void pool(Sculpt s, Sdf hall, int bottom) {
         double[] b = hall.bounds();
-        for (int x = (int) b[0]; x <= b[3]; x++) {
-            for (int z = (int) b[2]; z <= b[5]; z++) {
+        for (int x = (int) Math.floor(b[0]); x <= b[3]; x++) {
+            for (int z = (int) Math.floor(b[2]); z <= b[5]; z++) {
                 if (hall.at(x + 0.5, bottom + 0.5, z + 0.5) > 0) continue;
                 s.set(x, bottom - 1, z, s.roll(x, 0, z, 90) < 0.06 ? Onb.LIGHT : Blocks.STONE.defaultBlockState());
                 s.set(x, bottom, z, Blocks.WATER);

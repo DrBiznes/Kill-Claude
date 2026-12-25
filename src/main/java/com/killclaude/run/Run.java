@@ -66,7 +66,6 @@ public final class Run {
     private final Map<Integer, String> placed = new HashMap<>();
     private final Move prize;
     private boolean bigChestOpen, wingsEntered;
-    private int shrineCharges = 1, shrineRolls;
     private int drafts;
     private boolean examStarted;
     private int ticks;
@@ -81,6 +80,7 @@ public final class Run {
         this.seed = seed;
         this.dealt = dealt;
         this.pacer = new Pacer(seed);
+        com.killclaude.combat.loot.RerollShrine.newLayer(1);
         Random random = new Random(seed ^ 0x90151);
         List<String> pois = new ArrayList<>(hubSite.pois);
         java.util.Collections.shuffle(pois, random);
@@ -188,6 +188,7 @@ public final class Run {
         Site.Arrival in = hub.site.arrivals.get("in");
         Vec3 at = hub.site.world(in.pos());
         if (ArenaSession.enter(player, kit, level, at, in.yaw()) != ArenaSession.EnterResult.ENTERED) return false;
+        com.killclaude.items.RunItems.reset(player);
         party.add(player.getUUID());
         where.put(player.getUUID(), hub);
         hub.forgetGround(player, at);
@@ -230,7 +231,7 @@ public final class Run {
         }
     }
 
-    // ---- Wool, big chest, shrine ----------------------------------------------------------------
+    // ---- Wool, big chest ------------------------------------------------------------------------
 
     public boolean takeWool(LiveSite site, String wing, ServerPlayer player) {
         if (held.contains(wing) || placed.containsValue(wing) || !dealt.containsValue(wing) || player.isSpectator()) return true;
@@ -263,7 +264,6 @@ public final class Run {
         level.sendParticles(ParticleTypes.END_ROD, fx.x, fx.y, fx.z, 40, 0.3, 0.5, 0.3, 0.08);
         site.sound(at, SoundEvents.BEACON_ACTIVATE, 1f, 1f);
         int count = placed.size();
-        shrineCharges++;
         say(Component.translatable("killclaude.run.wool" + Math.min(3, count)));
         if (site.site.onWool != null) site.site.onWool.accept(site, count);
         return true;
@@ -291,20 +291,6 @@ public final class Run {
             loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
             countChest(loot);
         }
-        return true;
-    }
-
-    public boolean useShrine(LiveSite site, ServerPlayer player) {
-        if (player.isSpectator()) return true;
-        if (shrineCharges <= 0) {
-            player.displayClientMessage(Component.translatable("killclaude.shrine.empty"), true);
-            return true;
-        }
-        shrineCharges--;
-        List<ItemStack> loot = LootRolls.roll(player, LootRolls.Source.SHRINE, 1 + Math.min(2, placed.size()), seed * 31 + shrineRolls++);
-        loot.forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
-        for (ItemStack stack : loot) player.displayClientMessage(Component.translatable("killclaude.shrine.gave", stack.getHoverName(), shrineCharges), true);
-        site.sound(site.site.shrine, SoundEvents.ENCHANTMENT_TABLE_USE, 1f, 0.9f);
         return true;
     }
 
@@ -462,6 +448,7 @@ public final class Run {
     void leave(ServerPlayer player) {
         party.remove(player.getUUID());
         where.remove(player.getUUID());
+        com.killclaude.items.RunItems.reset(player);
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
     }
 

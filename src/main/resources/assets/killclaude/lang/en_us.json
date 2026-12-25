@@ -432,8 +432,6 @@
   "killclaude.run.wool1": "That's one. The bridge is out, and so are a few of mine.",
   "killclaude.run.wool2": "That's two. The exam is open, right under you.",
   "killclaude.run.wool3": "All three? You didn't have to do that one.",
-  "killclaude.shrine.empty": "It's quiet. Placing a wool wakes it up.",
-  "killclaude.shrine.gave": "The shrine gives you %s. Uses left: %s",
   "killclaude.sign.monument.1": "Two wools",
   "killclaude.sign.monument.2": "open the floor.",
   "killclaude.sign.monument.3": "The first one",
@@ -578,5 +576,18 @@
   "killclaude.sign.greenhouse.1": "The plants want",
   "killclaude.sign.greenhouse.2": "more water.",
   "killclaude.sign.greenhouse.3": "Three valves.",
-  "killclaude.sign.greenhouse.4": "Lowest first."
+  "killclaude.sign.greenhouse.4": "Lowest first.",
+  "killclaude.playground.cat.run": "PLAY A RUN",
+  "killclaude.playground.btn.run_start": "Start",
+  "killclaude.playground.btn.run_start.sub": "the other map",
+  "killclaude.playground.btn.run_plateau": "The Plateau",
+  "killclaude.playground.btn.run_plateau.sub": "new seed",
+  "killclaude.playground.btn.run_campus": "The Campus",
+  "killclaude.playground.btn.run_campus.sub": "new seed",
+  "killclaude.playground.btn.run_again": "Again",
+  "killclaude.playground.btn.run_again.sub": "same seed",
+  "killclaude.sign.leave.1": "Leave the run",
+  "killclaude.sign.leave.2": "Press twice.",
+  "killclaude.sign.leave.3": "",
+  "killclaude.run.leave.sure": "Press again to leave the run."
 }

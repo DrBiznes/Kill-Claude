@@ -33,5 +33,16 @@ final class StartingPedestals {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.run.set", set.displayName()), true);
             }));
         }
+        // The way out for whoever has had enough. Twice, so a stray click ends nothing.
+        int qx = x0 + half, qz = z + 4;
+        s.set(qx, y, qz, Blocks.GRAY_CONCRETE);
+        s.set(qx, y + 1, qz, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.NORTH).setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+        s.wallSign(qx, y, qz - 1, Direction.NORTH, "killclaude.sign.leave", 3);
+        site.interacts.add(new Site.Interact("leave", new BlockPos(qx, y + 1, qz), (live, player) -> {
+            Object last = live.memory().put("leave", live.run.ticks());
+            if (last != null && live.run.ticks() - (int) last < 100) com.killclaude.run.RunManager.quit();
+            else player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.run.leave.sure"), true);
+        }));
     }
 }

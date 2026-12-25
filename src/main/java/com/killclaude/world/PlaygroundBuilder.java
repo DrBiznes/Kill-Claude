@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 17;
+    public static final int BUILD_VERSION = 18;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -318,6 +318,13 @@ public final class PlaygroundBuilder {
                         buttonSub("set_revolver", "execute as @p run killclaude arena revolver"),
                         buttonSub("set_wand", "execute as @p run killclaude arena wand"),
                         buttonSub("set_chakram", "execute as @p run killclaude arena chakram"))),
+                // Right beside the spawn: the game itself (docs/FIRST_PLAYABLE.md).
+                new Console(new BlockPos(-6, Y, -38), Direction.SOUTH, Direction.EAST, "run", Blocks.WHITE_CONCRETE.defaultBlockState(),
+                        ChatFormatting.BLACK, List.of(
+                        buttonSub("run_start", "killclaude run start"),
+                        buttonSub("run_plateau", "killclaude run start plateau"),
+                        buttonSub("run_campus", "killclaude run start campus"),
+                        buttonSub("run_again", "killclaude run again"))),
                 // Loot you'd find in a run (docs/m1b/arsenal.md): added to the inventory, nothing replaced.
                 new Console(new BlockPos(-7, Y, -31), Direction.WEST, Direction.NORTH, "arsenal", Blocks.YELLOW_CONCRETE.defaultBlockState(),
                         ChatFormatting.GOLD, List.of(

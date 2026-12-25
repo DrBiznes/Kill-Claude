@@ -212,7 +212,7 @@ public final class Onb {
             s.set(px, y, pz, w == 0 || w == 3 ? Blocks.IRON_BLOCK.defaultBlockState() : slab(Blocks.SMOOTH_QUARTZ_SLAB, true));
             if (w == 1) s.set(px, y + 1, pz, Blocks.POTTED_AZALEA);
             if (w == 2) s.set(px, y + 1, pz, facing(Blocks.OBSERVER, faces));
-            if (w == 3) s.set(px, y + 1, pz, Blocks.DAYLIGHT_DETECTOR);
+            if (w == 3) s.set(px, y + 1, pz, Blocks.IRON_TRAPDOOR);
         }
         s.set(x + right.getStepX() * 2 + faces.getStepX(), y, z + right.getStepZ() * 2 + faces.getStepZ(), stairs(Blocks.SMOOTH_QUARTZ_STAIRS, faces.getOpposite(), false));
     }
@@ -271,7 +271,7 @@ public final class Onb {
                     s.box(x, y, z, x + 2, y, z + 1, Blocks.IRON_BLOCK);
                     s.box(x, y + 1, z, x + 2, y + 1, z + 1, slab(Blocks.POLISHED_ANDESITE_SLAB, false));
                 } else if (r < 0.7) {
-                    for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) s.set(x + i, y, z + j, Blocks.DAYLIGHT_DETECTOR);
+                    for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) s.set(x + i, y, z + j, Blocks.IRON_TRAPDOOR);
                 } else if (r < 0.85) {
                     s.set(x, y, z, Blocks.IRON_BLOCK);
                     for (int i = 1; i < 6; i++) s.set(x, y + i, z, Blocks.IRON_BARS);

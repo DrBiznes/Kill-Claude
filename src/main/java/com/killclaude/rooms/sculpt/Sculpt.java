@@ -286,8 +286,23 @@ public class Sculpt {
 
     // ---- Finishing --------------------------------------------------------------------------
 
-    /** Joins panes, bars and fences to their neighbours. Run once, after everything is built. */
+    /**
+     * Joins panes, bars and fences to their neighbours, and stops whatever would grow or change by itself: a level
+     * must still be what was authored after an hour of play. Run once, after everything is built.
+     */
     public void connect() {
+        v.forEachSection((key, states) -> {
+            int sx = net.minecraft.core.SectionPos.x(key) << 4, sy = net.minecraft.core.SectionPos.y(key) << 4, sz = net.minecraft.core.SectionPos.z(key) << 4;
+            for (int i = 0; i < 4096; i++) {
+                BlockState state = states[i];
+                if (state == null) continue;
+                if (state.hasProperty(BlockStateProperties.AGE_25)) states[i] = state.setValue(BlockStateProperties.AGE_25, 25);
+                else if (state.is(Blocks.GRASS_BLOCK)) {
+                    BlockState over = v.at(sx + (i & 15), sy + (i >> 8) + 1, sz + (i >> 4 & 15));
+                    if (over.canOcclude() || !over.getFluidState().isEmpty()) states[i] = Blocks.ROOTED_DIRT.defaultBlockState();
+                }
+            }
+        });
         int[] b = v.bounds();
         java.util.List<long[]> cells = new java.util.ArrayList<>();
         v.forEachSection((key, states) -> {

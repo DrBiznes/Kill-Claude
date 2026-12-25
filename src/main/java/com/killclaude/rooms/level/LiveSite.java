@@ -76,6 +76,8 @@ public final class LiveSite {
     private final List<Later> later = new ArrayList<>();
     private final Set<String> openGates = new HashSet<>();
     private final Map<String, Object> memory = new HashMap<>();
+    /** Bodies that are gone for the rest of the run. */
+    private final Set<String> dropped = new HashSet<>();
     private boolean awake;
     private int emptyFor;
     private int ticks;
@@ -162,7 +164,7 @@ public final class LiveSite {
     /** Takes the bodies whose id starts with the prefix out and builds them again where they were authored. */
     public void resetBodies(String prefix) {
         for (Site.Body body : site.bodies.values()) {
-            if (body.id().startsWith(prefix)) {
+            if (body.id().startsWith(prefix) && bodies.containsKey(body.id())) {
                 removeBody(body);
                 buildBody(body);
             }
@@ -173,6 +175,7 @@ public final class LiveSite {
     public void dropBody(String id) {
         PhysicsRegistry.remove(level, owner + "/" + id);
         bodies.remove(id);
+        dropped.add(id);
     }
 
     public @Nullable UUID bodyId(String id) {
@@ -258,22 +261,36 @@ public final class LiveSite {
         chests.put(chest.pos(), chest);
     }
 
+    /** Bodies exist only near players: Sable needs their chunks ticking, and a big level is wider than that. */
+    private static final double WAKE = 64, SLEEP = 78;
+
     private void wake() {
         awake = true;
         // Whatever Sable still has here belongs to an earlier life of this level.
         int[] b = site.volume.bounds();
         SableBridge.removeInside(level, site.world(Site.box(b[0], b[1], b[2], b[3], b[4], b[5])));
         bodies.clear();
-        for (Site.Body body : site.bodies.values()) buildBody(body);
+        bodiesNearby();
+    }
+
+    private void bodiesNearby() {
+        List<ServerPlayer> here = playersHere();
+        for (Site.Body body : site.bodies.values()) {
+            if (dropped.contains(body.id())) continue;
+            Vec3 at = site.world(Vec3.atCenterOf(body.from()));
+            double near = here.stream().mapToDouble(p -> Math.hypot(p.getX() - at.x, p.getZ() - at.z)).min().orElse(1e9);
+            boolean built = bodies.containsKey(body.id());
+            if (!built && near < WAKE && level.isPositionEntityTicking(site.world(body.from())) && level.isPositionEntityTicking(site.world(body.to()))) buildBody(body);
+            else if (built && near > SLEEP) removeBody(body);
+        }
     }
 
     private void sleep() {
         awake = false;
-        for (Site.Body body : site.bodies.values()) removeBody(body);
+        for (Site.Body body : site.bodies.values()) if (bodies.containsKey(body.id())) removeBody(body);
     }
 
     private void buildBody(Site.Body body) {
-        // Already gone for good, or in a chunk nobody is near: the district wakes it when someone comes.
         BlockPos from = site.world(body.from()), to = site.world(body.to());
         String name = "kc_" + site.id + "_" + body.id();
         BlockPos.betweenClosed(body.from(), body.to()).forEach(p -> touched.add(p.immutable()));
@@ -352,6 +369,7 @@ public final class LiveSite {
             startFights(here);
             if (awake) tickSensors(here);
         }
+        if (awake && ticks % 10 == 0) bodiesNearby();
         if (awake && ticks % 20 == 0) tickPitBodies();
     }
 
@@ -623,7 +641,6 @@ public final class LiveSite {
         }
         if (site.monument.contains(local)) return run.placeWool(this, site.monument.indexOf(local), player);
         if (local.equals(site.bigChest)) return run.openBigChest(this, player);
-        if (local.equals(site.shrine)) return run.useShrine(this, player);
         for (Site.Zip zip : site.zips) {
             if (zip.handle().equals(local)) {
                 startZip(player, zip);

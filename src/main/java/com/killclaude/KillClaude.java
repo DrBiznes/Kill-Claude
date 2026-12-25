@@ -37,6 +37,7 @@ public final class KillClaude {
         com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
         com.killclaude.run.RunManager.init();
+        com.killclaude.dev.RunSelfTest.init();
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         LOGGER.info("Kill Claude loaded");

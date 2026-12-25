@@ -85,6 +85,14 @@ neoForge {
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
+        // A robot plays whole runs and checks what is left behind: gradlew runRunSelfTest [-Pruns=<n>] (dev/RunSelfTest). Opens a client.
+        runSelfTest {
+            client()
+            systemProperty 'killclaude.dev.playground', 'true'
+            systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+        }
+
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
         playgroundServer {
             server()

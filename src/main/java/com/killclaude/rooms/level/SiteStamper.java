@@ -32,6 +32,7 @@ public final class SiteStamper {
     private final Deque<ChunkPos> todo = new ArrayDeque<>();
     private final int chunks;
     private int changed;
+    private String firstChange = "";
     private long nanos;
 
     public SiteStamper(ServerLevel level, Site site) {
@@ -60,6 +61,16 @@ public final class SiteStamper {
 
     public Site site() {
         return site;
+    }
+
+    /** Blocks that were not as authored. */
+    public int changed() {
+        return changed;
+    }
+
+    /** The first of them, in the site's own coordinates, and what it was put back to. */
+    public String firstChange() {
+        return firstChange;
     }
 
     public double progress() {
@@ -92,7 +103,7 @@ public final class SiteStamper {
                 int x = i & 15, y = i >> 8, z = i >> 4 & 15;
                 if (have.getBlockState(x, y, z) == state) continue;
                 chunk.setBlockState(at.set(pos.getMinBlockX() + x, SectionPos.sectionToBlockCoord(sy) + y, pos.getMinBlockZ() + z), state, false);
-                changed++;
+                if (changed++ == 0) firstChange = at.subtract(o).toShortString() + " to " + state;
             }
         }
         for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {

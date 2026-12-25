@@ -1,0 +1,451 @@
+package com.killclaude.dev;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.KcEnemy;
+import com.killclaude.layout.Wings;
+import com.killclaude.physics.KinematicMover;
+import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Reachable;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
+import com.killclaude.run.kits.StartingSet;
+import com.killclaude.world.Playground;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * A robot that plays whole runs (FIRST_PLAYABLE §6 "Done when"), on when {@code -Dkillclaude.dev.runSelfTest=<runs>} is
+ * set by {@code gradlew runRunSelfTest}. It is teleported from place to place and its hits are magic, so it says
+ * nothing about how a run feels or whether a jump can be made. What it does prove: every fight starts and ends, crates
+ * hold plates down, platforms keep to their paths, wools can be taken and placed, the exam ends the run, and afterwards
+ * the levels, the dimension and the player are exactly as before. Results are {@code [runtest]} lines in the log.
+ */
+public final class RunSelfTest {
+    private RunSelfTest() {}
+
+    private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
+    private static final float TICK_RATE = 80;
+
+    private static final class Failed extends RuntimeException {
+        Failed(String message) {
+            super(message);
+        }
+    }
+
+    private static boolean started;
+    private static volatile int ticks;
+    private static volatile boolean immortal = true;
+    private static MinecraftServer server;
+    private static UUID id;
+    private static int problems;
+
+    public static void init() {
+        if (RUNS <= 0) return;
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+            ticks++;
+            if (started) {
+                ServerPlayer p = event.getServer().getPlayerList().getPlayer(id);
+                if (p != null && immortal && p.isAlive()) p.setHealth(p.getMaxHealth());
+                return;
+            }
+            ServerPlayer player = event.getServer().getPlayerList().getPlayers().stream().filter(p -> Playground.isPlayground(p.level())).findFirst().orElse(null);
+            if (player == null) return;
+            started = true;
+            server = event.getServer();
+            id = player.getUUID();
+            Thread robot = new Thread(RunSelfTest::play, "run self-test");
+            robot.setDaemon(true);
+            robot.start();
+        });
+    }
+
+    // ---- Talking to the server thread ------------------------------------------------------------
+
+    private static <T> T on(Supplier<T> work) {
+        return server.submit(work).join();
+    }
+
+    private static void act(Runnable work) {
+        server.submit(work).join();
+    }
+
+    private static void waitTicks(int n) {
+        int until = ticks + n;
+        while (ticks < until) nap();
+    }
+
+    private static void nap() {
+        try {
+            Thread.sleep(3);
+        } catch (InterruptedException e) {
+            throw new Failed("interrupted");
+        }
+    }
+
+    private static void until(String what, int limit, BooleanSupplier done) {
+        int start = ticks;
+        while (!on(done::getAsBoolean)) {
+            if (ticks - start > limit) throw new Failed("waited " + limit + " ticks for " + what);
+            nap();
+        }
+    }
+
+    private static ServerPlayer me() {
+        return server.getPlayerList().getPlayer(id);
+    }
+
+    private static void log(String text, Object... args) {
+        KillClaude.LOGGER.info("[runtest] " + text, args);
+    }
+
+    private static void problem(String text) {
+        problems++;
+        KillClaude.LOGGER.error("[runtest] PROBLEM {}", text);
+    }
+
+    private static void check(boolean fine, String otherwise) {
+        if (!fine) problem(otherwise);
+    }
+
+    // ---- Playing ---------------------------------------------------------------------------------
+
+    private static void play() {
+        try {
+            waitTicks(60);
+            act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+            for (int i = 0; i < RUNS; i++) {
+                String map = Levels.MAPS.get(i % Levels.MAPS.size());
+                try {
+                    run(map, 100 + i, i);
+                } catch (RuntimeException e) {
+                    problem(map + " seed " + (100 + i) + ": " + e);
+                    KillClaude.LOGGER.error("[runtest]", e);
+                    act(RunManager::quit);
+                    waitTicks(20);
+                }
+            }
+            log("DONE: {} runs, {} problems", RUNS, problems);
+        } finally {
+            act(() -> server.tickRateManager().setTickRate(20));
+            RoomShots.finished = true;
+        }
+    }
+
+    private static void run(String map, long seed, int number) {
+        ItemStack marker = new ItemStack(Items.DIAMOND, 7);
+        marker.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("run " + number));
+        act(() -> {
+            me().getInventory().clearContent();
+            me().getInventory().setItem(5, marker.copy());
+        });
+        Vec3 before = on(() -> me().position());
+        StartingSet set = StartingSet.values()[number % StartingSet.values().length];
+        Component refused = on(() -> RunManager.start(server, List.of(me()), map, seed, set));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        log("run {}: {} seed {} wings {}", number + 1, map, seed, run.dealt());
+        waitTicks(20);
+        check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
+        if (number == 0) shot("hub_start");
+
+        // The last run ends in the middle, on its last legs.
+        boolean dies = number == RUNS - 1 && RUNS > 2;
+        List<String> slots = new ArrayList<>(run.dealt().keySet());
+        if (number % 2 == 1) java.util.Collections.reverse(slots);
+        for (int w = 0; w < 2; w++) {
+            wing(run, slots.get((w + number) % 3));
+            int placed = w;
+            until("the wool on the monument", 200, () -> {
+                LiveSite hub = run.hub();
+                stand(hub, hub.site.monument.get(1).offset(0, -1, 4));
+                click(hub, hub.site.monument.get(placed));
+                return run.woolsPlaced() == placed + 1;
+            });
+            log("  wool {} placed", w + 1);
+            waitTicks(80);
+            if (w == 0) {
+                fights(run, run.hub(), f -> f.id().equals("ambush"));
+                act(() -> click(run.hub(), run.hub().site.bigChest));
+                check(run.bigChestOpen(), "the big chest did not open");
+                if (dies) {
+                    die(run);
+                    after(map, seed, marker, before, Run.Outcome.WIPED, run);
+                    return;
+                }
+            }
+        }
+        // Every camp and chest that is live.
+        fights(run, run.hub(), f -> f.poi() != null && run.livePoi(f.poi()));
+        chests(run, run.hub());
+        act(() -> {
+            Vec3 at = examSpot(run.hub().site);
+            run.teleport(me(), run.hub().site.world(at), 0);
+        });
+        until("the exam", 100, () -> run.hub().fighting());
+        if (number < 2) shot("exam_" + map);
+        slay("the exam", run, run.hub(), () -> run.outcome() != null);
+        after(map, seed, marker, before, Run.Outcome.WON, run);
+    }
+
+    private static Vec3 examSpot(Site site) {
+        return site.examSpawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos();
+    }
+
+    private static void wing(Run run, String slot) {
+        String wing = run.dealt().get(slot);
+        LiveSite hub = run.hub();
+        boolean building = Wings.get(wing).building();
+        LiveSite site = building ? hub : run.sites().stream().filter(s -> s.site.id.equals(wing)).findFirst().orElseThrow();
+        if (!building) {
+            Site.Portal gate = hub.site.portals.stream().filter(p -> p.to().equals("wing:" + slot)).findFirst().orElseThrow();
+            act(() -> run.teleport(me(), hub.site.world(gate.volume().getBottomCenter()), 0));
+            until("the lift to " + wing, 200, () -> run.siteOf(me()) == site);
+            waitTicks(40);
+        }
+        if (wing.equals("load_test")) crate(site);
+        platforms(site);
+        for (Site.Sensor sensor : site.site.sensors) {
+            act(() -> {
+                if (!site.memory().containsKey(sensor.id())) sensor.on().accept(site);
+            });
+        }
+        for (Site.Interact i : site.site.interacts) if (i.id().startsWith("valve")) valve(run, site, i);
+        fights(run, site, f -> building ? f.id().startsWith(wing.substring(0, 4)) : true);
+        if (!building) chests(run, site);
+        BlockPos wool = site.site.wools.get(wing);
+        act(() -> {
+            check(!site.level.getBlockState(site.site.world(wool)).isAir(), wing + ": no wool to take");
+            stand(site, wool);
+            click(site, wool);
+        });
+        check(on(() -> site.level.getBlockState(site.site.world(wool)).isAir()), wing + ": the wool is still there");
+        if (!building) {
+            Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
+            waitTicks(10);
+            act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
+            until("the lift back from " + wing, 300, () -> run.siteOf(me()) == hub);
+        }
+        log("  {} done", wing);
+    }
+
+    private static void valve(Run run, LiveSite site, Site.Interact valve) {
+        act(() -> {
+            stand(site, valve.pos());
+            click(site, valve.pos());
+        });
+        waitTicks(90);
+    }
+
+    /** Pushes a crate onto the first plate with the same shove a walking player gives it. */
+    private static void crate(LiveSite site) {
+        act(() -> stand(site, new BlockPos(0, 1, 24)));
+        until("the crates", 200, () -> site.bodyId("p1_a") != null);
+        waitTicks(20);
+        Vec3 plate = site.site.world(Vec3.atBottomCenterOf(new BlockPos(0, 1, 35)));
+        until("a crate on the plate", 600, () -> {
+            UUID crate = site.bodyId("p1_a");
+            Vec3 at = SableBridge.position(site.level, crate), v = SableBridge.velocity(site.level, crate);
+            Vec3 way = new Vec3(plate.x - at.x, 0, plate.z - at.z);
+            if (way.length() > 0.3 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
+            return site.memory().containsKey("plate");
+        });
+        log("  a crate holds the plate down");
+
+        // One on the ferry, over, and see whether it is still aboard.
+        act(() -> stand(site, new BlockPos(0, 4, 98)));
+        until("the ferry", 200, () -> site.bodyId("ferry") != null && site.bodyId("p3_a") != null);
+        until("a crate on the ferry", 1200, () -> {
+            UUID crate = site.bodyId("p3_a"), ferry = site.bodyId("ferry");
+            Vec3 at = SableBridge.position(site.level, crate), deck = SableBridge.position(site.level, ferry), v = SableBridge.velocity(site.level, crate);
+            Vec3 home = KinematicMover.home(site.level, ferry);
+            boolean docked = home != null && deck.distanceTo(home) < 0.4;
+            Vec3 goal = docked || at.z > site.site.world(new Vec3(0, 0, 102)).z ? deck : site.site.world(new Vec3(0.5, 4, 99.5));
+            Vec3 way = new Vec3(goal.x - at.x, 0, goal.z - at.z);
+            if (way.length() > 0.8 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
+            return way.length() < 1.2 && !docked && deck.distanceTo(home) > 1;
+        });
+        for (int i = 0; i < 12; i++) {
+            waitTicks(10);
+            act(() -> {
+                Vec3 a = SableBridge.position(site.level, site.bodyId("p3_a")), d = SableBridge.position(site.level, site.bodyId("ferry"));
+                log("    crate from deck {}", a.subtract(d));
+            });
+        }
+        double gap = on(() -> SableBridge.position(site.level, site.bodyId("p3_a")).distanceTo(SableBridge.position(site.level, site.bodyId("ferry"))));
+        check(gap < 4, "the crate did not stay on the ferry: " + gap + " away");
+        log("  the ferry carries a crate ({} from its middle)", String.format("%.1f", gap));
+    }
+
+    /** Every driven body near its path. Visits each one, so its chunk is awake. */
+    private static void platforms(LiveSite site) {
+        for (Site.Body body : site.site.bodies.values()) {
+            if (body.path() == null) continue;
+            act(() -> {
+                BlockPos c = new BlockPos((body.from().getX() + body.to().getX()) / 2, body.to().getY() + 1, body.from().getZ() - 2);
+                stand(site, c);
+            });
+            waitTicks(60);
+            act(() -> {
+                UUID real = site.bodyId(body.id());
+                if (real == null) {
+                    problem(site.site.id + ": platform " + body.id() + " is not there");
+                    return;
+                }
+                Vec3 at = SableBridge.position(site.level, real), want = KinematicMover.target(site.level, real);
+                if (at == null || want == null || at.distanceTo(want) > 1) problem(site.site.id + ": platform " + body.id() + " is at " + at + ", should be at " + want);
+            });
+        }
+    }
+
+    private static void fights(Run run, LiveSite site, java.util.function.Predicate<Site.Fight> which) {
+        for (Site.Fight fight : site.site.fights) {
+            if (!which.test(fight) || site.isCleared(fight.id())) continue;
+            if (fight.trigger().minX > -900) {
+                act(() -> {
+                    BlockPos spot = spotIn(site.site, fight);
+                    run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spot)), 0);
+                });
+                until(site.site.id + "/" + fight.id() + " to start", 100, () -> site.fighting() || site.isCleared(fight.id()));
+            }
+            slay(site.site.id + "/" + fight.id(), run, site, () -> site.isCleared(fight.id()));
+        }
+    }
+
+    private static BlockPos spotIn(Site site, Site.Fight fight) {
+        Reachable reach = new Reachable(site);
+        Vec3 c = fight.trigger().getCenter();
+        for (int r = 0; r < 12; r++) {
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(c.x - r, fight.trigger().minY, c.z - r), BlockPos.containing(c.x + r, fight.trigger().maxY - 1, c.z + r))) {
+                if (fight.trigger().contains(p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5) && reach.standable(p.getX(), p.getY(), p.getZ())) return p.immutable();
+            }
+        }
+        throw new Failed("nowhere to stand in fight " + fight.id());
+    }
+
+    /** Kills whatever comes until {@code done}, a few hits a second. */
+    private static void slay(String what, Run run, LiveSite site, BooleanSupplier done) {
+        int start = ticks;
+        int[] seen = {0};
+        while (!on(done::getAsBoolean)) {
+            if (ticks - start > 3000) throw new Failed(what + " never ends; alive: " + on(() -> describe(site)));
+            act(() -> {
+                for (Entity e : List.copyOf(enemies(site.level))) {
+                    if (e.tickCount < 40) continue;
+                    seen[0]++;
+                    Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 30).noCrit().hitStop(0));
+                }
+            });
+            waitTicks(8);
+        }
+        log("  {} over in {} s of game time", what, (ticks - start) / 20);
+        check(seen[0] > 0, what + " had no enemies");
+    }
+
+    private static List<Entity> enemies(ServerLevel level) {
+        List<Entity> out = new ArrayList<>();
+        for (Entity e : level.getAllEntities()) if (e instanceof KcEnemy && e.isAlive()) out.add(e);
+        return out;
+    }
+
+    private static String describe(LiveSite site) {
+        StringBuilder out = new StringBuilder();
+        for (Entity e : enemies(site.level)) out.append(e.getType().toShortString()).append(' ').append(e.blockPosition().subtract(site.site.origin).toShortString()).append("; ");
+        return out.toString();
+    }
+
+    private static void chests(Run run, LiveSite site) {
+        for (Site.Chest chest : site.site.chests) {
+            if (chest.poi() != null && !run.livePoi(chest.poi()) || chest.id().startsWith("drop") || chest.id().startsWith("greenhouse")) continue;
+            act(() -> stand(site, chest.pos().above()));
+            waitTicks(6);
+            act(() -> {
+                click(site, chest.pos());
+                var entity = site.level.getBlockEntity(site.site.world(chest.pos()));
+                boolean loot = entity instanceof net.minecraft.world.Container c && !c.isEmpty();
+                check(loot, site.site.id + ": chest " + chest.id() + " is empty or missing");
+            });
+        }
+    }
+
+    private static void die(Run run) {
+        immortal = false;
+        // The first death is taken back, the second is not.
+        for (int i = 0; i < 2; i++) {
+            act(() -> me().hurt(me().damageSources().genericKill(), 10_000));
+            waitTicks(70);
+        }
+        immortal = true;
+        check(run.outcome() == Run.Outcome.WIPED, "two deaths did not end the run: " + run.outcome());
+    }
+
+    private static void after(String map, long seed, ItemStack marker, Vec3 before, Run.Outcome want, Run run) {
+        until("the way home", 400, () -> RunManager.current() == null);
+        waitTicks(10);
+        check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
+        act(() -> {
+            check(Playground.isPlayground(me().level()), "not back in the playground");
+            check(me().position().distanceTo(before) < 1.5, "back in the wrong place: " + me().position());
+            check(!me().isSpectator(), "still a ghost");
+            check(ItemStack.matches(me().getInventory().getItem(5), marker), "the inventory did not come back");
+            int things = 0;
+            for (int i = 0; i < me().getInventory().getContainerSize(); i++) if (!me().getInventory().getItem(i).isEmpty()) things++;
+            check(things == 1, things - 1 + " run items came home");
+            ServerLevel level = server.getLevel(KcIds.RUN);
+            int left = 0;
+            for (Entity e : level.getAllEntities()) if (!(e instanceof Player)) left++;
+            check(left == 0, left + " entities left in the levels");
+            check(SableBridge.count(level) == 0, SableBridge.count(level) + " bodies left in the levels");
+            for (LiveSite site : run.sites()) {
+                SiteStamper again = new SiteStamper(level, site.site);
+                again.work(Long.MAX_VALUE);
+                check(again.changed() == 0, site.site.id + ": " + again.changed() + " blocks were not put back, such as " + again.firstChange());
+            }
+        });
+        log("run on {} seed {} over: {} after {} s", map, seed, run.outcome(), run.ticks() / 20);
+    }
+
+    // ---- Hands -----------------------------------------------------------------------------------
+
+    private static void stand(LiveSite site, BlockPos local) {
+        site.run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(local)), 0);
+    }
+
+    private static void click(LiveSite site, BlockPos local) {
+        site.use(me(), site.site.world(local));
+    }
+
+    private static void shot(String name) {
+        waitTicks(300);
+        RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", name + ".png");
+        int start = ticks;
+        while (RoomShots.pendingShot != null && ticks - start < 400) nap();
+    }
+
+    public static boolean enabled() {
+        return RUNS > 0;
+    }
+}

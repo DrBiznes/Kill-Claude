@@ -23,14 +23,14 @@ public final class RoomShotsClient {
     private static Boolean pauseOnLostFocus;
 
     public static void init() {
-        if (!RoomShots.ENABLED) return;
+        if (!RoomShots.ENABLED && !com.killclaude.dev.RunSelfTest.enabled()) return;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || !RoomShots.started() && !Playground.isPlayground(mc.player.level())) return;
+            if (mc.player == null || !RoomShots.started() && !com.killclaude.dev.RunSelfTest.enabled() && !Playground.isPlayground(mc.player.level())) return;
             // The script must not stall when the window loses focus. Put back before options are saved on exit.
             if (pauseOnLostFocus == null) pauseOnLostFocus = mc.options.pauseOnLostFocus;
             mc.options.pauseOnLostFocus = false;
-            mc.options.hideGui = true;
+            mc.options.hideGui = RoomShots.ENABLED;
             if (RoomShots.finished) {
                 if (++afterTicks == 40) {
                     mc.options.pauseOnLostFocus = pauseOnLostFocus;
