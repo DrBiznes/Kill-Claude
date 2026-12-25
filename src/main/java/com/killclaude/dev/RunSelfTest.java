@@ -312,7 +312,7 @@ public final class RunSelfTest {
             Vec3 goal = docked || at.z > site.site.world(new Vec3(0, 0, 102)).z ? deck : site.site.world(new Vec3(0.5, 4, 99.5));
             Vec3 way = new Vec3(goal.x - at.x, 0, goal.z - at.z);
             if (way.length() > 0.8 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
-            return way.length() < 1.2 && !docked && deck.distanceTo(home) > 1;
+            return new Vec3(deck.x - at.x, 0, deck.z - at.z).length() < 1.5 && !docked && deck.distanceTo(home) > 1;
         });
         waitTicks(120);
         double gap = on(() -> SableBridge.position(site.level, site.bodyId("p3_a")).distanceTo(SableBridge.position(site.level, site.bodyId("ferry"))));
