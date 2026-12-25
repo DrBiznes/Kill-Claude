@@ -1,38 +1,51 @@
-# Room Kit (v0.1)
+# Room Kit (v0.2)
 
-How rooms, halls and connectors get built. Decided 2026-11-30 (user + Claude). This doc is the full
+How levels get built: rooms, halls, open fields, buildings and connectors. This doc is the full
 design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6.
 Nothing here is built yet; §12 is the build order.
 
-**The goal:** rooms on a layer look like they belong together, and every room is still its own thing.
+**v0.2 (2026-12-25, proposed by Claude at the user's request, awaiting the user's review).** v0.1 generated every
+room's walls from a kit of wall bays and let a room file decorate the result. That was a plan for
+an agent that couldn't be trusted to build. It also caps how good a level can look: a generator
+makes tidy boxes. Now **the agent sculpts every space**, and code checks the result.
+
+| v0.1 | v0.2 |
+|---|---|
+| Shell generator skins walls from bay modules | **Gone.** Spaces are sculpted in code with shape, terrain and architecture tools (§3) |
+| Layer kit: bays, wall recipes, prop roles, seeded picks | **Layer style**: a palette, a few shared rules and a library of hand-designed pieces (§2) |
+| A shared room is re-skinned for each layer type | **Gone.** Every wing is built for one layer type (§5). Puzzle logic is what gets shared |
+| Pictures checked after the room is finished | **Massing first.** The big shape is reviewed before any detail goes on (§1a) |
+| Rooms and halls only | Also open fields, centrepieces and buildings with real outsides (§6) |
+| Sockets, markers, controllers, physics, bake, validator, patches | **Kept** |
+
+**The goal:** a layer looks like one place somebody designed, and every space in it is worth a screenshot.
 
 **The main calls:**
 
 | Call | Decision |
 |---|---|
-| Authoring | Three passes: layer kit → shell generator → bespoke room file. All Java, in `rooms` |
-| Rooms name roles, not blocks | A room uses material slots, bay roles and prop roles. The kit turns them into blocks |
-| Re-skin | Each room is baked once per layer type it allows. No palette swap at runtime |
-| Same room, same play | Every skin of a room has identical collision in the play volume |
-| Outside a wing | Nothing. Wings are sealed interiors out of the hall's sight. Views are faked (§7) |
-| Markers | Stored in the room's metadata JSON, not as marker blocks |
-| Physics | Sable first: anything that moves is a Sable body, and every wing and hall uses it (§5a) |
+| Authoring | Massing → structure → detail, all Java, in `rooms`. No generated walls |
+| Materials | Files name palette slots, not blocks, so a palette can be tuned in one place |
+| Big organic forms | Modelled as a mesh and turned into blocks at bake time (§3b) |
+| Outside a sealed wing | Nothing. Views are faked (§7). Buildings on an open layer have real windows (§6c) |
+| Markers | Stored in the metadata JSON, not as marker blocks |
+| Physics | Sable first: anything that moves is a Sable body (§5a) |
 | Bake | Runs in datagen on an in-memory canvas. Writes `.nbt`, metadata, map PNG and review renders |
-| Harness | The kit is a plain CLI with file outputs, so any coding agent can author and review rooms (§11) |
+| Eyes | An agent must see its work without a game client. The headless renderer is an early step, not a nice-to-have (§9c) |
+| Harness | A plain CLI with file outputs, so any coding agent can author and review (§11) |
 | Patches | A block tweak saved in-game is an inbox item. It gets folded into code and deleted (§10) |
-| First content | The Onboarding hall and the Hookshot wing (§12) |
+| First content | Layer 1 on two maps, with six wings ([FIRST_PLAYABLE.md](FIRST_PLAYABLE.md), §12) |
 
 ## 1. Pipeline
 
 ```
-RoomDef.meta()    what the room is (wing, slot, layers, requires, players)
-RoomDef.shape()   zones, sockets, pins                      ← the room file
+brief             what the space is for, its one big idea, its size
         ↓
-shell generator   skins walls, floors, ceilings from the kit ← per layer type
+massing()         big shapes only, in plain blocks          → review gate (§1a)
         ↓
-RoomDef.build()   the bespoke pass: puzzle, set piece, markers
+structure()       walls, floors, roofs, stairs, sockets, routes
         ↓
-dressing          kit props in the space left over
+detail()          materials, set pieces, lights, props, markers, puzzle
         ↓
 patches           inbox tweaks saved in-game (§10)
         ↓
@@ -41,262 +54,192 @@ hijack pass       only for the hijack variant (§8)
 validator → .nbt + metadata JSON + map PNG + review renders
 ```
 
-- The whole pipeline runs once per (room, layer type). A room that allows three layer types
-  produces three structures.
-- Every step is seeded from the room id and the layer type, so a bake is reproducible.
-- No kit, shell or room code runs in a live game. The game only stamps baked structures and reads
-  metadata.
+- The pipeline runs once per space, plus once for its hijack variant.
+- Any randomness is seeded from the space's id, so a bake is reproducible. Each tool call draws its
+  own sub-seed, so editing one part doesn't reshuffle the rest.
+- No authoring code runs in a live game. The game only stamps baked structures and reads metadata.
 
-**Coordinates.** A room is authored in its own space: origin at the minimum corner, `y = 0` at the
-main floor surface, north is `-z`. Bounds include the envelope (below).
+**Coordinates.** A space is authored in its own coordinates: origin at the minimum corner, `y = 0`
+at the main floor surface, north is `-z`. Bounds include walls, roofs and anything under the floor.
 
-**Envelope.** Around the play volume every room has:
+### 1a. Review gates
 
-| Part | Thickness | Use |
+Good builds are won or lost at the big shape, and detail can't rescue a dull one. A space doesn't
+move on until it passes its gate.
+
+| Gate | Looked at | Question |
 |---|---|---|
-| Wall | 1 | The inner face the player sees |
-| Service depth | 3 behind the wall | Alcoves, window dioramas, hidden chests, pipe runs |
-| Bay margin | 1 inside the wall | Pilasters and trims may stick out this far. Required routes stay out of it |
-| Under the floor | 2 | Floor inlays, under-floor secrets |
-| Over the ceiling | 3 | Coffers, vaults, light boxes |
+| **Massing** | Grey renders: silhouette from far, middle and near, a plan, a section, a player for scale | Do you know what it is from its outline? Is there one big idea? Can you read the route? |
+| **Structure** | The same cameras, plus the validator's reachability | Does it play? Are floors, stairs and gaps comfortable for our movement? |
+| **Detail** | Textured renders from eye height along the route | Does it look like the rest of the layer? Is anything flat, noisy or confusing? |
 
-## 2. The layer kit
+- A second agent reviews each gate (§11).
+- **The user walks the massing of every hall, open field and centrepiece in-game** before it is
+  detailed. That is when a change of mind is cheap. If the user is away, work doesn't stop: the agent
+  picks what it would defend, notes the call in the brief, and goes on in steps that can be redone.
 
-One Java class per layer type (`rooms/kit/OnboardingKit.java`), written once. A kit contains:
+## 2. The layer style
+
+One Java class per layer type (`rooms/style/OnboardingStyle.java`) and one page of prose with
+target renders (`docs/rooms/styles/<layer>.md`). It is what makes separate spaces read as one
+place. It holds:
 
 | Part | What it is |
 |---|---|
-| **Slots** | Named materials, each a weighted block mix with a noise style (uniform, patches, height gradient) |
-| **Wall recipe** | Datum heights: skirting, door-head line, cornice. Tall walls repeat the body with a string course |
-| **Bays** | A wall slice a few blocks wide, written as a function of width and height. One per bay role |
-| **Trims** | Skirting, cornice, inner and outer corner posts, ledge lips, pit rims, stairs, rails |
-| **Floors** | Patterns as a function of position and distance to the wall |
-| **Ceilings** | Flat, coffered, beamed, vaulted, skylight, open |
-| **Door frame and door leaf** | The frame around every socket, and the blocks that fill it when shut |
-| **Lights** | Ceiling panel, wall light, floor strip, and the spacing that keeps the room lit |
-| **Props** | Small clusters with a footprint, one or more per prop role |
-| **Connectors** | The baked corridor pieces (§7) |
-| **Physics skin** | How this kit builds structural Sable bodies: platform deck, plank, rope, rail (§5a) |
-| **Motif** | One idea repeated everywhere, with a `depth` response |
-| **Hijack rules** | How this kit corrupts (§8) |
+| **Palette** | Named slots, each a weighted block mix with a noise style (§2a) |
+| **Proportions** | Usual ceiling heights, wall thickness, column spacing, stair pitch |
+| **Shape language** | Two or three rules in words: "rounded corners, thin columns, everything floats a little" |
+| **Pieces** | Hand-designed parts used across the layer: door frame, light fixture, window, column, railing, props (§2b) |
+| **Motif** | One idea repeated everywhere, growing with `depth` |
+| **Physics skin** | How structural Sable bodies look here: platform deck, plank, rope, rail (§5a) |
+| **Hijack rules** | How this layer corrupts (§8) |
 
-### 2a. Slots
+### 2a. Palette slots
 
-Rooms may only use these names. Every kit provides all of them.
-
-| Slot | Use | Must be a full cube |
+| Slot | Use | Full cube |
 |---|---|---|
-| `WALL_MAIN`, `WALL_BASE`, `WALL_ACCENT` | Wall body, bottom course, accent band | Yes |
-| `PILLAR` | Pilasters, columns | Yes |
+| `WALL_MAIN`, `WALL_BASE`, `WALL_ACCENT` | Wall body, bottom, accents | Yes |
+| `PILLAR` | Columns, buttresses | Yes |
+| `ROOF` | Roofs, spires, awnings | No |
 | `TRIM` | Slabs and stairs for edges | No |
-| `FLOOR_MAIN`, `FLOOR_ALT`, `FLOOR_EDGE` | Floor field, pattern partner, border | Yes |
-| `PLATFORM` | Anything the bespoke pass builds for players to stand on | Yes |
-| `RIM` | Pit and ledge edges | Yes |
-| `CEILING` | Ceiling field | Yes |
-| `GLASS` | Windows, screens | — |
-| `LIGHT` | Light source block | — |
-| `METAL` | Bars, grates, chains | No |
-| `GROWTH` | Plants and other soft clutter | No |
-| `BACKING` | Outside of the envelope, never meant to be seen | Yes |
+| `FLOOR_MAIN`, `FLOOR_ALT`, `FLOOR_EDGE` | Floors | Yes |
+| `PLATFORM`, `RIM` | Things to stand on, pit and ledge edges | Yes |
+| `CEILING` | Ceilings | Yes |
+| `GROUND`, `ROCK`, `PATH` | Terrain surface, cliffs and caves, worn routes | Yes |
+| `GLASS`, `LIGHT`, `METAL`, `GROWTH` | Windows, light sources, bars and chains, plants | — |
 
-- Full-cube slots may not hold ice, slime, soul sand, honey or anything with odd friction or
-  collision. That keeps movement identical across skins.
+- Walkable slots may not hold ice, slime, soul sand, honey or anything with odd friction. A layer
+  may use one of those on purpose as a mechanic, named in its brief and visibly different.
 - No slot may use the reserved colour language for decoration: orange, blue, purple, teal, red, or
   white outlines on floors (HUD §1).
-- A kit has at most about 12 structural blocks. A short palette is most of what makes a layer read
-  as one place.
+- About 12 structural blocks for interiors, and up to about 8 more for terrain.
+- A file may also place an exact block where the design needs one. The report lists them, so a
+  palette can't drift unnoticed.
 
-### 2b. Bay and prop roles
+### 2b. Pieces
 
-| Bay role | Meaning |
-|---|---|
-| `PLAIN` | Wall body, any width |
-| `PILASTER` | The rhythm marker between panels. May use the bay margin |
-| `ALCOVE` | A recess into the service depth |
-| `WINDOW` | Glass with a lit diorama behind it (§7). Never a real opening |
-| `LIGHT` | A wall light |
-| `DOOR` | The frame around a socket, 5 wide |
-| `FEATURE_A`, `FEATURE_B` | Two bays unique to this kit |
-
-| Prop role | Meaning |
-|---|---|
-| `TABLE`, `SEAT`, `STORAGE`, `MACHINE`, `GREENERY`, `SIGNAGE`, `CLUTTER` | Dressing. Each kit supplies its own version |
-
+- A piece is a small build with a footprint and an anchor, written once per layer and placed by
+  hand: `pieces.lamp(at)`, `pieces.door(socket)`.
+- Every space uses the layer's own **door frame** and **light fixture**. The rest are optional.
 - A decorative prop must never look like something you can use. Physics crates, Charge Cells and
-  buttons are our own blocks and look the same in every skin.
+  buttons are our own blocks and look the same on every layer.
+- **Hero models.** Where blocks can't do it (a clock mechanism, a statue's face, a giant cable
+  plug), a piece may be a GeckoLib model made in Blockbench, standing in front of real block
+  collision. At most about five per layer: this stays a Minecraft place made of blocks.
 
-### 2c. How one kit makes one place
+### 2c. Depth
 
-1. **Same slots everywhere:** hall, wings and connectors all draw from the same mixes.
-2. **Same datum heights:** the skirting, the door-head line and the cornice sit at the same heights
-   in every room, so the lines carry through doors.
-3. **One door frame** at every socket, and **one light fixture**.
-4. **One motif.**
-5. **Depth.** Every room gets `depth` from 0.0 (the hall) to 1.0 (the capstone). Mixes and the
-   motif respond to it, so a wing changes as you go in and you can tell how deep you are.
+Every space gets `depth` from 0.0 (the hall) to 1.0 (the capstone). Palette mixes and the motif
+respond to it, so a wing changes as you go in and you can tell how deep you are.
 
-### 2d. Worked example: the Onboarding kit
+### 2d. Worked example: Onboarding
 
-A clean test lab inside a high plateau (GAME_DESIGN §2.4).
-
-| Slot | Mix |
-|---|---|
-| `WALL_MAIN` | White concrete 6, smooth quartz 3, in patches |
-| `WALL_BASE` | Quartz bricks |
-| `WALL_ACCENT` | Light gray concrete |
-| `PILLAR` | Quartz pillar |
-| `TRIM` | Smooth quartz slab and stairs |
-| `FLOOR_MAIN` / `FLOOR_ALT` | White concrete / smooth quartz, the 4×4 lab checker from the M1 arena |
-| `FLOOR_EDGE`, `RIM` | Light gray concrete |
-| `PLATFORM` | Smooth quartz |
-| `CEILING` | White concrete, quartz block coffers |
-| `GLASS` | White stained glass, clear glass for dioramas |
-| `LIGHT` | Sea lantern behind white stained glass |
-| `METAL` | Iron bars, chains |
-| `GROWTH` | Moss block, moss carpet, azalea |
-| `BACKING` | Calcite, white terracotta, stone (the plateau rock) |
+A clean test lab too high up to leave (GAME_DESIGN §2.4), used by both of its maps.
 
 | Part | Onboarding |
 |---|---|
-| Wall recipe | Skirting at 1, light gray accent band at the door-head line (5), cornice under the ceiling |
-| Bay module | Pilaster 1 + panel 4 |
-| `FEATURE_A` | **Observation window:** tinted glass with a dark booth and one light behind it. Claude is watching |
-| `FEATURE_B` | **Planter:** a moss trough with an azalea under a grow-light |
-| Ceilings | Coffered with light panels by default. Skylight for rooms that ask |
-| Props | Lab bench, monitor bank, specimen planter, storage lockers, chamber-number sign |
-| Motif | **Moss in the joints.** Moss carpet and azalea where floor meets wall |
-| Depth | At 0.0 the lab is spotless. By 1.0 moss has spread up the base course, planters have overgrown and some light panels are out |
+| Walls | White concrete 6, smooth quartz 3 in patches; quartz brick base; light gray accents |
+| Floors | White concrete and smooth quartz, the 4×4 lab checker from the M1 arena |
+| Terrain | Calcite, white terracotta and stone cliffs, moss on top |
+| Light | Sea lantern behind white stained glass |
+| Growth | Moss block, moss carpet, azalea |
+| Shape language | Clean curves and long spans above, raw plateau rock where the lab stops. Rooms are cut into rock, not stacked as boxes |
+| Pieces | Door frame, ceiling light, lab bench, monitor bank, specimen planter, chamber-number sign, **observation window** (tinted glass, a dark booth, one light: Claude is watching) |
+| Motif | **Moss in the joints**, where floor meets wall |
+| Depth | At 0.0 the lab is spotless. By 1.0 moss has spread, planters have overgrown, rock breaks through the walls and some lights are out |
 
-In code a kit is data plus small functions:
+## 3. The sculpting toolkit
 
-```java
-public final class OnboardingKit implements LayerKit {
-    public void slots(SlotTable t) {
-        t.put(WALL_MAIN, Mix.patches(WHITE_CONCRETE, 6, SMOOTH_QUARTZ, 3));
-        t.put(WALL_BASE, Mix.of(QUARTZ_BRICKS));
-        t.put(GROWTH, Mix.byDepth(d -> Mix.of(MOSS_CARPET, 2 + 6 * d, AZALEA, d)));
-    }
-    public WallRecipe wall() { return WallRecipe.skirting(1).band(5, WALL_ACCENT).cornice(TRIM); }
-    public BayModule module() { return BayModule.of(PILASTER, 1, PLAIN, 4); }
-    public void bays(BayTable t) {
-        t.put(FEATURE_A, 4, (b, w, h) -> { /* tinted glass, booth, one light */ });
-    }
-}
-```
+A library over the canvas. An agent composes it freely; nothing is picked at random on its behalf.
 
-## 3. The shell generator
+### 3a. Tools
 
-### 3a. What a room declares
-
-A room is a set of **zones**. A zone is a piece of floor plan with its own heights.
-
-| Zone field | Values |
+| Group | Tools |
 |---|---|
-| Footprint | A block mask from shape ops: `rect`, `poly` (right-angled outline), `octagon`, `circle`, `ellipse`, with `union` and `cut` |
-| Floor | A height, or `NONE` (a pit: nothing to stand on) |
-| Ceiling | A height and a type, or `OPEN` |
-| Wall mode | `FULL`, `PARAPET` (low wall, barrier above), `NONE` (the edge is a drop) |
-| Floor pattern | A kit pattern, or `FLAT` for combat floors so ground telegraphs read cleanly |
+| **Volumes** | Box, cylinder, sphere, cone, capsule, extruded outline, arch, dome, vault, tube along a curve. Union, cut, intersect, smooth blend, shell (hollow to a thickness), twist, taper |
+| **Architecture** | Sweep a profile along a path (cornice, rail, buttress), repeat along a line or arc, mirror and radial symmetry, stairs and ramps between two heights, roofs from an outline (gable, hip, dome, spire), window and arcade rhythms you specify |
+| **Terrain** | Height fields, cliffs with strata, overhangs, caves carved along curves, rivers and basins, paths worn along a route, scatter by slope and height |
+| **Surface** | Paint by slot, gradient, noise, height, slope or distance to an edge. Weathering: cracks, moss, missing blocks, rubble at the foot of a wall. Automatic slab and stair smoothing on slopes |
+| **Checks as you build** | `route(a, b)` asserts that our movement can get from one place to another. `sees(a, b)` asserts a sightline. `scale(at)` puts a player figure in the renders |
 
-How the listed shapes come out:
+Fine work is done block by block. The tools are for getting the large form right quickly.
 
-| Shape | Zones |
-|---|---|
-| L-shape | One zone, `poly` or two `rect`s in a `union` |
-| Octagon, round | One zone, `octagon` or `circle` |
-| Split-level | Two zones with different floor heights. The shell builds the riser between them |
-| Tall shaft | One zone with a high ceiling. The wall recipe tiers it |
-| Pit in the middle | A floor zone with a `cut`, and a zone with floor `NONE` in the hole |
-| Balcony | A zone whose floor sits above another zone's floor, with a rail on the open edge |
+### 3b. Mesh to blocks
 
-Stairs, ramps and ladders between zones are declared with `link(zoneA, zoneB, STAIRS, at)` or
-built by hand in the bespoke pass.
+Some forms are easier to model than to write: a half-buried statue, a ship's hull, roots, a dragon
+skeleton.
 
-### 3b. Skinning rules
+- They are modelled as a mesh, in Blockbench or by script, saved under `art/builds/`, and
+  **voxelised** at bake time into palette slots. Materials on the mesh map to slots.
+- The result is ordinary blocks on the canvas, so it can be cut into, hollowed and painted.
+- Sources are our own. No downloaded models or schematics.
 
-1. **Trace wall runs.** Walk each zone's boundary and split it into straight runs at corners. An
-   edge between two zones with different floors is a riser; an edge to the outside is a wall.
-2. **Place what is fixed:** the door bay around each socket, then anything the room pinned (§4b).
-3. **Post the corners.** Every corner gets the kit's corner post.
-4. **Fill the spans.** Each remaining span is filled with the kit's bay module.
-   - The leftover length is split evenly between both ends of the span. There is never a ragged
-     piece on one side.
-   - A run with a socket is mirrored around the socket. Any other run is mirrored around its middle.
-   - Two walls that face each other across a symmetric footprint get the same sequence.
-5. **Choose panels.** Each panel in the module becomes `PLAIN`, `ALCOVE`, `WINDOW`, `LIGHT` or a
-   feature bay by seeded weighted pick.
-   - No two feature bays sit side by side.
-   - Light bays are placed first, at the kit's spacing.
-   - A mirrored run picks once and reflects.
-6. **Short and stepped runs.** Runs under 3 blocks (curves, diagonals) get plain wall with
-   continuous skirting and cornice. Round rooms get a pilaster at even steps around the arc.
-7. **Tall walls.** Above the kit's tier height the body repeats with a string course between tiers,
-   and upper tiers use fewer feature bays.
-8. **Floors and ceilings.** The floor pattern is laid from the zone's centre so it is symmetric,
-   with the kit's border along walls. The ceiling type sets its own lights.
-9. **Light check.** If any walkable block is under the kit's light floor, the shell adds fixtures.
-   A room may set a darker mood on purpose (`mood(DIM)`).
+### 3c. What makes it good
 
-### 3c. Seeding
+The checklist for every author and reviewer:
 
-- Seed = hash of room id + layer type. Same room and kit, same result, on any machine.
-- Each wall run draws from its own sub-seed, so editing one wall does not reshuffle the others.
-- `reseed(n)` in the room file is allowed when a roll looks bad. Pinning is better.
+1. **One big idea**, readable from the silhouette.
+2. **Three scales of detail:** the mass, the structure on it, the small stuff. Leave quiet areas
+   between busy ones.
+3. **Walls have depth.** Nothing big is a flat plane one block thick.
+4. **Light leads.** The brightest or most contrasting thing is where the player should go.
+5. **Scale is for our movement.** Jumps, slams and leaps are fun at sizes a normal house isn't.
+6. **Fights get calm floors.** Detail lives on walls and ceilings; combat floors stay plain so
+   telegraphs read.
+7. **It says something.** A machine, a home, a failed experiment. Somebody was here.
 
-## 4. The bespoke pass
+## 4. A space file
 
-Every room is one Java file. **Rule: each room has one thing that exists nowhere else**, and the
-file must name it. The validator fails a room that does not.
+Every space is one Java file, or a small package for a big one. **Rule: each space has one thing
+that exists nowhere else**, and the file must name it. The validator fails one that doesn't.
 
-### 4a. The room file
+### 4a. Example
 
 ```java
 public final class GapA implements RoomDef {
     public RoomMeta meta() {
-        return RoomMeta.wing("hookshot", 2, "a").type(PUZZLE)
-            .layers(ONBOARDING, WORKSHOP, GALLERY)
+        return RoomMeta.wing("onboarding", "hookshot", 2, "a").type(PUZZLE)
             .requires(DOUBLE_JUMP, HOOKSHOT).players(1, 4).difficulty(2)
-            .unique("A glass floor over the gap: you see the drop before you see the anchors")
+            .unique("The lab floor has sheared off: half the room hangs from cables over the gap")
             .hints("room.hookshot.gap_a.hint1", "room.hookshot.gap_a.hint2");
     }
 
-    public void shape(Shell s) {
-        Zone near = s.zone("near", Shape.rect(9, 22)).floor(0).ceiling(14, COFFERED);
-        Zone gap  = s.zone("gap", Shape.rect(13, 22).at(9, 0)).floor(NONE).ceiling(14, SKYLIGHT);
-        Zone far  = s.zone("far", Shape.rect(9, 22).at(22, 0)).floor(3).ceiling(14, COFFERED);
-        s.socket("in", near, WEST, 9);
-        s.socket("out", far, NORTH, 4);
-        s.wall(gap, NORTH).pin(FEATURE_A);     // the observation window looks over the gap
-        s.wall(far, EAST).bare(2, 8);          // the bespoke pass builds this span
+    public void massing(Sculpt s) {
+        s.carve(capsule(at(4, 6, 11), at(28, 9, 11), 10));          // the cavern
+        s.solid("near", slab(0, 0, 9, 22));
+        s.solid("far", slab(22, 3, 9, 22).tilt(EAST, 6));           // the sheared half
+        s.socket("in", at(0, 0, 9), WEST);
+        s.socket("out", at(26, 3, 0), NORTH);
     }
 
-    public void build(RoomBuilder b) {
-        b.fill(box(9, -1, 8, 21, -1, 13), GLASS);
-        b.anchor("hook_1", at(15, 9, 4));
-        b.block(at(15, 9, 4), KcBlocks.GRAPPLE_ANCHOR);
-        b.chest(at(27, 4, 20)).hidden();
-        b.hintSign(at(2, 1, 3), EAST, "room.hookshot.gap_a.sign");
-        b.resetButton(at(1, 1, 11), EAST);
-        b.pit(gap, respawnAt("near_ledge", at(7, 1, 11)));
-        b.controller(GapController.ID).bind("anchor", "hook_1");
-        b.camera("hero", at(2, 4, 11), lookAt(26, 5, 11));
+    public void structure(Sculpt s) {
+        s.sweep(CABLE, curve(at(24, 16, 4), at(22, 4, 4)), METAL);
+        s.route("in", "out").with(HOOKSHOT);
+        s.sees("in", "hook_1");
+    }
+
+    public void detail(Sculpt s, Pieces p) {
+        s.paint(WALLS, WALL_MAIN).erode(0.3).toward(ROCK);
+        p.observationWindow(at(15, 8, 0), SOUTH);
+        s.block(at(15, 9, 4), KcBlocks.GRAPPLE_ANCHOR).anchor("hook_1");
+        s.chest(at(27, 4, 20)).hidden();
+        s.hintSign(at(2, 1, 3), EAST, "room.hookshot.gap_a.sign");
+        s.resetButton(at(1, 1, 11), EAST);
+        s.pit(box(9, -8, 0, 21, -4, 21), respawnAt("near_ledge", at(7, 1, 11)));
+        s.controller(GapController.ID).bind("anchor", "hook_1");
+        s.camera("hero", at(2, 4, 11), lookAt(26, 5, 11));
     }
 }
 ```
 
-Rooms are listed by hand in `RoomIndex`. There is no classpath scanning.
+The API above is a sketch. Spaces are listed by hand in `RoomIndex`; there is no classpath scanning.
 
-### 4b. Overriding the shell
+### 4b. Reserved space
 
-| Tool | When | Effect |
-|---|---|---|
-| `pin(bay)` | In `shape()` | Fixes a bay at a place. The shell arranges the rhythm around it |
-| `bare(from, to)` | In `shape()` | The shell leaves that span as plain backing for the bespoke pass |
-| `flush(from, to)` | In `shape()` | Nothing may use the bay margin there, so a route can run along the wall |
-| `keepClear(box)` | In `shape()` or `build()` | Dressing stays out |
-| `dress(zone, density)` | In `shape()` | How much dressing a zone gets. `0` for arenas |
-| Overwrite | In `build()` | The bespoke pass runs after the shell and wins |
-| `whenKit(layer, …)` | In `build()` | An optional flourish for one skin. Decoration only |
+| Tool | Effect |
+|---|---|
+| `keepClear(box)` | Later steps may not place anything there. Sweep volumes of moving bodies use it (§5a) |
+| `calm(box)` | A combat floor: plain pattern, no props, no weathering |
 
 ### 4c. Markers
 
@@ -305,19 +248,19 @@ nothing has to be stripped when a room is stamped and nothing can leak into play
 
 | Marker | Call | Read by |
 |---|---|---|
-| Socket | `socket(name, zone, face, offset)` | `layout` |
+| Socket | `socket(name, pos, face)` | `layout` |
 | Enemy spawn | `spawn(pos).ground()` / `.air()` / `.turret()` | The Pacer |
 | Chest, hidden chest, pickup | `chest(pos)`, `.hidden()`, `pickup(pos)` | The Pacer |
 | Hint sign, book | `hintSign(pos, facing, key)` | `rooms`, the Voice |
 | Reset button | `resetButton(pos, facing)` | The room's controller |
-| Pit and respawn ledge | `pit(zone, respawnAt(...))` | The pit rule (ROOMS §6a) |
+| Pit and respawn ledge | `pit(box, respawnAt(...))` | The pit rule (ROOMS §6a) |
 | Named anchor | `anchor(name, pos)` | Controllers |
 | Physics body | `body(name, box).dynamic()` / `.kinematic()`, with `.mass(n)`, `.sweep(box)`, `.telegraph(...)` | `physics/BodyAssembler` |
 | Physics joint | `joint(HINGE, bodyA, bodyB, pos, axis)`, `WELD`, `ROPE` | `physics/BodyAssembler` |
 | Physics path | `path(name, body, waypoints…).speed(…)` | `physics/KinematicMover` |
 | Build Kit blocks | `buildable(box)`, `buildSurface(box)` | The Build Kit, reset |
 | Camera | `camera(name, pos, look)` | The review shots (§9) |
-| Vista | `vista(face)` | The dressing pass and the kit's diorama (§7) |
+| Field: point of interest, camp, travel piece, wing site | `poi(...)`, `camp(...)`, `travel(...)`, `site(...)` | The field controller, the Pacer (ROOMS §2d) |
 
 - A physics body is the exact set of blocks in its box at bake time. There is no flood fill, so
   what moves is never a surprise. Most rooms use the ready physics pieces in §5a, which write
@@ -334,33 +277,28 @@ nothing has to be stripped when a room is stamped and nothing can leak into play
   `reset()` does, in order: `PhysicsRegistry.reset(room)`, restamp the reset box from the baked
   structure, remove blocks placed with the Build Kit, rebuild the physics bodies, then the
   controller's own `reset()`.
-- The **door leaf** is a controller too: it fills and clears the 3×4 socket with the kit's door
+- The **door leaf** is a controller too: it fills and clears the 3×4 socket with the layer's door
   blocks. Combat lock-in, the party gate and wool doors all use it.
 
-## 5. Re-skinning a wing room
+## 5. One home per wing
 
-A room that lists `layers(ONBOARDING, WORKSHOP, GALLERY)` is baked three times.
+v0.1 baked a shared room once per layer type with identical collision. We drop that: a room that
+has to work in every skin can't belong to any place.
 
-| A room may assume | A room may not assume |
-|---|---|
-| Every slot, bay role and prop role exists | Any colour or block |
-| Full-cube slots are full cubes with normal friction | That the bay margin is empty (unless `flush`) |
-| Sockets are 3×4 and the door frame is 5 wide | What a feature bay looks like or how deep it is, beyond the service depth |
-| The kit lights the room | Where the shell puts lights |
-| Mechanism blocks and our own blocks are identical in every skin | That dressing appears anywhere in particular |
-| The envelope sizes in §1 | Anything outside its own bounds |
-
-- **The collision rule.** For one room, the collision shape of the play volume is identical in every
-  skin. The validator compares them block by block. Skins change how a room looks, never how it plays.
-- A wing that belongs to one layer type only (ROOMS §2b) may use that kit's blocks directly.
-- **A rough second kit comes early** (§12). One kit cannot show whether a room cheats on these rules.
+- **Every wing belongs to one layer type** and is built for it, using its palette, terrain and pieces.
+- **What gets reused is the logic:** puzzle controllers, physics pieces, enemy lessons, movement
+  distances that are known to feel good.
+- The same puzzle family may return on another layer, in new geometry and with a new twist.
+- **Cost.** The full game was already well over 100 rooms, and with four wings per layer type it
+  still is (ROOMS §2c). v1 grows from about 50 rooms to about 60.
+- Within a slot, alternate rooms (`alt`) still give a wing some variety.
 
 ## 5a. Physics in rooms (Sable)
 
-Sable is a big part of how rooms play (decided 2026-11-30), so the kit treats moving things as
+Sable is a big part of how rooms play (decided 2026-11-30), so the toolkit treats moving things as
 first-class, not as an add-on. Background: [research/SABLE.md](research/SABLE.md), ROOMS §5a and
-§6a, TECH §5b. The `physics` module does the work at runtime; the room kit authors, skins, checks
-and reviews it.
+§6a, TECH §5b. The `physics` module does the work at runtime; the room files author, check
+and review it.
 
 **Rules.**
 
@@ -368,11 +306,11 @@ and reviews it.
 |---|---|
 | **Sable first** | If something in a room moves, it is a Sable body: platforms, lifts, bridges, seesaws, swinging hazards, loose cover. Pistons, block-swapping animations and teleports are the exception and need a reason. Door leaves stay as blocks |
 | **Every wing uses it** | Each wing has at least one room where physics matters, and it is tool-free so any party can use it (ROOMS §5a). The wing brief names that room |
-| **Every hall has a physics set piece** | Something big that moves: a lift, a drawbridge, a rotating ring |
+| **Every hall and open field has a physics set piece** | Something big that moves: a lift, a drawbridge, a rotating ring, a crane |
 | **Arenas default to some loose cover** | A combat room has loose crates or barrels unless its shape idea says otherwise (ROOMS §6a) |
 | **Authored, never generated** | Bodies are built in the room file in their rest pose and marked. Nothing is assembled from runtime decisions |
 
-**Physics pieces.** The kit library has ready assemblies so a room does not rebuild a seesaw from
+**Physics pieces.** The toolkit has ready assemblies so a room does not rebuild a seesaw from
 single blocks. Each one places the blocks, the body markers, the joints and the sweep volume.
 
 | Piece | What it is |
@@ -392,12 +330,11 @@ A room may also mark any blocks it built as a body with `body(name, box)` (§4c)
 
 **Skinning bodies.**
 - **Loose objects are our own blocks** (crate, barrel, Weight Cube, explosive barrel). They look
-  the same in every skin, because a player must know at a glance what can be grabbed or pushed.
-- **Structural bodies are skinned.** A platform, plank, bridge or ring is built from `PLATFORM`,
+  the same on every layer, because a player must know at a glance what can be grabbed or pushed.
+- **Structural bodies use the layer's palette.** A platform, plank, bridge or ring is built from `PLATFORM`,
   `METAL` and `TRIM`, so it matches the layer.
-- **Mass does not change with the skin.** Each body marker carries its mass. The collision rule
-  (§5) covers bodies too: same shape, same mass, same joints in every skin. Proven in M1c:
-  `SableBridge.setMass` makes a wooden and an iron body behave the same (research/SABLE.md §7a).
+- **Mass is authored, not taken from the blocks.** Each body marker carries its mass, so a wooden
+  and an iron platform play the same. Proven in M1c: `SableBridge.setMass` (research/SABLE.md §7a).
 - **"Kinematic" means driven.** Sable has no kinematic bodies for world space, so a platform is a
   normal body that `KinematicMover` steers every physics substep. It still pushes and carries
   things by contact, and it is heavy (mass 100) so cargo does not disturb it.
@@ -406,8 +343,7 @@ A room may also mark any blocks it built as a body with `body(name, box)` (§4c)
 **Space for motion.**
 - Every body has a **sweep volume**: everywhere it can reach. Pieces compute it; a hand-marked
   body declares it with `sweep(box)`.
-- The shell treats a sweep volume as `keepClear` and makes the walls beside it `flush`, so no
-  pilaster or prop can snag a moving body.
+- A sweep volume is `keepClear` (§4b), so no column or prop can snag a moving body.
 - A body may not sweep through a socket, a reset button or a spawn marker.
 
 **Readability and safety** (combat rule 1 applies to physics).
@@ -418,14 +354,15 @@ A room may also mark any blocks it built as a body with `body(name, box)` (§4c)
   the playground shuttle says otherwise. Air and turret markers may (ROOMS §6a).
 - A room lists the Act 2 events it allows: `allowsEvent(FLOOR_DROP)`, `LOW_GRAVITY`, `SHOVE_ALL`.
 - Budget: at most 12 dynamic bodies per room and 64 blocks per body. Kinematic bodies are
-  counted separately. Bodies sleep until the party enters.
+  counted separately. Bodies sleep until the party enters. An open field counts per district
+  (ROOMS §2d), and a district's bodies sleep when nobody is near.
 
 **Reset.** `reset()` removes the room's bodies, restamps the reset box, and assembles the bodies
 again from the template (§4d). No physics state can make a room unsolvable.
 
 **Checking and review.**
 - The bake checks the static rules: budget, each body connected, sweep volumes clear, telegraphs,
-  spawn rules, equal bodies across skins.
+  spawn rules.
 - `gradlew roomSim -Proom=<id>` runs the room in a GameTest for 30 seconds with nobody in it. It
   fails if a body leaves the room's bounds or its sweep volume, or if the body count after a reset
   differs from the template.
@@ -438,18 +375,11 @@ again from the template (§4d). No physics state can make a room unsolvable.
 platforms with riders are proven in M1c. Connector pieces may carry a physics piece of their own
 (a shuttle platform across a gap) under the same rules.
 
-## 6. Central halls
+## 6. Big spaces
 
-A hall is a bespoke file (`rooms/content/hall/OnboardingHall.java`) on the same canvas and bake.
-It skips the automatic shell and calls kit pieces directly:
+### 6a. Hub halls
 
-| Tool | Use |
-|---|---|
-| `kit.wallRun(from, to, height)` | Skin any line as a wall with the kit's rhythm: pavilions, gate houses, retaining walls |
-| `kit.floor(mask, pattern)` | Lay a kit floor over any shape: plazas, paths |
-| `kit.bay(role, at, facing)`, `kit.prop(role, at)` | Place single pieces |
-| `Shell.room(...)` | Run the normal shell for an enclosed part of the hall (the shop, a gate house) |
-| `Terrain.plateau(...)`, `cliff`, `field`, `basin`, `shaftWall` | Sculpt seeded terrain from the kit's `BACKING` and `GROWTH` slots |
+A hub layer's hall is one space, up to about 128 blocks across.
 
 - **Open halls are bounded by a pit volume.** A fall follows the pit rule: damage and a respawn on
   the nearest authored ledge. Barrier blocks are a last resort.
@@ -457,27 +387,68 @@ It skips the automatic shell and calls kit pieces directly:
   Guardian seal and fight area, shop, Reroll Shrine, big chest, and at least one secret.
 - **Sightline check.** The validator casts rays from the entry marker to each wing gate and to the
   seal. If one is hidden, the hall fails. That is the Zelda rule from ROOMS §2a, checked by code.
-- **Stages.** What changes when a wool is placed is authored as `stage("wool_1", b -> …)`. Each
-  stage is baked as a small delta structure and stamped by the hall's controller.
-- **The Onboarding hall** is the plateau top. Its wings are lab sublevels inside the plateau, one
+- **Stages.** What changes when a wool is placed is authored as `stage("wool_1", …)`. Each stage is
+  baked as a small delta structure and stamped by the hall's controller.
+- **The Plateau**, Onboarding's hub map, is the plateau top. Its wings are lab sublevels inside the plateau, one
   per depth, reached by lift (§7). A real vista is possible here because the hall is the outside.
+
+### 6b. Open fields
+
+An open layer (ROOMS §2d) is one field with buildings standing in it.
+
+| Limit | First number | Why |
+|---|---|---|
+| Field | About 256 × 256, playable area inside a cliff, water or void edge | From the centre to an edge is 128 blocks, about 23 s at a sprint |
+| Height | About 128, tallest point on the centrepiece | Room for a landmark you see from everywhere |
+| Longest sightline that matters | 160 blocks | Vanilla's default server view distance is 10 chunks |
+| Origin | Field at the layer's origin, never rotated | Sable needs small coordinates (§13) |
+
+- **Authored in parts:** terrain, centrepiece, each building and each point of interest are
+  separate files with a fixed place in the field, so several agents can work on one layer.
+- **Baked in tiles** of 48 × 48 × 48, skipping empty ones. Ground is a crust over void, except
+  where there is a cave.
+- **Stamped ahead of time.** The next layer is stamped over many ticks while the party finishes
+  the current one, within a per-tick time budget. How long that takes is unmeasured; the field
+  spike answers it (§12 step 3).
+- **Stations** are the hub list, with the gates at the wing sites, plus travel pieces.
+- **Checks.** The centrepiece is visible from the entry and from every wing site. Every open site
+  is reachable with walk, jump and double jump. No playable spot is more than about 40 blocks from
+  cover or a point of interest.
+- **Points of interest** are authored places with a marker. Which ones are live is rolled per run
+  (ROOMS §2d).
+
+### 6c. Buildings
+
+The centrepiece and the building wings have a real outside and a real inside that match.
+
+- The exterior is one file. Each floor is an ordinary space file with a **fixed placement** inside
+  it, so puzzles, reset, markers and validation work per floor as in any room.
+- Windows are real and look over the field. Shots and physics bodies are stopped at the glass.
+- Floors take the place of a wing's rooms: introduce at the door, exam at the top or the bottom.
+- A building needs a face: from the entry you can tell the buildings apart by outline alone.
+- Exterior review shots are taken from the entry, from halfway and from the door.
 
 ## 7. Layout, connectors and the party gate
 
-### 7a. Wings are sealed (decided 2026-11-30)
+### 7a. Sealed wings (decided 2026-11-30)
 
-- A wing room has no outside. It is never seen from the hall and it never shows the real world
+Every wing on a hub layer and every cave wing on an open layer is sealed. Building wings are not
+(§6c).
+
+- A sealed wing room has no outside. It is never seen from the hall and it never shows the real world
   through a window.
-- Each layer type has a **wing zone**: where its wings are placed so the hall cannot see them.
-  Onboarding's is inside the plateau, under the hall.
-- **Views are faked.** A `WINDOW` bay and a `vista(face)` wall are glass in front of a lit diorama
-  built in the service depth: a sky panel, a cliff face, a booth.
+- Each layer type has a **wing zone**: where its sealed wings are placed so the hall cannot see them.
+  Onboarding's is inside the plateau, under the hall. An open layer's is under the field, within the coordinate limit in §13.
+- **Views are faked.** A window is glass in front of a lit diorama built behind the wall: a sky
+  panel, a cliff face, a booth.
 - **Vista connectors** are the main place for a big view: a glazed gallery corridor with a deep
   authored diorama. A wing gets at most one.
 
 ### 7b. Placing a wing
 
-1. The hall declares, for each gate, a **wing anchor**: a position and heading inside the wing zone.
+Building wings stand where they were authored, so this is for sealed wings only.
+
+1. The hall or field declares, for each gate, a **wing anchor**: a position and heading inside the wing zone.
 2. Rooms are chained from the anchor in authored order. Each room is rotated in 90° steps so its
    `in` socket faces the previous `out`. Rooms are never mirrored.
 3. A connector joins each pair. The layout tries the default straight piece first, then the others.
@@ -490,7 +461,7 @@ A room that must not turn (a vista that has to face a certain way) sets `rotatab
 
 ### 7c. Connector pieces
 
-Baked per kit, like rooms, and skinned by the same shell:
+Built once per layer type, like its other pieces. A wing may replace one with its own:
 
 | Piece | Use |
 |---|---|
@@ -499,7 +470,7 @@ Baked per kit, like rooms, and skinned by the same shell:
 | `stairs_up`, `stairs_down` | Change height by 4 |
 | `vista` | The view gallery (§7a) |
 | `gate` | The party gate chamber |
-| `lift_top`, `lift_bottom` | A paired lift car (kits that use lifts) |
+| `lift_top`, `lift_bottom` | A paired lift car (layer types that use lifts) |
 | `cap` | Seals an unused socket |
 
 ### 7d. The party gate
@@ -508,34 +479,36 @@ Baked per kit, like rooms, and skinned by the same shell:
   volume (ghosts count) and shows "Waiting for players 2/3" on the action bar.
 - When everyone is in, the leaf behind them shuts and the leaf ahead opens. The Guardian's seal
   uses the same controller.
-- **A kit chooses how its gate travels:**
+- **A layer type chooses how its gates travel:**
 
 | Gate type | How it works | Used by |
 |---|---|---|
 | Walk | A chamber between the hall and the wing | Layer types whose wings sit beside the hall |
-| Lift | Two paired cars. Doors shut, a two-second ride, then each player is moved to the same spot in the other car | Onboarding |
+| Lift | Two paired cars. Doors shut, a two-second ride, then each player is moved to the same spot in the other car | Onboarding, and every cave mouth on an open layer (a mine cage, a well, a sinkhole) |
+| Door | The building's front door and a lobby behind it | Building wings |
 
 - The lift moves players by teleport in v0. The wing is still placed under the hall, so the map
   stays truthful and a real Sable lift can replace the teleport later.
 - **Return shortcut.** The capstone's `return` socket leads to a return connector. With a lift
-  kit that is a second car paired with the wing's gate car, which now runs both ways. With a walk
-  kit the wing must be authored to end near the hall; that rule gets written with the first walk kit.
+  gate that is a second car paired with the wing's gate car, which now runs both ways. With a
+  walk gate the wing must be authored to end near the hall; that rule gets written with the first one.
+  A building wing ends with a quick way down from the top: a zipline, a drop into water, a glide.
 
 ## 8. The hijack pass
 
-A bake-time transform, so a hijacked room is reviewed like any other. Each (room, layer type)
-gets a second structure, the `hijack` variant.
+A bake-time transform, so a hijacked room is reviewed like any other. Each space
+gets a second structure, the `hijack` variant. For an open field only the tiles that differ are stored.
 
 | Operator | Effect |
 |---|---|
 | Infection | Seeded points spread sculk veins over floors and swap wall mixes toward blackstone, fading with distance |
-| Lights | Some fixtures go dark or change to the kit's hijack light |
-| Props | Dressing is swapped for the kit's broken versions |
+| Lights | Some fixtures go dark or change to the layer's hijack light |
+| Props | Dressing is swapped for the layer's broken versions |
 | Signs | Sign and book text switches to the "other hand" translation keys |
 | Depth | Corruption grows with `depth`, so it gets worse toward the capstone |
 
 - **It never changes collision in the play volume.** Sculk veins don't collide and every swap is
-  cube for cube. The collision rule in §5 covers the hijack variant too.
+  cube for cube. The validator compares the two variants block by block.
 - **"A room stamped wrong"** is a layout step, not a block transform: one room per hijacked layer
   is placed turned over or misaligned. Only rooms with an authored `inverted` variant can be
   chosen. That is M5 work.
@@ -547,13 +520,14 @@ gets a second structure, the `hijack` variant.
 
 | Output | Where |
 |---|---|
-| Structure | `data/killclaude/structure/room/<layer>/<room_id>.nbt` (and `<layer>.hijack/`) |
-| Metadata | `data/killclaude/kc_room/<room_id>.json`: the ROOMS §1 fields, plus marker positions, sockets, bounds per skin, physics counts |
+| Structure | `data/killclaude/structure/room/<layer>/<room_id>.nbt` (and `<layer>.hijack/`). Fields: one file per tile |
+| Metadata | `data/killclaude/kc_room/<room_id>.json`: the ROOMS §1 fields, plus marker positions, sockets, bounds, physics counts |
 | Map PNG | `assets/killclaude/textures/gui/map/rooms/<layer>/<room_id>.png`, 1 px per block, one per floor level (HUD §3.1) |
 | Review folder | `build/room-review/<layer>/<room_id>/` (not shipped) |
 
 Generated files go under `src/generated/resources/` and are committed, so a normal build does not
-need a bake.
+need a bake. If baked fields make the repo too heavy, they move to a build step; the field spike
+measures their size.
 
 The review folder holds:
 
@@ -561,25 +535,26 @@ The review folder holds:
 |---|---|
 | `report.json`, `report.txt` | Every validator check with pass, warn or fail |
 | `plan_<level>.png` | Top-down plan at 8× with markers, sockets and the critical path drawn on |
-| `elev_<wall>.png` | A flat view of each wall. Bay rhythm problems show here first |
+| `mass_<distance>.png` | Grey massing from far, middle and near, with a player for scale (§1a) |
+| `elev_<wall>.png` | A flat view of each wall, or each side of a building |
 | `section_<n>.png` | Cuts through the room, for heights and split levels |
-| `shot_<camera>.png` | Real screenshots (§9c) |
-| `skins.png` | The same camera in every skin, side by side |
+| `shot_<camera>.png` | Textured shots (§9c) |
+| `walk_<n>.png` | Eye-height textured shots every few blocks along the main route |
 
 ### 9b. Validator
 
 | Group | Checks |
 |---|---|
-| Sockets | On a wall face, 3×4 clear, floor in front, door frame fits |
+| Sockets | On a wall face, 3×4 clear, floor in front, the layer's door frame used |
 | Markers | Counts fit the room type: spawns in a combat room, a reset button in a puzzle room, two hint keys |
 | Reachability | A walk-and-jump flood fill from `in` reaches `out`, the reset button and every non-hidden chest. Moves in `requires` widen the flood. A hidden chest is off the critical path |
-| Kit rules | Only slot blocks, mechanism blocks and our own blocks. No reserved colours. No gravity blocks or loose fluids |
-| Re-skin | The collision rule (§5), across all skins and the hijack variant |
-| Light | No walkable block under the kit's light floor unless the room set a mood |
-| Physics | At most 12 dynamic bodies, 64 blocks each, each body connected and inside the bounds. Sweep volumes clear, hazards telegraphed, no walker spawns on moving bodies, bodies equal across skins. `roomSim` adds the 30-second run and the reset count (§5a) |
+| Style rules | No reserved colours used as decoration. No loose fluids or unsupported gravity blocks. Exact blocks outside the palette are listed (a warning, not a fail) |
+| Hijack | Same collision in the play volume as the normal variant (§8) |
+| Light | No walkable block under the layer's light floor unless the room set a mood |
+| Physics | At most 12 dynamic bodies, 64 blocks each, each body connected and inside the bounds. Sweep volumes clear, hazards telegraphed, no walker spawns on moving bodies. `roomSim` adds the 30-second run and the reset count (§5a) |
 | Construction | A route exists within the block budget (ROOMS §5) |
 | Identity | `unique(...)` is set, and no two rooms in a wing share the same footprint |
-| Halls | Stations present, sightlines clear (§6) |
+| Halls and fields | Stations present, sightlines clear, field checks (§6) |
 
 Reachability starts as walk, jump and double jump. Hookshot, wall kick and the rest are added as
 their rooms arrive. Until then those routes are marked by hand with `route(...)` and the report
@@ -593,33 +568,38 @@ says so.
   starts the client, stamps the room in a review dimension, flies each `camera(...)` plus a few
   automatic ones (from every socket looking in, and a high corner), saves the PNGs and quits. It
   uses a client window for about a minute per batch.
-- **Nucleation** ([Schem-at/Nucleation](https://docs.rs/crate/nucleation/latest)) may replace the
-  client for most shots. It is a schematic engine that reads structure `.nbt` and renders PNGs
-  headlessly from a resource pack. That would make real-texture shots take seconds. It is a render
-  backend only: rooms are still written against the kit. It needs a short spike and a research note
-  before we rely on it (§13).
+- **Textured shots without a client.** The agent has to see textures many times per space, and a
+  cloud session may have no game window. So a headless renderer is part of the first build steps.
+  Two ways to get there:
+  - [Nucleation](https://docs.rs/crate/nucleation/latest) (Schem-at), a schematic engine that reads
+    structure `.nbt` and renders PNGs from a resource pack. Needs a spike and a research note (§13).
+  - If it doesn't fit, our own small renderer over the canvas and the vanilla block models.
+
+  Photo mode stays as the final check, because only the real client shows our light and shaders.
 
 ### 9d. The review loop
 
-1. An agent writes or changes a room and runs the bake.
-2. It reads the report and fixes every fail.
-3. It reads the renders and screenshots and fixes what looks wrong.
-4. A second agent reviews the room against the wing brief (§11).
-5. `/killclaude room load <id> [layer]` → the user plays it → notes → revise.
+1. An agent writes the massing, bakes it, looks at the grey renders and reworks it until it
+   would defend it.
+2. A second agent reviews the massing. For a hall, field or centrepiece the user walks it (§1a).
+3. The first agent adds structure, fixes every validator fail, then adds detail and studies the
+   walk shots. Expect several passes; the first one is never the final one.
+4. The second agent reviews the space against the brief and the checklist (§3c).
+5. `/killclaude room load <id>` or its playground button → the user plays it → notes → revise.
 
 ## 10. Patches and notes from the game
 
 | Command | Effect |
 |---|---|
-| `/killclaude room edit <id> [layer]` | Loads the room in the review dimension in creative mode |
+| `/killclaude room edit <id>` | Loads the room in the review dimension in creative mode |
 | `/killclaude room patch save [note]` | Diffs the room against its bake and writes `roompatches/<layer>/<room_id>.patch.json` in the project |
 | `/killclaude room note <text>` | Saves a note with the player's position and the block they are looking at |
 | `/killclaude room markers` | Shows the room's markers |
 
 - A patch entry is a position, the block the bake had there, and the new block.
-- The bake applies patches after dressing and lists them in the report.
+- The bake applies patches after detail and lists them in the report.
 - **Patches are an inbox** (decided 2026-11-30). Whoever next works on the room folds each patch
-  into the kit or the room file and deletes it. A one-off piece of decoration may stay as a patch.
+  into the style or the space's file and deletes it. A one-off piece of decoration may stay as a patch.
 - If the bake's block at a patched position has changed, the patch is **stale**: the bake warns
   and does not apply it.
 - A patch that changes the play volume has to pass the validator like any other change.
@@ -629,15 +609,15 @@ says so.
 Rooms are written by coding agents at development time (ROOMS §8). The kit is built so that any
 agent with a shell can do the whole loop: Claude Code, Antigravity with Gemini, or another.
 Existing Minecraft build tools were looked at and don't fit: they emit raw block lists or drive a
-bot in a live world, with no kit, sockets, markers or validation.
+bot in a live world, with no palette, sockets, markers or validation.
 
 **Everything is a command with file outputs.** There is no MCP server; one could wrap these later.
 
 | Command | Does |
 |---|---|
-| `gradlew roomNew -Pid=wing/<wing>/<nn>_<name>` | Scaffolds a room file from the template and adds it to `RoomIndex` |
-| `gradlew roomBake [-Proom=<id>] [-Player=<layer>]` | Bakes, validates and writes the review folder. Exit code is non-zero on a fail |
-| `gradlew roomShots -Proom=<id>` | Real screenshots |
+| `gradlew roomNew -Pid=<layer>/<wing>/<nn>_<name>` | Scaffolds a room file from the template and adds it to `RoomIndex` |
+| `gradlew roomBake [-Proom=<id>] [-Player=<layer>] [-Pstage=massing]` | Bakes, up to a stage if asked, validates and writes the review folder. Exit code is non-zero on a fail |
+| `gradlew roomShots -Proom=<id>` | Real client screenshots |
 | `gradlew roomSim -Proom=<id>` | Runs the room's physics for 30 seconds and reports what moved (§5a) |
 | `gradlew roomCheck` | Bakes everything and runs the layout GameTest |
 
@@ -646,7 +626,8 @@ bot in a live world, with no kit, sockets, markers or validation.
 | File | Contents |
 |---|---|
 | `AGENTS.md` (repo root) | Points to this doc and the authoring guide. Antigravity and other agents read it; `CLAUDE.md` covers Claude |
-| `docs/ROOM_AUTHORING.md` | The how-to: API reference, the rules in §5, a worked room, common validator failures |
+| `docs/ROOM_AUTHORING.md` | The how-to: API reference, the checklist (§3c), a worked room, common validator failures |
+| `docs/rooms/styles/<layer>.md` | The **layer style** page: shape language, palette, target renders (§2) |
 | `docs/rooms/<wing>.md` | The **wing brief**: the idea, the four steps (ROOMS §4a), what each room must do, and a status table |
 
 **Roles (decided 2026-11-30).**
@@ -654,11 +635,14 @@ bot in a live world, with no kit, sockets, markers or validation.
 - The validator is the hard gate. Nothing that fails it is merged.
 - A room is reviewed by an agent other than the one that wrote it where possible. The reviewer
   reads the brief, the report and the pictures, and writes its verdict into the wing brief.
-- Kit and shell changes affect every room, so they re-bake everything and need `roomCheck` to pass.
+- Style and toolkit changes can affect many spaces, so they re-bake everything and need `roomCheck` to pass.
+- **One author per big space.** One agent owns a field's terrain and massing, so it has one hand
+  behind it. Others build the parts that stand in it.
 - The user's playtest is the last word.
 
 | Room status | Meaning |
 |---|---|
+| `massing` | The big shape is up for review (§1a) |
 | `draft` | Written, may not pass |
 | `valid` | Passes the validator |
 | `reviewed` | A second agent has approved it against the brief |
@@ -666,34 +650,38 @@ bot in a live world, with no kit, sockets, markers or validation.
 
 ## 12. Build order
 
-Ends at the M2 goal: the Onboarding hall plus one wing.
+Steps 1–6 are M2a, 7–11 are M2b, 12 is M2c (TECH §9). What the first playable contains is in
+[FIRST_PLAYABLE.md](FIRST_PLAYABLE.md).
 
 | # | Step | Shows that |
 |---|---|---|
-| 1 | Canvas, `.nbt` writer, datagen bake, `/killclaude room load` | A box written in code can be stamped and walked in |
-| 2 | Onboarding kit v0 (slots, wall recipe, four bays, floor, ceiling, light) and the flat renders | The kit reads as a lab |
-| 3 | Shell generator: rectangles, then zones and the other shapes. A **specimen room** shows every bay and prop | First look review with the user |
-| 4 | Photo mode screenshots. Nucleation spike alongside | Agents can judge looks |
-| 5 | Bespoke API, markers, metadata, validator v0. The M1 arena rebuilt as a room | Parity with what already plays well |
-| 5b | **Physics in the kit:** body, joint and path markers into `BodyAssembler`, the first physics pieces (crates, loose cover, platform, seesaw), sweep volumes, `roomSim`. The three M1c test rooms rebuilt as kit rooms | Sable rooms can be authored, reset and checked like any other |
-| 6 | Rough second kit (Workshop greybox) and the collision rule | Re-skin works |
-| 7 | Sockets, connector pieces, party gate, lift, wing chaining, `layer gen` | A chain of rooms can be walked as a party |
-| 8 | `roomNew`, `AGENTS.md`, `ROOM_AUTHORING.md`, the Hookshot wing brief | Another agent can write a room unaided |
-| 9 | **The Hookshot wing:** four rooms, its tool item, the wool. At least one room uses physics, such as grappling to moving platforms | Is a wing fun? |
-| 10 | **The Onboarding hall:** terrain, stations, monument, lifts, wool stages, and its physics set piece | Does the hall work as a place to return to? |
-| 11 | Patch and note commands. Map PNGs into minimap v0 | The tweak loop and the map |
-| 12 | Wings two and three | The full Onboarding layer |
+| 1 | Canvas, `.nbt` writer, datagen bake, tiled stamping, `/killclaude room load` with a playground button | Something written in code can be stamped and walked in |
+| 2 | Volume and terrain tools, grey massing renders, the headless textured renderer | An agent can sculpt and see what it made |
+| 3 | **The field spike:** the massing of the Campus and the Plateau, walkable from playground buttons with the M1 enemies. Measure stamp time, file size and frame rate | Is a level this size fun to cross and fight in? Can we afford it? First look review with the user |
+| 4 | Onboarding style, architecture and surface tools, mesh to blocks. A **showpiece**: one room taken all the way to finished | Is this the quality bar? Second look review |
+| 5 | Markers, metadata, controllers, reset, validator v0 | A space can be checked and reset by code |
+| 6 | **Physics:** body, joint and path markers into `BodyAssembler`, the first physics pieces, sweep volumes, `roomSim` | Sable rooms can be authored, reset and checked like any other |
+| 7 | Sockets, connector pieces, party gate, lift, wing chaining, `layer gen`, and the run loop | A layer can be generated, started, finished and restarted |
+| 8 | **The Plateau** with three sealed wings: Moving Parts, Containment, Load Test | The first full run |
+| 9 | **The Campus:** terrain and Host Tower to structure level, camps, points of interest, travel pieces | An open layer plays as a layer |
+| 10 | The Drop Tower and the Greenhouse | Do buildings and sealed wings hold up next to each other? |
+| 11 | The Hookshot wing (Line of Sight), then detail on every space | The first playable is done |
+| 12 | `roomNew`, photo mode, `AGENTS.md`, `ROOM_AUTHORING.md`, patch and note commands, map PNGs into minimap v0, alternate rooms | Another agent can write a room unaided, and tweaks have a loop |
 
-M1c (the Sable slice) comes before M2, so step 5b builds on a proven `physics` module. If M1c
-finds a Sable problem, 5b and the physics rooms wait and the rest of the order still stands.
+Step 6 builds on the platforms, hinges and mass control M1c has already proven. If a Sable problem turns
+up, the physics rooms wait and the rest of the order still stands.
 
 ## 13. Open items
 
+- **Field cost** (step 3): stamp time, baked file size, client frame rate, enemy pathfinding over
+  long distances. If 256 × 256 is too heavy, shrink the field before cutting the centrepiece.
+- **View distance.** A client set below 10 chunks can't see the centrepiece from the far edge. Warn,
+  or put a beacon beam on it, which vanilla draws from further away.
 - **Nucleation spike.** Does it read our `.nbt`, render our own blocks from the mod's assets, and
-  run on this machine? Write `docs/research/NUCLEATION.md` with the result.
+  run on the dev machine and in a cloud session? Write `docs/research/NUCLEATION.md` with the result.
 - **Sable questions for the M1c spike**, which §5a depends on. Answered 2026-11-30; evidence in
   [research/SABLE.md](research/SABLE.md) §7a:
-  - Can we set a body's mass ourselves, so skins weigh the same? **Yes** (GameTest).
+  - Can we set a body's mass ourselves, whatever blocks it is made of? **Yes** (GameTest).
   - Do players ride kinematic platforms smoothly enough for a real lift? **Carried: yes**, with no
     slip on a shuttle, a lift and a turntable (self-test, a real client player standing still).
     **Smooth enough: needs the user's playtest** on the playground's Lift button.
@@ -702,14 +690,14 @@ finds a Sable problem, 5b and the physics rooms wait and the rest of the order s
     one run); whether such fights are fair needs a playtest.
   - Does buoyancy work (the *Barge* room, ROOMS §5a)? **Yes**: wood floats, iron sinks (GameTest).
   - Does the hookshot hit and hold a moving body? Still open; it waits for the Hookshot item (M2b).
-- **Limits M1c found, which the kit must build in** (research/SABLE.md §7a):
+- **Limits M1c found, which level building must respect** (research/SABLE.md §7a):
   - Rooms with bodies must sit within a few thousand blocks of the dimension's origin: Sable
     simulates in 32-bit floats. The layout's placement offsets have to respect this.
   - `roomSim` must force-load the room's chunks: a body in an unloaded chunk goes into storage.
   - A run dimension removes every body in it when it starts: bodies are saved with the world.
 - **Stacked wings on the map.** Onboarding's wings sit under the hall, so their plans overlap.
   The map shows the level you are on; decide the details with minimap v0 (HUD §3).
-- **Walk-kit return shortcuts** (§7d).
+- **Return shortcuts for walk gates** (§7d).
 - **Reachability for tools** (§9b): how far to take the movement model.
 - **Where room-authoring code lives in the jar.** It sits in `rooms` for now and is unused at
   runtime. A separate source set would keep it out of the shipped jar.

@@ -136,15 +136,20 @@ placed position in the layer.
 > **Plan change 2026-11-30.** The 24-block cell grid is gone: rooms are free-size and a layer is a
 > central hall with wings ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §1–3). The approach below
 > still holds at 1 px per block, but read "cell position" as "block offset", and the hall is one
-> large PNG. Open halls (a plateau, a field) and vertical halls need a rule for what the map
+> large PNG. Open halls and vertical halls need a rule for what the map
 > shows; decide that with minimap v0. The party gate's "Waiting for players 2/3" text uses the
 > vanilla action bar (ROOMS §3a).
+
+> **Open layers (2026-12-25, ROOMS §2d).** The field is one large PNG, drawn like a vanilla map and
+> centred on the player instead of on a room. Fog lifts per district. The centrepiece, open wing sites
+> and discovered points of interest get icons. Inside a building the map switches to that floor.
+> Open wing sites count as objectives for the locator bar once seen.
 
 ### 3.1 Room PNGs: map-colour pixels, baked automatically
 
 - The room bake step (builder API → `.nbt`) also writes
   `assets/killclaude/textures/gui/map/rooms/<layer>/<room_id>.png`, at **1 px per block**. There is
-  one PNG per layer type the room is skinned for, because the colours differ ([ROOM_KIT.md](ROOM_KIT.md) §9a).
+  one PNG per floor ([ROOM_KIT.md](ROOM_KIT.md) §9a).
 - Pixel colour = vanilla `MapColor` of the **highest solid block below the ceiling**, so the room is
   not just a picture of its roof. Vanilla map shading (darker/lighter by height difference to the
   north neighbour) gives depth for free.

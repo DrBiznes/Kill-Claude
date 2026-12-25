@@ -6,8 +6,9 @@ Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
-- `docs/ROOM_KIT.md` — how rooms get built: layer kit, shell generator, bespoke room files, Sable physics pieces, bake and validator, the agent harness
-- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M1b**, weapons + spells slice; next **M1c**, Sable physics slice; then **M2a** room kit, **M2b** Onboarding hall + Hookshot wing, **M2c** two more wings)
+- `docs/FIRST_PLAYABLE.md` — **the current goal:** a single-layer version of the game (Onboarding, two maps, six wings) and what levels, items and weapons each owe it
+- `docs/ROOM_KIT.md` — how levels get built: massing first, sculpting toolkit, layer styles, open fields and buildings, Sable physics pieces, bake and validator, the agent harness. No wall generator
+- `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M2a** level tools, then **M2b** first playable, **M2c** finish Onboarding; leftover M1b and M1c slices run alongside)
 - `docs/dev/PLAYGROUND.md` — the playground: the flat test world where every playtest action is a button. Anything the user is meant to playtest gets a button there; don't ask them to type commands
 - `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
 - `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration)
@@ -49,7 +50,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `isolation` | Inventory/state stash and restore, outside-gear blocking |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |
-| `rooms` | Layer kits, shell generator, room builder API, baked templates, metadata, puzzle controllers |
+| `rooms` | Layer styles, sculpting toolkit, space files, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, Tool Use grab, physics damage |

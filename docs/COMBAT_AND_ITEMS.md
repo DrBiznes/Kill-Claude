@@ -218,7 +218,7 @@ and the build-craft is which guns suit the passives you have.
 
 ### 2.2a The Reroll Shrine (decided 2026-11-30)
 
-One per central hall (ROOMS §2). It is a shrine, not a workbench: you don't improve a gun, you
+One per layer, in its central hall or centrepiece (ROOMS §2). It is a shrine, not a workbench: you don't improve a gun, you
 gamble it.
 
 - Offer the gun you're holding plus Tokens. The shrine takes it, cycles through guns for about
@@ -343,7 +343,7 @@ and later rooms are built around them.
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
 **Upgrades (Slam, Wall Kick, Leap).**
-- Each of layers 1–3 has one **big chest** in its central hall holding that layer's upgrade. It
+- Each of layers 1–3 has one **big chest** in its centre (hall or centrepiece) holding that layer's upgrade. It
   opens when the first wool is placed on the monument, so no party can miss it. The order is random
   per run, so 3 layers give all 3.
 - An upgrade is **party-wide**: when one player opens the big chest, everyone gets it, with a title
@@ -632,7 +632,10 @@ They should look like they belong next to vanilla mobs.
 
 Elites get one affix: Ignited, Shocking, Frozen, Echoing (attacks twice), Verbose (extra projectiles).
 
-### Guardians (one per layer type, fought in the central hall)
+### Guardians (one per layer type, fought in the layer's centre)
+
+On an open layer the fight is at the top or the heart of the centrepiece (ROOMS §2d). Until The Tutorial
+has a model, layer 1 uses a stand-in made of existing enemies ([FIRST_PLAYABLE.md](FIRST_PLAYABLE.md) §4).
 
 A Guardian wakes when two wools are on the monument. Each drops a Heart Container.
 

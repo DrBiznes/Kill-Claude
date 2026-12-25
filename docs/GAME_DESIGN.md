@@ -1,4 +1,4 @@
-# KILL CLAUDE — Game Design (v0.4)
+# KILL CLAUDE — Game Design (v0.5)
 
 Working title. A co-op roguelite total conversion that lives inside a normal modded survival world.
 Zelda-style dungeon layers + Enter the Gungeon gun-collecting + Risk of Rain 2 item stacking + escape-room
@@ -10,6 +10,12 @@ the Tool Use physics tool and moving arenas run on **Sable** (a required depende
 
 Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) ·
 [AI_DIRECTOR.md](AI_DIRECTOR.md) · [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) · [HUD_AND_UI.md](HUD_AND_UI.md)
+
+**v0.5 changes (2026-12-25, user direction, details proposed by Claude):**
+- Some layers are **big open areas** with a huge central building, and large buildings or cave
+  entrances as the branches (§2.4, ROOMS §2d). Others stay CTM-style hubs.
+- Levels are sculpted by agents, massing first, with no wall generator (ROOM_KIT).
+- Next goal: a **first playable** version of layer 1 with variations ([FIRST_PLAYABLE.md](FIRST_PLAYABLE.md)).
 
 **v0.4 changes (decided 2026-11-30, user + Claude):**
 - Layers are a **central hall with wings** (§2.4, ROOMS §2).
@@ -67,7 +73,7 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
   inside a run. Restored on return to the hub.
 
 ### 2.3a The Monument (CTM)
-- Every layer's central hall has a **monument** with three wool slots, one per wing offered.
+- Every layer's centre has a **monument** with three wool slots, one per wing offered.
 - The last room of a wing holds that wing's **wool**: real vanilla wool, named and glowing. The colours
   avoid the combat colour language (e.g. white, lime, pink).
 - Placing **two** wools wakes the layer's Guardian in the hall. The third is optional: more loot, more
@@ -87,42 +93,44 @@ A run is four layers and a boss layer. Times are guesses; nothing has been measu
 
 | Phase | What | Target time |
 |---|---|---|
-| Layer 1 | **Onboarding**, always. The one layer every run shares, and the first one we build | 12 min |
-| Layer 2 | A random layer type | 12 min |
-| Layer 3 | A random layer type | 12 min |
+| Layer 1 | **Onboarding**, always. The one layer type every run shares, on one of two maps, and the first one we build | 12 min hub, 15 open |
+| Layer 2 | A random layer type | 12 min hub, 15 open |
+| Layer 3 | A random layer type | 12 min hub, 15 open |
 | — | The Exit (fake): huge bright hall, confetti, a portal home | 2 min |
 | Layer 4 | A random layer type with the **hijack pass** (§2.7) | 13 min |
 | Boss layer | **The Weights**: inside Claude. The boss fight | 10 min |
 
-- That is about 60 minutes of layers. With shops, the third wing and getting lost, expect about
-  **75 minutes** for new players.
+- That is about 60 to 70 minutes of layers. With shops, the third wing and getting lost, expect about
+  **80 minutes** for new players.
+- Layers 2–4 include at least one open layer and at most two.
 - The difficulty clock (§3) is tuned from logged playtest times, not from this table.
 - No layer type repeats in a run.
 
-**Each layer is one central hall with wings** (ROOMS §2):
-- The **Central Hall** is a massive bespoke area: monument, shop, Reroll Shrine, big chest, and the
-  Guardian fight.
-- Three **wings** lead off it. A wing is a chain of about four rooms that builds one idea, Zelda
-  style, and ends with a wool.
+**Each layer is a centre with wings** (ROOMS §2):
+- The **centre** holds the monument, shop, Reroll Shrine, big chest and the Guardian fight. On a
+  **hub layer** it is a massive Central Hall. On an **open layer** it is a huge building in the middle
+  of a field about 256 blocks across, and you climb it as the layer goes on.
+- Three **wings** branch off it. A wing is about four rooms that build one idea, Zelda style, and end
+  with a wool. On an open layer the wings are large buildings and cave entrances you cross the field to.
 - Two wools wake the Guardian. Beat it and the way on opens.
 - The party stays together. A wing's first door opens only when everyone is there
   ("Waiting for players 2/3").
 
 **Layer types** (pool of 7–8; only Onboarding is being designed now, the rest are first guesses):
 
-| Layer type | Hall idea | Blocks (vanilla) |
-|---|---|---|
-| **Onboarding** | A clean test lab on a high plateau. You can't leave because it's too high, not because you're boxed in | Quartz, white concrete, glass, moss |
-| The Workshop | A vertical shaft, wings at different heights | Copper, redstone, pistons, deepslate |
-| The Gallery | An open garden court: Claude showing off | Terracotta, amethyst, cherry |
-| The Server Farm | An open field under a big sky, racks in rows like crops | Iron, hay, wheat, redstone lamps |
-| The Cache | A flooded cavern, wings reached by water | Prismarine, dark oak, sea lanterns |
-| Cold Storage | A frozen lake | Packed ice, snow, blue ice, spruce |
-| The Sandbox | A canyon with rope bridges | Sandstone, terracotta, acacia |
-| **The Weights** (boss layer only) | Inside Claude | Obsidian, tinted glass, sea lanterns, end stone |
+| Layer type | Shape | Idea | Blocks (vanilla) |
+|---|---|---|---|
+| **Onboarding** | Both | A clean test lab too high up to leave. Hub map: the Plateau. Open map: the Campus, under the Host Tower (FIRST_PLAYABLE §2) | Quartz, white concrete, glass, moss |
+| The Workshop | Hub | A vertical shaft, wings at different heights | Copper, redstone, pistons, deepslate |
+| The Gallery | Hub | A garden court: Claude showing off | Terracotta, amethyst, cherry |
+| The Server Farm | Open | Racks in rows like crops under a big sky. Centre: a data hall built like a cathedral-sized barn. Branches: a silo, a cooling tower, cable tunnels, a root cellar | Iron, hay, wheat, redstone lamps |
+| The Cache | Hub | A flooded cavern, wings reached by water | Prismarine, dark oak, sea lanterns |
+| Cold Storage | Open | A frozen lake. Centre: a warehouse fortress locked in the ice. Branches: a stranded icebreaker, an ice works, a crevasse, a glacier cave | Packed ice, snow, blue ice, spruce |
+| The Sandbox | Open | A canyon with rope bridges. Centre: an enormous sandcastle on a mesa. Branches: a half-buried statue, a quarry works, a mine, a sinkhole | Sandstone, terracotta, acacia |
+| **The Weights** (boss layer only) | Its own | Inside Claude | Obsidian, tinted glass, sea lanterns, end stone |
 
-Halls keep Zelda's design language even when they are open: from the entry you can see the wing
-entrances and the Guardian's seal, and landmarks tell you where you are.
+Centres keep Zelda's design language even when they are open: in a hub you see the wing entrances and
+the Guardian's seal from the entry, on a field you see the centrepiece from everywhere, and landmarks tell you where you are.
 
 ### 2.5 Act 1 — Claude (layers 1–3)
 - Claude is a genuinely warm game host. Compliments, hints, a visible **Engagement meter** that fills over time.

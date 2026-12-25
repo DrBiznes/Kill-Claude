@@ -1,4 +1,4 @@
-# AI Director (v0.2)
+# AI Director (v0.3)
 
 Principle: **code runs the game, the model makes it personal.** The model never controls anything
 that must be fair or solvable, and every model output is a choice from a list the code validates.
@@ -34,6 +34,13 @@ no model calls. With no API key it runs the whole game.
 - **Build-up:** threat ramps toward the target.
 - **Peak:** hold for a short time, then stop adding.
 - **Relax:** no new threat for a minimum time; this is when pickups appear.
+
+**On an open layer** (ROOMS §2d) there are no rooms outside the wings, so:
+- a **camp** counts as a room: its own threat budget, waves, Peak and Relax, and a room clear at the end;
+- between camps, small roaming groups arrive on Build-up only, near players but in view, never behind them
+  at melee range. The longer the party stays out, the more often;
+- if the party splits up, intensity is tracked per group of players and the budget is shared between
+  groups, so splitting never doubles the enemies.
 
 **What it decides:**
 
@@ -125,8 +132,8 @@ Calls happen at layer transitions and are requested early so the result is ready
 
 **Wings replace the tool gift.** The old plan had Claude hand the party a tool. Now tools are found
 in wings, and choosing which wings open is how the Director shapes a layer.
-- Code filters first: wings allowed on this layer type, needing only tools the party owns, not seen
-  last run, at least two core wings, at most one novelty wing.
+- Code filters first: this layer type's wings, needing only tools the party owns, preferring ones not
+  seen last run, at least two core wings, at least one building on an open layer, at most one novelty wing.
 - The Director picks three from what is left, using builds and memory.
 - Without a model: a weighted random pick over the same list.
 
