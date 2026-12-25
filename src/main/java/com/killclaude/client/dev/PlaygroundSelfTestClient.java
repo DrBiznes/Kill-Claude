@@ -42,6 +42,7 @@ public final class PlaygroundSelfTestClient {
                 }
                 return;
             }
+            mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             if (PlaygroundSelfTest.frontCamera() != (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT)) {
                 mc.options.setCameraType(PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
             }

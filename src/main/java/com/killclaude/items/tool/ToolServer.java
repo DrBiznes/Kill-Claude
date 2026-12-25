@@ -1,0 +1,90 @@
+package com.killclaude.items.tool;
+
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.CombatApi.TriggerType;
+import com.killclaude.combat.CombatZones;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+/**
+ * Who owns which tool. A granted tool can't be thrown away and comes back if it is lost, so a room
+ * that needs it can't soft-lock (COMBAT §2.7). A tool item nobody granted (creative, a playground
+ * loadout) works the same but isn't protected. Run state, in memory. Server thread only.
+ */
+public final class ToolServer {
+    private ToolServer() {}
+
+    private static final int RESTORE_INTERVAL = 20;
+    private static final Map<UUID, EnumSet<Tool>> OWNED = new HashMap<>();
+
+    public static void register(IEventBus gameBus) {
+        gameBus.addListener(ToolServer::onToss);
+        // Jumping off a grip: the client has already moved, the rope follows.
+        Combat.api().registerTrigger(TriggerType.ON_JUMP, ctx -> {
+            if (ctx.owner() instanceof ServerPlayer player) HookEntity.jumpedOff(player);
+        });
+        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) HookEntity.drop(player);
+        });
+    }
+
+    /** Gives one player their own copy. A wing's tool chest calls this for every player in the run. */
+    public static void grant(ServerPlayer player, Tool tool) {
+        if (!CombatZones.isCombatZone(player)) return;
+        OWNED.computeIfAbsent(player.getUUID(), id -> EnumSet.noneOf(Tool.class)).add(tool);
+        restore(player, tool);
+    }
+
+    public static boolean owns(ServerPlayer player, Tool tool) {
+        EnumSet<Tool> owned = OWNED.get(player.getUUID());
+        return owned != null && owned.contains(tool);
+    }
+
+    public static boolean has(ServerPlayer player) {
+        return OWNED.containsKey(player.getUUID());
+    }
+
+    /** Ends ownership. The item itself goes with the run inventory. */
+    public static void forget(ServerPlayer player) {
+        OWNED.remove(player.getUUID());
+        HookEntity.drop(player);
+    }
+
+    public static void tick(ServerPlayer player) {
+        EnumSet<Tool> owned = OWNED.get(player.getUUID());
+        if (owned == null || player.tickCount % RESTORE_INTERVAL != 0) return;
+        for (Tool tool : owned) restore(player, tool);
+    }
+
+    private static void restore(ServerPlayer player, Tool tool) {
+        Inventory inv = player.getInventory();
+        if (player.containerMenu.getCarried().is(tool.item()) || inv.contains(stack -> stack.is(tool.item()))) return;
+        // With no free slot, wait: the next check tries again.
+        if (inv.add(new ItemStack(tool.item()))) player.inventoryMenu.broadcastChanges();
+    }
+
+    private static void onToss(ItemTossEvent event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
+        ItemStack stack = event.getEntity().getItem();
+        for (Tool tool : Tool.values()) {
+            if (!stack.is(tool.item()) || !owns(player, tool)) continue;
+            event.setCanceled(true);
+            player.getInventory().add(stack);
+            player.inventoryMenu.sendAllDataToRemote();
+            return;
+        }
+    }
+
+    public static void clear() {
+        OWNED.clear();
+        HookEntity.clearAll();
+    }
+}

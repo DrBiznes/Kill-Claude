@@ -239,6 +239,12 @@ public final class SableBridge {
         return turned.lengthSqr() < 1e-9 ? direction : turned.normalize();
     }
 
+    /** The body that owns a block position a raycast reported (plot coordinates), or null for a world block. */
+    public static @Nullable UUID bodyAt(ServerLevel level, BlockPos pos) {
+        SubLevel body = Sable.HELPER.getContaining(level, pos);
+        return body == null || body.isRemoved() ? null : body.getUniqueId();
+    }
+
     /** The body an entity is standing on or riding, or null. */
     public static @Nullable UUID bodyUnder(Entity entity) {
         SubLevel body = Sable.HELPER.getTrackingSubLevel(entity);

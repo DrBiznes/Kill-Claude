@@ -55,6 +55,7 @@ final class PlaygroundCommands {
                 .then(Commands.literal("clear").executes(PlaygroundCommands::clear))
                 .then(Commands.literal("bodies").executes(PlaygroundCommands::bodies))
                 .then(moves())
+                .then(PlaygroundItems.branch())
                 .then(locator());
     }
 
@@ -69,7 +70,7 @@ final class PlaygroundCommands {
                 .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps));
     }
 
-    private static @Nullable ServerPlayer playgroundPlayer(CommandSourceStack source) {
+    static @Nullable ServerPlayer playgroundPlayer(CommandSourceStack source) {
         if (playground(source) == null) return null;
         ServerPlayer player = source.getPlayer();
         if (player == null) source.sendFailure(Component.translatable("killclaude.playground.error.no_player"));

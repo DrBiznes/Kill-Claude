@@ -286,8 +286,11 @@ public final class WeaponGameTests {
         check(helper, !RerollShrine.offer(player, shrine), "took a starting weapon");
         player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("live_wire"));
         int price = RerollShrine.price(player);
+        check(helper, !RerollShrine.offer(player, shrine) && !player.getMainHandItem().isEmpty(), "took a gun for no Tokens");
+        com.killclaude.items.Tokens.add(player, price + 3);
         check(helper, RerollShrine.offer(player, shrine), "refused a gun");
         check(helper, player.getMainHandItem().isEmpty(), "the gun was not taken");
+        check(helper, com.killclaude.items.Tokens.balance(player) == 3, "Tokens left " + com.killclaude.items.Tokens.balance(player));
         check(helper, RerollShrine.price(player) > price, "the price did not rise");
         helper.runAtTickTime(20, () -> {
             player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path"));

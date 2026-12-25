@@ -312,8 +312,7 @@ weapons and tiers per class come later.
 
 - Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
 - More of our own guns (COMBAT §2.2 lists them). Token Stream has placeholder art.
-- The Reroll Shrine is free until the items module installs its Token wallet, and has a placeholder
-  block model. No dud on the hijacked layer yet.
+- The Reroll Shrine has a placeholder block model. No dud on the hijacked layer yet.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
 - Real art for every item here.
 
@@ -341,7 +340,8 @@ so chests get it with no code of their own.
 - Use it holding a gun. It takes the gun, shows others above itself for 3 s, and hands back a different
   one of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%). Starting guns are refused.
 - Price: 10 Tokens, +5 for each use, per player, reset by `RerollShrine.newLayer(n)`.
-- Payment goes through `RerollShrine.setWallet`. **Until something sets it, the shrine is free.**
+- Payment goes through `RerollShrine.setWallet`, which the items module sets to its Token purse
+  ([../m2b/items.md](../m2b/items.md)).
 - If the player is gone when it finishes, the gun drops at the shrine, inside the run.
 
 **Checked** (`dev/WeaponGameTests`): all 40 builds fire and do damage; the first, middle and last shots of

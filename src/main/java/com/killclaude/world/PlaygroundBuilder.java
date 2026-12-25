@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 16;
+    public static final int BUILD_VERSION = 17;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -117,6 +117,7 @@ public final class PlaygroundBuilder {
         yard(level);
         platformYard(level);
         movesCourse(level);
+        hookRange(level);
         PlaygroundMarkers.clear(level);
         consoles(level);
         level.setBlock(SHRINE_SPOT, com.killclaude.combat.loot.WeaponLootModule.REROLL_SHRINE.get().defaultBlockState(), FLAGS);
@@ -146,6 +147,8 @@ public final class PlaygroundBuilder {
 
     private static void hub(ServerLevel level) {
         fillGround(level, -13, -41, 12, -29, HUB_FLOOR);
+        // The items console's strip, in front of the first row.
+        fillGround(level, 3, -28, 13, -25, HUB_FLOOR);
         // Path to the arena, and a lantern under the spawn point.
         fillGround(level, -2, -28, 1, ArenaLayout.MIN - 1, PATH);
         fillGround(level, -1, -37, 0, -36, MARK);
@@ -237,6 +240,46 @@ public final class PlaygroundBuilder {
         fillGround(level, 6, -53, 9, -48, SWEEP);
     }
 
+    /** Middle of the start pad of {@link #hookRange}, facing south along the line of anchors. */
+    public static final BlockPos HOOK_START = new BlockPos(-34, Y + 4, -18);
+    /** The hanging anchors, in the order you swing them. */
+    public static final List<BlockPos> HOOK_ANCHORS = List.of(new BlockPos(-34, Y + 9, -8), new BlockPos(-34, Y + 9, 3), new BlockPos(-34, Y + 9, 14));
+
+    /**
+     * The Hookshot range, west of the arena: a 33-block gap with three hanging anchors between two
+     * pads, and a 12-high tower with an anchor on an arm above its lip.
+     */
+    private static void hookRange(ServerLevel level) {
+        BlockState stone = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState beam = Blocks.QUARTZ_BRICKS.defaultBlockState();
+        BlockState anchor = com.killclaude.rooms.block.RoomBlocks.GRAPPLE_ANCHOR.get().defaultBlockState();
+        fillGround(level, -48, -21, -29, 21, YARD_FLOOR);
+        fillGround(level, -36, -16, -32, 17, SWEEP);
+        // Start and end pads, 3 high, each with steps up its west side.
+        for (int z : new int[] {-20, 18}) {
+            fill(level, -36, Y + 1, z, -32, Y + 3, z + 3, stone);
+            fill(level, -37, Y + 1, z, -37, Y + 2, z + 3, stone);
+            fill(level, -38, Y + 1, z, -38, Y + 1, z + 3, stone);
+        }
+        // One beam on two posts carries the anchors.
+        fill(level, -30, Y + 1, -8, -30, Y + 11, -8, beam);
+        fill(level, -30, Y + 1, 14, -30, Y + 11, 14, beam);
+        fill(level, -30, Y + 11, -8, -30, Y + 11, 14, beam);
+        for (BlockPos at : HOOK_ANCHORS) {
+            fill(level, -34, Y + 11, at.getZ(), -31, Y + 11, at.getZ(), beam);
+            level.setBlock(at.above(), beam, FLAGS);
+            level.setBlock(at, anchor, FLAGS);
+        }
+        // Tower, climbed from its south side.
+        fill(level, -47, Y + 1, -4, -43, Y + 12, 0, stone);
+        fill(level, -45, Y + 13, -4, -45, Y + 16, -4, beam);
+        fill(level, -45, Y + 16, -4, -45, Y + 16, 2, beam);
+        level.setBlock(new BlockPos(-45, Y + 15, 2), anchor, FLAGS);
+        // The way down that is not a jump.
+        fill(level, -42, Y + 1, -2, -42, Y + 12, -2,
+                Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+    }
+
     /**
      * @param first  ground position under the first button
      * @param along  direction the row runs in; chosen so the row reads left to right from where the player stands
@@ -284,6 +327,18 @@ public final class PlaygroundBuilder {
                         buttonSub("arsenal_weapons", "execute as @p run killclaude arena give weapons"),
                         buttonSub("arsenal_refill", "execute as @p run killclaude arena give refill"),
                         buttonSub("arsenal_summoner", "execute as @p run killclaude arena give summoner"))),
+                // One row past the enemies: everything the items module adds (docs/m2b/items.md).
+                new Console(new BlockPos(12, Y, -27), Direction.WEST, Direction.NORTH, "items", Blocks.PINK_CONCRETE.defaultBlockState(),
+                        ChatFormatting.DARK_PURPLE, List.of(
+                        buttonSub("items_passives", "execute as @p run killclaude playground items passives"),
+                        buttonSub("items_accessories", "execute as @p run killclaude playground items accessories"),
+                        buttonSub("items_healing", "execute as @p run killclaude playground items healing"),
+                        buttonSub("items_container", "execute as @p run killclaude playground items container"),
+                        buttonSub("items_pieces", "execute as @p run killclaude playground items pieces"),
+                        buttonSub("items_tokens", "execute as @p run killclaude playground items tokens"),
+                        buttonSub("items_hookshot", "execute as @p run killclaude playground items hookshot"),
+                        buttonSub("items_chest", "execute as @p run killclaude playground items chest"),
+                        buttonSub("items_reset", "execute as @p run killclaude playground items reset"))),
                 // Between the arsenal and the arena path, on the grass south of the hub: rolls and the shrine.
                 new Console(new BlockPos(-7, Y, -26), Direction.WEST, Direction.NORTH, "weapon_loot", Blocks.MAGENTA_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_PURPLE, List.of(

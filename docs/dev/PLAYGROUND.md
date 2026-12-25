@@ -36,16 +36,17 @@ noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the H
 ### Consoles
 
 A console is a row of floor buttons with a sign behind each. Colours: red enemies, blue kits, green
-player, purple physics, orange platforms.
+player, purple physics, orange platforms, pink items.
 
 | Console | Buttons |
 |---|---|
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
 | **Loot** (ahead, right, after Start set) | Gun rack (the 30 Iron's Arms builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
-| **Weapon loot** (on the grass between the hub and the arena, purple) | Our guns (the 10 builds with our own gun or modifiers), Loot tier 1, 2 and 3 (one weapon and one supply roll each, as a chest would). The block at its end is a working **Reroll Shrine**: use it holding a gun that isn't a starting weapon. Free here ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **Weapon loot** (on the grass between the hub and the arena, purple) | Our guns (the 10 builds with our own gun or modifiers), Loot tier 1, 2 and 3 (one weapon and one supply roll each, as a chest would). The block at its end is a working **Reroll Shrine**: use it holding a gun that isn't a starting weapon. It costs Tokens: press **Tokens** on the Items console first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Clear inventory, Rebuild playground |
 | **Physics** (right of spawn, at the yard) | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
+| **Items** (ahead, left, one row past Enemies; pink) | Passives (one of each), Accessories (one of each), Healing, Heart container, Heart pieces (4), Tokens (+25), Hookshot (and takes you to its range), Chest loot (one tier-3 roll), Reset (hearts, Tokens and items) |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
@@ -106,6 +107,13 @@ then walk into the yard.
 - **Walking into a crate** slides it ahead of you.
 - Things to judge: is grabbing and throwing fun, is the hold steady or floaty, is 22 blocks/s
   the right throw, is the damage worth it, does pushing by walking feel right or annoying.
+
+**Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
+the button and go and fight; throw them out of your inventory to lose the effect. The Token count
+is left of the hotbar. The **Hookshot range** is west of the arena: orange floor, three anchors in a line
+overhead, a tower with a ladder. Hold right mouse on an anchor, let go near it, and catch the next.
+- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the brackets on
+  the crosshair tell you in time that it will catch, do coins feel good to collect.
 
 **The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
@@ -210,6 +218,9 @@ each body marker. About five minutes. Bake first (`gradlew roomBake`).
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
+
+**Items only.** `KC_SELFTEST_ONLY='items'` presses the Items console, checks the results and rides the
+Hookshot to an anchor with the real client. About 20 seconds.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
 Reroll Shrine, and Token Stream held, firing, reloading and seen from the front. Under a minute.

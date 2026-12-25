@@ -1,0 +1,78 @@
+package com.killclaude.world;
+
+import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.PassiveItem;
+import com.killclaude.items.RunItems;
+import com.killclaude.items.Tokens;
+import com.killclaude.items.tool.Tool;
+import com.killclaude.items.tool.ToolServer;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
+import java.util.function.ToIntFunction;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+/** {@code /killclaude playground items ...}: the wiring behind the items console. */
+final class PlaygroundItems {
+    private PlaygroundItems() {}
+
+    static LiteralArgumentBuilder<CommandSourceStack> branch() {
+        return Commands.literal("items")
+                .then(give("passives", () -> ItemModule.passives(false)))
+                .then(give("accessories", () -> ItemModule.passives(true)))
+                .then(give("healing", () -> List.of(new ItemStack(ItemModule.HOTFIX.get(), 4), new ItemStack(ItemModule.PATCH.get(), 4))))
+                .then(give("container", () -> List.of(new ItemStack(ItemModule.HEART_CONTAINER.get()))))
+                .then(give("pieces", () -> List.of(new ItemStack(ItemModule.HEART_PIECE.get(), 4))))
+                .then(button("tokens", player -> {
+                    Tokens.add(player, 25);
+                    say(player, Component.translatable("killclaude.playground.items.tokens", Tokens.balance(player)));
+                    return 1;
+                }))
+                .then(button("hookshot", player -> {
+                    ToolServer.grant(player, Tool.HOOKSHOT);
+                    say(player, Component.translatable("killclaude.playground.items.hookshot"));
+                    return 1;
+                }))
+                .then(button("chest", player -> {
+                    int tier = 1 + player.getRandom().nextInt(3);
+                    int given = ArenaSession.give(player, LootRolls.roll(player, LootRolls.Source.CHEST, tier, player.getRandom().nextLong()));
+                    say(player, Component.translatable("killclaude.playground.items.chest", tier));
+                    return given;
+                }))
+                .then(button("reset", player -> {
+                    RunItems.reset(player);
+                    Inventory inv = player.getInventory();
+                    for (int i = 0; i < inv.getContainerSize(); i++) {
+                        ItemStack stack = inv.getItem(i);
+                        if (stack.getItem() instanceof PassiveItem || stack.is(ItemModule.HOOKSHOT.get())) inv.setItem(i, ItemStack.EMPTY);
+                    }
+                    player.inventoryMenu.broadcastChanges();
+                    say(player, Component.translatable("killclaude.playground.items.reset"));
+                    return 1;
+                }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> give(String id, java.util.function.Supplier<List<ItemStack>> items) {
+        return button(id, player -> {
+            int given = ArenaSession.give(player, items.get());
+            say(player, Component.translatable("killclaude.playground.items.give", given));
+            return given;
+        });
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> button(String id, ToIntFunction<ServerPlayer> action) {
+        return Commands.literal(id).executes(ctx -> {
+            ServerPlayer player = PlaygroundCommands.playgroundPlayer(ctx.getSource());
+            return player == null ? 0 : action.applyAsInt(player);
+        });
+    }
+
+    private static void say(ServerPlayer player, Component text) {
+        player.sendSystemMessage(text);
+    }
+}

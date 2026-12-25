@@ -400,7 +400,7 @@ soft-lock.
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
-| **Hookshot** (was Grapple Line) | RMB fires; hits an anchor or enemy and pulls | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Hookshot** (was Grapple Line; built 2026-12-25) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
@@ -482,11 +482,11 @@ Items may scale it later ("Echo": the launch fires twice).
   over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
 - **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
   telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
-- **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Hookshot and Charge
+- **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Charge
   Cell on bodies, the item's own art and sounds (placeholders: an echo shard, vanilla sounds).
 
 **Other tools on physics bodies.**
-- Hookshot: pulls light bodies toward you, or pulls you toward heavy ones.
+- Hookshot: pulls light bodies (mass up to 3) toward you, or pulls you toward heavy ones. Built 2026-12-25 ([m2b/items.md](m2b/items.md)).
 - Charge Cell: its explosion applies a radial impulse.
 - Mirror Plate: doesn't interact.
 
@@ -603,10 +603,15 @@ Four status families that items push you into:
 
 Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and **Minions**.
 
+**Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
+Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
+Zero-Shot; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
+Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+
 ### Sample pool
 | Rarity | Item | Effect |
 |---|---|---|
-| Common | Extra Tokens | +1 heart (2 max HP) |
+| Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
 | Common | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |

@@ -4,6 +4,7 @@ import com.killclaude.rooms.sculpt.Volume;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -22,12 +23,19 @@ public final class Reachable {
     private final Site site;
     private final Volume v;
     private final int floor;
+    private final LongOpenHashSet doors = new LongOpenHashSet();
     private final Long2LongOpenHashMap from = new Long2LongOpenHashMap();
 
     public Reachable(Site site) {
         this.site = site;
         this.v = site.volume;
         this.floor = v.bounds()[1];
+        for (Site.Door door : site.doors.values()) for (BlockPos cell : door.cells()) doors.add(cell.asLong());
+    }
+
+    /** Doors count as open: whether a fight or a puzzle opens them is not this check's business. */
+    private boolean open(int x, int y, int z) {
+        return v.isOpen(x, y, z) || doors.contains(BlockPos.asLong(x, y, z));
     }
 
     private boolean wet(int x, int y, int z) {
@@ -41,10 +49,10 @@ public final class Reachable {
     }
 
     public boolean standable(int x, int y, int z) {
-        if (!v.isOpen(x, y, z) && !ladder(x, y, z)) return false;
+        if (!open(x, y, z) && !ladder(x, y, z)) return false;
         // Feet inside a low block (a slab, a stair) are handled by standing on the block above it.
-        if (!v.isOpen(x, y + 1, z) && !ladder(x, y + 1, z)) return false;
-        if (v.isOpen(x, y - 1, z) && !wet(x, y, z) && !ladder(x, y, z)) return false;
+        if (!open(x, y + 1, z) && !ladder(x, y + 1, z)) return false;
+        if (open(x, y - 1, z) && !wet(x, y, z) && !ladder(x, y, z)) return false;
         for (AABB pit : site.pits) if (pit.contains(x + 0.5, y + 0.1, z + 0.5)) return false;
         return true;
     }
@@ -72,7 +80,7 @@ public final class Reachable {
                     if ((dx == 0 && dz == 0) || dx * dx + dz * dz > (RANGE + 0.5) * (RANGE + 0.5)) continue;
                     for (int y = ay + UP; y >= Math.max(floor, ay - MAX_DROP); y--) {
                         int x = ax + dx, z = az + dz;
-                        if (!v.isOpen(x, y, z)) {
+                        if (!open(x, y, z)) {
                             // Coming down this column, the first thing met is where you land.
                             if (y <= ay) break;
                             continue;
@@ -97,13 +105,13 @@ public final class Reachable {
     private boolean clear(int ax, int ay, int az, int bx, int by, int bz) {
         int top = Math.max(ay, by), dx = bx - ax, dz = bz - az, steps = Math.max(Math.abs(dx), Math.abs(dz));
         int height = steps > 1 || by > ay ? 3 : 2;
-        for (int y = ay + 1; y < top + height; y++) if (!v.isOpen(ax, y, az)) return false;
-        for (int y = by + 1; y < top + height; y++) if (!v.isOpen(bx, y, bz)) return false;
+        for (int y = ay + 1; y < top + height; y++) if (!open(ax, y, az)) return false;
+        for (int y = by + 1; y < top + height; y++) if (!open(bx, y, bz)) return false;
         for (int i = 1; i < steps * 2; i++) {
             double t = i / (steps * 2.0);
             int x = (int) Math.floor(ax + 0.5 + dx * t), z = (int) Math.floor(az + 0.5 + dz * t);
             if ((x == ax && z == az) || (x == bx && z == bz)) continue;
-            for (int y = top; y < top + height; y++) if (!v.isOpen(x, y, z)) return false;
+            for (int y = top; y < top + height; y++) if (!open(x, y, z)) return false;
         }
         return true;
     }
@@ -123,6 +131,12 @@ public final class Reachable {
             if (box.contains(BlockPos.getX(key) + 0.5, BlockPos.getY(key) + 0.1, BlockPos.getZ(key) + 0.5)) return true;
         }
         return false;
+    }
+
+    public List<BlockPos> all() {
+        List<BlockPos> out = new ArrayList<>();
+        for (long key : from.keySet()) out.add(BlockPos.of(key));
+        return out;
     }
 
     public int count() {

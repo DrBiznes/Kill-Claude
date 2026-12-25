@@ -27,10 +27,12 @@ design decisions there, not only in code:
 ./gradlew runData        # the same bake: the mod has no other datagen
 ```
 
+In a Claude cloud session (Linux, no display), start clients with `scripts/cloud-client.sh`; see `docs/dev/CLOUD.md`.
+
 On Windows use `gradlew.bat` from PowerShell/cmd. A dev client is "up" when `run/logs/latest.log` shows
 `Kill Claude client loaded` followed by `Sound engine started`.
 
-**Known environment issue (Claude sessions on this machine):** Gradle fails immediately with
+**Known environment issue (Claude sessions on the user's Windows machine):** Gradle fails immediately with
 `java.io.IOException: Unable to establish loopback connection` because the JDK can't create its
 internal AF_UNIX socket in the session temp dir. Fix by pointing it at a project-local dir:
 

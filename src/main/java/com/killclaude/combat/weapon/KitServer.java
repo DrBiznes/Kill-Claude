@@ -134,6 +134,11 @@ final class KitServer {
         if (s.weapon != Weapon.NONE) runWeapon(player, s);
     }
 
+    static void refillAirJumps(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        if (s != null) s.airJumpsUsed = 0;
+    }
+
     /** The landing can fall between two ticks (land and jump again); the fall event catches those. */
     static void onLanded(ServerPlayer player) {
         State s = STATES.get(player.getUUID());
