@@ -285,6 +285,9 @@ public final class PlaygroundSelfTest {
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
 
+    /** Where the self-test client keeps its crosshair while this is set, in the world. */
+    public static volatile java.util.function.Supplier<Vec3> aimAt;
+
     private static void check(String what, boolean ok, String detail) {
         if (ok) KillClaude.LOGGER.info("[selftest] PASS {} ({})", what, detail);
         else KillClaude.LOGGER.error("[selftest] FAIL {} ({})", what, detail);

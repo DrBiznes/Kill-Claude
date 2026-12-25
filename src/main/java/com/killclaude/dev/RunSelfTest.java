@@ -49,6 +49,8 @@ public final class RunSelfTest {
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
     /** Instead of whole runs: through Moving Parts this often, watching its platforms. */
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
+    /** The first run is one on the Plateau whose first wing is this one. */
+    private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     private static final float TICK_RATE = 80;
 
@@ -143,7 +145,9 @@ public final class RunSelfTest {
             for (int i = 0; LAPS == 0 && i < RUNS; i++) {
                 String map = Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
-                    run(map, SEED + i, i);
+                    long seed = SEED + i;
+                    while (i == 0 && !WING.isEmpty() && !WING.equals(Wings.deal(List.of("west", "north", "east"), seed).get("west"))) seed++;
+                    run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -253,6 +257,16 @@ public final class RunSelfTest {
             enter(run, slot, site);
         }
         if (wing.equals("load_test")) crate(site);
+        if (wing.equals("line_of_sight")) {
+            BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
+            check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");
+            act(() -> {
+                stand(site, stand.offset(0, -1, -2));
+                click(site, stand);
+            });
+            check(on(() -> site.level.getBlockState(site.site.world(door)).isAir()), "taking the Hookshot opens no door");
+            check(on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.HOOKSHOT.get())) == 1, "the stand gave no Hookshot");
+        }
         platforms(site);
         for (Site.Sensor sensor : site.site.sensors) {
             act(() -> {
@@ -261,6 +275,7 @@ public final class RunSelfTest {
         }
         for (Site.Interact i : site.site.interacts) if (i.id().startsWith("valve")) valve(run, site, i);
         fights(run, site, f -> building ? f.id().startsWith(wing.substring(0, 4)) : true);
+        if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);
         BlockPos wool = site.site.wools.get(wing);
         act(() -> {
@@ -276,6 +291,74 @@ public final class RunSelfTest {
             until("the lift back from " + wing, 300, () -> run.siteOf(me()) == hub);
         }
         log("  {} done", wing);
+    }
+
+    /** Crosses every gap of the Hookshot wing with the real client holding the real button. */
+    private static void hooks(Run run, LiveSite site) {
+        waitTicks(260); // the exam's floor falls
+        act(() -> run.teleport(me(), site.site.world(new Vec3(0.5, 9.5, 212.5)), 0));
+        until("the way back from the fallen floor", 200, () -> me().position().distanceTo(site.site.world(new Vec3(0.5, 9, 193.5))) < 2);
+        act(() -> server.tickRateManager().setTickRate(20));
+        for (Site.Hook hook : site.site.hooks) {
+            // From a platform: when it is where the level has it.
+            Site.Body under = site.site.bodies.values().stream().filter(b -> carries(b, BlockPos.containing(hook.from()).below())).findFirst().orElse(null);
+            if (under != null) {
+                act(() -> run.teleport(me(), site.site.world(site.site.hooks.stream().filter(h -> h.anchors().stream().anyMatch(a -> carries(under, a))).findFirst().orElseThrow().from()), 0));
+                until("the platform to start from", 800, () -> site.bodyId(under.id()) != null
+                        && SableBridge.position(site.level, site.bodyId(under.id())).distanceTo(KinematicMover.home(site.level, site.bodyId(under.id()))) < 0.25);
+            }
+            act(() -> {
+                run.teleport(me(), site.site.world(hook.from()), 0);
+                ItemStack tool = new ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get());
+                int slot = me().getInventory().findSlotMatchingItem(tool);
+                check(slot >= 0, "no Hookshot in the inventory");
+                if (slot > 0) {
+                    me().getInventory().setItem(slot, me().getInventory().getItem(0));
+                    me().getInventory().setItem(0, tool);
+                }
+                me().getInventory().selected = 0;
+                me().connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+            });
+            waitTicks(under == null ? 30 : 6);
+            boolean first = true;
+            for (BlockPos anchor : hook.anchors()) {
+                Site.Body on = site.site.bodies.values().stream().filter(b -> carries(b, anchor)).findFirst().orElse(null);
+                java.util.function.Supplier<Vec3> at = () -> {
+                    Vec3 centre = site.site.world(Vec3.atCenterOf(anchor));
+                    UUID id = on == null ? null : site.bodyId(on.id());
+                    return id == null ? centre : centre.add(SableBridge.position(site.level, id).subtract(KinematicMover.home(site.level, id)));
+                };
+                if (on != null) {
+                    until("the platform with the anchor", 400, () -> site.bodyId(on.id()) != null && at.get().distanceTo(site.site.world(Vec3.atCenterOf(anchor))) < 0.4);
+                }
+                PlaygroundSelfTest.aimAt = () -> at.get();
+                waitTicks(first ? 6 : 4);
+                PlaygroundSelfTest.holdUse = false;
+                waitTicks(first ? 0 : 9);
+                PlaygroundSelfTest.holdUse = true;
+                waitTicks(on == null ? 34 : 60);
+                act(() -> {
+                    double left = com.killclaude.items.tool.HookMotion.chest(me()).distanceTo(at.get());
+                    check(left < 2.4, "hook " + hook.id() + ": " + String.format("%.1f", left) + " short of anchor " + anchor.toShortString());
+                });
+                first = false;
+            }
+            PlaygroundSelfTest.holdUse = false;
+            PlaygroundSelfTest.aimAt = null;
+            waitTicks(30);
+            act(() -> {
+                Vec3 stands = me().position().subtract(site.site.world(Vec3.ZERO));
+                boolean there = Math.abs(stands.y - hook.land().getY()) < 1.1 && stands.subtract(Vec3.atBottomCenterOf(hook.land())).horizontalDistance() < 5
+                        || !site.site.volume.isOpen(hook.land().getX(), hook.land().getY() - 1, hook.land().getZ()) && SableBridge.bodyUnder(me()) != null;
+                check(there, "hook " + hook.id() + " ends at " + stands + ", not at " + hook.land().toShortString());
+                log("  hooked across {}, standing at {}", hook.id(), stands);
+            });
+        }
+        act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+    }
+
+    private static boolean carries(Site.Body body, BlockPos pos) {
+        return new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(body.from()), Vec3.atLowerCornerOf(body.to().offset(1, 1, 1))).contains(Vec3.atCenterOf(pos));
     }
 
     private static void valve(Run run, LiveSite site, Site.Interact valve) {
@@ -325,7 +408,9 @@ public final class RunSelfTest {
         for (Site.Body body : site.site.bodies.values()) {
             if (body.path() == null) continue;
             act(() -> {
-                BlockPos c = new BlockPos((body.from().getX() + body.to().getX()) / 2, body.to().getY() + 1, body.from().getZ() - 2);
+                // One with an anchor on it hangs over nothing: watch it from where you hook it.
+                Site.Hook seen = site.site.hooks.stream().filter(h -> h.anchors().stream().anyMatch(a -> carries(body, a))).findFirst().orElse(null);
+                BlockPos c = seen != null ? BlockPos.containing(seen.from()) : new BlockPos((body.from().getX() + body.to().getX()) / 2, body.to().getY() + 1, body.from().getZ() - 2);
                 stand(site, c);
             });
             // Bodies are built once their chunks tick, and those load in real time however fast the ticks run.

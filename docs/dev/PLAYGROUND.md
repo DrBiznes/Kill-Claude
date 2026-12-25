@@ -232,7 +232,7 @@ pedestal and leaves by the button, each time. About a minute.
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
 With three or more runs the last one is lost on purpose. About 45 seconds a run. Two can go side by side
-with different seeds. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
+with different seeds. `-Pwing=<id>` starts with that wing. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
 
 For clean review pictures of rooms, use `gradlew roomShots` instead (ROOM_KIT §9c): no HUD, the
 room's own cameras, saved next to the bake's report.

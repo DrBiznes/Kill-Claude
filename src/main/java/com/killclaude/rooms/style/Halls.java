@@ -187,6 +187,23 @@ public final class Halls {
         Onb.planter(s, cx - side.getStepX() * 7 - 1, feet, cz - side.getStepZ() * 7 - 1, cx - side.getStepX() * 7 + 1, cz - side.getStepZ() * 7 + 1);
     }
 
+    public static BlockState anchorBlock() {
+        return com.killclaude.rooms.block.RoomBlocks.GRAPPLE_ANCHOR.get().defaultBlockState();
+    }
+
+    /** A Hookshot anchor on a chain from the ceiling, with a lamp over it so it is found from across a room. */
+    public static void anchor(Sculpt s, int x, int y, int z) {
+        s.set(x, y, z, anchorBlock());
+        s.set(x, y + 1, z, Onb.LIGHT);
+        for (int up = y + 2; up < y + 40 && s.v.isOpen(x, up, z); up++) s.set(x, up, z, Blocks.CHAIN);
+    }
+
+    /** A low block to stand behind in a fight. */
+    public static void cover(Sculpt s, int x, int feet, int z) {
+        s.box(x - 1, feet, z, x + 1, feet + 1, z, Onb.WALL);
+        s.set(x, feet + 1, z, Blocks.GRAY_CONCRETE);
+    }
+
     // ---- Machines -------------------------------------------------------------------------------
 
     /** A driven deck, one block thick, whose top is flush with a floor at {@code feet}. */

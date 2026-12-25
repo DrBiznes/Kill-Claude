@@ -31,6 +31,7 @@ public final class Wings {
         wing("moving_parts", false, Blocks.LIGHT_BLUE_WOOL, 0x7FC8F0);
         wing("containment", false, Blocks.PINK_WOOL, 0xF29AB8);
         wing("load_test", false, Blocks.YELLOW_WOOL, 0xF7D04A);
+        wing("line_of_sight", false, Blocks.PURPLE_WOOL, 0xA66BE0);
         wing("drop_tower", true, Blocks.CYAN_WOOL, 0x35B5B5);
         wing("greenhouse", true, Blocks.LIME_WOOL, 0x86D43A);
     }

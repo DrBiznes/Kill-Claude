@@ -250,12 +250,34 @@ public final class LiveSite {
         tag.putString("billboard", "center");
         tag.putString("alignment", "center");
         tag.putFloat("view_range", 3f);
+        spawnDisplay(tag, "kc_label_" + id, at);
+    }
+
+    /** A floating, untouchable picture of an item, until {@link #hide}. */
+    public void show(String id, net.minecraft.world.item.ItemStack stack, Vec3 local) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:item_display");
+        tag.put("item", stack.save(level.registryAccess()));
+        tag.putString("billboard", "vertical");
+        spawnDisplay(tag, "kc_show_" + id, local);
+    }
+
+    /** Takes away what {@link #label} and {@link #show} put up under this id. */
+    public void hide(String id) {
+        List<Entity> gone = new ArrayList<>();
+        for (Entity entity : level.getAllEntities()) {
+            if (entity != null && (entity.getTags().contains("kc_label_" + id) || entity.getTags().contains("kc_show_" + id))) gone.add(entity);
+        }
+        gone.forEach(Entity::discard);
+    }
+
+    private void spawnDisplay(CompoundTag tag, String name, Vec3 local) {
         Entity entity = EntityType.loadEntityRecursive(tag, level, e -> e);
         if (entity == null) return;
-        Vec3 world = site.world(at);
+        Vec3 world = site.world(local);
         entity.moveTo(world.x, world.y, world.z);
         entity.addTag(Site.RUN_TAG);
-        entity.addTag("kc_label_" + id);
+        entity.addTag(name);
         level.addFreshEntity(entity);
     }
 
@@ -538,6 +560,11 @@ public final class LiveSite {
         run.teleport(player, back, player.getYRot());
         Combat.api().damage(DamageEvent.of(null, player, KcIds.id("pit"), DamageEvent.Kind.STATUS, PIT_DAMAGE).noCrit().hitStop(0));
         level.playSound(null, BlockPos.containing(back), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.8f);
+    }
+
+    /** Where a player who falls from now on is put back, until they stand on solid ground again. World coordinates. */
+    public void safeAt(ServerPlayer player, Vec3 spot) {
+        safeGround.put(player.getUUID(), spot);
     }
 
     public void forgetGround(ServerPlayer player, Vec3 now) {

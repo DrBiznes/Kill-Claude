@@ -42,6 +42,8 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
+
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.
         if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
@@ -51,6 +53,45 @@ public final class LevelChecks {
             if (!safe) out.add("chest " + c.id() + " is a trap");
         }
         return out;
+    }
+
+    /** How far a pull may be, a little short of the Hookshot's 24. */
+    private static final double HOOK_RANGE = 22.5;
+
+    /** Every anchor in reach and in sight of the one before, with room for a player along the rope, and ground under the last. */
+    private static void hook(List<String> out, Site site, Reachable reach, Site.Hook hook) {
+        Vec3 feet = hook.from();
+        if (!reach.reached(BlockPos.containing(feet))) out.add("hook " + hook.id() + " starts out of reach at " + feet);
+        for (BlockPos anchor : hook.anchors()) {
+            Vec3 eye = feet.add(0, 1.62, 0), centre = Vec3.atCenterOf(anchor);
+            Vec3 face = new net.minecraft.world.phys.AABB(anchor).clip(eye, centre).orElse(centre);
+            if (eye.distanceTo(face) > HOOK_RANGE) out.add("hook " + hook.id() + ": anchor " + anchor.toShortString() + " is " + Math.round(eye.distanceTo(face)) + " blocks away");
+            // The grip is the middle of the face that is hit.
+            Vec3 off = face.subtract(centre);
+            Vec3 grip = centre.add(Vec3.atLowerCornerOf(net.minecraft.core.Direction.getNearest(off.x, off.y, off.z).getNormal()).scale(0.5));
+            Vec3 chest = feet.add(0, 1.35, 0), pull = grip.subtract(chest);
+            Vec3 hang = chest.add(pull.scale(Math.max(0, 1 - 1.2 / pull.length())));
+            for (double t = 0; t <= 1; t += 0.01) {
+                BlockPos sight = BlockPos.containing(eye.lerp(face.add(eye.subtract(face).normalize().scale(0.05)), t));
+                if (!site.volume.isOpen(sight.getX(), sight.getY(), sight.getZ())) {
+                    out.add("hook " + hook.id() + ": " + site.volume.at(sight.getX(), sight.getY(), sight.getZ()).getBlock() + " at " + sight.toShortString() + " hides anchor " + anchor.toShortString());
+                    break;
+                }
+            }
+            Vec3 blocked = null;
+            for (double t = 0; t <= 1 && blocked == null; t += 0.01) {
+                Vec3 at = chest.lerp(hang, t);
+                for (int c = 0; c < 12 && blocked == null; c++) {
+                    BlockPos p = BlockPos.containing(at.x + ((c & 1) == 0 ? -0.29 : 0.29), at.y - 1.3 + (c >> 2) * 0.85, at.z + ((c & 2) == 0 ? -0.29 : 0.29));
+                    if (!site.volume.isOpen(p.getX(), p.getY(), p.getZ())) blocked = Vec3.atLowerCornerOf(p);
+                }
+            }
+            if (blocked != null) out.add("hook " + hook.id() + ": the pull to " + anchor.toShortString() + " bumps into " + blocked);
+            feet = hang.subtract(0, 1.35, 0);
+        }
+        BlockPos drop = BlockPos.containing(feet);
+        while (drop.getY() > site.volume.bounds()[1] && site.volume.isOpen(drop.getX(), drop.getY() - 1, drop.getZ())) drop = drop.below();
+        if (Math.abs(drop.getY() - hook.land().getY()) > 1 || drop.distManhattan(hook.land()) > 5) out.add("hook " + hook.id() + " lets go over " + drop.toShortString() + ", not " + hook.land().toShortString());
     }
 
     /** A platform must not touch the level anywhere on its way. */

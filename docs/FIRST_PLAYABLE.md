@@ -5,8 +5,8 @@ few times, levels first, with variations, plus items and weapons. This is the bu
 **M2b** (TECH §9). Level rules are in [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §2, the building
 method in [ROOM_KIT.md](ROOM_KIT.md). Names and numbers are first guesses.
 
-> **Status 2026-12-25: built and robot-tested, not yet played by a person.** Both maps, five of the
-> six wings, the run loop and the exam exist. Start one from the white **Play a run** console in the
+> **Status 2026-12-25: built and robot-tested, not yet played by a person.** Both maps, all six
+> wings, the run loop and the exam exist. Start one from the white **Play a run** console in the
 > playground. §8 lists what differs from this spec, and what to look for in the first playtest.
 
 ## 1. What you play
@@ -151,7 +151,7 @@ Design calls made while building. All are easy to change.
 | The Greenhouse is flooded and drained | Three valves, each raises the water | Draining can strand a player |
 | Host Tower lifts | They take you there at once, like the wing lifts | A moving lift through a 90-block tower was not worth the wait |
 | Campus: 10 points of interest | 12, about 60% live per run | |
-| Line of Sight | **Not built.** The Hookshot exists, but its hook on a moving platform is untested | First thing to add |
+| Line of Sight ends in a room whose floor falls away | You fight three waves on that floor first. Then it goes, ring by ring from the outside, and you leave by the ceiling anchors. Falling puts you back on the entrance ledge | The floor has to matter before it is worth losing. The Hookshot stays with you for the rest of the run |
 | Shop | A place for it, no shop | M3 |
 | Shrine | The Reroll Shrine block, priced in Tokens | Built by the weapons work |
 
@@ -171,5 +171,6 @@ wing do not have alternates yet.
 2. Moving Parts: is riding the shuttle, lifts and turntable smooth, and are the gaps fair?
 3. Load Test: is it clear what each crate is for, without a sign?
 4. The Campus: is crossing it fun or a walk? Do the zip lines and launch pads land you well?
-5. Fights: too few, too many, or too long? Token, Cursor and Spinner carry the whole layer.
-6. Frame rate on the Campus with your usual shaders and view distance.
+5. Line of Sight: is going from anchor to anchor fun, or is letting go and firing again too fast?
+6. Fights: too few, too many, or too long? Token, Cursor and Spinner carry the whole layer.
+7. Frame rate on the Campus with your usual shaders and view distance.

@@ -84,6 +84,12 @@ public final class Site {
     /** A move the reachability check does not model: a platform ride, a push, a dive. Feet positions, one way. */
     public record Route(BlockPos from, BlockPos to) {}
 
+    /**
+     * A crossing with the Hookshot: from standing at {@code from}, along the anchors in order, to {@code land}. An anchor
+     * may be part of a body; it is checked where it was authored.
+     */
+    public record Hook(String id, Vec3 from, BlockPos land, List<BlockPos> anchors) {}
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -108,6 +114,7 @@ public final class Site {
     public final List<Zip> zips = new ArrayList<>();
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
+    public final List<Hook> hooks = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
     /** The monument's three sockets. */
@@ -191,6 +198,13 @@ public final class Site {
     public Site route(int x0, int y0, int z0, int x1, int y1, int z1) {
         routes.add(new Route(new BlockPos(x0, y0, z0), new BlockPos(x1, y1, z1)));
         return this;
+    }
+
+    /** A crossing with the Hookshot, which counts as a route. {@link LevelChecks} makes sure every pull is in reach and clear. */
+    public Site hook(String id, Vec3 from, BlockPos land, BlockPos... anchors) {
+        hooks.add(new Hook(id, from, land, List.of(anchors)));
+        BlockPos start = BlockPos.containing(from);
+        return route(start.getX(), start.getY(), start.getZ(), land.getX(), land.getY(), land.getZ());
     }
 
     /** Both ways. */

@@ -275,9 +275,9 @@ to run through. What is left of M1b and M1c is done alongside, in the order the 
 | 3. `KinematicMover`, `PhysicsRegistry`, body mass override. Playground platform yard: shuttle, lift, turntable, cargo, Tokens on the shuttle, float test. The room kit's Sable questions answered, with GameTests `sableMassOverride`, `sablePlatformCarries`, `sableTurntableTurns`, `sableWalkerOnBody`, `sableBuoyancy` | **Done 2026-11-30 (ahead of 1 and 2), awaiting playtest** (answers in [research/SABLE.md](research/SABLE.md) §7a) |
 | 4. The three test rooms (Tool Use puzzle, tool-free room, lift arena with loose cover), as kit rooms on the Rooms console | **Done 2026-12-01 with ROOM_KIT step 5b, awaiting playtest**: `dev/phys_tool`, `dev/phys_push`, `dev/phys_arena` |
 
-**M2b progress** (2026-12-25): layer 1 is playable from start to finish on both maps with five wings, **built and
+**M2b progress** (2026-12-25): layer 1 is playable from start to finish on both maps with all six wings, **built and
 robot-tested, awaiting the first playtest**. What was built differently: [FIRST_PLAYABLE.md](FIRST_PLAYABLE.md) §8 and
-ROOM_KIT §14. Left over: the Line of Sight wing, alternate rooms, tuning after the playtest.
+ROOM_KIT §14. Left over: alternate rooms, tuning after the playtest.
 
 **M2a progress** (started 2026-11-30, alongside M1b and M1c as planned; steps are ROOM_KIT §12,
 and ROOM_KIT §0 lists exactly what exists):

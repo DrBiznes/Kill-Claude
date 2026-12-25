@@ -23,7 +23,7 @@ design decisions there, not only in code:
 ./gradlew runGameTestServer
 ./gradlew roomBake       # bake rooms (-Proom=<id> for one, -Player=<layer> for one skin) -> src/generated/resources/ + build/room-review/ (docs/ROOM_KIT.md)
 ./gradlew roomShots      # real screenshots of baked rooms (-Proom=<id> for one) -> build/room-review/; opens a client
-./gradlew roomShots -Proom=level:<id>   # the same for a level (plateau, campus, moving_parts, containment, load_test) -> build/room-review/levels/
+./gradlew roomShots -Proom=level:<id>   # the same for a level (plateau, campus, moving_parts, containment, load_test, line_of_sight) -> build/room-review/levels/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
 ./gradlew runData        # the same bake: the mod has no other datagen

@@ -97,8 +97,8 @@ Icons are pixel art drawn by `art/items/item_sprites.py`. Edit there and run it 
   Tokens; healing; hearts; loot.
 - **Real client**, `KC_SELFTEST_ONLY=items`: every button of the Items console, a Hookshot ride to an
   anchor, the rope, the Token count, reset.
-- **Not checked:** how any of it feels, sounds, two players, the hook on a platform while it moves,
-  and the full crossing of the range.
+- **Not checked:** how any of it feels, sounds, two players, and the full crossing of the range. The hook on a
+  moving platform and from anchor to anchor is done by the run self-test in Line of Sight.
 
 ## Not built
 

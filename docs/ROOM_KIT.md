@@ -689,7 +689,8 @@ up, the physics rooms wait and the rest of the order still stands.
     body that holds still: yes** (GameTests). On the moving shuttle three Tokens stayed aboard and bit the player (self-test,
     one run); whether such fights are fair needs a playtest.
   - Does buoyancy work (the *Barge* room, ROOMS §5a)? **Yes**: wood floats, iron sinks (GameTest).
-  - Does the hookshot hit and hold a moving body? Still open; it waits for the Hookshot item (M2b).
+  - Does the hookshot hit and hold a moving body? **Yes** (2026-12-25, robot with the real client in Line of
+    Sight): it bites an anchor on a shuttle's mast, rides along and lands on the deck.
 - **Limits M1c found, which level building must respect** (research/SABLE.md §7a):
   - Rooms with bodies must sit within a few thousand blocks of the dimension's origin: Sable
     simulates in 32-bit floats. The layout's placement offsets have to respect this.
@@ -718,13 +719,17 @@ up, the physics rooms wait and the rest of the order still stands.
 | `rooms/sculpt` | `Volume` (sparse blocks), `Sdf` shapes, `Noise`, `Sculpt` (fill, carve, paint, stairs, signs, connect) |
 | `rooms/style` | `Onb` (Onboarding palette, trees, lamps, lab pieces), `Halls` (sealed rooms, gates, lifts, platforms, crates, plates, tanks) |
 | `rooms/level` | `Site` (what a level is: portals, fights, chests, bodies, controllers), `Levels`, `SiteStamper`, `LiveSite` (one level during a run), `Reachable`, `LevelChecks` |
-| `rooms/content/onboarding` | `Plateau`, `Campus`, `DropTower`, `Greenhouse`, `MovingParts`, `Containment`, `LoadTest`, `StartingPedestals` |
+| `rooms/content/onboarding` | `Plateau`, `Campus`, `DropTower`, `Greenhouse`, `MovingParts`, `Containment`, `LoadTest`, `LineOfSight`, `StartingPedestals` |
 
 Stamp cost: the Campus takes about 10 s the first time in a world, then 1–2 s. Physics bodies exist only
 within 64 blocks of a player, because Sable needs their chunks ticking. **Take a body away before its chunks
 unload** (`LiveSite.someoneMoved`): otherwise Sable stores it and brings it back later, on top of the new
 one, and the two push each other off their paths. Strays are removed by name, and a platform stuck off its
 path for three seconds is put back with a `[levels] ... was stuck` warning in the log.
+
+**Hookshot crossings** are declared with `site.hook(id, from, land, anchors...)`. That makes them a route for the
+reachability check, and `LevelChecks` tests that each anchor is in range and in sight, that the pull has room for
+a player, and that the last one hangs over the landing. The robot then does every one with the real item.
 
 To add a wing: write its class in `rooms/content/onboarding`, register it in `Levels` and `Wings`, add
 its lang keys, give it `camera(...)`s, then run `roomShots`, the GameTests and `runRunSelfTest`.
