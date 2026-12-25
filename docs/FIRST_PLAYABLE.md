@@ -97,7 +97,7 @@ Each part has a fallback, so nothing waits for anything else.
 | Work | Needed for the first playable | Until it lands |
 |---|---|---|
 | **Levels** | Everything in §2–§4, the run loop, Pacer v0 (waves, need-based health and ammo), `PlayerPush` | — |
-| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency | Chests give weapons, spells, vanilla food and ammo, which exist |
+| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency. **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)) | Chests give weapons, spells, vanilla food and ammo, which exist |
 | **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
 | **Enemies** | Elite versions without a new model | Plain enemies with more HP |
 

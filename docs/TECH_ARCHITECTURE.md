@@ -262,7 +262,7 @@ to run through. What is left of M1b and M1c is done alongside, in the order the 
 | 2. Token Stream (our first gun on the API, own art) | After 1a |
 | 3. Chakram (Chakram set) | Done in 1b |
 | 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | Done in 1b (more than planned) |
-| 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | — |
+| 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | **Done 2026-12-25, awaiting playtest**, with the Hookshot, 11 passives and Tokens ([m2b/items.md](m2b/items.md)) |
 | 6. Slam, Wall Kick, Leap + `arena grant` | — |
 
 **M1c progress** (started early, 2026-11-30, because the user wanted to play with Sable):

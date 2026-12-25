@@ -326,6 +326,25 @@ public final class ItemGameTests {
         });
     }
 
+    /** One HP per 200 unhurt ticks, and nothing for the first 100 after a hit. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void heartbeatPendant(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 86, -10));
+        s.player.getFoodData().setFoodLevel(10);
+        s.give(Passive.HEARTBEAT_PENDANT, 1);
+        s.tick();
+        s.player.setHealth(5);
+        for (int i = 0; i < 200; i++) s.tick();
+        s.near(s.player.getHealth(), 6, "after ten seconds unhurt");
+        helper.runAtTickTime(70, () -> {
+            s.hurt(1);
+            for (int i = 0; i < 250; i++) s.tick();
+            s.near(s.player.getHealth(), 5, "straight after a hit");
+            s.done();
+        });
+    }
+
     /** Four pieces make a container; using it adds two hearts and fills them; a reset takes them back. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)

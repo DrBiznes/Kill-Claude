@@ -95,7 +95,8 @@ public final class PlaygroundSelfTest {
                 .collect(Collectors.toMap(b -> b.console() + "/" + b.id(), b -> b));
 
         then(40, p -> PlaygroundBuilder.rebuild(p.serverLevel()));
-        if ("items".equals(System.getProperty("killclaude.dev.playgroundSelfTestPart"))) {
+        // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
+        if ("items".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             items(buttons);
             return;
         }
