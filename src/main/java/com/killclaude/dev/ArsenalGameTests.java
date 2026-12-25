@@ -49,7 +49,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Checks for the arsenal slice (docs/m1b/arsenal.md): the gun lock, the 30 builds, the Chakram, a
+ * Checks for the arsenal slice (docs/m1b/arsenal.md): the gun lock, the gun builds, the Chakram, a
  * grenade, spells and the starting sets. Runs in the overworld test level, outside a combat zone:
  * item hooks are called directly, as {@code ActionServer} would after a validated input.
  */
@@ -64,7 +64,7 @@ public final class ArsenalGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gunBuildsBake(GameTestHelper helper) {
         List<GunBuild> builds = GunBuilds.all();
-        check(helper, builds.size() == 30, "expected 30 builds, got " + builds.size());
+        check(helper, builds.size() == 40, "expected 40 builds, got " + builds.size());
         Set<String> names = new HashSet<>();
         for (GunBuild build : builds) {
             check(helper, names.add(build.id()), "duplicate build " + build.id());

@@ -100,6 +100,8 @@ public final class PlaygroundSelfTest {
         for (String id : new String[] {"arsenal_builds", "guns", "arsenal_spells", "arsenal_weapons", "arsenal_refill", "arsenal_summoner"}) {
             press(buttons, "arsenal/" + id, 10);
         }
+        press(buttons, "player/clear_inv", 5);
+        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 10);
         for (String id : new String[] {"heal", "build", "fight"}) press(buttons, "player/" + id, 10);
         for (String id : new String[] {"token", "tokens", "cursor", "spinner"}) press(buttons, "enemies/" + id, 10);
         then(80, p -> {});

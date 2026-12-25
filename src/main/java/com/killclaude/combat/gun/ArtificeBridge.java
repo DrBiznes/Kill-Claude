@@ -37,8 +37,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The only class that imports Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Iron's Arms is a
- * port branch on 1.21.1; when its API moves, this file is what changes.
+ * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnGuns}
+ * and {@link OwnModifiers} import it. Iron's Arms is a port branch on 1.21.1; when its API moves,
+ * those three files are what change.
  *
  * <ul>
  *   <li>Bullet (and modifier side-effect) damage in a combat zone is cancelled and re-issued as a
@@ -95,13 +96,17 @@ public final class ArtificeBridge {
                         bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount())
                 .direct(direct);
         if (bullet) {
-            hit.hitStop(direct instanceof Bullet b && b.getProfile().fireDelayTicks() <= GunTuning.FAST_FIRE_DELAY_TICKS
-                    ? GunTuning.FAST_HIT_STOP_TICKS : GunTuning.SLOW_HIT_STOP_TICKS);
+            hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS);
         } else {
             hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
         }
         // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
         Combat.api().damage(hit);
+    }
+
+    private static int hitStopFor(int fireDelayTicks) {
+        if (fireDelayTicks <= GunTuning.NO_HIT_STOP_DELAY_TICKS) return 0;
+        return fireDelayTicks <= GunTuning.FAST_FIRE_DELAY_TICKS ? GunTuning.FAST_HIT_STOP_TICKS : GunTuning.SLOW_HIT_STOP_TICKS;
     }
 
     /** The gun's item id for bullets ("which gun hit"), otherwise the damage type id. */
@@ -260,6 +265,10 @@ public final class ArtificeBridge {
     /** Pulls the trigger of the held gun as if the client sent a fire packet. For game tests. */
     public static boolean fireForTest(ServerPlayer shooter, Vec3 direction) {
         return io.redspace.irons_artifice.item.GunplayManager.tryFire(shooter, direction) == io.redspace.irons_artifice.item.FireOutcome.FIRED;
+    }
+
+    public static int magazineCapacity(ItemStack gun) {
+        return gun.getItem() instanceof GunItem item ? item.magazineCapacity() : 0;
     }
 
     public static int magazineCount(ItemStack gun) {

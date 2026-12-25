@@ -36,6 +36,11 @@ public final class GunKit {
         return !stack.isEmpty() && ArtificeBridge.isGun(stack);
     }
 
+    /** Rounds a full magazine holds; 0 for anything that isn't a gun. */
+    public static int magazineCapacity(ItemStack stack) {
+        return ArtificeBridge.magazineCapacity(stack);
+    }
+
     /** Iron's Arms bullet items, split into full stacks. */
     public static List<ItemStack> bullets(int count) {
         List<ItemStack> out = new ArrayList<>();

@@ -53,10 +53,10 @@ public final class SpellModule {
     public static final DeferredItem<SpellbookItem> BOOK_OF_FIREWALL =
             book("book_of_firewall", Book.FIREWALL, SpellTuning.FIREWALL_CHARGES, Rarity.UNCOMMON);
 
-    public static final DeferredItem<ScrollItem> SCROLL_OF_INTERRUPT = scroll("scroll_of_interrupt", Scroll.INTERRUPT);
-    public static final DeferredItem<ScrollItem> SCROLL_OF_PULSE = scroll("scroll_of_pulse", Scroll.PULSE);
-    public static final DeferredItem<ScrollItem> SCROLL_OF_BLINK = scroll("scroll_of_blink", Scroll.BLINK);
-    public static final DeferredItem<ScrollItem> SCROLL_OF_SNAPSHOT = scroll("scroll_of_snapshot", Scroll.SNAPSHOT);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_INTERRUPT = scroll("scroll_of_interrupt", Scroll.INTERRUPT, Rarity.UNCOMMON);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_PULSE = scroll("scroll_of_pulse", Scroll.PULSE, Rarity.COMMON);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_BLINK = scroll("scroll_of_blink", Scroll.BLINK, Rarity.UNCOMMON);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_SNAPSHOT = scroll("scroll_of_snapshot", Scroll.SNAPSHOT, Rarity.RARE);
 
     public static final DeferredHolder<EntityType<?>, EntityType<SpellBoltEntity>> BOLT_ENTITY = ENTITIES.register("spell_bolt",
             () -> EntityType.Builder.<SpellBoltEntity>of(SpellBoltEntity::new, MobCategory.MISC)
@@ -71,8 +71,8 @@ public final class SpellModule {
         return ITEMS.register(id, () -> new SpellbookItem(new Item.Properties().stacksTo(1).rarity(rarity), book, charges));
     }
 
-    private static DeferredItem<ScrollItem> scroll(String id, Scroll scroll) {
-        return ITEMS.register(id, () -> new ScrollItem(new Item.Properties().stacksTo(SpellTuning.SCROLL_STACK), scroll));
+    private static DeferredItem<ScrollItem> scroll(String id, Scroll scroll, Rarity rarity) {
+        return ITEMS.register(id, () -> new ScrollItem(new Item.Properties().stacksTo(SpellTuning.SCROLL_STACK).rarity(rarity), scroll));
     }
 
     public static void init(IEventBus modBus) {

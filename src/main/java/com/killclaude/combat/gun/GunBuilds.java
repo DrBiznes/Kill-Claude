@@ -1,5 +1,6 @@
 package com.killclaude.combat.gun;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Pre-built guns (COMBAT §2.2, docs/m1b/arsenal.md §2): an Iron's Arms frame with a fixed modifier set,
- * our name, a lore line and a rarity. Only Iron's Arms' own modifiers for now. The table here is
- * mirrored in arsenal.md; change both together.
+ * our name, a lore line and a rarity. Frames and modifiers are Iron's Arms' or our own
+ * ({@link OwnGuns}, {@link OwnModifiers}). The table here is mirrored in arsenal.md; change both together.
  */
 public final class GunBuilds {
     private GunBuilds() {}
@@ -32,8 +33,10 @@ public final class GunBuilds {
             this.vanilla = vanilla;
         }
 
-        /** Rarity = modifier count (arsenal §2). */
-        static Tier forModifierCount(int n) {
+        /** Rarity = modifier count, one of ours counting as two (arsenal §2). */
+        static Tier forModifiers(List<ResourceLocation> modifiers) {
+            int n = 0;
+            for (ResourceLocation id : modifiers) n += id.getNamespace().equals(KillClaude.MODID) ? 2 : 1;
             return n <= 1 ? COMMON : n == 2 ? UNCOMMON : n == 3 ? RARE : LEGENDARY;
         }
     }
@@ -71,6 +74,17 @@ public final class GunBuilds {
     private static final ResourceLocation SOULFIRE = mod("soulfire_coin");
     private static final ResourceLocation SCOPE = mod("scope_attachment");
 
+    // Ours (OwnModifiers).
+    private static final ResourceLocation HIGH_TEMPERATURE = own("high_temperature");
+    private static final ResourceLocation FIRST_TOKEN = own("first_token");
+    private static final ResourceLocation STOP_SEQUENCE = own("stop_sequence");
+    private static final ResourceLocation FAR_LOOKUP = own("far_lookup");
+    private static final ResourceLocation CACHE_HIT = own("cache_hit");
+
+    private static ResourceLocation own(String name) {
+        return KcIds.id(name + "_modifier");
+    }
+
     private static ResourceLocation mod(String name) {
         return ResourceLocation.fromNamespaceAndPath("irons_artifice", name + "_modifier");
     }
@@ -79,13 +93,14 @@ public final class GunBuilds {
 
     private static void build(String id, ResourceLocation frame, ResourceLocation... modifiers) {
         List<ResourceLocation> mods = List.of(modifiers);
-        BUILDS.put(id, new GunBuild(id, frame, mods, Tier.forModifierCount(mods.size())));
+        BUILDS.put(id, new GunBuild(id, frame, mods, Tier.forModifiers(mods)));
     }
 
     static {
         ResourceLocation revolver = GunTuning.BLACKPOWDER_REVOLVER, six = GunTuning.SIX_SHOOTER,
                 flintlock = GunTuning.FLINTLOCK, blunderbuss = GunTuning.BLUNDERBUSS, musket = GunTuning.MUSKET,
-                arquebus = GunTuning.ARQUEBUS, clockwork = GunTuning.CLOCKWORK_RIFLE;
+                arquebus = GunTuning.ARQUEBUS, clockwork = GunTuning.CLOCKWORK_RIFLE,
+                tokenStream = GunTuning.TOKEN_STREAM;
         // Common
         build("hello_world", revolver, GUN_OIL);
         build("quick_reply", six, HAIR_TRIGGER);
@@ -120,6 +135,19 @@ public final class GunBuilds {
         build("context_collapse", musket, SINGULARITY, BLACKPOWDER, LEAD_CORE, STEEL_CORE);
         build("edge_case", revolver, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
         build("monolith", clockwork, ACCELERATOR, OVERCHARGED, FROZEN_JACKET, VOLTAIC, GUN_OIL);
+
+        // Our own gun and modifiers. First Token and Stop Sequence never go on a one-shot frame, where
+        // every shot would be the first and the last.
+        build("token_stream", tokenStream);
+        build("verbose_mode", tokenStream, SCATTERSHOT, BUFFER_SPRING);
+        build("keep_alive", tokenStream, CACHE_HIT);
+        build("remote_call", musket, FAR_LOOKUP);
+        build("final_answer", six, STOP_SEQUENCE);
+        build("cold_start", revolver, FIRST_TOKEN, FROZEN_JACKET);
+        build("random_seed", clockwork, HIGH_TEMPERATURE, GUN_OIL);
+        build("edge_network", arquebus, FAR_LOOKUP, SCOPE);
+        build("stream_of_consciousness", tokenStream, CACHE_HIT, HIGH_TEMPERATURE, VOLTAIC);
+        build("full_stop", arquebus, FIRST_TOKEN, STOP_SEQUENCE, STEEL_CORE);
     }
 
     public static List<GunBuild> all() {
@@ -160,10 +188,17 @@ public final class GunBuilds {
         return build == null ? ItemStack.EMPTY : create(build);
     }
 
-    /** Every build, in table order. For the playground gun rack. */
-    public static List<ItemStack> rack() {
+    /** True if the frame or any modifier is one of our own. */
+    public static boolean usesOurs(GunBuild build) {
+        if (build.frame().getNamespace().equals(KillClaude.MODID)) return true;
+        return build.modifiers().stream().anyMatch(id -> id.getNamespace().equals(KillClaude.MODID));
+    }
+
+    /** The builds with or without anything of ours, in table order. For the playground racks (all of them don't fit one inventory). */
+    public static List<ItemStack> rack(boolean ours) {
         List<ItemStack> out = new ArrayList<>();
         for (GunBuild build : BUILDS.values()) {
+            if (usesOurs(build) != ours) continue;
             ItemStack stack = create(build);
             if (!stack.isEmpty()) out.add(stack);
         }
