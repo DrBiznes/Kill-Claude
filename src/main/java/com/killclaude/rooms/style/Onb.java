@@ -47,7 +47,7 @@ public final class Onb {
             case 1, 7 -> n < 0.8 ? Blocks.WHITE_TERRACOTTA : Blocks.CALCITE;
             case 2 -> n < 0.7 ? Blocks.STONE : Blocks.ANDESITE;
             case 3, 8 -> n < 0.7 ? Blocks.DIORITE : Blocks.CALCITE;
-            case 5 -> n < 0.7 ? Blocks.LIGHT_GRAY_TERRACOTTA : Blocks.TUFF;
+            case 5 -> n < 0.7 ? Blocks.ANDESITE : Blocks.STONE;
             default -> n < 0.7 ? Blocks.CALCITE : Blocks.WHITE_TERRACOTTA;
         }).defaultBlockState();
     };

@@ -50,7 +50,7 @@ public final class Plateau {
 
         // Off the edge and below the lowest ledge.
         site.pits.add(box(-130, -80, -130, 130, 36, 130));
-        site.camera("hero", 46, 104, 74, 0, 68, -6).camera("entry", 0, 75.6, 50, 0, 74, 0).camera("monument", 0, 76, 24, 0, 72, 0)
+        site.camera("hero", 40, 100, 62, -4, 66, -8).camera("entry", 0, 75.6, 50, 0, 74, 0).camera("monument", 0, 76, 24, 0, 72, 0)
                 .camera("down", 9, 80, 9, 1, 50, 1).camera("arena", 20, 52, 14, -4, 52, -4).camera("ledge", 7, 78, -46, 0, 74, -80)
                 .camera("lift", 6, 76, -8, 22, 75, 0).camera("lab", 14, 76, 34, 36, 76, 22).camera("cliff", 96, 60, 30, 0, 56, 0);
         return site;
@@ -191,19 +191,8 @@ public final class Plateau {
     /** A round glass car under a white cap: how every sealed wing is reached. */
     static void lift(Site site, Sculpt s, int cx, int cz, int floor, Direction faces, String slot) {
         int f = floor + 1;
-        s.carve(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.6, f, f + 7));
-        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.6, floor, floor), Onb.PANEL);
-        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 3.2, floor, floor), Onb.DECK);
-        s.set(cx, floor, cz, Onb.LIGHT);
-        Sdf wall = Sdf.cylinder(cx + 0.5, cz + 0.5, 4.2, f, f + 4).cut(Sdf.cylinder(cx + 0.5, cz + 0.5, 3.1, f, f + 4));
-        s.fill(wall, (x, y, z, seed, depth) -> {
-            double a = Math.atan2(z - cz, x - cx) / (Math.PI / 4);
-            return Math.abs(a - Math.round(a)) < 0.2 && Math.floorMod((int) Math.round(a), 2) == 1 ? Blocks.QUARTZ_PILLAR.defaultBlockState()
-                    : y == f ? Blocks.GRAY_CONCRETE.defaultBlockState() : Blocks.GLASS.defaultBlockState();
-        });
-        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.9, f + 5, f + 5), Onb.ROOF);
+        com.killclaude.rooms.style.Halls.car(s, cx, cz, floor, faces);
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 3.4, f + 6, f + 6), Onb.PANEL);
-        s.set(cx, f + 5, cz, Onb.LIGHT);
         for (int y = 7; y < 11; y++) s.set(cx, f + y, cz, Blocks.IRON_BARS);
         s.set(cx, f + 11, cz, Blocks.LIGHTNING_ROD);
         Direction right = faces.getCounterClockWise();
