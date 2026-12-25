@@ -4,6 +4,7 @@ import com.killclaude.rooms.sculpt.Volume;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ public final class Reachable {
     private final Site site;
     private final Volume v;
     private final int floor;
+    private Long2ObjectOpenHashMap<LongArrayList> links;
     private final LongOpenHashSet doors = new LongOpenHashSet();
     private final Long2LongOpenHashMap from = new Long2LongOpenHashMap();
 
@@ -66,6 +68,13 @@ public final class Reachable {
                 routes.computeIfAbsent(p.asLong(), k -> new ArrayList<>()).add(route.to());
             }
         }
+        // Lifts inside the level: standing in one takes you to where it goes.
+        for (Site.Portal portal : site.portals) {
+            Site.Arrival to = site.arrivals.get(portal.to());
+            if (to == null) continue;
+            BlockPos.betweenClosed(BlockPos.containing(portal.volume().getMinPosition()), BlockPos.containing(portal.volume().getMaxPosition().subtract(0.1, 0.1, 0.1)))
+                    .forEach(p -> routes.computeIfAbsent(p.asLong(), k -> new ArrayList<>()).add(BlockPos.containing(to.pos())));
+        }
         from.put(start.asLong(), start.asLong());
         queue.enqueue(start.asLong());
         while (!queue.isEmpty()) {
@@ -87,7 +96,7 @@ public final class Reachable {
                         }
                         if (!standable(x, y, z)) continue;
                         long to = BlockPos.asLong(x, y, z);
-                        if (!from.containsKey(to) && clear(ax, ay, az, x, y, z)) add(to, at, queue);
+                        if ((links != null || !from.containsKey(to)) && clear(ax, ay, az, x, y, z)) add(to, at, queue);
                         break;
                     }
                 }
@@ -97,6 +106,7 @@ public final class Reachable {
     }
 
     private void add(long to, long at, LongArrayFIFOQueue queue) {
+        if (links != null) links.computeIfAbsent(to, k -> new LongArrayList()).add(at);
         if (from.containsKey(to)) return;
         from.put(to, at);
         queue.enqueue(to);
@@ -114,6 +124,31 @@ public final class Reachable {
             for (int y = top; y < top + height; y++) if (!open(x, y, z)) return false;
         }
         return true;
+    }
+
+    /**
+     * Every spot you can get to but not back from: ledges under a cliff's rim, the gap behind a machine. Call instead
+     * of {@link #flood}.
+     */
+    public LongOpenHashSet traps(BlockPos start) {
+        links = new Long2ObjectOpenHashMap<>();
+        flood(start);
+        LongOpenHashSet good = new LongOpenHashSet();
+        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+        for (long key : from.keySet()) {
+            double x = BlockPos.getX(key) + 0.5, y = BlockPos.getY(key) + 0.1, z = BlockPos.getZ(key) + 0.5;
+            boolean out = key == start.asLong() || site.launches.stream().anyMatch(l -> l.pad().contains(x, y, z))
+                    || site.portals.stream().anyMatch(p -> p.to().equals("back") && p.volume().contains(x, y, z));
+            if (out && good.add(key)) queue.enqueue(key);
+        }
+        while (!queue.isEmpty()) {
+            LongArrayList before = links.get(queue.dequeueLong());
+            if (before != null) for (long key : before) if (good.add(key)) queue.enqueue(key);
+        }
+        LongOpenHashSet traps = new LongOpenHashSet(from.keySet());
+        traps.removeAll(good);
+        links = null;
+        return traps;
     }
 
     public boolean reached(BlockPos pos) {

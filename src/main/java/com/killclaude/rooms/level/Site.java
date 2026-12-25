@@ -99,6 +99,8 @@ public final class Site {
     public final Map<String, Body> bodies = new LinkedHashMap<>();
     public final Map<String, Stage> stages = new LinkedHashMap<>();
     public final List<AABB> pits = new ArrayList<>();
+    /** Feet positions nobody can get out of again, worked out by {@link Reachable}: standing on one brings you back. */
+    public it.unimi.dsi.fastutil.longs.LongSet traps = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;
     public final List<Launch> launches = new ArrayList<>();
     public final List<Zip> zips = new ArrayList<>();
     public final List<Camera> cameras = new ArrayList<>();

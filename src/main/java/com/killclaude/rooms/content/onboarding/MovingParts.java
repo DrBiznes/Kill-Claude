@@ -52,7 +52,7 @@ public final class MovingParts {
         Halls.platform(s, hall, Sdf.box(-20, 0, 60, 20, 0, 70), 1);
         Halls.platform(s, hall, Sdf.slabRound(6, 0, 41, 20, 0, 47, 2), 1);
         Halls.shuttle(site, s, "gap", -2, 28, 2, 32, 1, Direction.SOUTH, 27, 3.2, 1.6);
-        site.link(0, 1, 44, 8, 1, 44).route(0, 1, 30, 0, 1, 44);
+        site.link(0, 1, 44, 8, 1, 44).route(0, 1, 30, 0, 1, 44).route(0, 1, 44, 0, 1, 57);
         site.chest("gap", 12, 1, 44, Direction.WEST, Source.CHEST, 1, null);
         for (int[] p : new int[][] {{-7, 36}, {-13, 52}, {11, 40}}) Halls.pipe(s, new Vec3(-16, p[0], p[1]), new Vec3(17, p[0], p[1] + 5), 1.4);
         Onb.observationWindow(s, 15, 5, 34, Direction.WEST);

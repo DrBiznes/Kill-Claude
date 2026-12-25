@@ -161,21 +161,7 @@ public final class Plateau {
         s.box(5, TOP, -2, 14, TOP, 1, Onb.FLOOR);
         s.box(-2, TOP, -15, 1, TOP, -6, Onb.FLOOR);
         s.box(-2, TOP, 5, 1, TOP, 14, Onb.FLOOR);
-        // The monument: a curved white back with three sockets, and a plinth in front of each.
-        for (int i = -1; i <= 1; i++) {
-            int x = i * 3;
-            s.box(x - 1, FEET, -4, x, FEET + 4 + (i == 0 ? 2 : 0), -3, Onb.WALL);
-            s.box(x - 1, FEET, -3, x, FEET, -2, Onb.BASE);
-            BlockPos socket = new BlockPos(x, FEET + 1, -3);
-            s.set(socket.getX(), socket.getY(), socket.getZ(), Blocks.LIGHT_GRAY_STAINED_GLASS);
-            s.set(x - 1, FEET + 1, -3, Blocks.QUARTZ_PILLAR);
-            s.set(x, FEET + 2, -3, Blocks.CHISELED_QUARTZ_BLOCK);
-            s.set(x, FEET + 3 + (i == 0 ? 2 : 0), -3, Onb.LIGHT);
-            site.monument.add(socket);
-        }
-        s.box(-5, FEET, -4, -5, FEET + 1, -3, Onb.PANEL);
-        s.box(4, FEET, -4, 4, FEET + 1, -3, Onb.PANEL);
-        s.sign(-2, FEET, 3, Direction.SOUTH, "killclaude.sign.monument", 4);
+        monument(site, s, 0, 0);
 
         // Second wool: the glass goes, all but the bridges.
         site.stage("open_floor", o -> {
@@ -186,6 +172,28 @@ public final class Plateau {
                 }
             }
         });
+    }
+
+    /** A white back with three sockets and a plinth in front of each, facing south. */
+    static void monument(Site site, Sculpt s, int cx, int cz) {
+        monument(site, s, cx, FEET, cz);
+    }
+
+    static void monument(Site site, Sculpt s, int cx, int feet, int cz) {
+        for (int i = -1; i <= 1; i++) {
+            int x = cx + i * 3;
+            s.box(x - 1, feet, cz - 4, x, feet + 4 + (i == 0 ? 2 : 0), cz - 3, Onb.WALL);
+            s.box(x - 1, feet, cz - 3, x, feet, cz - 2, Onb.BASE);
+            BlockPos socket = new BlockPos(x, feet + 1, cz - 3);
+            s.set(x, feet + 1, cz - 3, Blocks.LIGHT_GRAY_STAINED_GLASS);
+            s.set(x - 1, feet + 1, cz - 3, Blocks.QUARTZ_PILLAR);
+            s.set(x, feet + 2, cz - 3, Blocks.CHISELED_QUARTZ_BLOCK);
+            s.set(x, feet + 3 + (i == 0 ? 2 : 0), cz - 3, Onb.LIGHT);
+            site.monument.add(socket);
+        }
+        s.box(cx - 5, feet, cz - 4, cx - 5, feet + 1, cz - 3, Onb.PANEL);
+        s.box(cx + 4, feet, cz - 4, cx + 4, feet + 1, cz - 3, Onb.PANEL);
+        s.sign(cx - 2, feet, cz + 3, Direction.SOUTH, "killclaude.sign.monument", 4);
     }
 
     private static void lifts(Site site, Sculpt s) {
@@ -202,19 +210,7 @@ public final class Plateau {
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 3.4, f + 6, f + 6), Onb.PANEL);
         for (int y = 7; y < 11; y++) s.set(cx, f + y, cz, Blocks.IRON_BARS);
         s.set(cx, f + 11, cz, Blocks.LIGHTNING_ROD);
-        Direction right = faces.getCounterClockWise();
-        List<BlockPos> cells = new java.util.ArrayList<>();
-        for (int w = -1; w <= 1; w++) {
-            for (int d = 3; d <= 4; d++) {
-                for (int h = 0; h <= 3; h++) {
-                    int x = cx + faces.getStepX() * d + right.getStepX() * w, z = cz + faces.getStepZ() * d + right.getStepZ() * w;
-                    s.set(x, f + h, z, Sculpt.AIR);
-                    if (d == 3) cells.add(new BlockPos(x, f + h, z));
-                }
-            }
-        }
-        for (BlockPos p : cells) s.set(p.getX(), p.getY(), p.getZ(), Onb.DOOR);
-        site.doors.put("gate_" + slot, new Site.Door("gate_" + slot, cells, Onb.DOOR, true));
+        com.killclaude.rooms.style.Halls.carDoor(site, s, "gate_" + slot, cx, cz, floor, faces);
         site.slots.add(slot);
         site.portals.add(new Site.Portal("gate_" + slot, box(cx - 2, f, cz - 2, cx + 2, f + 2, cz + 2), true, "wing:" + slot));
         site.arrival("gate_" + slot, cx + 0.5 + faces.getStepX() * 7, f, cz + 0.5 + faces.getStepZ() * 7, faces.toYRot());
@@ -237,8 +233,8 @@ public final class Plateau {
         // Reroll Shrine: something the lab clearly did not build.
         s.fill(Sdf.cylinder(38, 21, 3, FEET - 1, FEET - 1), Mix.of(Blocks.CHISELED_QUARTZ_BLOCK));
         s.set(37, FEET, 20, Blocks.CHISELED_TUFF_BRICKS);
-        s.set(37, FEET + 1, 20, Blocks.ENCHANTING_TABLE);
         site.shrine = new BlockPos(37, FEET + 1, 20);
+        s.set(37, FEET + 1, 20, com.killclaude.rooms.style.Halls.shrine());
         s.sign(35, FEET, 21, Direction.WEST, "killclaude.sign.shrine", 3);
 
         // The dome, west: a specimen house with one tree in it.

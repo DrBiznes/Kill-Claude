@@ -2,14 +2,11 @@ package com.killclaude.rooms.level;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 
 /** What must hold for a level before anyone plays it: everything can be reached, and nowhere is a dead end. */
 public final class LevelChecks {
     private LevelChecks() {}
-
-    private static final int SAMPLES = 40;
 
     /** @return problems, empty when the level is fine */
     public static List<String> run(Site site) {
@@ -39,14 +36,13 @@ public final class LevelChecks {
             if (!any) out.add("body " + b.id() + " is empty");
         }
 
-        // From anywhere you can get to, you can get out again.
-        List<BlockPos> all = reach.all();
-        Random random = new Random(7);
-        for (int i = 0; i < SAMPLES && !all.isEmpty(); i++) {
-            BlockPos from = all.get(random.nextInt(all.size()));
-            Reachable again = new Reachable(site).flood(from);
-            boolean free = again.reached(start) || site.portals.stream().anyMatch(p -> p.to().equals("back") && again.touches(p.volume()));
-            if (!free) out.add("stuck at " + from.toShortString() + " (" + again.count() + " spots)");
+        // A few ledges you have to be lifted off are fine. A room of them is a mistake.
+        if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
+        for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
+        for (Site.Chest c : site.chests) {
+            boolean safe = false;
+            for (BlockPos p : BlockPos.betweenClosed(c.pos().offset(-2, -2, -2), c.pos().offset(2, 2, 2))) safe |= reach.reached(p) && !site.traps.contains(p.asLong());
+            if (!safe) out.add("chest " + c.id() + " is a trap");
         }
         return out;
     }

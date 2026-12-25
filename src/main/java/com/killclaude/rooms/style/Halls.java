@@ -135,6 +135,24 @@ public final class Halls {
         }
     }
 
+    /** The door that fills a car's way in, shut to begin with. */
+    public static void carDoor(Site site, Sculpt s, String id, int cx, int cz, int floor, Direction faces) {
+        Direction right = faces.getCounterClockWise();
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int w = -1; w <= 1; w++) {
+            for (int h = 0; h <= 3; h++) {
+                BlockPos p = new BlockPos(cx + faces.getStepX() * 3 + right.getStepX() * w, floor + 1 + h, cz + faces.getStepZ() * 3 + right.getStepZ() * w);
+                cells.add(p);
+                s.set(p.getX(), p.getY(), p.getZ(), Onb.DOOR);
+            }
+        }
+        site.doors.put(id, new Site.Door(id, cells, Onb.DOOR, true));
+    }
+
+    public static BlockState shrine() {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.killclaude.KcIds.id("reroll_shrine")).defaultBlockState();
+    }
+
     private static void backPortal(Site site, String id, int cx, int cz, int feet) {
         site.portals.add(new Site.Portal(id, Site.box(cx - 2, feet, cz - 2, cx + 2, feet + 2, cz + 2), true, "back"));
     }

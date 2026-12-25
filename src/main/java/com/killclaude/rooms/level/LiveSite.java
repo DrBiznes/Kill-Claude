@@ -67,6 +67,7 @@ public final class LiveSite {
     private final Map<String, KinematicMover.Path> pathOverrides = new HashMap<>();
     private final Set<String> pressed = new HashSet<>();
     private final Map<UUID, Vec3> safeGround = new HashMap<>();
+    private final Map<UUID, Integer> trapped = new HashMap<>();
     private final Map<UUID, Integer> launchCooldown = new HashMap<>();
     private final Map<UUID, Integer> inPortal = new HashMap<>();
     /** Just arrived by portal: no portal takes them until they have stepped off every pad. */
@@ -443,7 +444,15 @@ public final class LiveSite {
                     solid = !site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && !level.getBlockState(site.world(p)).isAir();
                 }
             }
-            if (solid) safeGround.put(player.getUUID(), player.position());
+            boolean trap = site.traps.contains(feet.subtract(site.origin).asLong());
+            if (solid && !trap) safeGround.put(player.getUUID(), player.position());
+            // Two seconds on a ledge with no way out, and you are back where you came from. No harm done.
+            if (trap && trapped.merge(player.getUUID(), 1, Integer::sum) > 40 && safeGround.containsKey(player.getUUID())) {
+                trapped.remove(player.getUUID());
+                run.teleport(player, safeGround.get(player.getUUID()), player.getYRot());
+                return;
+            }
+            if (!trap) trapped.remove(player.getUUID());
         }
         Vec3 at = player.position().subtract(site.origin.getX(), site.origin.getY(), site.origin.getZ());
         boolean fell = at.y < site.volume.bounds()[1] - 6;

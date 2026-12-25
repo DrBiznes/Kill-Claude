@@ -43,7 +43,12 @@ public final class Levels {
             long start = System.nanoTime();
             Site site = ALL.get(key).get();
             site.sculpt.connect();
-            KillClaude.LOGGER.info("[levels] sculpted {}: {} sections in {} ms", key, site.volume.sectionCount(), (System.nanoTime() - start) / 1_000_000);
+            long built = System.nanoTime();
+            Site.Arrival in = site.arrivals.get("in");
+            Reachable reach = new Reachable(site);
+            site.traps = reach.traps(net.minecraft.core.BlockPos.containing(in.pos()));
+            KillClaude.LOGGER.info("[levels] sculpted {}: {} sections in {} ms; {} spots to stand, {} without a way out, {} ms", key, site.volume.sectionCount(), (built - start) / 1_000_000,
+                    reach.count(), site.traps.size(), (System.nanoTime() - built) / 1_000_000);
             return site;
         }, Util.backgroundExecutor()));
     }

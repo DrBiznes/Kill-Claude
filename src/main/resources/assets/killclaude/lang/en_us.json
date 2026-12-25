@@ -567,5 +567,16 @@
   "killclaude.playground.btn.items_chest": "Chest loot",
   "killclaude.playground.btn.items_chest.sub": "one roll",
   "killclaude.playground.btn.items_reset": "Reset",
-  "killclaude.playground.btn.items_reset.sub": "items + purse"
+  "killclaude.playground.btn.items_reset.sub": "items + purse",
+  "killclaude.sign.campus.1": "Three wings are",
+  "killclaude.sign.campus.2": "open. Two wools",
+  "killclaude.sign.campus.3": "open my tower.",
+  "killclaude.sign.campus.4": "- Claude",
+  "killclaude.sign.dive.1": "Way down.",
+  "killclaude.sign.dive.2": "There is a pool.",
+  "killclaude.sign.dive.3": "I checked.",
+  "killclaude.sign.greenhouse.1": "The plants want",
+  "killclaude.sign.greenhouse.2": "more water.",
+  "killclaude.sign.greenhouse.3": "Three valves.",
+  "killclaude.sign.greenhouse.4": "Lowest first."
 }
