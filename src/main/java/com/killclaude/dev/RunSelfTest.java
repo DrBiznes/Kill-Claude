@@ -47,6 +47,7 @@ public final class RunSelfTest {
     private RunSelfTest() {}
 
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
+    private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     private static final float TICK_RATE = 80;
 
     private static final class Failed extends RuntimeException {
@@ -139,9 +140,9 @@ public final class RunSelfTest {
             for (int i = 0; i < RUNS; i++) {
                 String map = Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
-                    run(map, 100 + i, i);
+                    run(map, SEED + i, i);
                 } catch (RuntimeException e) {
-                    problem(map + " seed " + (100 + i) + ": " + e);
+                    problem(map + " seed " + (SEED + i) + ": " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
                     act(RunManager::quit);
                     waitTicks(20);
@@ -288,13 +289,7 @@ public final class RunSelfTest {
             if (way.length() > 0.8 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
             return way.length() < 1.2 && !docked && deck.distanceTo(home) > 1;
         });
-        for (int i = 0; i < 12; i++) {
-            waitTicks(10);
-            act(() -> {
-                Vec3 a = SableBridge.position(site.level, site.bodyId("p3_a")), d = SableBridge.position(site.level, site.bodyId("ferry"));
-                log("    crate from deck {}", a.subtract(d));
-            });
-        }
+        waitTicks(120);
         double gap = on(() -> SableBridge.position(site.level, site.bodyId("p3_a")).distanceTo(SableBridge.position(site.level, site.bodyId("ferry"))));
         check(gap < 4, "the crate did not stay on the ferry: " + gap + " away");
         log("  the ferry carries a crate ({} from its middle)", String.format("%.1f", gap));
@@ -308,6 +303,8 @@ public final class RunSelfTest {
                 BlockPos c = new BlockPos((body.from().getX() + body.to().getX()) / 2, body.to().getY() + 1, body.from().getZ() - 2);
                 stand(site, c);
             });
+            // Bodies are built once their chunks tick, and those load in real time however fast the ticks run.
+            for (int i = 0; i < 20 && on(() -> site.bodyId(body.id()) == null); i++) waitTicks(20);
             waitTicks(60);
             act(() -> {
                 UUID real = site.bodyId(body.id());
@@ -329,7 +326,11 @@ public final class RunSelfTest {
                     BlockPos spot = spotIn(site.site, fight);
                     run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spot)), 0);
                 });
-                until(site.site.id + "/" + fight.id() + " to start", 100, () -> site.fighting() || site.isCleared(fight.id()));
+                try {
+                    until(site.site.id + "/" + fight.id() + " to start", 600, () -> site.fighting() || site.isCleared(fight.id()));
+                } catch (Failed e) {
+                    throw new Failed(e.getMessage() + "; standing at " + on(() -> me().position().subtract(site.site.world(Vec3.ZERO))) + ", trigger " + fight.trigger());
+                }
             }
             slay(site.site.id + "/" + fight.id(), run, site, () -> site.isCleared(fight.id()));
         }

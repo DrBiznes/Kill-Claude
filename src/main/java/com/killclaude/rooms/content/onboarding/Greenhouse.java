@@ -164,7 +164,7 @@ final class Greenhouse {
                         if (Math.hypot(x - X, z - Z) > BASIN) continue;
                         var there = live.site.authored(at);
                         if (there.is(Blocks.LADDER)) live.set(at, there.setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, true));
-                        else if (there.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() && !there.is(Blocks.POLISHED_BLACKSTONE_BUTTON)) live.set(at, Blocks.WATER.defaultBlockState());
+                        else if (there.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) live.set(at, Blocks.WATER.defaultBlockState());
                     }
                 }
                 if (layer % 2 == 0) live.sound(new BlockPos(X, layer, Z), SoundEvents.BUCKET_EMPTY, 1.5f, 0.7f);
