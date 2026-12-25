@@ -87,6 +87,7 @@ public final class ItemModule {
         modBus.addListener(ItemModule::addToCreativeTab);
         ItemLoot.register();
         PassiveTriggers.register();
+        com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {

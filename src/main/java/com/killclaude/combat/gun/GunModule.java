@@ -29,6 +29,8 @@ public final class GunModule {
 
     public static void init(IEventBus modBus) {
         COMPONENTS.register(modBus);
+        OwnGuns.init(modBus);
+        OwnModifiers.init(modBus, NeoForge.EVENT_BUS);
         ArtificeBridge.register(NeoForge.EVENT_BUS);
     }
 }

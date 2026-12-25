@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 16;
+    public static final int BUILD_VERSION = 17;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -61,6 +61,8 @@ public final class PlaygroundBuilder {
     public static final BlockPos TURNTABLE_MIN = new BlockPos(40, Y + 1, -48);
     /** Inside of the glass water tank (5x5, 3 deep), lowest north-west block. */
     public static final BlockPos TANK_MIN = new BlockPos(40, Y + 1, -32);
+    /** The Reroll Shrine, at the end of the weapon loot console. */
+    public static final BlockPos SHRINE_SPOT = new BlockPos(-13, Y + 1, -26);
     public static final int TANK_SIZE = 5, TANK_DEPTH = 3;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -118,6 +120,7 @@ public final class PlaygroundBuilder {
         hookRange(level);
         PlaygroundMarkers.clear(level);
         consoles(level);
+        level.setBlock(SHRINE_SPOT, com.killclaude.combat.loot.WeaponLootModule.REROLL_SHRINE.get().defaultBlockState(), FLAGS);
         ArenaBuilder.BuildState state = state(level);
         state.version = BUILD_VERSION;
         state.setDirty();
@@ -145,7 +148,7 @@ public final class PlaygroundBuilder {
     private static void hub(ServerLevel level) {
         fillGround(level, -13, -41, 12, -29, HUB_FLOOR);
         // The items console's strip, in front of the first row.
-        fillGround(level, -13, -28, -3, -25, HUB_FLOOR);
+        fillGround(level, 3, -28, 13, -25, HUB_FLOOR);
         // Path to the arena, and a lantern under the spawn point.
         fillGround(level, -2, -28, 1, ArenaLayout.MIN - 1, PATH);
         fillGround(level, -1, -37, 0, -36, MARK);
@@ -324,8 +327,8 @@ public final class PlaygroundBuilder {
                         buttonSub("arsenal_weapons", "execute as @p run killclaude arena give weapons"),
                         buttonSub("arsenal_refill", "execute as @p run killclaude arena give refill"),
                         buttonSub("arsenal_summoner", "execute as @p run killclaude arena give summoner"))),
-                // One row further on: everything the items module adds (docs/m2b/items.md).
-                new Console(new BlockPos(-4, Y, -27), Direction.WEST, Direction.NORTH, "items", Blocks.PINK_CONCRETE.defaultBlockState(),
+                // One row past the enemies: everything the items module adds (docs/m2b/items.md).
+                new Console(new BlockPos(12, Y, -27), Direction.WEST, Direction.NORTH, "items", Blocks.PINK_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_PURPLE, List.of(
                         buttonSub("items_passives", "execute as @p run killclaude playground items passives"),
                         buttonSub("items_accessories", "execute as @p run killclaude playground items accessories"),
@@ -336,6 +339,13 @@ public final class PlaygroundBuilder {
                         buttonSub("items_hookshot", "execute as @p run killclaude playground items hookshot"),
                         buttonSub("items_chest", "execute as @p run killclaude playground items chest"),
                         buttonSub("items_reset", "execute as @p run killclaude playground items reset"))),
+                // Between the arsenal and the arena path, on the grass south of the hub: rolls and the shrine.
+                new Console(new BlockPos(-7, Y, -26), Direction.WEST, Direction.NORTH, "weapon_loot", Blocks.MAGENTA_CONCRETE.defaultBlockState(),
+                        ChatFormatting.DARK_PURPLE, List.of(
+                        buttonSub("loot_own_guns", "execute as @p run killclaude arena give own_guns"),
+                        buttonSub("loot_tier1", "execute as @p run killclaude arena give loot 1"),
+                        buttonSub("loot_tier2", "execute as @p run killclaude arena give loot 2"),
+                        buttonSub("loot_tier3", "execute as @p run killclaude arena give loot 3"))),
                 // To the left of the spawn (east).
                 new Console(new BlockPos(6, Y, -38), Direction.SOUTH, Direction.WEST, "player", Blocks.GREEN_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_GREEN, List.of(

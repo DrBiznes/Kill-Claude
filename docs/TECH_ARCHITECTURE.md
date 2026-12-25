@@ -259,7 +259,7 @@ to run through. What is left of M1b and M1c is done alongside, in the order the 
 | 1. Iron's Arms dependency, bullet damage → pipeline, aim clamp, starter ammo, `ON_SHOT`/`ON_RELOAD`/`ON_EMPTY`, G gated on room clear, classes `duelist`/`gunslinger` (`engineer` removed with the Repeater) via `/killclaude arena <class>`, `/killclaude arena give guns\|ammo\|modifiers\|item`, armour → `DAMAGE_REDUCTION`, `combat/kit` → `combat/weapon` | **Done 2026-11-21, awaiting playtest** ([m1b/guns.md](m1b/guns.md)) |
 | 1a. Plan change 2026-11-30: lock the modifier screen in every zone (drop the "room clear" rule), remove `arena give modifiers` from play kits, first gun builds as baked modifier sets, rename class → starting set in code and commands | **Done 2026-11-30, awaiting playtest**: mixin lock, 30 builds, `run/kits/StartingSet` ([m1b/arsenal.md](m1b/arsenal.md)) |
 | 1b. The arsenal: action-item input path, Chakram, 2 grenades, 5 wands, 3 spellbooks, 4 scrolls, Blade combo feel (no pips) | **Done 2026-11-30, awaiting playtest** ([m1b/arsenal.md](m1b/arsenal.md)) |
-| 2. Token Stream (our first gun on the API, own art) | After 1a |
+| 2. Token Stream (our first gun on the API, own art) | **Built 2026-12-25, awaiting playtest**, with 5 modifiers of ours, 10 more builds, weapon loot tiers and the Reroll Shrine. Art is a scripted placeholder ([m1b/arsenal.md](m1b/arsenal.md) §2a, §2b, §12) |
 | 3. Chakram (Chakram set) | Done in 1b |
 | 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | Done in 1b (more than planned) |
 | 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | **Done 2026-12-25, awaiting playtest**, with the Hookshot, 11 passives and Tokens ([m2b/items.md](m2b/items.md)) |

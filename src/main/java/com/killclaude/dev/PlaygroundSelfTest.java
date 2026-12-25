@@ -2,6 +2,9 @@ package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.combat.arsenal.ActionServer;
@@ -22,14 +25,18 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -56,6 +63,13 @@ public final class PlaygroundSelfTest {
     public static void register(IEventBus gameBus) {
         if (!ENABLED) return;
         gameBus.addListener(PlaygroundSelfTest::onServerTick);
+    }
+
+    private static volatile boolean frontCamera;
+
+    /** True while the script wants the client to look at the player from the front. */
+    public static boolean frontCamera() {
+        return frontCamera;
     }
 
     /** True while the script is still running; the client stops taking screenshots when it ends. */
@@ -110,6 +124,11 @@ public final class PlaygroundSelfTest {
             toolUse(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=weapons: just the weapon loot console, the shrine and Token Stream in hand.
+        if ("weapons".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            weapons(buttons);
+            return;
+        }
         view(60, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
         // Look down each front console.
         view(40, 6.0, Playground.STAND_Y, -34.5, 0, 35, false);
@@ -121,6 +140,8 @@ public final class PlaygroundSelfTest {
         for (String id : new String[] {"arsenal_builds", "guns", "arsenal_spells", "arsenal_weapons", "arsenal_refill", "arsenal_summoner"}) {
             press(buttons, "arsenal/" + id, 10);
         }
+        press(buttons, "player/clear_inv", 5);
+        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 10);
         for (String id : new String[] {"heal", "build", "fight"}) press(buttons, "player/" + id, 10);
         for (String id : new String[] {"token", "tokens", "cursor", "spinner"}) press(buttons, "enemies/" + id, 10);
         then(80, p -> {});
@@ -214,7 +235,7 @@ public final class PlaygroundSelfTest {
 
     /** Items console, then a real ride along the Hookshot range: the client holds RMB and moves itself. */
     private static void items(Map<String, PlacedButton> buttons) {
-        view(30, -8.0, Playground.STAND_Y, -29.0, 0, 30, false);
+        view(30, 8.0, Playground.STAND_Y, -29.0, 0, 30, false);
         press(buttons, "player/clear_inv", 10);
         for (String id : new String[] {"passives", "accessories", "healing", "container", "pieces", "tokens", "chest", "hookshot"}) {
             press(buttons, "items/items_" + id, 10);
@@ -394,6 +415,47 @@ public final class PlaygroundSelfTest {
             else KillClaude.LOGGER.error("[selftest] FAIL tool use shove: the crate moved {} (now at {})", slid, at);
         });
         press(buttons, "physics/clear_bodies", 10);
+    }
+
+    /**
+     * The weapon loot console and the Reroll Shrine beside it, then Token Stream in the player's hand:
+     * held, firing, reloading, and seen from the front.
+     */
+    private static void weapons(Map<String, PlacedButton> buttons) {
+        double y = Playground.STAND_Y;
+        press(buttons, "player/clear_inv", 5);
+        view(60, -9.0, y, -30.0, 0, 25, false);
+        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 20);
+        press(buttons, "items/items_tokens", 5); // the shrine costs Tokens
+        view(40, PlaygroundBuilder.SHRINE_SPOT.getX() + 0.5, y, PlaygroundBuilder.SHRINE_SPOT.getZ() - 2.0, 0, 30, false);
+        ItemStack[] offered = {null};
+        then(30, player -> {
+            offered[0] = player.getMainHandItem().copy();
+            player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(
+                    Vec3.atCenterOf(PlaygroundBuilder.SHRINE_SPOT), Direction.NORTH, PlaygroundBuilder.SHRINE_SPOT, false));
+        });
+        then(50, player -> {
+            if (player.getMainHandItem().isEmpty()) KillClaude.LOGGER.info("[selftest] PASS shrine: it took {}", offered[0].getHoverName().getString());
+            else KillClaude.LOGGER.error("[selftest] FAIL shrine: the gun is still in hand");
+        });
+        then(20, player -> {
+            ItemStack now = player.getMainHandItem();
+            if (GunKit.isGun(now) && !ItemStack.isSameItemSameComponents(now, offered[0])) {
+                KillClaude.LOGGER.info("[selftest] PASS shrine: it gave back {}", now.getHoverName().getString());
+            } else KillClaude.LOGGER.error("[selftest] FAIL shrine: the hand holds {}", now);
+        });
+        press(buttons, "player/clear_inv", 5);
+        view(20, Playground.SPAWN.x, y, Playground.SPAWN.z, 0, 0, false);
+        then(60, player -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("token_stream"));
+            GunKit.bullets(64).forEach(player.getInventory()::add);
+        });
+        for (int i = 0; i < 20; i++) then(2, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
+        then(40, ArtificeBridge::reloadForTest);
+        then(30, player -> frontCamera = true);
+        for (int i = 0; i < 10; i++) then(2, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
+        then(30, player -> {});
+        then(5, player -> frontCamera = false);
     }
 
     /** The button put its room on the pad in this skin, and the player inside it. */

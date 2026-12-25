@@ -42,10 +42,11 @@ player, purple physics, orange platforms, pink items.
 |---|---|
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
-| **Loot** (ahead, right, after Start set) | Gun rack (all 30 builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
+| **Loot** (ahead, right, after Start set) | Gun rack (the 30 Iron's Arms builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
+| **Weapon loot** (on the grass between the hub and the arena, purple) | Our guns (the 10 builds with our own gun or modifiers), Loot tier 1, 2 and 3 (one weapon and one supply roll each, as a chest would). The block at its end is a working **Reroll Shrine**: use it holding a gun that isn't a starting weapon. It costs Tokens: press **Tokens** on the Items console first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Clear inventory, Rebuild playground |
 | **Physics** (right of spawn, at the yard) | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
-| **Items** (ahead, right, one row past Start set; pink) | Passives (one of each), Accessories (one of each), Healing, Heart container, Heart pieces (4), Tokens (+25), Hookshot (and takes you to its range), Chest loot (one tier-3 roll), Reset (hearts, Tokens and items) |
+| **Items** (ahead, left, one row past Enemies; pink) | Passives (one of each), Accessories (one of each), Healing, Heart container, Heart pieces (4), Tokens (+25), Hookshot (and takes you to its range), Chest loot (one tier-3 roll), Reset (hearts, Tokens and items) |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
@@ -220,6 +221,9 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the Items console, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds.
+
+**Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
+Reroll Shrine, and Token Stream held, firing, reloading and seen from the front. Under a minute.
 
 For clean review pictures of rooms, use `gradlew roomShots` instead (ROOM_KIT §9c): no HUD, the
 room's own cameras, saved next to the bake's report.

@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.run.kits.StartingSet;
@@ -92,14 +93,18 @@ final class ArenaCommands {
     }
 
     /**
-     * {@code give guns|builds|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
+     * {@code give guns|builds|own_guns|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
      * {@code give refill}: test loadouts for players already in the arena. Stand-in for chests and shops
      * (M3). {@code modifiers} is dev wiring only: no kit or button hands out modifier items (COMBAT §2.2).
      */
     private static LiteralArgumentBuilder<CommandSourceStack> giveBranch(CommandBuildContext build) {
         return Commands.literal("give")
                 .then(Commands.literal("guns").executes(ctx -> give(ctx, "guns", withAmmo(GunKit.artificeArsenal()))))
-                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack()))))
+                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack(false)))))
+                .then(Commands.literal("own_guns").executes(ctx -> give(ctx, "own_guns", withAmmo(GunBuilds.rack(true)))))
+                .then(Commands.literal("loot").then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
+                        .executes(ctx -> give(ctx, "loot", weaponLoot(ctx.getSource().getPlayerOrException(),
+                                IntegerArgumentType.getInteger(ctx, "tier"))))))
                 .then(Commands.literal("spells").executes(ctx -> give(ctx, "spells", SpellModule.allSpellItems())))
                 .then(Commands.literal("weapons").executes(ctx -> give(ctx, "weapons", weapons())))
                 .then(Commands.literal("summoner").executes(ctx -> give(ctx, "summoner", com.killclaude.combat.summon.SummonModule.summonerItems())))
@@ -115,6 +120,16 @@ final class ArenaCommands {
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
                                         .executes(ctx -> give(ctx, "item", List.of(ItemArgument.getItem(ctx, "item")
                                                 .createItemStack(IntegerArgumentType.getInteger(ctx, "count"), false)))))));
+    }
+
+    /** The weapon half of a chest: one weapon (with bullets if it is a gun) and one supply. */
+    private static List<ItemStack> weaponLoot(ServerPlayer player, int tier) {
+        List<ItemStack> out = new ArrayList<>();
+        ItemStack weapon = WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get();
+        out.add(weapon);
+        if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
+        out.add(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.SUPPLIES).stack().get());
+        return out;
     }
 
     private static List<ItemStack> weapons() {
