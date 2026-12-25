@@ -1,0 +1,511 @@
+{
+  "id": "dev/phys_arena",
+  "type": "combat",
+  "layers": [
+    "onboarding",
+    "workshop"
+  ],
+  "requires": [
+    "double_jump"
+  ],
+  "teaches": [],
+  "players": [
+    1,
+    4
+  ],
+  "difficulty": 1,
+  "hints": [],
+  "depth": 0.0,
+  "unique": "A lift up to a turret gallery, over a floor of loose crates",
+  "play": [
+    0,
+    0,
+    0,
+    30,
+    9,
+    30
+  ],
+  "sockets": {
+    "in": {
+      "pos": [
+        15,
+        0,
+        34
+      ],
+      "facing": "south"
+    },
+    "out": {
+      "pos": [
+        34,
+        0,
+        21
+      ],
+      "facing": "east"
+    }
+  },
+  "markers": [
+    {
+      "kind": "body",
+      "name": "lift",
+      "pos": [
+        14,
+        -1,
+        6
+      ],
+      "to": [
+        16,
+        -1,
+        8
+      ],
+      "motion": "kinematic",
+      "mass": 100.0,
+      "sweep": [
+        14,
+        -1,
+        6,
+        16,
+        6,
+        8
+      ],
+      "blocks": 9
+    },
+    {
+      "kind": "path",
+      "name": "lift_path",
+      "pos": [
+        14,
+        -1,
+        6
+      ],
+      "type": "shuttle",
+      "body": "lift",
+      "from": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "to": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "speed": 2.0,
+      "dwell": 3.0
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        25,
+        0,
+        21
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        19,
+        0,
+        26
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        11,
+        0,
+        26
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        5,
+        0,
+        21
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        5,
+        0,
+        15
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        11,
+        0,
+        10
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        19,
+        0,
+        10
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        25,
+        0,
+        15
+      ],
+      "mode": "ground"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        10,
+        4,
+        18
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        4,
+        4,
+        2
+      ],
+      "mode": "turret"
+    },
+    {
+      "kind": "pickup",
+      "pos": [
+        3,
+        0,
+        27
+      ]
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        20,
+        4,
+        18
+      ],
+      "mode": "air"
+    },
+    {
+      "kind": "spawn",
+      "pos": [
+        26,
+        4,
+        2
+      ],
+      "mode": "turret"
+    },
+    {
+      "kind": "pickup",
+      "pos": [
+        27,
+        0,
+        27
+      ]
+    },
+    {
+      "kind": "chest",
+      "pos": [
+        15,
+        0,
+        21
+      ]
+    },
+    {
+      "kind": "chest",
+      "pos": [
+        21,
+        4,
+        1
+      ],
+      "hidden": true
+    },
+    {
+      "kind": "body",
+      "name": "crate_2",
+      "pos": [
+        7,
+        0,
+        14
+      ],
+      "to": [
+        7,
+        0,
+        14
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_3",
+      "pos": [
+        3,
+        0,
+        18
+      ],
+      "to": [
+        3,
+        0,
+        18
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_4",
+      "pos": [
+        20,
+        0,
+        13
+      ],
+      "to": [
+        20,
+        0,
+        13
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_5",
+      "pos": [
+        27,
+        0,
+        15
+      ],
+      "to": [
+        27,
+        0,
+        15
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_6",
+      "pos": [
+        11,
+        0,
+        15
+      ],
+      "to": [
+        11,
+        0,
+        15
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_7",
+      "pos": [
+        23,
+        0,
+        26
+      ],
+      "to": [
+        23,
+        0,
+        26
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_8",
+      "pos": [
+        16,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_9",
+      "pos": [
+        16,
+        1,
+        16
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_10",
+      "pos": [
+        13,
+        0,
+        22
+      ],
+      "to": [
+        13,
+        0,
+        22
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_11",
+      "pos": [
+        13,
+        1,
+        22
+      ],
+      "to": [
+        13,
+        1,
+        22
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_12",
+      "pos": [
+        16,
+        0,
+        26
+      ],
+      "to": [
+        16,
+        0,
+        26
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "body",
+      "name": "crate_13",
+      "pos": [
+        16,
+        1,
+        26
+      ],
+      "to": [
+        16,
+        1,
+        26
+      ],
+      "motion": "dynamic",
+      "mass": 0.5,
+      "blocks": 1
+    },
+    {
+      "kind": "camera",
+      "name": "hero",
+      "pos": [
+        15,
+        3,
+        28
+      ],
+      "look": [
+        15,
+        2,
+        6
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "gallery",
+      "pos": [
+        3,
+        6,
+        3
+      ],
+      "look": [
+        15,
+        0,
+        18
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "lift",
+      "pos": [
+        22,
+        2,
+        12
+      ],
+      "look": [
+        15,
+        2,
+        7
+      ]
+    }
+  ],
+  "skins": {
+    "onboarding": {
+      "structure": "killclaude:room/onboarding/dev/phys_arena",
+      "origin": [
+        -4,
+        -3,
+        -4
+      ],
+      "size": [
+        39,
+        16,
+        39
+      ]
+    },
+    "workshop": {
+      "structure": "killclaude:room/workshop/dev/phys_arena",
+      "origin": [
+        -4,
+        -3,
+        -4
+      ],
+      "size": [
+        39,
+        16,
+        39
+      ]
+    }
+  }
+}

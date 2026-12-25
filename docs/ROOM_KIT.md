@@ -2,7 +2,7 @@
 
 How levels get built: rooms, halls, open fields, buildings and connectors. This doc is the full
 design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6.
-Nothing here is built yet; §12 is the build order.
+§12 is the build order; §14 says what exists.
 
 **v0.2 (2026-12-25, proposed by Claude at the user's request, awaiting the user's review).** v0.1 generated every
 room's walls from a kit of wall bays and let a room file decorate the result. That was a plan for
@@ -701,3 +701,20 @@ up, the physics rooms wait and the rest of the order still stands.
 - **Reachability for tools** (§9b): how far to take the movement model.
 - **Where room-authoring code lives in the jar.** It sits in `rooms` for now and is unused at
   runtime. A separate source set would keep it out of the shipped jar.
+
+## 14. What exists (kept up to date)
+
+**From v0.1 (branch `m2a-room-kit`, merged 2026-12-25).** The user's earlier room kit was finished
+through step 5b before this version was written, and most of it is still what we need:
+
+| Kept and used | Where |
+|---|---|
+| Player push, physics damage, Tool Use, body assembler | `physics/PlayerPush`, `PhysicsDamage`, `ToolUseItem`, `BodyAssembler` |
+| Real-client photo mode, dev test rooms, `roomSim` | `dev/RoomShots`, `rooms/content/dev`, `dev/RoomGameTests` |
+| `.nbt` bake with validator for box-shaped rooms | `rooms/bake`, `rooms/def` |
+
+| Retired by v0.2, still in the tree for the dev rooms | Where |
+|---|---|
+| Wall bays, layer kits, shell generator, re-skin check | `rooms/kit`, `rooms/shell`, `rooms/bake/Reskin` |
+
+New levels use none of the retired parts.

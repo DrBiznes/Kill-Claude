@@ -70,7 +70,19 @@ neoForge {
             if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
             }
+            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use.
+            if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
+                systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
+            }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Photo mode (docs/ROOM_KIT.md §9c): gradlew roomShots [-Proom=<id>]. Bake first.
+        roomShots {
+            client()
+            systemProperty 'killclaude.dev.playground', 'true'
+            systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
@@ -91,12 +103,21 @@ neoForge {
             // The game-test server has no datapack dimensions; host the arena in the Nether for the smoke test.
             systemProperty 'killclaude.dev.arenaDimension', 'minecraft:the_nether'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // roomSim (docs/ROOM_KIT.md §5a) is one of the game tests: -Proom=<id> runs it for one room. It writes sim.txt here.
+            systemProperty 'killclaude.sim.room', (project.findProperty('room') ?: '').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
+        // Datagen is the room bake (docs/ROOM_KIT.md §9): gradlew roomBake [-Proom=<id>]
         data {
             data()
+            systemProperty 'killclaude.bake.room', (project.findProperty('room') ?: '').toString()
+            systemProperty 'killclaude.bake.layer', (project.findProperty('layer') ?: '').toString()
+            systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+            // The bake writes into the project itself; datagen's own output folder is a throwaway (it purges what it did not write).
+            systemProperty 'killclaude.bake.out', file('src/generated/resources').getAbsolutePath()
             programArguments.addAll '--mod', project.mod_id, '--all',
-                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--output', file('build/datagen-out/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -150,6 +171,25 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// The room kit's harness (docs/ROOM_KIT.md §11). Bakes every room, or one with -Proom=<id>, or one skin with -Player=<layer>; fails if a check fails.
+tasks.register('roomBake') {
+    group = 'kill claude'
+    description = 'Bakes rooms to structures, metadata, map textures and build/room-review.'
+    dependsOn 'runData'
+}
+
+tasks.register('roomShots') {
+    group = 'kill claude'
+    description = 'Real screenshots of baked rooms into build/room-review (all rooms, or -Proom=<id>). Opens a client window.'
+    dependsOn 'runRoomShots'
+}
+
+tasks.register('roomSim') {
+    group = 'kill claude'
+    description = 'Runs baked physics rooms for 30 seconds (all, or -Proom=<id>) and writes sim.txt into build/room-review. Runs with the other game tests.'
+    dependsOn 'runGameTestServer'
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

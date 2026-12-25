@@ -32,6 +32,7 @@ public final class KillClaudeClient {
         HudClient.init(modBus);
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
+        com.killclaude.client.dev.RoomShotsClient.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }
 }

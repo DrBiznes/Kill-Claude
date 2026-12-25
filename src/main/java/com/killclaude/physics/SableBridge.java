@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -68,6 +69,7 @@ public final class SableBridge {
             PhysicsConstraintHandle hinge = container(level).physicsSystem().getPipeline()
                     .addConstraint(body, null, new RotaryConstraintConfiguration(onBody, inWorld, normal, new Vector3d(normal)));
             if (hinge == null) KillClaude.LOGGER.warn("Sable returned no hinge for body {}", body.getUniqueId());
+            else PINNED.add(body.getUniqueId());
         } catch (RuntimeException e) {
             KillClaude.LOGGER.warn("Could not hinge body {}; leaving it loose", body.getUniqueId(), e);
         }
@@ -77,7 +79,8 @@ public final class SableBridge {
     private static @Nullable ServerSubLevel assembleBody(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, @Nullable String name) {
         BoundingBox box = BoundingBox.fromCorners(from, to);
         List<BlockPos> blocks = BlockPos.betweenClosedStream(box).map(BlockPos::immutable)
-                .filter(pos -> !level.getBlockState(pos).isAir()).toList();
+                // The room bake's invisible lights are not part of anything (ROOM_KIT §5a).
+                .filter(pos -> !level.getBlockState(pos).isAir() && !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LIGHT)).toList();
         if (blocks.isEmpty()) return null;
         // One block of margin, as Sable's own area assembly does: entities resting on the blocks ride along.
         BoundingBox3i bounds = new BoundingBox3i(box);
@@ -100,6 +103,17 @@ public final class SableBridge {
     /** Removes these bodies; ids that are already gone are skipped. */
     public static int remove(ServerLevel level, Collection<UUID> ids) {
         return ids.isEmpty() ? 0 : remove(level, body -> ids.contains(body.getUniqueId()));
+    }
+
+    /**
+     * Removes every body whose centre is inside a box, whoever made it. For clearing a place whose
+     * bodies may come from an earlier server run: Sable saves bodies with the world, {@link PhysicsRegistry} does not.
+     */
+    public static int removeInside(ServerLevel level, AABB box) {
+        return remove(level, body -> {
+            var pos = body.logicalPose().position();
+            return box.contains(pos.x(), pos.y(), pos.z());
+        });
     }
 
     private static int remove(ServerLevel level, Predicate<SubLevel> filter) {
@@ -331,6 +345,63 @@ public final class SableBridge {
         handle.applyLinearImpulse(body.logicalPose().orientation().transformInverse(new Vector3d(impulse.x, impulse.y, impulse.z)));
         return true;
     }
+
+    /**
+     * A body as gameplay code sees it, for one tick.
+     *
+     * @param box      world-space box around the body where it is now (loose for a tilted body)
+     * @param position centre of mass
+     * @param velocity blocks per second
+     * @param pinned   held to the world by a hinge
+     */
+    public record Body(UUID id, AABB box, Vec3 position, Vec3 velocity, double mass, boolean pinned) {}
+
+    /** Every live body in the level. */
+    public static List<Body> bodies(ServerLevel level) {
+        List<Body> out = new ArrayList<>();
+        ServerSubLevelContainer container = container(level);
+        if (container == null) return out;
+        for (ServerSubLevel body : container.getAllSubLevels()) {
+            Body info = body.isRemoved() ? null : info(body);
+            if (info != null) out.add(info);
+        }
+        return out;
+    }
+
+    public static @Nullable Body info(ServerLevel level, @Nullable UUID id) {
+        ServerSubLevel body = id == null ? null : body(level, id);
+        return body == null ? null : info(body);
+    }
+
+    private static @Nullable Body info(ServerSubLevel body) {
+        RigidBodyHandle handle = RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return null;
+        var box = body.boundingBox();
+        var pos = body.logicalPose().position();
+        Vector3d v = handle.getLinearVelocity(new Vector3d());
+        return new Body(body.getUniqueId(), new AABB(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()),
+                new Vec3(pos.x(), pos.y(), pos.z()), new Vec3(v.x, v.y, v.z), body.getMassTracker().getMass(), PINNED.contains(body.getUniqueId()));
+    }
+
+    /**
+     * Pulls a body's velocity towards {@code wanted}: it gains {@code pull} of the difference (1 takes
+     * it there at once). Used once per physics substep by a hold; several callers add up.
+     *
+     * @param lift false leaves the vertical speed alone: the body is dragged, not carried
+     * @param calm share of the body's spin taken away, so a held thing does not tumble
+     */
+    public static boolean steer(ServerLevel level, UUID id, Vec3 wanted, double pull, boolean lift, double calm) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return false;
+        Vector3d change = new Vector3d(wanted.x, wanted.y, wanted.z).sub(handle.getLinearVelocity(new Vector3d())).mul(pull);
+        if (!lift) change.y = 0.0;
+        handle.addLinearAndAngularVelocity(change, handle.getAngularVelocity(new Vector3d()).mul(-calm));
+        return true;
+    }
+
+    /** Bodies hinged to the world. Memory only, like everything else about bodies; ids of removed bodies are harmless. */
+    private static final java.util.Set<UUID> PINNED = new java.util.HashSet<>();
 
     private static @Nullable ServerSubLevel body(ServerLevel level, UUID id) {
         ServerSubLevelContainer container = container(level);

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "killclaude:block/grapple_anchor"
+    }
+  }
+}

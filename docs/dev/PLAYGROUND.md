@@ -44,10 +44,67 @@ player, purple physics, orange platforms.
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
 | **Loot** (ahead, right, after Start set) | Gun rack (all 30 builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Clear inventory, Rebuild playground |
-| **Physics** (right of spawn, at the yard) | Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
+| **Physics** (right of spawn, at the yard) | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
+
+**The rooms** (M2a, [../ROOM_KIT.md](../ROOM_KIT.md)). A Rooms button stamps a baked room north of
+the moves course, replacing the last one, and puts you two blocks inside its `in` door.
+- The **specimen room** is a catalogue of the layer kit, not a room to play. North wall, left to
+  right: alcove, window, light, observation window, planter. South wall: every prop. It has a
+  pit, a split level with two steps, a coffered ceiling and a skylight.
+- **The walls changed on 2026-11-30:** dark panels (gray concrete, smooth basalt) in the white
+  quartz frame, after the first look found white on white too flat.
+- **The Workshop skin** (press a room's button a second time) is the same room built from the second kit: copper
+  frames, deepslate panels, grates for glass, copper bulbs. It is a greybox, there to show that a
+  room re-skins and still plays the same, so judge "is it the same room" and not "is it pretty".
+  Every ledge, step, prop and bit of floor litter is in the same place in both skins; the bake
+  fails if one block collides differently (ROOM_KIT §5).
+- **The physics rooms** (ROOM_KIT §5a; built 2026-12-01, not played yet). Their crates, lift and
+  seesaw are real Sable bodies built from the room's markers. **Reset room**, or the stone button
+  inside the two puzzle rooms, puts everything back.
+  - **Push room:** the ledge is three blocks up, one more than a double jump. Walk into the crate
+    to push it to the ledge and climb it. The seesaw with a crate on its far end is meant as a
+    second way up. No tool needed.
+  - **Tool Use room:** the ledge is four up, so it takes two crates stacked, and the crates sit on
+    pillars. The room puts Tool Use in your inventory: pull the crates down (hold RMB) and stack
+    them at the ledge. The iron cube is too heavy to lift; it can be dragged.
+  - **Lift arena:** a combat room with loose crates for cover and a lift up to a gallery where the
+    turrets stand. Press **Room wave** for enemies. Crates can be pushed, shoved and thrown.
+  - What to look for: does pushing a crate feel controllable, does a crate stay where you put it,
+    is the lift smooth to ride and to step on and off, do enemies cope with crates in the way.
+- **Specimen (deep)** is the same room at depth 1.0, the capstone end of a wing: moss up the
+  walls, moss carpet along them, overgrown planters, some ceiling panels out, and automatic
+  dressing on.
+- The **arena room** is the M1 arena rebuilt with the kit: the spawn ring, four tall pillars, low
+  cover on the axes, glass-topped blocks further out, under a skylight. It is 47 wide since
+  2026-11-30 (53 was too big in the playtest; the open arena south of the hub is 48), and its
+  two doors sit three blocks off centre.
+- **Room wave** spawns 6 Tokens on ground markers, 2 Cursors on air markers and a Spinner on a
+  turret marker, never within six blocks of you. It stands in for the Pacer. The Enemies console's
+  **Clear** removes them; its other buttons still spawn in the open arena.
+- **Markers** shows every marker and socket of the loaded room as a floating label; press again to
+  hide them.
+- Loading a room clears the enemies and the labels of the last one.
+- Walk out of either door to get back to the hub: the south door faces it.
+- The buttons load what is baked. After changing a kit or a room, run `gradlew roomBake` and
+  restart the playground.
+
+**Tool Use** (M1c slices 1 and 2, COMBAT §2.7a). Press **Tool Use**, then **Crate** a few times,
+then walk into the yard.
+- **Hold right mouse** on a crate within 8 blocks: it floats 2.5 blocks in front of you and
+  follows your aim. Let go to drop it.
+- **Left click while holding** throws it. **Left click with nothing held** shoves what is in front
+  of you, crates and Tokens alike.
+- **Targets** spawns three Tokens in the yard. A thrown crate hurts them (damage numbers show);
+  aim at head height, a low throw skids along the floor. The Enemies console's Clear removes them.
+- **Iron block** is too heavy for one player to grab. **Big crate** (mass 4) too; the Beam (2.5)
+  only drags along the floor.
+- **Walking into a crate** slides it ahead of you.
+- Things to judge: is grabbing and throwing fun, is the hold steady or floaty, is 22 blocks/s
+  the right throw, is the damage worth it, does pushing by walking feel right or annoying.
 
 **The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
@@ -136,10 +193,31 @@ how far they slipped), counts the cargo crates still on the shuttle, stands on t
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
 
+**Rooms only.** To look at a kit or room change without the whole four minutes:
+
+```powershell
+$env:KC_PLAYGROUND_SELFTEST='1'; $env:KC_SELFTEST_ONLY='rooms'; .\gradlew.bat runPlayground
+```
+
+It presses every Rooms button, each twice for the two skins: the two specimens with eight fixed
+viewpoints each, the arena room with its markers and a wave, then the three physics rooms. After
+each load it logs `[selftest] PASS rooms/<button>` if the right room is on the pad in the right
+skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
+bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
+each body marker. About five minutes. Bake first (`gradlew roomBake`).
+
+**Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
+half a minute: the button hands over the item, then the same input edges a client sends grab a
+crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
+
+For clean review pictures of rooms, use `gradlew roomShots` instead (ROOM_KIT §9c): no HUD, the
+room's own cameras, saved next to the bake's report.
+
 ## Not there yet
 
-- No grab tool, no physics damage, no player push, and the three M1c test rooms are not built:
-  those are the rest of M1c ([TECH_ARCHITECTURE.md](../TECH_ARCHITECTURE.md) §9).
+- Crates and the heavy cube are oak planks and an iron block: stand-ins until we have blocks of
+  our own. No barrels yet.
+- The puzzle rooms have no door logic: nothing locks or opens, the ledge and its door are the goal.
 - No target dummy or DPS readout.
 - The old `killclaude:arena` dimension and its stash still exist for testing entry and exit from a
   survival world. The playground replaces it for everyday playtests.
