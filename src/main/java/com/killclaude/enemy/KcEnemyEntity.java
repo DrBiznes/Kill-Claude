@@ -68,6 +68,10 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     private static final EntityDataAccessor<Float> DATA_FLOOR_Y = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.FLOAT);
 
     protected static final double TARGET_RANGE = 48;
+    /** Shot by a player, an enemy sees this far for a while, so nobody clears an open layer from out of its sight. */
+    protected static final double PROVOKED_RANGE = 96;
+    protected static final int PROVOKED_TICKS = 200;
+    private int provokedUntil;
     private static final int RETARGET_INTERVAL = 10;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -206,6 +210,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
                 && CombatZones.isCombatZone(player);
     }
 
+    /** The player it is after, or null. Server only. */
+    public @Nullable Player huntedPlayer() {
+        return this.target;
+    }
+
     /** Nearest living non-spectator player, re-evaluated every 10 ticks; sticky unless another is clearly closer. */
     private void updateTarget() {
         if (!isValidTarget(this.target)) this.target = null;
@@ -216,7 +225,8 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
             return;
         }
         Player best = null;
-        double bestSqr = TARGET_RANGE * TARGET_RANGE;
+        double range = tickCount < this.provokedUntil ? PROVOKED_RANGE : TARGET_RANGE;
+        double bestSqr = range * range;
         for (Player player : level().players()) {
             if (!isValidTarget(player)) continue;
             double d = distanceToSqr(player);
@@ -228,7 +238,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         if (this.target != null && best != this.target) {
             double current = distanceToSqr(this.target);
             // Keep the current target unless the other one is at least 25% closer.
-            if (current <= TARGET_RANGE * TARGET_RANGE && bestSqr > current * 0.5625) best = this.target;
+            if (current <= range * range && bestSqr > current * 0.5625) best = this.target;
         }
         this.target = best;
     }
@@ -278,7 +288,10 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean applied = super.hurt(source, amount);
-        if (applied && !level().isClientSide) onDamaged();
+        if (applied && !level().isClientSide) {
+            onDamaged();
+            if (source.getEntity() instanceof Player) this.provokedUntil = tickCount + PROVOKED_TICKS;
+        }
         return applied;
     }
 

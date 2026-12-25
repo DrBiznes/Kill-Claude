@@ -3,6 +3,7 @@ package com.killclaude.director;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -157,6 +158,8 @@ public final class LootRolls {
             boolean owned = !stack.isEmpty() && !stack.isStackable() && player.getInventory().contains(stack);
             if (!stack.isEmpty() && (!owned || pool.size() == 1)) {
                 out.add(stack);
+                // A gun you can't feed is no find. The shrine only swaps guns, so it adds nothing.
+                if (source != Source.SHRINE && GunKit.isGun(stack)) out.addAll(WeaponLoot.ammoFor(stack));
                 return;
             }
             pool.remove(picked);

@@ -125,14 +125,15 @@ We ship none of its files. Players install it, and we only reference its registr
   - nobody should be in a GUI during a run;
   - deep slots tie your power to one gun, which fights gun-collecting;
   - pre-built guns let us control tiers exactly.
-- **Tier is the build.** First guess: Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or
-  more, or one of our own modifiers.
+- **Tier is the build.** Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or more. One of
+  our own modifiers counts as two (2026-12-25).
 - **How (decided 2026-11-30):** a mixin cancels Iron's Arms' open-menu packet for every gun in a
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
 **Target for v1 (revised 2026-11-30): 30 builds from Iron's Arms' own modifiers first**, listed in
-[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. The examples below are
+[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. Token Stream, 5 modifiers
+of ours and 10 more builds were added on 2026-12-25 (40 in all, §2a and §2b there). The examples below are
 in that list.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
@@ -167,7 +168,7 @@ our name and lore. Only guns we register ourselves need our own art.
 
 | Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
-| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API |
+| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, placeholder art |
 | **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
@@ -227,6 +228,7 @@ gamble it.
 - The price rises with each use in that layer, per player, and resets on the next layer.
 - Starter weapons can't be offered.
 - Guns only for now. Melee weapons and spell items may join later.
+- **Built 2026-12-25** without the dud; odds and prices in [m1b/arsenal.md](m1b/arsenal.md) §12.
 - On the hijacked layer there is a small chance of a dud (a Rubber Duck) with the Tokens refunded.
   First guess; cut it if it only annoys.
 
