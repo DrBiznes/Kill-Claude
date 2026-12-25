@@ -27,7 +27,7 @@ public final class LoadTest {
     private LoadTest() {}
 
     public static Site build() {
-        Site site = new Site("load_test", new BlockPos(1024, 64, 768), 0x10ADL);
+        Site site = new Site("load_test", new BlockPos(1024, 112, 768), 0x10ADL);
         Sculpt s = site.sculpt;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.load_test");
         plate(site, s);
@@ -114,7 +114,7 @@ public final class LoadTest {
         Halls.plate(site, s, "ferry_plate", 0, 4, 125, live -> live.openDoor("ferry_out"));
         s.sign(4, 4, 94, Direction.NORTH, "killclaude.sign.ferry", 4);
         site.chest("ferry", 11, 4, 127, Direction.WEST, Source.CHEST, 1, null);
-        site.pits.add(box(-20, -30, 88, 20, -7, 134));
+        site.pits.add(box(-20, -30, 88, 20, -1, 134));
         for (int[] p : new int[][] {{-4, 108}, {13, 112}, {-10, 116}}) Halls.pipe(s, new Vec3(-16, p[0], p[1]), new Vec3(17, p[0], p[1] - 4), 1.4);
         Onb.observationWindow(s, 15, 8, 110, Direction.WEST);
     }

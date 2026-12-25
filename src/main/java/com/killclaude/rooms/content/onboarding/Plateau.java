@@ -48,8 +48,15 @@ public final class Plateau {
         Onb.plants(s, -70, TOP - 4, -96, 70, TOP + 2, 70, 0.75);
         exam(site, s);
 
+        // The slot the bridge leaves empty.
+        site.pits.add(box(-3, TOP - 2, -60, 2, TOP - 1, -46));
         // Off the edge and below the lowest ledge.
         site.pits.add(box(-130, -80, -130, 130, 36, 130));
+        // The cliffs have ledges. Nobody climbs back from them, so they count as off the edge too; the middle is the exam hall.
+        site.pits.add(box(-130, 37, -130, 130, 60, -37));
+        site.pits.add(box(-130, 37, 37, 130, 60, 130));
+        site.pits.add(box(-130, 37, -36, -37, 60, 36));
+        site.pits.add(box(37, 37, -36, 130, 60, 36));
         site.camera("hero", 40, 100, 62, -4, 66, -8).camera("entry", 0, 75.6, 50, 0, 74, 0).camera("monument", 0, 76, 24, 0, 72, 0)
                 .camera("down", 9, 80, 9, 1, 50, 1).camera("arena", 20, 52, 14, -4, 52, -4).camera("ledge", 7, 78, -46, 0, 74, -80)
                 .camera("lift", 6, 76, -8, 22, 75, 0).camera("lab", 14, 76, 34, 36, 76, 22).camera("cliff", 96, 60, 30, 0, 56, 0);
@@ -241,6 +248,7 @@ public final class Plateau {
             boolean rib = Math.abs(a - Math.round(a)) < 0.09 || y == TOP + 6;
             return y <= TOP + 1 ? Onb.BASE.at(x, y, z, seed, depth) : rib ? Blocks.QUARTZ_BLOCK.defaultBlockState() : Blocks.GLASS.defaultBlockState();
         });
+        s.carve(Sdf.sphere(-39, TOP, 19, 11.3).cut(Sdf.box(-60, 0, 0, -20, TOP, 40)));
         s.fill(Sdf.cylinder(-39, 19, 10, TOP, TOP), Onb.GROUND);
         s.box(-31, TOP, 17, -25, TOP, 20, Onb.PATH);
         Onb.doorFrame(s, -27, FEET, 20, Direction.EAST, 4, 4, 2);
@@ -361,14 +369,15 @@ public final class Plateau {
         // The way back up: a gust out of the rock.
         s.box(18, TOP - 10, 60, 19, TOP - 10, 61, Blocks.CHISELED_TUFF);
         site.launches.add(new Site.Launch(box(18, TOP - 9, 60, 19, TOP - 9, 61), launch(new Vec3(19, TOP - 9, 61), new Vec3(16, FEET, 46), 5)));
+        site.route(18, TOP - 9, 60, 16, s.top(16, 46, TOP + 8, TOP - 2) + 1, 46);
         // On the main lab's roof, behind the vents.
         site.chest("roof", 46, FEET + 13, 28, Direction.WEST, Source.HIDDEN_CHEST, 1, null);
         s.box(49, FEET, 27, 50, FEET + 1, 29, Onb.PANEL);
         s.box(49, FEET, 23, 50, FEET + 3, 25, Onb.PANEL);
         s.box(49, FEET, 19, 51, FEET + 5, 21, Onb.PANEL);
         s.box(49, FEET, 15, 50, FEET + 7, 17, Onb.PANEL);
-        s.box(49, FEET + 9, 19, 51, FEET + 9, 21, Onb.PANEL);
-        s.box(49, FEET + 11, 23, 51, FEET + 11, 25, Onb.PANEL);
+        s.box(49, FEET + 9, 11, 50, FEET + 9, 13, Onb.PANEL);
+        s.box(45, FEET + 11, 7, 47, FEET + 11, 9, Onb.PANEL);
     }
 
     /** The first push that carries a player from a to b and {@code over} blocks above the higher of the two, with vanilla's air drag. */

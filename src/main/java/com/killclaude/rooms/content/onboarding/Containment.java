@@ -27,7 +27,7 @@ public final class Containment {
     private Containment() {}
 
     public static Site build() {
-        Site site = new Site("containment", new BlockPos(1024, 64, 384), 0x70C2E1L);
+        Site site = new Site("containment", new BlockPos(1024, 112, 384), 0x70C2E1L);
         Sculpt s = site.sculpt;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.containment");
         pit(site, s);
@@ -70,10 +70,10 @@ public final class Containment {
         });
         s.fill(pit.grow(1.6).and(Sdf.box(-30, -6, 0, 30, 0, 60)), Onb.PANEL);
         s.carve(pit);
-        s.fill(Sdf.of(new double[] {-14, -4, 23, 15, -3, 46}, (x, y, z) -> pit.at(x, -2.5, z)), Onb.FLOOR);
+        s.fill(Sdf.of(new double[] {-14, -4, 23, 15, -3, 46}, (x, y, z) -> Math.max(pit.at(x, -2.5, z), y + 3)), Onb.FLOOR);
         s.fill(Sdf.cylinder(0.5, 34.5, 3.2, -4, -4), Mix.of(Onb.LIGHT));
         // The lip: METAL, so the edge reads from across the room.
-        s.fill(Sdf.of(new double[] {-17, 0, 20, 18, 1, 49}, (x, y, z) -> Math.max(pit.at(x, 0.5, z) - 1.2, -pit.at(x, 0.5, z))), Onb.METAL);
+        s.fill(Sdf.of(new double[] {-17, 0, 20, 18, 1, 49}, (x, y, z) -> Math.max(y - 1, Math.max(pit.at(x, 0.5, z) - 1.2, -pit.at(x, 0.5, z)))), Onb.METAL);
         s.flight(-1, -3, 27, Direction.NORTH, 3, 4, Blocks.SMOOTH_QUARTZ_STAIRS, Onb.WALL);
         s.flight(11, -3, 33, Direction.EAST, 3, 4, Blocks.SMOOTH_QUARTZ_STAIRS, Onb.WALL);
         List<Site.Spawn> spawns = List.of(ground(-8, -3, 34), ground(-6, -3, 38), ground(6, -3, 38), ground(0, -3, 40), ground(5, -3, 30), ground(-6, -3, 30), ground(0, -3, 35));
@@ -182,7 +182,7 @@ public final class Containment {
         s.fill(Sdf.lathe(10.5, -21.5, 3, 24, 34, y -> 1 + (y - 24) * 0.2), Onb.PANEL);
         Onb.rubble(s, 20, -34, 7, 14, 12, 0.5);
         Onb.rubble(s, 0, -10, 7, 14, 12, 0.5);
-        List<Site.Spawn> spawns = List.of(ground(10, 13, -36), ground(10, 13, -7), ground(-2, 13, -30), ground(-2, 13, -13), ground(22, 13, -31), ground(22, 13, -12), ground(10, 13, -22), air(10, 20, -34), air(10, 20, -9),
+        List<Site.Spawn> spawns = List.of(ground(10, 13, -36), ground(10, 13, -7), ground(-2, 13, -30), ground(-3, 13, -10), ground(22, 13, -31), ground(22, 13, -12), ground(10, 13, -22), air(10, 20, -34), air(10, 20, -9),
                 air(0, 21, -22), turret(10, 13, -29), turret(10, 13, -15));
         site.fights.add(new Site.Fight("chamber", box(-7, 13, -39, 27, 20, -5), Halls.ids("chamber_in"), Halls.ids("chamber_out"), spawns, 24, 3, true, null, null));
     }

@@ -22,7 +22,7 @@ public final class MovingParts {
     private MovingParts() {}
 
     public static Site build() {
-        Site site = new Site("moving_parts", new BlockPos(1024, 64, 0), 0x30F1A9L);
+        Site site = new Site("moving_parts", new BlockPos(1024, 112, 0), 0x30F1A9L);
         Sculpt s = site.sculpt;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.moving_parts");
         gap(site, s);
@@ -38,7 +38,7 @@ public final class MovingParts {
         Halls.woolRoom(site, s, "moving_parts", -34, 192, 58, Direction.EAST);
         s.clear(-26, 58, 190, -23, 61, 194);
         for (int[] d : new int[][] {{12, 1}, {70, 1}, {119, 1}, {166, 28}}) Onb.doorFrame(s, -2, d[1], d[0], Direction.SOUTH, 5, 4, 1);
-        site.camera("lobby", 0, 4, 8, 0, 3, -8).camera("gap", -9, 6, 22, 3, 0, 60).camera("disc", -8, 8, 82, 3, 0, 102).camera("lifts", 12, 6, 130, -2, 16, 160)
+        site.camera("lobby", 0, 4, 8, 0, 3, -8).camera("gap", -9, 6, 22, 3, 0, 60).camera("disc", -8, 8, 82, 3, 0, 102).camera("lifts", -13, 5, 131, 4, 16, 158)
                 .camera("shaft", 10, 34, 178, -6, 48, 204).camera("shaft_top", -8, 61, 200, 4, 40, 186).camera("wool", -26, 61, 197, -36, 59, 190);
         return site;
     }
@@ -56,7 +56,7 @@ public final class MovingParts {
         site.chest("gap", 12, 1, 44, Direction.WEST, Source.CHEST, 1, null);
         for (int[] p : new int[][] {{-7, 36}, {-13, 52}, {11, 40}}) Halls.pipe(s, new Vec3(-16, p[0], p[1]), new Vec3(17, p[0], p[1] + 5), 1.4);
         Onb.observationWindow(s, 15, 5, 34, Direction.WEST);
-        site.pits.add(box(-20, -32, 16, 20, -14, 72));
+        site.pits.add(box(-20, -32, 16, 20, -4, 72));
     }
 
     private static void disc(Site site, Sculpt s) {
@@ -72,7 +72,7 @@ public final class MovingParts {
         s.fill(Sdf.lathe(0.5, 98.5, 7, -27, -4, y -> 2.4 + 3.5 * Math.pow(Math.min(1, (y + 27) / 24.0), 6)), Onb.PANEL);
         s.fill(Sdf.cylinder(0.5, 98.5, 1, -3, -2), Onb.METAL);
         site.chest("disc", -18, 1, 98, Direction.EAST, Source.CHEST, 1, null);
-        site.pits.add(box(-22, -32, 76, 22, -14, 120));
+        site.pits.add(box(-22, -32, 76, 22, -2, 120));
         site.fights.add(new Site.Fight("disc", box(-10, 1, 88, 10, 5, 108), List.of(), List.of(), List.of(air(-14, 6, 108), air(14, 6, 104), air(14, 5, 92)), 6, 1, false, null, null));
         Onb.plants(s, -20, 0, 78, 20, 0, 119, 0.5);
     }

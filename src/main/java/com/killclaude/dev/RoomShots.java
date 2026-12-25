@@ -105,14 +105,16 @@ public final class RoomShots {
     /** {@code level:<id>[/<camera>]}: a whole sculpted level from its own cameras, saved under {@code levels/<id>/}. */
     private static void levelScript(MinecraftServer server, String target) {
         String[] parts = target.split("/");
-        for (String id : parts[0].equals("all") ? Levels.ids() : List.of(parts[0].split(","))) {
+        List<String> ids = parts[0].equals("all") ? Levels.ids() : List.of(parts[0].split(","));
+        ServerLevel level = server.getLevel(KcIds.RUN);
+        // All of them before anyone looks: a client keeps the chunks it has already been sent.
+        STEPS.add(new Step(5, player -> {
+            player.setGameMode(GameType.SPECTATOR);
+            ids.forEach(id -> new SiteStamper(level, Levels.get(id).join()).work(Long.MAX_VALUE));
+        }));
+        for (String id : ids) {
             Site site = Levels.get(id).join();
-            ServerLevel level = server.getLevel(KcIds.RUN);
             boolean[] first = {true};
-            STEPS.add(new Step(5, player -> {
-                new SiteStamper(level, site).work(Long.MAX_VALUE);
-                player.setGameMode(GameType.SPECTATOR);
-            }));
             for (Site.Camera camera : site.cameras) {
                 if (parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
                 int settle = first[0] ? 220 : 60;

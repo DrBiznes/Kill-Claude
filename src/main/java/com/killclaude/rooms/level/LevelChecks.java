@@ -45,7 +45,8 @@ public final class LevelChecks {
         for (int i = 0; i < SAMPLES && !all.isEmpty(); i++) {
             BlockPos from = all.get(random.nextInt(all.size()));
             Reachable again = new Reachable(site).flood(from);
-            if (!again.reached(start) && site.launches.stream().noneMatch(l -> again.touches(l.pad()))) out.add("stuck at " + from.toShortString() + " (" + again.count() + " spots)");
+            boolean free = again.reached(start) || site.portals.stream().anyMatch(p -> p.to().equals("back") && again.touches(p.volume()));
+            if (!free) out.add("stuck at " + from.toShortString() + " (" + again.count() + " spots)");
         }
         return out;
     }

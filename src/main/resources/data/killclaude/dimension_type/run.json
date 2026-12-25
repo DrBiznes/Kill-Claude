@@ -8,7 +8,7 @@
   "has_skylight": true,
   "has_ceiling": false,
   "coordinate_scale": 1.0,
-  "ambient_light": 0.12,
+  "ambient_light": 0.22,
   "fixed_time": 6000,
   "logical_height": 256,
   "effects": "killclaude:run",
