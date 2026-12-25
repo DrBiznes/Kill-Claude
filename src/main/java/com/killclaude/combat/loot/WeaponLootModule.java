@@ -13,7 +13,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.world.item.BlockItem;
 
-/** Registers the Reroll Shrine. Weapon loot itself is plain data ({@link WeaponLoot}). */
+/** Registers the Reroll Shrine, and weapon loot ({@link WeaponLoot}) with the run's loot rolls. */
 public final class WeaponLootModule {
     private WeaponLootModule() {}
 
@@ -28,6 +28,7 @@ public final class WeaponLootModule {
     public static void init(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        WeaponLoot.register();
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> RerollShrine.clear());
     }
 }

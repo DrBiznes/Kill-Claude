@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 11;
+    public static final int BUILD_VERSION = 16;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -302,6 +302,8 @@ public final class PlaygroundBuilder {
                 // To the right of the spawn (west), on the edge of the physics yard.
                 new Console(new BlockPos(-14, Y, -32), Direction.NORTH, Direction.EAST, "physics", Blocks.PURPLE_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_PURPLE, List.of(
+                        buttonSub("tool_use", "execute as @p run killclaude playground tool"),
+                        buttonSub("yard_targets", "killclaude playground targets"),
                         button("crate", "killclaude playground prop crate"),
                         buttonSub("weight", "killclaude playground prop weight"),
                         buttonSub("big_crate", "killclaude playground prop big_crate"),
@@ -332,6 +334,19 @@ public final class PlaygroundBuilder {
                         buttonSub("moves_all", "execute as @p run killclaude playground moves all"),
                         buttonSub("moves_none", "execute as @p run killclaude playground moves none"),
                         buttonSub("moves_air_jump", "execute as @p run killclaude playground moves air_jump"))),
+                // Behind the spawn, far right: baked rooms, stamped north of the moves course (ROOM_KIT §12).
+                // A room button pressed again loads that room's next skin. The last three are the physics rooms.
+                new Console(new BlockPos(4, Y, -41), Direction.EAST, Direction.SOUTH, "rooms", Blocks.LIME_CONCRETE.defaultBlockState(),
+                        ChatFormatting.DARK_GREEN, List.of(
+                        buttonSub("room_specimen", "execute as @p run killclaude room load dev/specimen"),
+                        buttonSub("room_specimen_deep", "execute as @p run killclaude room load dev/specimen_deep"),
+                        buttonSub("room_arena", "execute as @p run killclaude room load dev/arena"),
+                        buttonSub("room_push", "execute as @p run killclaude room load dev/phys_push"),
+                        buttonSub("room_tool", "execute as @p run killclaude room load dev/phys_tool"),
+                        buttonSub("room_phys_arena", "execute as @p run killclaude room load dev/phys_arena"),
+                        buttonSub("room_reset", "killclaude room reset"),
+                        buttonSub("room_wave", "killclaude room wave"),
+                        buttonSub("room_markers", "killclaude room markers"))),
                 new Console(new BlockPos(-2, Y, -41), Direction.EAST, Direction.SOUTH, "locator", Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),
                         ChatFormatting.BLUE, List.of(
                         buttonSub("loc_teammates", "killclaude playground locator teammates"),

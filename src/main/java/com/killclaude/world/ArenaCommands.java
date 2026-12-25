@@ -103,8 +103,8 @@ final class ArenaCommands {
                 .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack(false)))))
                 .then(Commands.literal("own_guns").executes(ctx -> give(ctx, "own_guns", withAmmo(GunBuilds.rack(true)))))
                 .then(Commands.literal("loot").then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
-                        .executes(ctx -> give(ctx, "loot", WeaponLoot.roll(ctx.getSource().getPlayerOrException(),
-                                IntegerArgumentType.getInteger(ctx, "tier"), ctx.getSource().getLevel().getRandom())))))
+                        .executes(ctx -> give(ctx, "loot", weaponLoot(ctx.getSource().getPlayerOrException(),
+                                IntegerArgumentType.getInteger(ctx, "tier"))))))
                 .then(Commands.literal("spells").executes(ctx -> give(ctx, "spells", SpellModule.allSpellItems())))
                 .then(Commands.literal("weapons").executes(ctx -> give(ctx, "weapons", weapons())))
                 .then(Commands.literal("summoner").executes(ctx -> give(ctx, "summoner", com.killclaude.combat.summon.SummonModule.summonerItems())))
@@ -120,6 +120,16 @@ final class ArenaCommands {
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
                                         .executes(ctx -> give(ctx, "item", List.of(ItemArgument.getItem(ctx, "item")
                                                 .createItemStack(IntegerArgumentType.getInteger(ctx, "count"), false)))))));
+    }
+
+    /** The weapon half of a chest: one weapon (with bullets if it is a gun) and one supply. */
+    private static List<ItemStack> weaponLoot(ServerPlayer player, int tier) {
+        List<ItemStack> out = new ArrayList<>();
+        ItemStack weapon = WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get();
+        out.add(weapon);
+        if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
+        out.add(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.SUPPLIES).stack().get());
+        return out;
     }
 
     private static List<ItemStack> weapons() {

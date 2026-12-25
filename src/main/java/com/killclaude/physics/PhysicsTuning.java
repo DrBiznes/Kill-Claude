@@ -1,0 +1,59 @@
+package com.killclaude.physics;
+
+/** Every number of the physics gameplay (COMBAT §2.7a), in one place for playtest tuning. Speeds are blocks per second. */
+public final class PhysicsTuning {
+    private PhysicsTuning() {}
+
+    // ---- Tool Use: grab -------------------------------------------------------------------------
+    public static final double GRAB_RANGE = 8.0;
+    /** How far in front of the eyes a held body floats. */
+    public static final double HOLD_DISTANCE = 2.5;
+    /** One holder carries up to this mass freely; each extra holder adds as much. */
+    public static final double LIFT_MASS = 1.0;
+    /** One holder drags up to this mass along the floor; each extra holder adds as much. Heavier does not move. */
+    public static final double DRAG_MASS = 3.0;
+    /** Spring: the held body heads for its hold point at this many blocks per second per block of distance. */
+    public static final double HOLD_GAIN = 10.0;
+    public static final double HOLD_MAX_SPEED = 14.0;
+    /** Share of the speed error corrected per physics substep while carrying, and while dragging. */
+    public static final double HOLD_PULL = 0.6, DRAG_PULL = 0.25;
+    public static final double HOLD_CALM = 0.25;
+    /** The grip breaks when the body is this far from its hold point (something is in the way) or from the holder. */
+    public static final double GRIP_BREAK = 5.0, GRIP_BREAK_HOLDER = 11.0;
+
+    // ---- Tool Use: launch and shove -------------------------------------------------------------
+    /** Speed given to a body of mass 1 or less; heavier ones get proportionally less. */
+    public static final double LAUNCH_SPEED = 22.0;
+    public static final int LAUNCH_COOLDOWN_TICKS = 12;
+    public static final double SHOVE_RANGE = 4.0;
+    /** Cosine of the shove cone's half angle (about 40 degrees). */
+    public static final double SHOVE_CONE = 0.76;
+    public static final double SHOVE_SPEED = 9.0;
+    public static final int SHOVE_COOLDOWN_TICKS = 12;
+    /** Knockback on a light enemy: along the look direction, and up. */
+    public static final double SHOVE_ENEMY_PUSH = 0.9, SHOVE_ENEMY_LIFT = 0.35;
+    /** Enemies with more max health than this are too heavy to shove. */
+    public static final double SHOVE_ENEMY_MAX_HEALTH = 40.0;
+
+    // ---- Physics damage -------------------------------------------------------------------------
+    /** A body must close on an entity faster than this to hurt it. */
+    public static final double DAMAGE_MIN_SPEED = 6.0;
+    /** Damage = mass x (speed - min) x this. */
+    public static final double DAMAGE_PER_MASS_SPEED = 1.0;
+    public static final double DAMAGE_CAP_PLAYER = 6.0, DAMAGE_CAP_ENEMY = 20.0;
+    /** The same body cannot hurt the same entity again for this long. */
+    public static final int DAMAGE_REHIT_TICKS = 12;
+    /** A launch or shove is credited to its player for this long. */
+    public static final int CREDIT_TICKS = 60;
+    /** The player who launched a body is safe from it for this long, so a throw never hits its thrower on the way out. */
+    public static final int LAUNCHER_SAFE_TICKS = 10;
+    public static final double DAMAGE_KNOCKBACK = 0.5;
+
+    // ---- Walking into things --------------------------------------------------------------------
+    /** Impulse per game tick (mass x blocks per second) a walking player puts into a body in the way. */
+    public static final double PUSH_IMPULSE = 1.2;
+    /** A pushed body is never pushed past this speed. */
+    public static final double PUSH_MAX_SPEED = 4.0;
+    /** Bodies heavier than this ignore a walking player. */
+    public static final double PUSH_MAX_MASS = 3.0;
+}

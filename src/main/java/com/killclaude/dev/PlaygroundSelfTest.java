@@ -4,8 +4,14 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.combat.arsenal.ActionServer;
+import com.killclaude.combat.arsenal.ArsenalInputPayload;
+import com.killclaude.physics.GrabController;
+import com.killclaude.physics.PhysicsModule;
 import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.PhysicsTuning;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.RoomReview;
 import com.killclaude.world.Playground;
 import com.killclaude.world.PlaygroundBuilder;
 import com.killclaude.world.PlaygroundBuilder.PlacedButton;
@@ -89,6 +95,16 @@ public final class PlaygroundSelfTest {
                 .collect(Collectors.toMap(b -> b.console() + "/" + b.id(), b -> b));
 
         then(40, p -> PlaygroundBuilder.rebuild(p.serverLevel()));
+        // KC_SELFTEST_ONLY=rooms: just the room shots, for looking at a kit change in a minute.
+        if ("rooms".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            rooms(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=physics: just Tool Use, with a real client player holding the item.
+        if ("physics".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            toolUse(buttons);
+            return;
+        }
         view(60, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
         // Look down each front console.
         view(40, 6.0, Playground.STAND_Y, -34.5, 0, 35, false);
@@ -123,6 +139,7 @@ public final class PlaygroundSelfTest {
         view(40, -22.0, Playground.STAND_Y, -44.0, 135, 10, false);
         press(buttons, "physics/clear_bodies", 20);
         then(5, PlaygroundSelfTest::logBodies);
+        toolUse(buttons);
 
         // Platform yard: start everything, look at it from two sides, then ride each platform as a real player.
         view(30, 11.5, Playground.STAND_Y, -37.5, -90, 15, false);
@@ -184,9 +201,164 @@ public final class PlaygroundSelfTest {
         press(buttons, "locator/loc_clear", 15);
         press(buttons, "moves/moves_none", 10);
 
+        rooms(buttons);
+
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+    }
+
+    /**
+     * Rooms console: loads each specimen room in both skins and stands in it at fixed viewpoints,
+     * so the screenshots are comparable from one kit change to the next and from skin to skin.
+     * Positions are the room's local coordinates moved to where {@code /killclaude room load} puts it.
+     */
+    private static void rooms(Map<String, PlacedButton> buttons) {
+        double ox = -21, oz = -82, y = Playground.STAND_Y;
+        // A room button pressed again loads the next skin; the next room comes up in the skin the last one had.
+        String[] layer = {"onboarding"};
+        for (String id : new String[] {"room_specimen", "room_specimen_deep"}) {
+            for (int skin = 0; skin < 2; skin++) {
+                if (skin == 1) layer[0] = other(layer[0]);
+                press(buttons, "rooms/" + id, 60);
+                expectRoom(id, id.contains("deep") ? "dev/specimen_deep" : "dev/specimen", layer[0]);
+                view(45, ox + 15.5, y, oz + 14.5, 180, -5, false);  // from the door
+                view(45, ox + 8.0, y, oz + 12.0, 180, -8, false);   // bay catalogue, left
+                view(45, ox + 22.0, y, oz + 12.0, 180, -8, false);  // bay catalogue, right
+                view(45, ox + 20.0, y, oz + 8.5, -90, -5, false);   // the steps and the upper level
+                view(45, ox + 6.0, y, oz + 9.0, 0, 0, false);       // props, left
+                view(45, ox + 22.0, y, oz + 9.0, 0, 0, false);      // props, right
+                view(45, ox + 40.0, y + 2, oz + 8.5, 90, 0, false); // from the upper level
+                view(45, ox + 2.5, y, oz + 2.5, -50, -25, false);   // ceiling, from a corner
+            }
+        }
+        // The arena room in each skin: its markers as labels, then a wave at them.
+        for (int skin = 0; skin < 2; skin++) {
+            if (skin == 1) layer[0] = other(layer[0]);
+            press(buttons, "rooms/room_arena", 80);
+            expectRoom("room_arena", "dev/arena", layer[0]);
+            press(buttons, "rooms/room_markers", 60);
+            press(buttons, "rooms/room_markers", 10);
+            press(buttons, "rooms/room_wave", 80);
+            press(buttons, "enemies/clear", 10);
+        }
+        // The physics rooms (ROOM_KIT §5a) in each skin: every body is built, the lift runs, and a reset brings them all back.
+        String[][] physics = {{"room_push", "dev/phys_push"}, {"room_tool", "dev/phys_tool"}, {"room_phys_arena", "dev/phys_arena"}};
+        for (String[] room : physics) {
+            for (int skin = 0; skin < 2; skin++) {
+                if (skin == 1) layer[0] = other(layer[0]);
+                press(buttons, "rooms/" + room[0], 60);
+                expectRoom(room[0], room[1], layer[0]);
+                expectBodies(room[0], "after loading");
+                then(120, player -> {});
+                then(5, PlaygroundSelfTest::logBodies);
+                press(buttons, "rooms/room_reset", 40);
+                expectBodies(room[0], "after a reset");
+            }
+        }
+    }
+
+    private static String other(String layer) {
+        return layer.equals("onboarding") ? "workshop" : "onboarding";
+    }
+
+    /** The room on the pad has one live body for each of its body markers. */
+    private static void expectBodies(String button, String when) {
+        then(0, player -> {
+            RoomReview.Loaded loaded = RoomReview.current();
+            int want = loaded == null ? -1 : loaded.room().markers("body").size();
+            int have = PhysicsRegistry.count(player.serverLevel(), RoomReview.OWNER);
+            if (want > 0 && want == have) KillClaude.LOGGER.info("[selftest] PASS rooms/{}: {} physics bodies {}", button, have, when);
+            else KillClaude.LOGGER.error("[selftest] FAIL rooms/{}: {} physics bodies {}, the room marks {}", button, have, when, want);
+        });
+    }
+
+    /**
+     * Tool Use as a real player (M1c slices 1 and 2): the button hands over the item, then the same
+     * input edges the client sends grab a crate, hold it, throw it at the yard's Tokens, and shove a
+     * second crate. Positions are in the physics yard, east of where loose props land.
+     */
+    private static void toolUse(Map<String, PlacedButton> buttons) {
+        double y = Playground.STAND_Y;
+        double dropX = PlaygroundBuilder.PROP_DROP.getX() + 0.5, dropZ = PlaygroundBuilder.PROP_DROP.getZ() + 0.5;
+        press(buttons, "physics/clear_bodies", 10);
+        press(buttons, "physics/tool_use", 10);
+        then(0, player -> {
+            boolean held = player.getMainHandItem().is(PhysicsModule.TOOL_USE.get());
+            if (held) KillClaude.LOGGER.info("[selftest] PASS physics/tool_use: Tool Use is in the main hand");
+            else KillClaude.LOGGER.error("[selftest] FAIL physics/tool_use: main hand holds {}", player.getMainHandItem());
+        });
+        press(buttons, "physics/crate", 40);
+        // Five blocks east of the crate, looking down at it.
+        view(20, dropX + 5.0, y, dropZ, 90, 12.5f, false);
+        UUID[] crate = {null};
+        then(10, player -> {
+            ActionServer.onInput(new ArsenalInputPayload(true, true), player);
+            crate[0] = GrabController.held(player);
+            if (crate[0] != null) KillClaude.LOGGER.info("[selftest] PASS tool use grab: holding a crate of mass {}", SableBridge.mass(player.serverLevel(), crate[0]));
+            else KillClaude.LOGGER.error("[selftest] FAIL tool use grab: nothing grabbed; bodies: {}", SableBridge.describe(player.serverLevel()));
+        });
+        then(40, player -> player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), 90f, 0f));
+        then(0, player -> {
+            if (crate[0] == null) return;
+            Vec3 at = SableBridge.position(player.serverLevel(), crate[0]);
+            Vec3 point = player.getEyePosition().add(player.getLookAngle().scale(PhysicsTuning.HOLD_DISTANCE));
+            double gap = at == null ? -1 : at.distanceTo(point);
+            if (at != null && gap < 0.8) KillClaude.LOGGER.info("[selftest] PASS tool use hold: crate {} from the hold point", String.format("%.2f", gap));
+            else KillClaude.LOGGER.error("[selftest] FAIL tool use hold: crate at {}, hold point {}, gap {}", at, point, gap);
+        });
+        press(buttons, "physics/yard_targets", 30);
+        Vec3[] before = {null};
+        then(15, player -> {
+            if (crate[0] == null) return;
+            before[0] = SableBridge.position(player.serverLevel(), crate[0]);
+            ActionServer.onInput(new ArsenalInputPayload(false, true), player);
+            ActionServer.onInput(new ArsenalInputPayload(false, false), player);
+            ActionServer.onInput(new ArsenalInputPayload(true, false), player);
+        });
+        then(25, player -> {
+            if (crate[0] == null || before[0] == null) return;
+            Vec3 at = SableBridge.position(player.serverLevel(), crate[0]);
+            double flown = at == null ? -1 : before[0].x - at.x;
+            boolean released = GrabController.held(player) == null;
+            if (released && flown > 3.0) KillClaude.LOGGER.info("[selftest] PASS tool use throw: the crate flew {} blocks west", String.format("%.1f", flown));
+            else KillClaude.LOGGER.error("[selftest] FAIL tool use throw: released {}, flew {} (now at {})", released, flown, at);
+        });
+        press(buttons, "enemies/clear", 10);
+        press(buttons, "physics/clear_bodies", 10);
+
+        // Shove: a fresh crate two blocks ahead, nothing held.
+        press(buttons, "physics/crate", 40);
+        view(20, dropX + 2.2, y, dropZ, 90, 25f, false);
+        UUID[] second = {null};
+        then(15, player -> {
+            var bodies = PhysicsRegistry.bodies(player.serverLevel(), PlaygroundBuilder.OWNER_PROPS);
+            second[0] = bodies.isEmpty() ? null : bodies.get(0);
+            before[0] = second[0] == null ? null : SableBridge.position(player.serverLevel(), second[0]);
+            ActionServer.onInput(new ArsenalInputPayload(false, true), player);
+            ActionServer.onInput(new ArsenalInputPayload(false, false), player);
+        });
+        then(10, player -> {
+            Vec3 at = second[0] == null ? null : SableBridge.position(player.serverLevel(), second[0]);
+            double slid = at == null || before[0] == null ? -1 : before[0].x - at.x;
+            if (slid > 0.5) KillClaude.LOGGER.info("[selftest] PASS tool use shove: the crate went {} blocks west", String.format("%.1f", slid));
+            else KillClaude.LOGGER.error("[selftest] FAIL tool use shove: the crate moved {} (now at {})", slid, at);
+        });
+        press(buttons, "physics/clear_bodies", 10);
+    }
+
+    /** The button put its room on the pad in this skin, and the player inside it. */
+    private static void expectRoom(String button, String room, String layer) {
+        then(0, player -> {
+            RoomReview.Loaded loaded = RoomReview.current();
+            boolean inside = loaded != null && loaded.placed().box().isInside(player.blockPosition());
+            if (loaded != null && loaded.room().id().equals(room) && loaded.layer().equals(layer) && inside) {
+                KillClaude.LOGGER.info("[selftest] PASS rooms/{}: {} [{}] is loaded and the player is inside", button, room, layer);
+            } else {
+                KillClaude.LOGGER.error("[selftest] FAIL rooms/{}: wanted {} [{}], got {} [{}], player inside: {}", button, room, layer,
+                        loaded == null ? "nothing" : loaded.room().id(), loaded == null ? "" : loaded.layer(), inside);
+            }
+        });
     }
 
     private static void then(int delay, Consumer<ServerPlayer> action) {

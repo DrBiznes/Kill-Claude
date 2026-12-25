@@ -11,12 +11,8 @@ public final class LootTuning {
             {0, 35, 48, 17},
     };
 
-    /** Holding at most this many weapons, supplies are rolled less often, so an early chest is a weapon. */
+    /** Holding at most this many weapons, no spellbooks: a book can't carry a fight, so an early roll is something you can. */
     public static final int FEW_WEAPONS = 1;
-    public static final double FEW_WEAPONS_SUPPLY_FACTOR = 0.35;
-    /** Holding this many or more, weapons are rolled less often. */
-    public static final int MANY_WEAPONS = 4;
-    public static final double MANY_WEAPONS_FACTOR = 0.5;
 
     /** A looted gun comes with this many magazines of bullets, within the limits below. */
     public static final int AMMO_MAGAZINES = 3;

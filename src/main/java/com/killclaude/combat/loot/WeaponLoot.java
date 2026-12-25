@@ -8,12 +8,15 @@ import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
+import com.killclaude.director.LootRolls;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
@@ -31,18 +34,24 @@ public final class WeaponLoot {
 
     /** What an entry is, and how often that kind is rolled relative to the others. */
     public enum Kind {
-        GUN(42, true), MELEE_THROWN(12, true), WAND(16, true), SUMMON(8, true),
-        BOOK(8, false), SCROLL(8, false), GRENADE(6, false);
+        GUN(50, true, true), MELEE_THROWN(12, true, true), WAND(20, true, true), SUMMON(8, true, true),
+        BOOK(10, false, true), SCROLL(60, false, false), GRENADE(40, false, false);
 
         final double weight;
-        /** Something you fight with all the time, as opposed to a supply you use up or save. */
-        public final boolean weapon;
+        /** Something you fight with all the time, as opposed to one you use up or save. */
+        final boolean weapon;
+        /** One is enough: never offered to someone who carries it. */
+        final boolean unique;
 
-        Kind(double weight, boolean weapon) {
+        Kind(double weight, boolean weapon, boolean unique) {
             this.weight = weight;
             this.weapon = weapon;
+            this.unique = unique;
         }
     }
+
+    public static final Set<Kind> WEAPONS = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON, Kind.BOOK);
+    public static final Set<Kind> SUPPLIES = Set.of(Kind.SCROLL, Kind.GRENADE);
 
     public record Entry(String id, Kind kind, Tier tier, Supplier<ItemStack> stack) {}
 
@@ -97,18 +106,22 @@ public final class WeaponLoot {
     // --- Rolling --------------------------------------------------------------------------------------
 
     /**
-     * One piece of weapon loot: a weapon or supply, plus bullets if it is a gun.
-     *
-     * @param player   who it is for (never a weapon they already carry), or null for anyone
-     * @param lootTier 1 to 3
+     * Fills {@link LootRolls}' WEAPON and CONSUMABLE kinds. One entry per loot tier rather than one per
+     * item, because the rarity odds change with the tier; {@link #pick} chooses the item. The shrine
+     * source only ever gives guns.
      */
-    public static List<ItemStack> roll(@Nullable Player player, int lootTier, RandomSource random) {
-        Entry entry = pick(player, lootTier, random);
-        ItemStack stack = entry.stack().get();
-        List<ItemStack> out = new ArrayList<>();
-        out.add(stack);
-        if (entry.kind() == Kind.GUN) out.addAll(ammoFor(stack));
-        return out;
+    static void register() {
+        Set<LootRolls.Source> chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE));
+        for (int tier = LootRolls.MIN_TIER; tier <= LootRolls.MAX_TIER; tier++) {
+            entry("weapons", LootRolls.Kind.WEAPON, tier, chests, WEAPONS);
+            entry("supplies", LootRolls.Kind.CONSUMABLE, tier, chests, SUPPLIES);
+            entry("guns", LootRolls.Kind.WEAPON, tier, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN));
+        }
+    }
+
+    private static void entry(String id, LootRolls.Kind kind, int tier, Set<LootRolls.Source> sources, Set<Kind> kinds) {
+        LootRolls.register(new LootRolls.Entry("weapons/" + id + tier, kind, tier, tier, 1.0, sources,
+                (player, random) -> pick(player, tier, random, kinds).stack().get(), false));
     }
 
     /** The bullets that come with a looted gun. */
@@ -117,56 +130,60 @@ public final class WeaponLoot {
         return GunKit.bullets(Math.clamp(rounds, LootTuning.AMMO_MIN, LootTuning.AMMO_MAX));
     }
 
-    public static Entry pick(@Nullable Player player, int lootTier, RandomSource random) {
-        Tier tier = pickTier(lootTier, random);
+    /**
+     * One item of these kinds.
+     *
+     * @param player   who it is for (never a weapon or book they already carry, unless nothing else fits), or null for anyone
+     * @param lootTier 1 to 3
+     */
+    public static Entry pick(@Nullable Player player, int lootTier, RandomSource random, Set<Kind> kinds) {
         Set<String> carried = new HashSet<>();
         int weapons = 0;
         if (player != null) {
-            Map<String, Kind> kinds = new java.util.HashMap<>();
-            for (Entry e : all()) kinds.put(e.id(), e.kind());
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack stack = player.getInventory().getItem(i);
                 if (stack.isEmpty()) continue;
                 String id = idOf(stack);
-                Kind kind = kinds.get(id);
-                if (GunKit.isGun(stack) || (kind != null && kind.weapon)) {
-                    weapons++;
-                    carried.add(id);
-                } else if (kind == Kind.BOOK) {
-                    carried.add(id);
-                }
+                carried.add(id);
+                if (GunKit.isGun(stack) || all().stream().anyMatch(e -> e.kind().weapon && e.id().equals(id))) weapons++;
             }
         }
+        boolean books = player == null || weapons > LootTuning.FEW_WEAPONS;
+        Tier rolled = pickTier(lootTier, random);
+        // A tier with nothing to offer (every wand owned, no Legendary scrolls) falls to the one below.
+        for (int t = rolled.ordinal(); t >= 0; t--) {
+            Tier tier = Tier.values()[t];
+            Entry entry = draw(random, e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK)
+                    && (!e.kind().unique || !carried.contains(e.id())));
+            if (entry != null) return entry;
+        }
+        // Someone who owns everything: repeats are fine.
+        return java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds);
+    }
+
+    /** By kind weight first, then evenly within the kind. */
+    private static @Nullable Entry draw(RandomSource random, Predicate<Entry> fits) {
         Map<Kind, List<Entry>> byKind = new EnumMap<>(Kind.class);
-        for (Entry e : all()) {
-            if (e.tier() == tier && !carried.contains(e.id())) byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
-        }
-        if (byKind.isEmpty()) {
-            // Someone who owns a whole tier: repeats are fine.
-            for (Entry e : all()) if (e.tier() == tier) byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
-        }
         double total = 0;
-        for (Kind kind : byKind.keySet()) total += weight(kind, weapons);
+        for (Entry e : all()) {
+            if (!fits.test(e)) continue;
+            if (!byKind.containsKey(e.kind())) total += e.kind().weight;
+            byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
+        }
         double at = random.nextDouble() * total;
         List<Entry> pool = null;
         for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) {
             pool = e.getValue();
-            at -= weight(e.getKey(), weapons);
+            at -= e.getKey().weight;
             if (at < 0) break;
         }
-        return pool.get(random.nextInt(pool.size()));
+        return pool == null ? null : pool.get(random.nextInt(pool.size()));
     }
 
     /** A gun's build id, otherwise the item's id. */
     private static String idOf(ItemStack stack) {
         String build = GunBuilds.buildId(stack);
         return build != null ? build : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-    }
-
-    private static double weight(Kind kind, int weaponsCarried) {
-        if (!kind.weapon && weaponsCarried <= LootTuning.FEW_WEAPONS) return kind.weight * LootTuning.FEW_WEAPONS_SUPPLY_FACTOR;
-        if (kind.weapon && weaponsCarried >= LootTuning.MANY_WEAPONS) return kind.weight * LootTuning.MANY_WEAPONS_FACTOR;
-        return kind.weight;
     }
 
     static Tier pickTier(int lootTier, RandomSource random) {

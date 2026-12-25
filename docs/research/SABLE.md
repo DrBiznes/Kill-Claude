@@ -115,7 +115,19 @@ Checked by GameTest, the playground self-test and its screenshots; not yet by a 
   on every data load, and a few `Received a sub-level movement packet for a non-existent sub-level`
   on the client when many bodies are removed in one tick.
 
-Still open (need a player): bullets vs bodies, pushing, `HitStop`, 2+ players, Linux and macOS
+**Added 2026-12-01 (M1c slices 1 and 2):**
+- **Sable does not let a player push a body.** A body is solid to a player like blocks are. Our
+  `PlayerPush` adds the push.
+- **A body's world box is `SubLevel.boundingBox()`.** With the centre velocity from
+  `RigidBodyHandle` that is enough for grab targeting, shove cones and physics damage, without
+  Sable's collision callbacks (which are per block type and do not report entities).
+- **Setting a velocity before each substep is a good hold spring.** A held plank crate settles
+  0.03 blocks from its hold point (GameTest `sableToolUse`, and the self-test with a real client).
+- **A vanilla raycast that hits a body answers in the body's own block grid**, millions of blocks
+  away. Line-of-sight checks must ignore hits that are not near the ray.
+- **A fake player in a GameTest does not keep its rotation** between ticks; set it every tick.
+
+Still open (need a player): bullets vs bodies, pushing feel, `HitStop`, 2+ players, Linux and macOS
 natives. Mass, platforms, walkers and buoyancy are answered in §7a.
 
 ## 7a. Room-kit answers (2026-11-30, Sable 2.0.6, M1c slice 3)
