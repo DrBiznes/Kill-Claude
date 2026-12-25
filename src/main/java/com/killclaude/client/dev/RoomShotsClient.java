@@ -1,0 +1,53 @@
+package com.killclaude.client.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.dev.RoomShots;
+import com.killclaude.world.Playground;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Client half of {@link RoomShots}: saves the screenshot the server script asks for, with the HUD
+ * hidden, and closes the game when the script ends.
+ */
+public final class RoomShotsClient {
+    private RoomShotsClient() {}
+
+    private static int afterTicks;
+    private static Boolean pauseOnLostFocus;
+
+    public static void init() {
+        if (!RoomShots.ENABLED) return;
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || !Playground.isPlayground(mc.player.level())) return;
+            // The script must not stall when the window loses focus. Put back before options are saved on exit.
+            if (pauseOnLostFocus == null) pauseOnLostFocus = mc.options.pauseOnLostFocus;
+            mc.options.pauseOnLostFocus = false;
+            mc.options.hideGui = true;
+            if (RoomShots.finished) {
+                if (++afterTicks == 40) {
+                    mc.options.pauseOnLostFocus = pauseOnLostFocus;
+                    mc.options.hideGui = false;
+                    mc.stop();
+                }
+                return;
+            }
+            Path path = RoomShots.pendingShot;
+            if (path == null) return;
+            try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                Files.createDirectories(path.getParent());
+                image.writeToFile(path);
+            } catch (IOException | RuntimeException e) {
+                KillClaude.LOGGER.error("[roomShots] could not save {}", path, e);
+            }
+            RoomShots.pendingShot = null;
+        });
+    }
+}

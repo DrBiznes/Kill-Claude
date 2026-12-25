@@ -11,7 +11,7 @@ design decisions there, not only in code:
 - `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M2a** level tools, then **M2b** first playable, **M2c** finish Onboarding; leftover M1b and M1c slices run alongside)
 - `docs/dev/PLAYGROUND.md` — the playground: the flat test world where every playtest action is a button. Anything the user is meant to playtest gets a button there; don't ask them to type commands
 - `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
-- `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration)
+- `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration; `NUCLEATION.md`: headless room renders, evaluated on paper, not adopted)
 
 ## Build and run
 
@@ -21,7 +21,10 @@ design decisions there, not only in code:
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer
-./gradlew runData        # datagen -> src/generated/resources/
+./gradlew roomBake       # bake rooms (-Proom=<id> for one, -Player=<layer> for one skin) -> src/generated/resources/ + build/room-review/ (docs/ROOM_KIT.md)
+./gradlew roomShots      # real screenshots of baked rooms (-Proom=<id> for one) -> build/room-review/; opens a client
+./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
+./gradlew runData        # the same bake: the mod has no other datagen
 ```
 
 On Windows use `gradlew.bat` from PowerShell/cmd. A dev client is "up" when `run/logs/latest.log` shows
@@ -53,7 +56,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Layer styles, sculpting toolkit, space files, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
-| `physics` | Sable bridge (only place that imports Sable), per-room body registry, Tool Use grab, physics damage |
+| `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |

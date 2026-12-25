@@ -1,0 +1,156 @@
+{
+  "id": "dev/specimen",
+  "type": "dev",
+  "layers": [
+    "onboarding",
+    "workshop"
+  ],
+  "requires": [
+    "double_jump"
+  ],
+  "teaches": [],
+  "players": [
+    1,
+    4
+  ],
+  "difficulty": 1,
+  "hints": [],
+  "depth": 0.0,
+  "unique": "Every bay and prop of the kit in one room, in a fixed order",
+  "play": [
+    0,
+    -4,
+    0,
+    41,
+    8,
+    16
+  ],
+  "sockets": {
+    "in": {
+      "pos": [
+        14,
+        0,
+        20
+      ],
+      "facing": "south"
+    },
+    "out": {
+      "pos": [
+        45,
+        2,
+        8
+      ],
+      "facing": "east"
+    }
+  },
+  "markers": [
+    {
+      "kind": "respawn",
+      "name": "south_ledge",
+      "pos": [
+        14,
+        0,
+        11
+      ],
+      "zone": "pit"
+    },
+    {
+      "kind": "camera",
+      "name": "door",
+      "pos": [
+        14,
+        2,
+        15
+      ],
+      "look": [
+        14,
+        2,
+        0
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "bays_left",
+      "pos": [
+        8,
+        2,
+        12
+      ],
+      "look": [
+        8,
+        3,
+        -1
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "bays_right",
+      "pos": [
+        22,
+        2,
+        12
+      ],
+      "look": [
+        22,
+        3,
+        -1
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "props",
+      "pos": [
+        14,
+        2,
+        3
+      ],
+      "look": [
+        14,
+        1,
+        17
+      ]
+    },
+    {
+      "kind": "camera",
+      "name": "upper",
+      "pos": [
+        40,
+        4,
+        8
+      ],
+      "look": [
+        0,
+        1,
+        8
+      ]
+    }
+  ],
+  "skins": {
+    "onboarding": {
+      "structure": "killclaude:room/onboarding/dev/specimen",
+      "origin": [
+        -4,
+        -7,
+        -4
+      ],
+      "size": [
+        50,
+        19,
+        25
+      ]
+    },
+    "workshop": {
+      "structure": "killclaude:room/workshop/dev/specimen",
+      "origin": [
+        -4,
+        -7,
+        -4
+      ],
+      "size": [
+        50,
+        19,
+        25
+      ]
+    }
+  }
+}

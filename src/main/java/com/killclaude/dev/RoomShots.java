@@ -1,0 +1,146 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.rooms.RoomLibrary;
+import com.killclaude.rooms.RoomReview;
+import com.killclaude.world.Playground;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Photo mode (ROOM_KIT §9c), on when {@code -Dkillclaude.dev.roomShots=<room id|all>} is set (by
+ * {@code gradlew roomShots [-Proom=<id>]}). For every skin of every chosen room it stamps the room on
+ * the playground's review pad, flies a spectator to each camera, and asks the client for a
+ * screenshot, saved as {@code build/room-review/<layer>/<room>/shot_<camera>.png}. Then the game
+ * closes. Cameras are the room's own {@code camera(...)} markers, one from inside every socket and
+ * one from a high corner.
+ *
+ * <p>Singleplayer only: the server half talks to the client half ({@code client/dev/RoomShotsClient})
+ * through the fields here, which works because the integrated server shares the client's JVM.
+ */
+public final class RoomShots {
+    private RoomShots() {}
+
+    private static final @Nullable String TARGET = System.getProperty("killclaude.dev.roomShots");
+    public static final boolean ENABLED = TARGET != null && !TARGET.isBlank();
+    private static final String REVIEW_DIR = System.getProperty("killclaude.bake.review", "build/room-review");
+    private static final double EYE_HEIGHT = 1.62;
+
+    /** A screenshot the server wants. The client saves it there and sets this back to null. */
+    public static volatile @Nullable Path pendingShot;
+    /** The script is over: the client may close the game. */
+    public static volatile boolean finished;
+
+    private record Step(int delay, Consumer<ServerPlayer> action) {}
+
+    private static final Queue<Step> STEPS = new ArrayDeque<>();
+    private static boolean started;
+    private static int wait;
+    private static int shots;
+
+    public static void register(IEventBus forgeBus) {
+        if (ENABLED) forgeBus.addListener(RoomShots::onServerTick);
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        if (finished || pendingShot != null) return;
+        MinecraftServer server = event.getServer();
+        ServerPlayer player = server.getPlayerList().getPlayers().stream()
+                .filter(p -> Playground.isPlayground(p.level())).findFirst().orElse(null);
+        if (player == null) return;
+        if (!started) {
+            started = true;
+            script(server);
+            wait = 60;
+            KillClaude.LOGGER.info("[roomShots] starting, {} steps", STEPS.size());
+        }
+        if (wait-- > 0) return;
+        Step step = STEPS.poll();
+        if (step == null) {
+            finished = true;
+            KillClaude.LOGGER.info("[roomShots] DONE: {} screenshots in {}", shots, Path.of(REVIEW_DIR).toAbsolutePath());
+            return;
+        }
+        try {
+            step.action().accept(player);
+        } catch (RuntimeException e) {
+            KillClaude.LOGGER.error("[roomShots] step threw", e);
+        }
+        wait = step.delay();
+    }
+
+    private record Camera(String name, Vec3 eye, Vec3 lookAt) {}
+
+    private static void script(MinecraftServer server) {
+        List<String> ids = "all".equals(TARGET) ? RoomLibrary.ids(server) : List.of(TARGET);
+        for (String id : ids) {
+            RoomLibrary.Room room = RoomLibrary.load(server, id).orElse(null);
+            if (room == null) {
+                STEPS.add(new Step(0, p -> KillClaude.LOGGER.error("[roomShots] FAIL no baked room '{}': run gradlew roomBake", id)));
+                continue;
+            }
+            for (String layer : room.skins().keySet()) {
+                RoomReview.Loaded[] loaded = new RoomReview.Loaded[1];
+                // A long wait after stamping: the client has to receive and build the chunks.
+                STEPS.add(new Step(80, player -> {
+                    try {
+                        loaded[0] = RoomReview.load(player.serverLevel(), id, layer);
+                        player.setGameMode(GameType.SPECTATOR);
+                        RoomReview.enter(player, loaded[0]);
+                    } catch (RoomReview.Problem problem) {
+                        KillClaude.LOGGER.error("[roomShots] FAIL {} [{}]: {}", id, layer, problem.getMessage());
+                    }
+                }));
+                for (Camera camera : cameras(room)) {
+                    STEPS.add(new Step(30, player -> {
+                        if (loaded[0] == null) return;
+                        Vec3 origin = Vec3.atLowerCornerOf(loaded[0].placed().origin());
+                        Vec3 eye = camera.eye().add(origin), look = camera.lookAt().add(origin).subtract(eye);
+                        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+                        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+                        player.teleportTo(player.serverLevel(), eye.x, eye.y - EYE_HEIGHT, eye.z, Set.of(), yaw, pitch);
+                    }));
+                    STEPS.add(new Step(4, player -> {
+                        if (loaded[0] == null) return;
+                        shots++;
+                        pendingShot = Path.of(REVIEW_DIR, layer, id, "shot_" + camera.name() + ".png");
+                    }));
+                }
+            }
+        }
+    }
+
+    /** The room's own cameras, then one from two blocks inside every socket and one from a high corner. All room-local. */
+    private static List<Camera> cameras(RoomLibrary.Room room) {
+        List<Camera> cameras = new ArrayList<>();
+        for (RoomLibrary.Marker marker : room.markers("camera")) {
+            var look = marker.data().getAsJsonArray("look");
+            cameras.add(new Camera(marker.name() == null ? "camera" + cameras.size() : marker.name(), Vec3.atCenterOf(marker.pos()),
+                    Vec3.atCenterOf(new BlockPos(look.get(0).getAsInt(), look.get(1).getAsInt(), look.get(2).getAsInt()))));
+        }
+        for (var socket : room.sockets().entrySet()) {
+            Direction in = socket.getValue().facing().getOpposite();
+            BlockPos inside = socket.getValue().pos().relative(in, 5).above();
+            cameras.add(new Camera("socket_" + socket.getKey(), Vec3.atCenterOf(inside), Vec3.atCenterOf(inside.relative(in, 12))));
+        }
+        BlockPos min = room.playMin(), max = room.playMax();
+        Vec3 corner = new Vec3(min.getX() + 1.5, max.getY() - 0.5, min.getZ() + 1.5);
+        Vec3 middle = new Vec3((min.getX() + max.getX() + 1) / 2.0, min.getY() + 1, (min.getZ() + max.getZ() + 1) / 2.0);
+        cameras.add(new Camera("corner", corner, middle));
+        return cameras;
+    }
+}
