@@ -1,8 +1,12 @@
 package com.killclaude.dev;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.RoomLibrary;
 import com.killclaude.rooms.RoomReview;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.SiteStamper;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -14,6 +18,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +65,7 @@ public final class RoomShots {
         if (finished || pendingShot != null) return;
         MinecraftServer server = event.getServer();
         ServerPlayer player = server.getPlayerList().getPlayers().stream()
-                .filter(p -> Playground.isPlayground(p.level())).findFirst().orElse(null);
+                .filter(p -> started || Playground.isPlayground(p.level())).findFirst().orElse(null);
         if (player == null) return;
         if (!started) {
             started = true;
@@ -85,7 +90,47 @@ public final class RoomShots {
 
     private record Camera(String name, Vec3 eye, Vec3 lookAt) {}
 
+    /** The client half works wherever the script has taken the player. */
+    public static boolean started() {
+        return started;
+    }
+
+    private static void look(ServerPlayer player, ServerLevel level, Vec3 eye, Vec3 at) {
+        Vec3 look = at.subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+        player.teleportTo(level, eye.x, eye.y - EYE_HEIGHT, eye.z, Set.of(), yaw, pitch);
+    }
+
+    /** {@code level:<id>[/<camera>]}: a whole sculpted level from its own cameras, saved under {@code levels/<id>/}. */
+    private static void levelScript(MinecraftServer server, String target) {
+        String[] parts = target.split("/");
+        for (String id : parts[0].equals("all") ? Levels.ids() : List.of(parts[0].split(","))) {
+            Site site = Levels.get(id).join();
+            ServerLevel level = server.getLevel(KcIds.RUN);
+            boolean[] first = {true};
+            STEPS.add(new Step(5, player -> {
+                new SiteStamper(level, site).work(Long.MAX_VALUE);
+                player.setGameMode(GameType.SPECTATOR);
+            }));
+            for (Site.Camera camera : site.cameras) {
+                if (parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
+                int settle = first[0] ? 220 : 60;
+                first[0] = false;
+                STEPS.add(new Step(settle, player -> look(player, level, site.world(camera.eye()), site.world(camera.look()))));
+                STEPS.add(new Step(4, player -> {
+                    shots++;
+                    pendingShot = Path.of(REVIEW_DIR, "levels", id, camera.name() + ".png");
+                }));
+            }
+        }
+    }
+
     private static void script(MinecraftServer server) {
+        if (TARGET.startsWith("level:")) {
+            levelScript(server, TARGET.substring(6));
+            return;
+        }
         List<String> ids = "all".equals(TARGET) ? RoomLibrary.ids(server) : List.of(TARGET);
         for (String id : ids) {
             RoomLibrary.Room room = RoomLibrary.load(server, id).orElse(null);
@@ -109,10 +154,7 @@ public final class RoomShots {
                     STEPS.add(new Step(30, player -> {
                         if (loaded[0] == null) return;
                         Vec3 origin = Vec3.atLowerCornerOf(loaded[0].placed().origin());
-                        Vec3 eye = camera.eye().add(origin), look = camera.lookAt().add(origin).subtract(eye);
-                        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
-                        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
-                        player.teleportTo(player.serverLevel(), eye.x, eye.y - EYE_HEIGHT, eye.z, Set.of(), yaw, pitch);
+                        look(player, player.serverLevel(), camera.eye().add(origin), camera.lookAt().add(origin));
                     }));
                     STEPS.add(new Step(4, player -> {
                         if (loaded[0] == null) return;

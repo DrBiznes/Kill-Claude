@@ -26,7 +26,7 @@ public final class RoomShotsClient {
         if (!RoomShots.ENABLED) return;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || !Playground.isPlayground(mc.player.level())) return;
+            if (mc.player == null || !RoomShots.started() && !Playground.isPlayground(mc.player.level())) return;
             // The script must not stall when the window loses focus. Put back before options are saved on exit.
             if (pauseOnLostFocus == null) pauseOnLostFocus = mc.options.pauseOnLostFocus;
             mc.options.pauseOnLostFocus = false;
