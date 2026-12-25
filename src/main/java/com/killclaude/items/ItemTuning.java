@@ -1,0 +1,61 @@
+package com.killclaude.items;
+
+/** First-guess numbers for items. Mirrored in docs/m2b/items.md; change both together. */
+public final class ItemTuning {
+    private ItemTuning() {}
+
+    // Healing (COMBAT §2.9). HP on the 20-HP scale.
+    public static final int HEAL_STACK = 8;
+    public static final int HOTFIX_USE_TICKS = 10;
+    public static final double HOTFIX_HEAL = 5;
+    public static final int PATCH_USE_TICKS = 20;
+    /** One HP a second for this many seconds. */
+    public static final int PATCH_SECONDS = 8;
+
+    // Hearts (COMBAT §2.10)
+    public static final double CONTAINER_HP = 4;
+    public static final int PIECES_PER_CONTAINER = 4;
+
+    // Tokens: an enemy is worth its max HP divided by this, at least 1 (Token 1, Cursor 3, Spinner 5).
+    public static final double HP_PER_TOKEN = 16;
+    public static final int MAX_COINS_PER_KILL = 6;
+    public static final double COIN_MAGNET_RANGE = 6;
+    public static final double COIN_COLLECT_RANGE = 1.3;
+    /** Coins pop out and are visible for a moment before they fly to anyone. */
+    public static final int COIN_FREE_TICKS = 12;
+
+    // Passives, per copy
+    public static final int PASSIVE_STACK = 16;
+    public static final double HEADROOM_HP = 2;
+    public static final double LOW_LATENCY_SPEED = 0.10;
+    public static final int AUTOCOMPLETE_EVERY = 4;
+    public static final double AUTOCOMPLETE_DAMAGE = 4;
+    public static final double AUTOCOMPLETE_RANGE = 12;
+    public static final double STACK_TRACE_BONUS = 0.10;
+    public static final int STACK_TRACE_TICKS = 100;
+    public static final int WARM_CACHE_TICKS = 10;
+    public static final double LAZY_LOADING_SPEED = 0.30;
+    public static final double RETRY_CHANCE = 0.15;
+    public static final double FINE_TUNE_PER_HIT = 0.05;
+    public static final double FINE_TUNE_CAP = 0.40;
+    /** Extra cap for each copy after the first. */
+    public static final double FINE_TUNE_CAP_PER_COPY = 0.20;
+    public static final int FINE_TUNE_MEMORY_TICKS = 80;
+    public static final double AIR_GAP_DAMAGE = 0.20;
+    public static final double AIR_GAP_REDUCTION = 0.15;
+    public static final double DESCENT_MIN_FALL = 2.5;
+    public static final double DESCENT_MAX_FALL = 12;
+    public static final double DESCENT_DAMAGE_PER_BLOCK = 2;
+    public static final double DESCENT_RADIUS = 2.5;
+    /** Crit damage added to a Zero-Shot by each copy after the first. */
+    public static final double ZERO_SHOT_PER_COPY = 0.5;
+
+    // Accessories
+    public static final double ACCESSORY_FALLOFF = 0.7;
+    public static final double CHECKSUM_REDUCTION = 0.06;
+    public static final int RATE_LIMIT_WINDOW = 20;
+    public static final double RATE_LIMIT_DAMAGE = 6;
+    public static final double RATE_LIMIT_CUT = 0.5;
+    public static final int HEARTBEAT_DELAY = 100;
+    public static final int HEARTBEAT_INTERVAL = 200;
+}

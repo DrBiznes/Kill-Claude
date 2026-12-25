@@ -1,0 +1,214 @@
+package com.killclaude.items;
+
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.CombatApi;
+import com.killclaude.combat.CombatApi.TriggerContext;
+import com.killclaude.combat.CombatApi.TriggerType;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.ProjectileColor;
+import com.killclaude.combat.Stat;
+import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.spell.SpellItems.WandItem;
+import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.items.ItemServer.Hurt;
+import com.killclaude.items.ItemServer.State;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemCooldowns;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+/** What carried items do when something happens. Damage goes through the pipeline one proc step deeper. */
+final class PassiveTriggers {
+    private PassiveTriggers() {}
+
+    private record Mark(int until, int copies) {}
+
+    /** Stack Trace marks, by enemy. */
+    private static final Map<LivingEntity, Mark> MARKS = new WeakHashMap<>();
+
+    static void register() {
+        CombatApi api = Combat.api();
+        api.registerTrigger(TriggerType.ON_HIT, PassiveTriggers::onHit);
+        api.registerTrigger(TriggerType.ON_KILL, PassiveTriggers::onKill);
+        api.registerTrigger(TriggerType.ON_DAMAGE_TAKEN, PassiveTriggers::onDamageTaken);
+    }
+
+    static void clear() {
+        MARKS.clear();
+    }
+
+    // ---- Attacking ---------------------------------------------------------------------------
+
+    private static void onHit(TriggerContext ctx) {
+        if (!(ctx.owner() instanceof ServerPlayer player) || ctx.damage() == null || ctx.other() == null) return;
+        State s = ItemServer.state(player);
+        if (s == null) return;
+        DamageEvent hit = ctx.damage();
+        LivingEntity target = ctx.other();
+
+        int zeroShot = s.counts[Passive.ZERO_SHOT.ordinal()];
+        if (zeroShot > 0 && hit.canCrit && target.getHealth() >= target.getMaxHealth()) {
+            if (!hit.crit) {
+                hit.crit = true;
+                hit.amount *= Combat.api().stats(player).get(Stat.CRIT_MULTIPLIER);
+            }
+            hit.amount *= 1 + (zeroShot - 1) * ItemTuning.ZERO_SHOT_PER_COPY;
+        }
+
+        // The rest counts the player's own hits, not burns, echoes or other items' damage.
+        if (hit.procDepth > 0 || hit.kind == DamageEvent.Kind.STATUS) return;
+        int now = ItemServer.now(player);
+
+        int fineTune = s.counts[Passive.FINE_TUNE.ordinal()];
+        if (fineTune > 0) {
+            if (s.fineTarget != target.getId() || now - s.fineTick > ItemTuning.FINE_TUNE_MEMORY_TICKS) s.fineHits = 0;
+            double cap = ItemTuning.FINE_TUNE_CAP + (fineTune - 1) * ItemTuning.FINE_TUNE_CAP_PER_COPY;
+            hit.amount *= 1 + Math.min(cap, s.fineHits * ItemTuning.FINE_TUNE_PER_HIT);
+            s.fineTarget = target.getId();
+            s.fineTick = now;
+            s.fineHits++;
+        }
+
+        int autocomplete = s.counts[Passive.AUTOCOMPLETE.ordinal()];
+        if (autocomplete > 0 && ++s.hits >= ItemTuning.AUTOCOMPLETE_EVERY) {
+            s.hits = 0;
+            DelayedHits.later(2, () -> autocompleteBolt(player, autocomplete));
+        }
+    }
+
+    private static void autocompleteBolt(ServerPlayer player, int copies) {
+        if (!player.isAlive() || player.isRemoved()) return;
+        ServerLevel level = player.serverLevel();
+        Vec3 from = player.getEyePosition().subtract(0, 0.3, 0);
+        LivingEntity target = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(ItemTuning.AUTOCOMPLETE_RANGE),
+                        e -> KitTargeting.isValidTarget(player, e) && player.hasLineOfSight(e)).stream()
+                .min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
+        if (target == null) return;
+        Vec3 path = target.getBoundingBox().getCenter().subtract(from);
+        int points = Math.max(2, (int) (path.length() * 2));
+        for (int i = 1; i <= points; i++) KitFx.particles(level, KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
+        KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.5f, 2.0f);
+        Combat.api().damage(DamageEvent.of(player, target, Passive.AUTOCOMPLETE.source, DamageEvent.Kind.RANGED,
+                ItemTuning.AUTOCOMPLETE_DAMAGE * copies).hitStop(0).proc(0.5, 1));
+    }
+
+    private static void onKill(TriggerContext ctx) {
+        if (ctx.other() == null || !(ctx.owner() instanceof ServerPlayer player)) return;
+        Tokens.dropFrom(ctx.other());
+        int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
+        if (warmCache > 0) coolWands(player, warmCache * ItemTuning.WARM_CACHE_TICKS);
+    }
+
+    /** Takes {@code ticks} off every carried wand's cooldown. */
+    static void coolWands(ServerPlayer player, int ticks) {
+        ItemCooldowns cooldowns = player.getCooldowns();
+        Set<Item> wands = new HashSet<>();
+        for (ItemStack stack : player.getInventory().items) if (stack.getItem() instanceof WandItem) wands.add(stack.getItem());
+        for (Item wand : wands) {
+            if (!cooldowns.isOnCooldown(wand)) continue;
+            // Vanilla only reports the fraction left. One tick changes it by 1/total, which gives the total.
+            float left = cooldowns.getCooldownPercent(wand, 0f);
+            float perTick = left - cooldowns.getCooldownPercent(wand, 1f);
+            int remaining = perTick <= 0 ? 0 : Math.round(left / perTick) - ticks;
+            if (remaining > 0) cooldowns.addCooldown(wand, remaining);
+            else cooldowns.removeCooldown(wand);
+        }
+    }
+
+    // ---- Being hit ---------------------------------------------------------------------------
+
+    private static void onDamageTaken(TriggerContext ctx) {
+        DamageEvent hit = ctx.damage();
+        if (hit == null) return;
+        if (ctx.owner() instanceof ServerPlayer player) {
+            playerHurt(player, hit);
+            return;
+        }
+        // Stack Trace: a marked enemy takes more from everyone. Read the mark before renewing it.
+        LivingEntity enemy = ctx.owner();
+        int now = enemy.getServer() == null ? 0 : enemy.getServer().getTickCount();
+        Mark mark = MARKS.get(enemy);
+        boolean live = mark != null && mark.until() >= now;
+        if (live) hit.amount *= 1 + mark.copies() * ItemTuning.STACK_TRACE_BONUS;
+        if (!(ctx.other() instanceof ServerPlayer player)) return;
+        int copies = ItemServer.count(player, Passive.STACK_TRACE);
+        if (copies == 0) return;
+        MARKS.put(enemy, new Mark(now + ItemTuning.STACK_TRACE_TICKS, live ? Math.max(copies, mark.copies()) : copies));
+        if (!live) KitFx.particles(player.serverLevel(), ParticleTypes.CRIT, enemy.getBoundingBox().getCenter(), 6, 0.3, 0.1);
+    }
+
+    private static void playerHurt(ServerPlayer player, DamageEvent hit) {
+        State s = ItemServer.state(player);
+        if (s == null) return;
+        int now = ItemServer.now(player);
+        if (hit.direct instanceof KcEnemyProjectile shot && shot.color() == ProjectileColor.ORANGE) ItemServer.stopPatch(player);
+
+        int bracelets = s.counts[Passive.RATE_LIMIT_BRACELET.ordinal()];
+        if (bracelets > 0) {
+            while (!s.recentHurt.isEmpty() && now - s.recentHurt.peekFirst().tick() >= ItemTuning.RATE_LIMIT_WINDOW) s.recentHurt.removeFirst();
+            double before = 0;
+            for (Hurt hurt : s.recentHurt) before += hurt.amount();
+            double allowed = Math.max(0, ItemTuning.RATE_LIMIT_DAMAGE - before);
+            double excess = Math.max(0, hit.amount - allowed);
+            double keep = Math.pow(1 - ItemTuning.RATE_LIMIT_CUT, Passive.RATE_LIMIT_BRACELET.strength(bracelets));
+            hit.amount -= excess * (1 - keep);
+            s.recentHurt.addLast(new Hurt(now, hit.amount));
+        }
+        s.lastHurt = now;
+        s.heartbeatTicks = 0;
+    }
+
+    // ---- Every tick --------------------------------------------------------------------------
+
+    static void tick(ServerPlayer player, State s) {
+        int pendants = s.counts[Passive.HEARTBEAT_PENDANT.ordinal()];
+        if (pendants > 0 && player.getHealth() < player.getMaxHealth() && ItemServer.now(player) - s.lastHurt >= ItemTuning.HEARTBEAT_DELAY) {
+            if (++s.heartbeatTicks >= ItemTuning.HEARTBEAT_INTERVAL / Passive.HEARTBEAT_PENDANT.strength(pendants)) {
+                s.heartbeatTicks = 0;
+                Combat.api().heal(player, 1);
+            }
+        }
+
+        boolean airborne = !player.onGround() && !player.isInWater() && !player.onClimbable() && !player.isPassenger()
+                && !player.getAbilities().flying && !player.isSpectator();
+        int airGap = s.counts[Passive.AIR_GAP.ordinal()];
+        if (airGap > 0 && airborne != s.airborne) {
+            if (airborne) Passive.AIR_GAP.setAirborne(player, airGap);
+            else Passive.AIR_GAP.apply(player, 0);
+        }
+        if (airborne) {
+            s.peakY = s.airborne ? Math.max(s.peakY, player.getY()) : player.getY();
+        } else if (s.airborne && player.onGround()) {
+            int descent = s.counts[Passive.GRADIENT_DESCENT.ordinal()];
+            if (descent > 0) land(player, s.peakY - player.getY(), descent);
+        }
+        s.airborne = airborne;
+    }
+
+    private static void land(ServerPlayer player, double fall, int copies) {
+        if (fall < ItemTuning.DESCENT_MIN_FALL) return;
+        double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * copies;
+        for (LivingEntity target : KitTargeting.cylinder(player, ItemTuning.DESCENT_RADIUS, 1, 1.5)) {
+            Combat.api().damage(DamageEvent.of(player, target, Passive.GRADIENT_DESCENT.source, DamageEvent.Kind.AREA, damage)
+                    .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));
+        }
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            KitFx.particles(player.serverLevel(), KitFx.TEAL,
+                    player.position().add(Math.cos(a) * ItemTuning.DESCENT_RADIUS, 0.15, Math.sin(a) * ItemTuning.DESCENT_RADIUS), 1, 0, 0);
+        }
+        KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.5f, 1.4f);
+    }
+}
