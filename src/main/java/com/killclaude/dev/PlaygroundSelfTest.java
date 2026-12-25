@@ -237,6 +237,7 @@ public final class PlaygroundSelfTest {
     private static void items(Map<String, PlacedButton> buttons) {
         view(30, 8.0, Playground.STAND_Y, -29.0, 0, 30, false);
         press(buttons, "player/clear_inv", 10);
+        press(buttons, "items/items_reset", 5); // Tokens left in the saved world by an earlier run
         for (String id : new String[] {"passives", "accessories", "healing", "container", "pieces", "tokens", "chest", "hookshot"}) {
             press(buttons, "items/items_" + id, 10);
         }
