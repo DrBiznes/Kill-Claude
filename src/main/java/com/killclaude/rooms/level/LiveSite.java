@@ -1,0 +1,647 @@
+package com.killclaude.rooms.level;
+
+import com.killclaude.KcIds;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.director.Battle;
+import com.killclaude.director.LootRolls;
+import com.killclaude.physics.KinematicMover;
+import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.SableBridge;
+import com.killclaude.run.Run;
+import com.killclaude.run.RoomClear;
+import com.killclaude.world.ArenaSpawner;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A {@link Site} during one run: its doors, fights, chests, bodies and everything it changed. Every
+ * block change goes through {@link #set}, which remembers the place, so {@link #end} can put the
+ * authored level back exactly. Server thread only.
+ */
+public final class LiveSite {
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final double PIT_DAMAGE = 3;
+
+    public final Site site;
+    public final Run run;
+    public final ServerLevel level;
+    private final String owner;
+
+    private final Set<BlockPos> touched = new HashSet<>();
+    private final Set<String> cleared = new HashSet<>();
+    private final Map<String, Battle> battles = new HashMap<>();
+    private final Map<String, ServerBossEvent> bars = new HashMap<>();
+    private final Map<BlockPos, Site.Chest> chests = new HashMap<>();
+    private final Set<String> opened = new HashSet<>();
+    private final Map<String, UUID> bodies = new HashMap<>();
+    private final Map<String, KinematicMover.Path> pathOverrides = new HashMap<>();
+    private final Set<String> pressed = new HashSet<>();
+    private final Map<UUID, Vec3> safeGround = new HashMap<>();
+    private final Map<UUID, Integer> launchCooldown = new HashMap<>();
+    private final Map<UUID, Integer> inPortal = new HashMap<>();
+    /** Just arrived by portal: no portal takes them until they have stepped off every pad. */
+    private final Set<UUID> arrived = new HashSet<>();
+    private final Map<UUID, Ride> rides = new HashMap<>();
+    private final List<Later> later = new ArrayList<>();
+    private final Set<String> openGates = new HashSet<>();
+    private final Map<String, Object> memory = new HashMap<>();
+    private boolean awake;
+    private int emptyFor;
+    private int ticks;
+
+    private record Ride(UUID seat, Site.Zip zip, int start) {}
+
+    private record Later(int at, Runnable work) {}
+
+    public LiveSite(Site site, Run run, ServerLevel level) {
+        this.site = site;
+        this.run = run;
+        this.level = level;
+        this.owner = "site/" + site.id;
+    }
+
+    // ---- What authored code can do --------------------------------------------------------------
+
+    /** Changes a block for the rest of the run. */
+    public void set(BlockPos local, BlockState state) {
+        BlockPos world = site.world(local);
+        if (level.getBlockState(world) == state) return;
+        touched.add(local.immutable());
+        level.setBlock(world, state, FLAGS);
+    }
+
+    public void openDoor(String id) {
+        Site.Door door = site.doors.get(id);
+        if (door == null) throw new IllegalArgumentException(site.id + " has no door " + id);
+        boolean any = false;
+        for (BlockPos cell : door.cells()) {
+            any |= !level.getBlockState(site.world(cell)).isAir();
+            set(cell, Blocks.AIR.defaultBlockState());
+        }
+        if (any) doorFx(door, SoundEvents.IRON_DOOR_OPEN);
+    }
+
+    public void shutDoor(String id) {
+        Site.Door door = site.doors.get(id);
+        if (door == null) throw new IllegalArgumentException(site.id + " has no door " + id);
+        for (BlockPos cell : door.cells()) set(cell, door.closed());
+        doorFx(door, SoundEvents.IRON_DOOR_CLOSE);
+        // Nobody may end up inside a shut door.
+        for (ServerPlayer player : playersHere()) {
+            for (BlockPos cell : door.cells()) {
+                if (player.getBoundingBox().intersects(new AABB(site.world(cell)))) {
+                    Vec3 safe = safeGround.get(player.getUUID());
+                    if (safe != null) run.teleport(player, safe, player.getYRot());
+                    break;
+                }
+            }
+        }
+    }
+
+    private void doorFx(Site.Door door, SoundEvent sound) {
+        sound(door.cells().get(door.cells().size() / 2), sound, 1.0f, 0.8f);
+    }
+
+    public void sound(BlockPos local, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, site.world(local), sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    public void stage(String id) {
+        Site.Stage stage = site.stages.get(id);
+        if (stage == null) throw new IllegalArgumentException(site.id + " has no stage " + id);
+        stage.blocks().forEach(this::set);
+    }
+
+    /** Undoes a stage: its blocks go back to what was authored. */
+    public void unstage(String id) {
+        site.stages.get(id).blocks().keySet().forEach(pos -> set(pos, site.authored(pos)));
+    }
+
+    public void after(int delay, Runnable work) {
+        later.add(new Later(ticks + delay, work));
+    }
+
+    /** Puts a body on a new path, now and after any reset. */
+    public void drive(String body, KinematicMover.Path path) {
+        pathOverrides.put(body, path);
+        UUID id = bodies.get(body);
+        if (id != null) KinematicMover.start(level, id, path);
+    }
+
+    /** Takes the bodies whose id starts with the prefix out and builds them again where they were authored. */
+    public void resetBodies(String prefix) {
+        for (Site.Body body : site.bodies.values()) {
+            if (body.id().startsWith(prefix)) {
+                removeBody(body);
+                buildBody(body);
+            }
+        }
+    }
+
+    /** Deletes a body for good this run (a floor that has done its job). */
+    public void dropBody(String id) {
+        PhysicsRegistry.remove(level, owner + "/" + id);
+        bodies.remove(id);
+    }
+
+    public @Nullable UUID bodyId(String id) {
+        return bodies.get(id);
+    }
+
+    public Map<String, Object> memory() {
+        return memory;
+    }
+
+    /** A wave fight outside the authored list: the final exam. */
+    public void fight(Site.Fight fight, Battle battle, Component title) {
+        battles.put(fight.id(), battle);
+        ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+        bars.put(fight.id(), bar);
+        for (String lock : fight.locks()) shutDoor(lock);
+    }
+
+    /** Starts an authored fight without anyone walking into it: an ambush. */
+    public void start(String fightId) {
+        if (cleared.contains(fightId) || battles.containsKey(fightId)) return;
+        for (Site.Fight fight : site.fights) if (fight.id().equals(fightId)) begin(fight, playersHere());
+    }
+
+    private void begin(Site.Fight fight, List<ServerPlayer> here) {
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.pressure(), run.seed() ^ fight.id().hashCode()),
+                Component.translatable("killclaude.run.wave", 1, fight.waves()));
+    }
+
+    public boolean isCleared(String fight) {
+        return cleared.contains(fight);
+    }
+
+    public boolean fighting() {
+        return !battles.isEmpty();
+    }
+
+    public List<ServerPlayer> playersHere() {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer player : run.party()) if (run.siteOf(player) == this) out.add(player);
+        return out;
+    }
+
+    // ---- Life cycle -----------------------------------------------------------------------------
+
+    /** Puts the run's own things in: chests that are there from the start, wool, labels, open gates. */
+    public void setup(Set<String> offered) {
+        for (Site.Chest chest : site.chests) {
+            if (chest.after() == null && (chest.poi() == null || run.livePoi(chest.poi()))) placeChest(chest);
+        }
+        for (String slot : site.slots) {
+            if (run.wingAt(slot) != null) {
+                openGates.add(slot);
+                if (site.doors.containsKey("gate_" + slot)) openDoor("gate_" + slot);
+            }
+        }
+        for (var wool : site.wools.entrySet()) if (offered.contains(wool.getKey())) set(wool.getValue(), run.woolBlock(wool.getKey()));
+        if (site.onSetup != null) site.onSetup.accept(this);
+    }
+
+    public void label(String id, Component text, int color) {
+        Vec3 at = site.labels.get(id);
+        if (at == null) return;
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:text_display");
+        tag.putString("text", Component.Serializer.toJson(text.copy().withStyle(s -> s.withColor(color).withBold(true)), level.registryAccess()));
+        tag.putString("billboard", "center");
+        tag.putString("alignment", "center");
+        tag.putFloat("view_range", 3f);
+        Entity entity = EntityType.loadEntityRecursive(tag, level, e -> e);
+        if (entity == null) return;
+        Vec3 world = site.world(at);
+        entity.moveTo(world.x, world.y, world.z);
+        entity.addTag(Site.RUN_TAG);
+        entity.addTag("kc_label_" + id);
+        level.addFreshEntity(entity);
+    }
+
+    private void placeChest(Site.Chest chest) {
+        BlockState state = (chest.source() == LootRolls.Source.HIDDEN_CHEST ? Blocks.BARREL.defaultBlockState()
+                : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, chest.facing()));
+        set(chest.pos(), state);
+        chests.put(chest.pos(), chest);
+    }
+
+    private void wake() {
+        awake = true;
+        // Whatever Sable still has here belongs to an earlier life of this level.
+        int[] b = site.volume.bounds();
+        SableBridge.removeInside(level, site.world(Site.box(b[0], b[1], b[2], b[3], b[4], b[5])));
+        bodies.clear();
+        for (Site.Body body : site.bodies.values()) buildBody(body);
+    }
+
+    private void sleep() {
+        awake = false;
+        for (Site.Body body : site.bodies.values()) removeBody(body);
+    }
+
+    private void buildBody(Site.Body body) {
+        // Already gone for good, or in a chunk nobody is near: the district wakes it when someone comes.
+        BlockPos from = site.world(body.from()), to = site.world(body.to());
+        String name = "kc_" + site.id + "_" + body.id();
+        BlockPos.betweenClosed(body.from(), body.to()).forEach(p -> touched.add(p.immutable()));
+        UUID id;
+        if (body.pivot() != null) {
+            Vec3 axis = switch (body.axis()) {
+                case X -> new Vec3(1, 0, 0);
+                case Y -> new Vec3(0, 1, 0);
+                case Z -> new Vec3(0, 0, 1);
+            };
+            id = SableBridge.assembleHinged(level, from, to, site.world(body.pivot()), axis, name);
+        } else {
+            id = SableBridge.assemble(level, from, to, from, name);
+        }
+        if (id == null) return;
+        SableBridge.setMass(level, id, body.mass());
+        KinematicMover.Path path = pathOverrides.getOrDefault(body.id(), body.path());
+        if (path != null) KinematicMover.start(level, id, path);
+        PhysicsRegistry.track(level, owner + "/" + body.id(), id);
+        bodies.put(body.id(), id);
+    }
+
+    private void removeBody(Site.Body body) {
+        PhysicsRegistry.remove(level, owner + "/" + body.id());
+        bodies.remove(body.id());
+        for (BlockPos p : BlockPos.betweenClosed(body.from(), body.to())) level.setBlock(site.world(p), site.authored(p), FLAGS);
+    }
+
+    /** Takes everything this run did out again. */
+    public void end() {
+        battles.values().forEach(Battle::end);
+        battles.clear();
+        bars.values().forEach(ServerBossEvent::removeAllPlayers);
+        bars.clear();
+        for (Ride ride : rides.values()) {
+            Entity seat = level.getEntity(ride.seat());
+            if (seat != null) seat.discard();
+        }
+        rides.clear();
+        PhysicsRegistry.remove(level, owner);
+        for (BlockPos local : touched) {
+            BlockPos world = site.world(local);
+            // An emptied chest must not spill, and its data must not outlive it.
+            if (level.getBlockEntity(world) instanceof Container container) container.clearContent();
+            level.setBlock(world, site.authored(local), FLAGS);
+        }
+        touched.clear();
+    }
+
+    // ---- Ticking --------------------------------------------------------------------------------
+
+    public void tick() {
+        ticks++;
+        List<ServerPlayer> here = playersHere();
+        if (here.isEmpty()) {
+            if (awake && ++emptyFor > 100) sleep();
+        } else {
+            emptyFor = 0;
+            if (!awake && here.stream().anyMatch(p -> level.isPositionEntityTicking(p.blockPosition()))) wake();
+        }
+        for (Later l : List.copyOf(later)) {
+            if (ticks < l.at()) continue;
+            later.remove(l);
+            l.work().run();
+        }
+        tickBattles(here);
+        if (here.isEmpty()) return;
+        for (ServerPlayer player : here) {
+            if (player.isSpectator()) continue;
+            tickGround(player);
+            tickPads(player);
+        }
+        tickRides();
+        tickPortals(here);
+        if (ticks % 5 == 0) {
+            startFights(here);
+            if (awake) tickSensors(here);
+        }
+        if (awake && ticks % 20 == 0) tickPitBodies();
+    }
+
+    private void tickBattles(List<ServerPlayer> here) {
+        for (Site.Fight fight : site.fights) {
+            Battle battle = battles.get(fight.id());
+            if (battle == null) continue;
+            List<ServerPlayer> fighters = here.stream().filter(p -> !p.isSpectator()).toList();
+            if (!tickBattle(fight.id(), battle, fighters, here)) continue;
+            finish(fight, here);
+        }
+        Battle exam = battles.get(Run.EXAM);
+        if (exam != null && tickBattle(Run.EXAM, exam, here.stream().filter(p -> !p.isSpectator()).toList(), here)) {
+            battles.remove(Run.EXAM);
+            bars.remove(Run.EXAM).removeAllPlayers();
+            run.examWon(this);
+        }
+    }
+
+    private boolean tickBattle(String id, Battle battle, List<ServerPlayer> fighters, List<ServerPlayer> here) {
+        int before = battle.wave();
+        int killed = battle.killed();
+        boolean done = battle.tick(fighters, run.pacer().intensity());
+        run.addKills(battle.killed() - killed);
+        ServerBossEvent bar = bars.get(id);
+        if (bar != null) {
+            bar.setProgress(done ? 0 : battle.remaining());
+            Set<ServerPlayer> near = new HashSet<>();
+            for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < 80 * 80) near.add(p);
+            for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
+            near.forEach(bar::addPlayer);
+        }
+        if (battle.wave() != before) {
+            if (bar != null) {
+                bar.setName(id.equals(Run.EXAM) ? Component.translatable("killclaude.run.exam.wave" + battle.wave())
+                        : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
+            }
+            if (id.equals(Run.EXAM)) run.say(Component.translatable("killclaude.run.exam.say" + battle.wave()));
+        }
+        return done;
+    }
+
+    private void startFights(List<ServerPlayer> here) {
+        for (Site.Fight fight : site.fights) {
+            if (cleared.contains(fight.id()) || battles.containsKey(fight.id())) continue;
+            if (fight.poi() != null && !run.livePoi(fight.poi())) continue;
+            AABB trigger = site.world(fight.trigger());
+            if (here.stream().noneMatch(p -> !p.isSpectator() && trigger.contains(p.position().add(0, 0.1, 0)))) continue;
+            // A locked room locks everyone in: whoever is still outside comes along.
+            if (!fight.locks().isEmpty()) {
+                ServerPlayer first = here.stream().filter(p -> trigger.contains(p.position().add(0, 0.1, 0))).findFirst().orElseThrow();
+                for (ServerPlayer p : here) {
+                    if (!p.isSpectator() && !trigger.contains(p.position().add(0, 0.1, 0))) run.teleport(p, first.position(), p.getYRot());
+                }
+            }
+            begin(fight, here);
+        }
+    }
+
+    private void finish(Site.Fight fight, List<ServerPlayer> here) {
+        battles.remove(fight.id());
+        ServerBossEvent bar = bars.remove(fight.id());
+        if (bar != null) bar.removeAllPlayers();
+        cleared.add(fight.id());
+        for (String lock : fight.locks()) openDoor(lock);
+        for (String door : fight.opens()) openDoor(door);
+        for (Site.Chest chest : site.chests) if (fight.id().equals(chest.after()) && (chest.poi() == null || run.livePoi(chest.poi()))) appear(chest);
+        if (fight.onClear() != null) fight.onClear().accept(this);
+        run.roomCleared(this, here);
+    }
+
+    private void appear(Site.Chest chest) {
+        placeChest(chest);
+        Vec3 at = site.world(Vec3.atCenterOf(chest.pos()));
+        level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 20, 0.4, 0.4, 0.4, 0.02);
+        sound(chest.pos(), SoundEvents.NOTE_BLOCK_CHIME.value(), 1f, 1.2f);
+    }
+
+    /** Remembers the last solid authored ground, and brings back whoever falls into a pit or out of the level. */
+    private void tickGround(ServerPlayer player) {
+        BlockPos feet = player.blockPosition();
+        if (player.onGround() && !player.isPassenger() && SableBridge.bodyUnder(player) == null) {
+            BlockPos below = player.getOnPos();
+            BlockPos local = below.subtract(site.origin);
+            boolean solid = true;
+            for (int dx = -1; dx <= 1 && solid; dx++) {
+                for (int dz = -1; dz <= 1 && solid; dz++) {
+                    BlockPos p = local.offset(dx, 0, dz);
+                    // Only ground that is there in the authored level and right now.
+                    solid = !site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && !level.getBlockState(site.world(p)).isAir();
+                }
+            }
+            if (solid) safeGround.put(player.getUUID(), player.position());
+        }
+        Vec3 at = player.position().subtract(site.origin.getX(), site.origin.getY(), site.origin.getZ());
+        boolean fell = at.y < site.volume.bounds()[1] - 6;
+        for (AABB pit : site.pits) fell |= pit.contains(at.x, at.y + 0.1, at.z);
+        if (!fell) return;
+        Vec3 back = safeGround.get(player.getUUID());
+        if (back == null) back = run.entryOf(this);
+        player.stopRiding();
+        run.teleport(player, back, player.getYRot());
+        Combat.api().damage(DamageEvent.of(null, player, KcIds.id("pit"), DamageEvent.Kind.STATUS, PIT_DAMAGE).noCrit().hitStop(0));
+        level.playSound(null, BlockPos.containing(back), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.8f);
+    }
+
+    public void forgetGround(ServerPlayer player, Vec3 now) {
+        safeGround.put(player.getUUID(), now);
+        arrived.add(player.getUUID());
+        inPortal.remove(player.getUUID());
+    }
+
+    private void tickPads(ServerPlayer player) {
+        int ready = launchCooldown.getOrDefault(player.getUUID(), 0);
+        if (ticks < ready) return;
+        for (Site.Launch launch : site.launches) {
+            if (!site.world(launch.pad()).contains(player.position().add(0, 0.1, 0))) continue;
+            player.setDeltaMovement(launch.velocity());
+            player.hurtMarked = true;
+            player.resetFallDistance();
+            launchCooldown.put(player.getUUID(), ticks + 15);
+            level.playSound(null, player.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1f, 0.8f);
+            level.sendParticles(ParticleTypes.GUST, player.getX(), player.getY() + 0.3, player.getZ(), 1, 0, 0, 0, 0);
+        }
+    }
+
+    // ---- Portals --------------------------------------------------------------------------------
+
+    private void tickPortals(List<ServerPlayer> here) {
+        Set<UUID> onAny = new HashSet<>();
+        for (Site.Portal portal : site.portals) {
+            // A gate that is not on offer this run is scenery.
+            if (portal.to().startsWith("wing:") && !openGates.contains(portal.to().substring(5))) continue;
+            AABB box = site.world(portal.volume());
+            List<ServerPlayer> inside = here.stream().filter(p -> box.contains(p.position().add(0, 0.1, 0))).toList();
+            inside.forEach(p -> onAny.add(p.getUUID()));
+            List<ServerPlayer> waiting = inside.stream().filter(p -> !arrived.contains(p.getUUID())).toList();
+            if (waiting.isEmpty() || fighting() && !portal.to().startsWith("wing:")) continue;
+            if (portal.party()) {
+                // Ghosts count wherever they are: they come along.
+                List<ServerPlayer> party = run.party();
+                long living = party.stream().filter(p -> !p.isSpectator()).count();
+                long ready = inside.stream().filter(p -> !p.isSpectator()).count();
+                if (ready < living) {
+                    if (ticks % 10 == 0) inside.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", ready, living), true));
+                    continue;
+                }
+                ServerPlayer first = waiting.get(0);
+                if (inPortal.merge(first.getUUID(), 1, Integer::sum) < 15) continue;
+                inPortal.clear();
+                run.travel(this, portal.to(), party);
+                return;
+            }
+            for (ServerPlayer player : waiting) {
+                if (inPortal.merge(player.getUUID(), 1, Integer::sum) < 10) continue;
+                inPortal.remove(player.getUUID());
+                run.travel(this, portal.to(), List.of(player));
+            }
+        }
+        arrived.removeIf(id -> !onAny.contains(id));
+        inPortal.keySet().removeIf(id -> !onAny.contains(id));
+    }
+
+    // ---- Zip lines ------------------------------------------------------------------------------
+
+    private static final double ZIP_SPEED = 0.8;
+
+    private void startZip(ServerPlayer player, Site.Zip zip) {
+        if (player.isPassenger()) return;
+        ArmorStand seat = EntityType.ARMOR_STAND.create(level);
+        if (seat == null) return;
+        Vec3 at = site.world(zip.from());
+        seat.moveTo(at.x, at.y, at.z, player.getYRot(), 0);
+        seat.setInvisible(true);
+        seat.setNoGravity(true);
+        seat.setInvulnerable(true);
+        seat.addTag(Site.RUN_TAG);
+        CompoundTag tag = new CompoundTag();
+        seat.addAdditionalSaveData(tag);
+        tag.putBoolean("Marker", true);
+        seat.readAdditionalSaveData(tag);
+        level.addFreshEntity(seat);
+        player.startRiding(seat, true);
+        rides.put(player.getUUID(), new Ride(seat.getUUID(), zip, ticks));
+        level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1f, 0.7f);
+    }
+
+    private void tickRides() {
+        for (Iterator<Map.Entry<UUID, Ride>> it = rides.entrySet().iterator(); it.hasNext();) {
+            var entry = it.next();
+            Ride ride = entry.getValue();
+            Entity seat = level.getEntity(ride.seat());
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            Vec3 from = site.world(ride.zip().from()), to = site.world(ride.zip().to());
+            double t = Math.min(1, (ticks - ride.start()) * ZIP_SPEED / from.distanceTo(to));
+            boolean off = seat == null || player == null || player.getVehicle() != seat;
+            if (!off) {
+                Vec3 at = from.lerp(to, t);
+                seat.setPos(at.x, at.y, at.z);
+                player.resetFallDistance();
+                if (ticks % 8 == 0) level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 0.5f, 1.4f);
+            }
+            if (!off && t < 1) continue;
+            it.remove();
+            if (player != null && !off) {
+                player.stopRiding();
+                run.teleport(player, to, player.getYRot());
+            }
+            if (seat != null) seat.discard();
+        }
+    }
+
+    // ---- Sensors, pits for bodies ---------------------------------------------------------------
+
+    private void tickSensors(List<ServerPlayer> here) {
+        List<SableBridge.Body> loose = null;
+        for (Site.Sensor sensor : site.sensors) {
+            AABB box = site.world(sensor.box());
+            boolean on = sensor.players() && here.stream().anyMatch(p -> !p.isSpectator() && p.getBoundingBox().intersects(box));
+            if (!on && sensor.minMass() > 0) {
+                if (loose == null) loose = SableBridge.bodies(level);
+                for (SableBridge.Body body : loose) {
+                    on |= body.mass() >= sensor.minMass() && !body.pinned() && body.box().intersects(box) && !KinematicMover.isPlatform(level, body.id());
+                }
+            }
+            if (on && pressed.add(sensor.id())) {
+                sensor.on().accept(this);
+            } else if (!on && pressed.remove(sensor.id()) && sensor.off() != null) {
+                sensor.off().accept(this);
+            }
+        }
+    }
+
+    /** A loose body that fell into a pit is built again where it started, so no puzzle can run out of crates. */
+    private void tickPitBodies() {
+        for (Site.Body body : site.bodies.values()) {
+            UUID id = bodies.get(body.id());
+            if (id == null || body.pivot() != null || body.path() != null) continue;
+            Vec3 at = SableBridge.position(level, id);
+            Vec3 local = at == null ? null : at.subtract(site.origin.getX(), site.origin.getY(), site.origin.getZ());
+            boolean lost = local == null || local.y < site.volume.bounds()[1] - 4;
+            for (AABB pit : site.pits) lost |= local != null && pit.contains(local);
+            if (!lost) continue;
+            removeBody(body);
+            buildBody(body);
+        }
+    }
+
+    // ---- Clicks ---------------------------------------------------------------------------------
+
+    /** @return true if the click was ours and vanilla should do nothing with it */
+    public boolean use(ServerPlayer player, BlockPos world) {
+        BlockPos local = world.subtract(site.origin);
+        Site.Chest chest = chests.get(local);
+        if (chest != null) {
+            fillChest(player, chest);
+            return false;
+        }
+        for (var wool : site.wools.entrySet()) {
+            if (wool.getValue().equals(local)) return run.takeWool(this, wool.getKey(), player);
+        }
+        if (site.monument.contains(local)) return run.placeWool(this, site.monument.indexOf(local), player);
+        if (local.equals(site.bigChest)) return run.openBigChest(this, player);
+        if (local.equals(site.shrine)) return run.useShrine(this, player);
+        for (Site.Zip zip : site.zips) {
+            if (zip.handle().equals(local)) {
+                startZip(player, zip);
+                return true;
+            }
+        }
+        for (Site.Interact interact : site.interacts) {
+            if (interact.pos().equals(local)) {
+                interact.action().accept(this, player);
+                // Buttons and levers still move.
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private void fillChest(ServerPlayer player, Site.Chest chest) {
+        if (!opened.add(chest.id())) return;
+        if (!(level.getBlockEntity(site.world(chest.pos())) instanceof Container container)) return;
+        List<ItemStack> loot = LootRolls.roll(player, chest.source(), chest.tier(), run.seed() ^ (site.id + chest.id()).hashCode());
+        int slot = 13 - loot.size() / 2;
+        for (ItemStack stack : loot) container.setItem(slot++, stack);
+        run.countChest(loot);
+    }
+
+    /** Spots of chests in play, for the locator. */
+    public boolean gateOpen(String slot) {
+        return openGates.contains(slot);
+    }
+}

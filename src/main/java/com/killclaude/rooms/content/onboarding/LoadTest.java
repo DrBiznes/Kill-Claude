@@ -1,0 +1,6 @@
+package com.killclaude.rooms.content.onboarding;
+import com.killclaude.rooms.level.Site;
+import net.minecraft.core.BlockPos;
+public final class LoadTest {
+    public static Site build() { return new Site("load_test", new BlockPos(1024, 64, 0), 1); }
+}

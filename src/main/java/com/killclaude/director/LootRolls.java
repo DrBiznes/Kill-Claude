@@ -121,6 +121,15 @@ public final class LootRolls {
         return out;
     }
 
+    /** One stack of one kind, or an empty one: the Pacer's drops. */
+    public static ItemStack one(ServerPlayer player, Kind kind, int tier, long seed) {
+        List<ItemStack> out = new ArrayList<>();
+        RandomSource random = RandomSource.create(seed * 0x9E3779B97F4A7C15L);
+        random.nextLong();
+        draw(out, new HashSet<>(), player, Source.CHEST, Math.max(MIN_TIER, Math.min(MAX_TIER, tier)), random, kind);
+        return out.isEmpty() ? ItemStack.EMPTY : out.get(0);
+    }
+
     private static void draw(List<ItemStack> out, Set<String> used, ServerPlayer player, Source source, int tier, RandomSource random, Kind kind) {
         List<Entry> pool = pool(kind, source, tier, used, false);
         if (pool.isEmpty()) pool = pool(kind, source, tier, used, true);

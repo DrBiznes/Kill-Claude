@@ -76,19 +76,31 @@ public final class ArenaSession {
      * @param kit hotbar items in order, slot 0 first; null for the M1 kit (Blade)
      */
     public static EnterResult enter(ServerPlayer player, @Nullable List<ItemStack> kit) {
-        MinecraftServer server = player.server;
-        ServerLevel arena = server.getLevel(KcIds.ARENA);
+        ServerLevel arena = player.server.getLevel(KcIds.ARENA);
         if (arena == null) return EnterResult.NO_DIMENSION;
+        ArenaBuilder.ensureBuilt(arena);
+        return enter(player, kit, arena, ArenaLayout.playerSpawn(), ArenaLayout.SPAWN_YAW);
+    }
+
+    /** The dimensions whose inventory is run state: a player in one has a stash, and leaving restores it. */
+    public static boolean holdsRunState(net.minecraft.world.level.Level level) {
+        return level != null && holdsRunState(level.dimension());
+    }
+
+    public static boolean holdsRunState(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return dimension == KcIds.ARENA || dimension == KcIds.RUN;
+    }
+
+    /** Stashes the player's inventory and state and puts them at a spot in the arena or the run dimension. */
+    public static EnterResult enter(ServerPlayer player, @Nullable List<ItemStack> kit, ServerLevel arena, Vec3 spawn, float yaw) {
         if (!player.isAlive()) return EnterResult.FAILED;
 
         if (hasStash(player)) {
             // Never overwrite a stash: it holds the real survival state.
-            if (ArenaLayout.isArena(player.level())) return EnterResult.ALREADY_INSIDE;
+            if (holdsRunState(player.level())) return EnterResult.ALREADY_INSIDE;
             restore(player);
             if (hasStash(player)) return EnterResult.FAILED;
         }
-
-        ArenaBuilder.ensureBuilt(arena);
 
         player.stopRiding();
         if (player.isSleeping()) player.stopSleepInBed(true, true);
@@ -111,9 +123,8 @@ public final class ArenaSession {
         player.fallDistance = 0;
         player.setGameMode(GameType.ADVENTURE);
 
-        Vec3 spawn = ArenaLayout.playerSpawn();
-        player.teleportTo(arena, spawn.x, spawn.y, spawn.z, Set.of(), ArenaLayout.SPAWN_YAW, 0.0f);
-        if (!ArenaLayout.isArena(player.level())) {
+        player.teleportTo(arena, spawn.x, spawn.y, spawn.z, Set.of(), yaw, 0.0f);
+        if (player.level() != arena) {
             // Something vetoed the dimension change: undo everything.
             stash.apply(player);
             player.removeData(STASH.get());
@@ -132,7 +143,7 @@ public final class ArenaSession {
      * @return false if the player is in neither
      */
     public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
-        if (!ArenaLayout.isArena(player.level()) && !Playground.isPlayground(player.level())) return false;
+        if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level())) return false;
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.closeContainer();
         player.getInventory().clearContent();
@@ -156,11 +167,11 @@ public final class ArenaSession {
         if (hasStash(player)) {
             return restore(player) ? LeaveResult.LEFT : LeaveResult.FAILED;
         }
-        if (!ArenaLayout.isArena(player.level())) return LeaveResult.NOT_INSIDE;
+        if (!holdsRunState(player.level())) return LeaveResult.NOT_INSIDE;
         // In the arena without a stash (teleported in by an operator): just show them out.
         ArenaStash.stripKit(player);
         teleportToWorldSpawn(player);
-        return ArenaLayout.isArena(player.level()) ? LeaveResult.FAILED : LeaveResult.LEFT;
+        return holdsRunState(player.level()) ? LeaveResult.FAILED : LeaveResult.LEFT;
     }
 
     /**
@@ -180,7 +191,7 @@ public final class ArenaSession {
         player.getInventory().clearContent();
         player.closeContainer();
 
-        if (ArenaLayout.isArena(player.level())) {
+        if (holdsRunState(player.level())) {
             UUID id = player.getUUID();
             RESTORING.add(id);
             try {
@@ -188,7 +199,7 @@ public final class ArenaSession {
             } finally {
                 RESTORING.remove(id);
             }
-            if (ArenaLayout.isArena(player.level())) {
+            if (holdsRunState(player.level())) {
                 KillClaude.LOGGER.error("Could not move {} out of the arena; keeping their stash", player.getGameProfile().getName());
                 giveKit(player);
                 return false;
@@ -257,7 +268,7 @@ public final class ArenaSession {
 
     private static void teleportToReturn(ServerPlayer player, ArenaStash stash) {
         ServerLevel dest = player.server.getLevel(stash.returnDimension());
-        if (dest == null || ArenaLayout.isArena(dest)) {
+        if (dest == null || holdsRunState(dest)) {
             teleportToWorldSpawn(player);
             return;
         }

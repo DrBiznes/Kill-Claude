@@ -1,0 +1,50 @@
+package com.killclaude.rooms.level;
+
+import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.onboarding.Campus;
+import com.killclaude.rooms.content.onboarding.Containment;
+import com.killclaude.rooms.content.onboarding.LoadTest;
+import com.killclaude.rooms.content.onboarding.MovingParts;
+import com.killclaude.rooms.content.onboarding.Plateau;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import net.minecraft.Util;
+
+/**
+ * Every level, by id. A level is sculpted from code off the server thread the first time it is
+ * needed, then kept: the code is seeded and pure, so it is the same level every time.
+ */
+public final class Levels {
+    private Levels() {}
+
+    public static final List<String> MAPS = List.of("plateau", "campus");
+
+    private static final Map<String, Supplier<Site>> ALL = new LinkedHashMap<>();
+    private static final Map<String, CompletableFuture<Site>> BUILT = new ConcurrentHashMap<>();
+
+    static {
+        ALL.put("plateau", Plateau::build);
+        ALL.put("campus", Campus::build);
+        ALL.put("moving_parts", MovingParts::build);
+        ALL.put("containment", Containment::build);
+        ALL.put("load_test", LoadTest::build);
+    }
+
+    public static List<String> ids() {
+        return List.copyOf(ALL.keySet());
+    }
+
+    public static CompletableFuture<Site> get(String id) {
+        return BUILT.computeIfAbsent(id, key -> CompletableFuture.supplyAsync(() -> {
+            long start = System.nanoTime();
+            Site site = ALL.get(key).get();
+            site.sculpt.connect();
+            KillClaude.LOGGER.info("[levels] sculpted {}: {} sections in {} ms", key, site.volume.sectionCount(), (System.nanoTime() - start) / 1_000_000);
+            return site;
+        }, Util.backgroundExecutor()));
+    }
+}

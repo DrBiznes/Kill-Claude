@@ -1,0 +1,225 @@
+package com.killclaude.rooms.level;
+
+import com.killclaude.director.LootRolls.Source;
+import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.sculpt.Volume;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * One authored piece of a layer: a hall, a field or a whole sealed wing. Blocks on a {@link Volume}
+ * plus markers, all in the site's own coordinates. Built once per game session from code and
+ * never changed after that; {@link LiveSite} holds what happens to it in a run.
+ */
+public final class Site {
+    /** On every entity a run puts into the world; one that turns up without a run is a leftover. */
+    public static final String RUN_TAG = "kc_run";
+
+    public enum Mode { GROUND, AIR, TURRET }
+
+    public record Spawn(Vec3 pos, Mode mode) {}
+
+    /**
+     * A fight: starts when a player is inside {@code trigger}, shuts {@code locks}, runs its waves, then
+     * opens {@code locks} and {@code opens} and counts as a room clear.
+     *
+     * @param budget threat spent over all waves, before party size (the Pacer's costs: Token 1, Cursor 3, Spinner 5)
+     * @param elite  the last wave brings an elite
+     * @param poi    only if this point of interest is live this run; null for always
+     */
+    public record Fight(String id, AABB trigger, List<String> locks, List<String> opens, List<Spawn> spawns, int budget, int waves, boolean elite,
+            @Nullable String poi, @Nullable Consumer<LiveSite> onClear) {}
+
+    /** Cells that fill with {@code closed} when shut and empty when open. */
+    public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
+
+    /** @param after a fight that must be cleared before the chest appears, or null */
+    public record Chest(String id, BlockPos pos, Direction facing, Source source, int tier, @Nullable String after, @Nullable String poi) {}
+
+    /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
+    public record Portal(String id, AABB volume, boolean party, String to) {}
+
+    public record Arrival(String id, Vec3 pos, float yaw) {}
+
+    /** Right-click a block. */
+    public record Interact(String id, BlockPos pos, BiConsumer<LiveSite, ServerPlayer> action) {}
+
+    /**
+     * Runs when something enters the box and when the last thing leaves it.
+     *
+     * @param minMass loose bodies count from this mass on; players always count
+     */
+    public record Sensor(String id, AABB box, boolean players, double minMass, Consumer<LiveSite> on, @Nullable Consumer<LiveSite> off) {}
+
+    /**
+     * A physics body: the blocks in the box, taken out of the world when the site wakes up.
+     *
+     * @param path  driven along this path if set
+     * @param pivot hinged through this block around {@code axis} if set
+     */
+    public record Body(String id, BlockPos from, BlockPos to, double mass, KinematicMover.@Nullable Path path, @Nullable BlockPos pivot, Direction.@Nullable Axis axis) {}
+
+    /** Blocks to change all at once: a water level, a bridge, the floor opening. */
+    public record Stage(String id, Map<BlockPos, BlockState> blocks) {}
+
+    public record Launch(AABB pad, Vec3 velocity) {}
+
+    public record Zip(BlockPos handle, Vec3 from, Vec3 to) {}
+
+    public record Camera(String name, Vec3 eye, Vec3 look) {}
+
+    /** A move the reachability check does not model: a platform ride, a push, a dive. Feet positions, one way. */
+    public record Route(BlockPos from, BlockPos to) {}
+
+    public final String id;
+    /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
+    public final BlockPos origin;
+    public final Volume volume = new Volume();
+    public final Sculpt sculpt;
+
+    public final List<Fight> fights = new ArrayList<>();
+    public final Map<String, Door> doors = new LinkedHashMap<>();
+    public final List<Chest> chests = new ArrayList<>();
+    public final List<Portal> portals = new ArrayList<>();
+    public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
+    public final List<Interact> interacts = new ArrayList<>();
+    public final List<Sensor> sensors = new ArrayList<>();
+    public final Map<String, Body> bodies = new LinkedHashMap<>();
+    public final Map<String, Stage> stages = new LinkedHashMap<>();
+    public final List<AABB> pits = new ArrayList<>();
+    public final List<Launch> launches = new ArrayList<>();
+    public final List<Zip> zips = new ArrayList<>();
+    public final List<Camera> cameras = new ArrayList<>();
+    public final List<Route> routes = new ArrayList<>();
+    /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
+    public final Map<String, BlockPos> wools = new LinkedHashMap<>();
+    /** The monument's three sockets. */
+    public final List<BlockPos> monument = new ArrayList<>();
+    public @Nullable BlockPos bigChest;
+    public @Nullable BlockPos shrine;
+    /** Where a floating label can hang, by id: {@code gate_<slot>} names the wing behind a gate. */
+    public final Map<String, Vec3> labels = new LinkedHashMap<>();
+    /** Wing slots this hub offers, in order. A slot's door is {@code gate_<slot>} and its arrival back is {@code gate_<slot>}. */
+    public final List<String> slots = new ArrayList<>();
+    /** Points of interest: about half are live in a run. */
+    public final List<String> pois = new ArrayList<>();
+    /** Where the final exam's enemies appear and where it is fought. */
+    public final List<Spawn> examSpawns = new ArrayList<>();
+    public @Nullable AABB examTrigger;
+    /** Called when a wool is placed, with how many are in now. */
+    public @Nullable BiConsumer<LiveSite, Integer> onWool;
+    /** Called when the exam starts and when it is won. */
+    public @Nullable Consumer<LiveSite> onExamStart, onExamWon;
+    /** Called once when the site is set up for a run. */
+    public @Nullable Consumer<LiveSite> onSetup;
+
+    public Site(String id, BlockPos origin, long seed) {
+        this.id = id;
+        this.origin = origin;
+        this.sculpt = new Sculpt(volume, seed);
+    }
+
+    // ---- Shorthands for authors ----------------------------------------------------------------
+
+    public static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
+        return new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);
+    }
+
+    public static Vec3 mid(int x, int y, int z) {
+        return new Vec3(x + 0.5, y, z + 0.5);
+    }
+
+    public static Spawn ground(int x, int y, int z) {
+        return new Spawn(mid(x, y, z), Mode.GROUND);
+    }
+
+    public static Spawn air(int x, int y, int z) {
+        return new Spawn(mid(x, y, z), Mode.AIR);
+    }
+
+    public static Spawn turret(int x, int y, int z) {
+        return new Spawn(mid(x, y, z), Mode.TURRET);
+    }
+
+    public Site door(String id, int x0, int y0, int z0, int x1, int y1, int z1, BlockState closed, boolean startsShut) {
+        List<BlockPos> cells = new ArrayList<>();
+        BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1).forEach(p -> cells.add(p.immutable()));
+        doors.put(id, new Door(id, cells, closed, startsShut));
+        // The authored state is what the door starts as.
+        for (BlockPos p : cells) volume.set(p.getX(), p.getY(), p.getZ(), startsShut ? closed : null);
+        return this;
+    }
+
+    public Site chest(String id, int x, int y, int z, Direction facing, Source source, int tier, @Nullable String after) {
+        chests.add(new Chest(id, new BlockPos(x, y, z), facing, source, tier, after, null));
+        return this;
+    }
+
+    public Site arrival(String id, double x, double y, double z, float yaw) {
+        arrivals.put(id, new Arrival(id, new Vec3(x, y, z), yaw));
+        return this;
+    }
+
+    public Site camera(String name, double x, double y, double z, double lx, double ly, double lz) {
+        cameras.add(new Camera(name, new Vec3(x, y, z), new Vec3(lx, ly, lz)));
+        return this;
+    }
+
+    public Site body(Body body) {
+        bodies.put(body.id(), body);
+        return this;
+    }
+
+    public Site route(int x0, int y0, int z0, int x1, int y1, int z1) {
+        routes.add(new Route(new BlockPos(x0, y0, z0), new BlockPos(x1, y1, z1)));
+        return this;
+    }
+
+    /** Both ways. */
+    public Site link(int x0, int y0, int z0, int x1, int y1, int z1) {
+        return route(x0, y0, z0, x1, y1, z1).route(x1, y1, z1, x0, y0, z0);
+    }
+
+    /** Records what the given work changes as a stage, and leaves the volume as it was. */
+    public Site stage(String id, Consumer<Sculpt> work) {
+        Volume scratch = new Volume();
+        work.accept(new Sculpt(scratch, sculpt.seed));
+        Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
+        scratch.forEachSection((key, states) -> {
+            int sx = net.minecraft.core.SectionPos.x(key) << 4, sy = net.minecraft.core.SectionPos.y(key) << 4, sz = net.minecraft.core.SectionPos.z(key) << 4;
+            for (int i = 0; i < 4096; i++) {
+                if (states[i] != null) blocks.put(new BlockPos(sx + (i & 15), sy + (i >> 8), sz + (i >> 4 & 15)), states[i]);
+            }
+        });
+        stages.put(id, new Stage(id, blocks));
+        return this;
+    }
+
+    public BlockPos world(BlockPos local) {
+        return local.offset(origin);
+    }
+
+    public Vec3 world(Vec3 local) {
+        return local.add(origin.getX(), origin.getY(), origin.getZ());
+    }
+
+    public AABB world(AABB local) {
+        return local.move(origin.getX(), origin.getY(), origin.getZ());
+    }
+
+    public BlockState authored(BlockPos local) {
+        return volume.at(local.getX(), local.getY(), local.getZ());
+    }
+}
