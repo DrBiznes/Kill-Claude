@@ -1,8 +1,12 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.physics.KinematicMover;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 /** What must hold for a level before anyone plays it: everything can be reached, and nowhere is a dead end. */
 public final class LevelChecks {
@@ -34,6 +38,8 @@ public final class LevelChecks {
             boolean any = false;
             for (BlockPos p : BlockPos.betweenClosed(b.from(), b.to())) any |= !site.volume.isAir(p.getX(), p.getY(), p.getZ());
             if (!any) out.add("body " + b.id() + " is empty");
+            if (b.path() != null) sweep(out, site, b, b.path());
+            if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.
@@ -45,6 +51,34 @@ public final class LevelChecks {
             if (!safe) out.add("chest " + c.id() + " is a trap");
         }
         return out;
+    }
+
+    /** A platform must not touch the level anywhere on its way. */
+    private static void sweep(List<String> out, Site site, Site.Body body, KinematicMover.Path path) {
+        Set<BlockPos> cells = new HashSet<>();
+        Vec3 middle = Vec3.ZERO;
+        for (BlockPos p : BlockPos.betweenClosed(body.from(), body.to())) {
+            if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
+            cells.add(p.immutable());
+            middle = middle.add(Vec3.atCenterOf(p));
+        }
+        if (cells.isEmpty()) return;
+        middle = middle.scale(1.0 / cells.size());
+        for (double t = 0; t < 60; t += 0.1) {
+            Vec3 offset = path.offset(t);
+            double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t));
+            for (BlockPos cell : cells) {
+                for (int corner = 0; corner < 8; corner++) {
+                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, z = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
+                    BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) + offset.y,
+                            middle.z + offset.z - x * sin + z * cos);
+                    if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ())) {
+                        out.add("platform " + body.id() + " runs into " + site.volume.at(at.getX(), at.getY(), at.getZ()).getBlock() + " at " + at.toShortString() + " after " + Math.round(t) + " s");
+                        return;
+                    }
+                }
+            }
+        }
     }
 
     private static void stand(List<String> out, Reachable reach, String what, BlockPos pos) {

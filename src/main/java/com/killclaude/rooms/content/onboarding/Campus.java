@@ -425,6 +425,7 @@ public final class Campus {
             for (int x = dock[0]; x <= dock[1]; x += 4) for (int z : new int[] {9, 15}) for (int y = 36; y > 24 && s.v.isOpen(x, y, z); y--) s.set(x, y, z, Onb.STEEL);
             s.clear(dock[0], 39, 9, dock[1], 43, 15);
         }
+        s.clear(-53, 37, 9, -31, 43, 15);
         Halls.shuttle(site, s, "ferry", -35, 10, -31, 14, 39, Direction.WEST, 18, 4, 3);
     }
 

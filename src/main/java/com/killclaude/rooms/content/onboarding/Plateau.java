@@ -336,7 +336,10 @@ public final class Plateau {
         // Six wide, thirteen long. It comes out under the floor, then lifts the last block to meet it.
         s.box(-2, TOP - 1, -58, 1, TOP - 1, -46, (x, y, z, seed, depth) -> x == -2 || x == 1 ? Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState() : Blocks.WAXED_CUT_COPPER.defaultBlockState());
         site.body(new Site.Body("bridge", new BlockPos(-2, TOP - 1, -58), new BlockPos(1, TOP - 1, -46), 100, KinematicMover.hold(), null, null));
-        site.link(0, FEET, -58, 0, FEET, -71);
+        site.laterPaths.put("bridge", BRIDGE);
+        // A notch in the stack's near edge, where it comes to rest.
+        s.clear(-3, TOP - 1, -72, 2, TOP + 3, -59);
+        site.link(0, FEET, -58, 0, FEET, -73);
     }
 
     /** Slides out 13.5 blocks, then rises one. */

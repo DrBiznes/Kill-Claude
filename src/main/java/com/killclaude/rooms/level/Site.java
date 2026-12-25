@@ -5,6 +5,7 @@ import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +98,8 @@ public final class Site {
     public final List<Interact> interacts = new ArrayList<>();
     public final List<Sensor> sensors = new ArrayList<>();
     public final Map<String, Body> bodies = new LinkedHashMap<>();
+    /** Paths a body is sent on during the run, for the level checks. */
+    public final Map<String, KinematicMover.Path> laterPaths = new HashMap<>();
     public final Map<String, Stage> stages = new LinkedHashMap<>();
     public final List<AABB> pits = new ArrayList<>();
     /** Feet positions nobody can get out of again, worked out by {@link Reachable}: standing on one brings you back. */
