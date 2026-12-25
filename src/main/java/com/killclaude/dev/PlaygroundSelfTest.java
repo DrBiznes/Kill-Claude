@@ -1,30 +1,36 @@
 package com.killclaude.dev;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
+import com.killclaude.combat.arsenal.ActionServer;
+import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.enemy.KcEnemy;
-import com.killclaude.combat.arsenal.ActionServer;
-import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.physics.GrabController;
 import com.killclaude.physics.PhysicsModule;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PhysicsTuning;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.RoomReview;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.RunManager;
+import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Playground;
-import com.killclaude.world.PlaygroundBuilder;
 import com.killclaude.world.PlaygroundBuilder.PlacedButton;
+import com.killclaude.world.PlaygroundBuilder;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -81,7 +87,7 @@ public final class PlaygroundSelfTest {
         if (finished) return;
         MinecraftServer server = event.getServer();
         ServerPlayer player = server.getPlayerList().getPlayers().stream()
-                .filter(p -> Playground.isPlayground(p.level())).findFirst().orElse(null);
+                .filter(p -> Playground.isPlayground(p.level()) || p.level().dimension() == KcIds.RUN).findFirst().orElse(null);
         if (player == null) return;
         if (!started) {
             started = true;
@@ -127,6 +133,11 @@ public final class PlaygroundSelfTest {
         // KC_SELFTEST_ONLY=weapons: just the weapon loot console, the shrine and Token Stream in hand.
         if ("weapons".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             weapons(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=run: the Play a run console, a starting pedestal and the way out.
+        if ("run".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            runs(buttons);
             return;
         }
         view(60, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
@@ -418,6 +429,59 @@ public final class PlaygroundSelfTest {
         press(buttons, "physics/clear_bodies", 10);
     }
 
+    /** Starts a run from each button, picks another starting set, and leaves by the button on the entry pad. */
+    private static void runs(Map<String, PlacedButton> buttons) {
+        view(60, -3.5, Playground.STAND_Y, -36.5, 90, 25, false);
+        String[] seen = {null};
+        for (String id : new String[] {"run_plateau", "run_campus", "run_again", "run_start"}) {
+            press(buttons, "run/" + id, 5);
+            until("run/" + id, 1200, player -> player.level().dimension() == KcIds.RUN && RunManager.current() != null);
+            then(60, player -> {
+                String map = RunManager.current().hub().site.id;
+                boolean right = switch (id) {
+                    case "run_plateau" -> map.equals("plateau");
+                    case "run_campus" -> map.equals("campus");
+                    case "run_again" -> map.equals(seen[0]);
+                    default -> true;
+                };
+                seen[0] = map;
+                KillClaude.LOGGER.info("[selftest] {} run/{} opened {}", right ? "PASS" : "FAIL", id, map);
+            });
+            then(20, player -> interact(player, "set_" + StartingSet.REVOLVER.id()));
+            then(5, player -> KillClaude.LOGGER.info("[selftest] {} run/{}: the revolver pedestal gives {}",
+                    GunKit.isGun(player.getInventory().getItem(0)) ? "PASS" : "FAIL", id, player.getInventory().getItem(0)));
+            then(20, player -> interact(player, "leave"));
+            then(20, player -> {
+                KillClaude.LOGGER.info("[selftest] {} run/{}: one press of the way out ends nothing", RunManager.current() != null ? "PASS" : "FAIL", id);
+                interact(player, "leave");
+            });
+            until("run/" + id + " leaving", 400, player -> Playground.isPlayground(player.level()) && !RunManager.busy());
+            then(40, player -> {});
+        }
+    }
+
+    /** Stands at a button of the run's hub and uses it like a player. */
+    private static void interact(ServerPlayer player, String id) {
+        Site site = RunManager.current().hub().site;
+        Site.Interact target = site.interacts.stream().filter(i -> i.id().equals(id)).findFirst().orElseThrow();
+        BlockPos at = site.world(target.pos());
+        player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+    }
+
+    /** Holds the script until something is so, and says when it never was. */
+    private static void until(String what, int ticks, Predicate<ServerPlayer> so) {
+        int[] left = {ticks};
+        STEPS.add(new Step(0, new Consumer<>() {
+            @Override
+            public void accept(ServerPlayer player) {
+                if (so.test(player)) return;
+                if (left[0]-- <= 0) KillClaude.LOGGER.error("[selftest] FAIL {}: gave up waiting", what);
+                else STEPS.addFirst(new Step(0, this));
+            }
+        }));
+    }
+
     /**
      * The weapon loot console and the Reroll Shrine beside it, then Token Stream in the player's hand:
      * held, firing, reloading, and seen from the front.
@@ -506,7 +570,8 @@ public final class PlaygroundSelfTest {
             block.press(state, level, button.buttonPos(), null);
         });
         then(delayAfter, player -> {
-            if (player.serverLevel().getBlockEntity(button.commandBlock()) instanceof CommandBlockEntity commandBlock) {
+            // The button may have taken the player out of the playground already.
+            if (player.server.getLevel(KcIds.PLAYGROUND).getBlockEntity(button.commandBlock()) instanceof CommandBlockEntity commandBlock) {
                 KillClaude.LOGGER.info("[selftest] {} -> success {} | {} | {}", key, commandBlock.getCommandBlock().getSuccessCount(),
                         commandBlock.getCommandBlock().getLastOutput().getString(), button.command());
             } else {
