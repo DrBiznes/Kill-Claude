@@ -40,6 +40,7 @@ player, purple physics, orange platforms, pink items.
 
 | Console | Buttons |
 |---|---|
+| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **Again** (same map and seed). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../FIRST_PLAYABLE.md](../FIRST_PLAYABLE.md) §8 |
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
 | **Loot** (ahead, right, after Start set) | Gun rack (the 30 Iron's Arms builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
@@ -224,6 +225,14 @@ Hookshot to an anchor with the real client. About 20 seconds.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
 Reroll Shrine, and Token Stream held, firing, reloading and seen from the front. Under a minute.
+
+**Runs only.** `KC_SELFTEST_ONLY='run'` presses the four Play a run buttons, takes the revolver from its
+pedestal and leaves by the button, each time. About a minute.
+
+**Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
+and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
+With three or more runs the last one is lost on purpose. About 45 seconds a run. Two can go side by side
+with different seeds. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
 
 For clean review pictures of rooms, use `gradlew roomShots` instead (ROOM_KIT §9c): no HUD, the
 room's own cameras, saved next to the bake's report.

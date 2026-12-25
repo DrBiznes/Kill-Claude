@@ -90,6 +90,7 @@ neoForge {
         runSelfTest {
             client()
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
+            systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()

@@ -704,6 +704,31 @@ up, the physics rooms wait and the rest of the order still stands.
 
 ## 14. What exists (kept up to date)
 
+**Levels (2026-12-25).** Layer 1 is built with the v0.2 method, with these differences from the plan above:
+
+| Plan | As built |
+|---|---|
+| Bake each space to `.nbt` | Levels are sculpted by seeded code when first needed (0.1–3 s, off the server thread) and stamped at fixed plots in the run dimension. Nothing big is committed, and between runs only changed blocks are put back. `.nbt` stays for box rooms |
+| Headless textured renderer | Dropped. `gradlew roomShots -Proom=level:<id>` takes real client pictures of a level's cameras in about a minute, also in a cloud session |
+| Wings chained from rooms by the layout | Each sealed wing is authored whole as one site |
+| Validator in the bake | `LevelChecks` walks the level like a player (2 up, 4 across, plus lifts, ladders, water, authored routes) and fails on a chest, wool or fight nobody can reach, or a place nobody can leave |
+
+| Package | Holds |
+|---|---|
+| `rooms/sculpt` | `Volume` (sparse blocks), `Sdf` shapes, `Noise`, `Sculpt` (fill, carve, paint, stairs, signs, connect) |
+| `rooms/style` | `Onb` (Onboarding palette, trees, lamps, lab pieces), `Halls` (sealed rooms, gates, lifts, platforms, crates, plates, tanks) |
+| `rooms/level` | `Site` (what a level is: portals, fights, chests, bodies, controllers), `Levels`, `SiteStamper`, `LiveSite` (one level during a run), `Reachable`, `LevelChecks` |
+| `rooms/content/onboarding` | `Plateau`, `Campus`, `DropTower`, `Greenhouse`, `MovingParts`, `Containment`, `LoadTest`, `StartingPedestals` |
+
+Stamp cost: the Campus takes about 10 s the first time in a world, then 1–2 s. Physics bodies exist only
+within 64 blocks of a player, because Sable needs their chunks ticking. **Take a body away before its chunks
+unload** (`LiveSite.someoneMoved`): otherwise Sable stores it and brings it back later, on top of the new
+one, and the two push each other off their paths. Strays are removed by name, and a platform stuck off its
+path for three seconds is put back with a `[levels] ... was stuck` warning in the log.
+
+To add a wing: write its class in `rooms/content/onboarding`, register it in `Levels` and `Wings`, add
+its lang keys, give it `camera(...)`s, then run `roomShots`, the GameTests and `runRunSelfTest`.
+
 **From v0.1 (branch `m2a-room-kit`, merged 2026-12-25).** The user's earlier room kit was finished
 through step 5b before this version was written, and most of it is still what we need:
 

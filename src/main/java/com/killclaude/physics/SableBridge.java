@@ -100,6 +100,11 @@ public final class SableBridge {
         return remove(level, body -> name.equals(body.getName()));
     }
 
+    /** Removes the bodies whose label starts with {@code prefix}, except these. */
+    public static int removeStrays(ServerLevel level, String prefix, Collection<UUID> keep) {
+        return remove(level, body -> body.getName() != null && body.getName().startsWith(prefix) && !keep.contains(body.getUniqueId()));
+    }
+
     /** Removes these bodies; ids that are already gone are skipped. */
     public static int remove(ServerLevel level, Collection<UUID> ids) {
         return ids.isEmpty() ? 0 : remove(level, body -> ids.contains(body.getUniqueId()));

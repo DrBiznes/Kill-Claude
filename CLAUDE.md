@@ -23,6 +23,8 @@ design decisions there, not only in code:
 ./gradlew runGameTestServer
 ./gradlew roomBake       # bake rooms (-Proom=<id> for one, -Player=<layer> for one skin) -> src/generated/resources/ + build/room-review/ (docs/ROOM_KIT.md)
 ./gradlew roomShots      # real screenshots of baked rooms (-Proom=<id> for one) -> build/room-review/; opens a client
+./gradlew roomShots -Proom=level:<id>   # the same for a level (plateau, campus, moving_parts, containment, load_test) -> build/room-review/levels/
+./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
 ./gradlew runData        # the same bake: the mod has no other datagen
 ```
@@ -55,7 +57,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `isolation` | Inventory/state stash and restore, outside-gear blocking |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |
-| `rooms` | Layer styles, sculpting toolkit, space files, baked templates, metadata, puzzle controllers |
+| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), levels and their life during a run (`level`), the levels themselves (`content/onboarding`), and the older baked rooms (`bake`, `def`, `kit`) |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |

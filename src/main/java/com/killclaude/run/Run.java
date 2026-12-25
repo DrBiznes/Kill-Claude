@@ -169,6 +169,7 @@ public final class Run {
         player.setDeltaMovement(Vec3.ZERO);
         player.hurtMarked = true;
         player.resetFallDistance();
+        for (LiveSite site : sites.values()) site.someoneMoved();
     }
 
     public void say(Component text) {

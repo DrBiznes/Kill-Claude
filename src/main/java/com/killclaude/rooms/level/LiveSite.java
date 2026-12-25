@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.KillClaude;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
@@ -78,6 +79,10 @@ public final class LiveSite {
     private final Map<String, Object> memory = new HashMap<>();
     /** Bodies that are gone for the rest of the run. */
     private final Set<String> dropped = new HashSet<>();
+    /** Bodies about to be built, and for how many passes their chunks have been ticking. */
+    private final Map<String, Integer> readyFor = new HashMap<>();
+    /** Platforms off their path, and for how many passes. */
+    private final Map<String, Integer> offPath = new HashMap<>();
     private boolean awake;
     private int emptyFor;
     private int ticks;
@@ -273,6 +278,52 @@ public final class LiveSite {
         bodiesNearby();
     }
 
+    /**
+     * When its chunks unload before we take a body away (a player drops out of the game), Sable puts it in storage, out of
+     * our reach, and brings it back with the chunks, on top of the new one. So whatever carries this level's name and
+     * isn't one of ours goes as soon as it shows up, and a body that went into storage counts as gone.
+     */
+    private void removeStrays() {
+        SableBridge.removeStrays(level, bodyName(""), Set.copyOf(bodies.values()));
+        for (Site.Body body : site.bodies.values()) {
+            UUID id = bodies.get(body.id());
+            if (id != null && SableBridge.position(level, id) == null) removeBody(body);
+        }
+    }
+
+    /** A platform that has been off its path for three seconds is stuck on something: it starts over. */
+    private boolean lost(Site.Body body) {
+        UUID id = bodies.get(body.id());
+        Vec3 at = SableBridge.position(level, id), want = KinematicMover.target(level, id);
+        if (at == null || want == null || at.distanceTo(want) < 0.75) {
+            offPath.remove(body.id());
+            return false;
+        }
+        if (offPath.merge(body.id(), 1, Integer::sum) < 6) return false;
+        offPath.remove(body.id());
+        KillClaude.LOGGER.warn("[levels] {}: platform {} was stuck {} blocks off its path, putting it back", site.id, body.id(), at.distanceTo(want));
+        return true;
+    }
+
+    private boolean chunksTick(Site.Body body) {
+        BlockPos from = site.world(body.from()), to = site.world(body.to());
+        for (int x = from.getX() >> 4; x <= to.getX() >> 4; x++) {
+            for (int z = from.getZ() >> 4; z <= to.getZ() >> 4; z++) {
+                if (!level.isPositionEntityTicking(new BlockPos(x << 4, from.getY(), z << 4))) return false;
+            }
+        }
+        return true;
+    }
+
+    private String bodyName(String id) {
+        return "kc_" + site.id + "_" + id;
+    }
+
+    /** After a teleport: takes away what is now out of reach before its chunks can unload with it. */
+    public void someoneMoved() {
+        if (awake) bodiesNearby();
+    }
+
     private void bodiesNearby() {
         List<ServerPlayer> here = playersHere();
         for (Site.Body body : site.bodies.values()) {
@@ -280,8 +331,12 @@ public final class LiveSite {
             Vec3 at = site.world(Vec3.atCenterOf(body.from()));
             double near = here.stream().mapToDouble(p -> Math.hypot(p.getX() - at.x, p.getZ() - at.z)).min().orElse(1e9);
             boolean built = bodies.containsKey(body.id());
-            if (!built && near < WAKE && level.isPositionEntityTicking(site.world(body.from())) && level.isPositionEntityTicking(site.world(body.to()))) buildBody(body);
-            else if (built && near > SLEEP) removeBody(body);
+            // Its chunks must have been up for a pass or two, so that an old copy has come out of storage and is gone.
+            boolean up = !built && near < WAKE && chunksTick(body);
+            if (up && readyFor.merge(body.id(), 1, Integer::sum) >= 3) buildBody(body);
+            if (!up || bodies.containsKey(body.id())) readyFor.remove(body.id());
+            if (up) continue;
+            if (built && (near > SLEEP || lost(body))) removeBody(body);
         }
     }
 
@@ -292,7 +347,7 @@ public final class LiveSite {
 
     private void buildBody(Site.Body body) {
         BlockPos from = site.world(body.from()), to = site.world(body.to());
-        String name = "kc_" + site.id + "_" + body.id();
+        String name = bodyName(body.id());
         BlockPos.betweenClosed(body.from(), body.to()).forEach(p -> touched.add(p.immutable()));
         UUID id;
         if (body.pivot() != null) {
@@ -369,6 +424,7 @@ public final class LiveSite {
             startFights(here);
             if (awake) tickSensors(here);
         }
+        if (awake) removeStrays();
         if (awake && ticks % 10 == 0) bodiesNearby();
         if (awake && ticks % 20 == 0) tickPitBodies();
     }

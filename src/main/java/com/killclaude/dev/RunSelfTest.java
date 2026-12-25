@@ -47,6 +47,8 @@ public final class RunSelfTest {
     private RunSelfTest() {}
 
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
+    /** Instead of whole runs: through Moving Parts this often, watching its platforms. */
+    private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     private static final float TICK_RATE = 80;
 
@@ -137,7 +139,8 @@ public final class RunSelfTest {
         try {
             waitTicks(60);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
-            for (int i = 0; i < RUNS; i++) {
+            if (LAPS > 0) laps();
+            for (int i = 0; LAPS == 0 && i < RUNS; i++) {
                 String map = Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     run(map, SEED + i, i);
@@ -212,8 +215,33 @@ public final class RunSelfTest {
         after(map, seed, marker, before, Run.Outcome.WON, run);
     }
 
+    private static void laps() {
+        long seed = SEED;
+        while (!Wings.deal(List.of("west", "north", "east"), seed).containsValue("moving_parts")) seed++;
+        long chosen = seed;
+        on(() -> RunManager.start(server, List.of(me()), "plateau", chosen, StartingSet.BLADE));
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("moving_parts")).findFirst().orElseThrow();
+        enter(run, run.dealt().entrySet().stream().filter(e -> e.getValue().equals("moving_parts")).findFirst().orElseThrow().getKey(), site);
+        for (int i = 0; i < LAPS; i++) {
+            platforms(site);
+            log("  lap {}", i + 1);
+        }
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
     private static Vec3 examSpot(Site site) {
         return site.examSpawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos();
+    }
+
+    private static void enter(Run run, String slot, LiveSite wing) {
+        LiveSite hub = run.hub();
+        Site.Portal gate = hub.site.portals.stream().filter(p -> p.to().equals("wing:" + slot)).findFirst().orElseThrow();
+        act(() -> run.teleport(me(), hub.site.world(gate.volume().getBottomCenter()), 0));
+        until("the lift to " + wing.site.id, 200, () -> run.siteOf(me()) == wing);
+        waitTicks(40);
     }
 
     private static void wing(Run run, String slot) {
@@ -222,10 +250,7 @@ public final class RunSelfTest {
         boolean building = Wings.get(wing).building();
         LiveSite site = building ? hub : run.sites().stream().filter(s -> s.site.id.equals(wing)).findFirst().orElseThrow();
         if (!building) {
-            Site.Portal gate = hub.site.portals.stream().filter(p -> p.to().equals("wing:" + slot)).findFirst().orElseThrow();
-            act(() -> run.teleport(me(), hub.site.world(gate.volume().getBottomCenter()), 0));
-            until("the lift to " + wing, 200, () -> run.siteOf(me()) == site);
-            waitTicks(40);
+            enter(run, slot, site);
         }
         if (wing.equals("load_test")) crate(site);
         platforms(site);
@@ -313,7 +338,8 @@ public final class RunSelfTest {
                     return;
                 }
                 Vec3 at = SableBridge.position(site.level, real), want = KinematicMover.target(site.level, real);
-                if (at == null || want == null || at.distanceTo(want) > 1) problem(site.site.id + ": platform " + body.id() + " is at " + at + ", should be at " + want);
+                if (LAPS > 0 && at != null && want != null && at.distanceTo(want) > 0.15) log("    {} off by {}", body.id(), at.distanceTo(want));
+                if (at == null || want == null || at.distanceTo(want) > 0.5) problem(site.site.id + ": platform " + body.id() + " is at " + at + ", should be at " + want);
             });
         }
     }
