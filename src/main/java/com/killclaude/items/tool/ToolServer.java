@@ -1,5 +1,7 @@
 package com.killclaude.items.tool;
 
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -25,6 +27,10 @@ public final class ToolServer {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(ToolServer::onToss);
+        // Jumping off a grip: the client has already moved, the rope follows.
+        Combat.api().registerTrigger(TriggerType.ON_JUMP, ctx -> {
+            if (ctx.owner() instanceof ServerPlayer player) HookEntity.jumpedOff(player);
+        });
         gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) HookEntity.drop(player);
         });

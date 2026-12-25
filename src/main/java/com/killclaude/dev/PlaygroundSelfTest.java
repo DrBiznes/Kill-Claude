@@ -95,6 +95,10 @@ public final class PlaygroundSelfTest {
                 .collect(Collectors.toMap(b -> b.console() + "/" + b.id(), b -> b));
 
         then(40, p -> PlaygroundBuilder.rebuild(p.serverLevel()));
+        if ("items".equals(System.getProperty("killclaude.dev.playgroundSelfTestPart"))) {
+            items(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=rooms: just the room shots, for looking at a kit change in a minute.
         if ("rooms".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             rooms(buttons);
@@ -199,11 +203,57 @@ public final class PlaygroundSelfTest {
         press(buttons, "locator/loc_clear", 15);
         press(buttons, "moves/moves_none", 10);
 
+        items(buttons);
         rooms(buttons);
 
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+    }
+
+    /** Items console, then a real ride along the Hookshot range: the client holds RMB and moves itself. */
+    private static void items(Map<String, PlacedButton> buttons) {
+        view(30, -8.0, Playground.STAND_Y, -29.0, 0, 30, false);
+        press(buttons, "player/clear_inv", 10);
+        for (String id : new String[] {"passives", "accessories", "healing", "container", "pieces", "tokens", "chest", "hookshot"}) {
+            press(buttons, "items/items_" + id, 10);
+        }
+        then(10, player -> {
+            int tokens = com.killclaude.items.Tokens.balance(player);
+            check("items: 25 Tokens and a combined container", tokens == 25
+                    && player.getInventory().countItem(com.killclaude.items.ItemModule.HEART_CONTAINER.get()) == 2, "tokens " + tokens);
+            int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get()));
+            player.getInventory().setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get()));
+            player.getInventory().selected = 0;
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+        });
+        net.minecraft.core.BlockPos start = PlaygroundBuilder.HOOK_START;
+        then(20, player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            player.teleportTo(player.serverLevel(), start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0f, 0f);
+        });
+        Vec3 anchor = Vec3.atCenterOf(PlaygroundBuilder.HOOK_ANCHORS.get(0));
+        then(15, player -> player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, anchor));
+        then(30, player -> holdUse = true);
+        then(3, player -> {
+            double left = com.killclaude.items.tool.HookMotion.chest(player).distanceTo(anchor);
+            check("hookshot reels the real client to the first anchor", left < 2.5, String.format("%.2f blocks left", left));
+        });
+        then(30, player -> holdUse = false);
+        press(buttons, "items/items_reset", 10);
+        then(5, player -> check("items reset", com.killclaude.items.Tokens.balance(player) == 0
+                && player.getInventory().countItem(com.killclaude.items.ItemModule.HOOKSHOT.get()) == 0, "leftovers"));
+        press(buttons, "player/clear_inv", 10);
+        press(buttons, "player/heal", 5);
+    }
+
+    /** Read by the self-test client, which presses the real use key while it is set. */
+    public static volatile boolean holdUse;
+
+    private static void check(String what, boolean ok, String detail) {
+        if (ok) KillClaude.LOGGER.info("[selftest] PASS {} ({})", what, detail);
+        else KillClaude.LOGGER.error("[selftest] FAIL {} ({})", what, detail);
     }
 
     /**

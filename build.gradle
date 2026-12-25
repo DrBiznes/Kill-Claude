@@ -69,6 +69,8 @@ neoForge {
             // KC_PLAYGROUND_SELFTEST=1: press every console button and take screenshots (dev/PlaygroundSelfTest).
             if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
+                // KC_PLAYGROUND_SELFTEST=items runs only that part of the script.
+                systemProperty 'killclaude.dev.playgroundSelfTestPart', providers.environmentVariable('KC_PLAYGROUND_SELFTEST').get()
             }
             // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {

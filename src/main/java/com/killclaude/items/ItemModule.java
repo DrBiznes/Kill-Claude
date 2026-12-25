@@ -85,6 +85,7 @@ public final class ItemModule {
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
         modBus.addListener(ItemModule::addToCreativeTab);
+        ItemLoot.register();
         PassiveTriggers.register();
         ToolServer.register(NeoForge.EVENT_BUS);
 

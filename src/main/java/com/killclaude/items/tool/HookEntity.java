@@ -94,7 +94,12 @@ public final class HookEntity extends Entity {
         return null;
     }
 
-    /** The button came up, or the player jumped off. */
+    static void jumpedOff(ServerPlayer owner) {
+        HookEntity hook = live(owner);
+        if (hook != null && hook.mode() == Mode.REEL_PLAYER) hook.setMode(Mode.RETURNING);
+    }
+
+    /** The button came up. */
     public static void letGo(ServerPlayer owner) {
         HookEntity hook = live(owner);
         if (hook != null) hook.setMode(Mode.RETURNING);

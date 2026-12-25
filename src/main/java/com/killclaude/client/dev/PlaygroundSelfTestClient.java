@@ -41,6 +41,7 @@ public final class PlaygroundSelfTestClient {
                 }
                 return;
             }
+            mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             if (shots >= MAX_SHOTS || ++ticks % EVERY_TICKS != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});
