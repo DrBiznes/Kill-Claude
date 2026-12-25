@@ -1,4 +1,4 @@
-# Tech Architecture (v0.3)
+# Tech Architecture (v0.4)
 
 ## 1. Platform
 
@@ -32,7 +32,7 @@
 | `isolation` | Inventory/state stash and restore, outside-gear blocking |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |
-| `rooms` | Layer kits, shell generator, room builder API, baked templates, metadata, puzzle controllers |
+| `rooms` | Layer styles, sculpting toolkit, space files, baked templates, metadata, puzzle controllers |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `physics` | Sable bridge, body registry per room, assembly from markers, kinematic paths, grab/launch, physics damage |
 | `items` | Passive item registry, proc handlers |
@@ -64,7 +64,7 @@
 ## 3. Dimensions
 
 - `killclaude:hub` — void world, one pre-built Lobby structure. Adventure mode, no mob spawns, no block changes.
-- `killclaude:run` — void world. Each run stamps its layers at a fresh offset; chunks from the last run
+- `killclaude:run` — void world. A layer is stamped over many ticks, ahead of time where possible (ROOM_KIT §6b). Each run stamps its layers at a fresh offset; chunks from the last run
   are discarded when the run ends. One active run per server.
 
 ## 4. Isolation
@@ -172,28 +172,28 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 
 Full design: [ROOM_KIT.md](ROOM_KIT.md).
 
-- **Layer kit → shell generator → bespoke room code** → baked `.nbt` + metadata JSON + map PNG +
+- **Massing → structure → detail**, all agent-written Java on a sculpting toolkit → baked `.nbt` + metadata JSON + map PNG +
   review renders → validator.
-- The bake runs in datagen on an in-memory canvas, once per (room, layer type). No kit, shell or
-  room code runs in a live game; it only stamps baked structures and reads metadata.
-- Rooms are free-size and join at sockets through kit-built connector pieces. There is no cell
+- The bake runs in datagen on an in-memory canvas, once per space plus its hijack variant. No
+  authoring code runs in a live game; it only stamps baked structures and reads metadata.
+- Rooms are free-size and join at sockets through connector pieces. There is no cell
   grid. The layout may rotate a room in 90° steps and never mirrors it.
-- A layer is a central hall plus three wings; `layout` picks and places them (ROOMS §3, ROOM_KIT §7).
+- A layer is a hub hall or an open field, plus three wings; `layout` picks and places them (ROOMS §3, ROOM_KIT §7).
 - **Markers live in the metadata JSON**, not in the `.nbt`: sockets, spawns, chests, signs, named
   anchors, physics bodies, joints and paths.
 - The party gate (ROOMS §3a) is a `rooms` controller: it counts players in the gate connector and
-  sends the "Waiting for players" action-bar text. A kit may make it a lift (ROOM_KIT §7d).
+  sends the "Waiting for players" action-bar text. A layer type may make it a lift (ROOM_KIT §7d).
 - Puzzle logic is a `PuzzleController` registered by id and bound to named anchors. `reset()` is
   guaranteed by restamping the room's reset box from the baked structure.
-- **Physics authoring** (ROOM_KIT §5a): rooms use kit physics pieces that write body, joint and
+- **Physics authoring** (ROOM_KIT §5a): rooms use ready physics pieces that write body, joint and
   path markers plus a sweep volume. `BodyAssembler` (§5b) builds them when the room is stamped.
-  Each body marker carries its mass so every skin weighs the same.
+  Each body marker carries its mass, whatever it is built from.
 - Build commands (the agent harness, ROOM_KIT §11): `gradlew roomNew`, `roomBake`, `roomShots`,
   `roomSim`, `roomCheck`.
 - **Playtests use the playground**, a flat dev world where every test action is a button
   (`gradlew runPlayground`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Anything the user is meant to
   playtest gets a playground button in the same slice; the commands below are wiring.
-- Dev commands: `/killclaude room load <id> [layer]`, `room reset`, `room edit`, `room patch save`,
+- Dev commands: `/killclaude room load <id>`, `room reset`, `room edit`, `room patch save`,
   `room note`, `room markers`, `layer gen <n> <seed>`, `run start`, `run skip`,
   `give item <id>`, `ai dryrun <checkpoint>` (prints the prompt and response without playing).
 
@@ -223,23 +223,26 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
 | M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
 | M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
 | M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting item sets via `/killclaude arena <set>` (no classes), the modifier screen locked and the first pre-built guns, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. **Movement combos** Slam, Wall Kick, Leap (COMBAT §2.5), granted in the arena with `/killclaude arena grant <move>\|all` until big chests exist (M2); they fire `ON_MOVE`. **Heart Container + Heart Piece** items (COMBAT §2.10), also via `/killclaude arena give`. Stretch: Glider item and Scroll of Blink. HUD: slice 1 (vanilla back) is done; no other HUD work in M1b ([HUD_AND_UI.md](HUD_AND_UI.md) §5) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four starting sets play differently? Do pre-built guns feel distinct? Do the combo moves misfire (Leap on sneak + jump)? |
-| M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three test rooms reached from playground buttons ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)): a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset. **The spike must also answer what the room kit needs** (ROOM_KIT §13): can we set a body's mass, do players ride kinematic platforms smoothly enough for a lift, do walkers work on moving bodies, does buoyancy work | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
-| M2a | **Room kit** ([ROOM_KIT.md](ROOM_KIT.md) §12 steps 1–8). Canvas, datagen bake and `/killclaude room load`. Onboarding kit. Shell generator and a specimen room. Review renders, photo-mode screenshots and a Nucleation spike. Bespoke API, markers, metadata and validator, with the M1 arena rebuilt as a room. Physics pieces, sweep volumes and `roomSim`, with the M1c test rooms rebuilt as kit rooms. A rough second kit to prove re-skinning. Connector pieces, party gate, lift and wing chaining. The agent harness: `roomNew`, `AGENTS.md`, `ROOM_AUTHORING.md` and the first wing brief | Do kit rooms look like one place? Can a second agent (Gemini) write a room that passes? |
-| M2b | **Onboarding hall and the Hookshot wing** (ROOM_KIT §12 steps 9–11). Four wing rooms, at least one using physics. The **Hookshot as an item** found in the wing's first room (COMBAT §2.7). The hall: terrain, stations, monument and wool, lift gates, return shortcut, wool stages, a physics set piece. **Big chest** in the hall granting the movement upgrade party-wide, plus `requires` gating (ROOMS §4a). **Pacer v0** (intensity, wave timing, need-based health and ammo, telemetry). Patch and note commands. Map PNGs into **minimap v0** (HUD slice 2) | Is a wing fun? Does the hall work as a place to return to? |
-| M2c | **Onboarding wings two and three** (ROOM_KIT §12 step 12), written from wing briefs through the harness. One is a combat wing and one a puzzle wing, so every core kind but parkour is covered | How long does a layer really take? Do rooms from different agents feel like one game? |
-| M3 | 20 items, chests, shop, **Reroll Shrine**, statuses, the Onboarding Guardian (drops a Heart Container), Heart Pieces in secret chests. **Pacer v1** (loot rolls, elites, hall ambushes, profiles). More gun builds. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? Does the Pacer keep fights tense without feeling unfair? |
+| M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three test rooms reached from playground buttons ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)): a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset. **The spike must also answer what level building needs** (ROOM_KIT §13): can we set a body's mass, do players ride kinematic platforms smoothly enough for a lift, do walkers work on moving bodies, does buoyancy work | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
+| M2a | **Level tools** ([ROOM_KIT.md](ROOM_KIT.md) §12 steps 1–6). Canvas, bake, stamping. Sculpting toolkit and headless renders. The field spike: the Campus in grey, walkable from a playground button. Onboarding style and one finished showpiece room. Markers, controllers, reset, validator. Physics markers and `roomSim` | Is a level this big fun to cross and fight in? Is the showpiece the quality we want? |
+| M2b | **First playable** ([FIRST_PLAYABLE.md](FIRST_PLAYABLE.md), ROOM_KIT §12 steps 7–11). Layer 1 on two maps (the Plateau and the Campus) with a pool of six wings, the run loop, big chest and movement upgrades, `requires` gating (ROOMS §4a), Pacer v0, a stand-in Guardian made of existing enemies. Alongside it: a first batch of items including the **Hookshot**, and loot tiers for the weapons we have | Do you want to run it again? Hub or open: which is more fun? How long does a layer really take? |
+| M2c | **Finish Onboarding** (ROOM_KIT §12 step 12). Playtest fixes, alternate rooms, the agent harness proven by a second agent, minimap v0 (HUD slice 2), patch and note commands | Do repeat runs feel different? Do rooms from different agents feel like one game? |
+| M3 | The rest of the first 20 items, shop, **Reroll Shrine**, statuses, the Onboarding Guardian (drops a Heart Container), Heart Pieces in secret chests. **Pacer v1** (loot rolls, elites, hall ambushes, profiles). More gun builds. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? Does the Pacer keep fights tense without feeling unfair? |
 | M4 | Voice + Director (wing choice, Pacer knobs, override barks) + memory + personas + fallbacks | Does Claude feel alive? What does a run cost? |
-| M5 | Two more layer types (a kit and a hall each; shared wings re-baked in the new skins), the fake-out, the hijack pass as a bake variant (ROOM_KIT §8), the boss layer and Mecha Grok. Legal check on the parody before anything public (GAME_DESIGN §2.9) | Does the reveal land? Is a full run the right length? |
+| M5 | Three more layer types, each with its own style, centre and at least four wings: the Server Farm first (open), then one hub and one more. The fake-out, the hijack pass as a bake variant (ROOM_KIT §8), the boss layer and Mecha Grok. Legal check on the parody before anything public (GAME_DESIGN §2.9) | Does the reveal land? Is a full run the right length? |
 | M6 | Lobby, challenges, unlocks, polish. More layer types and wings as content updates | Do you want another run? |
 
 M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothing else matters.
 
-**Order from here (updated 2026-11-30):** M1b slices 1a–6 → M1c → M2a → M2b → M2c → M3.
-- M2a steps 1–4 (canvas, kit, shell, renders) need neither guns nor Sable, so they can run
-  alongside M1b and M1c when there is a spare session.
-- M2a's physics step waits for M1c. If the spike finds a Sable problem, the physics rooms wait and
-  the rest of M2 goes ahead.
-- The user's first look at the kit is the specimen room, before any real room is written.
+**Order from here (updated 2026-12-25):** M2a and M2b come next, because the user wants a single layer
+to run through. What is left of M1b and M1c is done alongside, in the order the first playable needs it:
+- `PlayerPush` and physics damage (M1c slice 1) with the Load Test wing;
+- Hotfix, Patch, accessories and hearts (M1b slice 5) and Token Stream (slice 2) with the item and
+  weapon work;
+- the Tool Use tool and its wing after the first playable.
+- Work that needs new models (the real Guardian, new enemies) waits until the user has Blockbench open.
+- The user's first look is the grey Campus, before anything is detailed. Work goes on while it waits
+  for that look (ROOM_KIT §1a).
 
 **M1b progress** (code notes in [m1b/](m1b/)):
 
@@ -282,10 +285,11 @@ leave the server, and submitted runs need basic validation against cheating.
 1. Outside-mod isolation is never perfect (see §4).
 2. Trapping players in the hub can lock someone out of their survival world; the admin release command and config exist for this.
 3. Custom animation volume. Each enemy needs a model, 4–6 animations and projectile visuals.
-4. Content volume. The full plan is 7–8 layer types and about 14 wing types, which is well over 100
-   rooms plus a kit and a hall per layer type. v1 is 3–4 layer types (about 50 rooms) and ~60 items.
-   The prototype is one layer: a hall and 12 rooms. Shared wings and the layer kit are what make the
-   rest affordable, so the kit has to be proven on Onboarding first.
+4. Content volume. The full plan is 7–8 layer types and about 30 wings, which is well over 100
+   rooms plus a style and a centre per layer type. v1 is 4 layer types (about 60 rooms) and ~60 items.
+   The first playable is one layer type: two maps and about 24 rooms. Rooms are no longer shared
+   between layers, so the saving has to come from agents building fast and well. The first playable
+   tells us the real cost per wing before we commit to the rest.
 6. Parody of a real product (Grok). Needs a legal check before public release (GAME_DESIGN §2.9).
 5. Sable is intrusive (many mixins) and ships Rust natives. The risks are compat with GeckoLib and
    Iron's Arms, macOS/Linux natives, and performance with 4 players. The M1c spike answers these
@@ -294,4 +298,9 @@ leave the server, and submitted runs need basic validation against cheating.
    validator, the wing briefs and review by a second agent are the guard (ROOM_KIT §11); the
    user's playtest is the last word.
 8. Physics is now part of every wing and hall (ROOM_KIT §5a). That raises the cost of risk 5: a
-   Sable problem found late would touch many rooms, so M1c has to answer the kit's questions.
+   Sable problem found late would touch many rooms, so level building sticks to what M1c has proven.
+9. **Open layers may be too heavy.** A 256 × 256 field with a tall centrepiece has to be stamped, sent,
+   drawn and fought in. The field spike measures this before the Campus is detailed (ROOM_KIT §12
+   step 3). The fallback is a smaller field.
+10. **Beautiful but unplayable.** Sculpted spaces can hide routes and telegraphs. Structure is reviewed
+   before detail, combat floors stay plain, and the validator checks routes (ROOM_KIT §1a, §3c).
