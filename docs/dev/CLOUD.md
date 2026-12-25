@@ -1,0 +1,40 @@
+# Working in a Claude cloud session
+
+Cloud sessions are fresh Linux containers with no screen, GPU or sound card. Checked 2026-12-25: the
+mod builds there, all 19 game tests pass, and the playground client runs on Mesa's software renderer.
+
+| Job | Command |
+|---|---|
+| Build | `./gradlew build` |
+| Game tests | `./gradlew runGameTestServer` (about 30 s once built; look for `All N required tests passed`) |
+| Playground | `scripts/cloud-client.sh` |
+| Playground self-test | `KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` |
+
+Screenshots from the self-test land in `run/screenshots/`. They are the way to look at a build from a
+cloud session. The software renderer is slow, so judge looks there, never frame rate or feel.
+
+`scripts/cloud-client.sh` starts a virtual display and, in a fresh `run/`, writes an `options.txt` that
+skips Minecraft's first-launch "Welcome" screen. Without that the playground never opens.
+
+## What the environment must allow
+
+On top of the common package registries, the network settings need these hosts:
+
+- NeoForge and Minecraft: `maven.neoforged.net`, `piston-meta.mojang.com`, `piston-data.mojang.com`,
+  `libraries.minecraft.net`, `resources.download.minecraft.net`, `launchermeta.mojang.com`
+- Parchment: `maven.parchmentmc.org`
+- GeckoLib: `dl.cloudsmith.io`
+- Iron's Arms 'n Artifice: `code.redspace.io`
+- Sable: `maven.ryanhcode.dev`
+
+## Not available there
+
+- **Blockbench.** The MCP in `.mcp.json` talks to Blockbench on the user's own machine.
+- **`runServer` / `runPlaygroundServer`** stop until the Minecraft EULA is accepted in `run/eula.txt`.
+  That is the user's call. The game-test server does not need it.
+- **Sound.** Nothing can be heard, so sound changes need a playtest.
+
+## If a build fails to download
+
+`Received status code 429` from Maven Central is a rate limit on the shared cloud network, not a
+problem with the build. Wait a minute and run the same command again; finished downloads are kept.

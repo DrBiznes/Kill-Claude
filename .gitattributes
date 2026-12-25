@@ -6,5 +6,6 @@ src/generated/**/*.json text eol=lf
 
 # Keep wrapper scripts runnable on their platform
 gradlew text eol=lf
+*.sh text eol=lf
 *.bat text eol=crlf
 *.jar binary
