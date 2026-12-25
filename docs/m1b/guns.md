@@ -3,7 +3,8 @@
 Code: `combat/gun/**`. Classes: `run/classes/StartingClass`. Numbers live in `GunTuning`; this page
 mirrors it, so change both together. Design: COMBAT_AND_ITEMS §2.1–2.2, TECH §5a.
 
-First playtest uses **Iron's Arms' own seven guns**. Token Stream (our first gun on its API) comes next.
+First playtest uses **Iron's Arms' own seven guns**. Token Stream, our first gun on its
+API, came on 2026-12-25 ([arsenal.md](arsenal.md) §2a).
 
 > **Plan change 2026-11-30, now in code** ([arsenal.md](arsenal.md)). Where this page and arsenal.md
 > disagree, arsenal.md wins. The three changes (COMBAT §2.1–2.2, TECH §9 slice 1a):
@@ -28,7 +29,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 
 | File | Job |
 |---|---|
-| `ArtificeBridge` | **The only class that imports Iron's Arms.** Damage conversion, aim clamp, starter ammo, gun triggers, G gating, test hooks |
+| `ArtificeBridge`, `OwnGuns`, `OwnModifiers` | **The only three classes that import Iron's Arms.** The last two register Token Stream and our modifiers on its API ([arsenal.md](arsenal.md) §2a, §2b). The bridge does the rest: damage conversion, aim clamp, starter ammo, gun triggers, G gating, test hooks |
 | `GunKit` | Gun, bullet and modifier stacks by id; starter flag. No Iron's Arms types in its signatures |
 | `GunTuning` | Ids and numbers below |
 | `GunModule` | Wiring; the `killclaude:starter` data component |
@@ -39,7 +40,7 @@ under `.gradle/irons/`, gitignored). We only read it; nothing of it ships.
 | Rule | How |
 |---|---|
 | **Bullet damage → our pipeline** | `LivingIncomingDamageEvent` at HIGH (above `ZoneRules`). In a combat zone, damage types in the tag `killclaude:converted_in_combat` are cancelled. When a player caused them and the target isn't a player, they're re-issued as `Combat.api().damage(DamageEvent)` with attacker = shooter, direct = the bullet, amount = Iron's Arms' amount |
-| Bullets | Kind `RANGED`, can crit. `sourceId` = the gun's item id. Hit-stop is 1 tick if the gun fires every ≤ 5 ticks (Clockwork Rifle), otherwise 2 |
+| Bullets | Kind `RANGED`, can crit. `sourceId` = the gun's item id. Hit-stop is none if the gun fires every ≤ 2 ticks (Token Stream), 1 tick at ≤ 5 (Clockwork Rifle), otherwise 2 |
 | Modifier side effects | Blackpowder Charge explosions (`explosion`/`player_explosion`), Voltaic Core chains (`indirect_magic`), Soulfire (`irons_artifice:soul`): kind `AREA`, no crit, proc coefficient 0.5, no hit-stop. Without this they'd silently do nothing in a zone |
 | Knockback | Iron's Arms applies its own bullet knockback after `hurt()`. Hit-stop parks it and releases it, so we add none |
 | No friendly fire | Player bullets never hurt players in a zone |

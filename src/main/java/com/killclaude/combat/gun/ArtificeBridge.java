@@ -267,6 +267,11 @@ public final class ArtificeBridge {
         return io.redspace.irons_artifice.item.GunplayManager.tryFire(shooter, direction) == io.redspace.irons_artifice.item.FireOutcome.FIRED;
     }
 
+    /** Starts a reload as if the player pressed the key. */
+    public static void reloadForTest(ServerPlayer player) {
+        io.redspace.irons_artifice.item.GunplayManager.attemptStartReload(player, player.getMainHandItem());
+    }
+
     public static int magazineCapacity(ItemStack gun) {
         return gun.getItem() instanceof GunItem item ? item.magazineCapacity() : 0;
     }

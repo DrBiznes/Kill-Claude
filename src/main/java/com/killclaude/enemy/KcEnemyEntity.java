@@ -210,6 +210,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
                 && CombatZones.isCombatZone(player);
     }
 
+    /** The player it is after, or null. Server only. */
+    public @Nullable Player huntedPlayer() {
+        return this.target;
+    }
+
     /** Nearest living non-spectator player, re-evaluated every 10 ticks; sticky unless another is clearly closer. */
     private void updateTarget() {
         if (!isValidTarget(this.target)) this.target = null;

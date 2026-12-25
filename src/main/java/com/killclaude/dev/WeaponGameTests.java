@@ -198,6 +198,32 @@ public final class WeaponGameTests {
         });
     }
 
+    /** An enemy 60 blocks away ignores a player until that player hurts it. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "weapons_range", timeoutTicks = 80) // alone, so no other test's player is nearer
+    public static void shotEnemySeesFarther(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(16, 70, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        // Straight up, so it stays in a loaded chunk.
+        com.killclaude.enemy.TokenEntity token = com.killclaude.enemy.EnemyEntities.TOKEN.get().create(level);
+        token.setNoGravity(true);
+        token.moveTo(base.getX() + 0.5, base.getY() + 61, base.getZ() + 0.5);
+        level.addFreshEntity(token);
+        helper.runAtTickTime(40, () -> {
+            check(helper, token.huntedPlayer() != player, "it noticed a player at " + token.distanceTo(player) + " blocks");
+            Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, token, KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.RANGED, 1));
+        });
+        helper.runAtTickTime(65, () -> {
+            check(helper, token.huntedPlayer() == player, "hurt from " + token.distanceTo(player) + " blocks, it hunts " + token.huntedPlayer());
+            token.discard();
+            leave(player);
+            helper.succeed();
+        });
+    }
+
     /** Rarity follows the tier table, everything can drop, nothing you carry is offered, and chests give guns with bullets. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)

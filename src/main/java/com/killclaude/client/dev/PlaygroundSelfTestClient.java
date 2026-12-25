@@ -3,6 +3,7 @@ package com.killclaude.client.dev;
 import com.killclaude.dev.PlaygroundSelfTest;
 import com.killclaude.world.Playground;
 import java.util.Locale;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -40,6 +41,9 @@ public final class PlaygroundSelfTestClient {
                     mc.stop();
                 }
                 return;
+            }
+            if (PlaygroundSelfTest.frontCamera() != (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT)) {
+                mc.options.setCameraType(PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
             }
             if (shots >= MAX_SHOTS || ++ticks % EVERY_TICKS != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
