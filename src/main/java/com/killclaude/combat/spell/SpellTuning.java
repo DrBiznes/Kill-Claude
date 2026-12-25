@@ -5,7 +5,8 @@ public final class SpellTuning {
     private SpellTuning() {}
 
     public static final double BOLT_SPEED = 1.1;
-    public static final int BOLT_LIFE = 40;
+    /** Ticks a bolt flies: 66 blocks, so a wand can answer anything that can see you (enemies notice at 48). */
+    public static final int BOLT_LIFE = 60;
     public static final double BOLT_HIT_INFLATE = 0.3;
 
     // Spark Wand (Shock)

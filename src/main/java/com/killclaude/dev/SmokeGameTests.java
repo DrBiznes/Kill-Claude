@@ -15,6 +15,8 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.physics.PhysicsTuning;
+import com.killclaude.physics.GrabController;
 import com.killclaude.world.ArenaSession;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -68,6 +70,8 @@ public final class SmokeGameTests {
     private static final BlockPos SABLE_TANK = new BlockPos(72, 100, 8);
     /** In the arena dimension (a combat zone), inside the arena's bounds so the player is not sent back to its spawn. */
     private static final BlockPos SABLE_WALKWAY = new BlockPos(-6, 90, -1);
+    /** In the arena dimension, clear of the arena and of the walkway. */
+    private static final BlockPos SABLE_TOOLS = new BlockPos(40, 110, 40);
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", timeoutTicks = 900)
@@ -511,6 +515,125 @@ public final class SmokeGameTests {
     }
 
     /** One block turned into a loose body. */
+    /**
+     * M1c slices 1 and 2 (COMBAT §2.7a), in the arena dimension because damage only counts in a
+     * combat zone. A fake player grabs a crate with Tool Use and it must come to the hold point; the
+     * throw must hurt a Token through the pipeline, as a capped {@code PHYSICS} hit credited to the
+     * thrower; an iron block is too heavy to grab; and walking into a crate must slide it.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = SABLE, timeoutTicks = 300)
+    public static void sableToolUse(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel level = server.getLevel(KcIds.ARENA);
+        check(helper, level != null, "arena dimension missing");
+        String owner = "test/tool_use";
+        PhysicsRegistry.remove(level, owner);
+        BlockPos min = SABLE_TOOLS;
+        keepLoaded(level, min, true);
+        for (BlockPos pos : BlockPos.betweenClosed(min.offset(-3, -2, -3), min.offset(18, 6, 7))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        for (BlockPos pos : BlockPos.betweenClosed(min.offset(-1, -1, 0), min.offset(15, -1, 4))) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
+
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        UUID id = player.getUUID();
+        Vec3[] stand = {new Vec3(min.getX() + 1.5, min.getY(), min.getZ() + 2.5)};
+        // Where the player looks. Set every tick: a player with no client behind it does not keep its rotation.
+        Vec3[] aim = {stand[0].add(8.0, 1.62, 0.0)};
+        player.teleportTo(level, stand[0].x, stand[0].y, stand[0].z, Set.of(), -90f, 0f);
+        player.hasChangedDimension();
+        helper.onEachTick(() -> {
+            if (player.hasDisconnected() || player.isRemoved()) return;
+            player.doTick();
+            player.setPos(stand[0]);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, aim[0]);
+        });
+        AtomicInteger physicsHits = new AtomicInteger();
+        double[] physicsDamage = {0};
+        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
+            if (ctx.owner().getUUID().equals(id) && ctx.damage() != null && ctx.damage().kind == DamageEvent.Kind.PHYSICS) {
+                physicsHits.incrementAndGet();
+                physicsDamage[0] = ctx.damage().amount;
+            }
+        });
+
+        UUID crate = block(level, min.offset(6, 0, 2), Blocks.OAK_PLANKS, owner);
+        check(helper, crate != null, "Sable assembled no crate");
+        helper.runAtTickTime(5, () -> {
+            aim[0] = SableBridge.position(level, crate);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, aim[0]);
+            check(helper, GrabController.grab(player), "Tool Use did not grab a crate 5 blocks away, mass " + SableBridge.mass(level, crate));
+            check(helper, crate.equals(GrabController.held(player)), "the player does not hold the crate after a grab");
+        });
+        helper.runAtTickTime(10, () -> aim[0] = player.getEyePosition().add(8.0, 0.0, 0.0));
+        helper.runAtTickTime(45, () -> {
+            Vec3 point = player.getEyePosition().add(player.getLookAngle().scale(PhysicsTuning.HOLD_DISTANCE));
+            Vec3 at = SableBridge.position(level, crate);
+            KillClaude.LOGGER.info("[smoke] tool use: held crate at {}, hold point {}, gap {}", at, point, at.distanceTo(point));
+            check(helper, at.distanceTo(point) < 0.6, "the held crate is " + at.distanceTo(point) + " from its hold point");
+        });
+        LivingEntity[] token = {null};
+        float[] healthBefore = {0};
+        helper.runAtTickTime(58, () -> {
+            Entity made = BuiltInRegistries.ENTITY_TYPE.get(KcIds.TOKEN).create(level);
+            check(helper, made instanceof LivingEntity, "could not create a Token");
+            // Far enough that it cannot walk into the held crate before the throw.
+            made.moveTo(min.getX() + 12.5, min.getY(), min.getZ() + 2.5, 90f, 0f);
+            level.addFreshEntity(made);
+            token[0] = (LivingEntity) made;
+        });
+        helper.runAtTickTime(59, () -> {
+            aim[0] = token[0].getBoundingBox().getCenter();
+            healthBefore[0] = token[0].getHealth();
+        });
+        helper.runAtTickTime(62, () -> {
+            // Over its head: the crate drops on the way, and one aimed at a small enemy's middle skids along the floor first.
+            aim[0] = token[0].position().add(0.0, 1.5, 0.0);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, aim[0]);
+            check(helper, GrabController.launch(player), "launch found nothing held");
+            check(helper, GrabController.held(player) == null, "the crate is still held after the launch");
+        });
+        helper.runAtTickTime(63, () -> KillClaude.LOGGER.info("[smoke] tool use: thrown crate speed {}", SableBridge.velocity(level, crate)));
+        helper.runAtTickTime(90, () -> {
+            float lost = healthBefore[0] - token[0].getHealth();
+            KillClaude.LOGGER.info("[smoke] tool use: token lost {} HP to the crate, {} PHYSICS hits credited to the thrower, last amount {}",
+                    lost, physicsHits.get(), physicsDamage[0]);
+            check(helper, lost > 0.5f, "the thrown crate did not hurt the Token (lost " + lost + ")");
+            check(helper, lost <= PhysicsTuning.DAMAGE_CAP_ENEMY + 0.01, "the crate took " + lost + " HP, over the cap");
+            check(helper, physicsHits.get() >= 1, "the hit was not credited to the thrower as a PHYSICS hit");
+            token[0].discard();
+            PhysicsRegistry.remove(level, owner);
+        });
+
+        UUID[] iron = {null}, pushed = {null};
+        helper.runAtTickTime(95, () -> iron[0] = block(level, min.offset(5, 0, 2), Blocks.IRON_BLOCK, owner));
+        helper.runAtTickTime(105, () -> {
+            aim[0] = SableBridge.position(level, iron[0]);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, aim[0]);
+            double mass = SableBridge.mass(level, iron[0]);
+            boolean grabbed = GrabController.grab(player);
+            KillClaude.LOGGER.info("[smoke] tool use: iron block mass {}, grabbed {}", mass, grabbed);
+            check(helper, mass > PhysicsTuning.DRAG_MASS, "an iron block weighs " + mass + ", not over the drag limit: pick a heavier test block");
+            check(helper, !grabbed, "Tool Use grabbed an iron block alone");
+            PhysicsRegistry.remove(level, owner);
+        });
+
+        double[] startX = {0};
+        helper.runAtTickTime(110, () -> pushed[0] = block(level, min.offset(4, 0, 2), Blocks.OAK_PLANKS, owner));
+        helper.runAtTickTime(125, () -> startX[0] = SableBridge.position(level, pushed[0]).x);
+        // Walk at the crate: 0.12 blocks a tick, a slow walk, until the player's front is where the crate's face was.
+        for (int tick = 126; tick <= 146; tick++) helper.runAtTickTime(tick, () -> stand[0] = stand[0].add(0.12, 0.0, 0.0));
+        helper.runAtTickTime(175, () -> {
+            double moved = SableBridge.position(level, pushed[0]).x - startX[0];
+            KillClaude.LOGGER.info("[smoke] player push: the crate slid {} blocks, player at x {}", moved, stand[0].x - min.getX());
+            check(helper, moved > 0.3, "walking into a crate moved it only " + moved);
+            PhysicsRegistry.remove(level, owner);
+            server.getPlayerList().remove(player);
+            keepLoaded(level, min, false);
+            helper.succeed();
+        });
+    }
+
     private static UUID block(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.Block block, String owner) {
         level.setBlock(pos, block.defaultBlockState(), 3);
         return PhysicsRegistry.track(level, owner, SableBridge.assemble(level, pos, pos, pos, null));

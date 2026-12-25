@@ -27,11 +27,19 @@ public final class KillClaude {
         KitModule.init(modBus);
         GunModule.init(modBus);
         com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
+        com.killclaude.items.ItemModule.init(modBus);
+        com.killclaude.combat.loot.WeaponLootModule.init(modBus);
         EnemyModule.init(modBus);
-        PhysicsModule.init();
+        PhysicsModule.init(modBus);
         ArenaModule.init(modBus);
+        com.killclaude.rooms.RoomsModule.init(modBus);
+        com.killclaude.rooms.block.RoomBlocks.init(modBus);
+        com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
+        com.killclaude.run.RunManager.init();
+        com.killclaude.dev.RunSelfTest.init();
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         LOGGER.info("Kill Claude loaded");
     }
 }

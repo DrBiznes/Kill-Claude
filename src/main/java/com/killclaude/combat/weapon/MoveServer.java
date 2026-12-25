@@ -104,6 +104,11 @@ public final class MoveServer {
         sync(player, s);
     }
 
+    /** Hanging on a Hookshot grip gives the air jumps back, as landing does. The client refills its own. */
+    public static void refillAirJumps(ServerPlayer player) {
+        KitServer.refillAirJumps(player);
+    }
+
     public static int extraAirJumps(ServerPlayer player) {
         State s = STATES.get(player.getUUID());
         return s == null ? 0 : s.extraJumps;

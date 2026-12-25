@@ -155,18 +155,21 @@ pipeline-only damage in combat zones, weapons as items, arena stash, module owne
 |---|---|
 | `SableBridge` | The only class that imports `dev.ryanhcode.sable.*`. It assembles, removes, applies impulses and forces, adds joints, and answers "which body is this entity on?" |
 | `PhysicsRegistry` | Maps an owner string (room id; `playground/...` today) → body ids. Removing an owner removes its bodies, those of owners under it, and stops their platforms. Memory only |
-| `BodyAssembler` | Reads body, joint and path markers from a stamped room and builds the bodies through the bridge |
+| `BodyAssembler` | Reads body, joint and path markers from a stamped room and builds the bodies through the bridge: blocks into a body, mass, hinge, path. `remove` takes a room's bodies out again (built 2026-12-01) |
 | `KinematicMover` | Drives authored platforms along paths, before every physics substep. A path is a function of time (`shuttle`, `turntable`, `hold`); the platform is a normal body steered by `SableBridge.drive`, because Sable has no kinematic bodies for world space |
-| `GrabController` | Tool Use's server-side hold spring, launch and shove (COMBAT §2.7a) |
-| `PhysicsDamage` | Turns body–entity impacts into a capped `DamageEvent` (kind `PHYSICS`), crediting the last launcher |
-| `PlayerPush` | Applies a small impulse when a player walks into a loose body |
+| `GrabController` | Tool Use's server-side hold spring, launch and shove (COMBAT §2.7a). The hold runs before every physics substep, after the platforms |
+| `ToolUseItem` | The item: an `ActionItem` that maps RMB and LMB onto `GrabController`. Registered by `PhysicsModule` |
+| `PhysicsDamage` | Every game tick: a fast loose body overlapping a living entity becomes a capped `DamageEvent` (kind `PHYSICS`), credited to whoever launched, shoved or holds it. It polls boxes; Sable's collision callbacks are per block type and do not report entities |
+| `PlayerPush` | Every game tick: a walking player puts a small impulse into each light body in the way. Sable makes bodies solid to players but does not let players move them |
+| `PhysicsTuning` | Every number of the above, in one file |
 
 - **Everything server-side.** Clients get Sable's own sync. We send no custom packets for physics.
 - **Room fit.** `PuzzleController.reset()` calls `PhysicsRegistry.reset(room)` before the room's
   own reset, then `BodyAssembler` rebuilds the bodies.
-- **Tests.** A GameTest per physics room:
-  - stamp the room, simulate 30 s, and assert every body stays in the room's bounds;
-  - reset and assert the body count matches the template.
+- **Tests.** One GameTest, `roomPhysicsSim` (`gradlew roomSim`), over every baked room with bodies:
+  - stamp the room, simulate 30 s, and assert every body stays in the room's bounds and its
+    sweep volume, and that a driven body reaches the far end of its path;
+  - reset and assert every body is back.
 
 ## 6. Rooms
 
@@ -189,11 +192,16 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
   path markers plus a sweep volume. `BodyAssembler` (§5b) builds them when the room is stamped.
   Each body marker carries its mass, whatever it is built from.
 - Build commands (the agent harness, ROOM_KIT §11): `gradlew roomNew`, `roomBake`, `roomShots`,
-  `roomSim`, `roomCheck`.
+  `roomSim`, `roomCheck`. `roomBake [-Proom=<id>] [-Player=<layer>]`, `roomShots [-Proom=<id>]` and `roomSim [-Proom=<id>]` exist so far.
+- **`gradlew runData` is the room bake.** The mod has no other datagen. The bake writes into
+  `src/generated/resources/` itself; datagen's own output folder is `build/datagen-out/` (ROOM_KIT §9a).
+- **Room code layout:** `rooms` itself holds what runs in play (`RoomLibrary`, `RoomStamper`,
+  `RoomCommands`). The authoring side is in `rooms/kit`, `rooms/shell`, `rooms/def`,
+  `rooms/content` and `rooms/bake`, and runs only in the bake.
 - **Playtests use the playground**, a flat dev world where every test action is a button
   (`gradlew runPlayground`, [dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Anything the user is meant to
   playtest gets a playground button in the same slice; the commands below are wiring.
-- Dev commands: `/killclaude room load <id>`, `room reset`, `room edit`, `room patch save`,
+- Dev commands (built so far for rooms: `room load`, `room markers`, `room wave`): `/killclaude room load <id> [layer]`, `room reset`, `room edit`, `room patch save`,
   `room note`, `room markers`, `layer gen <n> <seed>`, `run start`, `run skip`,
   `give item <id>`, `ai dryrun <checkpoint>` (prints the prompt and response without playing).
 
@@ -251,10 +259,10 @@ to run through. What is left of M1b and M1c is done alongside, in the order the 
 | 1. Iron's Arms dependency, bullet damage → pipeline, aim clamp, starter ammo, `ON_SHOT`/`ON_RELOAD`/`ON_EMPTY`, G gated on room clear, classes `duelist`/`gunslinger` (`engineer` removed with the Repeater) via `/killclaude arena <class>`, `/killclaude arena give guns\|ammo\|modifiers\|item`, armour → `DAMAGE_REDUCTION`, `combat/kit` → `combat/weapon` | **Done 2026-11-21, awaiting playtest** ([m1b/guns.md](m1b/guns.md)) |
 | 1a. Plan change 2026-11-30: lock the modifier screen in every zone (drop the "room clear" rule), remove `arena give modifiers` from play kits, first gun builds as baked modifier sets, rename class → starting set in code and commands | **Done 2026-11-30, awaiting playtest**: mixin lock, 30 builds, `run/kits/StartingSet` ([m1b/arsenal.md](m1b/arsenal.md)) |
 | 1b. The arsenal: action-item input path, Chakram, 2 grenades, 5 wands, 3 spellbooks, 4 scrolls, Blade combo feel (no pips) | **Done 2026-11-30, awaiting playtest** ([m1b/arsenal.md](m1b/arsenal.md)) |
-| 2. Token Stream (our first gun on the API, own art) | After 1a |
+| 2. Token Stream (our first gun on the API, own art) | **Built 2026-12-25, awaiting playtest**, with 5 modifiers of ours, 10 more builds, weapon loot tiers and the Reroll Shrine. Art is a scripted placeholder ([m1b/arsenal.md](m1b/arsenal.md) §2a, §2b, §12) |
 | 3. Chakram (Chakram set) | Done in 1b |
 | 4. Spark Wand, a spellbook, Pulse and Interrupt scrolls (Wand set; Interrupt in every starting set) | Done in 1b (more than planned) |
-| 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | — |
+| 5. Hotfix, Patch, 3 accessories, Heart Container + Piece | **Done 2026-12-25, awaiting playtest**, with the Hookshot, 11 passives and Tokens ([m2b/items.md](m2b/items.md)) |
 | 6. Slam, Wall Kick, Leap + `arena grant` | — |
 
 **M1c progress** (started early, 2026-11-30, because the user wanted to play with Sable):
@@ -262,10 +270,42 @@ to run through. What is left of M1b and M1c is done alongside, in the order the 
 | Slice | Status |
 |---|---|
 | 0. Sable dependency (2.0.6, NeoForge 21.1.266). `physics/SableBridge`: assemble, hinge to world, remove, add velocity, readout. Test props in the playground's physics yard (crate, iron block, 2x2x2, stack, beam, brick wall, hinged seesaw, Sable's jenga). GameTest `sableCrateFalls`. M1/M1b smoke test still passes with Sable installed | **Done 2026-11-30, awaiting playtest** ([dev/PLAYGROUND.md](dev/PLAYGROUND.md), findings in [research/SABLE.md](research/SABLE.md) §7) |
-| 1. `PlayerPush`, physics damage | After M1b |
-| 2. Tool Use tool (`GrabController`) | — |
+| 1. `PlayerPush`, physics damage (`PhysicsDamage`, kind `PHYSICS`) | **Done 2026-12-01, awaiting playtest.** GameTest `sableToolUse` |
+| 2. Tool Use tool (`ToolUseItem`, `GrabController`): grab, hold, throw, shove | **Done 2026-12-01, awaiting playtest**: playground Physics console, **Tool Use** then **Crate** and **Targets**. GameTest `sableToolUse`, self-test `KC_SELFTEST_ONLY=physics`. Rules and numbers as built: COMBAT §2.7a |
 | 3. `KinematicMover`, `PhysicsRegistry`, body mass override. Playground platform yard: shuttle, lift, turntable, cargo, Tokens on the shuttle, float test. The room kit's Sable questions answered, with GameTests `sableMassOverride`, `sablePlatformCarries`, `sableTurntableTurns`, `sableWalkerOnBody`, `sableBuoyancy` | **Done 2026-11-30 (ahead of 1 and 2), awaiting playtest** (answers in [research/SABLE.md](research/SABLE.md) §7a) |
-| 4. The three test rooms as playground stations (Tool Use puzzle, tool-free room, platform arena with loose cover) | After 1 and 2 |
+| 4. The three test rooms (Tool Use puzzle, tool-free room, lift arena with loose cover), as kit rooms on the Rooms console | **Done 2026-12-01 with ROOM_KIT step 5b, awaiting playtest**: `dev/phys_tool`, `dev/phys_push`, `dev/phys_arena` |
+
+**M2b progress** (2026-12-25): layer 1 is playable from start to finish on both maps with all six wings, **built and
+robot-tested, awaiting the first playtest**. What was built differently: [FIRST_PLAYABLE.md](FIRST_PLAYABLE.md) §8 and
+ROOM_KIT §14. Left over: alternate rooms, tuning after the playtest.
+
+**M2a progress** (started 2026-11-30, alongside M1b and M1c as planned; steps are ROOM_KIT §12,
+and ROOM_KIT §0 lists exactly what exists):
+
+| Step | Status |
+|---|---|
+| 1. Canvas, `.nbt` writer, datagen bake (`gradlew roomBake`), `/killclaude room load` | **Done 2026-11-30.** GameTest `roomSpecimenStamps` |
+| 2. Onboarding kit v0 and the flat renders | **Done 2026-11-30.** The wall module follows the user's reference builds (ROOM_KIT §2c-1) |
+| 3. Shell generator and the specimen room | **Done 2026-11-30. First look 2026-11-30:** the walls got a dark infill in the white frame, the props stand for now (ROOM_KIT §0) |
+| 4. Photo mode, Nucleation spike | **Done 2026-11-30.** `gradlew roomShots` (`dev/RoomShots`). The spike is docs-only: [research/NUCLEATION.md](research/NUCLEATION.md) |
+| 5. Bespoke API and markers, metadata, validator, the M1 arena as a room | **Done 2026-11-30. Playtested 2026-11-30:** too big at 53 wide, now 47 |
+| 5b. Physics pieces | **Done 2026-12-01, awaiting playtest.** Body, hinge and path markers, `rooms/def/Phys` (crate, weight, loose cover, lift, shuttle, seesaw), `physics/BodyAssembler`, reset on the review pad, the physics validator group, `gradlew roomSim` (GameTest `roomPhysicsSim`). What is and is not built: ROOM_KIT §5a "As built" |
+| 6. Rough second kit and the collision rule | **Done 2026-11-30.** Workshop greybox (`rooms/kit/WorkshopKit`), `-Player`, `skins.png`, the re-skin check (`rooms/bake/Reskin`), GameTest `roomSkinsCollideAlike`. Awaiting the user's look at both skins: Rooms console |
+| 7–8. Connectors, harness | Not started |
+
+- **The Onboarding hall is handcrafted, not generated** (user, 2026-11-30; ROOM_KIT §6). Claude
+  builds it in code in the main session, as a bespoke file without the shell generator; the user
+  edits it in-game through patches. That is M2b work, and the patch commands move ahead of it.
+- **Rooms will be written by cheaper Opus agents** once the kit, the validator and the wing briefs
+  exist (user, 2026-11-30; ROOM_KIT §11).
+- **The collision rule covers everything a player can reach** (user, 2026-11-30; ROOM_KIT §5), so
+  a room's shape is the same in every skin and a kit only chooses materials and what sits behind
+  glass. Shape choices roll on a seed without the layer type in it.
+- **The Nucleation experiment is not to be run** (user, 2026-11-30).
+- **Sable is a first-class priority** (user, 2026-12-01): physics should be used often and in many
+  different ways, so physics support goes ahead of the rest of the room kit. Order from here:
+  M1c slices 1 and 2 (done), then ROOM_KIT step 5b (physics pieces, body markers, `roomSim`) and
+  M1c slice 4 (the three test rooms, as kit rooms) (both done 2026-12-01), then ROOM_KIT step 7.
 
 ## 9a. Super stretch (only after the main game is finished and polished)
 

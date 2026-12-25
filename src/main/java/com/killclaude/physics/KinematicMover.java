@@ -186,9 +186,10 @@ public final class KinematicMover {
             Platform platform = entry.getValue();
             platform.seconds += seconds;
             Vec3 target = platform.home.add(platform.path.offset(platform.seconds));
-            // Twice the path's own top speed is enough to catch up after a knock without a visible snap.
+            // Twice the path's own top speed, and a little for those that stay put, is enough to catch up after a knock
+            // without a visible snap.
             boolean alive = SableBridge.drive(level, entry.getKey(), target, platform.path.yaw(platform.seconds), seconds,
-                    platform.path.topSpeed() * 2.0 + 0.5, platform.path.topSpin() * 2.0 + 0.5);
+                    platform.path.topSpeed() * 2.0 + 1.0, platform.path.topSpin() * 2.0 + 0.5);
             if (!alive) it.remove();
         }
     }

@@ -1,9 +1,13 @@
-# First Playable: Layer 1 (v0.1)
+# First Playable: Layer 1 (v0.2)
 
 Written 2026-12-25 from the user's ask: a basic single-layer version of the game to run through a
 few times, levels first, with variations, plus items and weapons. This is the build spec for
 **M2b** (TECH §9). Level rules are in [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §2, the building
 method in [ROOM_KIT.md](ROOM_KIT.md). Names and numbers are first guesses.
+
+> **Status 2026-12-25: built and robot-tested, not yet played by a person.** Both maps, all six
+> wings, the run loop and the exam exist. Start one from the white **Play a run** console in the
+> playground. §8 lists what differs from this spec, and what to look for in the first playtest.
 
 ## 1. What you play
 
@@ -97,8 +101,8 @@ Each part has a fallback, so nothing waits for anything else.
 | Work | Needed for the first playable | Until it lands |
 |---|---|---|
 | **Levels** | Everything in §2–§4, the run loop, Pacer v0 (waves, need-based health and ammo), `PlayerPush` | — |
-| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency | Chests give weapons, spells, vanilla food and ammo, which exist |
-| **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
+| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency. **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)) | Chests give weapons, spells, vanilla food and ammo, which exist |
+| **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus. **Built 2026-12-25** ([m1b/arsenal.md](m1b/arsenal.md) §12) | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
 | **Enemies** | Elite versions without a new model | Plain enemies with more HP |
 
 **Where they meet.** These are the only shared points, so the work can go on side by side:
@@ -127,8 +131,46 @@ Steps refer to ROOM_KIT §12.
 maps, with no soft-lock, no leftover blocks or bodies from the last run, and your inventory
 restored after each. A GameTest builds many seeds and checks that every wool can be reached.
 
+`gradlew runRunSelfTest` plays runs from start to finish that way (`dev/RunSelfTest`), and the GameTests
+`levelsAreSound` and `everySeedDealsThreeWings` check the levels themselves. The robot is teleported
+from place to place, so whether a jump is fair or a fight is fun still needs a person.
+
 ## 7. Not in this slice
 
 New enemies, the real Guardian, the shop's stock, layers 2 and up, the Lobby, the hijack pass,
 any AI model calls. The shop and shrine have their places in the maps; the shrine works once
 weapon tiers land, the shop comes in M3.
+
+## 8. As built (2026-12-25)
+
+Design calls made while building. All are easy to change.
+
+| Spec said | Built | Why |
+|---|---|---|
+| Load Test: Seesaw, Domino, Barge, tilting floor | Hold a plate with a crate, use a crate as a step, carry one across on a ferry, then three plates at once with Tokens in the way | A tilting floor and falling dominoes can settle unsolvable. Every room here has a reset, and plates stay down |
+| The Greenhouse is flooded and drained | Three valves, each raises the water | Draining can strand a player |
+| Host Tower lifts | They take you there at once, like the wing lifts | A moving lift through a 90-block tower was not worth the wait |
+| Campus: 10 points of interest | 12, about 60% live per run | |
+| Line of Sight ends in a room whose floor falls away | You fight three waves on that floor first. Then it goes, ring by ring from the outside, and you leave by the ceiling anchors. Falling puts you back on the entrance ledge | The floor has to matter before it is worth losing. The Hookshot stays with you for the rest of the run |
+| Shop | A place for it, no shop | M3 |
+| Shrine | The Reroll Shrine block, priced in Tokens | Built by the weapons work |
+
+**What changes between runs:** the map, which three wings are open and where the sealed ones sit,
+live points of interest, chest contents, the move in the big chest, and enemy mixes. Rooms inside a
+wing do not have alternates yet.
+
+**Rules that hold everywhere**
+- A pit or ledge you cannot get out of puts you back on safe ground after two seconds.
+- Playing alone, your first death is forgiven (**Second Draft**) and the next ends the run. In a party
+  you come back when a room is cleared, and the run ends when everyone is down.
+- Leaving is a button on the entry pad, pressed twice. It works at any time in the run.
+- Your own inventory is put away at the start and returned on every way out.
+
+**What to look for in the first playtest**
+1. Time per run on each map (target 12 and 15 minutes), and whether you want to go again.
+2. Moving Parts: is riding the shuttle, lifts and turntable smooth, and are the gaps fair?
+3. Load Test: is it clear what each crate is for, without a sign?
+4. The Campus: is crossing it fun or a walk? Do the zip lines and launch pads land you well?
+5. Line of Sight: is going from anchor to anchor fun, or is letting go and firing again too fast?
+6. Fights: too few, too many, or too long? Token, Cursor and Spinner carry the whole layer.
+7. Frame rate on the Campus with your usual shaders and view distance.

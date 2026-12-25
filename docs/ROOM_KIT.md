@@ -2,7 +2,7 @@
 
 How levels get built: rooms, halls, open fields, buildings and connectors. This doc is the full
 design behind [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §8 and [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) §6.
-Nothing here is built yet; §12 is the build order.
+§12 is the build order; §14 says what exists.
 
 **v0.2 (2026-12-25, proposed by Claude at the user's request, awaiting the user's review).** v0.1 generated every
 room's walls from a kit of wall bays and let a room file decorate the result. That was a plan for
@@ -689,7 +689,8 @@ up, the physics rooms wait and the rest of the order still stands.
     body that holds still: yes** (GameTests). On the moving shuttle three Tokens stayed aboard and bit the player (self-test,
     one run); whether such fights are fair needs a playtest.
   - Does buoyancy work (the *Barge* room, ROOMS §5a)? **Yes**: wood floats, iron sinks (GameTest).
-  - Does the hookshot hit and hold a moving body? Still open; it waits for the Hookshot item (M2b).
+  - Does the hookshot hit and hold a moving body? **Yes** (2026-12-25, robot with the real client in Line of
+    Sight): it bites an anchor on a shuttle's mast, rides along and lands on the deck.
 - **Limits M1c found, which level building must respect** (research/SABLE.md §7a):
   - Rooms with bodies must sit within a few thousand blocks of the dimension's origin: Sable
     simulates in 32-bit floats. The layout's placement offsets have to respect this.
@@ -701,3 +702,49 @@ up, the physics rooms wait and the rest of the order still stands.
 - **Reachability for tools** (§9b): how far to take the movement model.
 - **Where room-authoring code lives in the jar.** It sits in `rooms` for now and is unused at
   runtime. A separate source set would keep it out of the shipped jar.
+
+## 14. What exists (kept up to date)
+
+**Levels (2026-12-25).** Layer 1 is built with the v0.2 method, with these differences from the plan above:
+
+| Plan | As built |
+|---|---|
+| Bake each space to `.nbt` | Levels are sculpted by seeded code when first needed (0.1–3 s, off the server thread) and stamped at fixed plots in the run dimension. Nothing big is committed, and between runs only changed blocks are put back. `.nbt` stays for box rooms |
+| Headless textured renderer | Dropped. `gradlew roomShots -Proom=level:<id>` takes real client pictures of a level's cameras in about a minute, also in a cloud session |
+| Wings chained from rooms by the layout | Each sealed wing is authored whole as one site |
+| Validator in the bake | `LevelChecks` walks the level like a player (2 up, 4 across, plus lifts, ladders, water, authored routes) and fails on a chest, wool or fight nobody can reach, or a place nobody can leave |
+
+| Package | Holds |
+|---|---|
+| `rooms/sculpt` | `Volume` (sparse blocks), `Sdf` shapes, `Noise`, `Sculpt` (fill, carve, paint, stairs, signs, connect) |
+| `rooms/style` | `Onb` (Onboarding palette, trees, lamps, lab pieces), `Halls` (sealed rooms, gates, lifts, platforms, crates, plates, tanks) |
+| `rooms/level` | `Site` (what a level is: portals, fights, chests, bodies, controllers), `Levels`, `SiteStamper`, `LiveSite` (one level during a run), `Reachable`, `LevelChecks` |
+| `rooms/content/onboarding` | `Plateau`, `Campus`, `DropTower`, `Greenhouse`, `MovingParts`, `Containment`, `LoadTest`, `LineOfSight`, `StartingPedestals` |
+
+Stamp cost: the Campus takes about 10 s the first time in a world, then 1–2 s. Physics bodies exist only
+within 64 blocks of a player, because Sable needs their chunks ticking. **Take a body away before its chunks
+unload** (`LiveSite.someoneMoved`): otherwise Sable stores it and brings it back later, on top of the new
+one, and the two push each other off their paths. Strays are removed by name, and a platform stuck off its
+path for three seconds is put back with a `[levels] ... was stuck` warning in the log.
+
+**Hookshot crossings** are declared with `site.hook(id, from, land, anchors...)`. That makes them a route for the
+reachability check, and `LevelChecks` tests that each anchor is in range and in sight, that the pull has room for
+a player, and that the last one hangs over the landing. The robot then does every one with the real item.
+
+To add a wing: write its class in `rooms/content/onboarding`, register it in `Levels` and `Wings`, add
+its lang keys, give it `camera(...)`s, then run `roomShots`, the GameTests and `runRunSelfTest`.
+
+**From v0.1 (branch `m2a-room-kit`, merged 2026-12-25).** The user's earlier room kit was finished
+through step 5b before this version was written, and most of it is still what we need:
+
+| Kept and used | Where |
+|---|---|
+| Player push, physics damage, Tool Use, body assembler | `physics/PlayerPush`, `PhysicsDamage`, `ToolUseItem`, `BodyAssembler` |
+| Real-client photo mode, dev test rooms, `roomSim` | `dev/RoomShots`, `rooms/content/dev`, `dev/RoomGameTests` |
+| `.nbt` bake with validator for box-shaped rooms | `rooms/bake`, `rooms/def` |
+
+| Retired by v0.2, still in the tree for the dev rooms | Where |
+|---|---|
+| Wall bays, layer kits, shell generator, re-skin check | `rooms/kit`, `rooms/shell`, `rooms/bake/Reskin` |
+
+New levels use none of the retired parts.

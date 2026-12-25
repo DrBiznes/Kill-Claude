@@ -1,4 +1,4 @@
-# M1b — The arsenal: locked guns, 30 builds, thrown weapons, spells, Blade feel
+# M1b — The arsenal: locked guns, 40 builds, thrown weapons, spells, Blade feel
 
 Started 2026-11-30. Claude directs this part (user's call). Design source: COMBAT_AND_ITEMS §2.2–2.4.
 Where this page and an older plan disagree, this page wins and COMBAT has been updated to match.
@@ -12,8 +12,9 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
    - for our pre-built guns everywhere, so a build can't be unpicked in the hub or survival.
    A survival player's own Iron's Arms guns outside a zone still open normally: we are a guest in
    their modpack. G shows an action-bar line instead.
-2. **Builds only use Iron's Arms' own modifiers for now.** No `GunModifier` of ours yet.
-3. **30 builds** (§2). They replace the "12 builds" target; our own guns on the API come later.
+2. **Builds used only Iron's Arms' own modifiers at first.** Since 2026-12-25 five are ours (§2b).
+3. **40 builds** (§2): the first 30 replaced the "12 builds" target, and 10 more came with our own gun
+   and modifiers (2026-12-25).
 4. **Excluded modifiers** (not in any build): Breaching Shell (breaks room blocks), Venom Capsule
    (poison does nothing in zones until our statuses exist), Bloodletting Tip (its health cost is
    cancelled in zones, so it would be free damage), Bayonet (its melee is vanilla damage, cancelled in
@@ -47,7 +48,8 @@ Baking fills the gun's own modifier container exactly the way the screen does (s
 patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 `combat/gun/GunBuilds` (`GunBuild` records). Stack component `killclaude:gun_build` = build id.
 
-Rarity = modifier count: Common 1, Uncommon 2, Rare 3, Legendary 4+. Name colour is the vanilla
+Rarity = modifier count, with a modifier of ours counting as two: Common 0–1, Uncommon 2, Rare 3,
+Legendary 4+. Name colour is the vanilla
 rarity colour (white, yellow, aqua, magenta).
 
 | # | Build | Frame | Baked modifiers | Rarity | Reads as |
@@ -82,8 +84,51 @@ rarity colour (white, yellow, aqua, magenta).
 | 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Legendary | Pull them in, then blow them up |
 | 29 | Edge Case | Blackpowder Revolver | Trick Bullet ×2, Voltaic Core, Hair Trigger | Legendary | Six ricochets, each chaining |
 | 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Legendary | Everything, at full auto |
+| 31 | Token Stream | **Token Stream** | none | Common | The plain SMG (§2a) |
+| 32 | Verbose Mode | **Token Stream** | Scattershot, Buffer Spring | Uncommon | Even more bullets |
+| 33 | Keep-Alive | **Token Stream** | **Cache Hit** | Uncommon | Kills keep it firing |
+| 34 | Remote Call | Musket | **Far Lookup** | Uncommon | Better the farther away you are |
+| 35 | Final Answer | Six Shooter | **Stop Sequence** | Uncommon | Count to six |
+| 36 | Cold Start | Blackpowder Revolver | **First Token**, Frozen Jacket | Rare | A freezing opener after each reload |
+| 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Rare | Wildly uneven damage |
+| 38 | Edge Network | Arquebus | **Far Lookup**, Scope | Rare | Four long shots |
+| 39 | Stream of Consciousness | **Token Stream** | **Cache Hit**, **High Temperature**, Voltaic Core | Legendary | Chaining, uneven, rarely stops |
+| 40 | Full Stop | Arquebus | **First Token**, **Stop Sequence**, Steel Core | Legendary | Four shots: ×2, ×1, ×1, ×3 |
+
+Bold = ours.
 
 The starter revolver of the Revolver set stays the plain frame with the `starter` flag (never runs out).
+
+## 2a. Token Stream, our first own gun (2026-12-25)
+
+An SMG on Iron's Arms' API (`GunProfile` + `GunItem`), registered by us: `combat/gun/OwnGuns`, numbers
+in `OwnTuning`. Weak, fast and wide.
+
+| | |
+|---|---|
+| Damage | 3.5 a bullet (a Token has 12 HP: 4 bullets) |
+| Fire delay | 2 ticks, automatic: 35 damage a second while everything hits |
+| Spread | 4°, so it is a close-range gun on any map |
+| Magazine, reload | 30 rounds (3 s of fire), 1.5 s |
+| Modifier slots | 6, for our builds only |
+| Hit-stop | None. A stop on every hit at this rate would freeze the target for good |
+
+The model, texture and animations are **placeholders written by `art/scripts/token_stream.py`**: a white
+body with a teal vent. No Blockbench was used. Replace the generated files with a real model later.
+
+## 2b. Our own modifiers (2026-12-25)
+
+`GunModifier`s registered by us in `combat/gun/OwnModifiers`. Like the others they are only ever baked
+into builds: their items (`killclaude:<id>_modifier`) are in no loot table. Bullets carrying one leave a
+teal trail.
+
+| Modifier | Does |
+|---|---|
+| High Temperature | Each shot does a random 50–200% damage |
+| First Token | The first shot of a full magazine does double damage |
+| Stop Sequence | The last shot in the magazine does triple damage |
+| Far Lookup | +2.5% damage for every block past 12, up to +100% at 52 blocks |
+| Cache Hit | A kill puts 3 rounds back in the magazine |
 
 ## 3. Action items (our weapons, spells and grenades)
 
@@ -190,6 +235,15 @@ As COMBAT §2.4. Built in this pass:
 - Every cast fires `ON_CAST`.
 - Later: Book of Turrets, Book of Decoys, Scroll of Overclock, Scroll of Garbage Collect.
 
+**Range (2026-12-25, for the Campus).** Wand bolts live 60 ticks instead of 40 and reach about 66 blocks
+(was 44). Guns needed no change: an Iron's Arms bullet keeps full damage for hundreds of blocks, and its
+spread is what limits it. **Enemies answer back:** they notice players at 48 blocks, but one hurt by a
+player targets out to 96 for 10 s, so a camp can't be cleared from outside its sight
+(`KcEnemyEntity.PROVOKED_RANGE`).
+
+**Rarities:** Common: Pulse. Uncommon: Interrupt, Blink. Rare: Snapshot. (Wands and books are set on
+their items in `SpellModule`.)
+
 ## 6. Blade combo feel (Zelda-style)
 
 Playtest note (user, 2026-11-30): the 3-hit combo is fun but feels janky, the pips and the swing.
@@ -202,8 +256,11 @@ The fix is to make each hit readable on its own:
 
 ## 7. Playground
 
-New console **Arsenal** with: Gun rack (all 30 builds + ammo), Chakram set, Wand set, Spell items,
+New console **Arsenal** with: Gun rack (the 30 Iron's Arms builds + ammo), Chakram set, Wand set, Spell items,
 Weapons and grenades, Refill charges. Kits console's Gunslinger no longer gets a modifier item.
+
+Console **Weapon loot** (2026-12-25), on the grass between the hub and the arena: Our guns (the 10 builds
+with something of ours), a roll at loot tier 1, 2 and 3, and a working Reroll Shrine at its end.
 
 ## 8. Verified (2026-11-30)
 
@@ -254,6 +311,40 @@ weapons and tiers per class come later.
 ## 11. Not done yet
 
 - Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
-- Our own guns on Iron's Arms' API (Token Stream first) and our own modifiers.
-- Reroll Shrine, loot tables, rarity weights per layer (M3, Pacer).
+- More of our own guns (COMBAT §2.2 lists them). Token Stream has placeholder art.
+- The Reroll Shrine has a placeholder block model. No dud on the hijacked layer yet.
+- Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
 - Real art for every item here.
+
+## 12. Weapon loot and the Reroll Shrine (2026-12-25)
+
+Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEAPON and CONSUMABLE kinds,
+so chests get it with no code of their own.
+
+**An item's tier is the rarity its name shows.** There is no second list to keep in step.
+
+| Loot tier | Common | Uncommon | Rare | Legendary |
+|---|---|---|---|---|
+| 1 | 58% | 33% | 9% | 0 |
+| 2 | 25% | 45% | 26% | 4% |
+| 3 | 0 | 35% | 48% | 17% |
+
+- The rarity is rolled first, then the kind, then an item evenly within the kind. Kind weights: guns 50,
+  wands 20, melee and thrown 12, books 10, summon 8. Supplies: scrolls 60, grenades 40.
+- A rarity with nothing to offer falls to the one below.
+- You are not offered a weapon or book you already carry.
+- No spellbooks while you carry one weapon or fewer: a book can't carry a fight.
+- A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
+
+**Reroll Shrine** (COMBAT §2.2a), block `killclaude:reroll_shrine`, code `RerollShrine`:
+- Use it holding a gun. It takes the gun, shows others above itself for 3 s, and hands back a different
+  one of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%). Starting guns are refused.
+- Price: 10 Tokens, +5 for each use, per player, reset by `RerollShrine.newLayer(n)`.
+- Payment goes through `RerollShrine.setWallet`, which the items module sets to its Token purse
+  ([../m2b/items.md](../m2b/items.md)).
+- If the player is gone when it finishes, the gun drops at the shrine, inside the run.
+
+**Checked** (`dev/WeaponGameTests`): all 40 builds fire and do damage; the first, middle and last shots of
+Full Stop; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
+range. In a real client (`KC_SELFTEST_ONLY=weapons`): the console, the shrine through a real click, and
+Token Stream held, firing and reloading. **Not checked:** feel, sound, balance in a real fight, co-op.

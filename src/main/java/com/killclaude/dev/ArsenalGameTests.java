@@ -49,7 +49,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Checks for the arsenal slice (docs/m1b/arsenal.md): the gun lock, the 30 builds, the Chakram, a
+ * Checks for the arsenal slice (docs/m1b/arsenal.md): the gun lock, the gun builds, the Chakram, a
  * grenade, spells and the starting sets. Runs in the overworld test level, outside a combat zone:
  * item hooks are called directly, as {@code ActionServer} would after a validated input.
  */
@@ -64,7 +64,7 @@ public final class ArsenalGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gunBuildsBake(GameTestHelper helper) {
         List<GunBuild> builds = GunBuilds.all();
-        check(helper, builds.size() == 30, "expected 30 builds, got " + builds.size());
+        check(helper, builds.size() == 40, "expected 40 builds, got " + builds.size());
         Set<String> names = new HashSet<>();
         for (GunBuild build : builds) {
             check(helper, names.add(build.id()), "duplicate build " + build.id());
@@ -450,7 +450,7 @@ public final class ArsenalGameTests {
      * test server it is the Nether stand-in), clear air above it, chunks kept loaded. It must sit inside
      * the arena's bounds ({@code ArenaLayout.inBounds}) or the player is put back on the arena spawn.
      */
-    private static BlockPos floor(GameTestHelper helper, BlockPos base) {
+    static BlockPos floor(GameTestHelper helper, BlockPos base) {
         ServerLevel level = arena(helper);
         int cx = base.getX() >> 4, cz = base.getZ() >> 4;
         for (int x = cx - 4; x <= cx + 4; x++) {
@@ -469,13 +469,13 @@ public final class ArsenalGameTests {
         return base;
     }
 
-    private static ServerLevel arena(GameTestHelper helper) {
+    static ServerLevel arena(GameTestHelper helper) {
         ServerLevel arena = helper.getLevel().getServer().getLevel(KcIds.ARENA);
         if (arena == null) throw new IllegalStateException("no arena dimension " + KcIds.ARENA.location());
         return arena;
     }
 
-    private static LivingEntity token(ServerLevel level, Vec3 at) {
+    static LivingEntity token(ServerLevel level, Vec3 at) {
         Entity e = BuiltInRegistries.ENTITY_TYPE.get(KcIds.TOKEN).create(level);
         if (!(e instanceof LivingEntity living)) throw new IllegalStateException("no Token");
         e.moveTo(at.x, at.y, at.z, 180f, 0f);
@@ -484,17 +484,17 @@ public final class ArsenalGameTests {
         return living;
     }
 
-    private static void check(GameTestHelper helper, boolean ok, String message) {
+    static void check(GameTestHelper helper, boolean ok, String message) {
         if (ok) return;
         KillClaude.LOGGER.error("[arsenal] FAIL {}", message);
         helper.fail(message);
     }
 
-    private static void leave(ServerPlayer player) {
+    static void leave(ServerPlayer player) {
         player.getServer().getPlayerList().remove(player);
     }
 
-    private static ServerPlayer fakePlayer(ServerLevel level) {
+    static ServerPlayer fakePlayer(ServerLevel level) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "kc-arsenal");
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());

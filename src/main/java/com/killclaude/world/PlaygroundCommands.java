@@ -50,9 +50,12 @@ final class PlaygroundCommands {
                 .then(prop)
                 .then(platform)
                 .then(Commands.literal("kick").executes(PlaygroundCommands::kick))
+                .then(Commands.literal("tool").executes(PlaygroundCommands::tool))
+                .then(Commands.literal("targets").executes(PlaygroundCommands::targets))
                 .then(Commands.literal("clear").executes(PlaygroundCommands::clear))
                 .then(Commands.literal("bodies").executes(PlaygroundCommands::bodies))
                 .then(moves())
+                .then(PlaygroundItems.branch())
                 .then(locator());
     }
 
@@ -67,7 +70,7 @@ final class PlaygroundCommands {
                 .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps));
     }
 
-    private static @Nullable ServerPlayer playgroundPlayer(CommandSourceStack source) {
+    static @Nullable ServerPlayer playgroundPlayer(CommandSourceStack source) {
         if (playground(source) == null) return null;
         ServerPlayer player = source.getPlayer();
         if (player == null) source.sendFailure(Component.translatable("killclaude.playground.error.no_player"));
@@ -188,6 +191,42 @@ final class PlaygroundCommands {
         int total = SableBridge.count(level);
         source.sendSuccess(() -> Component.translatable("killclaude.playground.prop", props.id(), made, total), true);
         return made;
+    }
+
+    /** Puts Tool Use in the player's hand (their held item moves to the inventory). */
+    private static int tool(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        net.minecraft.world.item.ItemStack tool = new net.minecraft.world.item.ItemStack(com.killclaude.physics.PhysicsModule.TOOL_USE.get());
+        boolean has = player.getInventory().contains(tool);
+        if (!has) {
+            net.minecraft.world.item.ItemStack held = player.getMainHandItem().copy();
+            player.getInventory().setItem(player.getInventory().selected, tool);
+            if (!held.isEmpty() && !player.getInventory().add(held)) player.drop(held, false);
+        } else {
+            int slot = player.getInventory().findSlotMatchingItem(tool);
+            if (slot >= 0 && slot < 9) {
+                player.getInventory().selected = slot;
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(slot));
+            }
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.tool"), true);
+        return 1;
+    }
+
+    /** Three Tokens in the physics yard, to throw things at. The Enemies console's Clear removes them. */
+    private static int targets(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        ServerLevel level = playground(source);
+        if (level == null) return 0;
+        int spawned = 0;
+        for (int i = -1; i <= 1; i++) {
+            Vec3 at = Vec3.atBottomCenterOf(PlaygroundBuilder.PROP_DROP.offset(-6, -3, i * 4));
+            if (com.killclaude.world.ArenaSpawner.spawnAt(level, com.killclaude.KcIds.TOKEN, at)) spawned++;
+        }
+        int count = spawned;
+        source.sendSuccess(() -> Component.translatable("killclaude.playground.targets", count), true);
+        return spawned;
     }
 
     /** Throws every body up with a little spin: the quickest way to see impulses, tumbling and landing. */

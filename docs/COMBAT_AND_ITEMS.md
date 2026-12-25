@@ -125,14 +125,15 @@ We ship none of its files. Players install it, and we only reference its registr
   - nobody should be in a GUI during a run;
   - deep slots tie your power to one gun, which fights gun-collecting;
   - pre-built guns let us control tiers exactly.
-- **Tier is the build.** First guess: Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or
-  more, or one of our own modifiers.
+- **Tier is the build.** Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or more. One of
+  our own modifiers counts as two (2026-12-25).
 - **How (decided 2026-11-30):** a mixin cancels Iron's Arms' open-menu packet for every gun in a
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
 **Target for v1 (revised 2026-11-30): 30 builds from Iron's Arms' own modifiers first**, listed in
-[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. The examples below are
+[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. Token Stream, 5 modifiers
+of ours and 10 more builds were added on 2026-12-25 (40 in all, §2a and §2b there). The examples below are
 in that list.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
@@ -167,7 +168,7 @@ our name and lore. Only guns we register ourselves need our own art.
 
 | Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
-| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API |
+| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, placeholder art |
 | **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
@@ -227,6 +228,7 @@ gamble it.
 - The price rises with each use in that layer, per player, and resets on the next layer.
 - Starter weapons can't be offered.
 - Guns only for now. Melee weapons and spell items may join later.
+- **Built 2026-12-25** without the dud; odds and prices in [m1b/arsenal.md](m1b/arsenal.md) §12.
 - On the hijacked layer there is a small chance of a dud (a Rubber Duck) with the Tokens refunded.
   First guess; cut it if it only annoys.
 
@@ -398,7 +400,7 @@ soft-lock.
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
-| **Hookshot** (was Grapple Line) | RMB fires; hits an anchor or enemy and pulls | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Hookshot** (was Grapple Line; built 2026-12-25) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
@@ -457,8 +459,34 @@ it is found in the Tool Use wing, whose rooms come from the physics pool (ROOMS 
 
 Items may scale it later ("Echo": the launch fires twice).
 
+**As built (2026-12-01, M1c slices 1 and 2; numbers in `physics/PhysicsTuning`, all untuned until a playtest).**
+- **What can be grabbed.** Bodies have no tags yet, so the rule is: any loose body that is not a
+  platform and not hinged to the world. The `killclaude:grabbable` tag becomes a flag on the room
+  kit's body markers (ROOM_KIT §5a).
+- **Mass and co-op.** One holder carries up to mass 1 and drags up to mass 3. Every extra holder
+  adds the same again: two players carry up to 2 and drag up to 6. A plank crate is 0.5, a normal
+  block 1, an iron block 4 (so one player cannot move it, two can drag it).
+- **Hold.** The body heads for the hold point at 10 blocks/s per block of distance, at most 14
+  blocks/s, and its spin is damped. The grip breaks if the body ends up more than 5 blocks from
+  the hold point (a wall is in the way) or 11 from the holder.
+- **Launch.** A body of mass 1 or less leaves at 22 blocks/s; heavier ones proportionally slower.
+- **Shove.** A cone of about 40 degrees, 4 blocks. Bodies gain 9 blocks/s (less if heavier than
+  1). Enemies with at most 40 max health are knocked back and up.
+- **Damage** uses the body's speed relative to the target, and only while the body is coming at
+  it. `k` is 1. The same body cannot hit the same target twice within 0.6 s. No crit: the cap is
+  the point. A body swung into an enemy while held is the holder's hit. The thrower is safe from
+  their own throw for 0.5 s.
+- **Aim note:** a crate thrown at a small enemy's middle hits the floor first and skids. Aim at
+  head height. Watch for this in the playtest; a little aim help may be wanted.
+- **Walking into a body** pushes it (`PlayerPush`): up to 4 blocks/s, lighter is quicker, nothing
+  over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
+- **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
+  telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
+- **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Charge
+  Cell on bodies, the item's own art and sounds (placeholders: an echo shard, vanilla sounds).
+
 **Other tools on physics bodies.**
-- Hookshot: pulls light bodies toward you, or pulls you toward heavy ones.
+- Hookshot: pulls light bodies (mass up to 3) toward you, or pulls you toward heavy ones. Built 2026-12-25 ([m2b/items.md](m2b/items.md)).
 - Charge Cell: its explosion applies a radial impulse.
 - Mirror Plate: doesn't interact.
 
@@ -575,10 +603,15 @@ Four status families that items push you into:
 
 Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and **Minions**.
 
+**Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
+Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
+Zero-Shot; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
+Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+
 ### Sample pool
 | Rarity | Item | Effect |
 |---|---|---|
-| Common | Extra Tokens | +1 heart (2 max HP) |
+| Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
 | Common | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |

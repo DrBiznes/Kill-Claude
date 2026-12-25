@@ -63,7 +63,8 @@ hotbar and font.
 |---|---|---|---|
 | Hearts, food, armour, air | Vanilla | Vanilla | Vanilla |
 | Ammo | Iron's Arms `ammo_hud` | Its default. With more heart rows it may collide, so check at 3 rows | Iron's Arms |
-| Tokens | Currency | Left of the hotbar, where the offhand slot sits for right-handed players | Token item icon + count, drawn like a stack count |
+| Tokens | Currency | Left of the hotbar, where the offhand slot sits for right-handed players | Token item icon + count, drawn like a stack count. **Built 2026-12-25** (`items/client/ItemHud`), hidden outside combat zones |
+| Hookshot aim | Whether the hook would catch what you look at | Around the crosshair, only while holding the Hookshot | Small brackets. Built 2026-12-25 |
 | Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s | Toast-style panel (the advancement toast frame) |
 | Engagement / Patience | The difficulty clock | Under the boss bar | Vanilla boss-bar sprite style, thin |
 | Party frames | Teammates' head, hearts, downed/ghost state | Top-left (co-op only) | Player head + mini heart row |
@@ -212,7 +213,7 @@ so leave it alone unless it collides with three heart rows.
    - Bake the room PNGs and stitch the real layer graph.
    - Show the corner map, and the full map while holding the Layer Map item. No fog.
 3. **Minimap v1 (M3):** layer-graph payload, fog of war, markers, co-op reveal.
-4. **The rest (M3):** tokens and shops land in M3; with them come the pickup toast, party frames, the
+4. **The rest (M3):** the Token count is built (2026-12-25); shops land in M3; with them come the pickup toast, party frames, the
    Engagement bar, and the crosshair widgets redrawn as vanilla-style sprites.
 5. **Locator bar + mobility strip — done 2026-11-30, awaiting playtest.**
    - Locator bar (§2a) with teammates and objective marks; the playground's Locator console places

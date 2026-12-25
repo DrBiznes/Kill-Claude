@@ -1,0 +1,55 @@
+package com.killclaude.physics;
+
+import com.killclaude.combat.arsenal.ActionItem;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Tool Use, the physics tool (COMBAT §2.7a). Hold RMB to grab the loose body you look at; LMB
+ * while holding throws it; LMB with nothing held is a short shove. All of it happens on the
+ * server in {@link GrabController}; the item only maps buttons.
+ */
+public final class ToolUseItem extends ActionItem {
+    public ToolUseItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public boolean hasSecondary() {
+        return true;
+    }
+
+    @Override
+    public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
+        if (secondary) {
+            if (GrabController.grab(player)) sound(player, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
+            else sound(player, SoundEvents.DISPENSER_FAIL, 0.5f, 1.4f);
+            return;
+        }
+        if (!ready(player)) return;
+        if (GrabController.launch(player)) {
+            rechargeCooldown(player, PhysicsTuning.LAUNCH_COOLDOWN_TICKS);
+            sound(player, SoundEvents.PISTON_EXTEND, 0.8f, 1.5f);
+        } else {
+            GrabController.shove(player);
+            rechargeCooldown(player, PhysicsTuning.SHOVE_COOLDOWN_TICKS);
+            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.8f);
+        }
+    }
+
+    @Override
+    public void release(ServerPlayer player, ItemStack stack, boolean secondary, int heldTicks) {
+        if (secondary && GrabController.release(player)) sound(player, SoundEvents.BEACON_DEACTIVATE, 0.4f, 1.8f);
+    }
+
+    @Override
+    public void deselected(ServerPlayer player) {
+        GrabController.release(player);
+    }
+
+    private static void sound(ServerPlayer player, net.minecraft.sounds.SoundEvent event, float volume, float pitch) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), event, SoundSource.PLAYERS, volume, pitch);
+    }
+}

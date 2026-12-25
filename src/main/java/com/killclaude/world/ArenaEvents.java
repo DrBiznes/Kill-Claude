@@ -43,7 +43,7 @@ final class ArenaEvents {
     /** Left the arena some other way (operator /tp, /execute in, a portal, another mod). */
     private static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (event.getTo() == KcIds.ARENA || ArenaSession.isRestoring(player)) return;
+        if (ArenaSession.holdsRunState(event.getTo()) || ArenaSession.isRestoring(player)) return;
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
     }
 
@@ -65,7 +65,7 @@ final class ArenaEvents {
     /** Only reachable if something else let the player really die inside (the stash is copied on death). */
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (ArenaSession.hasStash(player) && !ArenaLayout.isArena(player.level())) ArenaSession.restore(player);
+        if (ArenaSession.hasStash(player) && !ArenaSession.holdsRunState(player.level())) ArenaSession.restore(player);
     }
 
     /** Design call 6: lethal damage in the arena resets the player instead of killing them. */
@@ -102,7 +102,7 @@ final class ArenaEvents {
             if (!player.isSpectator() && !ArenaLayout.inBounds(player.getX(), player.getY(), player.getZ())) {
                 ArenaSession.teleportToArenaSpawn(player, player.serverLevel());
             }
-        } else if (player.tickCount % 20 == 0 && ArenaSession.hasStash(player) && !ArenaSession.isRestoring(player)) {
+        } else if (player.tickCount % 20 == 0 && !ArenaSession.holdsRunState(player.level()) && ArenaSession.hasStash(player) && !ArenaSession.isRestoring(player)) {
             // Safety net for any exit route that fired no event we listen to.
             ArenaSession.restore(player);
         }

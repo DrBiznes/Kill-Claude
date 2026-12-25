@@ -28,9 +28,10 @@ public final class GunTuning {
     public static final List<ResourceLocation> ARTIFICE_GUNS = List.of(
             BLACKPOWDER_REVOLVER, FLINTLOCK, SIX_SHOOTER, BLUNDERBUSS, MUSKET, ARQUEBUS, CLOCKWORK_RIFLE);
 
-    public static final ResourceLocation BULLET = artifice("bullet");
+    /** Our own guns ({@link OwnGuns}). */
+    public static final ResourceLocation TOKEN_STREAM = KcIds.id("token_stream");
 
-    // halves the in-air accuracy penalty
+    public static final ResourceLocation BULLET = artifice("bullet");
 
     // --- Damage conversion ---------------------------------------------------------------------------
 
@@ -44,6 +45,8 @@ public final class GunTuning {
     /** Guns that fire at least this often (fire delay in ticks or less) use 1 tick of hit-stop. */
     public static final int FAST_FIRE_DELAY_TICKS = 5;
     public static final int FAST_HIT_STOP_TICKS = 1;
+    /** Faster than this (fire delay in ticks) gives no hit-stop: at 10 hits a second even 1 tick would lock an enemy in place. */
+    public static final int NO_HIT_STOP_DELAY_TICKS = 2;
     public static final int SLOW_HIT_STOP_TICKS = 2;
     /** Modifier side effects (explosions, chains): no crit, half proc strength, no hit-stop. */
     public static final double SECONDARY_PROC_COEFFICIENT = 0.5;

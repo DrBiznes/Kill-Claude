@@ -1,0 +1,139 @@
+package com.killclaude.rooms.level;
+
+import com.killclaude.physics.KinematicMover;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+
+/** What must hold for a level before anyone plays it: everything can be reached, and nowhere is a dead end. */
+public final class LevelChecks {
+    private LevelChecks() {}
+
+    /** @return problems, empty when the level is fine */
+    public static List<String> run(Site site) {
+        List<String> out = new ArrayList<>();
+        Site.Arrival in = site.arrivals.get("in");
+        if (in == null) return List.of("no arrival 'in'");
+        BlockPos start = BlockPos.containing(in.pos());
+        Reachable reach = new Reachable(site);
+        if (!reach.standable(start.getX(), start.getY(), start.getZ())) out.add("cannot stand at the start " + start.toShortString());
+        reach.flood(start);
+
+        for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
+        for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
+        site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
+        for (BlockPos p : site.monument) touch(out, reach, "monument", p);
+        if (site.bigChest != null) touch(out, reach, "big chest", site.bigChest);
+        if (site.shrine != null) touch(out, reach, "shrine", site.shrine);
+        for (Site.Interact i : site.interacts) touch(out, reach, "interact " + i.id(), i.pos());
+        for (Site.Zip z : site.zips) touch(out, reach, "zip", z.handle());
+        for (Site.Portal p : site.portals) if (!reach.touches(p.volume())) out.add("portal " + p.id() + " is out of reach");
+        for (Site.Fight f : site.fights) if (f.trigger().minX > -900 && !reach.touches(f.trigger())) out.add("fight " + f.id() + " never starts");
+        for (Site.Fight f : site.fights) f.spawns().forEach(s -> spawn(out, site, reach, "fight " + f.id(), s));
+        site.examSpawns.forEach(s -> spawn(out, site, reach, "exam", s));
+        for (Site.Body b : site.bodies.values()) {
+            boolean any = false;
+            for (BlockPos p : BlockPos.betweenClosed(b.from(), b.to())) any |= !site.volume.isAir(p.getX(), p.getY(), p.getZ());
+            if (!any) out.add("body " + b.id() + " is empty");
+            if (b.path() != null) sweep(out, site, b, b.path());
+            if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
+        }
+
+        for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
+
+        // A few ledges you have to be lifted off are fine. A room of them is a mistake.
+        if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
+        for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
+        for (Site.Chest c : site.chests) {
+            boolean safe = false;
+            for (BlockPos p : BlockPos.betweenClosed(c.pos().offset(-2, -2, -2), c.pos().offset(2, 2, 2))) safe |= reach.reached(p) && !site.traps.contains(p.asLong());
+            if (!safe) out.add("chest " + c.id() + " is a trap");
+        }
+        return out;
+    }
+
+    /** How far a pull may be, a little short of the Hookshot's 24. */
+    private static final double HOOK_RANGE = 22.5;
+
+    /** Every anchor in reach and in sight of the one before, with room for a player along the rope, and ground under the last. */
+    private static void hook(List<String> out, Site site, Reachable reach, Site.Hook hook) {
+        Vec3 feet = hook.from();
+        if (!reach.reached(BlockPos.containing(feet))) out.add("hook " + hook.id() + " starts out of reach at " + feet);
+        for (BlockPos anchor : hook.anchors()) {
+            Vec3 eye = feet.add(0, 1.62, 0), centre = Vec3.atCenterOf(anchor);
+            Vec3 face = new net.minecraft.world.phys.AABB(anchor).clip(eye, centre).orElse(centre);
+            if (eye.distanceTo(face) > HOOK_RANGE) out.add("hook " + hook.id() + ": anchor " + anchor.toShortString() + " is " + Math.round(eye.distanceTo(face)) + " blocks away");
+            // The grip is the middle of the face that is hit.
+            Vec3 off = face.subtract(centre);
+            Vec3 grip = centre.add(Vec3.atLowerCornerOf(net.minecraft.core.Direction.getNearest(off.x, off.y, off.z).getNormal()).scale(0.5));
+            Vec3 chest = feet.add(0, 1.35, 0), pull = grip.subtract(chest);
+            Vec3 hang = chest.add(pull.scale(Math.max(0, 1 - 1.2 / pull.length())));
+            for (double t = 0; t <= 1; t += 0.01) {
+                BlockPos sight = BlockPos.containing(eye.lerp(face.add(eye.subtract(face).normalize().scale(0.05)), t));
+                if (!site.volume.isOpen(sight.getX(), sight.getY(), sight.getZ())) {
+                    out.add("hook " + hook.id() + ": " + site.volume.at(sight.getX(), sight.getY(), sight.getZ()).getBlock() + " at " + sight.toShortString() + " hides anchor " + anchor.toShortString());
+                    break;
+                }
+            }
+            Vec3 blocked = null;
+            for (double t = 0; t <= 1 && blocked == null; t += 0.01) {
+                Vec3 at = chest.lerp(hang, t);
+                for (int c = 0; c < 12 && blocked == null; c++) {
+                    BlockPos p = BlockPos.containing(at.x + ((c & 1) == 0 ? -0.29 : 0.29), at.y - 1.3 + (c >> 2) * 0.85, at.z + ((c & 2) == 0 ? -0.29 : 0.29));
+                    if (!site.volume.isOpen(p.getX(), p.getY(), p.getZ())) blocked = Vec3.atLowerCornerOf(p);
+                }
+            }
+            if (blocked != null) out.add("hook " + hook.id() + ": the pull to " + anchor.toShortString() + " bumps into " + blocked);
+            feet = hang.subtract(0, 1.35, 0);
+        }
+        BlockPos drop = BlockPos.containing(feet);
+        while (drop.getY() > site.volume.bounds()[1] && site.volume.isOpen(drop.getX(), drop.getY() - 1, drop.getZ())) drop = drop.below();
+        if (Math.abs(drop.getY() - hook.land().getY()) > 1 || drop.distManhattan(hook.land()) > 5) out.add("hook " + hook.id() + " lets go over " + drop.toShortString() + ", not " + hook.land().toShortString());
+    }
+
+    /** A platform must not touch the level anywhere on its way. */
+    private static void sweep(List<String> out, Site site, Site.Body body, KinematicMover.Path path) {
+        Set<BlockPos> cells = new HashSet<>();
+        Vec3 middle = Vec3.ZERO;
+        for (BlockPos p : BlockPos.betweenClosed(body.from(), body.to())) {
+            if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
+            cells.add(p.immutable());
+            middle = middle.add(Vec3.atCenterOf(p));
+        }
+        if (cells.isEmpty()) return;
+        middle = middle.scale(1.0 / cells.size());
+        for (double t = 0; t < 60; t += 0.1) {
+            Vec3 offset = path.offset(t);
+            double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t));
+            for (BlockPos cell : cells) {
+                for (int corner = 0; corner < 8; corner++) {
+                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, z = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
+                    BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) + offset.y,
+                            middle.z + offset.z - x * sin + z * cos);
+                    if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ())) {
+                        out.add("platform " + body.id() + " runs into " + site.volume.at(at.getX(), at.getY(), at.getZ()).getBlock() + " at " + at.toShortString() + " after " + Math.round(t) + " s");
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private static void stand(List<String> out, Reachable reach, String what, BlockPos pos) {
+        if (!reach.reached(pos)) out.add(what + " at " + pos.toShortString() + " is out of reach, nearest " + reach.nearest(pos).toShortString());
+    }
+
+    private static void touch(List<String> out, Reachable reach, String what, BlockPos pos) {
+        if (!reach.canTouch(pos)) out.add(what + " at " + pos.toShortString() + " is out of reach, nearest " + reach.nearest(pos).toShortString());
+    }
+
+    private static void spawn(List<String> out, Site site, Reachable reach, String what, Site.Spawn spawn) {
+        BlockPos p = BlockPos.containing(spawn.pos());
+        boolean fine = spawn.mode() == Site.Mode.AIR ? site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())
+                : reach.standable(p.getX(), p.getY(), p.getZ());
+        if (!fine) out.add(what + ": nothing can spawn at " + p.toShortString() + " (" + spawn.mode() + ")");
+    }
+}
