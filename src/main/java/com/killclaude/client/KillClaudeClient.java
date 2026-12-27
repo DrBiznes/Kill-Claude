@@ -40,6 +40,7 @@ public final class KillClaudeClient {
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
+        com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();

@@ -117,6 +117,8 @@ public final class PlaygroundSelfTest {
             Map.entry("shop", ShopScripts::shop),
             // The buttons that lead to both hubs, and the one that leads back.
             Map.entry("hub", HubScript::hub),
+            // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
+            Map.entry("people", HubPeopleScript::people),
             // The Hookshot range, with the marks, the model and a full crossing.
             Map.entry("hookshot", HookshotScript::hookshot),
             // The small enemies posed side by side, then each one attacking and dying, close-up shots.
