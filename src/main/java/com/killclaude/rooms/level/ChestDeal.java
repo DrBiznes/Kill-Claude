@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,17 +22,18 @@ public final class ChestDeal {
 
     /**
      * Most are small. The open spots nearest the combat shrine always are, so its pay can be spent right there, and one near the
-     * final fight is medical. The best two are in secrets this party can open; on a map without those, the golden one is at a hidden spot.
-     *
-     * @param moves what this party will be able to do
+     * final fight is medical. The best two are in secrets that take two different moves, whatever the party can do so far: moves are
+     * found on the way. On a map without those, the golden one is at a hidden spot.
      */
-    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed, Set<Move> moves) {
+    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed) {
         // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
         Random random = new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L));
         List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
         Collections.shuffle(rest, random);
-        List<Site.Secret> secrets = new ArrayList<>(site.secrets.stream().filter(s -> moves.contains(s.move())).toList());
+        List<Site.Secret> secrets = new ArrayList<>(site.secrets);
         Collections.shuffle(secrets, random);
+        Set<Move> taken = EnumSet.noneOf(Move.class);
+        secrets.removeIf(s -> !taken.add(s.move()));
         boolean secret = secrets.size() >= 2;
         int count = (int) Math.ceil(rest.size() * Economy.SPOTS_FILLED);
         Map<Site.ChestSpot, ChestKind> out = new LinkedHashMap<>();

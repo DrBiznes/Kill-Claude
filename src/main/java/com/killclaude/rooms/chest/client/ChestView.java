@@ -58,7 +58,7 @@ final class ChestView {
             case REFUSES -> refusals++;
             case OPENS -> openedAt = now;
             case IS -> {
-                if (open) for (ChestPayload.Item had : items) {
+                if (open && news.open()) for (ChestPayload.Item had : items) {
                     int left = news.items().stream().filter(i -> i.id() == had.id()).mapToInt(ChestPayload.Item::count).sum();
                     if (left < had.count()) flying.add(new Flying(had.stack(), at(had, now), now));
                 }
@@ -91,11 +91,20 @@ final class ChestView {
 
     /** Ticks from the opening until this one begins to rise. */
     double starts(ChestPayload.Item item) {
+        return starts(slot(item));
+    }
+
+    /** The same for the best one, also once it was taken. */
+    double bestStarts() {
+        return starts(Math.max(0, slots.size() - 1));
+    }
+
+    private double starts(int slot) {
         int all = slots.size();
         double hang = all >= 4 ? 5 : 0;
         double room = (kind == ChestKind.BIG ? ALL_UP_BIG : ALL_UP) - RISE - hang - kind.reveal;
         double each = all < 2 ? 0 : Math.min(5, room / (all - 1));
-        return kind.reveal + slot(item) * each + (star(item) ? hang : 0);
+        return kind.reveal + slot * each + (slot == all - 1 ? hang : 0);
     }
 
     /** 0 in the chest, 1 in its place. */

@@ -6,6 +6,7 @@ import com.killclaude.director.LootRolls.Kind;
 import com.killclaude.director.LootRolls.Source;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +27,7 @@ final class ItemLoot {
             double weight = !passive.accessory ? 1
                     : JEWELLERY / Arrays.stream(Passive.values()).filter(p -> p.accessory && p.tier == passive.tier).count();
             tiered(passive.id, passive.accessory ? Kind.ACCESSORY : Kind.ITEM, passive.tier, weight,
-                    () -> ItemModule.item(passive), passive::useful);
+                    () -> ItemModule.item(passive), passive::useful, passive.tags);
         }
         // Vanilla armour is damage reduction in a run (COMBAT §2.9), so it shares the defensive pool.
         armour(Tier.COMMON, "chainmail", Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
@@ -44,13 +45,13 @@ final class ItemLoot {
     private static void armour(Tier tier, String set, Item... pieces) {
         for (int i = 0; i < pieces.length; i++) {
             Item piece = pieces[i];
-            tiered(set + "_" + i, Kind.ACCESSORY, tier, 1.0 / pieces.length, () -> piece, player -> true);
+            tiered(set + "_" + i, Kind.ACCESSORY, tier, 1.0 / pieces.length, () -> piece, player -> true, BuildTag.of(BuildTag.TANKY));
         }
     }
 
-    private static void tiered(String id, Kind kind, Tier tier, double weight, Supplier<Item> item, Predicate<ServerPlayer> useful) {
+    private static void tiered(String id, Kind kind, Tier tier, double weight, Supplier<Item> item, Predicate<ServerPlayer> useful, Set<BuildTag> tags) {
         LootRolls.register(new Entry("item/" + id, kind, 1, 3, weight, EnumSet.allOf(Source.class),
-                (player, random) -> new ItemStack(item.get()), false, tier, useful));
+                (player, random) -> new ItemStack(item.get()), false, tier, useful, tags));
     }
 
     private static void heart(String id, EnumSet<Source> sources, Supplier<? extends Item> item) {

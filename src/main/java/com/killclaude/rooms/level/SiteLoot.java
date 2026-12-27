@@ -15,6 +15,7 @@ import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.chest.ChestPartBlock;
 import com.killclaude.rooms.chest.Chests;
+import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -144,7 +146,7 @@ public final class SiteLoot implements SavePart {
     }
 
     void setup() {
-        dealt = ChestDeal.deal(live.site, live.run.seed(), live.run.moves());
+        dealt = ChestDeal.deal(live.site, live.run.seed());
         dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing()));
         BlockPos big = live.site.bigChest;
         if (big != null) {
@@ -317,12 +319,14 @@ public final class SiteLoot implements SavePart {
         }
         if (keeper != null) keeper.bought();
         toss(player, pos, offer.stack());
+        List<ItemStack> ammo = !meal && GunKit.isGun(offer.stack()) ? WeaponLoot.ammoFor(offer.stack()) : List.of();
+        live.run.tellGot(player, meal ? RunEvent.Source.MEAL : RunEvent.Source.SHOP, offer.goods().id(), offer.price(), Stream.concat(Stream.of(offer.stack()), ammo.stream()).toList());
         if (meal) {
             live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);
             return;
         }
         live.facts().mark(GOODS, offer.goods().id(), player);
-        if (GunKit.isGun(offer.stack())) WeaponLoot.ammoFor(offer.stack()).forEach(stack -> toss(player, pos, stack));
+        ammo.forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
         finishIfAllHad(GOODS, offer.goods().id(), pos);
     }
@@ -362,7 +366,7 @@ public final class SiteLoot implements SavePart {
         }
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
-                false, null, site -> site.run.pay(Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
+                false, null, site -> site.run.pay(RunEvent.Pay.SHRINE, Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
         // Begins first: that saves the run as it was before.
         live.begin(fight, live.playersHere());
         live.facts().mark(SHRINE, shrine.id());
@@ -372,7 +376,7 @@ public final class SiteLoot implements SavePart {
     private void take(ServerPlayer player, Site.Supply supply) {
         if (!live.facts().mark(SUPPLY, supply.id())) return;
         use(supply.pos());
-        live.run.pay(Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
+        live.run.pay(RunEvent.Pay.STASH, Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
     }
 
     private void finishIfAllHad(String kind, String id, BlockPos pos) {

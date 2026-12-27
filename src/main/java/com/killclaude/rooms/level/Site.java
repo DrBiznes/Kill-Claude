@@ -101,8 +101,8 @@ public final class Site {
     public record ChestSpot(String id, BlockPos pos, Direction facing, Reach reach) {}
 
     /**
-     * A chest spot only one move gets you to (docs/ROOMS_AND_PUZZLES.md §2d). A run puts its best chests into two that its
-     * party can open; the others stay empty. The same id space as {@link ChestSpot}.
+     * A chest spot only one move gets you to (docs/ROOMS_AND_PUZZLES.md §2d). A run puts its best chests into two
+     * that take different moves; the others stay empty. The same id space as {@link ChestSpot}.
      */
     public record Secret(String id, BlockPos pos, Direction facing, Move move) {
         /** As the spot of the chest that stands here. */

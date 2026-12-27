@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
  * The tier is always rolled before the item, so adding an item never changes the odds of another tier.
  */
 public enum LootOdds {
-    WEAPON(3, new int[][] {{30, 45, 22, 3}, {10, 40, 38, 12}, {0, 0, 67, 33}}),
+    WEAPON(3, new int[][] {{40, 45, 14, 1}, {10, 40, 38, 12}, {0, 0, 67, 33}}),
     /** Passives and accessories. They add up, so their Rares have to stay rare. */
     CARRIED(4, new int[][] {{80, 16, 3, 1}, {35, 50, 13, 2}, {0, 62, 30, 8}}),
     /** The first chest a player pays for in a run: a weapon worth building on. */
@@ -34,6 +34,11 @@ public enum LootOdds {
             out[t] = keep;
         }
         return out;
+    }
+
+    /** For a chest that never gives less than this. */
+    public static Tier atLeast(Tier least, Tier rolled) {
+        return rolled.compareTo(least) < 0 ? least : rolled;
     }
 
     public Tier roll(int grade, int[] held, RandomSource random) {

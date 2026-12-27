@@ -6,6 +6,8 @@ import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.level.ChestDeal;
 import com.killclaude.rooms.level.SiteLoot;
 import com.killclaude.run.save.Facts;
 import java.util.ArrayList;
@@ -159,7 +161,7 @@ public final class LevelGameTests {
         if (!fine) problems.add(otherwise);
     }
 
-    /** Whatever the seed: money can be spent right by the combat shrine, and there is one golden chest where a spot is hidden. */
+    /** Whatever the seed: money can be spent right by the combat shrine, there is one golden chest where a spot is hidden, and each other kind at least once. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsChests(GameTestHelper helper) {
         for (String map : Levels.mainAreas()) {
@@ -167,11 +169,11 @@ public final class LevelGameTests {
             helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
             Set<String> used = new HashSet<>();
             for (long seed = 0; seed < 500; seed++) {
-                Map<Site.ChestSpot, SiteLoot.Size> dealt = SiteLoot.deal(hub, seed);
-                long small = dealt.values().stream().filter(s -> s == SiteLoot.Size.SMALL).count(), golden = dealt.values().stream().filter(s -> s == SiteLoot.Size.GOLDEN).count();
+                Map<Site.ChestSpot, ChestKind> dealt = ChestDeal.deal(hub, seed);
+                long small = dealt.values().stream().filter(s -> s == ChestKind.SMALL).count(), golden = dealt.values().stream().filter(s -> s == ChestKind.GOLDEN).count();
                 helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED), map + " seed " + seed + " fills " + dealt.size());
-                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.containsValue(SiteLoot.Size.LARGE), map + " seed " + seed + " deals " + dealt.values());
-                helper.assertTrue(dealt.equals(SiteLoot.deal(hub, seed)), map + " seed " + seed + " deals two ways");
+                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
+                helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed)), map + " seed " + seed + " deals two ways");
                 dealt.keySet().forEach(c -> used.add(c.id()));
             }
             helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
@@ -216,8 +218,8 @@ public final class LevelGameTests {
     /** Water takes what is not solid, and some loot stands under water. */
     @GameTest(template = "empty", batch = BATCH)
     public static void waterLeavesLootAlone(GameTestHelper helper) {
-        for (var block : List.of(com.killclaude.rooms.block.RoomBlocks.TOKEN_STASH, com.killclaude.rooms.block.RoomBlocks.SUPPLY_CRATE, com.killclaude.rooms.block.RoomBlocks.SMALL_CHEST)) {
-            helper.assertTrue(block.get().defaultBlockState().isSolid(), block.getId() + " would be washed away");
+        for (var block : List.of(com.killclaude.rooms.block.RoomBlocks.TOKEN_STASH.get(), com.killclaude.rooms.chest.ChestModule.block(ChestKind.SUPPLY), com.killclaude.rooms.chest.ChestModule.block(ChestKind.SMALL))) {
+            helper.assertTrue(block.defaultBlockState().isSolid(), block + " would be washed away");
         }
         helper.succeed();
     }

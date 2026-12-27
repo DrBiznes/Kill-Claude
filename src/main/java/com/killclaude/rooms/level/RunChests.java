@@ -6,6 +6,8 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.Chests;
+import com.killclaude.run.RunEvent;
+import it.unimi.dsi.fastutil.HashCommon;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
@@ -70,7 +72,7 @@ record RunChests(LiveSite live) implements Chests.Host {
         long seed = live.run.seed() ^ (live.site.id + name(spot)).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits();
         if (spot.kind() == ChestKind.SUPPLY) {
             boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
-            return List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, LootRolls.Kind.HEALING, 1, seed));
+            return List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, Math.floorMod(HashCommon.mix(seed), 100) < 60 ? LootRolls.Kind.HEALING : LootRolls.Kind.CONSUMABLE, 1, seed));
         }
         return LootRolls.roll(player, spot.kind().source, 1, seed, keepsPromise(spot) && !live.run.hadFirstChest(player), lean);
     }
@@ -88,6 +90,18 @@ record RunChests(LiveSite live) implements Chests.Host {
         // A golden one counts as the first too, a medical one doesn't.
         if (keepsPromise(spot) || spot.kind() == ChestKind.GOLDEN) live.run.firstChest(player);
         if (spot.kind() != ChestKind.SUPPLY) live.run.countChest(loot);
-        // When run.tell(event) is there: a chest opened. In took(): an item taken.
+        live.run.tellGot(player, told(spot.kind()), spot.kind() == ChestKind.BIG ? "" : name(spot), spot.kind().price, loot);
+    }
+
+    private static RunEvent.Source told(ChestKind kind) {
+        return switch (kind) {
+            case SMALL -> RunEvent.Source.SMALL_CHEST;
+            case WEAPON -> RunEvent.Source.WEAPON_CHEST;
+            case MEDICAL -> RunEvent.Source.MEDICAL_CHEST;
+            case LARGE -> RunEvent.Source.LARGE_CHEST;
+            case GOLDEN -> RunEvent.Source.GOLDEN_CHEST;
+            case SUPPLY -> RunEvent.Source.SUPPLY;
+            case BIG -> RunEvent.Source.BIG_CHEST;
+        };
     }
 }

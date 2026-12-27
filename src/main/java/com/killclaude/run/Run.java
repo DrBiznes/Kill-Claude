@@ -113,6 +113,9 @@ public final class Run {
     private final Set<UUID> party = new LinkedHashSet<>();
     @NotSaved("everyone is in the main area")
     private final Map<UUID, LiveSite> where = new HashMap<>();
+    /** What was last told about where everybody is. */
+    @NotSaved("everyone is in the main area")
+    private final Map<UUID, String> places = new HashMap<>();
     /** Players whose connection dropped, and what they had. They can come back until the run ends. */
     @NotSaved("their packs are in the save")
     private final Map<UUID, Away> away = new HashMap<>();
@@ -147,6 +150,9 @@ public final class Run {
     private int rungAt;
     @NotSaved("a finished run has no save")
     private @Nullable Outcome outcome;
+    /** The end was told, and nothing comes after it. */
+    @NotSaved("a finished run has no save")
+    private boolean overTold;
     @NotSaved("a finished run has no save")
     private int endAt;
     /** The last one standing lost the connection, and only ghosts are here. */
@@ -319,6 +325,36 @@ public final class Run {
         return party.size();
     }
 
+    // ---- What others hear -----------------------------------------------------------------------
+
+    /** Lets everyone know who listens ({@link RunEvents}). Nothing is told of what happens after the end. */
+    public void tell(RunEvent event) {
+        if (overTold) return;
+        overTold = event instanceof RunEvent.Over;
+        RunEvents.tell(this, event);
+    }
+
+    /** Call it before the loot goes into an inventory, which empties the stacks. */
+    public void tellGot(ServerPlayer player, RunEvent.Source source, String spot, int price, List<ItemStack> loot) {
+        tell(new RunEvent.Got(player.getUUID(), placeOf(player), source, spot, price, loot.stream().filter(stack -> !stack.isEmpty()).map(RunEvent.Thing::of).toList()));
+    }
+
+    /** The branch a player is in, or the map's id for the main area. */
+    public String placeOf(ServerPlayer player) {
+        LiveSite site = where.getOrDefault(player.getUUID(), hub);
+        return site == hub && building != null ? building : site.site.id;
+    }
+
+    private void puts(ServerPlayer player, LiveSite site) {
+        where.put(player.getUUID(), site);
+        tellPlace(player);
+    }
+
+    private void tellPlace(ServerPlayer player) {
+        String place = placeOf(player);
+        if (!place.equals(places.put(player.getUUID(), place))) tell(new RunEvent.Entered(player.getUUID(), place));
+    }
+
     // ---- What levels ask ------------------------------------------------------------------------
 
     /** Of this run and no other, also after leaving it and coming back. */
@@ -404,6 +440,7 @@ public final class Run {
     public boolean raiseMountain() {
         if (examStarted) return false;
         progress.mountains++;
+        tell(new RunEvent.MountainRaised(progress.mountains));
         party().forEach(p -> title(p, Component.translatable("killclaude.loot.mountain"), Component.translatable("killclaude.loot.mountain.sub")));
         return true;
     }
@@ -418,7 +455,8 @@ public final class Run {
     }
 
     /** Tokens for everyone in the party, ghosts and those who dropped out too. */
-    public void pay(int tokens, Component why) {
+    public void pay(RunEvent.Pay reason, int tokens, Component why) {
+        tell(new RunEvent.Paid(reason, tokens));
         away.replaceAll((id, gone) -> gone.paid(tokens));
         for (ServerPlayer player : party()) {
             Tokens.add(player, tokens);
@@ -548,7 +586,8 @@ public final class Run {
         if (ArenaSession.enter(player, kit, level, at, in.yaw()) != ArenaSession.EnterResult.ENTERED) return false;
         RunItems.reset(player);
         party.add(player.getUUID());
-        where.put(player.getUUID(), hub);
+        tell(new RunEvent.Arrived(player.getUUID(), false, false));
+        puts(player, hub);
         hub.forgetGround(player, at);
         progress.drafts = party.size() == 1 ? 1 : 0;
         ground.giveBack(player);
@@ -570,7 +609,7 @@ public final class Run {
         for (ServerPlayer player : party()) {
             site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
             Vec3 spot = site.site.world(at.pos());
-            where.put(player.getUUID(), site);
+            puts(player, site);
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
@@ -643,7 +682,7 @@ public final class Run {
         Vec3 spot = footing(site, to);
         for (ServerPlayer player : party()) {
             if (player == to || player.isSpectator() || !who.test(player)) continue;
-            where.put(player.getUUID(), site);
+            puts(player, site);
             site.forgetGround(player, spot);
             teleport(player, spot, to.getYRot());
         }
@@ -660,7 +699,7 @@ public final class Run {
             Vec3 spot = world.add((i % 2) * 0.8, 0, (i / 2) * 0.8);
             i++;
             level.playSound(null, player.blockPosition(), SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.8f, 0.6f);
-            where.put(player.getUUID(), site);
+            puts(player, site);
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
@@ -672,10 +711,14 @@ public final class Run {
         if (progress.isDone(wing) || !dealt.containsValue(wing) || player.isSpectator()) return true;
         progress.held.add(wing);
         progress.branches++;
-        if (wing.equals(building)) building = null;
+        tell(new RunEvent.WoolTaken(wing, player.getUUID()));
+        if (wing.equals(building)) {
+            building = null;
+            party().forEach(this::tellPlace);
+        }
         if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
         reviveAll();
-        pay(Economy.WOOL_PAY, Component.translatable("killclaude.wool", Wings.get(wing).title()));
+        pay(RunEvent.Pay.BRANCH, Economy.WOOL_PAY, Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
         if (stand != null) {
@@ -716,7 +759,7 @@ public final class Run {
         Site.Stand stand = site.site.stands.get(site.site.id);
         Vec3 at = site.site.world(Vec3.atBottomCenterOf(stand.wool().below().relative(stand.front(), 4)));
         for (ServerPlayer player : party()) {
-            where.put(player.getUUID(), site);
+            puts(player, site);
             site.forgetGround(player, at);
             teleport(player, at, stand.front().getOpposite().toYRot());
         }
@@ -736,6 +779,7 @@ public final class Run {
         progress.placed.put(slot, wing);
         for (ServerPlayer p : party()) removeWool(p.getInventory(), wing);
         int count = progress.placed.size();
+        tell(new RunEvent.WoolPlaced(wing, count, player.getUUID()));
         site.play(new PlaceShow(site, wing, site.site.dial, slot, count, player));
         // Where a bell starts the last fight, Claude has to say so: nothing opens by itself there.
         say(Component.translatable("killclaude.run.wool" + Math.min(3, count) + (site.site.examBell == null ? "" : ".bell")));
@@ -769,11 +813,6 @@ public final class Run {
         hub.loot().big(player, LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits()));
     }
 
-    /** The movement upgrades this party has or will get before the layer is over. */
-    public Set<Move> moves() {
-        return Set.of(progress.prize);
-    }
-
     /** Past choosing a starting set: a wing was entered or something was found. */
     public boolean underWay() {
         return progress.wingsEntered || progress.chests > 0 || progress.rooms > 0;
@@ -800,7 +839,7 @@ public final class Run {
 
     public void roomCleared(LiveSite site, List<ServerPlayer> here) {
         progress.rooms++;
-        if (site != hub) pay(Economy.ROOM_PAY, Component.translatable("killclaude.run.clear"));
+        if (site != hub) pay(RunEvent.Pay.ROOM, Economy.ROOM_PAY, Component.translatable("killclaude.run.clear"));
         RoomClear.fire(here);
         here.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.clear"), true));
         here.forEach(p -> level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.3f));
@@ -819,7 +858,7 @@ public final class Run {
         for (ServerPlayer player : all) {
             if (!player.isSpectator() || standing == null || !who.test(player)) continue;
             LiveSite site = where.get(standing.getUUID());
-            where.put(player.getUUID(), site);
+            puts(player, site);
             site.forgetGround(player, standing.position());
             teleport(player, standing.position(), standing.getYRot());
             stand(player);
@@ -830,6 +869,7 @@ public final class Run {
         ghosts.remove(player.getUUID());
         player.setGameMode(GameType.ADVENTURE);
         player.setHealth(player.getMaxHealth() * 0.5f);
+        tell(new RunEvent.Up(player.getUUID(), placeOf(player)));
     }
 
     /** Lethal damage. The caller has already cancelled the death. */
@@ -843,10 +883,12 @@ public final class Run {
             player.setHealth(player.getMaxHealth() * 0.5f);
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 60, 4));
             level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 60, 0.4, 0.8, 0.4, 0.3);
+            tell(new RunEvent.Spared(player.getUUID(), placeOf(player)));
             title(player, Component.translatable("killclaude.run.draft"), Component.translatable("killclaude.run.draft.sub"));
             return;
         }
         ghosts.add(player.getUUID());
+        tell(new RunEvent.Down(player.getUUID(), placeOf(player)));
         if (where.get(player.getUUID()) == hub && building == null) {
             fellInMain.add(player.getUUID());
             quietSince = progress.ticks;
@@ -950,6 +992,7 @@ public final class Run {
         saveNow();
         bring(hub, leader, in.negate());
         examStarted = true;
+        tell(new RunEvent.FinaleBegan());
         hub.callOff();
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
         if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::lastFight);
@@ -971,6 +1014,7 @@ public final class Run {
             List<ItemStack> loot = new ArrayList<>();
             for (int i = 0; i <= progress.mountains; i++) loot.addAll(LootRolls.roll(p, LootRolls.Source.EXAM, 1, seed ^ p.getUUID().getLeastSignificantBits() ^ i * 0x5EEDL));
             finds(loot);
+            tellGot(p, RunEvent.Source.FINALE, "", 0, loot);
             loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
         }
         finish(Outcome.WON);
@@ -991,6 +1035,7 @@ public final class Run {
             com.killclaude.world.Home.saveClaude(level.getServer());
             party().forEach(com.killclaude.world.hub.Hub::won);
         }
+        tell(new RunEvent.Over(how));
         endAt = progress.ticks + (how == Outcome.QUIT || how == Outcome.LEFT ? 0 : how == Outcome.WON ? ending() : 80);
         if (how == Outcome.LEFT) return;
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
@@ -1119,6 +1164,7 @@ public final class Run {
                     site.fightsAround(player.position()), revivals, progress.ticks));
         }
         leave(player);
+        tell(new RunEvent.Dropped(player.getUUID()));
         party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.dropped", player.getDisplayName())));
     }
 
@@ -1155,7 +1201,6 @@ public final class Run {
         Vec3 spot = standing == null ? had.spot() : footing(site, standing);
         if (ArenaSession.enter(player, List.of(), level, spot, player.getYRot()) != ArenaSession.EnterResult.ENTERED) return;
         party.add(player.getUUID());
-        where.put(player.getUUID(), site);
         site.forgetGround(player, spot);
         had.pack().giveTo(player);
         ground.giveBack(player);
@@ -1169,6 +1214,8 @@ public final class Run {
             ghosts.add(player.getUUID());
             player.setGameMode(GameType.SPECTATOR);
         }
+        tell(new RunEvent.Arrived(player.getUUID(), true, ghost));
+        puts(player, site);
         if (!ghost && had.ghost()) player.setHealth(player.getMaxHealth() * 0.5f);
         for (LiveSite other : sites.values()) other.someoneMoved();
         title(player, Component.translatable("killclaude.run.back"), ghost ? Component.translatable("killclaude.run.ghost.sub") : Component.translatable("killclaude.map." + map));
@@ -1188,6 +1235,7 @@ public final class Run {
         party.remove(player.getUUID());
         ghosts.remove(player.getUUID());
         where.remove(player.getUUID());
+        places.remove(player.getUUID());
         RunItems.reset(player);
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
     }
@@ -1195,6 +1243,8 @@ public final class Run {
     /** Everyone out, results in chat, and the levels as they were. */
     void end() {
         List<ServerPlayer> players = party();
+        // The game is closing, or the last one lost the connection.
+        if (outcome == null) tell(new RunEvent.Over(Outcome.LEFT));
         for (ServerPlayer player : players) leave(player);
         sites.values().forEach(LiveSite::end);
         if (goingBack) {

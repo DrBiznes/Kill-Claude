@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import java.util.ArrayList;
@@ -41,6 +42,15 @@ public enum StartingSet {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** What this set's weapon is: chests favour more of it. */
+    public WeaponLoot.Kind sort() {
+        return switch (this) {
+            case BLADE, CHAKRAM -> WeaponLoot.Kind.MELEE_THROWN;
+            case REVOLVER -> WeaponLoot.Kind.GUN;
+            case WAND -> WeaponLoot.Kind.WAND;
+        };
     }
 
     public Component displayName() {

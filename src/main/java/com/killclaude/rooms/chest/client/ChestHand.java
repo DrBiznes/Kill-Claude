@@ -100,11 +100,12 @@ final class ChestHand {
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult);
             return;
         }
-        holding = chest;
+        // Not on the press that opens it, or whoever lets go late never sees what was in it.
+        ChestView view = ChestViews.at(chest);
+        holding = view != null && view.open ? chest : null;
         held = 0;
         if (pointed != null) send(chest, pointed.item().id());
         else {
-            ChestView view = ChestViews.at(chest);
             if (view == null || !view.open || view.items.isEmpty()) send(chest, ChestUsePayload.OPEN);
             else {
                 // On the chest itself, once they are up: the next one, the best last.
@@ -149,7 +150,7 @@ final class ChestHand {
         ItemStack stack = pointed.item().stack();
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
         if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
-        lines.add(Component.translatable("killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
         g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
     }
 }

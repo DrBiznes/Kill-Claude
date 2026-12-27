@@ -105,6 +105,8 @@ public final class PlaygroundSelfTest {
             }),
             // Our building blocks beside the materials of both worlds, and what moves.
             Map.entry("blocks", BuildingScript::blocks),
+            // All seven chests, opened, emptied and refused with the real use key, close-up shots.
+            Map.entry("chests", ChestScript::chests),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.

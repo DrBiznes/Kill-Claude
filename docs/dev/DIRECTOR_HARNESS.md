@@ -152,7 +152,7 @@ Asked of the clean-up (ROADMAP §3, step 1). The shapes are from the code review
 
 | Hook | Shape | Clean-up part |
 |---|---|---|
-| **Events** | `run.tell(event)`. Records with ids and UUIDs, never a player or a level, because they are read on other threads. `run` owns the listeners and never imports `ai`; one that throws is caught. Until then the watcher compares the run's public state once a second and uses the existing damage and kill triggers | 4 |
+| **Events** | **Built:** `run/RunEvent` lists them, `RunEvents.listen((run, event) -> ...)` hears them, once at load for every run, on the server thread. Records with ids and UUIDs, never a player or a level, because they are read on other threads. `run` never imports `ai`; a listener that throws is logged. `Began` is first and `Over` last. Kills and damage still come from the damage triggers. The watcher still compares the run's state with a moment ago, and can move over when somebody works on it | 4 |
 | **Choices** | A `RunChoices` made while the run is prepared, before `Run` exists, and handed to it. The seed's pick is **always drawn**, even when his replaces it, or every later pick would shift. Never waits. Saved with the seed | 5; branch choice can come earlier |
 | **Fight rules** | `FightRules` into `Battle.of` and the exam: one extra named elite, a budget factor. The cap is on the product with party and difficulty | 3, with the enemy frame (ENEMIES E1) |
 | **Undo** | Per site (`live.onEnd`) **and per player** (in `Run.leave`), because leaving mid-run ends no site. Gravity and the like are transient attribute modifiers, so a crash leaves nothing saved | 4 |

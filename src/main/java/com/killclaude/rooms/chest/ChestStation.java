@@ -1,0 +1,210 @@
+package com.killclaude.rooms.chest;
+
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
+import com.killclaude.items.Tokens;
+import com.killclaude.playground.BasicStation;
+import com.killclaude.playground.District;
+import com.killclaude.playground.PlaygroundBuilder;
+import com.killclaude.playground.PlaygroundStation;
+import com.killclaude.playground.Plot;
+import com.killclaude.playground.StationButton;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import org.jetbrains.annotations.Nullable;
+
+/** All seven chests in a row, to open as often as you like. */
+@PlaygroundStation
+public final class ChestStation extends BasicStation {
+    /** Far enough to look at them from 25 blocks away. */
+    private static final int WIDTH = 24, DEPTH = 32, ROW = 28, FROM_FAR = 25;
+    private static final int[] AT = {2, 5, 8, 11, 14, 17, 21};
+
+    /** What the chests hold, until another button says otherwise. */
+    private enum Holds { REAL, ONE, FOUR, STACK, LEGENDARY }
+
+    private static Holds holds = Holds.REAL;
+    private static boolean prices;
+    private static @Nullable Row row;
+
+    public ChestStation() {
+        super("chests", "CHESTS", District.PLOTS, 12, Blocks.TERRACOTTA);
+    }
+
+    @Override
+    public List<StationButton> buttons() {
+        return List.of(
+                go("near", "Go to them", "shut again", ROW - 3),
+                go("far", "From 25 blocks", "tell them apart", ROW - FROM_FAR),
+                holding("real", "Real loot", "as in a run", Holds.REAL),
+                holding("one", "One item", "in each", Holds.ONE),
+                holding("four", "Four items", "in each", Holds.FOUR),
+                holding("stack", "A stack", "in each", Holds.STACK),
+                holding("legendary", "A Legendary", "in each", Holds.LEGENDARY),
+                StationButton.toggle("prices", "They cost Tokens", () -> prices ? "YES" : "NO", player -> prices = !prices),
+                StationButton.action("full", "Full inventory", "then take one", player -> {
+                    for (int i = 0; i < 36; i++) if (player.getInventory().getItem(i).isEmpty()) player.getInventory().setItem(i, new ItemStack(Items.STICK, 64));
+                }),
+                action("friend", "A friend opens", "what you see", (player, row) -> {
+                    row.shutFor(player);
+                    int tier = 0;
+                    for (Chests.Spot spot : row.chests.all()) row.chests.asFriend(player, spot, tier++ % Tier.values().length);
+                }),
+                action("note", "Claude's note", "on two of them", (player, row) -> {
+                    row.shutFor(player);
+                    row.chests.note(ChestKind.WEAPON.id, player, Component.literal("You keep running out of arrows."), WeaponLoot.Kind.WAND, false);
+                    row.chests.note(ChestKind.LARGE.id, player, Component.literal("I looked. It's good."), null, true);
+                }));
+    }
+
+    private interface Press {
+        void on(ServerPlayer player, Row row);
+    }
+
+    /** Every button leads there, because the board is too far away to see anything. */
+    private StationButton action(String id, String label, String sub, Press press) {
+        return StationButton.action(id, label, sub, inFront(ROW - 3, press));
+    }
+
+    private StationButton holding(String id, String label, String sub, Holds what) {
+        return action(id, label, sub, (player, row) -> {
+            holds = what;
+            row.shutFor(player);
+        });
+    }
+
+    private StationButton go(String id, String label, String sub, int z) {
+        return StationButton.action(id, label, sub, inFront(z, (player, row) -> row.shutFor(player)));
+    }
+
+    private Consumer<ServerPlayer> inFront(int z, Press press) {
+        return player -> {
+            Plot plot = PlaygroundBuilder.plot(this);
+            if (plot == null) return;
+            plot.put(player, WIDTH / 2.0, 0, z + 0.5, 0);
+            press.on(player, row(player.serverLevel(), plot));
+        };
+    }
+
+    @Override
+    public Vec3i ground() {
+        return new Vec3i(WIDTH, 6, DEPTH);
+    }
+
+    @Override
+    public void build(ServerLevel level, Plot plot) {
+        for (int x = 0; x < WIDTH; x++) for (int z = ROW - 2; z < DEPTH; z++) level.setBlockAndUpdate(plot.at(x, -1, z), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        for (ChestKind kind : ChestKind.values()) {
+            BlockPos at = plot.at(AT[kind.ordinal()], 0, ROW);
+            level.setBlockAndUpdate(at, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+            if (kind == ChestKind.BIG) ChestModule.PART.get().around(Direction.NORTH).forEach((by, part) -> level.setBlockAndUpdate(at.offset(by), part));
+        }
+    }
+
+    @Override
+    public void keep(ServerLevel level, Plot plot) {
+        row(level, plot);
+    }
+
+    /** Where this one stands, or null before the plot is there. For the robot. */
+    public static @Nullable BlockPos where(ChestKind kind) {
+        return row == null ? null : row.plot.at(AT[kind.ordinal()], 0, ROW);
+    }
+
+    private static Row row(ServerLevel level, Plot plot) {
+        if (row != null && row.level == level && row.plot.equals(plot)) return row;
+        if (row != null) row.chests.end();
+        row = new Row(level, plot);
+        return row;
+    }
+
+    private static final class Row implements Chests.Host {
+        final ServerLevel level;
+        final Plot plot;
+        final Chests chests = new Chests("playground", this);
+        private final Map<ChestKind, Set<UUID>> had = new EnumMap<>(ChestKind.class);
+
+        Row(ServerLevel level, Plot plot) {
+            this.level = level;
+            this.plot = plot;
+            for (ChestKind kind : ChestKind.values()) {
+                had.put(kind, new HashSet<>());
+                chests.add(new Chests.Spot(kind.id, kind, plot.at(AT[kind.ordinal()], 0, ROW), Direction.NORTH));
+            }
+        }
+
+        void shutFor(ServerPlayer player) {
+            had.values().forEach(who -> who.remove(player.getUUID()));
+            chests.forget(player);
+        }
+
+        @Override
+        public ServerLevel level() {
+            return level;
+        }
+
+        @Override
+        public List<ServerPlayer> party() {
+            return level.players();
+        }
+
+        @Override
+        public boolean here(ServerPlayer player) {
+            return player.level() == level;
+        }
+
+        @Override
+        public boolean had(Chests.Spot spot, UUID player) {
+            return had.get(spot.kind()).contains(player);
+        }
+
+        @Override
+        public void setHad(Chests.Spot spot, ServerPlayer player) {
+            had.get(spot.kind()).add(player.getUUID());
+        }
+
+        @Override
+        public @Nullable Component pay(ServerPlayer player, Chests.Spot spot) {
+            int price = spot.kind().price;
+            return !prices || Tokens.spend(player, price) ? null : Component.translatable("killclaude.loot.poor", price, Tokens.balance(player));
+        }
+
+        @Override
+        public List<ItemStack> roll(ServerPlayer player, Chests.Spot spot, WeaponLoot.@Nullable Kind lean) {
+            RandomSource random = player.getRandom();
+            List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 3, random.nextLong());
+            return switch (holds) {
+                case REAL -> spot.kind().source == null ? List.of(LootRolls.one(player, LootRolls.Kind.HEALING, 1, random.nextLong()), LootRolls.one(player, LootRolls.Kind.AMMO, 1, random.nextLong()))
+                        : LootRolls.roll(player, spot.kind().source, 1, random.nextLong(), false, lean);
+                case ONE -> List.of(golden.get(0));
+                case FOUR -> golden;
+                case STACK -> List.of(new ItemStack(Items.ARROW, 48), golden.get(1));
+                case LEGENDARY -> List.of(golden.get(1), legendary(player, random));
+            };
+        }
+
+        private static ItemStack legendary(ServerPlayer player, RandomSource random) {
+            for (int i = 0; i < 500; i++) {
+                for (ItemStack stack : LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 3, random.nextLong())) if (ItemTiers.of(stack) == Tier.LEGENDARY) return stack;
+            }
+            return new ItemStack(Items.NETHER_STAR);
+        }
+    }
+}

@@ -17,6 +17,11 @@ public final class LootTuning {
     /** How much likelier the sort of weapon is that the director's note on a chest leans towards. */
     static final double LEAN = 4;
 
+    /** Whoever picked a starting set gets that sort of weapon this often outright; the rest of the time it comes up as for anyone. The odds of a tier stay as they are. */
+    static final double KIT_WEAPON = 0.5;
+    /** How much likelier a passive or accessory of the same sort is, among those of its tier. */
+    public static final double KIT_PASSIVE = 2.5;
+
     /** A looted gun comes with this many magazines of bullets, within the limits below. */
     public static final int AMMO_MAGAZINES = 3;
     public static final int AMMO_MIN = 24;

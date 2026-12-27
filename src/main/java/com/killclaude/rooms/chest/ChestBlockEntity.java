@@ -34,7 +34,8 @@ public final class ChestBlockEntity extends BlockEntity implements GeoBlockEntit
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "chest", 0, state -> pose.play(this, state)));
+        // The models carry marks for the times in ChestKind. Without a listener GeckoLib warns about them.
+        controllers.add(new AnimationController<>(this, "chest", 0, state -> pose.play(this, state)).setCustomInstructionKeyframeHandler(mark -> {}));
     }
 
     @Override

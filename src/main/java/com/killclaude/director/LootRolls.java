@@ -8,6 +8,7 @@ import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.items.BuildTag;
 import com.killclaude.items.Tier;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -74,12 +75,13 @@ public final class LootRolls {
      * @param make    builds the stack; may return an empty one to be skipped. The player is null for the shop's shelves
      * @param tier    if set, the kind's tier is rolled first ({@link LootOdds#CARRIED}). A kind has a tier on all its entries or on none
      * @param useful  whether it would do anything for this player
+     * @param tags    of a passive or accessory: it comes up more often for someone who began with that sort of weapon
      */
     public record Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
-            BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback, @Nullable Tier tier, Predicate<ServerPlayer> useful) {
+            BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback, @Nullable Tier tier, Predicate<ServerPlayer> useful, Set<BuildTag> tags) {
         public Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
                 BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback) {
-            this(id, kind, minGrade, maxGrade, weight, sources, make, fallback, null, player -> true);
+            this(id, kind, minGrade, maxGrade, weight, sources, make, fallback, null, player -> true, Set.of());
         }
     }
 
@@ -155,14 +157,14 @@ public final class LootRolls {
             }
             case LARGE_CHEST -> {
                 boolean weapon = weapons == Source.FIRST_CHEST || !enough || random.nextInt(100) < LootTuning.LARGE_WEAPON_ENOUGH;
-                draw(out, used, player, weapon ? weapons : source, better, random, weapon ? Kind.WEAPON : Kind.ITEM);
-                draw(out, used, player, source, better, random, Kind.ITEM);
-                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ACCESSORY : Kind.CONSUMABLE);
+                draw(out, used, player, weapon ? weapons : source, better, random, weapon ? Kind.WEAPON : Kind.ITEM, Tier.UNCOMMON);
+                draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
+                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ACCESSORY : Kind.CONSUMABLE, Tier.UNCOMMON);
             }
             case GOLDEN_CHEST -> {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
-                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM);
-                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.UNCOMMON);
                 draw(out, used, player, source, MAX_GRADE, random, Kind.HEART);
             }
             case WEAPON_CHEST -> {
@@ -171,9 +173,10 @@ public final class LootRolls {
             }
             case MEDICAL_CHEST -> {
                 draw(out, used, player, source, t, random, Kind.HEALING);
-                // A stack of it: that is what this chest is for.
-                if (!out.isEmpty()) out.get(0).setCount(out.get(0).getCount() * LootTuning.MEDICAL_STACK);
-                draw(out, used, player, source, t, random, Kind.CONSUMABLE);
+                int before = out.size();
+                // And a stack of what lies about for free.
+                draw(out, used, player, Source.CHEST, t, random, Kind.HEALING);
+                if (out.size() > before) out.get(before).setCount(out.get(before).getCount() * LootTuning.MEDICAL_STACK);
                 if (random.nextInt(100) < LootTuning.MEDICAL_HEART) draw(out, used, player, source, t, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
@@ -196,17 +199,22 @@ public final class LootRolls {
     }
 
     private static void draw(List<ItemStack> out, Set<String> used, @Nullable ServerPlayer player, Source source, int grade, RandomSource random, Kind kind) {
+        draw(out, used, player, source, grade, random, kind, Tier.COMMON);
+    }
+
+    /** @param least of a passive or accessory: this tier or better, if there is one they can use. A chest's weapon has its own in {@link WeaponLoot} */
+    private static void draw(List<ItemStack> out, Set<String> used, @Nullable ServerPlayer player, Source source, int grade, RandomSource random, Kind kind, Tier least) {
         List<Entry> pool = pool(kind, source, grade, used, false);
         if (player != null) pool.removeIf(entry -> !entry.useful().test(player));
-        pool = rollTier(pool, kind, grade, random);
+        pool = rollTier(pool, kind, grade, random, least);
         if (pool.isEmpty()) pool = pool(kind, source, grade, used, true);
         while (!pool.isEmpty()) {
             double total = 0;
-            for (Entry entry : pool) total += entry.weight();
+            for (Entry entry : pool) total += weight(player, entry);
             double at = random.nextDouble() * total;
             Entry picked = pool.get(pool.size() - 1);
             for (Entry entry : pool) {
-                at -= entry.weight();
+                at -= weight(player, entry);
                 if (at < 0) {
                     picked = entry;
                     break;
@@ -232,14 +240,19 @@ public final class LootRolls {
         }
     }
 
+    private static double weight(@Nullable ServerPlayer player, Entry entry) {
+        return entry.weight() * WeaponLoot.suits(player, entry.tags());
+    }
+
     /** Of a kind with tiers, the entries of the tier that comes up. If this player can't use any of those, one tier lower, or else higher. */
-    private static List<Entry> rollTier(List<Entry> pool, Kind kind, int grade, RandomSource random) {
+    private static List<Entry> rollTier(List<Entry> pool, Kind kind, int grade, RandomSource random, Tier least) {
         if (pool.isEmpty() || pool.get(0).tier() == null) return pool;
         Tier[] tiers = Tier.values();
-        int rolled = LootOdds.CARRIED.roll(grade, held(kind), random).ordinal();
+        int rolled = LootOdds.atLeast(least, LootOdds.CARRIED.roll(grade, held(kind), random)).ordinal();
         List<Integer> order = new ArrayList<>();
-        for (int t = rolled; t >= 0; t--) order.add(t);
+        for (int t = rolled; t >= least.ordinal(); t--) order.add(t);
         for (int t = rolled + 1; t < tiers.length; t++) order.add(t);
+        for (int t = least.ordinal() - 1; t >= 0; t--) order.add(t);
         for (int t : order) {
             List<Entry> fits = new ArrayList<>(pool);
             fits.removeIf(entry -> entry.tier() != tiers[t]);

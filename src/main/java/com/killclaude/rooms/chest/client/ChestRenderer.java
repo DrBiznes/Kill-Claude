@@ -6,6 +6,7 @@ import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.client.ItemHud;
 import com.killclaude.rooms.chest.ChestBlockEntity;
+import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -186,14 +187,16 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     /** A Legendary, ours or a friend's, is seen from anywhere. */
     private static void beam(ChestBlockEntity chest, ChestView view, PoseStack pose, MultiBufferSource buffers, float partial, double now) {
-        double since = view.open ? view.tier == Tier.LEGENDARY.ordinal() ? view.openedAt : ChestView.LONG_AGO : view.friendTier == Tier.LEGENDARY.ordinal() ? view.friendAt : ChestView.LONG_AGO;
-        double age = now - since - view.kind.reveal;
+        boolean ours = view.open;
+        if ((ours ? view.tier : view.friendTier) != Tier.LEGENDARY.ordinal()) return;
+        // With ours it stands over the items and comes with the one it is for, or it would give that away.
+        double age = now - (ours ? view.openedAt + view.bestStarts() : view.friendAt + view.kind.reveal);
         if (age < 0 || age > BEAM) return;
         float wide = (float) (0.14 * Math.min(1, Math.min(age / 6, (BEAM - age) / 20)));
         pose.pushPose();
         // It puts itself in the middle of the block.
         pose.translate(-0.5, 0, -0.5);
-        BeaconRenderer.renderBeaconBeam(pose, buffers, BeaconRenderer.BEAM_LOCATION, partial, 1, chest.getLevel().getGameTime(), 1, 200, FastColor.ARGB32.opaque(Tier.LEGENDARY.color), wide,
+        BeaconRenderer.renderBeaconBeam(pose, buffers, BeaconRenderer.BEAM_LOCATION, partial, 1, chest.getLevel().getGameTime(), ours ? view.kind == ChestKind.BIG ? 4 : 3 : 1, 200, FastColor.ARGB32.opaque(Tier.LEGENDARY.color), wide,
                 wide * 1.6f);
         pose.popPose();
     }

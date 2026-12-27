@@ -117,6 +117,7 @@ public final class RunSelfTest {
 
     public static void init() {
         if (RUNS <= 0) return;
+        ToldCheck.init();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
             if (turnAway && event.getEntity() instanceof ServerPlayer player) player.connection.disconnect(Component.literal("not now"));
         });
@@ -355,7 +356,7 @@ public final class RunSelfTest {
         check(on(run::difficulty) > 1.3, "two branches did not raise the difficulty: " + run.difficulty());
         act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
         int bought = 0;
-        java.util.Set<com.killclaude.rooms.level.SiteLoot.Size> seen = new java.util.HashSet<>();
+        java.util.Set<com.killclaude.rooms.chest.ChestKind> seen = new java.util.HashSet<>();
         for (var chest : run.hub().loot().dealt().entrySet()) {
             Site.ChestSpot spot = chest.getKey();
             String size = chest.getValue().name().toLowerCase(java.util.Locale.ROOT);
@@ -615,7 +616,7 @@ public final class RunSelfTest {
             click(hub, shrine.pos());
             check(!hub.fighting(), "the combat shrine worked twice");
         });
-        hub.loot().dealt().entrySet().stream().filter(e -> e.getValue() == com.killclaude.rooms.level.SiteLoot.Size.SMALL).findFirst()
+        hub.loot().dealt().entrySet().stream().filter(e -> e.getValue() == com.killclaude.rooms.chest.ChestKind.SMALL).findFirst()
                 .ifPresent(e -> check(buy(run, e.getKey(), e.getValue().price), "the first chest did not open"));
     }
 
@@ -718,17 +719,10 @@ public final class RunSelfTest {
     /** @return false if it was opened before */
     private static boolean buy(Run run, Site.ChestSpot chest, int price) {
         act(() -> stand(run.hub(), chest.pos().above()));
-        // Far chests: what comes out can only be counted once the ground there is awake.
-        until("the ground at chest " + chest.id(), 200, () -> run.hub().level.isPositionEntityTicking(BlockPos.containing(me().position())));
         waitTicks(6);
-        BlockPos at = run.hub().site.world(chest.pos());
         boolean opened = on(() -> buy(run, chest, price, me()));
         if (!GUEST || !opened) return opened;
-        act(() -> {
-            check(!used(run, at), "chest " + chest.id() + " shows empty before the friend had theirs");
-            check(buy(run, chest, price, friend()), "the friend got nothing from chest " + chest.id());
-            check(used(run, at), "chest " + chest.id() + " shows loot nobody can have");
-        });
+        act(() -> check(buy(run, chest, price, friend()), "the friend got nothing from chest " + chest.id()));
         return true;
     }
 
@@ -742,9 +736,17 @@ public final class RunSelfTest {
         run.hub().use(who, at);
         int paid = had - com.killclaude.items.Tokens.balance(who);
         check(paid == price || paid == 0, "chest " + chest.id() + " took " + paid);
-        long out = run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, who.getBoundingBox().inflate(6)).stream()
-                .filter(i -> i.getTags().contains(Site.RUN_TAG) && who.getUUID().equals(i.getTarget())).count();
-        check(paid == 0 || out >= 2, "chest " + chest.id() + " gave " + out + " stacks");
+        var chests = run.hub().loot().chests();
+        var spot = chests.spot(chest.id());
+        var in = chests.left(spot, who.getUUID());
+        check(paid == 0 || in.size() >= 2, "chest " + chest.id() + " gave " + in);
+        // One for one press, then the rest. A full pack leaves some of it.
+        if (paid > 0 && who.getInventory().getFreeSlot() >= 0) {
+            chests.take(who, spot, 0);
+            check(chests.left(spot, who.getUUID()).size() == in.size() - 1, "one thing from chest " + chest.id() + " left " + chests.left(spot, who.getUUID()) + " of " + in);
+        }
+        chests.take(who, spot, com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        check(who.getInventory().getFreeSlot() < 0 || chests.left(spot, who.getUUID()).isEmpty(), "chest " + chest.id() + " keeps " + chests.left(spot, who.getUUID()));
         run.hub().use(who, at);
         check(com.killclaude.items.Tokens.balance(who) == had - paid, "chest " + chest.id() + " was paid for twice");
         return paid > 0;
@@ -2155,7 +2157,7 @@ public final class RunSelfTest {
         cut();
         waitTicks(5);
         check(on(() -> run.party().size()) == 1 && run.outcome() == null, "the run did not go on without the friend");
-        act(() -> run.pay(7, Component.literal("a test")));
+        act(() -> run.pay(com.killclaude.run.RunEvent.Pay.TEST, 7, Component.literal("a test")));
         until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
         waitTicks(40);
         Belongings has = on(() -> Belongings.of(friend()));
@@ -2356,6 +2358,7 @@ public final class RunSelfTest {
         waitTicks(10);
         check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
         director(want);
+        ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
         act(() -> {
             check(Playground.isPlayground(me().level()), "not back in the playground");
             check(me().position().distanceTo(before) < 1.5, "back in the wrong place: " + me().position());
