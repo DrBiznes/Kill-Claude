@@ -70,6 +70,6 @@ A check that fails is a fault in the level, until you can show it is one in the 
 ## 7. For Claude: which files other agents read
 
 - **Antigravity** always loads `AGENTS.md` and `GEMINI.md`, from the folder it works in up to the repository's root. Files in `.agents/rules/` need a header, and long rules can be cut down to it. We found nothing that says it reads `CLAUDE.md`. Its documentation names limits for a file of 12,000 characters on one page and 24 KB on another, so `AGENTS.md` stays under the smaller.
-- **Claude** loads `CLAUDE.md`, whose first line takes in `AGENTS.md`.
+- **Claude** loads `CLAUDE.md`, whose first line takes in `AGENTS.md`. Seen working, 2026-12-27.
 - **So there is one source, `AGENTS.md`.** Don't add a `GEMINI.md` or rule files that repeat it.
 - Checked 2026-12-27 through search results; the pages couldn't be opened from here. **First thing in the first Antigravity session:** ask it which rule files it has loaded.

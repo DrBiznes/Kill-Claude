@@ -25,12 +25,14 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 **Not in it yet:** every row below that says **Open**. Movement still comes one move per layer, and the Greenhouse is the old one.
 
-**Liked. Keep it:** the Firework Shed, "pretty fun". Its wheel boss, the Catherine Wheel, is "really good": "the attacks themselves and mechanics are great".
+**Liked. Keep it:** the Firework Shed, "pretty fun". Its wheel boss, the Catherine Wheel, is "really good": "the attacks themselves and mechanics are great". Its other boss, the Party Popper, "is good".
 
 | james said | What was done | Now |
 |---|---|---|
 | "disable api usage in the playground unless you use the button to turn it on explicity i dont want it urnning when i test bosses and weapons" | | **Open:** "Design the live AI director" |
 | The Catherine Wheel "just needs some animation and model detail work pass again" | | **Open:** "Make the new models in Blockbench" |
+| **The Party Popper** is "a little too difficult to get tnt over to him maybe the tnt should move a bit more when you hit it or more tnt in the room idk" | | **Open:** "Build the combat branch generator" |
+| In that fight, "maybe more enemies or more damange it was a bit too easy damage wise" | | **Open:** the same |
 | "for the difficulty names we should use cool names like ror2" | They have names of their own (`fcdc29da`) | **Waiting** |
 | "food is a hotbar item too right in our items change?" | Yes. All food goes on the hotbar first, like other consumables (`c235e20`) | **Waiting** |
 
