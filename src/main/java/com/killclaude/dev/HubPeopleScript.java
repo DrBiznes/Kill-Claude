@@ -1,6 +1,5 @@
 package com.killclaude.dev;
 
-import static com.killclaude.dev.PlaygroundSelfTest.check;
 import static com.killclaude.dev.PlaygroundSelfTest.look;
 import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
@@ -39,7 +38,7 @@ final class HubPeopleScript {
             // They talk by themselves: three pictures of a scene.
             for (int i = 0; i < 3; i++) then(75, player -> look(player, spot(player, "campfire")));
             then(5, player -> check(player.serverLevel().getEntities(People.RESIDENT.get(), ResidentEntity::talking).size() <= 1, "one at a time, " + version));
-            for (String id : new String[] {"fable", "sonnet45", "haiku45"}) portrait(id, new Vec3(0, 0, 0));
+            for (String id : new String[] {"fable", "sonnet45", "haiku45"}) portrait(id);
 
             then(0, player -> stand(player, HubLayout.LAND.world(HubPeople.SPOTS.get("post_office").at())));
             then(90, player -> look(player, Vec3.atCenterOf(HubLayout.LAND.world(HubPeople.LETTERS))));
@@ -56,10 +55,14 @@ final class HubPeopleScript {
             then(20, player -> Post.onUse.run());
             then(5, player -> says(player, "copied"));
             then(5, player -> check(!letter(player), "the letter is gone once the address is copied"));
-            portrait("greeter", Vec3.ZERO);
-            portrait("scorekeeper", Vec3.ZERO);
+            portrait("greeter");
+            portrait("scorekeeper");
             then(20, player -> com.killclaude.world.Playground.enter(player));
         }
+    }
+
+    private static void check(boolean ok, String what) {
+        PlaygroundSelfTest.check("people", ok, what);
     }
 
     private static Vec3 spot(ServerPlayer player, String plot) {
@@ -68,7 +71,7 @@ final class HubPeopleScript {
     }
 
     /** From in front, asked something, with the bubble up. */
-    private static void portrait(String id, Vec3 off) {
+    private static void portrait(String id) {
         then(60, player -> {
             Vec3 label = Levels.get(HubLayout.LAND.id(false)).join().labels.get(Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().label());
             float yaw = Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().yaw();

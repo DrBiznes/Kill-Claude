@@ -19,7 +19,7 @@ public record Resident(String id, String label, float yaw, int roam, boolean sit
     public static final String POSTMASTER = "postmaster";
 
     public static final List<Resident> ALL = List.of(
-            new Resident("fable", "fire_1", 0, 0, true, true, false, () -> new ItemStack(Items.BOOK)),
+            new Resident("fable", "fire_1", -90, 0, true, true, false, () -> new ItemStack(Items.BOOK)),
             new Resident("sonnet45", "fire_2", 135, 0, false, true, false, () -> new ItemStack(Items.MUSHROOM_STEW)),
             new Resident("haiku45", "fire_3", -135, 1, false, true, false, () -> new ItemStack(Items.STICK)),
             new Resident(POSTMASTER, "postmaster", -90, 0, false, false, false, () -> ItemStack.EMPTY),

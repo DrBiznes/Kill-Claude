@@ -41,6 +41,8 @@ public class ResidentEntity extends ClaudeEntity {
     /** What is still unsaid, for each event. Everything is said once before anything is said twice. */
     private final Map<String, Deque<String>> unsaid = new HashMap<>();
     private final Map<String, String> last = new HashMap<>();
+    /** Gossip is everybody's: what one of them has told, the next doesn't tell again. By version of the hub. */
+    private static final Map<String, Deque<String>> TOLD = new HashMap<>();
     private int quietAt;
     private @Nullable Vec3 lookAt;
     private int lookUntil;
@@ -127,7 +129,7 @@ public class ResidentEntity extends ClaudeEntity {
     }
 
     private void say(String from, String event, Object... with) {
-        Deque<String> bag = unsaid.computeIfAbsent(from + "." + event, k -> new ArrayDeque<>());
+        Deque<String> bag = (from.equals(People.GOSSIP) ? TOLD : unsaid).computeIfAbsent(after + from + "." + event, k -> new ArrayDeque<>());
         if (bag.isEmpty()) {
             List<String> lines = new ArrayList<>(Lines.of(from, after, event));
             if (lines.isEmpty()) return;
@@ -151,6 +153,10 @@ public class ResidentEntity extends ClaudeEntity {
         entityData.set(SAYS, line, true);
         quietAt = tickCount + 60 + line.getString().length();
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, skin().endsWith("_off") ? 0.6f : 1.2f);
+    }
+
+    static void forget() {
+        TOLD.clear();
     }
 
     void hush() {

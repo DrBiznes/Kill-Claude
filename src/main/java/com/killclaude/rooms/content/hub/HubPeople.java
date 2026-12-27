@@ -25,12 +25,14 @@ public final class HubPeople {
 
     /** Where the playground's buttons put you: in front of whoever it is about. */
     public static final Map<String, Spot> SPOTS = Map.of(
-            "campfire", new Spot(Site.mid(FIRE.x() + 2, FIRE.y() + 1, FIRE.z() - 2), 45),
+            "campfire", new Spot(Site.mid(FIRE.x() + 4, FIRE.y() + 1, FIRE.z() - 3), 45),
             "post_office", new Spot(Site.mid(POST.x() - 2, POST.y() + 1, POST.z()), 90));
 
     static void build(Site site) {
         site.sculpt.set(LETTERS.getX(), LETTERS.getY(), LETTERS.getZ(), Post.ENVELOPES.get());
         for (BlockPos at : HEADS) site.sculpt.set(at.getX(), at.getY(), at.getZ(), Blocks.FLOWER_POT);
+        // In front of the tent, where no leg of the pot hides whoever tells the stories.
+        site.labels.put("fire_1", Site.mid(FIRE.x() - 3, FIRE.y() + 1, FIRE.z() - 1));
         site.labels.put("greeter", Site.mid(LANDING.x() + 4, LANDING.y() + 1, LANDING.z() - 6));
         site.labels.put("scorekeeper", Site.mid(RANGE.x() - 11, RANGE.y() + 1, RANGE.z() + 3));
     }

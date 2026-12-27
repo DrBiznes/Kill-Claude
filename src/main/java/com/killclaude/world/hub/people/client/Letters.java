@@ -27,7 +27,7 @@ final class Letters {
     private static final String MADE_UP = "not-a-real-address.example";
     private static final int PRETEND = 60;
 
-    private static int sinceOpen;
+    private static int sinceOpen, quiet;
     private static @Nullable InviteLink.State told;
 
     static void init() {
@@ -51,7 +51,7 @@ final class Letters {
 
     private static void open() {
         if (!InviteLink.canHost()) return;
-        sinceOpen = 0;
+        sinceOpen = quiet = 0;
         told = null;
         if (!pretend()) InviteLink.open();
     }
@@ -60,13 +60,15 @@ final class Letters {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !InviteLink.canHost() || !mc.player.getInventory().hasAnyMatching(s -> s.is(Post.LETTER.get()))) return;
         sinceOpen++;
+        if (quiet > 0) quiet--;
         InviteLink.State now = state();
         if (now != told) {
             told = now;
             if (now == InviteLink.State.OPEN) PacketDistributor.sendToServer(new LetterPayloads.Report(News.READY));
             if (now == InviteLink.State.FAILED) PacketDistributor.sendToServer(new LetterPayloads.Report(News.FAILED));
         }
-        if (mc.player.getMainHandItem().is(Post.LETTER.get())) mc.gui.setOverlayMessage(line(), false);
+        // "Copied!" may stay up until the letter has gone.
+        if (quiet == 0 && mc.player.getMainHandItem().is(Post.LETTER.get())) mc.gui.setOverlayMessage(line(), false);
     }
 
     /** What is on the envelope right now. */
@@ -89,6 +91,7 @@ final class Letters {
         // The made-up one would only overwrite what somebody has copied.
         if (!pretend()) InviteLink.copyAddress();
         mc.gui.setOverlayMessage(Component.translatable("killclaude.lobby.invite.copied"), false);
+        quiet = 40;
         PacketDistributor.sendToServer(new LetterPayloads.Report(News.COPIED));
     }
 }

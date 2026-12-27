@@ -56,6 +56,7 @@ public final class People {
         bus.addListener((ServerStoppedEvent event) -> {
             GOING.clear();
             Campfire.forget();
+            ResidentEntity.forget();
             Postmaster.forget();
         });
         Postmaster.init(bus);
