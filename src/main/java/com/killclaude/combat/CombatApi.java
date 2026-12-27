@@ -42,6 +42,9 @@ public interface CombatApi {
 
     DamageResult damage(DamageEvent event);
 
+    /** Makes a player's vanilla max health equal {@link Stat#MAX_HEALTH} now. It happens by itself every tick in a combat zone. */
+    void syncMaxHealth(net.minecraft.server.level.ServerPlayer player);
+
     /** @param source what heals, as an id: the stats of a run add it up */
     void heal(LivingEntity target, double amount, String source);
 

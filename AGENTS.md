@@ -24,6 +24,7 @@ base package `com.killclaude`.
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
+| Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
@@ -74,7 +75,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
-| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
+| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`), the floor and ending final bosses share (`finale`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `subagent` | The pets that follow a player: who has which, their body, one job for each kind |
@@ -83,6 +84,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | The live director: what he sees, decides and plays, the stand-in (`docs/dev/DIRECTOR_HARNESS.md`). `ai/model` is the connection to Claude and others, the host's key and the money |
 | `stats` | What happened in each run, in a file for balancing, and the report made from many |
+| `sound` | Music: the one list of songs, what plays when, the hub's jukebox, and `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |

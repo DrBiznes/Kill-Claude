@@ -225,6 +225,9 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A launch pad, a zipline | `launches`, `zips` |
 | A chairlift | `lift(...)` (§4e) |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
+| An anchor that crumbles and falls, a sack that comes down | `weights` with a `Weight`, or `HookBranch.crumbling` and `sack`. `landed` says what happens where it hits (`rooms/hook/Weights`) |
+| An orange handle for the Hookshot | `handles` with a `Handle`: what happens when it is pulled, and how long until it can be pulled again |
+| A drawer: a platform that comes out when its handle is pulled, and goes back | `Drawers.add`. Leave its whole way free (`rooms/hook/Drawers`) |
 | Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
 | Chests, spots, the finale | `chest(...)`, `pois`, `examSpawns`, `examTrigger`, `onExamStart` |
 | Set up once per run, or when wool is placed | `onSetup`, `onWool` |
@@ -242,7 +245,15 @@ Every such line is a promise nobody checks, so try it in the game.
 
 ### 4c. Text
 
-**Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
+**Decided** (james, playtests four and six, 2026-12-27): first "fewer signs and sign posts", then "there are too many text display entities now some should be vanilla signs like shop signs". So text is rare, and it comes in three kinds:
+
+| Kind | For | Looks like |
+|---|---|---|
+| **A sign** | What would have one in a real place: a shop, a house, a door, a work order | Vanilla, on a wall or hanging. No sign posts that point the way or explain |
+| **A request to Claude** | The workers' notes, and the request each world was built from | A floating chat message bubble, like one you send Claude. **To be built** |
+| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`, as below |
+
+If the place explains itself, write nothing.
 
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
@@ -409,6 +420,7 @@ In a cloud session, start everything but the game tests through the script: `scr
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
 
+`LevelChecks.unguarded` lists a wool that open air leads to without a door that starts shut. It must list none, or somebody with a movement item skips the branch. A branch built round a move calls `site.lend(move)` (COMBAT §2.5).
 `LevelChecks.skips` lists what speed alone reaches that is meant to need a ride or the Hookshot (double jumps chained with a Tail Call, COMBAT §2.5). The game test
 `speedSkipsNoWing` logs it for every level and fails only when it reaches a wool. A gap nobody can jump is 17 wide, or 3 up.
 

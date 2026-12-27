@@ -50,7 +50,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 
 | Plot | x, z | Floor y | Radius | Front faces | Road ends at (feet) | For |
 |---|---|---|---|---|---|---|
-| `entry` | 10, 128 | 38 | 11 | north | 9, 39, 115 | Where a run starts. Has the plain starting pedestals now. Wants the request sign and a landing worth arriving on. Five identical birches stand beside it on purpose (STORY §3) |
+| `entry` | 10, 128 | 38 | 11 | north | 9, 39, 115 | Where a run starts. You pick your class in the hub, not here. Wants the request sign and a landing worth arriving on. Five identical birches stand beside it on purpose (STORY §3) |
 | `welcome_arch` | 0, 88 | 46 | 6 | south | 0, 47, 95 | The arch that reads *WELCOM*, over the middle road. Keep the road open, at least 7 wide |
 | `host_tower` | -14, -66 | 56 | 23 | south | -10, 57, -41 | The Host Tower: the Keeper's desk, and the backdrop of the finale. Its face looks south over the lake. Free up to y 200 |
 | `keeper_walk` | 0, -41 | 56 | 3 | north | 3, 57, -40 | Where the freed Keeper walks off. On the shore path, so nothing solid: a mark, a bench beside it |

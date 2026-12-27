@@ -38,6 +38,8 @@ final class ChestView {
     int friendTier = -1;
     /** Counts the times it stayed shut, so that it rattles for each. */
     int refusals;
+    /** Where we take one thing and the rest goes: the one we asked for, or -1. */
+    int chosen = -1;
     final List<Flying> flying = new ArrayList<>();
     /** Where in the row each item came up. What is left stays there when another is taken. */
     private final Map<Integer, Integer> slots = new HashMap<>();
@@ -60,7 +62,7 @@ final class ChestView {
             case IS -> {
                 if (open && news.open()) for (ChestPayload.Item had : items) {
                     int left = news.items().stream().filter(i -> i.id() == had.id()).mapToInt(ChestPayload.Item::count).sum();
-                    if (left < had.count()) flying.add(new Flying(had.stack(), at(had, now), now));
+                    if (left < had.count() && (!kind.chooseOne() || had.id() == chosen)) flying.add(new Flying(had.stack(), at(had, now), now));
                 }
             }
         }

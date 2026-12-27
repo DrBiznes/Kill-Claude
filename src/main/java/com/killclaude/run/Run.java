@@ -1,6 +1,5 @@
 package com.killclaude.run;
 
-import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Economy;
 import com.killclaude.director.FightRules;
@@ -9,8 +8,10 @@ import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
+import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.finale.FinalBosses;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.lift.Lift;
@@ -94,6 +95,8 @@ public final class Run {
     /** This layer's, from the choices. */
     @NotSaved("in the head of the save")
     private final long seed;
+    @NotSaved("only for practice")
+    private @org.jetbrains.annotations.Nullable FinalBoss practisedFinal;
     @NotSaved("only holds what a fight under way needs")
     private final Pacer pacer;
     @NotSaved("made again from the seed")
@@ -162,7 +165,7 @@ public final class Run {
     @NotSaved("a finished run has no save")
     private boolean overTold;
     @NotSaved("a finished run has no save")
-    private int endAt;
+    private int endAt, overAt;
     /** The last one standing lost the connection, and only ghosts are here. */
     @NotSaved("about who is connected")
     private boolean onlyGhosts;
@@ -192,18 +195,14 @@ public final class Run {
         List<String> pois = new ArrayList<>(hubSite.pois);
         java.util.Collections.shuffle(pois, random);
         livePois.addAll(pois.subList(0, (int) Math.ceil(pois.size() * 0.6)));
-        this.progress = new Progress(Move.values()[random.nextInt(Move.values().length)]);
+        this.progress = new Progress();
         // One that goes on from a save gets its own back.
         progress.temperature = Temperature.next(level.getServer());
         this.facts = new Facts();
         this.ground = new Ground(level);
         com.killclaude.combat.loot.RerollShrine.newLayer(layer(), seed);
         // Before the levels, which set themselves up from it.
-        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.RerollShrine.uses())) keep(part);
-        if (progress.prize == null) {
-            List<Move> untaught = java.util.Arrays.stream(Move.values()).filter(move -> !progress.taught.contains(move)).toList();
-            progress.prize = untaught.isEmpty() ? Move.values()[0] : untaught.get(random.nextInt(untaught.size()));
-        }
+        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.RerollShrine.uses(), com.killclaude.meta.unlock.ItemPool.begin(level.getServer()))) keep(part);
         this.quietSince = progress.ticks;
         this.hub = new LiveSite(hubSite, this, level);
         sites.put(hubSite.id, hub);
@@ -685,7 +684,10 @@ public final class Run {
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
         if (wing.startsWith(FINALE)) {
-            practiseFinale(List.of(wing.substring(FINALE.length()).split("/")));
+            // Branches, and maybe the final boss that is wanted.
+            List<String> parts = new ArrayList<>(List.of(wing.substring(FINALE.length()).split("/")));
+            for (FinalBoss each : FinalBosses.all()) if (parts.remove(each.id())) practisedFinal = each;
+            practiseFinale(parts);
             return;
         }
         boolean whole = wing.startsWith(BRANCH);
@@ -889,7 +891,7 @@ public final class Run {
         }
     }
 
-    /** Opens it for everyone in the party, each with loot of their own in it, and they all learn its move. @return false if it already is */
+    /** Opens it for everyone in the party, each with things of their own to choose from. @return false if it already is */
     public boolean openBigChest() {
         if (progress.bigChestOpen) return false;
         progress.bigChestOpen = true;
@@ -899,7 +901,6 @@ public final class Run {
 
     private void bigChestFor(ServerPlayer player) {
         if (!progress.hadBigChest.add(player.getUUID())) return;
-        MoveServer.grant(player, progress.prize);
         hub.loot().big(player, LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits()));
     }
 
@@ -1095,7 +1096,13 @@ public final class Run {
         if (outcome != null) return;
         int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
         Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, BossEntity.ROUNDS, false, null, null);
-        hub.fight(fight, choices.boss().battle().begin(hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), choices.boss().title());
+        FinalBoss last = finalBoss();
+        hub.fight(fight, FinalBosses.fight(last, hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), last.title());
+    }
+
+    /** Who waits at the end of this layer. */
+    public FinalBoss finalBoss() {
+        return practisedFinal != null ? practisedFinal : choices.boss();
     }
 
     public void examWon(LiveSite site) {
@@ -1129,6 +1136,7 @@ public final class Run {
             party().forEach(com.killclaude.world.hub.Hub::won);
         }
         if (how != Outcome.NEXT) tell(new RunEvent.Over(how));
+        overAt = progress.ticks;
         endAt = progress.ticks + (how == Outcome.QUIT || how == Outcome.LEFT ? 0 : how == Outcome.WON || how == Outcome.NEXT ? ending() : 80);
         if (how == Outcome.LEFT) return;
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
@@ -1179,6 +1187,9 @@ public final class Run {
         unbench();
         if (progress.ticks % BELL_CALL == 0) callToBell();
         for (ServerPlayer player : party) {
+            // Looked up instead of handed out and taken back: whichever way somebody left a branch, its move stays there.
+            LiveSite site = where.getOrDefault(player.getUUID(), hub);
+            MoveServer.lend(player, site.site.lends.getOrDefault(placeOf(player), Set.of()));
             // Ghosts fly near the living, not off through the rock.
             if (!player.isSpectator()) continue;
             party.stream().filter(p -> !p.isSpectator() && p.distanceToSqr(player) > 40 * 40).findFirst()
@@ -1363,6 +1374,7 @@ public final class Run {
         where.remove(player.getUUID());
         places.remove(player.getUUID());
         RunItems.reset(player);
+        MoveServer.forget(player);
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
     }
 
@@ -1375,6 +1387,11 @@ public final class Run {
             player.setGameMode(GameType.ADVENTURE);
         }
         sites.values().forEach(LiveSite::end);
+    }
+
+    /** The next layer needs this ground: what the run did there is taken out now. The last fight is over, so nobody is there any more. */
+    void giveUp(String ground) {
+        sites.values().stream().filter(live -> live.site.ground().equals(ground)).forEach(LiveSite::end);
     }
 
     /** Everyone out, results in chat, and the levels as they were. */
@@ -1406,5 +1423,10 @@ public final class Run {
 
     public int ticks() {
         return progress.ticks;
+    }
+
+    /** The same without the goodbye: a decided run goes on for some seconds. */
+    public int played() {
+        return outcome == null ? progress.ticks : overAt;
     }
 }

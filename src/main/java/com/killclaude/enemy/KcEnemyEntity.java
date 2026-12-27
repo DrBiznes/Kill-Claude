@@ -334,6 +334,10 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return true;
     }
 
+    protected boolean isDistracted() {
+        return this.lured > 0;
+    }
+
     /** Stands and looks. Its own clock stands still, so it takes up afterwards where it was. */
     private void stare() {
         this.stateTicks--;

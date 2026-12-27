@@ -40,6 +40,8 @@ public final class RunItems {
         Tokens.add(player, kept.tokens());
         Hearts.restore(player, kept.containers());
         for (Tool tool : kept.tools()) ToolServer.grant(player, tool);
+        // Their health is set next, and it needs every heart to be there.
+        ItemServer.applyNow(player);
     }
 
     static boolean hasAny(ServerPlayer player) {
