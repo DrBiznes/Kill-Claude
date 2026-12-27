@@ -1,0 +1,14 @@
+{
+  "killclaude.temperature": "Temperature %s, %s",
+  "killclaude.temperature.button": "%s %s",
+  "killclaude.temperature.pick": "Temperature: how hard the run gets",
+  "killclaude.temperature.cool": "Easy",
+  "killclaude.temperature.warm": "Normal",
+  "killclaude.temperature.hot": "Hard",
+  "killclaude.temperature.cool.what": "Enemies get tougher half as fast, and hit a third less hard.",
+  "killclaude.temperature.warm.what": "Enemies get tougher the longer the run goes on.",
+  "killclaude.temperature.hot.what": "Enemies get tougher one and a half times as fast, and hit a quarter harder.",
+  "killclaude.temperature.next": "The run you are in keeps its own. This counts from the next one.",
+  "killclaude.temperature.host": "The host picks the temperature.",
+  "killclaude.temperature.ask": "How hard should it be? %s %s %s"
+}

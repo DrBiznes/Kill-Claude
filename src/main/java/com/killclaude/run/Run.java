@@ -185,6 +185,8 @@ public final class Run {
         java.util.Collections.shuffle(pois, random);
         livePois.addAll(pois.subList(0, (int) Math.ceil(pois.size() * 0.6)));
         this.progress = new Progress(Move.values()[random.nextInt(Move.values().length)]);
+        // One that goes on from a save gets its own back.
+        progress.temperature = Temperature.next(level.getServer());
         this.facts = new Facts();
         this.ground = new Ground(level);
         com.killclaude.combat.loot.RerollShrine.newLayer(1, seed);
@@ -426,9 +428,19 @@ public final class Run {
         return progress.isDone(wing);
     }
 
-    /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one (GAME_DESIGN §3). */
+    /** Picked before the run. */
+    public Temperature temperature() {
+        return progress.temperature;
+    }
+
+    /** What an enemy's hit on a player is multiplied by now. */
+    public double hits() {
+        return progress.temperature.hits * Economy.hits(difficulty());
+    }
+
+    /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one, times the layers (GAME_DESIGN §3). */
     public double difficulty() {
-        return Economy.difficulty(progress.branches, progress.clock);
+        return Economy.difficulty(progress.temperature.pace, layer(), progress.branches, progress.clock);
     }
 
     /** How often the layer's final fight was made harder at a mountain shrine. */
@@ -1010,7 +1022,7 @@ public final class Run {
         if (outcome != null) return;
         int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
         Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, BossEntity.ROUNDS, false, null, null);
-        hub.fight(fight, TutorialArena.fight(hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, seed ^ 0xE8A3), Component.translatable("entity.killclaude.tutorial"));
+        hub.fight(fight, TutorialArena.fight(hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), Component.translatable("entity.killclaude.tutorial"));
     }
 
     public void examWon(LiveSite site) {

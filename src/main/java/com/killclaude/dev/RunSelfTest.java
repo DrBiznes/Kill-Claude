@@ -353,7 +353,7 @@ public final class RunSelfTest {
         fights(run, run.hub(), f -> f.poi() != null && run.livePoi(f.poi()));
         chests(run, run.hub());
         check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
-        check(on(run::difficulty) > 1.3, "two branches did not raise the difficulty: " + run.difficulty());
+        check(on(run::difficulty) > 1 + 0.15 * run.temperature().pace, "two branches did not raise the difficulty: " + run.difficulty());
         act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
         int bought = 0;
         java.util.Set<com.killclaude.rooms.level.SiteLoot.Size> seen = new java.util.HashSet<>();

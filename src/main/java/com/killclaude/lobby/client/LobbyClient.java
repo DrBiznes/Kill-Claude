@@ -3,6 +3,7 @@ package com.killclaude.lobby.client;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
+import com.killclaude.run.Temperature;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import java.util.List;
@@ -36,6 +37,7 @@ public final class LobbyClient {
     private LobbyClient() {}
 
     private static List<LobbyPayload.Member> members = List.of();
+    private static Temperature temperature = Temperature.WARM;
     /** Client-only entity the game looks through. While it is the camera, vanilla ignores movement keys. */
     private static @Nullable Entity camera;
     /** How long the camera takes from its place into the player's own eyes, and how long they take to turn round. */
@@ -44,7 +46,10 @@ public final class LobbyClient {
     private static int flight;
 
     public static void init() {
-        KcNetwork.onLobby = payload -> members = payload.members();
+        KcNetwork.onLobby = payload -> {
+            members = payload.members();
+            temperature = Temperature.byId(payload.temperature());
+        };
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> tick());
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
@@ -80,6 +85,11 @@ public final class LobbyClient {
 
     static List<LobbyPayload.Member> members() {
         return members;
+    }
+
+    /** What the host has picked for the next run. */
+    static Temperature temperature() {
+        return temperature;
     }
 
     /** True while the lobby has the camera. */
