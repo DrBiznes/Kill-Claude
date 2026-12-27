@@ -66,6 +66,19 @@ Everything above except the taken-over layer. **The songs are Claude's proposals
 | Firework bosses | *Strad* | *Pigstep*, *Mall* |
 | The Tutorial | *Creator* | *Precipice*, *Pigstep* |
 
+**The Sandbox,** a first list to pick from (S6). Its bosses don't exist yet, so these go by branch, and the jukebox shows none of them until runs go there: `open` in `Tracks`.
+
+| Where | Plays | To choose from |
+|---|---|---|
+| Exploring | *Crescent Dunes*, *Echo in the Wind*, *A Familiar Room*, *Bromeliad* (Aaron Cherof) | The four by Lena Raine above, if The Terraces doesn't take them |
+| The Hourglass | *Far* | *Stal* |
+| The Toy Boat | *Mellohi* | *Mall* |
+| High Noon | *Relic* | *Blocks* |
+| The Toy Chest | *Creator (Music Box)* | *Cat* |
+| Garbage Collection | *Strad* | *Chirp* |
+| Pull Request | *Pigstep* | *otherside* |
+| Finale | *Precipice* | *Creator* |
+
 - **Quiet:** in a run the first song comes after about 25 seconds, then two to four minutes of nothing between songs. In the hub three to six minutes. Whoever comes into an area while a song plays waits for the next one.
 - **A small fight** holds the calm song's breath: it fades, pauses, and goes on from the same note. Under the fight are four of the note block's drums, in five steps from a heartbeat to a full beat.
 - **A boss's rounds:** the song sinks for a moment and comes back half a tone higher and faster.
@@ -125,7 +138,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 | S3 | The picks: built, §3a | james's ears | james has picked the tracks |
 | S4 | Passes: telegraphs and enemies first, then weapons and spells, loot and chests, UI | S2; each when that thread's lot is in | james has heard each lot in the playground |
 | S5 | The director's moments | S2, harness D3 | §5, each told apart |
-| S6 | The Sandbox's tracks and places | The layer stands together | |
+| S6 | The Sandbox's tracks: a first list is in, §3a. Its places' sounds | The layer stands together | james has picked, and every branch id in `Tracks` is the real one |
 
 **Playground:** a sound board with a button for every name by family, one for every piece of music, "a fight's worth at once", and before and after for each pass.
 

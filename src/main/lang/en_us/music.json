@@ -43,5 +43,10 @@
   "killclaude.jukebox.now": "Now playing: %s, %s",
   "killclaude.jukebox.stop": "Stop",
   "killclaude.subtitle.jukebox.change": "Jukebox changes the record",
-  "killclaude.subtitle.jukebox.stop": "Jukebox stops"
+  "killclaude.subtitle.jukebox.stop": "Jukebox stops",
+  "killclaude.music.crescent_dunes": "Crescent Dunes",
+  "killclaude.music.echo_in_the_wind": "Echo in the Wind",
+  "killclaude.music.a_familiar_room": "A Familiar Room",
+  "killclaude.music.bromeliad": "Bromeliad",
+  "killclaude.music.creator_music_box": "Creator (Music Box)"
 }
