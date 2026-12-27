@@ -6,6 +6,7 @@ import com.killclaude.items.Passive;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -55,6 +56,7 @@ final class RunCommands {
         for (Wings.Wing wing : Wings.all()) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, wing.id())));
         }
+        bosses.then(Commands.literal(SandboxLayer.TOY_CHEST.id()).executes(ctx -> start(ctx, SandboxLayer.LAYER.id(), null, SandboxLayer.TOY_CHEST.id())));
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
         for (Wings.Wing wing : Wings.all()) {
             branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, Run.BRANCH + wing.id())));

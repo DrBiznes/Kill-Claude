@@ -51,6 +51,7 @@ public final class KillClaude {
         com.killclaude.rooms.chest.ChestModule.init(modBus);
         com.killclaude.rooms.building.BuildingBlocks.init(modBus);
         com.killclaude.rooms.hook.HookParts.init(modBus);
+        com.killclaude.rooms.sun.SunParts.init(modBus);
         com.killclaude.rooms.text.TextModule.init(modBus);
         com.killclaude.rooms.lift.LiftModule.init(modBus);
         com.killclaude.rooms.sand.SandModule.init(modBus);

@@ -36,19 +36,13 @@ import net.minecraft.world.phys.Vec3;
 final class HookRobot {
     private HookRobot() {}
 
-    private static Run run;
-    private static LiveSite site;
+    static Run run;
+    static LiveSite site;
 
     // ---- The whole branch, from its door --------------------------------------------------------
 
     static void branch(String id) {
-        start(id);
-        act(() -> {
-            String slot = run.dealt().entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey();
-            run.travel(run.hub(), "wing:" + slot, run.party());
-        });
-        waitTicks(60);
-        quick(id + "_0_door");
+        enter(id);
         BlockPos stand = new BlockPos(-4, 2, 6), door = site.site.doors.get("hook_out").cells().get(0);
         check(on(() -> !free(door)), "the door is open before anyone took the Hookshot");
         act(() -> {
@@ -61,6 +55,22 @@ final class HookRobot {
         if (id.equals("garbage_collection")) garbage();
         else drawers();
         RunSelfTest.fights(run, site, f -> f.id().equals("exam"));
+        leave(id);
+    }
+
+    /** A run whose aim it is, and in through its door. */
+    static void enter(String id) {
+        start(id);
+        act(() -> {
+            String slot = run.dealt().entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey();
+            run.travel(run.hub(), "wing:" + slot, run.party());
+        });
+        waitTicks(60);
+        quick(id + "_0_door");
+    }
+
+    /** Takes the wool and rides the lift behind it. */
+    static void leave(String id) {
         BlockPos wool = site.site.wools.get(id);
         act(() -> {
             RunSelfTest.stand(site, wool);
@@ -333,7 +343,7 @@ final class HookRobot {
 
     // ---- Moves ----------------------------------------------------------------------------------
 
-    private static void start(String id) {
+    static void start(String id) {
         act(() -> RunSelfTest.server.tickRateManager().setTickRate(20));
         Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "terraces", RunSelfTest.SEED, StartingSet.BLADE, id));
         if (refused != null) throw new RunSelfTest.Failed("start refused: " + refused.getString());
@@ -343,7 +353,7 @@ final class HookRobot {
         waitTicks(100);
     }
 
-    private static void end() {
+    static void end() {
         letGo();
         PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
@@ -352,7 +362,7 @@ final class HookRobot {
         check(left == 0, left + " things of the run are left");
     }
 
-    private static void teleport(Vec3 at) {
+    static void teleport(Vec3 at) {
         letGo();
         act(() -> {
             run.teleport(me(), site.site.world(at), 0);
@@ -360,11 +370,11 @@ final class HookRobot {
         });
     }
 
-    private static Vec3 local(Vec3 world) {
+    static Vec3 local(Vec3 world) {
         return world.subtract(Vec3.atLowerCornerOf(site.site.origin));
     }
 
-    private static boolean free(BlockPos at) {
+    static boolean free(BlockPos at) {
         return site.level.getBlockState(site.site.world(at)).isAir();
     }
 

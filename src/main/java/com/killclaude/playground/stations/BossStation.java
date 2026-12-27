@@ -23,8 +23,8 @@ public final class BossStation extends BasicStation {
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
         for (Wings.Wing wing : Wings.all()) {
-            // The Sandbox's have boards of their own (rooms/hook/HookStation and SandboxStation).
-            if (SandboxLayer.HOOKS.contains(wing) || SandboxLayer.LANDMARKS.contains(wing)) continue;
+            // The Sandbox's have boards of their own (rooms/hook/HookStation, rooms/sun/NoonStation and SandboxStation).
+            if (SandboxLayer.LAYER.branches().contains(wing)) continue;
             out.add(StationButton.command(wing.boss().getPath(), words(wing.boss().getPath()), words(wing.id()), "killclaude run boss " + wing.id()));
         }
         // Its flowers teach the fight, so it is worth playing from the start.

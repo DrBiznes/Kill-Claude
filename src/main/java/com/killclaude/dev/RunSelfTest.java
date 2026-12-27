@@ -125,7 +125,7 @@ public final class RunSelfTest {
 
     private static boolean started;
     static volatile int ticks;
-    private static volatile boolean immortal = true;
+    static volatile boolean immortal = true;
     static MinecraftServer server;
     private static UUID id;
     private static int problems;
@@ -262,10 +262,11 @@ public final class RunSelfTest {
             }
             if (SHOW) wools();
             for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
-                // One crossed with the Hookshot: through that one alone, with the real tool.
-                if (SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING))) {
+                // One that asks for a tool or for light: through that one alone, played for real.
+                if (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING))) {
                     try {
-                        HookRobot.branch(WING);
+                        if (NoonRobot.knows(WING)) NoonRobot.branch(WING);
+                        else HookRobot.branch(WING);
                     } catch (RuntimeException e) {
                         problem(WING + ": " + e);
                         KillClaude.LOGGER.error("[runtest]", e);

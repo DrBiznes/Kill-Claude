@@ -4,7 +4,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
-import com.killclaude.rooms.content.onboarding.Onboarding;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.world.level.block.Blocks;
@@ -32,12 +32,18 @@ public final class SandboxLayer {
             new Wing(ToyBoat.ID, null, EnemyEntities.SKIPPER.id(), Blocks.BLUE_WOOL, 0x4F7FE0,
                     "A toy boat as big as a ship. Its decks tip to the heavier side; barrels, enemies and players slide, and whoever goes overboard is out or put back. Boss: the Skipper, open when it slides into the mast."));
 
-    private static final List<Wing> OWN = Stream.concat(LANDMARKS.stream(), HOOKS.stream()).toList();
+    private static final Wing HIGH_NOON = new Wing("high_noon", HighNoon::build, null, Blocks.LIGHT_GRAY_WOOL, 0xC9C2B4,
+            "A yard at noon. Sunlight burns everybody in it, shade is safe. Shutters, a turning parasol and mirrors move the light, so players cook enemies in it.");
 
-    /** On loan from layer 1, so that three doors can open. Each goes when one of its own comes: four hidden ones are enough. */
-    private static final List<Wing> BORROWED = Onboarding.LAYER.branches().stream().filter(wing -> List.of("containment", "load_test").contains(wing.id())).toList();
+    /** Not finished: only the playground knows it (docs/layers/sandbox/NOON_AND_TOYS.md §3). Then it goes into the list below. */
+    public static final Wing TOY_CHEST = new Wing("toy_chest", ToyChest::build, null, Blocks.GREEN_WOOL, 0x6FA84A,
+            "The inside of a toy box. With Tool Use players grab, carry and throw crates: onto plates, into a bin that lifts them, over their heads as a roof, at enemies.");
 
     public static final Layer LAYER = new Layer("sandbox", List.of(new Spot("tall_spot", List.of(Hourglass.ID)), new Spot("wide_spot", List.of(ToyBoat.ID))), (map, buildings) -> Sandbox.build(),
-            Stream.concat(OWN.stream(), BORROWED.stream()).toList(),
-            List.of(CastleArena.KING));
+            Stream.of(LANDMARKS, HOOKS, List.of(HIGH_NOON)).flatMap(List::stream).toList(), List.of(CastleArena.KING), SandboxLayer::mixed);
+
+    /** At least one on the map, and at most one with the Hookshot. */
+    private static boolean mixed(Collection<String> dealt) {
+        return LANDMARKS.stream().anyMatch(wing -> dealt.contains(wing.id())) && HOOKS.stream().filter(wing -> dealt.contains(wing.id())).count() <= 1;
+    }
 }
