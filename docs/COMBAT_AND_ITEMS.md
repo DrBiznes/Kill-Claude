@@ -592,7 +592,7 @@ Rules:
 - Every copy adds a little less than the one before, up to a limit of its own ([TIERS](TIERS.md) §5). Total damage reduction is still capped by the pipeline.
 - Copies share one inventory slot, like every passive (playtest two; they used to take a slot each).
 - In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
-- The Rebalance (**Open**, GAME_DESIGN §2.6) can take an accessory, and the boss wears it.
+- The Rebalance (GAME_DESIGN §2.6) can take an accessory, and the boss wears it.
 
 **Claude's call, veto at playtest:** all passive items in §3 follow the same rule: they're physical
 items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
@@ -721,7 +721,7 @@ Story: STORY §2. Parody rules: GAME_DESIGN §2.9. The arena is the boss layer's
     This is the reveal.
   - The mech is slow and stays near the centre. The pressure comes from its weapon pods, which
     track fast, and from the arena: players fight from moving platforms around it (ROOMS §6a).
-  - **The Rebalance returns** (**Open**, GAME_DESIGN §2.6). It uses the items and weapons it stole, translated into slow,
+  - **The Rebalance returns** (GAME_DESIGN §2.6). It uses the items and weapons it stole, translated into slow,
     telegraphed patterns. If it took your Chain of Thought, its shots chain between players. The
     Director picks 2–3 that counter the party.
 - **Phase 3 — The core.**

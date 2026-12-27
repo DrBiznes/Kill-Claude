@@ -124,7 +124,6 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **Does the villain still take one item from each player** for the boss fight? (GAME_DESIGN §2.6) | Yes, as the last world starts |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes. It starts after The Sandbox stands |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 

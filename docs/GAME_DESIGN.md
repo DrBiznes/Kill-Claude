@@ -126,7 +126,7 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 
 ### 2.6 The last world starts
 - Straight from layer 3, without an ending in between. Claude is no longer himself: the voice, the face and the cards are **Grok**'s, under Claude's name, and nobody says so. His own face flickers through.
-- **The Rebalance** (**Open**, james has been asked): it takes one item or weapon from each player, something your build leans on but can survive without. The boss uses them against you, and you get them back in the last phase.
+- **The Rebalance** (**Decided**, james, 2026-12-27; no scene): each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
 
 ### 2.7 Layer 4, taken over
 - An ordinary world with a corruption pass over it: sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can be

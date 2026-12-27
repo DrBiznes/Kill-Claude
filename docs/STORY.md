@@ -273,5 +273,5 @@ Other docs may still mention these. They are no longer in the story.
 | Claude warning you before later runs | Nothing. Grok sneaks back in, and you go again |
 | The Weights as the inside of Claude | The one world nobody asked for |
 
-**A rule of play, not of story:** the villain taking one of your items and using it in the boss fight (GAME_DESIGN §2.6) hung on the fake ending. If
-it stays, it happens as the last world starts, when Claude is no longer himself.
+**Kept, without a scene** (**Decided**, james, 2026-12-27): as the last world starts, each player loses one item or weapon, something the build leans on
+but can survive without. The boss uses it against you, and Claude gives it back in the last phase.
