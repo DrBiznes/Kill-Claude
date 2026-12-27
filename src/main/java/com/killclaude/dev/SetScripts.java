@@ -11,9 +11,11 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.keg.KegEntity;
+import com.killclaude.combat.keg.KegTuning;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
-import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -64,7 +66,7 @@ final class SetScripts {
             });
             plug("fuse_room_paper");
             for (int f = 0; f < FireworkShed.SET.strengths().size(); f++) fight(f);
-            plug("paper_store_store");
+            plug("_store");
             boss();
             then(20, SetScripts::toWool);
             then(40, player -> click(player, live().site.world(live().site.wools.get(ID))));
@@ -75,7 +77,7 @@ final class SetScripts {
         }
         until("the way back", 400, player -> Playground.isPlayground(player.level()) && !RunManager.busy());
         then(40, player -> player.server.tickRateManager().setTickRate(20));
-        press(buttons, "room_sets/boss", 5);
+        press(buttons, "room_sets/round_yard", 5);
         inside("its boss");
         then(60, player -> {
             Vec3 shelf = live().site.world(live().site.arrivals.get("boss").pos());
@@ -127,13 +129,16 @@ final class SetScripts {
         until("the paper wall " + door, 600, player -> {
             LiveSite live = live();
             player.setHealth(player.getMaxHealth());
-            List<BlockPos> cells = live.site.doors.get(door).cells();
+            // Whichever breather this layout has.
+            Site.Door wall = live.site.doors.values().stream().filter(d -> d.id().endsWith(door)).findFirst().orElseThrow();
+            List<BlockPos> cells = wall.cells();
             Vec3 middle = Vec3.atBottomCenterOf(live.site.world(cells.get(cells.size() / 2)));
             if (ticks[0]++ == 0) {
                 check(door + " is shut", !live.level.getBlockState(live.site.world(cells.getFirst())).isAir(), "before the keg");
-                // Beside whichever keg of the room is nearest to it.
-                live.run.teleport(player, live.site.world(live.site.supplies.stream().map(s -> Vec3.atBottomCenterOf(s.pos())).filter(p -> p.closerThan(middle.subtract(Vec3.atLowerCornerOf(live.site.origin)), 24))
-                        .filter(p -> door.startsWith("paper")).findFirst().orElse(live.site.arrivals.get("in").pos())).add(0, 0.5, 0), 0);
+                // By the room's supplies, which are on this side of the wall. The first room has none, and is close to the way in.
+                Vec3 stand = live.site.supplies.stream().filter(p -> wall.id().startsWith(p.id())).map(p -> Vec3.atBottomCenterOf(p.pos().relative(p.facing(), 2))).findFirst()
+                        .orElse(live.site.arrivals.get("in").pos());
+                live.run.teleport(player, live.site.world(stand).add(0, 0.5, 0), 0);
                 return false;
             }
             if (ticks[0] < 60) return false;
@@ -164,7 +169,7 @@ final class SetScripts {
                 check("the boss is beaten", true, "in " + ticks[0] + " ticks, kegs by round " + used[1] + ", " + used[2] + ", " + used[3]);
                 return true;
             }
-            PartyPopperEntity boss = live.level.getEntitiesOfClass(PartyPopperEntity.class, live.site.world(fight.trigger()).inflate(8)).stream().findFirst().orElse(null);
+            BossEntity boss = live.level.getEntitiesOfClass(BossEntity.class, live.site.world(fight.trigger()).inflate(8)).stream().findFirst().orElse(null);
             if (boss == null || boss.isFreed() || boss.getEnemyState() == EnemyState.BREAKING) return false;
             PlaygroundSelfTest.look(player, boss.getBoundingBox().getCenter());
             if (boss.isDown()) {
@@ -175,12 +180,26 @@ final class SetScripts {
             if (ticks[0] % 100 < 60 || lit[0] != null && !lit[0].isRemoved()) return false;
             KegEntity keg = kegs(live, live.site.world(fight.trigger()).inflate(4)).stream().filter(k -> !k.isLit()).findFirst().orElse(null);
             if (keg == null) return false;
+            if (boss instanceof CatherineWheelEntity) {
+                // It keeps rolling, so the robot waits for one it will pass just when the fuse has burnt down.
+                Vec3 ahead = wheelIn(boss, live.site.world(fight.trigger()).getCenter());
+                keg = kegs(live, live.site.world(fight.trigger()).inflate(4)).stream().filter(k -> !k.isLit() && Math.hypot(k.getX() - ahead.x, k.getZ() - ahead.z) < 4).findFirst().orElse(null);
+                if (keg == null || boss.getEnemyState() != EnemyState.MOVE) return false;
+            } else {
+                keg.setPos(boss.getX() + 1.8, boss.getY(), boss.getZ());
+            }
             used[boss.round()]++;
-            keg.setPos(boss.getX() + 1.8, boss.getY(), boss.getZ());
             keg.light(player, Vec3.ZERO);
             lit[0] = keg;
             return false;
         });
+    }
+
+    /** Where the wheel will be when a keg lit now goes off. */
+    private static Vec3 wheelIn(BossEntity wheel, Vec3 centre) {
+        Vec3 out = wheel.position().subtract(centre).multiply(1, 0, 1), facing = Vec3.directionFromRotation(0, wheel.getYRot());
+        double turn = Math.signum(out.x * facing.z - out.z * facing.x) * new double[] {0.30, 0.36, 0.40}[wheel.round() - 1] * KegTuning.FUSE / out.length();
+        return centre.add(out.x * Math.cos(turn) - out.z * Math.sin(turn), 0, out.x * Math.sin(turn) + out.z * Math.cos(turn));
     }
 
     private static void toWool(ServerPlayer player) {
