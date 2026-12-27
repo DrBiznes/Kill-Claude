@@ -63,10 +63,10 @@ public final class HubGate {
         site.labels.put("host", HOST);
         Lodge.path(s, CX + 0.5, PLOT.z() + 16, CX + 0.5, PLOT.z() + 5, G, 3.6);
         Lodge.path(s, CX + 3, PLOT.z() + 10, WX + 5, WZ + 2, G, 1.8);
-        Lodge.path(s, CX - 3, PLOT.z() + 10, CX - 8, PLOT.z() + 7, G, 1.8);
+        Lodge.path(s, CX - 3, PLOT.z() + 9, CX - 15, PLOT.z() + 3, G, 2.3);
         Lodge.lawn(s, PLOT);
         site.camera("gate_out", CX + 0.5, G + 3, PLOT.z() + 30, CX + 0.5, G + 15, Z0).camera("gate_side", CX + 24, G + 14, PLOT.z() + 20, CX, G + 9, Z0).camera("gate_wall", CX + 6, G + 3, WZ + 8, WX + 5, G + 3, WZ)
-                .camera("gate_yard", CX - 3, G + 4, PLOT.z() + 15, CX - 11, G + 2, PLOT.z() + 5).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
+                .camera("gate_yard", CX + 1, G + 4, PLOT.z() + 19, CX - 11, G + 2, PLOT.z() + 9).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
     }
 
     private void platform() {
@@ -166,9 +166,10 @@ public final class HubGate {
         return new BlockPos(WX + CARDS / 2, G + 8, WZ - 1);
     }
 
-    /** Water over lava, bucket by bucket. */
+    /** Water over lava, bucket by bucket. South of the way that goes up to the ledge, which must stay clear. */
     private void castingYard() {
-        int x = CX - 12, z = PLOT.z() + 5, y = G + 1;
+        int x = CX - 12, z = PLOT.z() + 11, y = G + 1;
+        s.clear(x - 1, y, z - 1, x + 6, y + 6, z + 4);
         s.box(x, G - 1, z, x + 4, G, z + 3, Lodge.FOOT);
         s.box(x, y, z, x + 4, y, z + 3, Blocks.STONE_BRICKS);
         s.box(x + 1, y, z + 1, x + 3, y, z + 2, Blocks.LAVA_CAULDRON);
@@ -177,8 +178,8 @@ public final class HubGate {
         s.box(x, y + 5, z, x + 4, y + 5, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         for (int k = 1; k <= 2; k++) s.set(x + 2, y + 5 - k, z, Blocks.CHAIN);
         s.set(x + 2, y + 2, z, Blocks.OBSIDIAN);
-        s.set(x + 6, y, z - 1, Blocks.CRAFTING_TABLE);
-        s.set(x + 6, y, z, facing(Blocks.CHEST, Direction.EAST));
+        s.set(x + 5, y, z + 2, Blocks.CRAFTING_TABLE);
+        s.set(x + 5, y, z + 1, facing(Blocks.CHEST, Direction.EAST));
         s.set(x - 1, y, z + 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
         s.note(x + 5, y, z + 4, "killclaude.hub." + (before ? "before" : "after") + ".sign.obsidian", 4);
     }

@@ -105,7 +105,7 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
   four. Line of Sight stays the easy one. A layer opens at most one Hookshot branch in a run, so two of them never fill a run's three places. Nobody can be sure to have played Line of
   Sight first, so each still shows the Hookshot in one safe room.
   - **The Sandbox's two are built** and wait for james: [layers/sandbox/HOOK_BRANCHES.md](layers/sandbox/HOOK_BRANCHES.md).
-  - **Ideas for the later ones** (**Proposed**; whoever designs that world picks one and fits it to the world's look). Each adds one rule to what the player knows by then:
+  - **Ideas for the later ones** (**Proposed**, nothing of them is built; whoever designs that world picks one and fits it to the world's look). Each adds one rule to what the player knows by then:
 
     | Idea | What is new | Why it is harder | A boss for it |
     |---|---|---|---|

@@ -149,6 +149,8 @@ public final class PlaygroundSelfTest {
             Map.entry("blade", MoveScripts::blade),
             // The progress board: what a player keeps between runs, on a copy.
             Map.entry("progress", ProfileScript::progress),
+            // The item unlocks: earning one, all of them, whose items a run gives, and the way to the storage hall.
+            Map.entry("unlocks", UnlockScript::unlocks),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
             Map.entry("pack", ItemScripts::pack),
@@ -174,7 +176,7 @@ public final class PlaygroundSelfTest {
             Map.entry("yacht", YachtScript::yacht),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
-            // The Play a run console, a starting pedestal and the way out.
+            // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 
     private static void script() {

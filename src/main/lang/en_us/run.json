@@ -50,7 +50,6 @@
   "killclaude.run.quit": "Run ended.",
   "killclaude.run.none": "No run is going.",
   "killclaude.run.set": "Starting items: %s",
-  "killclaude.run.set.late": "Too late to swap. The run has started.",
   "killclaude.run.waiting": "Waiting for everyone: %s of %s here",
   "killclaude.run.wave": "Wave %s of %s",
   "killclaude.run.wool1.bell": "That's one. Bring one more and you can ring the bell.",

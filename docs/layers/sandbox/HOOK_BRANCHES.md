@@ -15,11 +15,11 @@ Two branches that need the Hookshot from the first gap to the boss. **Decided:**
 | **Level, wool** | `garbage_collection`, brown | `pull_request`, red |
 
 A run opens at most one of them ([ROOMS](../../ROOMS_AND_PUZZLES.md) §2c). Neither has a front of its own: any of the four doors of The Sandbox may lead to it (README §4).
-**No run is dealt one yet** (`Wings.hidden()`), because no run goes to The Sandbox.
+**No run is dealt one yet.** They wait in `Wings.hidden()`, because The Sandbox is no layer yet. Whoever makes it one moves both entries into its `Layer` and drops `hidden()`.
 
 ## 1. What both share
 
-- The Hookshot lies on a stand in the first room and opens the way when taken. It belongs to the branch. **Giving it back at the door** comes with the lending of tools; until then it stays in your hands in the playground.
+- The Hookshot lies on a stand in the first room and opens the way when taken. It belongs to the branch. **Giving it back at the door** is written and paused (COMBAT §2.7 says where to pick it up); until then it stays in your hands in the playground.
 - The first use is over a floor and not over a drop. After that a fall puts you back where you last stood.
 - No chests, a small pile of Tokens on the way, one supply before the boss. What there is to read floats in the air.
 - No Slam, Wall Kick or Leap is needed. Somebody at full speed from chained jumps can clear the bridge in Pull Request, and gets as far as the island in Garbage Collection. That is fine: they earned it, and nothing after it can be skipped that way.

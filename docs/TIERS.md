@@ -277,7 +277,7 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 - **Prices** rise with what a layer pays, so that a branch always buys about the same. That is measured when layer 2 exists.
 - **One pool for all worlds.** A world may add items, never keep them to itself.
 - **More enemies need no change here.** They pay Tokens by their health.
-- **Unlocks** add items to a tier. They never change its odds.
+- **Unlocks** add items to a tier. They never change its odds: a locked item counts as one its tier has ([UNLOCKS.md](UNLOCKS.md)).
 
 | Items that drop | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|

@@ -859,7 +859,7 @@ public final class RunSelfTest {
         var in = chests.left(spot, who.getUUID());
         check(paid == 0 || in.size() >= 2, "chest " + chest.id() + " gave " + in);
         // One for one press, then the rest. A full pack leaves some of it.
-        if (paid > 0 && PackRules.hasRoom(who.getInventory(), in.get(0))) {
+        if (paid > 0 && in.stream().noneMatch(stack -> noRoom(who, List.of(stack)))) {
             chests.take(who, spot, 0);
             check(chests.left(spot, who.getUUID()).size() == in.size() - 1, "one thing from chest " + chest.id() + " left " + chests.left(spot, who.getUUID()) + " of " + in);
         }
@@ -1869,6 +1869,29 @@ public final class RunSelfTest {
                 if (shots.add("r" + round + "_acts")) quick("r" + round + "_acts");
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
                 check(tries < 12, "twelve tries with the " + helper + " and it is still up");
+            } else if (helper == Friend.PARTY_POPPER && ready && go) {
+                // Behind the nearest keg, and on it with the real attack key.
+                Entity keg = on(() -> friend.kegs().stream().min(java.util.Comparator.comparingDouble(boss::distanceTo)).orElse(null));
+                if (keg == null) {
+                    waitTicks(3);
+                    continue;
+                }
+                tries++;
+                PlaygroundSelfTest.aimAt = () -> keg.getBoundingBox().getCenter();
+                act(() -> run.teleport(me(), keg.position().add(keg.position().subtract(boss.position()).multiply(1, 0, 1).normalize().scale(2.4)), 0));
+                waitTicks(3);
+                if (shots.add("r" + round + "_keg")) quick("r" + round + "_keg");
+                for (int i = 0; i < 20 && on(() -> friend.kegs().contains(keg)); i++) {
+                    attack();
+                    waitTicks(1);
+                }
+                holdAttack = false;
+                waitTicks(12);
+                if (shots.add("r" + round + "_acts")) quick("r" + round + "_acts");
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                waitTicks(12);
+                log("  sent a keg from {} blocks off: {}", on(() -> (int) keg.position().distanceTo(boss.position())), on(boss::getEnemyState));
+                check(tries < 12, "twelve kegs and it is still up");
             } else if (helper == Friend.HIGH_STRIKER && ready && go) {
                 tries++;
                 fallOn(run, boss, friend, shots, round);
