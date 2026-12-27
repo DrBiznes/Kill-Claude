@@ -10,6 +10,7 @@ import com.killclaude.items.Tokens;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.show.CrateShow;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
@@ -418,7 +419,7 @@ final class Table {
         if (was.card().asksEveryone()) {
             House house = House.byId(was.option());
             run.nextFight(null, null);
-            if (how == End.WON && house != null && house.pays > 0) run.pay(house.pays, Component.translatable("killclaude.director.house.why"));
+            if (how == End.WON && house != null && house.pays > 0) run.pay(RunEvent.Pay.CLAUDE, house.pays, Component.translatable("killclaude.director.house.why"));
             listener.ended(was, how);
             return;
         }
