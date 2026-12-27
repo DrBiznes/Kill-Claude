@@ -23,6 +23,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Landing | The greeter | Says what is where |
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | As in the old hub |
+| The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. Once the librarian upstairs talks in bubbles, one line of theirs points down the stairs |
 | Class hall, gate | The teachers, Claude | As in the old hub. Their jobs don't change |
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home, once their houses stand (H2c) |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
