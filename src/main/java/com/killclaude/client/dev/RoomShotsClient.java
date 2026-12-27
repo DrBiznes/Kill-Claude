@@ -36,6 +36,8 @@ public final class RoomShotsClient {
             if (com.killclaude.dev.RunSelfTest.enabled()) {
                 mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
+                mc.options.keyUp.setDown(com.killclaude.dev.PlaygroundSelfTest.holdForward);
+                mc.options.keyJump.setDown(com.killclaude.dev.PlaygroundSelfTest.holdJump);
             }
             if (RoomShots.finished) {
                 if (++afterTicks == 40) {
