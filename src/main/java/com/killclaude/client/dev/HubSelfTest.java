@@ -565,7 +565,8 @@ public final class HubSelfTest {
         Minecraft mc = Minecraft.getInstance();
         int place = site.places.stream().map(Site.Place::id).toList().indexOf(id);
         step("open the map", HubSelfTest::inWorld, 5, () -> net.minecraft.client.KeyMapping.click(dev.diorama.DioramaClient.OPEN_MAP.getKey()));
-        step("the map", () -> mc.screen != null, 40, () -> shot("map_" + id));
+        step("the map", () -> mc.screen != null, 40, () -> Minimap.point(place));
+        step("point at " + id, () -> mc.screen != null, 10, () -> shot("map_" + id));
         step("click " + id, () -> mc.screen != null, 5, () -> check(Minimap.click(place), id + " can't be clicked on the map"));
         step("at " + id, HubSelfTest::inWorld, 40, () -> {
             double off = site.world(site.places.get(place).way()).distanceTo(mc.player.position());

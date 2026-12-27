@@ -12,6 +12,7 @@ import dev.diorama.Projection;
 import dev.diorama.render.MapViewport;
 import dev.diorama.render.Markers;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -39,7 +40,7 @@ final class LevelMapScreen extends Screen {
     /** Room round the outermost marks when it opens, and the fewest blocks it opens on, across. */
     private static final int ROOM = 50;
     private static final double OPENS_ON = 160;
-    /** How near the mouse has to be to a mark to ask for its name. */
+    /** How near the mouse has to be to a mark to see its name, and to click it. */
     private static final double HOVER = 8;
 
     private final MapViewport viewport = new MapViewport();
@@ -48,22 +49,12 @@ final class LevelMapScreen extends Screen {
     /** @param travel the place a click takes you to, or -1 */
     private record Mark(float x, float y, Component name, int colour, int travel, Runnable draw) {}
 
-    /** Where a click takes you to a place: its icon and its name, as they were last drawn, the one on top first. */
-    private record Target(Rect box, int place) {}
-
-    private final List<Target> targets = new ArrayList<>();
+    /** The marks as they were last drawn, the one on top first. */
+    private List<Mark> shown = List.of();
     /** How far the mouse has moved since the button went down. */
     private double dragged;
 
-    private record Rect(double x0, double y0, double x1, double y1) {
-        boolean contains(double x, double y) {
-            return x >= x0 && x < x1 && y >= y0 && y < y1;
-        }
-
-        boolean touches(Rect o) {
-            return x0 < o.x1 && o.x0 < x1 && y0 < o.y1 && o.y0 < y1;
-        }
-    }
+    private record Rect(double x0, double y0, double x1, double y1) {}
 
     LevelMapScreen() {
         super(Component.translatable("killclaude.big_map.title"));
@@ -137,7 +128,7 @@ final class LevelMapScreen extends Screen {
     }
 
     private void marks(GuiGraphics g, ScreenRectangle map, int mouseX, int mouseY, float partialTick) {
-        // The most important last: it is drawn on top, and keeps its name when two are too close for both.
+        // The most important last: it is drawn on top.
         List<Mark> marks = new ArrayList<>();
         List<MapViewPayload.Place> places = Minimap.places();
         for (int i = places.size() - 1; i >= 0; i--) {
@@ -166,12 +157,16 @@ final class LevelMapScreen extends Screen {
         }
         marks.addAll(friends);
 
+        shown = marks.reversed().stream().filter(mark -> map.containsPoint((int) mark.x, (int) mark.y)).toList();
+        Mark pointed = pointed(mouseX, mouseY);
+
         // An item icon has depth, so each mark stands clear in front of the one before.
         int depth = 0;
         g.enableScissor(map.left(), map.top(), map.right(), map.bottom());
         for (Mark mark : marks) {
             g.pose().pushPose();
             g.pose().translate(mark.x, mark.y, depth += 100);
+            if (mark == pointed && mark.travel >= 0) g.renderOutline(-6, -6, 12, 12, Ui.IVORY);
             mark.draw.run();
             g.pose().popPose();
         }
@@ -182,35 +177,20 @@ final class LevelMapScreen extends Screen {
                 Markers.onMap(minecraft.player.getViewYRot(partialTick)), 6);
         g.disableScissor();
 
-        List<Mark> naming = new ArrayList<>(marks.reversed());
-        Mark hovered = naming.stream().min(java.util.Comparator.comparingDouble(m -> Math.hypot(m.x - mouseX, m.y - mouseY)))
-                .filter(m -> Math.hypot(m.x - mouseX, m.y - mouseY) < HOVER).orElse(null);
-        if (hovered != null) {
-            naming.remove(hovered);
-            naming.addFirst(hovered);
-        }
-        int aimed = aimed(mouseX, mouseY);
-        targets.clear();
-        for (Mark mark : naming) {
-            if (mark.travel >= 0 && map.containsPoint((int) mark.x, (int) mark.y)) targets.add(new Target(new Rect(mark.x - 6, mark.y - 6, mark.x + 6, mark.y + 6), mark.travel));
-        }
-        List<Rect> taken = new ArrayList<>();
-        for (Mark mark : naming) {
-            if (mark.name == null || !map.containsPoint((int) mark.x, (int) mark.y)) continue;
-            int w = font.width(mark.name) + 8;
-            double left = Mth.clamp(mark.x - w / 2.0, 2, width - w - 2);
-            Rect box = new Rect(left, mark.y + 6, left + w, mark.y + 19);
-            if (taken.stream().anyMatch(box::touches)) continue;
-            taken.add(box);
-            if (mark.travel >= 0) targets.add(new Target(box, mark.travel));
-            boolean lit = mark.travel >= 0 && mark.travel == aimed;
-            g.pose().pushPose();
-            g.pose().translate(Ui.snap(box.x0), Ui.snap(box.y0), 0);
-            Ui.panel(g, 0, 0, w, 13, lit ? Ui.EDGE : mark.colour);
-            g.drawString(font, mark.name, 4, 3, Ui.IVORY, false);
-            g.pose().popPose();
+        // Only the one you point at has its name: all of them at once hide the map.
+        if (pointed != null && pointed.name != null) {
+            int w = font.width(pointed.name) + 8;
+            g.pose().translate(Ui.snap(Mth.clamp(pointed.x - w / 2.0, 2, width - w - 2)), Ui.snap(pointed.y + (pointed.y + 21 > map.bottom() ? -21 : 8)), 0);
+            Ui.panel(g, 0, 0, w, 13, pointed.travel >= 0 ? Ui.EDGE : pointed.colour);
+            g.drawString(font, pointed.name, 4, 3, Ui.IVORY, false);
         }
         g.pose().popPose();
+    }
+
+    /** The mark under the mouse, or null. */
+    private @Nullable Mark pointed(double x, double y) {
+        return shown.stream().filter(mark -> Math.hypot(mark.x - x, mark.y - y) < HOVER)
+                .min(Comparator.comparingDouble(mark -> Math.hypot(mark.x - x, mark.y - y))).orElse(null);
     }
 
     @Override
@@ -219,23 +199,17 @@ final class LevelMapScreen extends Screen {
         return super.mouseClicked(x, y, button);
     }
 
-    /** The place a click here would take you to, or -1. */
-    private int aimed(double x, double y) {
-        return targets.stream().filter(target -> target.box.contains(x, y)).mapToInt(Target::place).findFirst().orElse(-1);
-    }
-
     /** Where on the screen a place can be clicked, for the robot; null while it can't be. */
     double @Nullable [] clickable(int place) {
-        return targets.stream().filter(target -> target.place == place).map(target -> new double[] {(target.box.x0 + target.box.x1) / 2, (target.box.y0 + target.box.y1) / 2})
-                .filter(at -> aimed(at[0], at[1]) == place).findFirst().orElse(null);
+        return shown.stream().filter(mark -> mark.travel == place && pointed(mark.x, mark.y) == mark).map(mark -> new double[] {mark.x, mark.y}).findFirst().orElse(null);
     }
 
     /** On letting go, so that dragging the map by one of its places moves the map. */
     @Override
     public boolean mouseReleased(double x, double y, int button) {
-        int aimed = aimed(x, y);
-        if (button != 0 || dragged > 4 || aimed < 0) return super.mouseReleased(x, y, button);
-        PacketDistributor.sendToServer(new TravelPayload(aimed));
+        Mark pointed = pointed(x, y);
+        if (button != 0 || dragged > 4 || pointed == null || pointed.travel < 0) return super.mouseReleased(x, y, button);
+        PacketDistributor.sendToServer(new TravelPayload(pointed.travel));
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
         onClose();
         return true;
