@@ -297,9 +297,10 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
     @Override
     public void forceDown() {
-        // Asked again while it sinks, it would start sinking anew and never get there.
-        if (isDown() || isFreed() || getEnemyState() == EnemyState.YANKED) return;
-        enter(EnemyState.YANKED);
+        switch (getEnemyState()) {
+            case IDLE, MOVE, TELEGRAPH, ATTACK, RECOVER -> enter(EnemyState.YANKED);
+            default -> {}
+        }
     }
 
     @Override
@@ -562,12 +563,6 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     @Override
     protected @Nullable Vec3 keeperGoes() {
         return yard().keeperGoes();
-    }
-
-    @Override
-    public void remove(RemovalReason reason) {
-        if (!level().isClientSide && reason.shouldDestroy() && levelled) level(false);
-        super.remove(reason);
     }
 
     // ---------------------------------------------------------------- what clients see
