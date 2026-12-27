@@ -7,7 +7,9 @@ import com.killclaude.rooms.content.onboarding.LineOfSight;
 import com.killclaude.rooms.content.onboarding.LoadTest;
 import com.killclaude.rooms.content.onboarding.MovingParts;
 import com.killclaude.rooms.content.sandbox.GarbageCollection;
+import com.killclaude.rooms.content.sandbox.HighNoon;
 import com.killclaude.rooms.content.sandbox.PullRequest;
+import com.killclaude.rooms.content.sandbox.ToyChest;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -33,10 +35,10 @@ public final class Wings {
 
     /**
      * @param level the sealed level it is, reached through its front; null for one that stands in the main area
-     * @param boss  who waits at its end
+     * @param boss  who waits at its end, or null while its last fight is still an ordinary one
      * @param says  one sentence or two for the live director
      */
-    public record Wing(String id, @Nullable Supplier<Site> level, ResourceLocation boss, Block wool, int color, String says) {
+    public record Wing(String id, @Nullable Supplier<Site> level, @Nullable ResourceLocation boss, Block wool, int color, String says) {
         /** Stands in the main area itself. */
         public boolean building() {
             return level == null;
@@ -80,6 +82,10 @@ public final class Wings {
                 "The inside of a sandcastle. Every anchor crumbles once somebody hangs on it and falls as a weight. Boss: the Sweeper, opened by dropping weights on it."));
         HIDDEN.put("pull_request", new Wing("pull_request", PullRequest::build, EnemyEntities.STACKER.id(), Blocks.RED_WOOL, 0xE0574A,
                 "A wall of drawers. Pull them out by their orange handles with the Hookshot and walk on them. Boss: the Stacker, whose stack is pulled out from under it."));
+        HIDDEN.put("high_noon", new Wing("high_noon", HighNoon::build, null, Blocks.LIGHT_GRAY_WOOL, 0xC9C2B4,
+                "A yard at noon. Sunlight burns everybody in it, shade is safe. Shutters, a turning parasol and mirrors move the light, so players cook enemies in it."));
+        HIDDEN.put("toy_chest", new Wing("toy_chest", ToyChest::build, null, Blocks.GREEN_WOOL, 0x6FA84A,
+                "The inside of a toy box. With Tool Use players grab, carry and throw crates: onto plates, into a bin that lifts them, over their heads as a roof, at enemies."));
     }
 
     public static List<Wing> hidden() {

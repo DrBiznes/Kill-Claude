@@ -37,6 +37,25 @@ class SandboxLook extends Look {
         }
     };
 
+    /** High Noon: bare walls, because what counts there is on the floor. */
+    static final Look PLAIN = new SandboxLook();
+
+    /** The Toy Chest: planks painted cream over a green board, like the inside of a toy box. */
+    static final Look TOYBOX = new SandboxLook() {
+        {
+            base = Mix.of(Blocks.GREEN_TERRACOTTA);
+            course = frieze = Mix.of(Blocks.STRIPPED_OAK_WOOD);
+            body = Mix.of(Blocks.BIRCH_PLANKS);
+            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 0 ? Blocks.OAK_PLANKS : Blocks.BIRCH_PLANKS).defaultBlockState();
+            border = Mix.of(Blocks.OAK_PLANKS);
+            ceiling = roof = Mix.of(Blocks.BIRCH_PLANKS);
+            pier = Mix.of(Blocks.OAK_PLANKS);
+            dark = Mix.of(Blocks.GREEN_TERRACOTTA);
+            beam = shaft = jamb = Blocks.STRIPPED_OAK_WOOD.defaultBlockState();
+            foot = head = frame = stand = Blocks.STRIPPED_OAK_WOOD.defaultBlockState();
+        }
+    };
+
     private SandboxLook() {
         base = under = pier = Mix.of(Blocks.TERRACOTTA);
         body = Mix.of(Blocks.SMOOTH_SANDSTONE);
