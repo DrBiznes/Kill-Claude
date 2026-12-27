@@ -264,7 +264,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **With run saving** (15's answer; check it in the code, it wasn't pushed yet on 2026-12-27):
   - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
-  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet.
+  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet. Practice runs have an id too: `run.kept()` tells a real one.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
 - **With the live director** (4's answer):
   - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.
