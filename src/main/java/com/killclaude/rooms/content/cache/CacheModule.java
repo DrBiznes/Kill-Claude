@@ -5,6 +5,6 @@ public final class CacheModule {
     private CacheModule() {}
 
     public static void init() {
-        // Wired by the lead once CacheWalk is merged.
+        CacheWalk.init();
     }
 }
