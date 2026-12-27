@@ -9,9 +9,9 @@ something, updates it in the same pull request.
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Running:** threads that need only new files. The first set of the combat branch generator (The Firework Shed, first version in PR 57), physics (board PHYSICS TOYS, first slice handed over), the hub's first places (PR 51) and its mail tubes (PR 56). Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Running:** weapons and items, enemies. The first lot of items is built and waits for james: Force Push, Attention Head, Backprop and the Ensemble (PR 54). Ping, Pop-up and Scraper fight on stand-in models, fights ask for tags and a run draws a cast; not in the trunk yet, and only a robot has met them. The building blocks are done and on their way into the trunk; james hasn't looked at them yet | Small lots in the playground, to balance |
-| 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox. Chests can start now | Layer 1 with what is new, recorded |
+| 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first combat branch set, has a first version (PR 57) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 2 | **Running:** weapons and items (first lot in the trunk: Force Push, Attention Head, Backprop, the Ensemble), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
+| 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.

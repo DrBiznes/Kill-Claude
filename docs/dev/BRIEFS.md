@@ -17,22 +17,23 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
 | **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
-| **14** | Add more physics to play with | Running. First slice handed over (`7bf3f64`): Push, a rolling barrel, a stone that tips into a bridge, a swing for two. No person has played it; frame rate and two players are unchecked. Next: one line for a level to place them, then the yacht. The push from weapons is put in by 1, once 14's call is in the trunk |
-| H2a | Build the new hub's main places | Built, PR 51. The monument fills once 21 keeps finished branches |
-| **H4** | Build the hub's mail tubes | Running |
-| **1** | Add new weapons and items | Running. First lot handed over (PR 54). Next: weapon hits push loose things, with 14's call |
+| **14** | Add more physics to play with | Running. First slice in the trunk: Push, a rolling barrel, a stone that tips into a bridge, a swing for two. No person has played it; frame rate and two players are unchecked. Next: one line for a level to place them, then the yacht. The push from weapons is put in by 1, once 14's call is in the trunk |
+| H2a | Build the new hub's main places | Done, in the trunk |
+| H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |
+| **H3** | Fill the hub with characters. The settings house: Build Claude's settings house in the hub | Running |
+| **1** | Add new weapons and items | Running. First lot in the trunk. Next: weapon hits push loose things, with 14's call |
 | **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
-| 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
+| **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
 | **19** | A new thread | 15 is connected. **Waits only for 0,** which has `Run` in hand for the layers |
-| **6** | The chests thread | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
+| **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
 | 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
 | **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs can go on now that 15 is in. Before H5, H7 and the jukebox |
-| H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
+| H2b, H2c, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
@@ -116,7 +117,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** opening a chest is a small event, and each player gets their own loot.
 - **Read:** [CHESTS.md](../CHESTS.md), all of it. TIERS §3, §4 and §10, LOOT, SAVING.
 - **Do:** in the order of CHESTS §7. Push the call `secret(...)` in the first days, because 7 and 12 build on it.
-- **Agree with:** 3, seven models. 4, the director's note on a chest. 15, what is saved, and that loot lying about isn't lost.
+- **Models:** all seven are finished, so no stand-ins.
+- **Agree with:** 4, the director's note on a chest. 15, what is saved, and that loot lying about isn't lost.
 - **Done when:** CHESTS §8.
 
 ## 7. Layer 1 revisions
