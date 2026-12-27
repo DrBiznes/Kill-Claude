@@ -29,6 +29,8 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.CASTLE_KING.get(), ctx -> new CastleKingRenderer(ctx, EnemyEntities.CASTLE_KING.model(), EnemyEntities.CASTLE_KING.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER.get(), ctx -> new SkipperRenderer(ctx, EnemyEntities.SKIPPER.model(), EnemyEntities.SKIPPER.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER_ANCHOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.BRAIN_FREEZE.get(), ctx -> new BrainFreezeRenderer(ctx, EnemyEntities.BRAIN_FREEZE.model(), EnemyEntities.BRAIN_FREEZE.shadow()));
+        event.registerEntityRenderer(EnemyEntities.JACK.get(), ctx -> new JackRenderer(ctx, EnemyEntities.JACK.model(), EnemyEntities.JACK.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.SPROUT.get(), SproutRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_KEY.get(), KeyCapRenderer::new);

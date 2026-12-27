@@ -235,6 +235,7 @@ public final class RunSelfTest {
             if (!BOSS.isEmpty()) {
                 try {
                     if (SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(BOSS))) HookRobot.boss(BOSS);
+                    else if (NoonRobot.knows(BOSS)) NoonRobot.boss(BOSS);
                     else if (BOSS.equals("containment")) hallMonitor();
                     else if (BOSS.equals("moving_parts")) stationmaster();
                     else if (BOSS.equals("load_test")) dockhand();
@@ -2423,7 +2424,7 @@ public final class RunSelfTest {
     }
 
     /** The attack key as somebody would press it who wants to hit as often as they can. */
-    private static void attack() {
+    static void attack() {
         holdAttack = SET != StartingSet.REVOLVER && SET != StartingSet.CHAKRAM || ticks % 6 < 3; // those two go once for each press
         if (SET == StartingSet.REVOLVER && ticks % 80 == 0) reload = true; // about six shots
     }

@@ -1,0 +1,15 @@
+{
+  "entity.killclaude.brain_freeze": "Brain Freeze",
+  "killclaude.boss.brain_freeze.sub": "Best served slowly",
+  "killclaude.boss.brain_freeze.enter": "That's Brain Freeze. It handed out ice lollies at noon. Somebody froze the hand-out.",
+  "killclaude.boss.brain_freeze.hint1": "Its ice melts in sunlight. Turn a mirror and lead it into the light.",
+  "killclaude.boss.brain_freeze.hint2": "It ices the mirrors over. Hit one to knock the ice off, then lead it into the light.",
+  "killclaude.boss.brain_freeze.hint3": "The sun goes from one mirror to the other now. Set both of them.",
+  "killclaude.boss.brain_freeze.round1": "It's dripping!",
+  "killclaude.boss.brain_freeze.round2": "Nearly! Oh, there goes the sun.",
+  "killclaude.boss.brain_freeze.cue.none": "",
+  "killclaude.boss.brain_freeze.cue.shine": "Shine a mirror on it",
+  "killclaude.boss.brain_freeze.cue.melting": "It's melting!",
+  "killclaude.boss.brain_freeze.cue.iced": "Knock the ice off!",
+  "killclaude.boss.brain_freeze.cue.sun": "Get in the sun!"
+}

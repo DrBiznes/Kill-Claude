@@ -12,6 +12,10 @@ import static com.killclaude.dev.RunSelfTest.quick;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.BrainFreezeEntity;
+import com.killclaude.enemy.boss.JackEntity;
 import com.killclaude.physics.GrabController;
 import com.killclaude.physics.PhysicsModule;
 import com.killclaude.physics.SableBridge;
@@ -78,6 +82,143 @@ final class NoonRobot {
     private static LivingEntity enemy() {
         until("an enemy", 300, () -> RunSelfTest.enemies(site().level).stream().anyMatch(e -> e.tickCount > 45));
         return (LivingEntity) on(() -> RunSelfTest.enemies(site().level).stream().filter(e -> e.tickCount > 45).findFirst().orElseThrow());
+    }
+
+    // ---- Their bosses ---------------------------------------------------------------------------
+
+    /** Straight at the last room's boss, in the way it wants to be beaten. */
+    static void boss(String id) {
+        HookRobot.start(id);
+        boolean noon = id.equals("high_noon");
+        Vec3 middle = noon ? new Vec3(0.5, 1, 222.5) : new Vec3(0.5, 10, 256.5);
+        teleport(middle.add(0, 0, -11));
+        java.util.function.Supplier<BossEntity> find = () -> RunSelfTest.enemies(site().level).stream().filter(e -> e instanceof BossEntity).map(e -> (BossEntity) e).findFirst().orElse(null);
+        until("the boss", 300, () -> find.get() != null);
+        BossEntity boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(50);
+        shot("1_enters");
+        if (!noon) act(NoonRobot::holdTool);
+        int began = RunSelfTest.ticks, round = 0, attacks = 0;
+        EnemyState last = EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (RunSelfTest.ticks - began > 7000) throw new RunSelfTest.Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + local(boss.position()) + ", me at " + local(me().position())));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks, at {} s", round, attacks, (RunSelfTest.ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+            }
+            EnemyState state = on(boss::getEnemyState);
+            if (state != last && state == EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(noon ? ((BrainFreezeEntity) boss)::attackShown : ((JackEntity) boss)::attackShown);
+            if (state == EnemyState.STUNNED) {
+                PlaygroundSelfTest.holdUse = false;
+                act(() -> me().getInventory().selected = noon ? 0 : 4);
+                act(() -> me().connection.send(new ClientboundSetCarriedItemPacket(noon ? 0 : 4)));
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.4);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add(shot)) shot(shot);
+                    RunSelfTest.attack();
+                }
+                waitTicks(1);
+                continue;
+            }
+            RunSelfTest.holdAttack = false;
+            if (state == EnemyState.TELEGRAPH && shots.add(shot)) {
+                PlaygroundSelfTest.holdForward = false;
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                waitTicks(12);
+                shot(shot);
+            }
+            // It gets to show what it can do first.
+            if (noon) shine((BrainFreezeEntity) boss, middle, attacks >= 4, shots);
+            else throwBack((JackEntity) boss, attacks >= 4, shots);
+            waitTicks(1);
+        }
+        RunSelfTest.holdAttack = false;
+        PlaygroundSelfTest.holdUse = PlaygroundSelfTest.holdForward = false;
+        log("  fought in {} s", (RunSelfTest.ticks - began) / 20);
+        until("the room to be cleared", 600, () -> site().isCleared(noon ? "yard" : "chest"));
+        waitTicks(60);
+        shot("4_freed");
+        HookRobot.end();
+    }
+
+    private static void shot(String name) {
+        quick(HookRobot.site.site.id + "_boss_" + name);
+    }
+
+    /** Both beams on the line from one corner to the other, and me across that line from it. */
+    private static void shine(BrainFreezeEntity boss, Vec3 middle, boolean win, java.util.Set<String> shots) {
+        SunRoom sun = sun("yard");
+        String round = "r" + on(boss::round);
+        if (on(boss::melted) > 0.5 && shots.add(round + "_melting")) shot(round + "_melting");
+        for (int i = 0; win && i < 4; i += 2) {
+            int mirror = i;
+            BlockPos at = i == 0 ? new BlockPos(-9, 2, 213) : new BlockPos(9, 2, 231);
+            if (on(() -> sun.isFrozen(mirror))) {
+                if (shots.add(round + "_iced")) {
+                    PlaygroundSelfTest.aimAt = () -> sun.mirrorAt(mirror);
+                    waitTicks(4);
+                    shot(round + "_iced");
+                }
+                act(() -> RunSelfTest.click(site(), at));
+                waitTicks(9);
+            } else if (on(() -> sun.way(mirror)) != (i == 0 ? 3 : 7)) {
+                act(() -> RunSelfTest.click(site(), at));
+                waitTicks(8);
+            }
+        }
+        Vec3 goal = on(() -> {
+            Vec3 its = local(boss.position()).subtract(middle);
+            // The line is x = z.
+            double along = Math.clamp((its.x + its.z) / 2, -5, 5), side = its.x - its.z > 0 ? -1 : 1;
+            return middle.add(along + side * (win ? 2 : 6), 0, along - side * (win ? 2 : 6));
+        });
+        walk(goal, boss);
+    }
+
+    private static void walk(Vec3 goal, BossEntity boss) {
+        Vec3 world = site().site.world(goal);
+        PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(world).horizontalDistance() > 0.8);
+        PlaygroundSelfTest.aimAt = PlaygroundSelfTest.holdForward ? () -> world.with(net.minecraft.core.Direction.Axis.Y, me().getEyeY()) : () -> boss.getBoundingBox().getCenter();
+    }
+
+    private static void throwBack(JackEntity boss, boolean win, java.util.Set<String> shots) {
+        String round = "r" + on(boss::round);
+        if (!on(boss::isOut) && shots.add(round + "_lid")) shot(round + "_lid");
+        if (!win || !on(boss::isOut) || on(() -> boss.getEnemyState() != EnemyState.MOVE && boss.getEnemyState() != EnemyState.RECOVER)) return;
+        PlaygroundSelfTest.holdForward = false;
+        act(() -> me().getInventory().selected = 0);
+        act(() -> me().connection.send(new ClientboundSetCarriedItemPacket(0)));
+        if (shots.add(round + "_crate")) shot(round + "_crate");
+        String crate = on(() -> java.util.stream.IntStream.range(0, 6).mapToObj(i -> "chest_" + i).filter(c -> site().bodyId(c) != null)
+                .min(java.util.Comparator.comparingDouble(c -> SableBridge.position(site().level, site().bodyId(c)).distanceTo(me().position()))).orElse(null));
+        if (crate == null) return;
+        Vec3 lies = on(() -> local(SableBridge.position(site().level, site().bodyId(crate))));
+        // Between it and him: behind it there may be a wall.
+        Vec3 away = on(() -> local(boss.position())).subtract(lies).multiply(1, 0, 1).normalize();
+        teleport(new Vec3(lies.x, 10, lies.z).add(away.scale(2.5)));
+        PlaygroundSelfTest.aimAt = () -> {
+            UUID id = site().bodyId(crate);
+            Vec3 at = id == null ? null : SableBridge.position(site().level, id);
+            return at == null ? me().getEyePosition().add(0, 0, 1) : at;
+        };
+        waitTicks(5);
+        PlaygroundSelfTest.holdUse = true;
+        for (int i = 0; i < 20 && !on(() -> site().bodyId(crate) != null && GrabController.isHeld(site().bodyId(crate))); i++) waitTicks(1);
+        waitTicks(6);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, 1.2, 0);
+        waitTicks(8);
+        act(() -> PhysicsModule.TOOL_USE.get().press(me(), me().getMainHandItem(), false));
+        PlaygroundSelfTest.holdUse = false;
+        waitTicks(4);
+        if (shots.add(round + "_thrown")) shot(round + "_thrown");
+        waitTicks(12);
+        log("    threw {} from {} at {}: {}", crate, lies, on(() -> local(boss.position())), on(boss::getEnemyState));
     }
 
     // ---- High Noon ------------------------------------------------------------------------------
