@@ -104,7 +104,7 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye |
 | Shoulders | Air Gap right, Autocomplete left |
 | Right arm | Retry |
-| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack |
+| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
 | Thighs | Stack Trace right, Lazy Loading left |
 | Feet | Low Latency on the outside of both, Gradient Descent on both toes |
