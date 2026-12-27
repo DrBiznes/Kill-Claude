@@ -199,6 +199,7 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 
 ### The page "Claude" in the options
 **Built** (told to james on 2026-12-27, without objection). A button in the options opens it, in the main menu and in the pause menu. Only the host has it. Changes count from the next run on.
+The same settings also stand in the hub as things you use, with his usage as graphs: Claude's study ([HUB.md](HUB.md) §10).
 
 | Part | What it does |
 |---|---|

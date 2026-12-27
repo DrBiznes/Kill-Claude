@@ -1,0 +1,135 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.kite",
+				"texture_width": 128,
+				"texture_height": 64,
+				"visible_bounds_width": 5,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [0, 0.5, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "root",
+					"pivot": [0, 4, 0]
+				},
+				{
+					"name": "sail",
+					"parent": "body",
+					"pivot": [0, 4, 0],
+					"cubes": [
+						{"origin": [-0.5, 2.9, -8], "size": [1, 1, 15], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "wing_left",
+					"parent": "sail",
+					"pivot": [0, 4, 0],
+					"cubes": [
+						{"origin": [0, 4, -9], "size": [2, 1, 2], "uv": [96, 0]},
+						{"origin": [0, 4, -7], "size": [5, 1, 2], "uv": [105, 0]},
+						{"origin": [0, 4, -5], "size": [8, 1, 2], "uv": [96, 4]},
+						{"origin": [0, 4, -3], "size": [9, 1, 2], "uv": [52, 6]},
+						{"origin": [0, 4, -1], "size": [8, 1, 2], "uv": [75, 6]},
+						{"origin": [0, 4, 1], "size": [6, 1, 2], "uv": [96, 8]},
+						{"origin": [0, 4, 3], "size": [4, 1, 2], "uv": [113, 8]},
+						{"origin": [0, 4, 5], "size": [2, 1, 2], "uv": [117, 4]},
+						{"origin": [0, 3.05, -2.5], "size": [9, 1, 1], "uv": [0, 17]}
+					]
+				},
+				{
+					"name": "wing_right",
+					"parent": "sail",
+					"pivot": [0, 4, 0],
+					"cubes": [
+						{"origin": [-2, 4, -9], "size": [2, 1, 2], "uv": [33, 9]},
+						{"origin": [-5, 4, -7], "size": [5, 1, 2], "uv": [42, 10]},
+						{"origin": [-8, 4, -5], "size": [8, 1, 2], "uv": [57, 10]},
+						{"origin": [-9, 4, -3], "size": [9, 1, 2], "uv": [78, 12]},
+						{"origin": [-8, 4, -1], "size": [8, 1, 2], "uv": [101, 12]},
+						{"origin": [-6, 4, 1], "size": [6, 1, 2], "uv": [33, 14]},
+						{"origin": [-4, 4, 3], "size": [4, 1, 2], "uv": [50, 14]},
+						{"origin": [-2, 4, 5], "size": [2, 1, 2], "uv": [63, 14]},
+						{"origin": [-9, 3.05, -2.5], "size": [9, 1, 1], "uv": [0, 17]}
+					]
+				},
+				{
+					"name": "tail_1",
+					"parent": "sail",
+					"pivot": [0, 4, 7],
+					"cubes": [
+						{"origin": [-0.5, 3.5, 7], "size": [1, 1, 2], "uv": [120, 0]},
+						{"origin": [1, 3, 9], "size": [2, 2, 3], "uv": [52, 0]},
+						{"origin": [-3, 3, 9], "size": [2, 2, 3], "uv": [52, 0]},
+						{"origin": [-1, 3.5, 9.5], "size": [2, 1, 2], "uv": [103, 16]}
+					]
+				},
+				{
+					"name": "tail_2",
+					"parent": "tail_1",
+					"pivot": [0, 4, 12],
+					"cubes": [
+						{"origin": [-0.5, 3.5, 12], "size": [1, 1, 2], "uv": [120, 0]},
+						{"origin": [1, 3, 14], "size": [2, 2, 3], "uv": [63, 0]},
+						{"origin": [-3, 3, 14], "size": [2, 2, 3], "uv": [63, 0]},
+						{"origin": [-1, 3.5, 14.5], "size": [2, 1, 2], "uv": [103, 16]}
+					]
+				},
+				{
+					"name": "tail_3",
+					"parent": "tail_2",
+					"pivot": [0, 4, 17],
+					"cubes": [
+						{"origin": [-0.5, 3.5, 17], "size": [1, 1, 2], "uv": [120, 0]},
+						{"origin": [1, 3, 19], "size": [2, 2, 3], "uv": [74, 0]},
+						{"origin": [-3, 3, 19], "size": [2, 2, 3], "uv": [74, 0]},
+						{"origin": [-1, 3.5, 19.5], "size": [2, 1, 2], "uv": [103, 16]}
+					]
+				},
+				{
+					"name": "tail_4",
+					"parent": "tail_3",
+					"pivot": [0, 4, 22],
+					"cubes": [
+						{"origin": [-0.5, 3.5, 22], "size": [1, 1, 2], "uv": [120, 0]},
+						{"origin": [1, 3, 24], "size": [2, 2, 3], "uv": [85, 0]},
+						{"origin": [-3, 3, 24], "size": [2, 2, 3], "uv": [85, 0]},
+						{"origin": [-1, 3.5, 24.5], "size": [2, 1, 2], "uv": [103, 16]}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "body",
+					"pivot": [0, 4, -8],
+					"cubes": [
+						{"origin": [-2.5, 1.5, -12], "size": [5, 4, 4], "uv": [33, 0]},
+						{"origin": [-1, 5.5, -11], "size": [2, 1, 2], "uv": [72, 16]}
+					]
+				},
+				{
+					"name": "face",
+					"parent": "head",
+					"pivot": [0, 3.5, -12],
+					"cubes": [
+						{"origin": [-2.5, 2, -12.06], "size": [5, 3, 0], "uv": [81, 16]}
+					]
+				},
+				{
+					"name": "face_mad",
+					"parent": "head",
+					"pivot": [0, 3.5, -12],
+					"cubes": [
+						{"origin": [-2.5, 2, -12.12], "size": [5, 3, 0], "uv": [92, 16]}
+					]
+				}
+			]
+		}
+	]
+}

@@ -38,7 +38,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `landing` | **The landing** | You arrive. A party waits here in a row, in front of the fixed camera (LOBBY) | | 0, 114, 84 | 10 |
 | `post_office` | **The post office** | **Inviting friends:** you send them an invitation by mail. Where all tubes meet | The postmaster | 28, 114, 84 | 9 |
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with the wall of request cards | Claude | 0, 138, -98 | 16 |
-| `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly | A resident | -66, 121, -2 | 16 |
+| `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
 | `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
@@ -268,3 +268,33 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The new land's robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=before` (or `after`) picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate, all on foot. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **The old hub's robot:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win and photographs everything (`client/dev/HubSelfTest`). About four minutes. It walks fixed points, which move with the game.
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
+
+## 10. Claude's study: his settings as a place
+
+**Decided** (james, 2026-12-27): the Claude options are a place in the hub, "in one of the existing buildings". The main Claude mentions it before the first run, and you can play without it. It is the same as the menu, only the host can change it, and usage stands there as graphs "like a hologram". Where it is and how it works is Claude's call.
+
+**A round room under Claude's house,** down eleven steps from the long room. No early Claude loses a spot. The workshop keeps difficulty and Minecraft's own options; what Claude thinks with and what that costs is here.
+
+| Thing | What it does |
+|---|---|
+| **The table** | His star floats over it: gray when off, breathing when a real model will think in the next run, turning while he thinks. Below it a graph, and **using the table turns the page:** each day for two weeks, each of the last twelve runs, tokens read, remembered and written in 30 days. Look at a bar for its number. Everybody turns their own page |
+| **The key** | Opens the page from the options, on the host's own screen. A key floats over the lock until there is one, then it sits in it |
+| **Whose model** | Lever: Anthropic's or another company's |
+| **How clever** | Cheap, Normal, Better, each with its estimate for a layer. Another company's model has a name, so this opens the page |
+| **Live Claude** | The lever that counts |
+| **At most, a run / a month** | The caps, in steps. The glass behind fills with what was spent, and turns red from 90% |
+| **Are you there?** | A bell: the page's Test button. His answer appears under his star, for everybody in the room |
+| **Back to the gate** | Takes anybody there |
+
+**Use** goes one step up, **sneak and use** one step down, as in the workshop.
+
+- **One memory.** Room and page change the same `Setup`, `Keys` and `Money`. There is no copy that could differ.
+- **Only the host.** The server decides that, not the screen. Friends see everything on the consoles and get "Only the host can change this."
+- **The key never leaves the host's screen.** The room knows only whether there is one: not its last four characters, and not the address of another company's server. `StudyPayload` is all a friend's game gets.
+- **The offer.** The first time the host talks to Claude at the gate with nothing set up, a dialog: *Show me the study* takes them there, *Play without it* doesn't. Either way he never asks again (`Setup.asked`, on the host's machine). Closing it is no answer, and he asks again the next time the game is started. A run left half way comes first.
+- **Not in the old hub:** the study is on the new land, and so is the offer. Both appear for players when `HubLayout.GAME` moves over.
+- **The history** is `usage.json` beside `spent.json` in the user's folder (`ai/model/Ledger`): dollars, calls and tokens for 62 days and 24 runs. It starts with this version, so earlier spending is only in the totals. The caps never read it.
+- **In code:** the room is `rooms/content/hub/HubStudy`, what it does `world/hub/study/Study`, what floats `world/hub/study/client`. Everything floating is drawn by each player's own game and turns to face them; there are no entities.
+- **In the first version** one of the copper ribs is gray.
+- **Trying it:** THE HUB board in the playground, *Claude's study*. *Made-up usage* fills the graphs, and the bell asks the pretend server, for free. The settings are your real ones in both.
+- **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=study`, about three minutes.

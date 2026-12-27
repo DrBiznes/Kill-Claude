@@ -2,6 +2,7 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.director.LootRolls;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
@@ -147,6 +148,7 @@ final class SiteChests implements SavePart {
         int slot = 13 - loot.size() / 2;
         for (ItemStack stack : loot) container.setItem(slot++, stack);
         run.countChest(loot);
+        run.tellGot(player, RunEvent.Source.LEVEL_CHEST, chest.id(), 0, loot);
         look();
     }
 }
