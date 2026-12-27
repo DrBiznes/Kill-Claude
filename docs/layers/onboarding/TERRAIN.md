@@ -73,7 +73,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `fishing_spot` | -148, 14 | 67 | 2 | east | -143, 68, 13 | End of a rock spit over the clouds |
 | `spring` | 16, -122 | 96 | 5 | south | 14, 97, -115 | The source of all the water, highest place you can walk to by road |
 
-**Chest spots** (radius 2, at least three high free; `chest_<n>`). 1, 2 and 4 are the plain ones near the combat shrine.
+**Chest spots** (radius 2, at least three high free; `chest_<n>`). A run uses about ten of the 34 ([LOOT.md](../../LOOT.md)); three of the five plain ones nearest the combat shrine always hold small chests.
 
 | n | x, z | Floor y | Reach | Faces |
 |---|---|---|---|---|
@@ -93,6 +93,24 @@ reports your building. Build in your own file with one call from `Terraces.build
 | 14 | 44, -92 | 56 | hidden | south |
 | 15 | -48, -128 | 109 | hidden | east |
 | 16 | 86, 122 | 32 | hidden | west |
+| 17 | -54, -136 | 189 | hidden | south |
+| 18 | 44, -136 | 118 | detour | south |
+| 19 | 116, -120 | 118 | detour | south |
+| 20 | -100, 84 | 46 | detour | east |
+| 21 | -16, -92 | 56 | detour | south |
+| 22 | -118, -104 | 117 | detour | east |
+| 23 | 54, -86 | 82 | detour | west |
+| 24 | -62, 28 | 46 | plain | east |
+| 25 | 18, -54 | 56 | plain | east |
+| 26 | 54, -58 | 56 | plain | north |
+| 27 | 92, -54 | 67 | detour | south |
+| 28 | -98, -84 | 90 | detour | south |
+| 29 | 52, 46 | 46 | plain | east |
+| 30 | -74, 92 | 47 | plain | east |
+| 31 | 138, -22 | 67 | detour | west |
+| 32 | -96, -52 | 67 | detour | east |
+| 33 | 12, -84 | 56 | plain | south |
+| 34 | -42, -64 | 56 | plain | south |
 
 14 is behind the waterfall, 15 on the ledge under the horn, 16 on a shelf below the east meadow.
 

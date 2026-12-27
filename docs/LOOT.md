@@ -17,7 +17,7 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 
 | Chest | Layer 1 | Layer 2 | Layer 3 | Layer 4 | How many on The Terraces |
 |---|---|---|---|---|---|
-| Small | 15 | 25 | 35 | 50 | 6 to 7 |
+| Small | 15 | 25 | 35 | 50 | 5 |
 | Weapon | 35 | 55 | 80 | 120 | 2 |
 | Medical | 15 | 25 | 35 | 50 | 1 |
 | Large | 45 | 70 | 100 | 150 | 2 |
@@ -26,8 +26,10 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 **Every price and every pay is half as much again on each further layer** (`Economy.price` and `pay`; chests and shops round to 5). A price never changes within a layer.
 Risk of Rain 2 lets prices climb with its clock instead. Here you save up for one chest across a branch, so its price must still be the same when you come back.
 
-**Which spots are used** is up to the seed (`ChestDeal`): 70% of them.
-- The three open spots nearest the combat shrine always hold small chests, and one of the three nearest the final fight a medical one.
+**Ten chests stand in the open, at different spots each run** (james, 2026-12-27: "like in ror2 just have predetermined spots and they only spawn in a few spots each time"). A level lists at least three times as many spots, and the seed picks (`ChestDeal`).
+- **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck you have when the layer begins.
+- They stand at least 34 blocks apart as long as there are spots for it.
+- Three of the five open spots nearest the combat shrine always hold small chests, and one of the three nearest the final fight a medical one.
 - Of all chests one in six is large, one in five a weapon chest, about one in eight medical. Large ones get the harder spots first.
 - **Secrets** (`site.secret`, ROOMS §2d) hold the best two: a golden and a large chest, at spots that take two different moves. Then one large chest in the open is golden in one run out of ten.
   A map without secrets for two moves puts its golden chest at a hidden spot.
@@ -172,7 +174,7 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 
 | Call on `Site` | |
 |---|---|
-| `lootChest(id, x, y, z, facing, reach)` | `PLAIN`, `DETOUR` or `HIDDEN`. Have at least three plain ones near the combat shrine and one hidden |
+| `lootChest(id, x, y, z, facing, reach)` | `PLAIN`, `DETOUR` or `HIDDEN`. Have at least 30, on flat ground 5 × 5 (the check finds those without room for a big chest), five plain ones near the combat shrine and one hidden |
 | `secret(id, x, y, z, facing, move)` | A chest spot only that move leads to. At least two, for two different moves |
 | `combatShrine(id, x, y, z, facing, spawns)` | About nine spawns in a ring, a third of them in the air |
 | `mountainShrine(id, x, y, z, facing)` | |

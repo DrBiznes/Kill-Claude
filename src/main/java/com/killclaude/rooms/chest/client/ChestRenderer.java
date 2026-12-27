@@ -132,7 +132,6 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             }
         }
         if (view != null) {
-            if (view.calls() && !view.friendOpens(now)) ChestLight.shaft(pose, buffers, chest.kind().glow, far, now);
             broken(pose, buffers, view, now);
             coins(mc, pose, buffers, view, partial, now);
             if (view.open) for (ChestPayload.Item item : view.items) shown(mc, pose, buffers, view, item, now);
@@ -291,6 +290,6 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         double now = ChestViews.now();
         boolean beam = view != null && (now - view.openedAt < 200 || now - view.friendAt < 200);
         AABB box = new AABB(chest.getBlockPos()).inflate(2.5);
-        return beam ? box.setMaxY(box.maxY + 200) : view != null && view.calls() ? box.setMaxY(box.maxY + 18) : box;
+        return beam ? box.setMaxY(box.maxY + 200) : box;
     }
 }

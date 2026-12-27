@@ -286,7 +286,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
-3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §5. Before the enemies, because every run opens a dozen of them.
+3. The chests, second set: bigger, in Minecraft's own style, and a new medical one ([CHESTS.md](CHESTS.md) §5a, in that order). Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D. Briefs in BOSSES: the King of the Castle (§31, first, because it ends the layer), the Egg Timer (§27), the Skipper (§29), the Sweeper and the Stacker with the hook's handle (§23 and §25). Only once james has played them and likes them.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).

@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /** The light of a chest: the shaft that shows a shut one from far off, and what breaks out of it when it opens. Square and in steps, like a beacon's. */
 final class ChestLight {
@@ -20,8 +21,28 @@ final class ChestLight {
     private static final double GONE = 5, WHOLE = 20;
     private static final int RAYS = 9;
 
+    /** One over every chest that calls. After the clouds: they don't write depth, so anything drawn before them ends up behind. */
+    static void shafts(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || mc.level == null) return;
+        Vec3 eye = event.getCamera().getPosition();
+        double now = ChestViews.now();
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        for (ChestView view : ChestViews.all()) {
+            // Without its chunk there is nothing in front of it either, and it would shine through a mountain.
+            if (!view.calls() || view.friendOpens(now) || !mc.level.isLoaded(view.pos)) continue;
+            Vec3 at = Vec3.atBottomCenterOf(view.pos);
+            pose.pushPose();
+            pose.translate(at.x - eye.x, at.y - eye.y, at.z - eye.z);
+            shaft(pose, buffers, view.kind.glow, at.distanceTo(eye), now);
+            pose.popPose();
+        }
+        buffers.endBatch(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
+    }
+
     /** From the floor of a chest nobody has opened yet. It is wider far off, so that it never gets thinner than a few pixels. */
-    static void shaft(PoseStack pose, MultiBufferSource buffers, int colour, double far, double now) {
+    private static void shaft(PoseStack pose, MultiBufferSource buffers, int colour, double far, double now) {
         float strong = (float) Mth.clamp((far - GONE) / (WHOLE - GONE), 0, 1);
         if (strong <= 0) return;
         float breath = 0.9f + 0.1f * (float) Math.sin(now * 0.08), wide = (float) (0.16 + 0.004 * Math.min(far, 100));

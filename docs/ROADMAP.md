@@ -25,7 +25,7 @@ something, updates it in the same pull request.
 
 **First in line when there is usage again** (james, playtest six):
 
-1. **The chests once more:** closer to Minecraft's own style but still cool, an unlock animation like Risk of Rain 2's or Zelda's, their lighting fixed, another look for the health chest.
+1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. **Still to come:** new models in Minecraft's own style, the medical one too (CHESTS §5a, needs Blockbench).
 2. **Less floating text:** vanilla signs for shops and the like, and the worker notes as requests to Claude in chat bubbles (ROOM_KIT §4c).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.

@@ -55,7 +55,7 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 | **Yacht's rut** | A loop through the north dunes | §5 |
 
 - **The main path needs basic movement only,** and never a step higher than one block. Two ramps go down into the canyon, a side arm climbs out of it beside the Hourglass, and the bridge goes over it. Both branches in the canyon are reached on foot.
-- **17 chest spots** (`Finds`): 8 plain, 7 out of the way, 2 in caves at the foot of the canyon's walls.
+- **36 chest spots** (`Finds`), of which a run uses about ten: 13 plain, 21 out of the way, 2 in caves at the foot of the canyon's walls.
 - **From the middle to the frame** is 146 blocks, about 26 seconds at a sprint. From the entry to the castle, 18.
 - **Six secrets,** two for each move (ROOMS §2d), in `Finds.SECRETS`. *Leap:* two needles of rock in the canyon, 18 from the rim, one seen from the bridge. *Wall Kick:* two cracks in the canyon's wall, up to a room 14 above its floor. Its barred
   window shows the chest from below. *Slam:* a lid of red sandstone beside the bridge's south end, another in the north dunes, each over a cellar with a ladder out. The game test `sandboxSecretsTakeAMove` checks that speed alone gets into none of them and
