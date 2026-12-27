@@ -2,6 +2,11 @@ package com.killclaude.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.ai.Card;
+import com.killclaude.ai.Director;
+import com.killclaude.ai.Directors;
+import com.killclaude.ai.Happening.Kind;
+import com.killclaude.ai.Watcher;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.enemy.EnemyState;
@@ -1752,6 +1757,7 @@ public final class RunSelfTest {
         until("the way home", 400, () -> RunManager.current() == null);
         waitTicks(10);
         check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
+        director(want);
         act(() -> {
             check(Playground.isPlayground(me().level()), "not back in the playground");
             check(me().position().distanceTo(before) < 1.5, "back in the wrong place: " + me().position());
@@ -1772,6 +1778,26 @@ public final class RunSelfTest {
             }
         });
         log("run on {} seed {} over: {} after {} s", map, seed, run.outcome(), run.ticks() / 20);
+    }
+
+    /** The live director saw the run as it was. What its brain did shows in the checks after it: nothing may be left behind. */
+    private static void director(Run.Outcome want) {
+        Director director = Directors.last();
+        if (director == null) {
+            problem("the run had no director");
+            return;
+        }
+        Watcher saw = director.watcher;
+        int wools = want == Run.Outcome.WON ? 2 : 1;
+        check(saw.count(Kind.ARRIVED) == 1 && saw.count(Kind.WOOL) == wools && saw.count(Kind.PLACED) == wools, "the director saw " + saw.count(Kind.ARRIVED) + " arrive, "
+                + saw.count(Kind.WOOL) + " wools taken and " + saw.count(Kind.PLACED) + " placed");
+        check(saw.count(want == Run.Outcome.WON ? Kind.WON : Kind.WIPED) == 1, "the director missed how it ended");
+        check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
+                + saw.count(Kind.FIGHT_WON) + " wins");
+        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && saw.count(Kind.CHEST) > 0, "the director missed the finale or the chests");
+        check(director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        log("director: {}, {} cards played. The last page:", Directors.mode().label(), director.played());
+        director.lastPage().forEach(line -> log("  | {}", line));
     }
 
     // ---- Hands -----------------------------------------------------------------------------------

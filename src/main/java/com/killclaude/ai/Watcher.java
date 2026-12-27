@@ -1,0 +1,300 @@
+package com.killclaude.ai;
+
+import com.killclaude.combat.CombatApi.TriggerContext;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.Run;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Reads the run and turns it into {@link Happening}s and a {@link Situation}. Changes nothing. It compares the run with a
+ * moment ago, because the run doesn't announce its events yet (harness §6). Server thread only.
+ */
+public final class Watcher {
+    static final String MAIN_AREA = "main area";
+    /** Shares of full health: under the first is close to death, over the second is safe again. */
+    private static final double LOW = 0.3, SAFE = 0.5;
+    private static final int LATELY = 10;
+    /** Rounds and food points under which somebody is short. */
+    private static final int FEW_ROUNDS = 32, HUNGRY = 8;
+
+    /** What is remembered about one player. */
+    private static final class Seen {
+        final String tag;
+        final String name;
+        final Map<DamageEvent.Kind, Integer> kills = new EnumMap<>(DamageEvent.Kind.class);
+        int airKills, allKills, downs;
+        boolean here = true, low, out;
+        String site = MAIN_AREA;
+        final Set<String> chests = new HashSet<>();
+
+        Seen(String tag, String name) {
+            this.tag = tag;
+            this.name = name;
+        }
+    }
+
+    final Run run;
+    private final Map<UUID, Seen> players = new LinkedHashMap<>();
+    private final Set<String> fights = new LinkedHashSet<>();
+    private final Set<String> taken = new HashSet<>();
+    private final List<Happening> all = new ArrayList<>();
+    private int wools, mountains;
+    private boolean bell, finale, over;
+
+    Watcher(Run run) {
+        this.run = run;
+    }
+
+    // ---- Events ----------------------------------------------------------------------------------
+
+    /** @return what happened since the last call */
+    List<Happening> tick() {
+        int before = all.size();
+        if (run.ticks() % 5 != 0 && run.outcome() == null) return List.of();
+        List<ServerPlayer> party = run.party();
+        for (ServerPlayer player : party) {
+            Seen seen = players.get(player.getUUID());
+            if (seen == null) {
+                seen = new Seen("P" + (players.size() + 1), Referee.name(player.getGameProfile().getName()));
+                players.put(player.getUUID(), seen);
+                tell(Happening.Kind.ARRIVED, seen.tag, "", "");
+            }
+            seen.here = true;
+            player(player, seen);
+        }
+        for (Map.Entry<UUID, Seen> entry : players.entrySet()) {
+            Seen seen = entry.getValue();
+            if (!seen.here || party.stream().anyMatch(p -> p.getUUID().equals(entry.getKey()))) continue;
+            seen.here = false;
+            tell(Happening.Kind.LEFT, seen.tag, "", "");
+        }
+        fights();
+        for (String wing : run.dealt().values()) {
+            if (run.woolTaken(wing) && taken.add(wing)) tell(Happening.Kind.WOOL, "", wing, "");
+        }
+        while (wools < run.woolsPlaced()) tell(Happening.Kind.PLACED, "", "", "number " + ++wools);
+        while (mountains < run.mountains()) {
+            mountains++;
+            tell(Happening.Kind.MOUNTAIN, "", "", "");
+        }
+        if (!bell && bellReady()) {
+            bell = true;
+            tell(Happening.Kind.BELL, "", "", "");
+        }
+        if (!finale && run.finaleStarted()) {
+            finale = true;
+            tell(Happening.Kind.FINALE, "", "", "");
+        }
+        if (!over && run.outcome() != null) {
+            over = true;
+            if (run.outcome() == Run.Outcome.WON) tell(Happening.Kind.WON, "", "", "");
+            else if (run.outcome() == Run.Outcome.WIPED) tell(Happening.Kind.WIPED, "", "", "");
+        }
+        return List.copyOf(all.subList(before, all.size()));
+    }
+
+    private void player(ServerPlayer player, Seen seen) {
+        String site = place(run.siteOf(player));
+        if (!site.equals(seen.site)) {
+            seen.site = site;
+            if (!site.equals(MAIN_AREA)) tell(Happening.Kind.ENTERED, seen.tag, site, "");
+        }
+        double health = player.getHealth() / player.getMaxHealth();
+        if (player.isSpectator() != seen.out) {
+            seen.out = player.isSpectator();
+            if (seen.out) seen.downs++;
+            // Once everybody is out or the run is won, coming back is only the way home.
+            if (seen.out || run.outcome() == null) tell(seen.out ? Happening.Kind.DOWN : Happening.Kind.BACK, seen.tag, site, "");
+        } else if (!seen.out) {
+            if (!seen.low && health <= LOW) tell(Happening.Kind.LOW, seen.tag, site, "");
+            if (health <= LOW) seen.low = true;
+            else if (health >= SAFE) seen.low = false;
+        }
+        run.hub().loot().dealt().forEach((chest, size) -> {
+            if (run.hub().loot().opened(chest, player) && seen.chests.add(chest.id())) {
+                tell(Happening.Kind.CHEST, seen.tag, "", size.name().toLowerCase(java.util.Locale.ROOT));
+            }
+        });
+    }
+
+    private void fights() {
+        for (LiveSite live : run.sites()) {
+            for (Site.Fight fight : live.site.fights) fight(live, fight.id(), live.site.bosses.containsKey(fight.id()) ? "the boss" : "");
+            for (Site.Shrine shrine : live.site.shrines) {
+                if (shrine.kind() == Site.ShrineKind.COMBAT) fight(live, "shrine_" + shrine.id(), "at the combat shrine");
+            }
+        }
+    }
+
+    private void fight(LiveSite live, String id, String what) {
+        String key = live.site.id + "/" + id;
+        String where = place(live, id);
+        if (live.fighting(id)) {
+            if (fights.add(key)) tell(Happening.Kind.FIGHT, "", where, what);
+        } else if (fights.remove(key) && live.isCleared(id)) {
+            tell(Happening.Kind.FIGHT_WON, "", where, what);
+        }
+    }
+
+    private void tell(Happening.Kind kind, String who, String where, String what) {
+        all.add(new Happening(run.ticks(), kind, who, where, what));
+    }
+
+    /** Called for every kill by somebody of the party. */
+    void killed(ServerPlayer player, TriggerContext ctx) {
+        Seen seen = players.get(player.getUUID());
+        if (seen == null || ctx.damage() == null) return;
+        seen.kills.merge(ctx.damage().kind, 1, Integer::sum);
+        seen.allKills++;
+        if (!player.onGround()) seen.airKills++;
+    }
+
+    // ---- Asking ----------------------------------------------------------------------------------
+
+    /** How often this has happened in this run. */
+    public int count(Happening.Kind kind) {
+        return (int) all.stream().filter(h -> h.kind() == kind).count();
+    }
+
+    @Nullable Happening last() {
+        return all.isEmpty() ? null : all.getLast();
+    }
+
+    /** A player's tag, or null for someone who isn't in this run. */
+    @Nullable String tag(ServerPlayer player) {
+        Seen seen = players.get(player.getUUID());
+        return seen == null ? null : seen.tag;
+    }
+
+    String name(String tag) {
+        return players.values().stream().filter(s -> s.tag.equals(tag)).map(s -> s.name).findFirst().orElse("");
+    }
+
+    boolean fighting() {
+        return run.sites().stream().anyMatch(LiveSite::fighting);
+    }
+
+    boolean fightingABoss() {
+        return run.finaleStarted() || run.sites().stream().anyMatch(live -> live.site.bosses.keySet().stream().anyMatch(live::fighting));
+    }
+
+    boolean bellReady() {
+        return run.outcome() == null && !run.finaleStarted() && run.woolsPlaced() >= Run.WOOLS_NEEDED
+                && run.dealt().values().stream().filter(run::woolTaken).count() == run.woolsPlaced();
+    }
+
+    /** Whether an ordinary fight is still to come: the shrine, or one in a branch that isn't done. */
+    boolean fightAhead() {
+        for (LiveSite live : run.sites()) {
+            if (live != run.hub() && run.woolTaken(live.site.id)) continue;
+            for (Site.Fight fight : live.site.fights) {
+                // The hub's ambush only comes with the first wool.
+                if (live.site.bosses.containsKey(fight.id()) || live.isCleared(fight.id()) || live.fighting(fight.id()) || fight.id().equals("ambush")) continue;
+                String branch = place(live, fight.id());
+                if (branch.equals(MAIN_AREA) || run.dealt().containsValue(branch) && !run.woolTaken(branch)) return true;
+            }
+            for (Site.Shrine shrine : live.site.shrines) {
+                if (shrine.kind() == Site.ShrineKind.COMBAT && !live.isCleared("shrine_" + shrine.id()) && !live.fighting("shrine_" + shrine.id())) return true;
+            }
+        }
+        return false;
+    }
+
+    static String place(@Nullable LiveSite live) {
+        return live == null || live == live.run.hub() ? MAIN_AREA : live.site.id;
+    }
+
+    /** Two branches are buildings in the main area, and their fights carry their names. */
+    private static String place(LiveSite live, String fight) {
+        if (live != live.run.hub()) return live.site.id;
+        return fight.startsWith("greenhouse") ? "greenhouse" : fight.startsWith("drop_") ? "drop_tower" : MAIN_AREA;
+    }
+
+    /** What this player is short of, in the words of the delivery card's options. */
+    static List<String> needs(ServerPlayer player) {
+        List<String> out = new ArrayList<>();
+        if (player.isSpectator()) return out;
+        if (player.getHealth() <= player.getMaxHealth() * 0.4) out.add("health");
+        if (player.getFoodData().getFoodLevel() <= HUNGRY) out.add("food");
+        if (GunKit.hasGun(player) && GunKit.rounds(player) < FEW_ROUNDS) out.add("bullets");
+        return out;
+    }
+
+    Situation situation(Purse purse, List<Legal> legal, String note) {
+        List<Situation.Person> people = new ArrayList<>();
+        for (ServerPlayer player : run.party()) {
+            Seen seen = players.get(player.getUUID());
+            if (seen != null) people.add(person(player, seen));
+        }
+        List<String> open = new ArrayList<>(), done = new ArrayList<>();
+        for (String wing : run.dealt().values()) (run.woolTaken(wing) ? done : open).add(wing);
+        List<String> lately = lately();
+        return new Situation(1, run.map(), run.seed(), run.ticks() / 20, run.difficulty(), run.woolsPlaced(), bellReady(), List.copyOf(open), List.copyOf(done),
+                List.copyOf(people), lately, purse.hand, purse.left(), purse.inPlay(), List.copyOf(legal), note);
+    }
+
+    /** The last few, with the same thing several times in a row told once. */
+    private List<String> lately() {
+        List<String> out = new ArrayList<>();
+        String before = "";
+        int times = 1;
+        for (int i = all.size() - 1; i >= 0; i--) {
+            String text = all.get(i).text();
+            if (text.equals(before)) {
+                out.set(0, text + " x" + ++times);
+                continue;
+            }
+            if (out.size() == LATELY) break;
+            before = text;
+            times = 1;
+            out.addFirst(text);
+        }
+        return List.copyOf(out);
+    }
+
+    private static Situation.Person person(ServerPlayer player, Seen seen) {
+        Map<String, Integer> weapons = new LinkedHashMap<>(), items = new LinkedHashMap<>();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.isEmpty()) continue;
+            boolean weapon = WeaponLoot.isWeapon(stack);
+            if (weapon || ItemTiers.of(stack) != null) (weapon ? weapons : items).merge(Referee.plain(stack.getHoverName().getString(), 40), stack.getCount(), Integer::sum);
+        }
+        return new Situation.Person(seen.tag, seen.name, Math.round(player.getHealth()), Math.round(player.getMaxHealth()), com.killclaude.items.Tokens.balance(player),
+                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site);
+    }
+
+    private static List<String> counted(Map<String, Integer> things) {
+        return things.entrySet().stream().map(e -> e.getValue() == 1 ? e.getKey() : e.getKey() + " x" + e.getValue()).toList();
+    }
+
+    /** From the kills: "70% shots, mostly in the air". Empty until there are enough to say anything. */
+    private static String style(Seen seen) {
+        if (seen.allKills < 5) return "";
+        var most = seen.kills.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow();
+        String how = switch (most.getKey()) {
+            case MELEE -> "up close";
+            case RANGED -> "shots";
+            case AREA -> "blasts";
+            case STATUS -> "fire and frost";
+            case PHYSICS -> "thrown objects";
+        };
+        return 100 * most.getValue() / seen.allKills + "% " + how + (seen.airKills * 2 > seen.allKills ? ", mostly in the air" : "");
+    }
+}

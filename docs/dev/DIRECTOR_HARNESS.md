@@ -15,7 +15,8 @@ writing the code.
 | Part (in `ai`) | Job | Thread |
 |---|---|---|
 | `Watcher` | Turns the run into events and facts. Changes nothing | Server |
-| `Catalogue` | One sentence and tags for every branch, enemy, item, card, dare. Read from the code's own lists once at start | Server start |
+| `Facts` (the catalogue) | One sentence for every branch, enemy, item and card. Items are read from their own card text; the rest stands there until each thing brings its own (§7). A test fails when one is missing | First use |
+| `Moves` | The list of everything he may do at this moment. The limits are here | Server |
 | `Situation` | An immutable snapshot, and its text | Built on the server thread, then handed over |
 | `Brain` | `CompletableFuture<Decision> decide(Situation, Ask)`. The only thing that differs between Claude and the stand-in | Worker |
 | `Referee` | Drops what isn't legal, now and again at the moment of playing. Filters lines | Server |
@@ -121,7 +122,8 @@ YOUR NOTE Pay Sam some attention.
 **The bench,** which costs money and so runs only when james says so: about 30 saved situations from robot runs, sent to a real model, the answers printed side by side. It shows whether he is funny, how often he picks something illegal, how long he
 takes and what it cost. Thirty plans on Sonnet are about $0.70 by the estimate above. Ten of the situations hold players who try to trick him. It is how we compare models and prompts.
 
-**Playground:** a Claude station. A button for every card, the brain (stand-in, chaos, fake, real), "you are nearly dead", "you are stuck", "slow", "no key", "no money", and one that shows the page he would read now.
+**Playground:** the board CLAUDE under New things. It has the brain, a run with him, the last page he read, a made-up run, bad answers and his catalogue. Still to come: a button for every card, the fake and the real brain,
+"you are nearly dead", "you are stuck", "slow", "no key" and "no money".
 
 ## 6. Hooks in the game
 
@@ -135,6 +137,10 @@ Asked of the clean-up (ROADMAP §3, step 1). The shapes are from the code review
 | **Undo** | Per site (`live.onEnd`) **and per player** (in `Run.leave`), because leaving mid-run ends no site. Gravity and the like are transient attribute modifiers, so a crash leaves nothing saved | 4 |
 
 Token factors belong to where Tokens are paid (`Run.pay`, `SiteLoot`), not to the fight. Results come back through `server.execute` and are dropped if that run is over.
+
+**A saved run** (GAME_DESIGN §2.4a, TECH_ARCHITECTURE §8a; the interface comes with that job) keeps his part as plain records with ids: `Purse.Saved` (hand, plays, when the last one was, the card on the table,
+Tokens promised), the plan and the note (`Decision`), how many answers he gave, the money spent, his choices, and per player the tag, downs and kills by kind. Coming back asks for nothing that was already
+chosen, and the money count goes on where it was. `Watcher` must not tell old events again as new ones. Never the key.
 
 **Seeds.** A seed still gives the same world. His choices come on top and are in the log, so seed and log together repeat a run.
 **Choosing branches:** the plan is asked for when the party presses start, and has until the main area stands. No answer by then: the seed's three. Code offers whole sets of three that work, not single branches.
@@ -162,7 +168,7 @@ Kept in code beside the thing itself, so his catalogue fills itself and can't go
 
 | # | Job | Needs | Done when |
 |---|---|---|---|
-| **D1** | Watcher, catalogue, situation, referee, stand-in, chaos, log, playground station | Nothing, no shared files | The page is right at every point of a robot run, and chaos runs leave nothing behind |
+| **D1** | Watcher, catalogue, situation, referee, stand-in, chaos, log, playground station. **Built:** six cards can be dealt and picked, but playing one only says his line and shows what it would do. He is off unless the playground board CLAUDE or `-Pdirector=` turns him on | Nothing | Robot runs with `-Pdirector=chaos` leave nothing behind |
 | **D2** | `ClaudeApi`, key, options, money, fake Claude. He talks, and has lines for events. The bench | D1 | james can talk to him in the playground with their own key |
 | **D3** | Dare, delivery, swap. Notes in the world, faces, the score | D1, the UI thread for the look | They work with the stand-in and with Claude, on layer 1 |
 | **D4** | Choice of branches, twists for the six branches, note on a chest, rival, house rules, last bet | Clean-up parts 3 to 5 | Every option tested in every place that allows it |

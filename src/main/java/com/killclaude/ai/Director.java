@@ -1,0 +1,334 @@
+package com.killclaude.ai;
+
+import com.google.gson.JsonObject;
+import com.killclaude.KillClaude;
+import com.killclaude.combat.CombatApi.TriggerContext;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.Run;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * He, during one run: asks the {@link Brain} at the right moments, keeps its plan, and plays it when the openings come. Never waits
+ * for an answer. Until the cards themselves are built (harness §8, D3 and D4), playing one says his line and shows what it would do.
+ * Server thread only.
+ */
+public final class Director {
+    /** How long an answer may take before the stand-in does it. */
+    private static final long PLAN_NANOS = 20_000_000_000L, TALK_NANOS = 8_000_000_000L;
+    /** Failures in a row before he rests, and for how long. */
+    private static final int FAILURES = 3;
+    private static final long REST_NANOS = 300_000_000_000L;
+    /** Between two lines of his own accord, between two answers for one player, and answers in a layer. */
+    private static final int LINE_GAP = 45 * 20, TALK_GAP = 4 * 20, TALKS = 60;
+    private static final int REPLAN = 4 * 60 * 20, QUIET = 40 * 20;
+    /** An event is an opening for this long: they may still be in the air when it happens. */
+    private static final int FRESH = 10 * 20;
+    private static final double NEAR = 8;
+
+    private record Pending(Ask ask, Situation situation, CompletableFuture<Decision> answer, long started, boolean fallback) {}
+
+    public final Watcher watcher;
+    private final Run run;
+    private final Brain brain;
+    private final Brain standIn = new StandIn();
+    private final Purse purse;
+    /** Null when he only watches. */
+    private final @Nullable DirectorLog log;
+    private Decision plan = Decision.NOTHING;
+    private String note = "";
+    private @Nullable Pending planning, talking;
+    private int plannedAt, lastLine = -LINE_GAP, talks, failures, played;
+    private long restUntil;
+    private boolean resting;
+    private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
+    private final Map<String, Integer> spoke = new HashMap<>();
+    private List<String> lastPage = List.of();
+
+    /** @param brain null to only watch */
+    Director(Run run, @Nullable Brain brain) {
+        this.run = run;
+        this.watcher = new Watcher(run);
+        this.brain = brain;
+        this.purse = new Purse(run.seed());
+        this.log = brain == null ? null : new DirectorLog(run.map(), run.seed());
+        if (log != null) {
+            JsonObject start = DirectorLog.entry("start", 0);
+            start.addProperty("map", run.map());
+            start.addProperty("seed", run.seed());
+            start.addProperty("brain", brain.name());
+            log.write(start);
+        }
+    }
+
+    /** What he would read now. */
+    public Situation situation() {
+        return watcher.situation(purse, Moves.find(watcher, purse), note);
+    }
+
+    /** The last page he was asked with and what came of it, or empty. */
+    public List<String> lastPage() {
+        return lastPage;
+    }
+
+    public int played() {
+        return played;
+    }
+
+    void tick() {
+        List<Happening> news = watcher.tick();
+        if (brain == null) return;
+        int now = run.ticks();
+        if (planning != null) planning = poll(planning, PLAN_NANOS);
+        if (talking != null) talking = poll(talking, TALK_NANOS);
+        Legal gone = purse.tick(now);
+        if (gone != null) write("off the table", gone.card().id() + " " + gone.option() + " " + gone.who());
+        boolean ask = plannedAt == 0 && !run.party().isEmpty();
+        for (Happening happening : news) {
+            write("happened", happening.text());
+            switch (happening.kind()) {
+                case ARRIVED -> events.put(Opening.ARRIVE, now);
+                case FIGHT_WON -> events.put(Opening.AFTER_FIGHT, now);
+                case WOOL -> events.put(Opening.AFTER_BRANCH, now);
+                default -> {}
+            }
+            ask |= happening.kind() == Happening.Kind.WOOL || happening.kind() == Happening.Kind.BELL;
+            react(happening);
+        }
+        if (run.outcome() != null) return;
+        ask |= now - plannedAt >= REPLAN && !watcher.fighting() && everyoneOutside();
+        if (ask && !run.finaleStarted()) {
+            plannedAt = Math.max(1, now);
+            // A newer plan replaces one that is still being thought about.
+            planning = ask(Ask.PLAN);
+        }
+        if (now % 20 == 0) openings();
+    }
+
+    void killed(ServerPlayer player, TriggerContext ctx) {
+        watcher.killed(player, ctx);
+    }
+
+    /** Somebody said something with his name in it. */
+    void said(ServerPlayer player, String text) {
+        String who = watcher.tag(player);
+        int now = run.ticks();
+        if (brain == null || who == null || run.outcome() != null || talking != null || talks >= TALKS || now - spoke.getOrDefault(who, -TALK_GAP) < TALK_GAP) return;
+        spoke.put(who, now);
+        talks++;
+        talking = ask(new Ask(who, Referee.plain(text, Referee.SAID)));
+    }
+
+    /** The run is over. An answer that is still on its way finds nobody. */
+    void end() {
+        planning = null;
+        talking = null;
+        plan = Decision.NOTHING;
+        write("end", String.valueOf(run.outcome()));
+    }
+
+    // ---- Asking ----------------------------------------------------------------------------------
+
+    private Pending ask(Ask ask) {
+        if (resting && System.nanoTime() - restUntil >= 0) {
+            resting = false;
+            failures = 0;
+        }
+        return ask(ask, resting ? standIn : brain);
+    }
+
+    private Pending ask(Ask ask, Brain who) {
+        Situation situation = situation();
+        CompletableFuture<Decision> answer;
+        try {
+            answer = who.decide(situation, ask);
+        } catch (RuntimeException e) {
+            answer = CompletableFuture.failedFuture(e);
+        }
+        if (log != null) {
+            JsonObject entry = DirectorLog.entry(ask.isPlan() ? "plan" : "talk", run.ticks());
+            entry.addProperty("brain", who.name());
+            entry.add("page", DirectorLog.array(situation.lines(ask)));
+            log.write(entry);
+        }
+        return new Pending(ask, situation, answer, System.nanoTime(), who == standIn);
+    }
+
+    /** @return what is still being waited for, or null */
+    private @Nullable Pending poll(Pending p, long limit) {
+        if (!p.answer.isDone()) {
+            if (System.nanoTime() - p.started < limit) return p;
+            return failed(p, "too slow");
+        }
+        Decision raw;
+        try {
+            raw = p.answer.join();
+        } catch (RuntimeException e) {
+            return failed(p, String.valueOf(e.getCause() == null ? e : e.getCause()));
+        }
+        Referee.Checked checked = Referee.check(raw, p.situation, p.ask);
+        Decision d = checked.decision();
+        boolean empty = d.plays().isEmpty() && d.lines().isEmpty() && d.reply() == null;
+        if (empty && !checked.dropped().isEmpty()) return failed(p, "nothing usable: " + checked.dropped().getFirst());
+        if (!p.fallback) failures = 0;
+        remember(p, checked);
+        if (p.ask.isPlan()) {
+            plan = d;
+            note = d.note();
+        } else {
+            answer(d, p.ask);
+        }
+        return null;
+    }
+
+    /** This moment goes to the stand-in, which answers at once. */
+    private @Nullable Pending failed(Pending p, String why) {
+        write("failed", why);
+        if (p.fallback) return null;
+        if (++failures >= FAILURES && !resting) {
+            resting = true;
+            restUntil = System.nanoTime() + REST_NANOS;
+            KillClaude.LOGGER.warn("[director] {} failed {} times in a row and rests: {}", brain.name(), failures, why);
+        }
+        return ask(p.ask, standIn);
+    }
+
+    private void remember(Pending p, Referee.Checked checked) {
+        List<String> page = new ArrayList<>(p.situation.lines(p.ask));
+        List<String> answer = describe(checked);
+        page.addAll(answer);
+        lastPage = List.copyOf(page);
+        if (log == null) return;
+        JsonObject entry = DirectorLog.entry("answer", run.ticks());
+        entry.addProperty("millis", (System.nanoTime() - p.started) / 1_000_000);
+        entry.add("answer", DirectorLog.array(answer));
+        log.write(entry);
+    }
+
+    /** An answer in words, and what the referee threw out. */
+    public static List<String> describe(Referee.Checked checked) {
+        List<String> out = new ArrayList<>();
+        out.add("ANSWER");
+        Decision d = checked.decision();
+        for (Decision.Play play : d.plays()) out.add("  at " + play.opening().id() + ": " + play.card().id() + " " + play.option() + " " + play.who() + ", \"" + play.line() + "\"");
+        for (Decision.Line line : d.lines()) out.add("  on " + line.on().id() + (line.who().isEmpty() ? "" : " " + line.who()) + ": \"" + line.text() + "\"");
+        if (d.reply() != null) out.add("  says: \"" + d.reply().text() + "\"");
+        for (String why : checked.dropped()) out.add("  DROPPED " + why);
+        return out;
+    }
+
+    // ---- Speaking --------------------------------------------------------------------------------
+
+    private void answer(Decision d, Ask ask) {
+        if (!d.plays().isEmpty()) {
+            Decision.Play play = d.plays().getFirst();
+            if (play(play)) return;
+            // His words may promise the card that didn't come, so they go too.
+            Referee.Checked other = Referee.check(standIn.decide(situation(), new Ask(ask.who(), "")).join(), situation(), ask);
+            if (other.decision().reply() != null) say(other.decision().reply().text());
+            return;
+        }
+        if (d.reply() != null) say(d.reply().text());
+    }
+
+    /** The line he prepared for this, if it is time for one. Each is used once. */
+    private void react(Happening happening) {
+        if (run.ticks() - lastLine < LINE_GAP || watcher.fightingABoss() && run.outcome() == null) return;
+        Decision.Line line = plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().equals(happening.who())).findFirst()
+                .or(() -> plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().isEmpty()).findFirst()).orElse(null);
+        if (line == null) return;
+        List<Decision.Line> rest = new ArrayList<>(plan.lines());
+        rest.remove(line);
+        plan = new Decision(plan.note(), plan.plays(), List.copyOf(rest), null);
+        say(line.text());
+    }
+
+    private void say(String text) {
+        lastLine = run.ticks();
+        run.say(Component.literal(text));
+        write("said", text);
+    }
+
+    // ---- Cards -----------------------------------------------------------------------------------
+
+    private boolean everyoneOutside() {
+        return run.party().stream().allMatch(p -> run.siteOf(p) == run.hub());
+    }
+
+    private void openings() {
+        if (plan.plays().isEmpty() || !purse.ready(run.ticks()) || watcher.fighting()) return;
+        Set<Opening> open = open();
+        for (Decision.Play play : plan.plays()) {
+            if (open.contains(play.opening()) && play(play)) return;
+        }
+    }
+
+    private Set<Opening> open() {
+        int now = run.ticks();
+        Set<Opening> out = EnumSet.noneOf(Opening.class);
+        events.forEach((opening, at) -> {
+            if (now - at <= FRESH) out.add(opening);
+        });
+        Happening last = watcher.last();
+        if (everyoneOutside() && last != null && now - last.tick() >= QUIET) out.add(Opening.OUTSIDE);
+        if (watcher.bellReady()) out.add(Opening.BELL);
+        for (ServerPlayer player : run.party()) {
+            if (player.isSpectator()) continue;
+            if (!Watcher.needs(player).isEmpty()) out.add(Opening.LOW);
+            if (run.siteOf(player) != run.hub()) continue;
+            if (Moves.chestFor(watcher, player, NEAR, 0) != null) out.add(Opening.CHEST);
+            for (Map.Entry<String, String> slot : run.dealt().entrySet()) {
+                Site.Arrival gate = run.hub().site.arrivals.get("gate_" + slot.getKey());
+                if (gate != null && !run.woolTaken(slot.getValue()) && player.position().closerThan(run.hub().site.world(gate.pos()), NEAR)) out.add(Opening.DOOR);
+            }
+        }
+        return out;
+    }
+
+    /** Nobody it touches is in the air, in a fight, or in the middle of a branch's puzzles. */
+    private boolean calm(Decision.Play play) {
+        if (watcher.fighting()) return false;
+        boolean between = play.opening() == Opening.AFTER_FIGHT || play.opening() == Opening.AFTER_BRANCH || play.card() == Card.DELIVERY;
+        for (ServerPlayer player : run.party()) {
+            if (!play.who().equals(Legal.ALL) && !play.who().equals(watcher.tag(player)) || player.isSpectator()) continue;
+            if (!player.onGround() || !between && run.siteOf(player) != run.hub()) return false;
+        }
+        return true;
+    }
+
+    /** Puts a card on the table if that is still right. */
+    private boolean play(Decision.Play play) {
+        if (!purse.ready(run.ticks()) || !calm(play)) return false;
+        Legal legal = Referee.still(play, Moves.find(watcher, purse));
+        if (legal == null) return false;
+        purse.play(legal, run.ticks());
+        played++;
+        List<Decision.Play> rest = new ArrayList<>(plan.plays());
+        rest.remove(play);
+        plan = new Decision(plan.note(), List.copyOf(rest), plan.lines(), null);
+        write("played", legal.card().id() + " " + legal.option() + " " + legal.who());
+        say(play.line());
+        String who = legal.who().equals(Legal.ALL) ? "" : watcher.name(legal.who()) + ": ";
+        Component preview = Component.translatable("killclaude.director.preview", Component.translatable("killclaude.director.card." + legal.card().id()), who + legal.says())
+                .withStyle(ChatFormatting.GRAY);
+        run.party().forEach(p -> p.sendSystemMessage(preview));
+        return true;
+    }
+
+    private void write(String what, String text) {
+        if (log == null) return;
+        JsonObject entry = DirectorLog.entry(what, run.ticks());
+        entry.addProperty("text", text);
+        log.write(entry);
+    }
+}

@@ -90,7 +90,7 @@ At the start of a layer code deals him **four** from those that work in this lay
 | Card | What you see | He chooses | Limits in code |
 |---|---|---|---|
 | **Dare** | A note with a bet. Done in time: Tokens. Failed: he gets the point and you lose nothing | Which dare, for whom, 5, 10 or 15 Tokens | Only dares that can be won in the coming fight. At most 35 Tokens a layer for each player, about one Rare in the shop |
-| **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon |
+| **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon. At most once a run one trade may be for a **Cursed** item, with its good and its bad half both on the note |
 | **Note on a chest** | A chest with his handwriting on it, for you | Which chest, and which sort of weapon it leans towards (gun, wand, book, melee), or that you see inside | Price, grade, kind and tier odds stay (TIERS §3) |
 | **Delivery** | A crate lands beside whoever needs it | For whom: healing, food or ammo | Only when somebody is short. Never an item with a tier |
 | **Rival** | One elite with a name he gave it. It pays double | The enemy from the list, its name, the fight | Inside the fight's cap. The party says yes first |
