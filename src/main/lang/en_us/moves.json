@@ -4,5 +4,7 @@
   "killclaude.move.slam": "Slam",
   "killclaude.move.slam.input": "Sneak in the air. Jump as you land to shoot off",
   "killclaude.move.leap": "Leap",
-  "killclaude.move.leap.input": "Jump while sprinting"
+  "killclaude.move.leap.input": "Jump while sprinting",
+  "killclaude.move.lent": "Lent to you: %s",
+  "killclaude.move.back": "%s stays here. You hand it back."
 }

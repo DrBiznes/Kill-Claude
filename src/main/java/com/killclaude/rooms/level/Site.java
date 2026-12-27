@@ -13,10 +13,12 @@ import com.killclaude.rooms.lift.LiftPath;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -355,6 +357,8 @@ public final class Site {
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
+    /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
+    public final Map<String, Set<Move>> lends = new HashMap<>();
     /** What changes for good when a wool is placed, with how many are in now. Called again for each when a run is opened that was left. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
@@ -425,6 +429,17 @@ public final class Site {
 
     public static Spawn turret(int x, int y, int z) {
         return new Spawn(mid(x, y, z), Mode.TURRET);
+    }
+
+    /** Everyone has this move for as long as they are in this branch, and hands it back at the door. Then its way may need it. */
+    public Site lend(Move move) {
+        return lend(id, move);
+    }
+
+    /** The same for a branch that stands in this level, by its {@link Building}'s id. */
+    public Site lend(String branch, Move move) {
+        lends.computeIfAbsent(branch, k -> EnumSet.noneOf(Move.class)).add(move);
+        return this;
     }
 
     public Site door(String id, int x0, int y0, int z0, int x1, int y1, int z1, BlockState closed, boolean startsShut) {

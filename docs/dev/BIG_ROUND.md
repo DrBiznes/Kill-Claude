@@ -63,7 +63,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | 23 | **Healing and consumables** | Few, good kinds of healing, and grenades and utility with them, done again (**Decided**, playtest four; how is Claude's call) | Running | Consumables in `items/` and `combat/`. Docs: COMBAT, TIERS for their rows |
 | 24 | **Difficulty levels** | Levels to choose from, and a curve like Risk of Rain 2's but a little faster, for runs of 30 to 45 minutes (**Decided**, playtest four) | Running | The difficulty numbers in `run/` and `director/`. Docs: GAME_DESIGN §3, LOOT |
 | 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
-| 26 | **Movement as items** | Slam, Wall Kick and Leap become passive items, a branch can lend one, and the big chest gets something else (**Decided**, COMBAT §2.5) | Running | `combat/` for the moves, `Run`'s part about them. Doc: COMBAT §2.5 |
+| 26 | **Movement as items** | Slam, Wall Kick and Leap become passive items, a branch can lend one, and the big chest is a choice of one from three (**Decided**, COMBAT §2.5) | Built, waits to be merged | `combat/` for the moves, `Run`'s part about them. Doc: COMBAT §2.5 |
 | 27 | **Harder Hookshot branches** | Two hidden ones for The Sandbox, each with a boss (**Decided**, playtest four). First a bug: the Hookshot catches any part of a moving platform | Running, in the playground. Its place in the layer: 8 | The Hookshot in `items/tool`, its own classes in `rooms/content/sandbox` and `enemy/boss`. Docs: ROOMS §2c, BOSSES for its two |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".

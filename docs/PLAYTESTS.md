@@ -23,7 +23,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 - A run can be left and continued.
 - In the playground: the first lots of new weapons, items and enemies, the Firework Shed (the first set of generated combat rooms), the physics toys, and the new hub with its main places, mail tubes and Claude's study. The game itself still uses the old hub.
 
-**Not in it yet:** every row below that says **Open**. Movement still comes one move per layer, and the Greenhouse is the old one.
+**Not in it yet:** every row below that says **Open** or **Waiting**. Movement still comes one move per layer, and the Greenhouse is the old one.
 
 **Liked. Keep it:** the Firework Shed, "pretty fun". Its wheel boss, the Catherine Wheel, is "really good": "the attacks themselves and mechanics are great".
 
@@ -66,7 +66,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | In that fight, "just one more" hanging hook "in the middle of the room high up" | There is one (`e94f58fa`) | **Waiting** |
 | In that fight, "more enemy variety that should spawn not just tokens" | More than Tokens come now (`e94f58fa`) | **Waiting** |
 | **The Tutorial:** "we are going to have to redesign the tutorial boss a lot again since we are getting rid of tool items outside of there rooms and we are redoing the greenhouse" | His three new attacks stay. The plan goes to james before the big rebuild, and takes in what they say about playtest five | **Open:** "Build custom bosses for layer 1" |
-| Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
+| Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it. Three items, and the big chest is a choice of one from three (COMBAT §2.5) | **Waiting** |
 
 ## Playtest three, 2026-12-27
 

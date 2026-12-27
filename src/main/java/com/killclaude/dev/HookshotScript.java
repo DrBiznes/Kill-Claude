@@ -71,7 +71,7 @@ final class HookshotScript {
         // Off the rope into a double jump and a chain (client/dev/JumpRobot logs where each lands).
         then(20, toStart);
         then(6, player -> {
-            PlaygroundCommands.setTailCalls(player, 1);
+            PlaygroundCommands.carry(player, com.killclaude.items.Passive.TAIL_CALL, 1);
             look(player, first);
         });
         swing(List.of(first), 13);

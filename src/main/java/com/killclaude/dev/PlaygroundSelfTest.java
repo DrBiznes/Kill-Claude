@@ -270,7 +270,7 @@ public final class PlaygroundSelfTest {
 
         // Moves console and course, then the locator console, from the hub's north edge looking north.
         view(30, 0.0, Playground.STAND_Y, -49.0, 180, 15, false);
-        for (String id : new String[] {"wall_kick", "slam", "leap", "none", "all", "air_jump", "tail_call", "course"}) {
+        for (String id : new String[] {"wall_kick", "slam", "leap", "lend", "none", "all", "air_jump", "tail_call", "course"}) {
             press(buttons, "moves/" + id, 15);
         }
         then(5, player -> {

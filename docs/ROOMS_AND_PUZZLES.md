@@ -32,7 +32,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Monument | Three wool slots. The second wool makes it ready, and the finale starts here (GAME_DESIGN §2.3a) |
 | Finale arena | Where the Guardian is fought. Best when it is a place you already know that changes |
 | Branch entrances | One for each branch the world has. Each says from outside what is inside. The ones not open this run are visibly shut |
-| Big chest | Free, opens with the first wool. What it gives now that moves are items is being settled (COMBAT §2.5) |
+| Big chest | Free, opens with the first wool. Each player chooses one of three: a movement item, a Rare or Legendary weapon or passive (COMBAT §2.5) |
 | Chests you pay for | More spots than a run uses, from plain sight to well hidden. Mostly low-level, a better one now and then ([CHESTS.md](CHESTS.md)) |
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
@@ -255,7 +255,7 @@ A branch *is* this table: its rooms are written in this order and never shuffled
 Rules that make this work with shuffled rooms:
 
 - **Double Jump is everyone's from the start.** Provisional until playtests settle it (ROADMAP §6), but build on it.
-- **Slam, Wall Kick and Leap are items** (**Decided**, COMBAT §2.5). No main path and no branch may need one, on any layer, unless the branch lends it at its door. Shortcuts and secrets are built for them (§2d).
+- **Slam, Wall Kick and Leap are items** (**Decided**, COMBAT §2.5). No main path and no branch may need one, on any layer, unless the branch lends it at its door (`site.lend`). Shortcuts and secrets are built for them (§2d).
 - **And none may break with one.** Anybody can have any move in their first branch. What must not be skipped has a door, a wall to the ceiling or a lid, not a wide gap.
 - **Tools stay in the branch that teaches them** (**Decided**, COMBAT §2.7). Every branch starts from nothing and may be as odd as it likes.
 - **The Glider** is loot and never gates anything.

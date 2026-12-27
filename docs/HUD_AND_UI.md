@@ -108,8 +108,8 @@ Movement state sits beside the items, not at the crosshair (user call): a row of
 4 px to its right, in our box. For a left-handed player holding an offhand item, the strip
 moves past the offhand slot.
 
-**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap once
-owned. Each slot has three looks:
+**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap while
+you carry their item or a branch lends them. Each slot has three looks:
 
 | Look | Meaning |
 |---|---|
