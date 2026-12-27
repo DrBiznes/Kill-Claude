@@ -127,6 +127,15 @@
       }
     ]
   },
+  "music.a_familiar_room": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/a_familiar_room",
+        "stream": true,
+        "volume": 0.42
+      }
+    ]
+  },
   "music.an_ordinary_day": {
     "sounds": [
       {
@@ -149,6 +158,15 @@
       {
         "name": "minecraft:records/blocks",
         "stream": true
+      }
+    ]
+  },
+  "music.bromeliad": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/bromeliad",
+        "stream": true,
+        "volume": 0.37
       }
     ]
   },
@@ -185,6 +203,32 @@
         "name": "minecraft:records/creator",
         "stream": true,
         "volume": 0.53
+      }
+    ]
+  },
+  "music.creator_music_box": {
+    "sounds": [
+      {
+        "name": "minecraft:records/creator_music_box",
+        "stream": true
+      }
+    ]
+  },
+  "music.crescent_dunes": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/crescent_dunes",
+        "stream": true,
+        "volume": 0.39
+      }
+    ]
+  },
+  "music.echo_in_the_wind": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/echo_in_the_wind",
+        "stream": true,
+        "volume": 0.39
       }
     ]
   },

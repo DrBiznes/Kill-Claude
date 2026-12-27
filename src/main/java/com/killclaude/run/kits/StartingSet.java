@@ -57,6 +57,11 @@ public enum StartingSet {
         return Component.translatable("killclaude.set." + id());
     }
 
+    /** How it plays, in a sentence or two. */
+    public Component describe() {
+        return Component.translatable("killclaude.set." + id() + ".desc");
+    }
+
     public static @Nullable StartingSet byId(String id) {
         for (StartingSet set : values()) {
             if (set.id().equals(id) || set.legacyId.equals(id)) return set;

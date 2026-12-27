@@ -1389,6 +1389,11 @@ public final class Run {
         sites.values().forEach(LiveSite::end);
     }
 
+    /** The next layer needs this ground: what the run did there is taken out now. The last fight is over, so nobody is there any more. */
+    void giveUp(String ground) {
+        sites.values().stream().filter(live -> live.site.ground().equals(ground)).forEach(LiveSite::end);
+    }
+
     /** Everyone out, results in chat, and the levels as they were. */
     void end() {
         List<ServerPlayer> players = party();

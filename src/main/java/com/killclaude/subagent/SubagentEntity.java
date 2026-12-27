@@ -264,6 +264,15 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         yBodyRot = yHeadRot = yaw;
     }
 
+    Vec3 wayTo(Vec3 at) {
+        return at.subtract(getEyePosition()).normalize();
+    }
+
+    /** Where the thing on its back lets go of whatever it fires. */
+    Vec3 muzzle(Vec3 way) {
+        return position().add(0, 0.8, 0).add(way.scale(0.5));
+    }
+
     boolean sees(Entity other) {
         return level().clip(new ClipContext(getEyePosition(), other.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
                 .getType() == HitResult.Type.MISS;
@@ -471,7 +480,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             case WALK -> state.isMoving() ? MOVE : IDLE;
         })));
         AnimationController<SubagentEntity> action = new AnimationController<>(this, "action", 1, state -> PlayState.STOP);
-        for (String name : new String[] {"wave", "shoot", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
+        for (String name : new String[] {"wave", "shoot", "launch", "cast", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
         controllers.add(action);
     }
 

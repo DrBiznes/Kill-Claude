@@ -107,8 +107,8 @@ public final class Homestead {
             plot("table_7", Kind.LANDMARK, 9, 137, -73, 2, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "storage", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "table_1", "table_2",
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2",
             "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot");
 
     public static Plot plot(String id) {
