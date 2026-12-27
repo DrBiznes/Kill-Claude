@@ -97,8 +97,13 @@ public final class ChestGameTests {
         }
 
         @Override
+        public int price(Chests.Spot spot) {
+            return spot.kind().price;
+        }
+
+        @Override
         public @Nullable Component pay(ServerPlayer player, Chests.Spot spot) {
-            return Tokens.spend(player, spot.kind().price) ? null : Component.literal("poor");
+            return Tokens.spend(player, price(spot)) ? null : Component.literal("poor");
         }
 
         @Override
@@ -119,10 +124,10 @@ public final class ChestGameTests {
         Pretend one = new Pretend(helper, ann, ben);
         one.chests.use(ann, one.spot);
         check(helper, one.had.isEmpty() && one.left(ann) == 0, "opened for no Tokens");
-        for (ServerPlayer p : List.of(ann, ben, stranger)) Tokens.add(p, 25);
+        for (ServerPlayer p : List.of(ann, ben, stranger)) Tokens.add(p, ChestKind.SMALL.price + 15);
         for (int i = 0; i < 2; i++) for (ServerPlayer p : List.of(ann, ben, stranger)) one.chests.use(p, one.spot);
         check(helper, one.left(ann) == 42 && one.left(ben) == 43 && one.left(stranger) == 0, "in it: " + one.left(ann) + ", " + one.left(ben) + ", " + one.left(stranger));
-        check(helper, Tokens.balance(ann) == 15 && Tokens.balance(ben) == 15 && Tokens.balance(stranger) == 25, "paid twice, or for nothing");
+        check(helper, Tokens.balance(ann) == 15 && Tokens.balance(ben) == 15 && Tokens.balance(stranger) == ChestKind.SMALL.price + 15, "paid twice, or for nothing");
         List<ItemStack> left = one.chests.left(one.spot, ann.getUUID());
         check(helper, ItemTiers.of(left.get(left.size() - 1)) == Tier.COMMON, "the best is not last: " + left);
 
@@ -151,7 +156,7 @@ public final class ChestGameTests {
         // Creative throws away what doesn't fit.
         ann.setGameMode(GameType.ADVENTURE);
         Pretend one = new Pretend(helper, ann);
-        Tokens.add(ann, 10);
+        Tokens.add(ann, ChestKind.SMALL.price);
         for (int i = 0; i < ann.getInventory().items.size(); i++) ann.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
         ann.getInventory().items.set(3, new ItemStack(Items.ARROW, 50));
         ann.getInventory().offhand.set(0, new ItemStack(Items.DIRT, 64));
@@ -179,7 +184,7 @@ public final class ChestGameTests {
     public static void aNoteShowsWhatYouGet(GameTestHelper helper) {
         ServerPlayer ann = fakePlayer(helper.getLevel()), ben = fakePlayer(helper.getLevel());
         Pretend one = new Pretend(helper, ann, ben);
-        Tokens.add(ann, 10);
+        Tokens.add(ann, ChestKind.SMALL.price);
         check(helper, one.chests.note("one", ann, Component.literal("For you."), null, true), "no note");
         check(helper, one.rolls == 1 && one.left(ann) == 0, "shown counts as had");
         one.chests.take(ann, one.spot, ALL);

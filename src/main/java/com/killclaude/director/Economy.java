@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.items.Tier;
+import com.killclaude.rooms.chest.ChestKind;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -10,8 +11,30 @@ import org.jetbrains.annotations.Nullable;
 public final class Economy {
     private Economy() {}
 
-    // Chests: the price each player pays for their own loot.
-    public static final int SMALL_PRICE = 10, WEAPON_PRICE = 20, MEDICAL_PRICE = 10, LARGE_PRICE = 25, GOLDEN_PRICE = 60;
+    /** Prices and pay are this many times as high on each further layer. */
+    public static final double MORE_PER_LAYER = 1.5;
+
+    /** What something costs on this layer, if it costs that on the first: in steps of five, so that prices are easy to compare. */
+    public static int price(int first, int layer) {
+        return layer <= 1 ? first : (int) Math.round(more(first, layer) / 5) * 5;
+    }
+
+    /** What something pays on this layer, if it pays that on the first. */
+    public static int pay(int first, int layer) {
+        return (int) Math.round(more(first, layer));
+    }
+
+    private static double more(int first, int layer) {
+        return first * Math.pow(MORE_PER_LAYER, Math.max(0, layer - 1));
+    }
+
+    // Chests: the price each player pays for their own loot, on layer 1.
+    public static final int SMALL_PRICE = 15, WEAPON_PRICE = 35, MEDICAL_PRICE = 15, LARGE_PRICE = 45, GOLDEN_PRICE = 120;
+
+    public static int chestPrice(ChestKind kind, int layer) {
+        return price(kind.price, layer);
+    }
+
     /** How much of a layer's chest spots hold a chest in one run. */
     public static final double SPOTS_FILLED = 0.7;
     /** Of the chests in the open. What is left is small, and that is about half. */

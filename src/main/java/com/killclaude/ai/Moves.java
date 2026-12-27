@@ -4,6 +4,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.enemy.Cast;
+import com.killclaude.director.Economy;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.Tag;
 import com.killclaude.items.ItemTiers;
@@ -139,7 +140,7 @@ final class Moves {
         SiteLoot loot = watcher.run.hub().loot();
         int tokens = com.killclaude.items.Tokens.balance(player);
         return loot.dealt().entrySet().stream()
-                .filter(e -> !loot.opened(e.getKey(), player) && e.getValue().price <= tokens + shortBy && distance(watcher, player, e.getKey()) <= range)
+                .filter(e -> !loot.opened(e.getKey(), player) && Economy.chestPrice(e.getValue(), watcher.run.layer()) <= tokens + shortBy && distance(watcher, player, e.getKey()) <= range)
                 .map(Map.Entry::getKey).min(Comparator.comparingDouble(c -> distance(watcher, player, c))).orElse(null);
     }
 

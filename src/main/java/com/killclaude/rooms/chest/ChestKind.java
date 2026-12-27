@@ -21,7 +21,7 @@ public enum ChestKind {
 
     /** Of the block, the model, its texture and its animations. */
     public final String id;
-    /** In Tokens, for each player. */
+    /** In Tokens, for each player, on layer 1. What it really costs is {@link Economy#chestPrice}. */
     public final int price;
     public final LootRolls.@Nullable Source source;
     final int light;

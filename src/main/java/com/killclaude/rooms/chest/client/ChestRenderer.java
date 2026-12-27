@@ -107,7 +107,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         if (view == null || !view.open) {
-            int price = chest.kind().price;
+            int price = view == null ? 0 : view.price;
             double y = chest.kind().top() + 0.45;
             if (price > 0 && far < PRICE_FROM) {
                 int colour = ItemHud.tokens() < price ? Ui.RED : 0xFF000000 | Tier.LEGENDARY.color;
