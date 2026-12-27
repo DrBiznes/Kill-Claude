@@ -48,6 +48,7 @@ Reload (R) and the gun modifier screen (G). They belong to that mod, not to us, 
 every gun we add is registered through its API and uses its reload and its keys. The rule is that
 *we* never register a keybind; keys owned by a required dependency are allowed. Since 2026-11-30 the
 modifier screen is closed everywhere in a run (§2.2), so the only one players use is Reload.
+**Diorama's key for the map (M) is the second exception** (2026-12-27, HUD_AND_UI §3): the user asked for its map, and the key comes with it.
 
 | Input | Does |
 |---|---|
