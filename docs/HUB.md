@@ -111,11 +111,20 @@ Open, for H5: how rare they are, whether a kind can grow, what is saved (with de
 
 **Decided** (james, 2026-12-27): custom 3D models of the worlds, which "unlock as you visit each layer", with "your world name and time played [...] like the minecraft singleplayer select screen has and icon". The rest is Claude's call.
 
-- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable beside the path to the gate, with a sign like an entry in Minecraft's list of worlds: icon, the name he gave it, the time you have
+- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable beside the path to the gate. Over it hangs floating text (ROOM_KIT §4c) like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
   played it, and when you were last there.
-- **Before you have been there** the table holds something under a sheet, with its request card, and the sign says nothing. **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
+- **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
+- **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
 - **Nobody can count them.** A table only appears when it is the next one or already yours. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
-- **The names are jokes** in the way people name their saves ("New World (4)", "castle FINAL final"). They go past the story thread.
+- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final".
+- **In the first version** the tables stand a little crooked.
+- **Built:** The Terraces and The Sandbox. The Sandbox's table is there, covered, after the first visit to The Terraces, although its world can't be played yet. Its picture is one of the model until there is a world to photograph.
+
+**In code,** `world/miniature`:
+
+- **A new world** is a line in `MiniWorld.ALL`, the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, a name in `miniatures.json`, and its plot in `Homestead.BUILT`.
+- **One block for each table,** in the middle of its plot, the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`. Whoever has no table there yet walks through it.
+- **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
 
 **The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
 The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It belongs to the thread for sound and music.
@@ -123,7 +132,7 @@ The songs of the menu and the hub are there from the start. Everybody in the hub
 ## 4b. Brief for the models of §4a
 
 For the Blockbench thread (ENEMIES §8). All are **block entities**, because each player sees their own progress. Sizes are the most they may take, in pixels (16 to a block), wide × high × deep. Loops unless it says once.
-Outlines first: you see them from the path, six blocks away. No text on any of them; the sign beside the table carries it.
+Outlines first: you see them from the path, six blocks away. No text on any of them; the floating text over the table carries it.
 
 | Id | Size | Look | Moves | Variants | Glows |
 |---|---|---|---|---|---|
@@ -142,7 +151,7 @@ Outlines first: you see them from the path, six blocks away. No text on any of t
 - Files are under `geo/block`, `animations/block` and `textures/block`. Only the jukebox and `world_terraces` have a glowmask; put no glow layer on the others.
 - **Always play an animation.** The bare rest pose shows the lit and unlit, or finished and unfinished, parts at once.
 - Worlds: `idle` is the finished one, `unfinished` the other. Jukebox: `idle` is dark, `play` and `change` are lit. The record's middle is the bone `record_label`.
-- The worktable's top is at 12 px: put the sheet or the world that much higher. The Terraces is 4 px taller than the sheet, so show the world only from about 0.6 s into `reveal`.
+- The worktable's top is at 12 px: put the sheet or the world that much higher. The Terraces is 4 px taller than the sheet, so show the world only from about 0.6 s into `reveal`. `WorldTableRenderer` does.
 
 ## 5. One place, two versions
 
@@ -264,6 +273,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 - **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it, and two more to the old hub. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
+- **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.

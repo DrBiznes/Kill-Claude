@@ -108,7 +108,7 @@ public final class Homestead {
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "table_1", "table_2");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -152,6 +152,7 @@ public final class Homestead {
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
+        HubTables.build(site);
         HubPeople.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
@@ -185,6 +186,8 @@ public final class Homestead {
         place(site, "lighthouse", Items.LANTERN);
         place(site, "beacon", Items.BEACON);
         place(site, "spare_yard", Items.BELL);
+        // One for all the worktables, on the path between them: how many there are is nobody's business.
+        site.place("worlds", 0.5, 130, -44, Items.CRAFTING_TABLE);
         // One for the whole lane, in the middle of it.
         site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
     }
@@ -289,7 +292,7 @@ public final class Homestead {
     }
 
     private static void lamps(Sculpt s, Land land) {
-        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -42}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
+        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -34}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
                 {-54, 20}, {-28, -7}, {24, 18}, {24, -12}, {54, -11}, {67, 6}, {67, 26}, {30, 63}, {50, 77}, {77, 79}, {101, 109}, {-20, -54}, {-50, -58}, {24, -62}, {42, -72}, {66, -97}, {94, -76}, {102, 9}, {112, -26},
                 {-40, -99}, {-70, -108}, {24, -95}}) {
             int[] at = beside(s, land, l[0], l[1]);

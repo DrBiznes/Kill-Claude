@@ -39,6 +39,7 @@ public final class KillClaudeClient {
         com.killclaude.rooms.text.client.FloatingTextRenderer.init(modBus);
         com.killclaude.physics.toys.client.ToysClient.init(modBus);
         com.killclaude.world.tube.client.TubeClient.init(modBus);
+        com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         RunSky.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
