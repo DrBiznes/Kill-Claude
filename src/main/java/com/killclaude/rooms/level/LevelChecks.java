@@ -34,6 +34,7 @@ public final class LevelChecks {
         if (site.shrine != null) touch(out, reach, "shrine", site.shrine);
         for (Site.Interact i : site.interacts) touch(out, reach, "interact " + i.id(), i.pos());
         for (Site.Zip z : site.zips) touch(out, reach, "zip", z.handle());
+        for (Site.Zip z : site.zips) ride(out, site, z);
         for (Site.Portal p : site.portals) if (!reach.touches(p.volume())) out.add("portal " + p.id() + " is out of reach");
         for (Site.Fight f : site.fights) if (f.trigger().minX > -900 && !reach.touches(f.trigger())) out.add("fight " + f.id() + " never starts");
         for (Site.Fight f : site.fights) f.spawns().forEach(s -> spawn(out, site, reach, "fight " + f.id(), s));
@@ -47,6 +48,7 @@ public final class LevelChecks {
         }
 
         for (Plot plot : site.plots) plot(out, site, reach, plot);
+        for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());
         for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
 
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.
@@ -54,6 +56,17 @@ public final class LevelChecks {
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
         return out;
+    }
+
+    /** Nobody may be pulled through rock: a head inside a solid block gets hurt. The two ends are the posts' own business. */
+    private static void ride(List<String> out, Site site, Site.Zip zip) {
+        double far = zip.from().distanceTo(zip.to());
+        for (double d = 2; d < far - 2; d += 0.5) {
+            BlockPos head = BlockPos.containing(zip.from().lerp(zip.to(), d / far).add(0, 1.6, 0));
+            if (!site.volume.isFull(head.getX(), head.getY(), head.getZ()) || !site.authored(head).canOcclude()) continue;
+            out.add("zip at " + zip.handle().toShortString() + " goes through " + site.authored(head).getBlock() + " at " + head.toShortString());
+            return;
+        }
     }
 
     /** Ground still kept for a builder is flat, empty and at the end of a way you can walk. */

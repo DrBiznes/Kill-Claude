@@ -204,6 +204,7 @@ public final class RunSelfTest {
         waitTicks(20);
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
         if (number == 0) shot("hub_start");
+        if (number == 0) sights(run);
 
         combatShrine(run, number == 0);
 
@@ -367,6 +368,54 @@ public final class RunSelfTest {
         });
         hub.loot().dealt().entrySet().stream().filter(e -> e.getValue() == com.killclaude.rooms.level.SiteLoot.Size.SMALL).findFirst()
                 .ifPresent(e -> check(buy(run, e.getKey(), e.getValue().price), "the first chest did not open"));
+    }
+
+    /** The extras of a main area: both ways on every ride, the lunch, a day of fishing, and every smile looked at from where it is meant to be seen. */
+    private static void sights(Run run) {
+        LiveSite hub = run.hub();
+        if (hub.site.smiles.isEmpty()) return;
+        int had = on(() -> com.killclaude.items.Tokens.balance(me()));
+        for (Site.Smile smile : hub.site.smiles) {
+            int before = on(() -> com.killclaude.items.Tokens.balance(me()));
+            act(() -> {
+                Vec3 to = smile.at().subtract(smile.from());
+                me().setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+                run.teleport(me(), hub.site.world(smile.from().subtract(0, me().getEyeHeight(), 0)), (float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+            });
+            waitTicks(30);
+            shot("smile_" + smile.id());
+            check(on(() -> com.killclaude.items.Tokens.balance(me())) > before, "the smile " + smile.id() + " did not count");
+        }
+        log("  {} smiles paid {}", hub.site.smiles.size(), on(() -> com.killclaude.items.Tokens.balance(me())) - had);
+        for (Site.Interact spot : hub.site.interacts) {
+            boolean lunch = spot.id().equals("lunch");
+            if (!lunch && !spot.id().equals("fishing")) continue;
+            int coins = on(() -> com.killclaude.items.Tokens.balance(me()));
+            act(() -> {
+                stand(hub, spot.pos().above());
+                if (lunch) me().setHealth(me().getMaxHealth() - 10);
+            });
+            for (int i = 0; i < (lunch ? 1 : 7); i++) {
+                act(() -> click(hub, spot.pos()));
+                if (lunch) check(on(() -> me().getHealth() >= me().getMaxHealth() - 3), "lunch did not heal");
+                else waitTicks(45);
+            }
+            if (!lunch) check(on(() -> com.killclaude.items.Tokens.balance(me())) == coins + 5, "seven catches paid the wrong sum");
+        }
+        for (Site.Zip zip : hub.site.zips) {
+            act(() -> {
+                stand(hub, zip.handle().above());
+                click(hub, zip.handle());
+            });
+            waitTicks(5);
+            check(on(() -> me().isPassenger()), "no ride from " + zip.handle().toShortString());
+            until("the end of the ride from " + zip.handle().toShortString(), 1200, () -> !me().isPassenger());
+            waitTicks(20);
+            Vec3 at = on(() -> me().position().subtract(hub.site.world(Vec3.ZERO)));
+            check(at.distanceTo(zip.to()) < 6, "the ride to " + zip.to() + " ends at " + at);
+            log("  rode from {} to {}", zip.handle().toShortString(), at);
+        }
+        act(() -> me().setHealth(me().getMaxHealth()));
     }
 
     /** What someone sees who walks up to it from the front. */
