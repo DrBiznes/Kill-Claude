@@ -12,7 +12,7 @@ something, updates it in the same pull request.
 | 1 | **Playtest three** | The build on their PC |
 | 2 | **What still runs** (§2) | |
 | 3 | **The clean-up, with saving a run** (§3, step 1) | |
-| 4 | **The big round** (§3). New weapons, items and enemies come first, in small lots | Each lot in the playground, while the layers get built |
+| 4 | **The big round** (§3). **Waits until james says their playtest three feedback is in,** and it is logged and in the briefs (**Decided**, 2026-12-27; dev/BIG_ROUND). New weapons, items and enemies come first, in small lots | Each lot in the playground, while the layers get built |
 | 5 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,

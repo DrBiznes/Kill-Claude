@@ -8,6 +8,14 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **A brief for every thread, ready to send: [BRIEFS.md](BRIEFS.md).**
 
+**When it starts** (**Decided**, james, 2026-12-27: "wait to start big orchestration until my playtest three feedback is in too"). All three, in this order:
+
+1. james says their playtest three feedback is in.
+2. It is logged in [PLAYTESTS.md](../PLAYTESTS.md).
+3. It is worked into the briefs, and ROADMAP §1 says that the round is open.
+
+Until then no new thread of this round starts. **What carries on:** the clean-up (0), run saving (15) and whatever else already runs (ROADMAP §2).
+
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
 **Before a thread reworks something james has played, it reads [PLAYTESTS.md](../PLAYTESTS.md):** what they liked stays, what is open there is work for this round.
@@ -16,8 +24,8 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 | When | Threads | james plays |
 |---|---|---|
-| **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 14. Physics and world features, in the playground | Playtest three |
-| **First, nearly alone** | 0. Clean-up, with 15 | |
+| **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 0. Clean-up | Playtest three |
+| **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes | |
 | **Then, first** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 7. Layer 1 revisions · 8. The Sandbox, terrain | New items and enemies in the playground, lot by lot |
 | **As places come free** | 6. Chests · 17. Final bosses · 16. Second buildings on The Terraces · 13. Sound and music | Layer 1 with what is new in it |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |

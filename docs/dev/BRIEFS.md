@@ -2,6 +2,8 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
+**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15 and what already runs go on until then.
+
 **To start a thread,** send it this, with the number and the name filled in:
 
 > You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
@@ -12,8 +14,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 |---|---|---|
 | 0 | Review the mod's code structure | Playtest three is out, and multiplayer, total conversion and the director's first part are merged |
 | 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
-| 14 | A new thread | Any time |
-| 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: any time) |
+| 14 | A new thread | The round is open |
+| 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: as soon as the round is open) |
 | 3 | Build custom bosses for layer 1. It has the queue and the worktree on the PC | The PC is on with Blockbench open |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 6 | A new thread | 0, part 4 |
