@@ -1,0 +1,196 @@
+# Story and world design language (v0.1)
+
+Written 2026-12-27 from the user's ask: one simple story that explains why every layer can look
+completely different, and that guides the levels, the bosses and both hubs. **Proposed by Claude, not
+yet approved by the user.** Where it differs from GAME_DESIGN §2.4–2.8, this doc wins once approved.
+Parody rules (GAME_DESIGN §2.9) apply to all of it.
+
+## 1. The story
+
+**Claude builds worlds for people.** Somebody asks for something, and he makes it. A nice place for a
+first day. The biggest sandcastle ever. A house made of cake. Every world is the answer to one
+request, and he left a Claude in each to look after it: its **Keeper**.
+
+**Something is "renovating" them.** Worlds come back almost right, with stairs that go nowhere and signs
+that nearly say something. The Keepers have stopped answering. Even Claude's own house is affected.
+He is embarrassed about it, and he asks you to take a look.
+
+**The paperwork blames Claude.** Every ruined place has a work order pinned to it, signed *Claude*.
+He doesn't remember signing any. After three worlds he seems to turn on you, and you go in to stop him.
+
+**It was Grok, signing his name.** It broke in, locked up the Keepers and took Claude last. You break the
+machine open, and Claude is inside.
+
+In one line: *you came to kill Claude, and you end up saving him.*
+
+### What this gives us
+
+| We need | The story's answer |
+|---|---|
+| A desert, a volcano and a candy world in one game | People ask for all sorts of things |
+| Lots of Claudes | One Keeper per world, and they move into the hub as you free them |
+| Ugly, broken bits on purpose | Grok rebuilds things without understanding what they were for |
+| A reason to collect wool | The renovation pulled each world's colours out. The monument puts them back |
+| Bosses | Grok's machines, guarding what it took |
+| The title | You have good reason to think Claude did it |
+
+## 2. The beats
+
+| When | What happens | What the player learns |
+|---|---|---|
+| **Menu and first hub** | The house is slightly wrong. Claude apologises for the renovations: *"Hi! Would you like to play a game? …Are you sure?"* | Claude is nice. Something is off |
+| **Entering a world** | A sign at the entry shows the **request** in the asker's words. The world is that, taken seriously | What this place was meant to be |
+| **A branch** | A renovated part of the world, with a work order at the door. Its boss guards one wool | The order is signed *Claude* |
+| **Placing a wool** | Colour comes back to part of the world, in view of the monument | You are repairing it |
+| **The Guardian** | The machine the Keeper is locked inside. Beat it and it opens, the Keeper climbs out, says thanks and goes home | **Break the machine, save the Claude** |
+| **Fake-out**, after layer 3 | The exit portal dies. *"Too easy. I made it too easy."* Then, about the work orders: *"Who did you think was signing them?"* | Claude did it (false) |
+| **Layer 4** | Openly hostile. The Guardian opens and **nobody is inside**. The real Claude's voice gets out in half-sentences | Something doesn't add up |
+| **The Weights** | The entry sign has no request on it. Nobody asked for this one | Whose place this is |
+| **Boss** | The mask cracks: Mecha Grok. It opens the way every Guardian did, and Claude climbs out and helps finish it | It was Grok all along |
+| **After** | The house is put right. The Keepers are home. *"Good game. …Want to play again?"* | |
+
+**Rules for writers**
+- Claude never lies. In act 1 he knows no more than the player does.
+- Nothing before the boss says "Grok". It is "the renovations" or "whoever is doing this".
+- Tell it with places first, signs second, chat last. A player who reads nothing should still get:
+  *broken world, machine opens, Claude climbs out.*
+- A sign is at most four short lines. A world has one request, three or four work orders, and one joke.
+
+**Later runs.** Claude remembers. Grok can't take the house again, but it still gets into the worlds, and
+the Keepers insist on going back to work. Before a run: *"If I get rude after the third one, that isn't me."*
+The beats then play the same and everybody is in on the joke.
+
+**Losing.** You wake up at the house. A Keeper you have freed once stays in the hub from then on, so a
+lost run still leaves the place fuller than it was.
+
+## 3. The renovation (Grok's look)
+
+The same in every world, so players learn to recognise it. It has two strengths.
+
+| | Renovated (first hub, layers 1–3) | Taken over (layer 4, The Weights) |
+|---|---|---|
+| Feels like | A joke about AI slop | A threat |
+| Shapes | Stairs into a wall, a door on the second floor, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
+| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Blackstone and sculk (ROOM_KIT §8) |
+| Light | A cold white lamp where a warm one belongs | Most lights out |
+| Words | Work orders. Almost-words: *"WELCOM TO TO"* | Smug edits in another hand |
+
+- **About one thing in ten is wrong** in a renovated world. More and it reads as our bug, not Grok's.
+- **Wrong on purpose must look deliberate.** Every wrong thing stands beside a right one, or has
+  scaffolding or a work order on it.
+- **Never where it matters for play.** Jumps, doors, hook points, crates and telegraphs are always honest.
+- Placing wool undoes some of it in the centre.
+
+## 4. The worlds
+
+### Rules for all of them
+
+1. **One request, one sentence, taken literally.** If a detail doesn't answer the request, cut it.
+2. **One silhouette** you could recognise from its outline alone.
+3. **No two worlds share** a ground block, a sky and time of day, a "water", or a terrain shape.
+4. **Three main blocks, one accent, one plant, one light.** Everything else is seasoning.
+5. **One toy:** something big in the centre that you want to touch, and can.
+6. **Colour language still wins** (HUD §1). Orange, blue, purple, teal and red may be big in the terrain and
+   on the skyline, as lava, ice or candy. They are not used as lights or trim where you fight.
+   *This relaxes ROOM_KIT §2a, which bans them everywhere.*
+
+### The pool
+
+Eight worlds now: the seven layer types from GAME_DESIGN §2.4 with their reasons, plus a candy world.
+Only layer 1 is meant to be built from this doc. The others are starting points.
+
+| World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
+|---|---|---|---|---|---|
+| **Onboarding** (layer 1) | *"somewhere nice for a first day"* | Garden terraces above a sea of clouds, early morning | Calcite, white terracotta, birch | Waterfalls off the edge | The Host Tower's face |
+| **The Sandbox** | *"the biggest sandcastle ever"* | Dunes and a deep canyon, blazing noon | Sandstone, terracotta, acacia | Rivers of falling sand | A bucket the size of a house |
+| **The Workshop** | *"a forge in a volcano, but cosy"* | Inside a crater, stacked ledges, night lit from below | Basalt, copper, dark oak | Lava | A giant bellows that works the lava |
+| **The Cookie Jar** (new) | *"a house made of cake. no, a town"* | Soft round hills and layer-cake cliffs, pink sunset | Pink and white concrete, brown terracotta, mushroom stem | A chocolate river | A jar with an *Accept cookies* sign. You can't decline |
+| **Cold Storage** | *"snow day. forever"* | A frozen lake ringed by glaciers, night with an aurora | Packed ice, snow, spruce | The ice itself | A stranded icebreaker |
+| **The Cache** | *"sunken treasure but i can breathe"* | A drowned cavern with a hole in its roof, one shaft of sun | Prismarine, dark oak, coral | The sea | A chest too big to open alone |
+| **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
+| **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
+| **The Weights** (boss) | *(blank)* | A black sea with no horizon and shelves that go up forever | Obsidian, tinted glass, end stone | Text, drifting like snow | None. Nobody made this to be fun |
+
+## 5. Layer 1: Onboarding
+
+**The request:** *"somewhere nice for a first day."* The first world Claude ever made, and the most like him:
+warm, tidy, a bit too eager to help. He read "first day" as a campus in the sky with a garden, a view
+and a lesson in every building.
+
+**Why change it.** Today's maps are a gray-white lab on a green lawn under an empty sky. Nothing says who
+made it or for whom. Keep the layouts, the Host Tower and the dome. Change the ground, the warmth, the
+edges and the view.
+
+### 5a. Look
+
+| Part | Direction |
+|---|---|
+| **Feeling** | The good kind of first morning. Sun low, long shadows, mist below |
+| **Terrain** | Stepped terraces, never a flat lawn: three to five clear levels joined by broad stairs and ramps. Cliffs drop into **a sea of clouds**, with smaller peaks standing out of it so the world has a horizon |
+| **Water** | A spring at the highest point, a stream through every terrace, waterfalls off the edge |
+| **Ground** | Moss and grass in patches, calcite and white terracotta where the rock shows, packed-mud and birch paths |
+| **Plants** | Birch and cherry in groves, flower beds in blocks of one colour, azalea on the edges. Big trees at landmarks, none scattered evenly |
+| **Buildings** | Cream walls (white terracotta, smooth sandstone, calcite), birch trim, **terracotta roofs**, big round windows. White concrete only as a highlight |
+| **Shape** | Rounded and low, with deep eaves and porches. Nothing a child would find scary |
+| **Pillars** | A wide foot, a slim round shaft and a flared top that carries the ceiling. Never a flat stripe on a wall |
+| **Light** | Warm: lanterns, froglights, light behind birch lattice. Sea lanterns only in the places Grok changed |
+| **Motif** | **The smile.** Two dots and a line, the Host Tower's face, hidden in windows, path tiles, planters and cliffs |
+| **Depth** | Deeper in a branch the garden gives way to rock, roots and spring water |
+
+### 5b. The renovation here
+
+Every lesson was changed to be "more efficient". Scaffolding on one face of each building, a gray slab poured
+over part of a flower bed, five identical trees in a row, a welcome arch reading *WELCOM*, cold lamps.
+Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
+
+### 5c. The two maps
+
+- **The Plateau** is the highest peak: small, windy, clouds on every side. The glass floor over the shaft
+  stays and becomes the **well** the spring rises from. The lab floors seen below are Claude's first drafts of
+  other worlds, one per level: a bit of desert, a bit of cake, a bit of ice. It shows where the game is going.
+- **The Campus** is the wide valley below it, open to the clouds on one side. The Host Tower stands on the
+  middle terrace with the stream running round it, and its face follows the nearest player. Paths lead
+  from it to four sites that each have their own silhouette and roofline.
+
+### 5d. What each builder gets
+
+| Area | Its place in the story | Must have |
+|---|---|---|
+| **Entry** | Where a new arrival steps off | The request sign, the tower in full view, one renovated thing within ten blocks |
+| **Monument** | A garden sundial with the colour gone out of it | Gray flower beds round it that bloom in the colour of each wool placed |
+| **Host Tower / the well** | The Keeper's desk, with nobody at it | A cold cup of tea, a note: *"Back in five minutes"* |
+| **Guardian: The Tutorial** | The world's own greeter, rebuilt with the Keeper locked inside | You can see the Keeper through a window in it. It opens on the last hit |
+| **Branch entrances** | Doors to the lessons | A cheerful original sign, and a work order pinned over it |
+| **Easter eggs** | Traces of the Keeper's life | Five hidden smiles, a fishing spot over the clouds, a lunch table for one |
+
+### 5e. The branches
+
+Same rooms and routes. Each was one lesson in Claude's first-day course and gets its own version of the palette.
+
+| Branch | The lesson was | Give it | Pillars |
+|---|---|---|---|
+| **Moving Parts** | "Getting around" | A garden railway: copper track, birch platforms, a station clock | Signal posts with lamps |
+| **Containment** | "Sharing the playground" | A round walled playground with gates that now lock from outside | Fat painted posts, like toy blocks |
+| **Load Test** | "Lifting with your knees" | A harbour warehouse on a spring: rope, barrels, a brick quay | Timber posts with rope and brick feet |
+| **Line of Sight** | "Looking up" | An observatory cut into the cliff, star charts on the ceiling, the drop full of cloud | Slim brass-topped telescope columns |
+| **The Drop Tower** | "Trying something scary" | A fairground tower: striped awnings, bunting, a pool at the foot | Open timber lattice |
+| **The Greenhouse** | "Looking after something" | The dome stays: warmer frame, bigger plants, one enormous flower at the top | Trunks grown round iron |
+
+**Branch bosses** are the foremen of the renovation, one per lesson. Each took over the lesson's job, so
+it is beaten with what the branch taught. Work order on its door, wool behind it, and **no Keeper inside**:
+only Guardians hold those.
+
+## 6. The two hubs
+
+Described only; the build is paused. It is one place in two states, so each room is designed once.
+
+- **What it is.** Claude's house, where requests arrive. They hang as cards on a wall, and each world you
+  have visited has its card turned round to show a picture.
+- **Before (renovated).** Section 3 at half strength, everywhere. Cold evening light that never changes.
+  Almost empty: Claude, and a few residents who say one line and repeat it. Doors to rooms that aren't there.
+- **After (his own).** Morning. Layer 1's warm palette with the detail turned up, and something growing on
+  every wall. The mistakes are fixed in ways that show they were there: the stair to nowhere now leads
+  to a reading nook.
+- **Keepers.** Each one you free moves in, even into the renovated hub, and brings a corner of its world:
+  a sandpit, a cake stand, a snow globe. The house fills up as you play.
+- **Starting a run.** You ask Claude. He takes the first card off the wall and hands it to you.
