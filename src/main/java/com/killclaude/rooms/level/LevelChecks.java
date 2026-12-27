@@ -47,6 +47,7 @@ public final class LevelChecks {
         }
 
         for (Plot plot : site.plots) plot(out, site, reach, plot);
+        for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());
         for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
 
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.

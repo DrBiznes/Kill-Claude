@@ -48,6 +48,7 @@ final class Grounds {
         lift(site, s, "gust_west", -62, -84, Direction.EAST);
         lift(site, s, "gust_east", 56, -90, Direction.WEST);
         Traces.build(site, s);
+        site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("ring", 17, 53, 102, 32, 47, 88);
     }
 
     // ---- The way in ----------------------------------------------------------------------------

@@ -55,6 +55,7 @@ final class HostTower {
         lobby(s);
         study(s);
         renovation(s);
+        site.camera("desk", CX, GROUND + 3.2, Z + 14.5, CX, GROUND + 2.5, Z).camera("study", X - 9, HEAD + 3, Z + 8, X + 6, HEAD + 5, Z - 10).camera("context", CX, LOFT + 2.6, CZ - 6, CX + 5, LOFT - 4, CZ - 40);
         Cottage.lawn(s, X, Z, PLOT.radius(), GROUND, Blocks.OXEYE_DAISY);
     }
 
@@ -151,7 +152,7 @@ final class HostTower {
 
         // Small round windows at the sides and the back.
         for (int dz : new int[] {-6, 6}) for (int side = -1; side <= 1; side += 2) window(s, X + side * WIDE, HEAD + 6, Z + dz, side > 0 ? Direction.EAST : Direction.WEST, 2);
-        window(s, X, LOFT + 5, Z - DEEP, Direction.NORTH, 4);
+        window(s, X, LOFT + 6, Z - DEEP, Direction.NORTH, 5);
         for (int side = -1; side <= 1; side += 2) window(s, X + side * 8, HEAD + 5, Z - DEEP, Direction.NORTH, 2);
         face(site, s);
     }
@@ -164,7 +165,8 @@ final class HostTower {
                 double d = Math.hypot(w, h);
                 if (d > r + 1.25) continue;
                 int px = x + side.getStepX() * w, pz = z + side.getStepZ() * w;
-                boolean frame = d > r + 0.3, bar = w == 0 || h == 0;
+                // The big one is one clear pane: it is there to look out of.
+                boolean frame = d > r + 0.3, bar = r < 4 && (w == 0 || h == 0);
                 s.set(px, y + h, pz, frame ? Cottage.TRIM : bar ? Blocks.BIRCH_PLANKS.defaultBlockState() : (r > 3 ? Blocks.GLASS : Blocks.WHITE_STAINED_GLASS).defaultBlockState());
                 if (!frame) s.set(px - out.getStepX(), y + h, pz - out.getStepZ(), Sculpt.AIR);
             }
@@ -361,10 +363,19 @@ final class HostTower {
         s.box(X - 4, SCREEN_LOW + 4, SCREEN - 1, X + 4, SCREEN_LOW + 4, SCREEN - 1, Cottage.GLOW);
         s.wallSign(X, f + 1, SCREEN - 2, Direction.NORTH, "killclaude.sign.behind", 4);
         for (int x : new int[] {X - 10, X - 9, X + 8, X + 9, X + 10}) for (int h = 0; h < 3; h++) s.set(x, f + h, SCREEN - 3, h == 1 && x == X + 9 ? Sculpt.facing(Blocks.BARREL, Direction.NORTH) : Blocks.BOOKSHELF.defaultBlockState());
+        // Where it draws up new worlds, on a round rug.
+        s.fill(Sdf.cylinder(X + 8.5, Z + 3.5, 3.4, f, f), (x, y, z, seed, depth) -> (Math.hypot(x + 0.5 - X - 8.5, z + 0.5 - Z - 3.5) > 2.4 ? Blocks.BROWN_CARPET : Blocks.WHITE_CARPET).defaultBlockState());
+        s.set(X + 9, f, Z + 2, Blocks.CARTOGRAPHY_TABLE);
+        s.set(X + 9, f, Z + 3, Blocks.CRAFTING_TABLE);
+        s.set(X + 9, f, Z + 4, Sculpt.facing(Blocks.LOOM, Direction.WEST));
+        s.set(X + 7, f, Z + 3, Sculpt.stairs(Blocks.BIRCH_STAIRS, Direction.WEST, false));
+        s.set(X + 9, f + 1, Z + 4, Blocks.POTTED_ALLIUM);
+        for (int z = Z - 3; z <= Z + 3; z++) for (int h = 0; h < 2; h++) s.set(X - 12, f + h, z, z == Z ? Cottage.TRIM : h == 0 ? Sculpt.facing(Blocks.BARREL, Direction.EAST) : Blocks.BOOKSHELF.defaultBlockState());
+        for (int z : new int[] {Z - 2, Z + 1, Z + 3}) s.set(X - 12, f + 2, z, z == Z + 1 ? Blocks.POTTED_FERN : Blocks.POTTED_PINK_TULIP);
         // Upstairs: a chair, a pot, and a very large window.
         s.set(X, LOFT + 1, Z - 7, Sculpt.stairs(Blocks.BIRCH_STAIRS, Direction.SOUTH, false));
         s.set(X + 2, LOFT + 1, Z - 8, Blocks.POTTED_WHITE_TULIP);
-        s.wallSign(X - 6, LOFT + 2, Z - DEEP + 2, Direction.SOUTH, "killclaude.sign.context", 4);
+        s.wallSign(X - 7, LOFT + 2, Z - DEEP + 2, Direction.SOUTH, "killclaude.sign.context", 4);
         s.fill(Sdf.cylinder(CX, Z - 7, 2.4, LOFT + 1, LOFT + 1).cut(Sdf.box(X - 1, LOFT + 1, Z - 8, X + 2, LOFT + 1, Z - 7)), Mix.of(Blocks.WHITE_CARPET));
         // Beams, and lanterns on them, some low and some high.
         for (int dz : new int[] {-7, 0, 7}) {

@@ -149,6 +149,34 @@ public final class Site {
      */
     public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun) {}
 
+    /**
+     * A hidden smile, found by looking at it (docs/STORY.md §5a, the motif).
+     *
+     * @param at    the middle of it
+     * @param size  from there to its edge
+     * @param range from how far away it still counts as seen
+     * @param from  where a player's eyes are when it is right in front of them; {@link LevelChecks} keeps that view open
+     */
+    public record Smile(String id, Vec3 at, double size, double range, Vec3 from) {
+        /** Whether somebody whose eyes are at {@code eye} and who looks along {@code look} is looking at it, with nothing in between. Level coordinates. */
+        public boolean seen(Site site, Vec3 eye, Vec3 look) {
+            Vec3 to = at.subtract(eye);
+            double far = to.length();
+            if (far > range || far < 0.5) return false;
+            double off = Math.acos(Math.max(-1, Math.min(1, to.dot(look) / far / look.length())));
+            if (off > Math.max(Math.toRadians(3), Math.atan(size * 0.8 / far))) return false;
+            Vec3 step = to.scale(0.5 / far);
+            for (double t = 0; t < far - size * 0.6 - 1; t += 0.5) {
+                eye = eye.add(step);
+                BlockPos p = BlockPos.containing(eye);
+                // You can look through a window.
+                BlockState there = site.volume.at(p.getX(), p.getY(), p.getZ());
+                if (there.canOcclude() && !there.is(net.minecraft.world.level.block.Blocks.WATER) || there.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) return false;
+            }
+            return true;
+        }
+    }
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -179,6 +207,7 @@ public final class Site {
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
+    public final List<Smile> smiles = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
     /** The stand each wool is on, by wing id. */
