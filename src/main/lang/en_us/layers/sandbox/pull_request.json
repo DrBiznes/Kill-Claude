@@ -1,0 +1,10 @@
+{
+  "entity.killclaude.hook_handle": "Handle",
+  "killclaude.wing.pull_request": "Pull Request",
+  "killclaude.wing.pull_request.sub": "Some things come if you ask",
+  "killclaude.text.pull_request.lobby": "I put everything in drawers.\nEvery single thing.",
+  "killclaude.text.pull_request.bridge": "Hook the orange handle\nand hold on.",
+  "killclaude.text.pull_request.steps": "They slide back in.",
+  "killclaude.text.pull_request.tray": "Call the tray.\nIt goes home when you grab it.",
+  "killclaude.text.pull_request.exam": "It won't come down.\nSo take what it's sitting on."
+}

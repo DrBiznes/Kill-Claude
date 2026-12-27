@@ -104,6 +104,17 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
   later layers"). The Sandbox gets two, both hidden. Claude's call for the rest: each world after it plans one, harder than the last and with one new idea for the Hookshot, on top of its
   four. Line of Sight stays the easy one. A layer opens at most one Hookshot branch in a run, so two of them never fill a run's three places. Nobody can be sure to have played Line of
   Sight first, so each still shows the Hookshot in one safe room.
+  - **The Sandbox's two are built** and wait for james: [layers/sandbox/HOOK_BRANCHES.md](layers/sandbox/HOOK_BRANCHES.md).
+  - **Ideas for the later ones** (**Proposed**; whoever designs that world picks one and fits it to the world's look). Each adds one rule to what the player knows by then:
+
+    | Idea | What is new | Why it is harder | A boss for it |
+    |---|---|---|---|
+    | **Load Balancing** | You are the counterweight. Hang on one end of a beam and the other rises; let go and it falls | Two places at once: where you hang decides where you can land | A pair of scales you tip until its guard side hangs high |
+    | **Hot Reload** | Anchors go on and off in a rhythm you can hear | A chain in time with a beat. You wait in the air by swinging back | It is only open on the beat when every anchor is dark |
+    | **Man in the Middle** | Enemies carry the anchors. Kill one too early and your way is gone | You fight and cross at the same time | It throws its anchors away, and you catch one in flight |
+    | **Recursion** | A swinging anchor: you hook a thing that itself hangs on a rope, and it swings with you | Letting go at the right moment, twice in a row | A crane you climb hook by hook while it swings |
+
+    In that order from easy to hard. Load Balancing leans on Sable and comes first in the playground, as a toy.
 
 - **The second building of a spot** comes on top: on The Terraces two more fights, in The Sandbox whatever that spot doesn't have yet.
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
