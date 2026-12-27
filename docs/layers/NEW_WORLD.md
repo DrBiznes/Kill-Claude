@@ -36,7 +36,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 |---|---|---|
 | **Choosing between layer 2's worlds by seed,** saved with the run. Today `ROUTE` is one fixed order | Once a second layer 2 world is ready | Your world is started by itself |
 | Enemies per world (`Enemy.layers`, `Cast.draw` know only layers) and the three new enemies | With the first of the two worlds | The layer's general cast, and the stand-ins your page names |
-| A sky of its own for each world: `RunSky` paints one | When the land stands | Today's sky. Judge light and colours with that in mind |
+| A sky of its own for each world. **Cold Storage's night is built** (`client/NightSky`: stars, aurora, moonlight). The Cache's haze is not | When the land stands | Today's sky. `levelViews` always shows daylight: for Cold Storage look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |
 | Merging, and adding your world to `ROUTE` | After james has played it | Your pull request stays open |
 
