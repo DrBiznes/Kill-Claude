@@ -38,6 +38,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -370,7 +371,7 @@ public final class RunSelfTest {
             int mine = on(() -> com.killclaude.items.Tokens.balance(me())), theirs = on(() -> com.killclaude.items.Tokens.balance(friend()));
             log("  after the same shopping: {} and {} Tokens", mine, theirs);
         }
-        if (number % 2 == 0) {
+        if (number % 2 == 0 && CARD != Card.LAST_BET) {
             Site.Shrine mountain = shrine(run, Site.ShrineKind.MOUNTAIN);
             act(() -> {
                 stand(run.hub(), mountain.pos().offset(0, 0, 2));
@@ -395,6 +396,11 @@ public final class RunSelfTest {
         act(() -> stand(hub, bell.offset(0, -2, -2)));
         // After a fast run the client is some seconds behind.
         waitTicks(60);
+        if (CARD == Card.LAST_BET) {
+            int before = on(hub.run::mountains);
+            card();
+            check(on(hub.run::mountains) == before + 1, "his last bet made nothing harder");
+        }
         act(() -> click(hub, bell));
         waitTicks(20);
         check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
@@ -1958,7 +1964,7 @@ public final class RunSelfTest {
     private static void fights(Run run, LiveSite site, java.util.function.Predicate<Site.Fight> which) {
         for (Site.Fight fight : site.site.fights) {
             if (!which.test(fight) || site.isCleared(fight.id())) continue;
-            card();
+            if (CARD != Card.LAST_BET) card();
             if (fight.trigger().minX > -900) {
                 act(() -> {
                     BlockPos spot = spotIn(site.site, fight);
@@ -1982,6 +1988,15 @@ public final class RunSelfTest {
 
     /** Says yes to whatever the director offers. When the run is about one card, waits a moment for it first. */
     private static void card() {
+        // He only speaks to people who stand on the ground, and two clients can't follow a fast server.
+        boolean slow = GUEST && CARD != null;
+        float fast = on(() -> server.tickRateManager().tickrate());
+        if (slow) act(() -> server.tickRateManager().setTickRate(20));
+        answer();
+        if (slow) act(() -> server.tickRateManager().setTickRate(fast));
+    }
+
+    private static void answer() {
         for (int i = 0; i < (CARD == null ? 1 : 15); i++) {
             boolean taken = on(() -> {
                 Director director = Directors.last();
@@ -2001,10 +2016,17 @@ public final class RunSelfTest {
                 waitTicks(20);
                 PlaygroundSelfTest.aimAt = null;
                 check(on(() -> Directors.last().note(me()) == null), "the click did not reach the note");
+                // What everybody is asked waits for the friend too.
+                if (GUEST) act(() -> {
+                    Entity still = friend() == null ? null : Directors.last().note(friend());
+                    check(CARD == null || !CARD.asksEveryone() || friend().isSpectator() || still != null, "one yes was enough for two");
+                    if (still != null) friend().interactOn(still, InteractionHand.MAIN_HAND);
+                });
                 return;
             }
             if (CARD != null) waitTicks(20);
         }
+        if (CARD != null) log("  no note came; on the ground {}, in {}", on(() -> me().onGround()), on(() -> me().position()));
     }
 
     private static BlockPos spotIn(Site site, Site.Fight fight) {
@@ -2400,8 +2422,10 @@ public final class RunSelfTest {
         int won = director.count(Kind.BET_WON), lost = director.count(Kind.BET_LOST), traded = director.count(Kind.TRADED);
         log("director's cards: {} bets won, {} lost, {} trades, {} let go", won, lost, traded, director.count(Kind.LET_GO));
         if (CARD == Card.DARE) check(won > 0, "no bet was won");
+        if (CARD == Card.RIVAL) check(director.count(Kind.RIVAL_DOWN) > 0, "no rival came");
+        if (CARD == Card.HOUSE_RULE) check(director.count(Kind.RULES_DONE) > 0, "no fight went by his rules");
         if (CARD == Card.SWAP) check(traded > 0, "nothing was traded");
-        if (CARD != null) check(director.played() > 1, "the card came " + director.played() + " times");
+        if (CARD != null && CARD != Card.LAST_BET) check(director.played() > 1, "the card came " + director.played() + " times");
         if (Directors.mode() == Directors.Mode.PRETEND) {
             check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
             check(director.money() != null && director.money().run() > 0, "nobody counted the play money");

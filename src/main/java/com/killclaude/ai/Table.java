@@ -3,6 +3,7 @@ package com.killclaude.ai;
 import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.Tokens;
@@ -12,7 +13,9 @@ import com.killclaude.run.Run;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -41,7 +44,7 @@ final class Table {
     /** On every part of the note. */
     static final String TAG = "kc_claude_note";
     /** Ticks a note floats, and a bet waits for a fight. */
-    static final int OFFER = 30 * 20, WAIT = 5 * 60 * 20;
+    static final int OFFER = 30 * 20, OFFER_ALL = 45 * 20, WAIT = 5 * 60 * 20;
     static final int HURRY = 45 * 20;
     /** Somebody who runs past needs a moment to turn round, so walking away only counts after this. */
     static final int NOTICE = 8 * 20;
@@ -88,6 +91,9 @@ final class Table {
     private final List<Entity> note = new ArrayList<>();
     @NotSaved(NOTE)
     private Vec3 noteSpot = Vec3.ZERO;
+    /** Who has said yes to what everybody has to say yes to. */
+    @NotSaved(NOTE)
+    private final Set<UUID> yes = new HashSet<>();
     /** Once a bet was taken: the fight it is about, when that has begun. */
     @Saved(Director.PART)
     private boolean taken;
@@ -128,6 +134,7 @@ final class Table {
         taken = false;
         broken = false;
         place = null;
+        yes.clear();
         if (crate) end(End.DONE);
         return true;
     }
@@ -159,12 +166,23 @@ final class Table {
     // ---- The note --------------------------------------------------------------------------------
 
     private void note(LiveSite site, Vec3 spot, Legal legal, ServerPlayer player) {
-        boolean bet = legal.card() == Card.DARE;
-        Trade trade = bet ? null : Trade.of(legal.option());
+        boolean all = legal.card().asksEveryone();
         Vec3 at = local(site, spot);
         Component head = Component.translatable("killclaude.director.note." + legal.card().id() + ".head", player.getDisplayName()).withStyle(ChatFormatting.GOLD);
-        Component body = bet ? Component.translatable("killclaude.director.dare." + legal.option(), legal.pays()) : trade.text();
-        Component how = Component.translatable("killclaude.director.note.how").withStyle(ChatFormatting.GRAY);
+        Component body = switch (legal.card()) {
+            case SWAP -> Trade.of(legal.option()).text();
+            case RIVAL -> Component.translatable("killclaude.director.note.rival", rivalName(legal), Component.translatable("entity.killclaude." + legal.option()));
+            case HOUSE_RULE -> Component.translatable("killclaude.director.house." + legal.option());
+            case LAST_BET -> Component.translatable("killclaude.director.note.last_bet");
+            default -> Component.translatable("killclaude.director.dare." + legal.option(), legal.pays());
+        };
+        ItemStack show = switch (legal.card()) {
+            case SWAP -> Trade.of(legal.option()).picture();
+            case RIVAL -> new ItemStack(Items.NAME_TAG);
+            case LAST_BET -> new ItemStack(Items.BELL);
+            default -> new ItemStack(Items.PAPER);
+        };
+        Component how = Component.translatable(all && living().size() > 1 ? "killclaude.director.note.how_all" : "killclaude.director.note.how").withStyle(ChatFormatting.GRAY);
         CompoundTag text = new CompoundTag();
         text.putString("id", "minecraft:text_display");
         text.putString("text", Component.Serializer.toJson(Component.empty().withColor(0xFAF9F5).append(head).append("\n").append(body).append("\n").append(how), site.level.registryAccess()));
@@ -173,7 +191,7 @@ final class Table {
         paper(site, text, at.add(0, -0.1, 0), 0.5f);
         CompoundTag picture = new CompoundTag();
         picture.putString("id", "minecraft:item_display");
-        picture.put("item", (bet ? new ItemStack(Items.PAPER) : trade.picture()).save(site.level.registryAccess()));
+        picture.put("item", show.save(site.level.registryAccess()));
         picture.putString("item_display", "gui");
         paper(site, picture, at.add(0, -0.4, 0), 0.45f);
         CompoundTag tag = new CompoundTag();
@@ -225,12 +243,29 @@ final class Table {
 
     /** What this player can click to say yes, or null if nothing waits for their answer. */
     @Nullable Entity note(ServerPlayer player) {
-        return who.equals(player.getUUID()) ? box : null;
+        return card != null && card.card().asksEveryone() ? player.isSpectator() || yes.contains(player.getUUID()) ? null : box : who.equals(player.getUUID()) ? box : null;
+    }
+
+    private List<ServerPlayer> living() {
+        return run.party().stream().filter(p -> !p.isSpectator()).toList();
+    }
+
+    private void tellAll(Component text) {
+        run.party().forEach(p -> p.displayClientMessage(text, true));
     }
 
     /** Somebody used the note. */
     void use(ServerPlayer player) {
         if (card == null || noteAt == null || player.isSpectator()) return;
+        if (card.card().asksEveryone()) {
+            if (!yes.add(player.getUUID())) return;
+            player.playNotifySound(SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 1, 1);
+            List<ServerPlayer> all = living();
+            long said = all.stream().filter(p -> yes.contains(p.getUUID())).count();
+            if (said == all.size()) agreed();
+            else tellAll(Component.translatable("killclaude.director.note.said_yes", player.getDisplayName(), said, all.size()));
+            return;
+        }
         if (!who.equals(player.getUUID())) {
             player.displayClientMessage(Component.translatable("killclaude.director.note.not_yours"), true);
             return;
@@ -249,12 +284,75 @@ final class Table {
         player.displayClientMessage(Component.translatable("killclaude.director.dare.on"), true);
     }
 
+    // ---- What everybody has to say yes to --------------------------------------------------------
+
+    private void agreed() {
+        if (card.card() == Card.LAST_BET) {
+            end(run.raiseMountain() ? End.DONE : End.OFF);
+            return;
+        }
+        FightRules rules = rules(card);
+        if (rules == null) {
+            end(End.OFF);
+            return;
+        }
+        takeNoteAway();
+        taken = true;
+        since = run.ticks();
+        arm(rules);
+        tellAll(Component.translatable("killclaude.director.note.agreed"));
+    }
+
+    private void arm(FightRules rules) {
+        run.nextFight(rules, (site, id) -> {
+            place = site;
+            fight = id;
+        });
+    }
+
+    private @Nullable FightRules rules(Legal legal) {
+        if (legal.card() == Card.RIVAL) {
+            Component name = Component.translatable("killclaude.director.rival.name", rivalName(legal), Component.translatable("entity.killclaude." + legal.option()));
+            return new FightRules(1, 1, 1, false, new FightRules.Rival(legal.option(), name));
+        }
+        House house = House.byId(legal.option());
+        return house == null ? null : house.rules;
+    }
+
+    private String rivalName(Legal legal) {
+        return Moves.rivalName(run.seed(), legal.option());
+    }
+
+    private void tickAll(int gone) {
+        if (run.outcome() != null) {
+            end(End.OFF);
+        } else if (!taken) {
+            List<ServerPlayer> all = living();
+            if (all.isEmpty()) end(End.OFF);
+            // Whoever hadn't answered went down or left the game.
+            else if (all.stream().allMatch(p -> yes.contains(p.getUUID()))) agreed();
+            else if (gone >= OFFER_ALL || gone >= NOTICE && all.stream().allMatch(this::away)) end(End.LEFT);
+        } else if (place == null) {
+            if (run.finaleStarted() || gone >= WAIT) end(End.OFF);
+        } else if (!place.fighting(fight)) {
+            end(place.isCleared(fight) ? End.WON : End.OFF);
+        }
+    }
+
+    private boolean away(ServerPlayer player) {
+        return run.siteOf(player) != noteAt || player.position().distanceToSqr(noteSpot) > AWAY * AWAY;
+    }
+
     // ---- The bet ---------------------------------------------------------------------------------
 
     void tick() {
         if (card == null) return;
         ServerPlayer player = run.party().stream().filter(p -> p.getUUID().equals(who)).findFirst().orElse(null);
         int gone = run.ticks() - since;
+        if (card.card().asksEveryone()) {
+            tickAll(gone);
+            return;
+        }
         // Whoever lost the connection, or isn't back in a run that goes on, still has the bet they took.
         if (run.outcome() != null || player == null && (!taken || place != null || gone >= WAIT)) {
             end(End.OFF);
@@ -263,7 +361,7 @@ final class Table {
         if (player == null) return;
         if (!taken) {
             if (player.isSpectator()) end(End.OFF);
-            else if (gone >= OFFER || gone >= NOTICE && (run.siteOf(player) != noteAt || player.position().distanceToSqr(noteSpot) > AWAY * AWAY)) end(End.LEFT);
+            else if (gone >= OFFER || gone >= NOTICE && away(player)) end(End.LEFT);
             return;
         }
         if (place == null) {
@@ -317,6 +415,13 @@ final class Table {
         card = null;
         place = null;
         if (was == null) return;
+        if (was.card().asksEveryone()) {
+            House house = House.byId(was.option());
+            run.nextFight(null, null);
+            if (how == End.WON && house != null && house.pays > 0) run.pay(house.pays, Component.translatable("killclaude.director.house.why"));
+            listener.ended(was, how);
+            return;
+        }
         ServerPlayer player = run.party().stream().filter(p -> p.getUUID().equals(who)).findFirst().orElse(null);
         if (player != null && how == End.WON) {
             Tokens.add(player, was.pays());
@@ -333,6 +438,7 @@ final class Table {
     void clear() {
         takeNoteAway();
         card = null;
+        run.nextFight(null, null);
     }
 
     /** Whether a note waits for an answer. */
@@ -350,5 +456,8 @@ final class Table {
         who = saved.who;
         since = saved.since;
         taken = true;
+        if (!card.card().asksEveryone()) return;
+        FightRules rules = rules(card);
+        if (rules != null) arm(rules);
     }
 }

@@ -50,6 +50,8 @@ public final class ClaudeStation extends BasicStation {
                 StationButton.action("dare", "Try: a bet", "starts a run", player -> tryOut(player, Card.DARE)),
                 StationButton.action("swap", "Try: a trade", "starts a run", player -> tryOut(player, Card.SWAP)),
                 StationButton.action("delivery", "Try: a crate", "starts a run", player -> tryOut(player, Card.DELIVERY)),
+                StationButton.action("rival", "Try: a rival", "starts a run", player -> tryOut(player, Card.RIVAL)),
+                StationButton.action("house", "Try: his rules", "starts a run", player -> tryOut(player, Card.HOUSE_RULE)),
                 StationButton.action("page", "What he saw", "last run", ClaudeStation::lastPage),
                 StationButton.action("sample", "Ask him", "a made-up run", player -> sample(player, new StandIn())),
                 StationButton.action("nonsense", "Bad answers", "what is dropped", player -> sample(player, new Chaos(new Random().nextLong()))),
