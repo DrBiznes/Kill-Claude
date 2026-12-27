@@ -138,7 +138,7 @@ public final class Home {
         Arrival arrival = ARRIVALS.get(to);
         if (arrival != null && arrival.arrive(player)) return true;
         if (to != Door.HUB) return send(player, Door.HUB);
-        // Until the hub worlds are built (docs/GAME_DESIGN.md §2.2), the playground stands in for them.
+        // If the hub cannot be reached, the playground is better than an empty overworld.
         if (Playground.enter(player)) return true;
         KillClaude.LOGGER.error("Nowhere to send {}", player.getGameProfile().getName());
         return false;

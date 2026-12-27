@@ -53,7 +53,7 @@ the rule from the first playtest that everything must look vanilla.
 | Boss and wave bars | Rounds, enemies left | Vanilla boss-bar slot | §2c |
 | Item procs | An item did something | Lower right, above the ammo | §2f |
 | Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
-| Minimap (not built) | §3 | Top-right corner, the difficulty face under it | One-pixel edge |
+| Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
 | Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
@@ -152,28 +152,30 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
-## 3. Minimap (not built)
+## 3. Minimap (2026-12-27)
 
-**Decided** (james, 2026-12-27): the mod **Diorama** as a minimap. No world map, and underground a view with the roof taken off. Being added now (ROADMAP §2).
-What follows was read from its code. **Nobody has run it with our mod yet.**
+[Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
+marks over it (`client/map/Minimap`). **Minimap only** (user): no world map, waypoints, mob radar, text, compass letters or keys, and no map
+outside combat zones.
 
-- **The mod:** MIT licence, 0.16.0 has a build for NeoForge 1.21.1, about 2 MB, client only.
-- **Where:** a square in the top right corner in our one-pixel edge, with the difficulty face right under it. The frame is a texture (`classic_square.png`), so it can be restyled without code.
-  The new HUD keeps that corner free until the map lands. Mockup: `/mnt/project-files/ui-direction/claudes-pick-2-hud.png`.
-- **Our own markers,** through its addon API: teammates, the exit, objectives. Only what the party has already found.
-- **Turned off:** full-screen map, waypoints, web map and their keys (M, B, U, = and -), coordinates, biome text, mob radar.
-- **The roof:** it can cut the world just above your head, and by itself does so when there is no sky and at least 8 blocks of cover. That guesses wrong under a glass dome or in a hall with a thin roof.
-  So **every level, or each part of one, says open or roofed,** and we set the view from that. Its API doesn't cover this yet: a mixin or a small fork.
+- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
+  When a boss bar needs the room, the map moves down and the rest follows.
+- **North is up.** You are the arrow in the middle.
+- **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as teal dots, a downed one blinks red. What is off the map is held at
+  its edge, in its direction. A goal you stand on is left out.
+- **Two views, and the level says which** (`Site.mapInside`):
+  | View | For | Shows |
+  |---|---|---|
+  | From the sky | Open levels | All the ground that is loaded, 72 blocks across |
+  | Inside | Sealed branches, big buildings, caves | The level cut off 2 to 5 blocks above your head, and only what you have seen, 48 blocks across |
 
-| Step | What | Goes on if |
-|---|---|---|
-| 1 | Add it. Test speed and looks on The Terraces and in one branch with a roof | Both are good. Otherwise the fallback below |
-| 2 | The roof switch | |
-| 3 | Markers and frame | |
+  The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
+  building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
+- **Every run starts blank.** Levels stand in the same place each run, so the map is kept in memory only and dropped when a new run starts (`run/MapFeed`).
+- **Yours alone:** what a teammate has seen inside a branch does not show on your map.
+- **Cost:** pictures and times from `scripts/cloud-client.sh roomShots -Proom=map:<level>[/<spot>+<spot>]` (`client/dev/MapProbe`).
 
-**Fallback:** a flat map drawn from the level's own data, which is in memory as a `Site`: one `MapColor` pixel per block, north up, the main area one picture and each sealed branch its own.
-
-On the hijacked layer the map lies. Until there is one, the locator bar (§2a) says which way to turn.
+Not built: the whole layer while you hold a Layer Map item; a map that lies on the hijacked layer.
 
 ## 4. Iron's Arms HUD
 

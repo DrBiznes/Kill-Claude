@@ -51,6 +51,16 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** The minimap can't tell a glass roof from the sky: every level with a roof has to say so (HUD_AND_UI §3). */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void minimapLooksInside(GameTestHelper helper) {
+        for (String wing : Wings.sealed()) helper.assertTrue(Levels.get(wing).join().mapInside, wing + " would show its roof on the minimap: set mapInside");
+        Site hub = Levels.get("terraces").join();
+        helper.assertTrue(hub.mapInside(hub.arrivals.get("boss_greenhouse").pos()), "the map shows the Greenhouse's roof");
+        helper.assertTrue(!hub.mapInside(hub.arrivals.get("gate_greenhouse").pos()) && !hub.mapInside(hub.arrivals.get("in").pos()), "the map looks inside out on The Terraces");
+        helper.succeed();
+    }
+
     /** Whatever the seed: three different wings, each with a wool that is really there, and every wing turns up sometimes. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsThreeWings(GameTestHelper helper) {
@@ -133,6 +143,19 @@ public final class LevelGameTests {
             }
             helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
         }
+        helper.succeed();
+    }
+
+    /** The size of a level is remembered, but not past the next block that makes it bigger. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void boundsFollowTheBlocks(GameTestHelper helper) {
+        com.killclaude.rooms.sculpt.Volume volume = new com.killclaude.rooms.sculpt.Volume();
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        volume.set(1, 1, 1, stone);
+        volume.bounds()[0] = -999;
+        helper.assertTrue(java.util.Arrays.equals(volume.bounds(), new int[] {0, 0, 0, 15, 15, 15}), "bounds of one section");
+        volume.set(-1, 40, 1, stone);
+        helper.assertTrue(java.util.Arrays.equals(volume.bounds(), new int[] {-16, 0, 0, 15, 47, 15}), "bounds after a second section");
         helper.succeed();
     }
 

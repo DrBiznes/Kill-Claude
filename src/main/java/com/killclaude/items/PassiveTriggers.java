@@ -120,7 +120,9 @@ final class PassiveTriggers {
         if (ctx.other() == null || !(ctx.owner() instanceof ServerPlayer player)) return;
         Tokens.dropFrom(ctx.other());
         int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
-        if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) show(player, Passive.WARM_CACHE);
+        if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) {
+            show(player, Passive.WARM_CACHE);
+        }
     }
 
     /**

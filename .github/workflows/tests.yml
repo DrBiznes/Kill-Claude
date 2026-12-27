@@ -1,0 +1,59 @@
+# Builds the mod and runs the game tests on every pull request, whatever branch it goes into.
+# One job, no draft or docs-only runs, and a new push stops the old run: a private repository has a monthly allowance of minutes.
+name: Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "art/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build
+        run: ./gradlew build --console=plain
+
+      - name: Game tests
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --console=plain | tee gametests.log
+          # A run that found no tests must not pass.
+          grep -E "All [1-9][0-9]* required tests passed" gametests.log
+
+      - name: Keep the log of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-test-log
+          path: |
+            gametests.log
+            run/logs/latest.log
+          if-no-files-found: ignore
+          retention-days: 7
