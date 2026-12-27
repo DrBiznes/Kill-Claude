@@ -40,7 +40,7 @@ player, purple physics, orange platforms, pink items.
 
 | Console | Buttons |
 |---|---|
-| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **Again** (same map and seed). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../FIRST_PLAYABLE.md](../FIRST_PLAYABLE.md) §8 |
+| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **Again** (same map and seed), **Fight the Stargazer** (straight to the end of Line of Sight, with the Hookshot; Again repeats it). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../FIRST_PLAYABLE.md](../FIRST_PLAYABLE.md) §8 |
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
 | **Loot** (ahead, right, after Start set) | Gun rack (the 30 Iron's Arms builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
@@ -112,9 +112,10 @@ then walk into the yard.
 **Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
 the button and go and fight; throw them out of your inventory to lose the effect. The Token count
 is left of the hotbar. The **Hookshot range** is west of the arena: orange floor, three anchors in a line
-overhead, a tower with a ladder. Hold right mouse on an anchor, let go near it, and catch the next.
-- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the brackets on
-  the crosshair tell you in time that it will catch, do coins feel good to collect.
+overhead, a tower with a ladder. Hold right mouse on an anchor, let go at speed just before it, and catch the next in
+the air. Hold back to brake.
+- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the marks on
+  the anchors tell you what it will catch, does it catch when you expect, do coins feel good to collect.
 
 **The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
@@ -221,7 +222,8 @@ half a minute: the button hands over the item, then the same input edges a clien
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the Items console, checks the results and rides the
-Hookshot to an anchor with the real client. About 20 seconds.
+Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
+at speed and takes five screenshots a second, for looking at the marks and the model.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
 Reroll Shrine, and Token Stream held, firing, reloading and seen from the front. Under a minute.

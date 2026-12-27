@@ -69,8 +69,7 @@ public final class LevelChecks {
             // The grip is the middle of the face that is hit.
             Vec3 off = face.subtract(centre);
             Vec3 grip = centre.add(Vec3.atLowerCornerOf(net.minecraft.core.Direction.getNearest(off.x, off.y, off.z).getNormal()).scale(0.5));
-            Vec3 chest = feet.add(0, 1.35, 0), pull = grip.subtract(chest);
-            Vec3 hang = chest.add(pull.scale(Math.max(0, 1 - 1.2 / pull.length())));
+            Vec3 chest = feet.add(0, 1.35, 0), hang = com.killclaude.items.tool.HookMotion.hang(chest, grip, true);
             for (double t = 0; t <= 1; t += 0.01) {
                 BlockPos sight = BlockPos.containing(eye.lerp(face.add(eye.subtract(face).normalize().scale(0.05)), t));
                 if (!site.volume.isOpen(sight.getX(), sight.getY(), sight.getZ())) {

@@ -395,6 +395,7 @@ public final class RunSelfTest {
             Vec3 at = new Vec3(boss.getX(), centre.y, boss.getZ()).add(out);
             run.teleport(me(), at, 0);
         });
+        PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
         PlaygroundSelfTest.holdUse = true;
         waitTicks(12);
@@ -416,7 +417,7 @@ public final class RunSelfTest {
         waitTicks(28);
         quick("r3_hanging");
         PlaygroundSelfTest.holdUse = false;
-        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(7);
         Vec3 off = on(() -> me().position().subtract(boss.position()));
         PlaygroundSelfTest.holdUse = true;
@@ -438,8 +439,14 @@ public final class RunSelfTest {
 
     private static void hooks(Run run, LiveSite site, java.util.function.Predicate<Site.Hook> which) {
         act(() -> server.tickRateManager().setTickRate(20));
-        for (Site.Hook hook : site.site.hooks) {
-            if (!which.test(hook)) continue;
+        // Small landings are crossed twice: hanging to a rest, then letting go at full speed and braking.
+        List<Site.Hook> fast = site.site.hooks.stream().filter(which).filter(h -> h.id().equals("island") || h.id().equals("mast")).toList();
+        List<Site.Hook> all = new ArrayList<>(site.site.hooks.stream().filter(which).toList());
+        int once = all.size();
+        all.addAll(fast);
+        for (int n = 0; n < all.size(); n++) {
+            Site.Hook hook = all.get(n);
+            boolean early = n >= once;
             // From a platform: when it is where the level has it.
             Site.Body under = site.site.bodies.values().stream().filter(b -> carries(b, BlockPos.containing(hook.from()).below())).findFirst().orElse(null);
             if (under != null) {
@@ -468,11 +475,26 @@ public final class RunSelfTest {
                 PlaygroundSelfTest.holdUse = false;
                 waitTicks(first ? 0 : 9);
                 PlaygroundSelfTest.holdUse = true;
+                if (early) {
+                    until("the pull to " + hook.id(), 100, () -> com.killclaude.items.tool.HookMotion.chest(me()).distanceTo(at.get()) < 4);
+                    PlaygroundSelfTest.holdUse = false;
+                    PlaygroundSelfTest.aimAt = null; // or it turns round as it flies past, and back is forward
+                    PlaygroundSelfTest.holdBack = true;
+                    until("landing from " + hook.id(), 100, () -> me().onGround());
+                    PlaygroundSelfTest.holdBack = false;
+                    waitTicks(5);
+                    continue;
+                }
                 waitTicks(on == null ? 34 : 60);
                 act(() -> {
                     double left = com.killclaude.items.tool.HookMotion.chest(me()).distanceTo(at.get());
                     check(left < 2.4, "hook " + hook.id() + ": " + String.format("%.1f", left) + " short of anchor " + anchor.toShortString());
                 });
+                if (on != null) {
+                    // Hanging, so no waiting for the view to settle.
+                    RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", "hook_" + hook.id() + ".png");
+                    waitTicks(8);
+                }
                 first = false;
             }
             PlaygroundSelfTest.holdUse = false;
@@ -483,7 +505,7 @@ public final class RunSelfTest {
                 boolean there = Math.abs(stands.y - hook.land().getY()) < 1.1 && stands.subtract(Vec3.atBottomCenterOf(hook.land())).horizontalDistance() < 5
                         || !site.site.volume.isOpen(hook.land().getX(), hook.land().getY() - 1, hook.land().getZ()) && SableBridge.bodyUnder(me()) != null;
                 check(there, "hook " + hook.id() + " ends at " + stands + ", not at " + hook.land().toShortString());
-                log("  hooked across {}, standing at {}", hook.id(), stands);
+                log("  hooked across {}{}, standing at {}", hook.id(), early ? " letting go early" : "", stands);
             });
         }
         act(() -> server.tickRateManager().setTickRate(TICK_RATE));

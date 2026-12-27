@@ -6,6 +6,7 @@ Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
+- `docs/BOSSES.md` — the branch bosses and the finale: rules, the set, fights, model briefs
 - `docs/FIRST_PLAYABLE.md` — **the current goal:** a single-layer version of the game (Onboarding, two maps, six wings) and what levels, items and weapons each owe it
 - `docs/ROOM_KIT.md` — how levels get built: massing first, sculpting toolkit, layer styles, open fields and buildings, Sable physics pieces, bake and validator, the agent harness. No wall generator
 - `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M2a** level tools, then **M2b** first playable, **M2c** finish Onboarding; leftover M1b and M1c slices run alongside)
@@ -25,6 +26,7 @@ design decisions there, not only in code:
 ./gradlew roomShots      # real screenshots of baked rooms (-Proom=<id> for one) -> build/room-review/; opens a client
 ./gradlew roomShots -Proom=level:<id>   # the same for a level (plateau, campus, moving_parts, containment, load_test, line_of_sight) -> build/room-review/levels/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
+./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
 ./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
 ./gradlew runData        # the same bake: the mod has no other datagen
 ```

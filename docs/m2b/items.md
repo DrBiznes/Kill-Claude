@@ -15,11 +15,42 @@ COMBAT_AND_ITEMS §2.7, §2.9, §2.10, §3. Code: `items/**`. Numbers live in `I
 | Any other enemy | 2 damage, and you go to it |
 | A loose physics body of mass 3 or less | It comes to you |
 | A heavier body, or a moving platform | You go to it, wherever it has moved to |
+| A boss with a handle (`HookTarget`) | The boss decides: it slips, you go to it, or it comes to you. The mark sits on the handle and shows only while it would hold ([../BOSSES.md](../BOSSES.md) §3) |
 | Any other block | It slips off |
 
-Range 24 blocks, hook 3 blocks a tick, you 1.1 blocks a tick, 60% of your speed kept on letting go,
-at most 3.5 s on one grip. A vanilla dedicated server kicks a player who floats for 4 s, hence the cap.
-Catching a grip gives your air jumps back.
+**Rebuilt 2026-12-27** after james's first playtest: more momentum, easier to use, a real model and a
+better mark. Awaiting playtest.
+
+*Aim.* Range 24 blocks. The hook goes to what the crosshair is on, or else to the nearest thing in a
+cone round it: 9° for an anchor, 5° for an enemy or a loose body, and always within a block's miss up
+close. It flies 5 blocks a tick and, once locked, cannot miss. A press that has caught nothing stays
+live: keep holding and it fires when a target comes into the cone. After a catch the next shot can go
+at once, mid-air; after a miss it waits 5 ticks. `HookAim` decides this for both the mark on the
+screen and the shot.
+
+*The mark* (`HookReticle`). Brackets sit on the target, not on the crosshair, and slide from one to
+the next. Teal takes you there, orange with arrows brings it to you. A small teal dot is every other
+anchor in reach. A grey mark with a number is an anchor that is too far, up to 40 blocks.
+
+*Momentum* (blocks a tick).
+
+| What | How much |
+|---|---|
+| Pull | Starts at 0.6, gains 0.22 a tick, tops out at 1.45 |
+| Sway | Sideways speed you came with bends the path; the movement keys add to it. Up to 0.6 |
+| Letting go | You keep all of it, up to 1.35 flat and 0.95 up. In the playground one pull throws you about 12 blocks past the anchor |
+| Late release | Up to 6 ticks after arriving, letting go still throws you. After that you drop straight down |
+| Jump off | The same with more height (0.6 at least), and it doesn't use up an air jump |
+| Sneak | Just lets go |
+| Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes |
+
+You hang 1.15 blocks under an anchor's grip and just short of it, and flying on takes you under the
+block, never into it. On anything else you stop 1.2 blocks away. At most 3.5 s on one grip: a vanilla
+dedicated server kicks a player who floats for 4 s. A grip gives your air jumps back.
+
+*Look.* The launcher, the grapnel and the chain are built by `art/items/hookshot_model.py`. The hook
+leaves the launcher when it is fired. The chain waves on the way out and is taut on the pull. The view
+widens a little with speed, less with the FOV Effects setting turned down.
 
 It is a **tool**: granted by a wing, never dropped, given back within a second if lost.
 
@@ -87,17 +118,20 @@ what the hook caught and when it ends. Gun effects are transient modifiers on Ir
 attributes, named by id. Item damage goes through the pipeline one proc step deeper, so items do not
 set each other off without end.
 
-Icons are pixel art drawn by `art/items/item_sprites.py`. Edit there and run it again.
+Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py`. Edit there and run it again.
 
 ## Checked, and not checked
 
-- **GameTests** (`dev/ItemGameTests`, 13): hook on an anchor, on stone, on a Token and on a physics
+- **GameTests** (`dev/ItemGameTests`, 14): hook on an anchor, on stone, on a Token and on a physics
   body; tool comes back; every passive and accessory (the gun ones only as far as the attribute: no gun was
   fired);
   Tokens; healing; hearts; loot.
 - **Real client**, `KC_SELFTEST_ONLY=items`: every button of the Items console, a Hookshot ride to an
   anchor, the rope, the Token count, reset.
-- **Not checked:** how any of it feels, sounds, two players, and the full crossing of the range. The hook on a
+- **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
+  and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
+  Hookshot wing, and its two small landings a second time letting go at full speed.
+- **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.
 
 ## Not built

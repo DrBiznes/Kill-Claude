@@ -317,11 +317,31 @@ public class StargazerEntity extends BossEntity implements HookTarget {
     }
 
     @Override
-    public Answer hooked(ServerPlayer player) {
+    public boolean canHook(Player player) {
+        EnemyState state = getEnemyState();
+        return state == EnemyState.STUNNED || offering(state) && wellPlaced(player);
+    }
+
+    @Override
+    public boolean comesToYou() {
+        return round() < 3 && !isDown();
+    }
+
+    @Override
+    public Vec3 aimPoint() {
+        return isDown() ? getBoundingBox().getCenter() : grip();
+    }
+
+    @Override
+    public Answer hooked(ServerPlayer player, boolean marked) {
         EnemyState state = getEnemyState();
         // Down: a quick way over to it.
         if (state == EnemyState.STUNNED) return Answer.REEL;
-        if (!offering(state) || !wellPlaced(player)) {
+        boolean busy = switch (state) {
+            case MOVE, TELEGRAPH, ATTACK, OPEN, RECOVER -> false;
+            default -> true;
+        };
+        if (busy || !marked && !canHook(player)) {
             if (!isFreed() && state != EnemyState.YANKED) {
                 clink();
                 particles(ParticleTypes.WAX_ON, grip(), 12, 0.3);
@@ -335,7 +355,7 @@ public class StargazerEntity extends BossEntity implements HookTarget {
     /** The grip of this round. In the last it is just over the handle, so whoever rides it down ends up on the lid. */
     @Override
     public Vec3 hookPoint() {
-        return round() == 3 ? position().add(0, 3.9, 0) : isDown() ? getBoundingBox().getCenter() : grip();
+        return round() == 3 ? position().add(0, 3.9, 0) : aimPoint();
     }
 
     @Override

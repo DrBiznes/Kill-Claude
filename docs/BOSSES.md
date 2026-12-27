@@ -73,6 +73,11 @@ there: a round floor in three rings over a drop, anchors in the ceiling, the way
 
 - **Hooked right**, it comes flying down the chain (rounds 1 and 2), or you fly to it and ride it down (round 3). It crashes
   and lies open for 7 seconds.
+- **The mark** sits on the eye or handle, and shows only while the hook would hold from where you are: orange when it comes to
+  you, teal in round 3 when you go to it. If the mark was there when you fired, it holds.
+- **Down, it is solid.** You ride it down standing on its lid. When the last piece bursts it pushes you off, so it can lift.
+- **Round 3 asks for level with it, not far above it** (built 2026-12-27): a robot letting go beside it missed four out of
+  five times when it had to be above, because you fall while the hook flies.
 - **Hooked wrong**, the hook clinks off and the right spot flashes.
 - After each round a piece of the box comes off, a few Tokens drop in (they carry ammo and healing), and the next ring of
   floor cracks, then goes. It does nothing for those four seconds.

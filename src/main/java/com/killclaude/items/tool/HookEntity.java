@@ -7,7 +7,6 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.combat.weapon.KitTargeting;
-import com.killclaude.enemy.KcEnemy;
 import com.killclaude.items.ItemModule;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
@@ -15,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,13 +43,15 @@ import org.jetbrains.annotations.Nullable;
  * position is the grip, so the owner's client reels toward wherever a moving platform takes it.
  *
  * <p>Anchors and heavy things (platforms, big enemies) pull the player over. Light bodies and light
- * enemies come to the player. Anything else: the hook clinks off.
+ * enemies come to the player. Anything else: the hook clinks off. Fired at something
+ * {@link HookAim} found, it homes in and cannot miss.
  */
 public final class HookEntity extends Entity {
     public enum Mode { FLYING, REEL_PLAYER, PULL_TARGET, RETURNING }
 
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> ANCHOR = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation ATTACK = KcIds.id("hookshot");
     /** How far past its closest approach the owner may drift before the rope lets go. */
     private static final double SLACK = 4;
@@ -60,6 +62,8 @@ public final class HookEntity extends Entity {
 
     private @Nullable ServerPlayer owner;
     private Vec3 direction = Vec3.ZERO;
+    private @Nullable HookAim.Target target;
+    private boolean caught;
     private double travelled;
     private int attachedTicks;
     private double closest;
@@ -78,11 +82,12 @@ public final class HookEntity extends Entity {
 
     // ---- Per-player API ----------------------------------------------------------------------
 
-    static void fire(ServerPlayer owner) {
+    static void fire(ServerPlayer owner, @Nullable HookAim.Target target) {
         drop(owner);
         HookEntity hook = new HookEntity(ItemModule.HOOK_ENTITY.get(), owner.level());
         hook.owner = owner;
         hook.direction = owner.getLookAngle();
+        hook.target = target;
         hook.entityData.set(OWNER, owner.getId());
         Vec3 eye = owner.getEyePosition();
         hook.setPos(eye.x, eye.y, eye.z);
@@ -105,7 +110,10 @@ public final class HookEntity extends Entity {
 
     static void jumpedOff(ServerPlayer owner) {
         HookEntity hook = live(owner);
-        if (hook != null && hook.mode() == Mode.REEL_PLAYER) hook.setMode(Mode.RETURNING);
+        if (hook == null || hook.mode() != Mode.REEL_PLAYER) return;
+        hook.setMode(Mode.RETURNING);
+        // Off the rope is a jump off something, not an air jump.
+        MoveServer.refillAirJumps(owner);
     }
 
     /** The button came up. */
@@ -134,6 +142,11 @@ public final class HookEntity extends Entity {
         this.entityData.set(MODE, (byte) mode.ordinal());
     }
 
+    /** It holds an anchor, not an enemy or a body. Works on both sides. */
+    public boolean onAnchor() {
+        return this.entityData.get(ANCHOR);
+    }
+
     /** Works on both sides. */
     public @Nullable Player ownerPlayer() {
         return level().getEntity(this.entityData.get(OWNER)) instanceof Player player ? player : null;
@@ -142,6 +155,7 @@ public final class HookEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER, -1);
+        builder.define(ANCHOR, false);
         builder.define(MODE, (byte) Mode.FLYING.ordinal());
     }
 
@@ -164,6 +178,10 @@ public final class HookEntity extends Entity {
 
     private void fly(ServerLevel level, ServerPlayer player) {
         Vec3 from = position();
+        if (this.target != null) {
+            home(level, player, from, this.target);
+            return;
+        }
         Vec3 to = from.add(this.direction.scale(Math.min(HookMotion.FLY_SPEED, HookMotion.RANGE - this.travelled)));
         BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 blockAt = block.getType() == HitResult.Type.MISS ? null : SableBridge.toWorld(level, block.getLocation());
@@ -174,7 +192,7 @@ public final class HookEntity extends Entity {
             biteEntity(player, target);
         } else if (blockAt != null) {
             setPos(blockAt.x, blockAt.y, blockAt.z);
-            biteBlock(level, player, block);
+            biteBlock(level, player, block.getBlockPos(), block.getLocation(), block.getDirection());
         } else {
             setPos(to.x, to.y, to.z);
             this.travelled += to.distanceTo(from);
@@ -182,19 +200,37 @@ public final class HookEntity extends Entity {
         }
     }
 
-    private void biteBlock(ServerLevel level, ServerPlayer player, BlockHitResult hit) {
-        BlockState state = level.getBlockState(hit.getBlockPos());
-        this.body = SableBridge.bodyAt(level, hit.getBlockPos());
+    /** The line was clear when it was fired, and the flight is over in a few ticks: straight there. */
+    private void home(ServerLevel level, ServerPlayer player, Vec3 from, HookAim.Target target) {
+        LivingEntity enemy = target.entity();
+        if (enemy != null && !enemy.isAlive()) {
+            setMode(Mode.RETURNING);
+            return;
+        }
+        Vec3 to = target.point(level).subtract(from);
+        if (to.length() > HookMotion.FLY_SPEED) {
+            Vec3 next = from.add(to.normalize().scale(HookMotion.FLY_SPEED));
+            setPos(next.x, next.y, next.z);
+        } else if (enemy != null) {
+            biteEntity(player, enemy);
+        } else {
+            biteBlock(level, player, target.pos(), target.grip(), target.face());
+        }
+    }
+
+    private void biteBlock(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 at, Direction face) {
+        BlockState state = level.getBlockState(pos);
+        this.body = SableBridge.bodyAt(level, pos);
         boolean anchor = state.is(HookshotItem.ANCHORS);
         if (!anchor && this.body == null) {
             KitFx.sound(level, position(), SoundEvents.CHAIN_HIT, 0.8f, 1.6f);
             setMode(Mode.RETURNING);
             return;
         }
-        if (anchor) this.anchor = hit.getBlockPos().immutable();
+        if (anchor) this.anchor = pos.immutable();
+        this.entityData.set(ANCHOR, anchor);
         // An anchor always holds, whatever it is mounted on; its grip is the middle of the face that was hit.
-        this.gripPoint = anchor ? Vec3.atCenterOf(hit.getBlockPos()).add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(0.5))
-                : hit.getLocation();
+        this.gripPoint = anchor ? Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)) : at;
         boolean light = !anchor && !KinematicMover.isPlatform(level, this.body)
                 && SableBridge.mass(level, this.body) <= HookMotion.LIGHT_MASS;
         attach(level, player, light ? Mode.PULL_TARGET : Mode.REEL_PLAYER);
@@ -202,7 +238,7 @@ public final class HookEntity extends Entity {
 
     private void biteEntity(ServerPlayer player, LivingEntity target) {
         if (target instanceof HookTarget answers) {
-            HookTarget.Answer answer = answers.hooked(player);
+            HookTarget.Answer answer = answers.hooked(player, this.target != null);
             if (answer == HookTarget.Answer.SLIP) {
                 KitFx.sound(player.serverLevel(), position(), SoundEvents.CHAIN_HIT, 0.8f, 1.6f);
                 setMode(Mode.RETURNING);
@@ -219,8 +255,7 @@ public final class HookEntity extends Entity {
             setMode(Mode.RETURNING);
             return;
         }
-        boolean light = target instanceof KcEnemy enemy && enemy.isLaunchable();
-        attach(player.serverLevel(), player, light ? Mode.PULL_TARGET : Mode.REEL_PLAYER);
+        attach(player.serverLevel(), player, HookAim.isLight(target) ? Mode.PULL_TARGET : Mode.REEL_PLAYER);
     }
 
     private void attach(ServerLevel level, ServerPlayer player, Mode mode) {
@@ -232,6 +267,8 @@ public final class HookEntity extends Entity {
         setPos(grip.x, grip.y, grip.z);
         this.closest = grip.distanceTo(HookMotion.chest(player));
         setMode(mode);
+        this.caught = true;
+        ItemModule.HOOKSHOT.get().caught(player);
         KitFx.particles(level, ParticleTypes.CRIT, grip, 6, 0.1, 0.2);
         KitFx.sound(level, grip, SoundEvents.CHAIN_PLACE, 1.0f, 1.3f);
         KitFx.sound(player, SoundEvents.CHAIN_PLACE, 0.6f, 1.6f);
@@ -288,7 +325,7 @@ public final class HookEntity extends Entity {
         double step = HookMotion.FLY_SPEED * 1.5;
         if (to.length() <= step) {
             discard();
-            ItemModule.HOOKSHOT.get().returned(player);
+            if (!this.caught) ItemModule.HOOKSHOT.get().missed(player);
             return;
         }
         Vec3 next = position().add(to.normalize().scale(step));

@@ -531,7 +531,7 @@
   "killclaude.sign.reset.1": "Boxes stuck?",
   "killclaude.sign.reset.2": "Press this.",
   "item.killclaude.hookshot": "Hookshot",
-  "item.killclaude.hookshot.desc": "Hold RMB to fire and reel in. Let go or jump to drop off. Anchors and heavy things pull you over; light things come to you.",
+  "item.killclaude.hookshot.desc": "Hold RMB to fire and reel in. Let go at speed to be thrown on, or jump off. Anchors and heavy things pull you over; light things come to you.",
   "item.killclaude.hotfix": "Hotfix",
   "item.killclaude.hotfix.desc": "Hold RMB: heals 2.5 hearts at once.",
   "item.killclaude.patch": "Patch",

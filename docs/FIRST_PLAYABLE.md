@@ -151,7 +151,7 @@ Design calls made while building. All are easy to change.
 | The Greenhouse is flooded and drained | Three valves, each raises the water | Draining can strand a player |
 | Host Tower lifts | They take you there at once, like the wing lifts | A moving lift through a 90-block tower was not worth the wait |
 | Campus: 10 points of interest | 12, about 60% live per run | |
-| Line of Sight ends in a room whose floor falls away | You fight three waves on that floor first. Then it goes, ring by ring from the outside, and you leave by the ceiling anchors. Falling puts you back on the entrance ledge | The floor has to matter before it is worth losing. The Hookshot stays with you for the rest of the run |
+| Line of Sight ends in a room whose floor falls away | A boss, **the Stargazer** ([BOSSES.md](BOSSES.md) §3): hook it down three times, and a ring of floor goes each round. You leave by the ceiling anchors. Falling puts you back on the entrance ledge | james asked for the Hookshot to run through the whole fight (2026-12-27). The Hookshot stays with you for the rest of the run |
 | Shop | A place for it, no shop | M3 |
 | Shrine | The Reroll Shrine block, priced in Tokens | Built by the weapons work |
 
@@ -173,4 +173,5 @@ wing do not have alternates yet.
 4. The Campus: is crossing it fun or a walk? Do the zip lines and launch pads land you well?
 5. Line of Sight: is going from anchor to anchor fun, or is letting go and firing again too fast?
 6. Fights: too few, too many, or too long? Token, Cursor and Spinner carry the whole layer.
-7. Frame rate on the Campus with your usual shaders and view distance.
+7. The Stargazer: do you work out where to hook it by yourself, and is round 3 (from the air) exciting or annoying?
+8. Frame rate on the Campus with your usual shaders and view distance.

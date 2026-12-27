@@ -68,9 +68,9 @@ public abstract class BossEntity extends KcEnemyEntity {
 
     // ---------------------------------------------------------------- rounds
 
-    /** The round being fought, from 1. */
+    /** The round being fought, from 1. Works on both sides. */
     public int round() {
-        return this.round;
+        return level().isClientSide ? Math.min(ROUNDS, piecesLost() + 1) : this.round;
     }
 
     /** How many pieces have come off. Synced. */
