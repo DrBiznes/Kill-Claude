@@ -68,7 +68,7 @@ inventory become a container.
   zone in full**, so nobody races a teammate.
 - A coin stack taken from a chest is banked for the player who took it.
 
-**Passives.** Carried anywhere in the inventory, stack to 16, and every copy counts in full.
+**Passives.** Carried anywhere in the inventory, stack to 64, and every copy counts in full.
 
 | Item | Rarity | Per copy |
 |---|---|---|
@@ -84,7 +84,7 @@ inventory become a container.
 | Retry | Uncommon | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits (+50% damage per extra copy) |
 
-**Accessories.** The same, but each extra copy is worth 70% of the one before.
+**Accessories.** The same, and they stack in a slot the same way, but each extra copy is worth 70% of the one before.
 
 | Item | Rarity | Effect |
 |---|---|---|

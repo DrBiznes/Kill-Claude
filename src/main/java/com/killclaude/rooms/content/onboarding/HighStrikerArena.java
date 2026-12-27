@@ -38,7 +38,7 @@ final class HighStrikerArena {
         BlockPos wool = site.wools.get("drop_tower");
         List<BlockPos> cage = new ArrayList<>();
         for (BlockPos at : BlockPos.betweenClosed(wool.offset(-1, -1, -1), wool.offset(1, 1, 1))) {
-            if (at.getX() != wool.getX() || at.getZ() != wool.getZ() || at.getY() > wool.getY()) cage.add(at.immutable());
+            if (!at.equals(wool) && s.v.isAir(at.getX(), at.getY(), at.getZ())) cage.add(at.immutable());
         }
         site.doors.put("cage_drop_tower", new Site.Door("cage_drop_tower", cage, Blocks.WAXED_COPPER_GRATE.defaultBlockState(), true));
         for (BlockPos at : cage) s.set(at.getX(), at.getY(), at.getZ(), Blocks.WAXED_COPPER_GRATE);

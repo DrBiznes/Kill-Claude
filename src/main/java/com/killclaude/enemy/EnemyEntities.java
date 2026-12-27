@@ -8,7 +8,9 @@ import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
+import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
+import com.killclaude.enemy.boss.TutorialEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -71,6 +73,16 @@ public final class EnemyEntities {
                     .sized(2.6f, 5.6f).eyeHeight(1.4f).fireImmune().clientTrackingRange(10).updateInterval(1)
                     .build(KcIds.GARDENER.toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<TutorialEntity>> TUTORIAL = ENTITY_TYPES.register(KcIds.TUTORIAL.getPath(),
+            () -> EntityType.Builder.of(TutorialEntity::new, MobCategory.MISC)
+                    .sized(3.4f, 5.0f).eyeHeight(4.2f).fireImmune().clientTrackingRange(10).updateInterval(1)
+                    .build(KcIds.TUTORIAL.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KeeperEntity>> KEEPER = ENTITY_TYPES.register(KcIds.KEEPER.getPath(),
+            () -> EntityType.Builder.of(KeeperEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.9f).eyeHeight(0.6f).fireImmune().clientTrackingRange(10)
+                    .build(KcIds.KEEPER.toString()));
+
     // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
     // the flight itself from the spawn packet and is never snapped by position corrections.
     public static final DeferredHolder<EntityType<?>, EntityType<EnemyProjectileEntity>> ENEMY_PROJECTILE = ENTITY_TYPES.register(KcIds.ENEMY_PROJECTILE.getPath(),
@@ -124,6 +136,17 @@ public final class EnemyEntities {
                 .add(Attributes.MAX_HEALTH, GardenerEntity.HP_PER_ROUND * BossEntity.ROUNDS)
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 64)
+                .build());
+        event.put(TUTORIAL.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, TutorialEntity.HP_PER_ROUND * BossEntity.ROUNDS)
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 64)
+                .build());
+        event.put(KEEPER.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20)
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
                 .add(Attributes.FOLLOW_RANGE, 64)
                 .build());
         event.put(SPINNER.get(), Mob.createMobAttributes()

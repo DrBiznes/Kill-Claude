@@ -524,8 +524,9 @@ Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of th
 
 The world's own greeter, who told every new arrival what to press. Now the Keeper is locked inside it, and you can see them through a window.
 
-**The room:** the finale arena (layers/onboarding/TERRAIN.md §4): a round floor with four piers. The fight needs only a middle, a radius and
-the piers, so any final exam will do for it. It takes the slot of the four waves.
+**The room:** the finale arena (layers/onboarding/TERRAIN.md §4): a round floor with four piers. You ring the bell twice,
+ride the island down, and it drops in when the gates open. The fight needs only a middle, a radius and the piers, so any final exam will do for it.
+It takes the slot of the four waves.
 
 **It gives lessons.** Rounds 1 and 2 each repeat the lesson of a branch you finished, in the order you finished them. A bright part shows on it, or a
 prop rises from the floor. Round 3 is always the first lesson anybody gets, double jump and hit, so nobody can be missing something for it. If you finished
@@ -535,10 +536,10 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 |---|---|---|
 | Line of Sight | Reaches up, the handle on its back glows | Hook the handle from behind and it is pulled over |
 | Containment | Runs at you, 1.1 s line | Let it run into a pier |
-| Moving Parts | The floor plate under it turns it round and round | Hit the coupling on its back as it comes past |
-| Load Test | Throws crates | Push a crate onto the lit plate; it reaches for it and tips over |
-| Drop Tower | Holds out its pad | Land on it from a pier or higher |
-| Greenhouse | Two valves rise by the piers | Turn both. A spout comes up beside it: ride it and hit its lamp from the air |
+| Moving Parts | Turns round and round and shoots to the front and the sides, never to the back | Hit the coupling on its back as it comes past |
+| Load Test | Two crates and a lit plate appear | Push a crate onto the plate; it runs there, reaches for it and tips over |
+| Drop Tower | Gusts blow up beside the piers. They carry you most of the way to it, and it stands still while you are in the air | Come down on its bell, from a gust or from a pier |
+| Greenhouse | Two valves rise | Turn both within 12 s. A spout comes up beside it: ride it and hit it from up there |
 | Round 3, for everybody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks |
 
 | Attack | Telegraph | What it does | Answer |
@@ -550,8 +551,13 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 **What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
 is painted on the floor never lies.
 
-**The end.** The last hit opens the window's door and the Keeper climbs out. The Tutorial is itself again and says hello to you by name.
+**The end.** The last hit opens the window's door and the Keeper climbs out, waves, and walks up the steps towards the Host Tower while the run ends. The Tutorial is itself again and says hello to you by name.
 Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
+
+**How it is built.** `TutorialEntity` against its `Arena`; `TutorialArena` puts everything a lesson needs on the floor and takes it away again, so a
+level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
+for the fight. With Line of Sight finished, anybody who has lost the Hookshot gets it back. Practice:
+`killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every lesson between them.
 
 ## 16. Model brief: The Tutorial
 

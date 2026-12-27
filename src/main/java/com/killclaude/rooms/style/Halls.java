@@ -24,7 +24,9 @@ public final class Halls {
     private Halls() {}
 
     /** A loose object's stand-in block and weight: the same in every room, so players know it at a glance. */
-    private static final double CRATE_MASS = 0.5, DECK_MASS = 100;
+    /** Light enough to push by walking into it. */
+    public static final double CRATE_MASS = 0.5;
+    private static final double DECK_MASS = 100;
 
     @FunctionalInterface
     public interface Ribs {

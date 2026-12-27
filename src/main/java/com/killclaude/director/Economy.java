@@ -19,6 +19,9 @@ public final class Economy {
     // The shop: you see what you get, so one thing costs about what a small or large chest does.
     public static final int SHOP_WEAPON = 20, SHOP_ITEM = 15, SHOP_OTHER = 10;
 
+    // The canteen: food is a small tax and never the reason to skip a chest. A branch pays about 100.
+    public static final int BREAD_PRICE = 2, STEAK_PRICE = 4, CARROT_PRICE = 6;
+
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 16;
 
