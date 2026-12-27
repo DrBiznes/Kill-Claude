@@ -1,6 +1,7 @@
 package com.killclaude.client.hud;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.net.HudPayload;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
@@ -36,6 +37,11 @@ final class DifficultyFace {
         return HudState.hud().difficulty() > 0;
     }
 
+    /** Under the minimap, or in the corner without one. */
+    static int top() {
+        return Minimap.bottom(MARGIN);
+    }
+
     static void render(GuiGraphics g) {
         HudPayload hud = HudState.hud();
         if (hud.difficulty() <= 0) {
@@ -50,7 +56,7 @@ final class DifficultyFace {
             mood = current;
         }
         float jump = Math.min(1, (now - since) / (float) HOP_MS);
-        int x = g.guiWidth() - MARGIN - WIDTH, y = MARGIN;
+        int x = g.guiWidth() - MARGIN - WIDTH, y = top();
         Ui.panel(g, x, y, WIDTH, HEIGHT, jump < 1 && now / 90 % 2 == 0 ? Ui.IVORY : Ui.EDGE);
 
         int dx = 0, dy = 0;

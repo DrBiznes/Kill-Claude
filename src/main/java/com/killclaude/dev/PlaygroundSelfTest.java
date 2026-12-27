@@ -94,7 +94,7 @@ public final class PlaygroundSelfTest {
         if (finished) return;
         MinecraftServer server = event.getServer();
         ServerPlayer player = server.getPlayerList().getPlayers().stream()
-                .filter(p -> Playground.isPlayground(p.level()) || p.level().dimension() == KcIds.RUN).findFirst().orElse(null);
+                .filter(p -> Playground.isPlayground(p.level()) || p.level().dimension() == KcIds.RUN || com.killclaude.world.hub.Hub.isHub(p.level())).findFirst().orElse(null);
         if (player == null) return;
         if (!started) {
             started = true;
@@ -134,9 +134,19 @@ public final class PlaygroundSelfTest {
             chairlift(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=hub: the buttons that lead to both hubs, and the one that leads back.
+        if ("hub".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            hub(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=hookshot: the Hookshot range, with the marks, the model and a full crossing.
         if ("hookshot".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             hookshot(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=enemies: the Token, Cursor and Spinner posed side by side, then each one attacking and dying, close-up shots.
+        if ("enemies".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            enemies(buttons);
             return;
         }
         // KC_SELFTEST_ONLY=spells: every spell in the pool, cast at living targets, close-up shots.
@@ -308,7 +318,8 @@ public final class PlaygroundSelfTest {
         for (Board board : PlaygroundBuilder.layout().boards()) {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
-                if (b.command().contains("killclaude run ")) continue;
+                // These leave the playground.
+                if (b.command().contains("killclaude run ") || b.key().equals("claude/run")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);
@@ -337,6 +348,32 @@ public final class PlaygroundSelfTest {
         press(buttons, "chairlift/terraces", 400);
         then(5, player -> KillClaude.LOGGER.info("[selftest] {} the button leads to {} {}", player.level().dimension() == KcIds.RUN ? "ok" : "FAIL",
                 player.level().dimension().location(), player.position()));
+    }
+
+    /** Each button of the hub's board: the right version, and the green button home. */
+    private static void hub(Map<String, PlacedButton> buttons) {
+        for (String key : new String[] {"before", "after", "win"}) {
+            BlockPos front = buttons.get("hub/" + key).buttonPos();
+            view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+            press(buttons, "hub/" + key, 100);
+            if (key.equals("win")) {
+                inHub(KcIds.HUB_BEFORE, key);
+                then(80, player -> {});
+            }
+            inHub(key.equals("before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
+            then(60, player -> {
+                BlockPos back = com.killclaude.rooms.content.hub.HubPlan.DEV_RETURN;
+                player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
+            });
+            then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the hub to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
+                    player.level().dimension().location()));
+        }
+    }
+
+    private static void inHub(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> which, String key) {
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} hub button {} leads to {}", player.level().dimension() == which ? "ok" : "FAIL",
+                key, player.level().dimension().location()));
     }
 
     /** Shoots at each arrangement of targets, and checks that they measure and survive it. */
@@ -395,6 +432,54 @@ public final class PlaygroundSelfTest {
         press(buttons, "fight/safe", 5);
         press(buttons, "fight/elite", 5);
         press(buttons, "fight/group", 5);
+    }
+
+    /** The small enemies as a player sees them: standing still from the front, the back and 20 blocks away, then in a fight. */
+    private static void enemies(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "fight/safe", 5);
+        double floor = Playground.STAND_Y;
+        then(20, player -> {
+            for (int i = 0; i < 5; i++) pose(player, com.killclaude.enemy.EnemyEntities.TOKEN.get(), -1.9 + i * 1.2, 0, -17.2);
+            pose(player, com.killclaude.enemy.EnemyEntities.CURSOR.get(), 2.0, 0.5, -15.8);
+            pose(player, com.killclaude.enemy.EnemyEntities.SPINNER.get(), -1.0, 0, -15.8);
+        });
+        view(50, 0.5, floor, -20.5, 0, 16, false);
+        view(45, 0.5, floor, -12.5, 180, 22, false);
+        view(45, 0.5, floor, -36.5, 0, 3, false);
+        press(buttons, "fight/clear", 5);
+        for (String kind : new String[] {"token", "cursor", "spinner"}) {
+            KcEnemy[] one = {null};
+            then(5, player -> {
+                player.setGameMode(GameType.ADVENTURE);
+                player.teleportTo(player.serverLevel(), 0.5, floor, -20.5, 0f, 0f);
+                var e = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(KcIds.id(kind)).create(player.serverLevel());
+                e.moveTo(0.5, floor, kind.equals("token") ? -14.5 : -16.0, 180, 0);
+                player.serverLevel().addFreshEntity(e);
+                one[0] = (KcEnemy) e;
+                closeUp = true;
+            });
+            for (int i = 0; i < 50; i++) {
+                then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
+            }
+            then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
+                    KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 5000)));
+            then(20, player -> {
+                closeUp = false;
+                check("enemies: " + kind + " dies", !((Entity) one[0]).isAlive(), "");
+            });
+            press(buttons, "fight/clear", 5);
+        }
+        press(buttons, "fight/safe", 5);
+    }
+
+    private static void pose(ServerPlayer player, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, double x, double up, double z) {
+        var e = type.create(player.serverLevel());
+        e.moveTo(x, Playground.STAND_Y + up, z, 180, 0);
+        e.yHeadRot = e.yBodyRot = 180;
+        e.setNoAi(true);
+        player.serverLevel().addFreshEntity(e);
     }
 
     /** Casts the whole pool (docs/MAGIC.md) at a crowd, through the same input path a player uses, and checks that each one hurt it. */

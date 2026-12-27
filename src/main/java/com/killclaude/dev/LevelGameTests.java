@@ -51,6 +51,16 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** The minimap can't tell a glass roof from the sky: every level with a roof has to say so (HUD_AND_UI §3). */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void minimapLooksInside(GameTestHelper helper) {
+        for (String wing : Wings.sealed()) helper.assertTrue(Levels.get(wing).join().mapInside, wing + " would show its roof on the minimap: set mapInside");
+        Site hub = Levels.get("terraces").join();
+        helper.assertTrue(hub.mapInside(hub.arrivals.get("boss_greenhouse").pos()), "the map shows the Greenhouse's roof");
+        helper.assertTrue(!hub.mapInside(hub.arrivals.get("gate_greenhouse").pos()) && !hub.mapInside(hub.arrivals.get("in").pos()), "the map looks inside out on The Terraces");
+        helper.succeed();
+    }
+
     /** Whatever the seed: three different wings, each with a wool that is really there, and every wing turns up sometimes. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsThreeWings(GameTestHelper helper) {

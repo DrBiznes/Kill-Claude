@@ -3,10 +3,12 @@ package com.killclaude.client.hud;
 import com.killclaude.KcIds;
 import com.killclaude.client.fx.DamageNumbers;
 import com.killclaude.client.fx.ImpactFx;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.net.KcNetwork;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.AdvancementToast;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.item.ItemStack;
@@ -52,9 +54,9 @@ public final class HudClient {
         bus.addListener(RenderTooltipEvent.Color.class, HudClient::tooltip);
         bus.addListener(RenderLevelStageEvent.class, DamageNumbers::render);
         bus.addListener(RenderLevelStageEvent.class, ScreenPoint::capture);
-        // There are no recipes in this game.
+        // No recipes or advancements in this game, and they would cover the map.
         bus.addListener(ToastAddEvent.class, e -> {
-            if (e.getToast() instanceof RecipeToast) e.setCanceled(true);
+            if (e.getToast() instanceof RecipeToast || e.getToast() instanceof AdvancementToast) e.setCanceled(true);
         });
         bus.addListener(ViewportEvent.ComputeCameraAngles.class, ImpactFx::onCameraAngles);
         bus.addListener(ViewportEvent.ComputeFov.class, ImpactFx::onComputeFov);
@@ -70,13 +72,13 @@ public final class HudClient {
         event.registerAbove(VanillaGuiLayers.TAB_LIST, KcIds.id("party_list"), CombatHud::renderPartyList);
     }
 
-    /** Vanilla's effect icons start in the corner the difficulty stands in: they go under it. */
+    /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. */
     private static void makeRoom(RenderGuiLayerEvent.Pre event) {
         if (!event.getName().equals(VanillaGuiLayers.EFFECTS)) return;
         event.getGuiGraphics().pose().pushPose();
-        if (CombatHud.active(Minecraft.getInstance()) && DifficultyFace.shown()) {
-            event.getGuiGraphics().pose().translate(0, DifficultyFace.MARGIN + DifficultyFace.HEIGHT + 1, 0);
-        }
+        if (!CombatHud.active(Minecraft.getInstance())) return;
+        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
+        event.getGuiGraphics().pose().translate(0, down, 0);
     }
 
     private static void madeRoom(RenderGuiLayerEvent.Post event) {

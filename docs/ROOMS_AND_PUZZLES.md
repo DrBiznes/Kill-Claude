@@ -39,6 +39,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Mountain shrine | One, in view of the finale arena |
 | Shop, Reroll Shrine | One of each, near the middle |
 | Food shop | Cheap, in every layer (**Decided**, james, 2026-12-27) |
+| A shopkeeper | **Every shop is staffed** by a small Claude (**Decided**, james, 2026-12-27), with set lines and no live calls. Leave them a place behind the counter: room to stand and turn, a clear view of the goods and of whoever comes in. What they do: AI_DIRECTOR, "The shopkeeper" |
 | Secrets | Spots only a move gets you to, with the high-level chests (§2d). Also a Heart Piece, a bonus objective, easter eggs |
 
 **Rules**
@@ -47,8 +48,10 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 - **It has height, routes and cover.** No flat plain with boxes on it. No spot is more than about 40 blocks from something.
 - **It is quick to cross.** From the middle to an edge in about 25 seconds at a sprint, less with a zipline, a launch pad or a shuttle.
 - **Edges are nature:** cliffs, void, water. Never an invisible wall where another edge would do.
+- **Claude is still building it** (**Decided**, james, 2026-12-27): a few works in progress, tidy and half done (ROOM_KIT §3c).
 - **Something big moves,** and it is a physics body (§5a).
-- Players may split up here. They come together for a branch and for the finale (§3a).
+- **One feature with a custom model that only this world has,** and that you use, like the chairlift (**Decided**, ROOM_KIT §4f).
+- Players may split up here. They come together for a branch and for the finale (§3a). The party is all here or all in one branch.
 
 ### 2b. Branches
 
@@ -60,11 +63,12 @@ cavern. There is no longer a choice between "hub" and "open" layers.
   the boss. The one item a branch hands out is the tool it teaches, and that stays in the branch (COMBAT §2.7).
 - At least one fight and at least one room without enemies in every branch.
 - At least one room where physics matters without a tool.
+- **Something for the live director:** what he sees, two to four things he may change, a place to speak (dev/ORCHESTRATION §3a).
 
 | Build | What it is |
 |---|---|
-| **Sealed** | A chain of rooms with no outside, standing somewhere out of sight. Its entrance in the main area is a building front, a cave, a lift. Windows show a lit scene behind the glass, never the real world |
-| **Building** | Stands in the main area. Its outside, its floors and its windows are real |
+| **Sealed** | A chain of rooms with no outside, standing somewhere out of sight. Its entrance in the main area is a building front, a cave, a lift. Plain on purpose: good walls and light, no decoration of its own (**Decided**, ROOM_KIT §3c) |
+| **Building** | Stands in the main area. Its outside, its floors and its windows are real. Full detail |
 
 | Kind | What it is |
 |---|---|
@@ -139,15 +143,17 @@ power up items that people can unlock. so we rely on those and we can place some
 
 1. Layer 1 is Onboarding. The others are drawn from the pool without repeats. Layer 4 gets the hijack pass (§8).
 2. Three branches open per layer. Code filters first: not the same three as last run, at least one building if the world has
-   any. Then the Director picks, or a weighted random without a model (AI_DIRECTOR §4). Today it is plain random (`layout/Wings.deal`).
+   any. Then the Director picks, or a weighted random without a model (AI_DIRECTOR §4 and dev/DIRECTOR_HARNESS §6). Today it is plain random (`layout/Wings.deal`).
 3. The seed picks chest spots, enemy mixes and the big chest's move.
 4. A game test deals many seeds and checks that every layer gets three branches that can be finished.
 
 ### 3a. The party gate
 
-- A branch's entrance stays shut until every party member stands in it. Ghosts count. Everyone sees **"Waiting for players 2/3"**.
-- The finale starts the same way.
-- The way back out of a branch is open to anyone.
+The rules are in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), with a list of **what they mean for a branch**. In short:
+
+- **The host leads** (**Decided**, james, 2026-12-27). Standing in the door starts a countdown everyone sees, stepping away stops it, and at zero the whole party goes. Out of a branch the same way.
+- It counts for every branch, also those that stand on the map, and for the finale.
+- **The dead come back at the boss fight and when the branch is cleared** (**Decided**), not after each room. So a branch takes about five minutes and has a safe place before its boss.
 
 ### 3b. Entrances (Proposed)
 
@@ -169,7 +175,7 @@ power up items that people can unlock. so we rely on those and we can place some
 1. One idea per room. Solvable in 1–3 minutes once understood.
 2. The room resets cleanly: a reset button is always reachable, and no state can be made unsolvable.
    Reset also removes blocks players placed with the Build Kit and restores the room's buildable blocks.
-3. Every puzzle has a **combat pressure variant** for Act 2 (same puzzle, enemies trickling in).
+3. Every puzzle has a **combat pressure variant** for the hijacked layer (same puzzle, enemies trickling in).
 4. Hints only come when a player asks Claude in chat. Each room has two authored hint tiers (a nudge, then a clearer pointer); Claude rephrases them in character. No hint ever states the solution, and nothing prompts players to ask.
 5. Ghost players see extra information, so death still contributes.
 6. Co-op puzzles must be solvable solo (Weight Cube or a timer stands in for the second player).
@@ -259,15 +265,15 @@ body push it (we apply the impulse; Sable alone doesn't).
 
 Its branch may bring its own Charge Cells: grab one and throw it into a socket.
 
-Act 2 corrupts them: the Diff room has a third copy that lies, the note blocks play slightly wrong,
+The hijacked layer corrupts them: the Diff room has a third copy that lies, the note blocks play slightly wrong,
 a Layer 1 room is stamped upside down with the door on the ceiling.
 
 ## 6. Combat room design rules
 
 - Each arena has a shape idea: pit, pillars, ring, two-level, corridor. Cover matters because there is no dodge.
 - Spawn markers are authored; the **Pacer** (plain code, AI doc §2) fills them from a threat budget
-  set by layer, difficulty and party size, and times the waves by how the party is doing. Claude can
-  bias the mix but not the budget.
+  set by layer, difficulty and party size, and times the waves by how the party is doing. Claude changes a
+  fight only with a card you can see (AI_DIRECTOR §4), and never past the cap.
 - **Supply spots,** not chests: ammo and healing on side routes and before the boss (§2b). In the main area, put some chests off the obvious route,
   behind a waterfall or round a corner, and the best ones in secrets (§2d). Exploring pays.
 - **Spawner Hall.** Instead of waves, 2–4 spawner constructs keep producing enemies until they are
@@ -296,7 +302,7 @@ Tool Use.
 - **Enemies on moving ground.** Ground-walking AI on moving sub-levels is a risk. Until it's
   proven, moving-platform arenas use flyers and turrets (Cursor, Spinner) on the platforms, and
   walkers only on fixed ground.
-- **Act 2.** The Director can trigger a set-piece event in authored arenas:
+- **On the hijacked layer** the director can trigger a set-piece event in authored arenas:
   - a section of floor detaches and falls,
   - gravity briefly weakens,
   - every loose object gets a shove.
@@ -305,8 +311,7 @@ Tool Use.
 
 ## 7. Special rooms
 
-- **The Exit (fake):** the largest, prettiest room in the game. Built to look like an ending.
-- **Wildcard rooms:** authored shells with a live AI element. Listed in the AI doc.
+- **Wildcard rooms:** authored shells with a live AI element. Listed in AI_DIRECTOR §9.
 - **Secret rooms:** §2d. Some unlock challenges or hold a bonus objective.
 - **Signs and books.** Hints, jokes and lore are vanilla signs and written books, CTM style. The text
   is authored and Claude may rephrase it in character, but it never gives a solution (rule 4).

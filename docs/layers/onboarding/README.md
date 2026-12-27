@@ -20,7 +20,7 @@ face follows the nearest player. Six branch entrances stand in a ring around it,
 | Combat shrine | The first lawn, before any branch | Radius 11. A few plain chests within reach, so its money can be spent at once |
 | Monument | An island in the middle of the lake | A garden sundial. Its flower beds take the colour of each wool |
 | Finale arena | **The lake bed** | The party starts the finale at the sundial once two wools are in. The lake drains, the island goes, and The Tutorial climbs out |
-| Mountain shrine, shop, Reroll Shrine, big chest | The lake shore | The mountain shrine in view of the arena |
+| Mountain shrine, shop, Reroll Shrine, big chest | The lake shore | The mountain shrine in view of the arena. The shop and the canteen each get a shopkeeper behind the counter (ROOMS §2a), not built yet |
 | Chests | 16 spots: plain, a detour, or hidden | More than a run uses. The dearer ones are harder to reach |
 | Branch entrances | The ring | Below |
 
@@ -41,8 +41,11 @@ and add a site's id to `Terraces.BUILT` when its building is in.
 - **What stays:** how they play. james liked it. Layouts may change where that makes them look or play better (**Decided**).
 - **What changes:** palette, pillars, trim, light, a boss arena at the end, and no more item chests.
 - Any branch can be a party's first. So none may need the Hookshot, or a move from the big chest.
+- **The biome becomes a normal one** (**Decided**, james, 2026-12-27; ROOM_KIT §2f), for The Terraces and for its four sealed branches. Our own `terraces.json` goes, and what it gave the look (a warm haze,
+  this green, this water) is found again in the blocks and in `RunSky`. It must look as good as now: compare pictures. The rules for spawning, weather and freezing come first, or the first chunk has sheep on it.
 - **The Hookshot** is kept for the rest of the run in the playtest two build. After it, it **stays in Line of Sight** (**Decided**, james, 2026-12-27; COMBAT §2.7),
   and secrets opened by the big chest's moves take its place in the main area (ROOMS §2d).
+- **No more detail in the four sealed branches** (**Decided**, james, 2026-12-27; ROOM_KIT §3c). What stands there stays. The Drop Tower, the Greenhouse, the fronts and the main area keep theirs, with the works in progress and the scaffolding: Claude is still building.
 - Until a boss is finished its arena keeps the old wave fight.
 
 ## 3. The finale: The Tutorial

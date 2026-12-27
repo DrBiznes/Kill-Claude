@@ -39,6 +39,7 @@ public final class LineOfSight {
 
     public static Site build() {
         Site site = new Site("line_of_sight", new BlockPos(1024, 112, 1152), 0x51647L);
+        site.mapInside = true;
         Sculpt s = site.sculpt;
         s.look = Looks.OBSERVATORY;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.line_of_sight");

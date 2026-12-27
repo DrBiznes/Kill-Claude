@@ -40,8 +40,10 @@ public final class KillClaude {
         com.killclaude.rooms.lift.LiftModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
+        com.killclaude.run.MapFeed.init();
         com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
+        com.killclaude.ai.Directors.init();
         com.killclaude.dev.RunSelfTest.init();
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);

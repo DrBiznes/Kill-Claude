@@ -20,7 +20,9 @@
   - Every call goes through `physics/SableBridge`.
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
+- **Diorama** (client only) draws the minimap ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
+- **Sound Physics Remastered** (planned, client only): installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys are the allowed exception (COMBAT §2).
 - Mod id: `killclaude`.
@@ -40,7 +42,7 @@
 | `items` | Passive item registry, proc handlers |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: intensity, wave timing, pickup and loot rolls (AI_DIRECTOR §2). Plain code, no model calls |
-| `ai` | *Not built.* Providers, prompt builders, schemas (including Pacer knobs), budgets, fallbacks, memory, personas |
+| `ai` | *Not built.* Providers, prompt builders, the page he reads, his cards, checks, budgets, the stand-in, memory, personas |
 | `meta` | *Mostly not built.* Unlocks, challenges, per-player save data |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
@@ -70,7 +72,7 @@
 - `killclaude:lobby` — the invite lobby.
 - `killclaude:run` — void world the levels are stamped into, a slice per tick, before the party arrives (ROOM_KIT §1). One active run per server.
 - `killclaude:playground` and `killclaude:arena` — for testing.
-- The hub gets its own with the hub work. Until then the playground stands in for it.
+- `killclaude:hub_before` and `killclaude:hub` — the hub before and after the first win ([HUB.md](HUB.md)).
 
 Adventure mode everywhere, no mob spawns of vanilla's own.
 
@@ -81,15 +83,15 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
 - **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
   it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
-  A door with no arrival falls back to the hub, and the hub to the playground, which stands in for it
-  until the hub worlds are built. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
+  A door with no arrival falls back to the hub. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
   which is only written to a brand-new world. In any other world a release build turns players away a
   second after login with a message. A dev build only logs a warning.
 - **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
   menu both follow it.
 - **No compatibility with other mods.** We don't plan for Curios, backpacks or outside gear. Iron's Arms' modifier screen is closed everywhere.
-- The playground (`runPlayground`) has its own save and skips all of this.
+- **The playground has its own save,** `saves/kc_playground`, and skips all of this. The menu's Playground button and `runPlayground` open the same one.
+  Ask `Playground.owns(server)` which of the two a world is, never `Playground.DEV_MODE`: that only says the client was started with `runPlayground`.
 - **Entering a run:** snapshot inventory, armour, offhand, XP, health, hunger, effects → player data
   attachment → clear → give run kit. The run inventory is a full vanilla inventory (hotbar, main,
   armour, offhand) that players use freely. The hub state is put back on leaving the run by any route
@@ -209,23 +211,29 @@ for the next layer have to be found close to the origin (§5b).
 
 ## 7. AI integration (not built, except the Pacer)
 
-- All model calls run on a worker pool, never on the server tick thread. Hard timeouts (Voice 4 s, Director 15 s).
-- Director calls happen during natural pauses (layer transitions) and are requested early so the result is ready.
-- Every call has a rule-based fallback returning the same schema.
-- **The Pacer is not part of `ai`.** It lives in `director`, runs on the server tick (about once a
-  second), is seeded and deterministic, and never waits on a model. The model only writes knob
-  values, which `director` clamps (AI_DIRECTOR §2).
-- Token usage and estimated spend are tracked per run and written to a log for tuning.
+How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What holds whatever the design:
+
+- Model calls run on their own threads, never on the server tick thread, with hard timeouts, and are asked for early.
+- Every answer has a rule-based stand-in with the same shape.
+- **The Pacer is not part of `ai`.** It lives in `director`, runs on the server tick, is seeded and deterministic, and never waits on a model.
+- `ai` imports the game, never the other way round.
 
 ## 8. Persistence
 
 | Data | Where |
 |---|---|
 | Unlocks, challenge progress, has-won flag | Player data attachment |
-| Claude's memory note per player | Server saved data (world folder) |
+| What Claude remembers about each player | Server saved data (world folder) |
 | Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
 | Hub inventory and state during a run | Player data attachment, flushed on write |
-| Active run state | Memory only; a server restart ends the run and returns players to the hub |
+| Active run state | Memory only, today; a server restart ends the run and returns players to the hub |
+
+### 8a. Saving a run
+
+**Facts, not the world:** the seed builds the same levels again, and the save adds what the party did in them. One file in the host's save folder, code in `run/save`. How it is stored and what a new chest, shrine
+or branch has to do: [dev/SAVING.md](dev/SAVING.md). What players get: GAME_DESIGN §2.4a.
+
+The director saves his choices, his plan, the cards he has played and what he has spent of the run's limit. On coming back he is not asked, or paid, again for what he already chose. Never the key.
 
 ## 9. Milestones
 

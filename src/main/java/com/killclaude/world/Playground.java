@@ -4,10 +4,12 @@ import com.killclaude.KcIds;
 import com.killclaude.playground.PlaygroundBuilder;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -18,13 +20,13 @@ public final class Playground {
     private Playground() {}
 
     /**
-     * Set by {@code gradlew runPlayground} (or {@code -Dkillclaude.dev.playground=true} on a server):
-     * players are sent to the playground when they log in, and the client opens the playground world
-     * by itself.
+     * Set by {@code gradlew runPlayground}: the client opens the playground's save by itself. On a dedicated server
+     * ({@code -Dkillclaude.dev.playground=true}) it makes the server a playground. To ask whether a running world is the
+     * playground's, use {@link #owns}.
      */
     public static final boolean DEV_MODE = Boolean.getBoolean("killclaude.dev.playground");
 
-    /** Save folder of the world the dev client creates and opens. */
+    /** The playground's own save folder. The main menu's Playground button and {@code runPlayground} make and open it. */
     public static final String WORLD_ID = "kc_playground";
 
     /** Ground block Y; the same as the arena floor so arena coordinates work unchanged. */
@@ -34,6 +36,12 @@ public final class Playground {
     /** In the middle of the plaza, north of the arena, facing it. */
     public static final Vec3 SPAWN = new Vec3(0.0, STAND_Y, -46.0);
     public static final float SPAWN_YAW = 0.0f;
+
+    /** Is this the playground's save, and not the game's? Everyone who logs in to it lands in the playground. */
+    public static boolean owns(MinecraftServer server) {
+        if (server.isDedicatedServer()) return DEV_MODE;
+        return server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString().equals(WORLD_ID);
+    }
 
     public static boolean isPlayground(Level level) {
         return level != null && level.dimension() == KcIds.PLAYGROUND;

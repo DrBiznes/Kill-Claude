@@ -91,6 +91,9 @@ Common code never touches the renderer; it has to run on a dedicated server. The
 
 **Without waiting for models:** build it with plain stand-ins that have the right bones, as the bosses do. The real models then drop in.
 
+**For the director** (AI_DIRECTOR §4, "Note on a chest"). He sees which chests stand where, their kind, price and grade, who opened what and what was left behind. He may put a note on one, for one player: it
+leans towards a sort of weapon, or that player sees what is inside. Price, grade, kind and tier odds stay. **The lid needs a place for his note,** on every model. Without him, the stand-in does the same.
+
 ## 6. The models
 
 GeckoLib Animated Model, **Block** type, made in Blockbench. They join the queue in [ENEMIES.md](ENEMIES.md) §8, which has one program and one thread. Each delivery is model and texture first, then animations.
@@ -128,7 +131,7 @@ Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textu
 1. The block entity, per-player state and packets, with stand-ins. Today's three sizes play as before.
 2. The presentation of §4, for one item, several, a stack. Sounds.
 3. Weapon and medical chests, dealing, prices, the 200-seed print-out.
-4. Secrets: `secret(...)` and dealing by move. The spots themselves come from the level thread of ROADMAP §3, so agree on that one call first.
+4. Secrets: `secret(...)` and dealing by move. The spots themselves come from the layer 1 thread (dev/BIG_ROUND §2), so agree on that one call first.
 5. Models as they arrive, supply chest and big chest last.
 
 **Playground:** a row with every kind, free to open and a button that refills it; buttons for "one item", "four items", "a stack", "a Legendary" and "full inventory"; a button that shows

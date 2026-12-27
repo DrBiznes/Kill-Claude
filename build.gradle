@@ -81,7 +81,7 @@ neoForge {
             if (providers.environmentVariable('KC_WORN_SHOTS').isPresent()) {
                 systemProperty 'killclaude.dev.wornShots', 'true'
             }
-            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console. =boards: a look at every board, the weapon range and the enemy lab. =jumps: only the double jump and the jump course.
+            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =enemies: only the Token, Cursor and Spinner. =weapons: only weapon loot and Token Stream. =items: only the items console. =boards: a look at every board, the weapon range and the enemy lab. =jumps: only the double jump and the jump course.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
             }
@@ -108,6 +108,10 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
+            // -Pdirector=stand_in or chaos: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
+            systemProperty 'killclaude.dev.director', (project.findProperty('director') ?: 'off').toString()
+            // -PdirectorLayer=2: he acts as on that layer (docs/AI_DIRECTOR.md §6).
+            systemProperty 'killclaude.dev.director.layer', (project.findProperty('directorLayer') ?: '1').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
@@ -224,6 +228,8 @@ dependencies {
     // natives and sable-companion jar-in-jar, and its POM drags in Create's dev setup.
     implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
+    // Diorama: the minimap (docs/HUD_AND_UI.md §3). Client only, and it does nothing on a dedicated server.
+    implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
@@ -241,6 +247,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             irons_artifice_version_range : irons_artifice_version_range,
             sable_version_range    : sable_version_range,
             e4mc_version_range     : e4mc_version_range,
+            diorama_version_range  : diorama_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

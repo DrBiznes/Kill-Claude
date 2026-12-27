@@ -275,6 +275,15 @@ public final class Site {
     /** Called once when the site is set up for a run. */
     public @Nullable Consumer<LiveSite> onSetup;
 
+    /**
+     * How the minimap looks at the level (docs/HUD_AND_UI.md §3): {@code true} cuts it off just above the player's head and shows only
+     * what they have seen, for anything with a roof; {@code false} looks down from the sky. The level says so because the map can't
+     * tell by itself: most of our roofs are glass.
+     */
+    public boolean mapInside;
+    /** Parts of an open level where the map looks inside all the same: a building big enough to get lost in, a cave. */
+    public final List<AABB> mapInsides = new ArrayList<>();
+
     /** Ground kept free for buildings that are not there yet, or that stand there now. */
     public final List<Plot> plots = new ArrayList<>();
     /** The biome its chunks get: colours of grass, water, sky and haze. Null leaves the dimension's own. */
@@ -315,6 +324,11 @@ public final class Site {
         // The authored state is what the door starts as.
         for (BlockPos p : cells) volume.set(p.getX(), p.getY(), p.getZ(), startsShut ? closed : null);
         return this;
+    }
+
+    /** Whether the minimap looks inside for somebody whose feet are at {@code feet}, in level coordinates. */
+    public boolean mapInside(Vec3 feet) {
+        return mapInside || mapInsides.stream().anyMatch(box -> box.contains(feet.x, feet.y + 0.1, feet.z));
     }
 
     public Site chest(String id, int x, int y, int z, Direction facing, Source source, int tier, @Nullable String after) {

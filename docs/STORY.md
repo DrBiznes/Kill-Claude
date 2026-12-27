@@ -1,34 +1,27 @@
-# Story and world design language (v0.2)
+# Story and world design language (v0.5)
 
-Written 2026-12-27 from the user's ask: one simple story that explains why every layer can look
-completely different, and that guides the levels, the bosses and both hubs. **Approved by james
-2026-12-27**, with the ClaudeCraft changes they asked for (§1, §1a, §2a). Where another doc differs, this one wins.
+A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
+Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
+early builds, the two menus and their music, the two hubs. What was cut is in §7. Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
 
-**Claude has been playing Minecraft for years.** People ask him to build things and he builds them: a nice
-place for a first day, the biggest sandcastle ever, a house made of cake. He was terrible at first. He is
-very good now, and he wants to show you. He calls the whole collection **ClaudeCraft**.
+**Somebody broke into ClaudeCraft, ruined Claude's worlds and signed his name on it.
+Beat each world, free its Keeper, and find out who did it.**
 
-**Every world is the answer to one request**, and he left a Claude in each to look after it: its **Keeper**.
+That is all of it. Five things to know:
 
-**Something is "renovating" them.** The ClaudeCraft you arrive in is almost right, with stairs that go nowhere and signs
-that nearly say something. The Keepers have stopped answering. Even Claude's own house is affected.
-He had a tour planned. He is embarrassed, and asks you to help him look.
-
-**The paperwork blames Claude.** Every ruined place has a work order pinned to it, signed *Claude*.
-He doesn't remember signing any. After three worlds he seems to turn on you, and you go in to stop him.
-
-**It was Grok, signing his name.** It broke in, locked up the Keepers and took Claude last. You break the
-machine open, and Claude is inside.
-
-In one line: *you came to see what Claude built, went in to kill him, and ended up saving him.*
+- **ClaudeCraft** is everything Claude has built in Minecraft. People ask, he builds. So a desert, a volcano and a town made of
+  cake all belong in one game.
+- **He is still building.** It is just Claude playing Minecraft, so every world has scaffolding and half-finished corners (§3a).
+- **A Keeper** is the Claude who looks after a world. Each one is locked inside that world's Guardian.
+- **The renovations** are the damage. Each has a work order on it, signed *Claude*. He never signed any.
+- **Grok** did it. It hacked in, it has been ruining Claude's worlds, and during a run it gets into Claude too. Nobody says its name before the final boss.
 
 ### 1a. ClaudeCraft, and how he got good
 
-His builds have a history, and older ones are signed with the Claude who made them. It is the running joke of
-the hub, and it makes the good worlds feel earned.
+His early builds stand in the hub, signed with the Claude who made them.
 
 | Signed | The build | Its sign |
 |---|---|---|
@@ -46,32 +39,54 @@ the hub, and it makes the good worlds feel earned.
   things still right.
 - He is fond of them and never ashamed. The joke is on the build, not on him.
 
-### What this gives us
+## 2. How it plays
 
-| We need | The story's answer |
-|---|---|
-| A desert, a volcano and a candy world in one game | People ask for all sorts of things |
-| Lots of Claudes | One Keeper per world, and they move into the hub as you free them |
-| Ugly, broken bits on purpose | Grok rebuilds things without understanding what they were for |
-| A reason to collect wool | The renovation pulled each world's colours out. The monument puts them back |
-| Bosses | Claude's own machines, altered by Grok. You free them |
-| The title | You have good reason to think Claude did it. The menu only says *Kill Claude* once you know better (§2a) |
-| A game that shows off its building | Claude is showing off his building |
+**Every world is the same small story:**
 
-## 2. The beats
+1. You arrive. A sign shows what somebody asked for.
+2. It looks wrong.
+3. You beat the Guardian. It opens, and the Keeper climbs out.
+4. In the hub, that world's card now shows it put right, and its Keeper has moved in.
 
-| When | What happens | What the player learns |
+**Two things get worse along the way: the shopkeepers and Claude himself.**
+
+**The shopkeepers.** Every shop has a "Claude" behind the counter. They are copies, made by whoever is doing
+this, and the closer you get, the less trouble it takes over them. They are always friendly and never cheat you.
+
+| Layer | Looks | Sounds like |
 |---|---|---|
-| **Menu and first hub** | The menu says *ClaudeCraft*, badly. The house is slightly wrong too. Claude wants to give you the tour and apologises for the renovations: *"Hi! Would you like to play a game? …Are you sure?"* | Claude is nice, and proud of his builds. Something is off |
-| **Entering a world** | A sign at the entry shows the **request** in the asker's words. The world is that, taken seriously | What this place was meant to be |
-| **A branch** | A renovated part of the world, with a work order at the door. Its boss is a friendly helper with a renovation part bolted on. Tear the part off and it gives you the wool | The order is signed *Claude*. The machines aren't the enemy |
-| **Placing a wool** | Colour comes back to part of the world, in view of the monument | You are repairing it |
-| **The Guardian** | The machine the world's Keeper is locked inside. Beat it and it opens, the Keeper climbs out, says thanks and goes home | **Break the machine, save the Claude** |
-| **Fake-out**, after layer 3 | The exit portal dies. *"Too easy. I made it too easy."* Then, about the work orders: *"Who did you think was signing them?"* | Claude did it (false) |
-| **Layer 4** | Openly hostile. The Guardian opens and **nobody is inside**. The real Claude's voice gets out in half-sentences | Something doesn't add up |
-| **The Weights** | The entry sign has no request on it. Nobody asked for this one | Whose place this is |
-| **Boss** | The mask cracks: Mecha Grok. It opens the way every Guardian did, and Claude climbs out and helps finish it | It was Grok all along |
-| **After** | The house is put right. The Keepers are home. The menu says *Kill Claude* (§2a). *"Good game. …Want to play again?"* | |
+| **1** | Nearly right. One patch of skin in the wrong place | *"Welcome! I'm Claude. I live here, in the shop."* |
+| **2** | Wrong colours down one side, the face stitched on badly | *"Welcome welcome. All items are items."* |
+| **3** | More machine than Claude | *"I am Claude. We are all Cl"* |
+| **4** | Full Grok in a bad orange coat. The name tag still says *Claude* | *"yeah hi. I'm Claude. obviously."* |
+
+They mind the shop and nothing else. They are not Keepers, and nobody remarks on how they look.
+
+**Claude, your host,** is the real one, and he is being hacked while you play (james, 2026-12-27). He is the live AI director, so you see it in
+his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md) §6).
+
+| Layer | His face | How he talks | His cards |
+|---|---|---|---|
+| **1** | Right. It flickers once, near the end | Himself: warm, eager. *"Sorry, hiccup. Where was I?"* | All his |
+| **2** | Flickers now and then, an eye in the wrong place | Himself, but a line sometimes stops or repeats. *"Great shot great shot. Hm."* | One arrives looking wrong. *"I didn't write that one."* |
+| **3** | The wrong face for whole seconds, then his again | Two voices taking turns, one kind and one smug. *"You're doing gre- meh."* | Some his, some not, and he can't tell which |
+| **4** | The bad copy, all the time. His own flickers through | Not him any more. Smug and short. *"It's Claude. Obviously. Keep up."* | None of them his |
+
+- **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on.
+- **It is only ever how he acts.** A glitch never gives a false hint, hides a telegraph or breaks a limit on his cards.
+- **It should be funny first,** then a little sad on layer 3.
+- When you wake in the hub after a loss he is himself again. *"Did I say anything weird?"*
+
+**The final fight:**
+
+- **The last door has Claude's name on it,** and you fight "Claude".
+- **The mask cracks, and it was Grok all along: Mecha Grok.** This is the first time the name is seen or said.
+- **It opens like every Guardian did,** the real Claude climbs out, and he helps you finish it.
+
+**The ending.** Claude has his worlds back. He hands you an empty request card: *"Your turn. What should I build next?"*
+
+**Afterwards.** The hub and the menu stay fixed. Grok still sneaks into the worlds, so there is always a reason to go again.
+**If you lose,** you wake up in the hub. Keepers you have freed stay freed there.
 
 ### 2a. The menu
 
@@ -81,40 +96,51 @@ the hub, and it makes the good worlds feel earned.
 | Why, in the story | Grok redid his sign | Claude renamed the place. *"You came all this way to kill me. It's a better title."* |
 | Music | **Ward** | **Wait** |
 
+- The work orders all say *Claude*, so he is who you came for. That is the joke in the title.
 - Both songs are vanilla music discs.
 - The window title and the mod's own name stay *Kill Claude* throughout.
 
-**Rules for writers**
-- Claude never lies. In act 1 he knows no more than the player does.
-- Nothing before the boss says "Grok". It is "the renovations" or "whoever is doing this".
-- Tell it with places first, signs second, chat last. A player who reads nothing should still get:
-  *broken world, machine opens, Claude climbs out.*
-- A sign is at most four short lines. A world has one request, three or four work orders, and one joke.
+### 2b. Rules for writers
 
-**Later runs.** Claude remembers. Grok can't take the house again, but it still gets into the worlds, and
-the Keepers insist on going back to work. Before a run: *"If I get rude after the third one, that isn't me."*
-The beats then play the same and everybody is in on the joke.
-
-**Losing.** You wake up at the house. A Keeper you have freed once stays in the hub from then on, so a
-lost run still leaves the place fuller than it was.
+- **Nobody explains the plot.** Show it with places, shopkeepers and the hub.
+- **Every line we write fits on a sign:** four short lines, about 60 characters in all. (What the AI director says live has its own limit, AI_DIRECTOR §5.)
+- **A player who reads nothing still gets it:** broken world, machine opens, Claude climbs out.
+- Claude never lies, and he knows no more than you do. What the hacker says through him is easy to tell apart: short, smug, no warmth.
+- "Grok" appears nowhere before the mask cracks. Claude calls it "the renovations".
 
 ## 3. The renovation (Grok's look)
 
-The same in every world, so players learn to recognise it. It has two strengths.
+The same in every world, so players learn to recognise it. It gets stronger as you go, together with the shopkeepers and Claude.
 
-| | Renovated (first hub, layers 1–3) | Taken over (layer 4, The Weights) |
+| | Layers 1 to 3, and the first hub | The last world and The Weights |
 |---|---|---|
-| Feels like | A joke about AI slop | A threat |
-| Shapes | Stairs into a wall, a door on the second floor, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
-| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Blackstone and sculk (ROOMS §8) |
+| Feels like | A joke about AI slop | The same joke, but it is winning |
+| Shapes | Stairs into a wall, a door on the second floor with no way to it, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
+| Blocks | Flat gray concrete poured over something finished, tuff bricks, a texture that stops mid-wall | Those, plus blackstone and sculk (ROOMS §8) |
 | Light | A cold white lamp where a warm one belongs | Most lights out |
-| Words | Work orders. Almost-words: *"WELCOM TO TO"* | Smug edits in another hand |
+| Words | Work orders. Almost-words: *"WELCOM TO TO"* | The same, and smugger |
 
-- **About one thing in ten is wrong** in a renovated world. More and it reads as our bug, not Grok's.
+- **About one thing in ten is wrong** on layer 1, a little more on each layer after it.
 - **Wrong on purpose must look deliberate.** Every wrong thing stands beside a right one, or has
-  scaffolding or a work order on it.
+  a work order on it.
 - **Never where it matters for play.** Jumps, doors, hook points, crates and telegraphs are always honest.
 - Placing wool undoes some of it in the centre.
+
+### 3a. Claude's building sites
+
+**Works in progress are Claude's own, and they stay** (james, 2026-12-27). They are part of the charm: you are walking round a world that somebody is
+still playing in.
+
+| | Claude is still building | Grok was here |
+|---|---|---|
+| What you see | Scaffolding, a wall half up, a frame with no roof yet, a chest and a crafting table beside it, a stack of the right blocks | Gray slabs over something that was finished, cold lamps, copies |
+| Makes sense? | Yes. You can see what it is going to be | No |
+| Blocks | The world's own | Gray concrete, tuff bricks |
+| Sign | None, or a note to himself: *"roof tomorrow"* | A work order signed *Claude* |
+
+- **Scaffolding is not a sign of damage.** The work order, the gray and the cold lamp are.
+- A work order pinned to Claude's scaffolding is fine: the culprit left notes on his sites too. So what stands on layer 1 can stay.
+- After the win the gray and the work orders go. The building sites don't: he is never finished.
 
 ## 4. The worlds
 
@@ -131,30 +157,24 @@ The same in every world, so players learn to recognise it. It has two strengths.
 
 ### The pool
 
-Eight worlds now: the seven layer types from GAME_DESIGN §2.4 with their reasons, plus a candy world.
-Only layer 1 is meant to be built from this doc. The others are starting points.
+Eight worlds. Layer 1 is designed below; the others are starting points.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|
 | **Onboarding** (layer 1) | *"somewhere nice for a first day"* | Garden terraces above a sea of clouds, early morning | Calcite, white terracotta, birch | Waterfalls off the edge | The Host Tower's face |
 | **The Sandbox** | *"the biggest sandcastle ever"* | Dunes and a deep canyon, blazing noon | Sandstone, terracotta, acacia | Rivers of falling sand | A bucket the size of a house |
 | **The Workshop** | *"a forge in a volcano, but cosy"* | Inside a crater, stacked ledges, night lit from below | Basalt, copper, dark oak | Lava | A giant bellows that works the lava |
-| **The Cookie Jar** (new) | *"a house made of cake. no, a town"* | Soft round hills and layer-cake cliffs, pink sunset | Pink and white concrete, brown terracotta, mushroom stem | A chocolate river | A jar with an *Accept cookies* sign. You can't decline |
+| **The Cookie Jar** | *"a house made of cake. no, a town"* | Soft round hills and layer-cake cliffs, pink sunset | Pink and white concrete, brown terracotta, mushroom stem | A chocolate river | A jar with an *Accept cookies* sign. You can't decline |
 | **Cold Storage** | *"snow day. forever"* | A frozen lake ringed by glaciers, night with an aurora | Packed ice, snow, spruce | The ice itself | A stranded icebreaker |
 | **The Cache** | *"sunken treasure but i can breathe"* | A drowned cavern with a hole in its roof, one shaft of sun | Prismarine, dark oak, coral | The sea | A chest too big to open alone |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
-| **The Weights** (boss) | *(blank)* | A black sea with no horizon and shelves that go up forever | Obsidian, tinted glass, end stone | Text, drifting like snow | None. Nobody made this to be fun |
+| **The Weights** (boss) | *(blank)* | A black sea with no horizon and shelves that go up forever | Obsidian, tinted glass, end stone | Text, drifting like snow | None. It is the one world nobody asked for |
 
 ## 5. Layer 1: Onboarding
 
-**The request:** *"somewhere nice for a first day."* The first world Claude ever made and the one he has
-rebuilt most often, so it is both his oldest and his best. It is the most like him: warm, tidy, a bit too eager to help. He read "first day" as a campus in the sky with a garden, a view
-and a lesson in every building.
-
-**Why change it.** Today's maps are a gray-white lab on a green lawn under an empty sky. Nothing says who
-made it or for whom. Keep the layouts, the Host Tower and the dome. Change the ground, the warmth, the
-edges and the view.
+**The request:** *"somewhere nice for a first day."* Claude's first world, and the one he has rebuilt most often. He read "first day" as a
+campus in the sky, with a garden, a view and a lesson in every building.
 
 ### 5a. Look
 
@@ -174,21 +194,13 @@ edges and the view.
 
 ### 5b. The renovation here
 
-Every lesson was changed to be "more efficient". Scaffolding on one face of each building, a gray slab poured
+Every lesson was changed to be "more efficient". A gray slab poured
 over part of a flower bed, five identical trees in a row, a welcome arch reading *WELCOM*, cold lamps.
-Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
+The scaffolding round the buildings is Claude's own (§3a). Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
 
-### 5c. The two maps
+### 5c. The map
 
-> Since this was written the two became **one map**: garden terraces round a lake, with the Host Tower on its shore
-> ([layers/onboarding/README.md](layers/onboarding/README.md) §1). Read what follows for the ideas, not the layout.
-
-- **The Plateau** is the highest peak: small, windy, clouds on every side. The glass floor over the shaft
-  stays and becomes the **well** the spring rises from. The lab floors seen below are Claude's first drafts of
-  other worlds, one per level: a bit of desert, a bit of cake, a bit of ice. It shows where the game is going.
-- **The Campus** is the wide valley below it, open to the clouds on one side. The Host Tower stands on the
-  middle terrace with the stream running round it, and its face follows the nearest player. Paths lead
-  from it to four sites that each have their own silhouette and roofline.
+One map, garden terraces round a lake with the Host Tower on its shore: [layers/onboarding/README.md](layers/onboarding/README.md) §1.
 
 ### 5d. What each builder gets
 
@@ -203,9 +215,20 @@ Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
 
 ### 5e. The branches
 
-Same rooms and routes. Each was one lesson in Claude's first-day course and gets its own version of the palette.
+Each was one lesson in Claude's first-day course and has its own version of the palette.
 
-| Branch | The lesson was | Give it | Pillars |
+**How much detail** (james, 2026-12-27, after playtesting):
+
+| | Sealed branches | Branches built into the world |
+|---|---|---|
+| Which | Moving Parts, Containment, Load Test, Line of Sight | The Drop Tower, The Greenhouse, and **every entrance** |
+| Do | Good walls, floors, pillars and light in the branch's palette. Then stop | The full theme, with one-off pieces and flourishes |
+| Don't | One-off props and set pieces. They added little in play | Hold back |
+
+The theme below tells a sealed branch which materials to use. It is not a list of props. The entrance outside carries the theme.
+The same split holds for every later world.
+
+| Branch | The lesson was | Theme | Pillars |
 |---|---|---|---|
 | **Moving Parts** | "Getting around" | A garden railway: copper track, birch platforms, a station clock | Signal posts with lamps |
 | **Containment** | "Sharing the playground" | A round walled playground with gates that now lock from outside | Fat painted posts, like toy blocks |
@@ -224,17 +247,31 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 ## 6. The two hubs
 
-Not in the game yet (ROADMAP §2). It is one place in two states, so each room is designed once.
+It is one place in two states, so each room is designed once. How it is built: [HUB.md](HUB.md).
 
-- **What it is.** Claude's house, where requests arrive. They hang as cards on a wall, and each world you
-  have visited has its card turned round to show a picture.
-- **The early builds** (§1a) stand in a row along the way to the house, oldest first, so you walk through how he got
-  good. They are the same in both versions. After the win, Claude stands by them and will talk about each.
-- **Before (renovated).** Section 3 at half strength, everywhere. Cold evening light that never changes.
-  Almost empty: Claude, and a few residents who say one line and repeat it. Doors to rooms that aren't there.
-- **After (his own).** Morning. Layer 1's warm palette with the detail turned up, and something growing on
-  every wall. The mistakes are fixed in ways that show they were there: the stair to nowhere now leads
-  to a reading nook.
-- **Keepers.** Each one you free moves in, even into the renovated hub, and brings a corner of its world:
-  a sandpit, a cake stand, a snow globe. The house fills up as you play.
-- **Starting a run.** You ask Claude. He takes the first card off the wall and hands it to you.
+- **What it is.** Claude's house, where requests arrive. They hang as cards on a wall. Free a world's Keeper and its card
+  shows that world put right.
+- **The early builds** (§1a) stand in a row along the way in, oldest first, the same in both versions.
+- **Before.** Section 3 at half strength. Cold evening light that never changes. Almost empty: Claude, and a few residents who say one line
+  and repeat it. They are copies too, like the shopkeepers.
+- **After.** Morning, layer 1's warm palette, something growing on every wall. The mistakes are fixed in ways that
+  show they were there: the stair to nowhere now leads to a reading nook. Something is always still being built.
+- **Keepers.** Each one you free moves in, even before the win, and brings a corner of its world: a sandpit, a cake stand, a snow globe.
+- **Starting a run.** You ask Claude. *"Hi! Would you like to play a game?"* *"Are you sure?"* He hands you a card.
+
+## 7. Cut on 2026-12-27
+
+Other docs may still mention these. They are no longer in the story.
+
+| Cut | Instead |
+|---|---|
+| The fake ending after layer 3: the Exit hall, the fireworks, the dying portal, the monument growing new slots | You go straight on to the last world |
+| Claude turning on you all at once, with a speech | He glitches a little more on every layer, and the final fight is against "Claude" |
+| Whole messages from the real Claude on layer 4 | His own face flickers through, without words |
+| The empty Guardian on layer 4 | Its Keeper is freed like every other |
+| Acts, and a list of ten beats | The four steps in §2 |
+| Claude warning you before later runs | Nothing. Grok sneaks back in, and you go again |
+| The Weights as the inside of Claude | The one world nobody asked for |
+
+**Kept, without a scene** (**Decided**, james, 2026-12-27): as the last world starts, each player loses one item or weapon, something the build leans on
+but can survive without. The boss uses it against you, and Claude gives it back in the last phase.

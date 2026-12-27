@@ -212,11 +212,11 @@ public final class PlaygroundCommands {
         });
     }
 
-    /** Goes to the hub spawn. From another dimension only in playground dev mode, so nobody wanders in from the game's own save. */
+    /** Goes to the hub spawn. From another dimension only in the playground's own save, so nobody wanders in from the game. */
     private static int enter(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        if (!Playground.DEV_MODE && !Playground.isPlayground(player.level())) {
+        if (!Playground.owns(player.server) && !Playground.isPlayground(player.level())) {
             source.sendFailure(Component.translatable("killclaude.playground.error.not_dev"));
             return 0;
         }

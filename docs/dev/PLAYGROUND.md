@@ -8,6 +8,8 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
 
 ## Start it
 
+Press **Playground** on the main menu, or start straight into it:
+
 ```powershell
 .\gradlew.bat runPlayground
 ```
@@ -15,10 +17,11 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
 - The first run creates a save called `kc_playground` (creative, cheats on, no mob spawning, fixed
   noon) and opens it. Later runs open it directly; there is no menu to click through.
 - You land on the plaza in adventure mode, looking at the enemy lab with the arena behind it.
+- It is apart from the game: Play opens another save, and winning a run here does not save Claude there.
 - The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**. It also builds itself
   again at login whenever a board or a plot was added or changed.
 - `gradlew runClient` opens the game itself, on its main menu. Quitting the playground to the title shows
-  the same menu.
+  the same menu, and Play there opens the game's own save.
 
 Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-command-block=true` in
 `run/server.properties`, and the Minecraft EULA accepted in `run/eula.txt`.
@@ -42,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds ([HUB.md](../HUB.md)) |
 
 ### Testing weapons
 
@@ -76,7 +79,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **LOCATOR** | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
@@ -262,14 +265,16 @@ $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 
 `dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
 what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
-second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
-layout. It takes about eight minutes in the cloud.
+second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run all of it only after
+changing the playground's own code: it takes about eight minutes in the cloud. For anything else, run one part (ORCHESTRATION §5a).
 
 In the platform yard it also plays a little: it stands the player on each platform for five seconds
 and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the player was carried,
 how far they slipped), counts the cargo crates still on the shuttle, stands on the shuttle with
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
+
+**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the Token, Cursor and Spinner side by side, then lets each attack and die, with close-up shots.
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 This is the one to run after adding a board. About two minutes.
@@ -309,7 +314,7 @@ pedestal and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
-With three or more runs the last one is lost on purpose. About 45 seconds a run. Two can go side by side
+With three or more runs the last one is lost on purpose. A whole run takes about 4 minutes in the cloud, launch included. Two can go side by side
 with different seeds. `-Pwing=<id>` starts with that wing. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
 `-Pfinale=terraces` plays only that map's finale, every second time made harder as the Challenge of the Mountain does.
 

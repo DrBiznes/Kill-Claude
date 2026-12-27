@@ -42,6 +42,10 @@ public final class HubPlan {
     public static final AABB GATE = Site.box(-5, TERRACE, GATE_Z - 2, 5, TERRACE + 10, GATE_Z + 2);
     public static final Vec3 GATE_CENTRE = new Vec3(0.5, TERRACE + 6.5, GATE_Z + 0.5);
     public static final double GATE_RADIUS = 6.5;
+    /** The middle of the row a party waits in, feet on the ground; it runs east to west, two blocks deep. Kept clear, as is the way to {@link #MEET_CAMERA}. */
+    public static final Vec3 MEET = new Vec3(0.5, F, 48.5);
+    /** Where the invite screen looks from, over the landing stage, and what it looks at: the row, the tree and the gate behind it. */
+    public static final Vec3 MEET_CAMERA = new Vec3(0.5, F + 1.75, 55.5), MEET_LOOK = new Vec3(0.5, F + 2.1, 48.5);
     /** Only there in playground mode. */
     public static final BlockPos DEV_RETURN = new BlockPos(7, F + 1, 49);
 
@@ -228,7 +232,7 @@ public final class HubPlan {
         trail(1.6, at(-9, 11), at(-15, 21), at(-16, 30));
         trail(1.6, at(-10, -10), at(-18, -20), at(-26, -27));
         trail(1.6, at(10, -10), at(18, -20), at(27, -30));
-        for (int z = 20; z <= 44; z += 8) {
+        for (int z = 20; z <= 36; z += 8) {
             lamp(-4, F, z);
             lamp(5, F, z);
         }
@@ -605,19 +609,43 @@ public final class HubPlan {
         s.fill(Sdf.cylinder(0.5, 50.5, 7.5, G, G), path);
         // A pergola you come out of, with the tree framed in it.
         for (int z = 44; z <= 50; z += 3) {
-            for (int x : new int[] {-4, 5}) s.box(x, F, z, x, F + 4 + (off && z == 47 && x > 0 ? 2 : 0), z, Blocks.STRIPPED_SPRUCE_LOG);
-            s.box(-5, F + 5, z, 6, F + 5, z, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            for (int x : new int[] {-5, 5}) s.box(x, F, z, x, F + 4 + (off && z == 47 && x > 0 ? 2 : 0), z, Blocks.STRIPPED_SPRUCE_LOG);
+            s.box(-6, F + 5, z, 6, F + 5, z, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         }
         BlockState leaf = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        for (int x = -5; x <= 6; x++) for (int z = 43; z <= 51; z++) if (s.roll(x, 0, z, 16) < 0.55 && s.v.isAir(x, F + 5, z)) s.set(x, F + 5, z, leaf);
+        for (int x = -6; x <= 6; x++) for (int z = 43; z <= 51; z++) if (s.roll(x, 0, z, 16) < 0.55 && s.v.isAir(x, F + 5, z)) s.set(x, F + 5, z, leaf);
         s.sign(-3, F, 42, Direction.SOUTH, key("sign.welcome"), 4);
         s.sign(4, F, 42, Direction.SOUTH, key("sign.map"), 4);
-        site.arrival("in", 0.5, F, 48.5, 180);
-        if (com.killclaude.world.Playground.DEV_MODE) {
-            s.set(DEV_RETURN.getX(), F, DEV_RETURN.getZ(), Blocks.LIME_CONCRETE);
-            s.set(DEV_RETURN.getX(), F + 1, DEV_RETURN.getZ(), Blocks.STONE_BUTTON.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-            s.sign(DEV_RETURN.getX() + 1, F, DEV_RETURN.getZ(), Direction.WEST, "killclaude.hub.sign.playground", 2);
+        site.arrival("in", MEET.x, MEET.y, MEET.z, 180);
+        meeting();
+    }
+
+    /** Where a party gathers before it goes in: a copper strip to stand on, and the landing stage their boats would come to. */
+    private void meeting() {
+        for (int x = -11; x <= 12; x++) for (int z = 50; z <= 59; z++) if (s.v.isAir(x, G - 1, z)) s.set(x, G, z, Sculpt.AIR);
+        s.box(-5, G, 46, 5, G, 50, Blocks.MUD_BRICKS);
+        s.box(-4, G, 47, 4, G, 49, Blocks.WAXED_CUT_COPPER);
+        if (off) s.box(2, G, 47, 4, G, 48, Blocks.GRAY_CONCRETE);
+        // Out over the clouds. The renovated one lost a plank and a bit of rail.
+        for (int z = 51; z <= 60; z++) {
+            for (int x = -4; x <= 4; x++) {
+                boolean side = x == -4 || x == 4;
+                s.set(x, G, z, off && z == 57 && x > 1 ? Blocks.GRAY_CONCRETE : side ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS);
+                if ((side && z > 52 || z == 60) && !(off && x == 4 && z > 55 && z < 60)) s.set(x, F, z, Blocks.SPRUCE_FENCE);
+            }
+            // None beside the row: they would stand in the invite screen's picture.
+            if (z % 4 == 0 && z > 52) for (int x : new int[] {-4, 4}) {
+                for (int y = G - 1; y > G - 7 && s.v.isAir(x, y, z); y--) s.set(x, y, z, Blocks.SPRUCE_LOG);
+                s.box(x, F, z, x, F + 1, z, Blocks.STRIPPED_SPRUCE_LOG);
+                s.set(x, F + 2, z, off && x > 0 && z == 56 ? Blocks.SEA_LANTERN : Blocks.LANTERN);
+            }
         }
+        // Seats for whoever is early, a box for the invitations, and light on the faces.
+        bench(-8, F, 48, Direction.EAST);
+        s.set(-7, F, 45, Blocks.SPRUCE_FENCE);
+        s.set(-7, F + 1, 45, facing(Blocks.BARREL, Direction.SOUTH));
+        s.sign(-7, F, 46, Direction.SOUTH, key("sign.meet"), 4);
+        for (int x : new int[] {-3, 3}) s.set(x, F + 4, 50, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 
     private void cottage(int x0, int z0, boolean alongX) {
@@ -798,6 +826,8 @@ public final class HubPlan {
     }
 
     private void cameras() {
+        site.camera("meet", MEET_CAMERA.x, MEET_CAMERA.y, MEET_CAMERA.z, MEET_LOOK.x, MEET_LOOK.y, MEET_LOOK.z);
+        site.camera("meet_from_the_gate_side", 9, F + 5, 41, 0, F, 53);
         site.camera("arrival", 0.5, F + 1.7, 49, 0.5, F + 6, 0);
         site.camera("hero", 48, F + 34, 66, 0, F + 2, -4);
         site.camera("gate", 0.5, F + 4, -18, 0.5, F + 10, -45);
