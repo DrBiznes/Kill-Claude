@@ -57,11 +57,12 @@ public final class KcInventoryScreen extends InventoryScreen {
         Slot over = getSlotUnderMouse();
         ItemStack stack = over == null ? ItemStack.EMPTY : over.getItem();
         Passive passive = stack.getItem() instanceof PassiveItem item ? item.passive() : null;
-        double copies = passive == null ? 0 : passive.strength(minecraft.player.getInventory().countItem(ItemModule.item(passive)));
+        int count = passive == null ? 0 : minecraft.player.getInventory().countItem(ItemModule.item(passive));
+        double copies = passive == null ? 0 : passive.strength(count);
         boolean air = passive == Passive.AIR_GAP && !minecraft.player.onGround();
         double rate = passive == Passive.LOW_LATENCY ? copies * ItemTuning.LOW_LATENCY_SPEED : 0;
         double reload = passive == Passive.LAZY_LOADING ? copies * ItemTuning.LAZY_LOADING_SPEED : 0;
-        double guard = passive == Passive.CHECKSUM_RING ? copies * ItemTuning.CHECKSUM_REDUCTION : air ? copies * ItemTuning.AIR_GAP_REDUCTION : 0;
+        double guard = passive == Passive.CHECKSUM_RING ? copies * ItemTuning.CHECKSUM_REDUCTION : air ? ItemTuning.AIR_GAP_REDUCTION_STACKING.of(count) * ItemTuning.AIR_GAP_REDUCTION : 0;
         row(g, 0, "damage", s.damage(), 3, air ? copies * ItemTuning.AIR_GAP_DAMAGE : 0);
         row(g, 1, "rate", s.rate(), 2.5, rate);
         row(g, 2, "crit", s.crit(), 1, 0);
