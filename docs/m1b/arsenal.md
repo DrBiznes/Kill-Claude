@@ -95,7 +95,8 @@ rarity colour (white, yellow, aqua, magenta).
 
 Bold = ours.
 
-The starter revolver of the Revolver set stays the plain frame with the `starter` flag (never runs out).
+The starter revolver of the Revolver set stays the plain frame with the `starter` flag. The flag only
+keeps it out of the Reroll Shrine: since 2026-12-27 it uses ammo, and the set brings 128 bullets.
 
 ## 2a. Token Stream, our first own gun (2026-12-25)
 

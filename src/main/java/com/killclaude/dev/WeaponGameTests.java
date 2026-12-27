@@ -309,6 +309,57 @@ public final class WeaponGameTests {
         });
     }
 
+    /** The Pacer feeds gun users who are short, leaves everyone else alone, and rescues one who is nearly out without a kill. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void pacerSuppliesAmmo(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 110, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        IronGolem enemy = EntityType.IRON_GOLEM.create(level); // only its position is used
+        enemy.moveTo(Vec3.atBottomCenterOf(base.offset(0, 1, 3)));
+
+        check(helper, killsForBullets(player, enemy, 40) == 0, "bullets for a player with no gun");
+        ItemStack gun = GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER);
+        player.getInventory().add(gun);
+        GunKit.bullets(GunTuning.STARTING_BULLETS).forEach(player.getInventory()::add);
+        check(helper, GunKit.rounds(player) == GunTuning.STARTING_BULLETS + 6, "rounds " + GunKit.rounds(player));
+        check(helper, killsForBullets(player, enemy, 40) == 0, "bullets for a full bag");
+        player.getInventory().clearOrCountMatchingItems(GunKit::isBullet, -1, player.inventoryMenu.getCraftSlots());
+        int dropped = killsForBullets(player, enemy, 40);
+        KillClaude.LOGGER.info("[weapons] pacer: {} bullets from 40 kills with 6 rounds left", dropped);
+        check(helper, dropped >= 40 * 4, "only " + dropped + " bullets from 40 kills"); // a Token takes about four with misses
+
+        com.killclaude.director.Pacer pacer = new com.killclaude.director.Pacer(1);
+        for (int i = 0; i < 100; i++) pacer.tick(List.of(player));
+        check(helper, takeBullets(level, base) == 0, "a rescue with six rounds loaded");
+        player.getInventory().clearContent();
+        player.getInventory().add(ArtificeBridge.emptyForTest(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER)));
+        for (int i = 0; i < 200; i++) pacer.tick(List.of(player));
+        int rescue = takeBullets(level, base);
+        check(helper, rescue == 24, "rescue gave " + rescue);
+        leave(player);
+        helper.succeed();
+    }
+
+    private static int killsForBullets(ServerPlayer player, LivingEntity enemy, int kills) {
+        com.killclaude.director.Pacer pacer = new com.killclaude.director.Pacer(7);
+        for (int i = 0; i < kills; i++) pacer.killed(player, enemy);
+        return takeBullets(player.serverLevel(), player.blockPosition());
+    }
+
+    /** Counts and removes the bullets lying around here. */
+    private static int takeBullets(ServerLevel level, BlockPos at) {
+        int count = 0;
+        for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(5))) {
+            if (GunKit.isBullet(item.getItem())) count += item.getItem().getCount();
+            item.discard();
+        }
+        return count;
+    }
+
     /** The plain Token Stream: magazine, tier, and the bullets it drops with. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)

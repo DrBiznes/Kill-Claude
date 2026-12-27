@@ -87,11 +87,12 @@ A class is a **starting item set** and nothing more: a weapon, sometimes one sma
 | Set | Contents | Plays like |
 |---|---|---|
 | **Blade set** | Blade (M1) | Melee and air combos; rising slash launches enemies |
-| **Revolver set** | Blackpowder Revolver, starter build (§2.2) | Mid-range, steady fire |
+| **Revolver set** | Blackpowder Revolver, starter build (§2.2), 128 bullets | Mid-range, steady fire |
 | **Wand set** | Spark Wand + 1 Pulse scroll | Juggling cooldowns across several wands |
 | **Chakram set** | Chakram | Ricochet angles and catching your own weapon |
 
-The starting weapon never runs out. The starter revolver ignores ammo (see "Ammo" in §2.2).
+The Revolver set comes with 128 bullets on top of the loaded six. The starting revolver uses ammo like
+any other gun (user call, 2026-12-27; it used to be unlimited). After that the Pacer supplies it ("Ammo" in §2.2).
 More sets can be unlocked later through challenges:
 - **Shield set:** Flintlock Pistol + Content Filter shield (§2.3);
 - **Gauntlets set:** Gauntlets.
@@ -193,14 +194,10 @@ and the build-craft is which guns suit the passives you have.
 - **Ammo.**
   - The magazine lives on the gun stack. Reloads pull from a shared pool of Iron's Arms bullet items
     in the player inventory.
-  - `AmmoEvent.Consume` is cancellable, which we can use for the starter gun's infinite ammo.
   - Ammo pickups drop from enemies, and shops sell refills.
   - Bullets are ordinary inventory stacks (full vanilla inventory).
-  - **Starter gun: never needs reloading (decided 2026-11-21, M1b slice 1).** Its magazine never
-    depletes (`AmmoEvent.Consume` cancelled). "Reloads for free" isn't possible on Iron's Arms'
-    public API: reloads count bullet items in the inventory, with no event to hook. Playtest
-    question: does a Revolver-set player miss the reload rhythm? If so, add a small mixin behind
-    `ArtificeBridge` for free reloads.
+  - **No gun has unlimited ammo (user call, 2026-12-27).** The starting revolver reloads and runs dry like
+    the rest. Players start with plenty and the Pacer keeps them fed, by need (AI_DIRECTOR §2).
   - Iron's Arms has an **in-air accuracy penalty** (`IN_AIR_PENALTY`). That matters with Double Jump:
     shooting mid-jump is less accurate. Kept for now, and the Wind Chamber modifier halves it. Watch
     it in the playtest.

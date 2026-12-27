@@ -6,7 +6,6 @@ import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
-import io.redspace.irons_artifice.api.AmmoEvent;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
 import io.redspace.irons_artifice.entity.Bullet;
@@ -45,7 +44,6 @@ import org.jetbrains.annotations.Nullable;
  *   <li>Bullet (and modifier side-effect) damage in a combat zone is cancelled and re-issued as a
  *       {@link DamageEvent}, so stats, crits, triggers, hit-stop and damage numbers apply to guns.</li>
  *   <li>The client-sent fire direction is clamped to the server's view of the look.</li>
- *   <li>Starter guns never use ammo.</li>
  *   <li>Shots, empty magazines and finished reloads fire ON_SHOT / ON_EMPTY / ON_RELOAD.</li>
  *   <li>The modifier screen (G) is closed by {@link GunLock} (packet mixin, plus a menu-open backstop here).</li>
  *   <li>Gun builds are baked into the gun's own modifier container ({@link #bakeModifiers}).</li>
@@ -65,7 +63,6 @@ public final class ArtificeBridge {
         gameBus.addListener(EventPriority.HIGH, ArtificeBridge::onIncomingDamage);
         gameBus.addListener(ArtificeBridge::onShootPre);
         gameBus.addListener(ArtificeBridge::onShootPost);
-        gameBus.addListener(ArtificeBridge::onAmmoConsume);
         gameBus.addListener(ArtificeBridge::onContainerOpen);
         gameBus.addListener(ArtificeBridge::onPlayerTick);
         gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> RELOAD_START.remove(event.getEntity().getUUID()));
@@ -172,13 +169,6 @@ public final class ArtificeBridge {
         Combat.api().fireTrigger(new TriggerContext(type, owner, null, null, 1.0, 0));
     }
 
-    // --- Ammo -----------------------------------------------------------------------------------------
-
-    /** Starter guns never run out (COMBAT §2.1): the magazine is never depleted, so they never need a reload. */
-    private static void onAmmoConsume(AmmoEvent.Consume event) {
-        if (GunKit.isStarter(event.getShotProfile().itemStack())) event.setCanceled(true);
-    }
-
     // --- Modifier screen ------------------------------------------------------------------------------
 
     /**
@@ -269,6 +259,13 @@ public final class ArtificeBridge {
     /** Starts a reload as if the player pressed the key. */
     public static void reloadForTest(ServerPlayer player) {
         io.redspace.irons_artifice.item.GunplayManager.attemptStartReload(player, player.getMainHandItem());
+    }
+
+    /** A copy of this gun with nothing loaded. */
+    public static ItemStack emptyForTest(ItemStack gun) {
+        ItemStack out = gun.copy();
+        GunItem.setMagazine(out, GunItem.getMagazine(out).with(0));
+        return out;
     }
 
     public static int magazineCapacity(ItemStack gun) {
