@@ -28,7 +28,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
 | Revolver ammo | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
-| These docs | `claude/project-thread-q1mixc` | Contains PRs 7 to 11. Merge it after them |
+| These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
 | Main area: one new map | `claude/project-thread-d92x34`, not pushed yet | Shaping the ground |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
 | Branch bosses and the finale | `claude/project-thread-hpc15u` | Stargazer first |
