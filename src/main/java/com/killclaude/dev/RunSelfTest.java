@@ -1007,6 +1007,7 @@ public final class RunSelfTest {
             boolean charging = shot.endsWith("telegraph_charge");
             if (lesson == Lesson.SIGHT && state == EnemyState.OPEN && fresh) {
                 tries++;
+                act(RunSelfTest::holdHookshot);
                 act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(-8)), 0));
                 PlaygroundSelfTest.aimAt = boss::aimPoint;
                 waitTicks(8);

@@ -284,7 +284,7 @@ public final class Run {
     private void practiseFinale(List<String> branches) {
         wingsEntered = true;
         for (int i = 0; i < branches.size(); i++) placed.put(i, branches.get(i));
-        Vec3 spot = hub.site.world(hub.site.examSpawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos());
+        Vec3 spot = hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre().add(0, 0.1, -13));
         for (ServerPlayer player : party()) {
             hub.forgetGround(player, spot);
             teleport(player, spot, 0);
