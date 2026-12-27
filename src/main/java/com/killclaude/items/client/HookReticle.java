@@ -3,6 +3,7 @@ package com.killclaude.items.client;
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.ScreenPoint;
 import com.killclaude.items.tool.HookAim;
+import com.killclaude.items.tool.HookTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -50,7 +51,9 @@ final class HookReticle {
         if (target != null) {
             Vec3 point = target.kind() == HookAim.Kind.ANCHOR ? centre(target, mc) : target.point(mc.level);
             if (target.entity() != null) {
-                point = target.entity().getPosition(delta.getGameTimeDeltaPartialTick(false)).add(0, target.entity().getBbHeight() / 2, 0);
+                Vec3 now = target.entity().getPosition(delta.getGameTimeDeltaPartialTick(false));
+                // On the eye or the handle, where it says to aim, and not in the middle of it.
+                point = target.entity() instanceof HookTarget part ? part.aimPoint().add(now.subtract(target.entity().position())) : now.add(0, target.entity().getBbHeight() / 2, 0);
             }
             float[] at = ScreenPoint.of(g, point);
             if (at != null) {

@@ -84,8 +84,14 @@ public final class Site {
      * @param onEnter before it is added to the world: what it needs to know of the room
      * @param onRound a round was lost, from 1. The last one is the fight's {@code onClear}
      * @param ready   what a player must hold to fight it, for practice
+     * @param crowd   who joins it, round by round, for one player. A round without a list gets Tokens, or Cursors where there is no floor
      */
-    public record Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready) {}
+    public record Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready,
+            List<List<ResourceLocation>> crowd) {
+        public Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready) {
+            this(entity, at, onEnter, onRound, ready, List.of());
+        }
+    }
 
     /** Cells that fill with {@code closed} when shut and empty when open. */
     public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
