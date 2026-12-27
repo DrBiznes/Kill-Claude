@@ -59,6 +59,10 @@ Packages are under `src/main/java/com/killclaude/`.
 | 19 | **Playtest stats** | Every run leaves a local file with what happened in it, and one command turns those files into a report for balancing (**Decided,** james, playtest three; how is in BRIEFS §19). Short, and before the round | 0 finished, and 15 connected to the run. **Not** the round being open | A package of its own, `stats/`, and its report script |
 | 20 | **Combat branch sets** | The generator for combat branches, from handmade rooms (**Decided**, ROOMS §3c). First one set in the playground with a button for a new layout. Into the run, and more sets, only once james finds it fun | Nothing, for the first set. Into the run: 0, part 5, and 15 | Packages of its own: `rooms/sets` for the picking and joining, `rooms/content/sets/<set>` for rooms, its boss classes in there too. Doc: ROOMS §3c |
 | 21 | **Progress between runs** | One profile for each player that everything kept between runs goes into (TECH_ARCHITECTURE §8b). The jukebox, the miniature worlds, the subagents and later the unlocks all read it, so it is built once, small, and before them | Nothing, for the profile. Real numbers from runs: 15 connected | `meta/`. Doc: TECH_ARCHITECTURE §8b |
+| 22 | **Hotbar and item slots** | Only weapons, consumables, utility and tools on the hotbar; ammo and passives elsewhere (**Decided**, playtest four) | Running | Where things land in the inventory, and its rules. Docs: COMBAT §2.9, HUD_AND_UI |
+| 23 | **Healing and consumables** | Few, good kinds of healing, and grenades and utility with them, done again (**Decided**, playtest four; how is Claude's call) | Running | Consumables in `items/` and `combat/`. Docs: COMBAT, TIERS for their rows |
+| 24 | **Difficulty levels** | Levels to choose from, and a curve like Risk of Rain 2's but a little faster, for runs of 30 to 45 minutes (**Decided**, playtest four) | Running | The difficulty numbers in `run/` and `director/`. Docs: GAME_DESIGN §3, LOOT |
+| 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
@@ -110,6 +114,12 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
 | Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
 | `TutorialEntity`, `TutorialArena`, `KitTargeting` | 17 until The Tutorial is handed over, then 14 and 1 | Leave them alone until then |
+| What lands in a player's inventory | 22, 23, 1, 6 | 22 sets the kinds (weapon, consumable, utility, tool, ammo, passive) and where each may go. Everybody else gives their thing a kind and writes no slot rule |
+| Healing | 23, 6, 24, 4, 19 | 23 decides what heals and how much. 6 puts it into the medical chest, 4 offers it on his delivery card, 19 measures it. The canteen's food belongs to 23 too |
+| Grenades | 23, 1 | 23 from now on. 1 makes weapons and passives |
+| Difficulty | 24, 4, 6, H3, 19 | 24 owns level, curve and clock. 4's cap is on the product, 6's prices follow it, the dial in the hub and the party screen only show and set it, 19 writes the level into each file |
+| The Greenhouse | 25, and 7, 17, 16 | 25 alone until it is done. It stays inside its footprint, because 16's Playhouse shares the spot. The Tutorial's Greenhouse lesson follows it, with 17 |
+| Starting kits and drops | 6, 1 | 6 favours the kit's kind of weapon. 1 gives each weapon its kind |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
 | Blockbench | 2, 6, 11, 17, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
 | The playground | All | Each its own board class |
