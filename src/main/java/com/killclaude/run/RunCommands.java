@@ -12,6 +12,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.commands.CommandSourceStack;
@@ -28,7 +29,7 @@ final class RunCommands {
 
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
-        for (String map : Levels.mainAreas()) {
+        for (String map : maps()) {
             start.then(Commands.literal(map).executes(ctx -> start(ctx, map, null))
                     .then(Commands.argument("seed", LongArgumentType.longArg()).executes(ctx -> start(ctx, map, LongArgumentType.getLong(ctx, "seed")))));
         }
@@ -36,7 +37,7 @@ final class RunCommands {
         for (Run.Trial trial : Run.Trial.values()) {
             if (trial == Run.Trial.NONE) continue;
             LiteralArgumentBuilder<CommandSourceStack> on = Commands.literal(trial.name().toLowerCase(java.util.Locale.ROOT));
-            for (String map : Levels.mainAreas()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
+            for (String map : maps()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
             trials.then(on);
         }
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
@@ -99,6 +100,11 @@ final class RunCommands {
     private static int again(CommandContext<CommandSourceStack> ctx) {
         if (RunManager.lastRoute() != null) return route(ctx, RunManager.lastRoute(), RunManager.lastSeed());
         return start(ctx, RunManager.lastMap(), RunManager.lastSeed() < 0 ? null : RunManager.lastSeed(), RunManager.lastBoss());
+    }
+
+    /** Those of the drafts too: the playground is where they are tried. */
+    private static List<String> maps() {
+        return Stream.concat(Levels.mainAreas().stream(), Layers.DRAFTS.stream().flatMap(layer -> layer.maps().stream())).toList();
     }
 
     private static int route(CommandContext<CommandSourceStack> ctx, List<String> layers, long seed) {

@@ -1219,7 +1219,7 @@ public final class Run {
             Vec3 back = nearestWayBack(site, player);
             return back == null ? List.of() : List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), back, Component.translatable("killclaude.goal.back"), 0xFFFFFF));
         }
-        if (!progress.held.isEmpty()) {
+        if (!progress.held.isEmpty() && hub.site.monument.size() > 1) {
             return List.of(goal(Locator.Kind.MONUMENT, Vec3.atCenterOf(hub.site.monument.get(1)), Component.translatable("killclaude.goal.monument"), 0xFFFFFF));
         }
         List<Locator.Mark> out = new ArrayList<>();

@@ -271,7 +271,7 @@ public final class Sandbox {
     private static void cameras(Site site) {
         for (String id : DoorFronts.SLOTS) {
             Spot p = Spot.of(id);
-            Vec3 eye = p.mid(23, 8, id.equals("door_north") ? 9 : -7);
+            Vec3 eye = p.mid(23, 8, id.equals("door_north") || id.equals("door_west") ? 9 : -7);
             site.camera("front_" + id, eye.x, eye.y, eye.z, p.plot().x(), p.feet() + 9, p.plot().z());
         }
         site.camera("map_above", 0, 285, 120, 0, 50, 6);

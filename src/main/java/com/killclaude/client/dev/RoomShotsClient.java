@@ -58,6 +58,7 @@ public final class RoomShotsClient {
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
                 mc.options.keyUp.setDown(com.killclaude.dev.PlaygroundSelfTest.holdForward);
                 mc.options.keyJump.setDown(com.killclaude.dev.PlaygroundSelfTest.holdJump);
+                JumpRobot.tick(mc, com.killclaude.dev.PlaygroundSelfTest.jumping);
             }
             if (RoomShots.finished) {
                 if (++afterTicks == 40) {
