@@ -191,4 +191,11 @@ public final class ModelGameTests {
         helper.assertTrue(Keys.of(one) == null && !java.nio.file.Files.readString(file).contains("MARKED"), "the key wasn't forgotten");
         helper.succeed();
     }
+
+    /** What the graphs are drawn from: a run that was left is still one run, and one without him leaves nothing. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void modelLedger(GameTestHelper helper) {
+        com.killclaude.ai.model.LedgerCheck.run(problem -> helper.fail(problem));
+        helper.succeed();
+    }
 }

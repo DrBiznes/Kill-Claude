@@ -26,6 +26,7 @@ public final class FightStation extends BasicStation {
                 StationButton.action("clear", "Clear", "all enemies", EnemyLab::clear),
                 StationButton.action("mixed", "Mixed fight", "as in a level", EnemyLab::mixed),
                 StationButton.toggle("size", "Its size", EnemyLab::sizeLabel, EnemyLab::nextSize),
+                StationButton.toggle("layer", "Its enemies", EnemyLab::layerLabel, EnemyLab::nextLayer),
                 StationButton.action("wave1", "Wave 1", "6 Tokens", player -> EnemyLab.wave(player, 1)),
                 StationButton.action("wave2", "Wave 2", "Cursors+Tokens", player -> EnemyLab.wave(player, 2)),
                 StationButton.action("wave3", "Wave 3", "Spinner+Tokens", player -> EnemyLab.wave(player, 3)),

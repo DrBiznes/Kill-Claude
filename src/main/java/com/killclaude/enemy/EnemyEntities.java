@@ -66,6 +66,33 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.CHARGER).cost(4).perWave(2)
             .says("A plough that runs you down in a straight line. Throws its own friends aside and is dazed when it hits a wall.").add();
 
+    // ---- From layer 2
+
+    public static final Enemy<LinterEntity> LINTER = Enemy.of("linter", LinterEntity::new)
+            .size(1.0f, 1.8f, 1.5f).shadow(0.5f).health(LinterEntity.MAX_HP).speed(LinterEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.BLOCKER, Tag.SHIELDED).cost(4).perWave(2).fromLayer(2)
+            .says("Walks at you behind a shield that stops everything from the front, and sends a low wave along the floor. Slow to turn.").add();
+
+    public static final Enemy<UploaderEntity> UPLOADER = Enemy.of("uploader", UploaderEntity::new)
+            .size(0.9f, 1.4f, 1.0f).shadow(0.45f).health(UploaderEntity.MAX_HP).speed(UploaderEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER).cost(3).perWave(3).fromLayer(2)
+            .says("Keeps far away and lobs parcels over cover onto the floor under you.").add();
+
+    public static final Enemy<SpeculatorEntity> SPECULATOR = Enemy.of("speculator", SpeculatorEntity::new)
+            .size(0.9f, 1.5f, 1.1f).shadow(0.45f).health(SpeculatorEntity.MAX_HP).speed(SpeculatorEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.SHOOTER).cost(3).perWave(3).fromLayer(2)
+            .says("Shoots at where you will be if you go on as you are. Stopping or turning makes it miss.").add();
+
+    public static final Enemy<DaemonEntity> DAEMON = Enemy.of("daemon", DaemonEntity::new)
+            .size(0.8f, 1.3f, 0.8f).shadow(0.35f).health(DaemonEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.NORMAL, Tag.SUPPORT).cost(4).perWave(1).fromLayer(2)
+            .says("Hides behind the others with a cable in up to three of them. They take half damage until it is gone.").add();
+
+    public static final Enemy<LegacyEntity> LEGACY = Enemy.of("legacy", LegacyEntity::new)
+            .size(2.4f, 3.6f, 3.0f).shadow(1.4f).health(LegacyEntity.MAX_HP).speed(LegacyEntity.MOVE_SPEED).immovable()
+            .tags(Tag.GROUND, Tag.HEAVY, Tag.BLOCKER).cost(10).perWave(1).fromLayer(2)
+            .says("Huge and slow. Slams the floor all round it, flattens its own friends too, and is stuck for a moment after.").add();
+
     // ---- Bosses (docs/BOSSES.md)
 
     public static final Enemy<StargazerEntity> STARGAZER = Enemy.boss("stargazer", StargazerEntity::new, StargazerEntity.HP_PER_ROUND)
@@ -107,6 +134,12 @@ public final class EnemyEntities {
                     .sized(EnemyProjectileEntity.SIZE, EnemyProjectileEntity.SIZE).fireImmune().noSave().noSummon()
                     .clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(true)
                     .build(KcIds.ENEMY_PROJECTILE.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ParcelEntity>> PARCEL = ENTITY_TYPES.register("parcel",
+            () -> EntityType.Builder.<ParcelEntity>of(ParcelEntity::new, MobCategory.MISC)
+                    .sized(ParcelEntity.SIZE, ParcelEntity.SIZE).fireImmune().noSave().noSummon()
+                    .clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(false)
+                    .build(KcIds.id("parcel").toString()));
 
     static void add(Enemy<?> enemy) {
         ALL.put(enemy.id(), enemy);
