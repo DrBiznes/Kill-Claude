@@ -11,6 +11,10 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.level.show.IdleWool;
+import com.killclaude.rooms.level.show.PlaceShow;
+import com.killclaude.rooms.level.show.Show;
 import com.killclaude.run.Run;
 import com.killclaude.run.RoomClear;
 import com.killclaude.world.ArenaSpawner;
@@ -90,6 +94,8 @@ public final class LiveSite {
     private final Map<String, Integer> readyFor = new HashMap<>();
     /** Platforms off their path, and for how many passes. */
     private final Map<String, Integer> offPath = new HashMap<>();
+    private final List<IdleWool> wools = new ArrayList<>();
+    private final List<Show> shows = new ArrayList<>();
     private boolean awake;
     private int emptyFor;
     private int ticks;
@@ -269,12 +275,36 @@ public final class LiveSite {
         return loot;
     }
 
+    /** For the self-test's log. */
+    public String describeFights() {
+        StringBuilder out = new StringBuilder();
+        battles.forEach((id, battle) -> out.append('[').append(id).append(": ").append(battle.describe()).append(']'));
+        return out.toString();
+    }
+
     public boolean isCleared(String fight) {
         return cleared.contains(fight);
     }
 
     public boolean fighting() {
         return !battles.isEmpty();
+    }
+
+    public boolean fighting(String fightId) {
+        return battles.containsKey(fightId);
+    }
+
+    /** Ends every fight somebody walked away from, unpaid, and starts no other: the finale has the map to itself. */
+    public void callOff() {
+        for (Site.Fight fight : List.copyOf(running.values())) {
+            Encounter battle = battles.remove(fight.id());
+            running.remove(fight.id());
+            if (battle != null) battle.end();
+            ServerBossEvent bar = bars.remove(fight.id());
+            if (bar != null) bar.removeAllPlayers();
+            for (String lock : fight.locks()) openDoor(lock);
+        }
+        site.fights.forEach(fight -> cleared.add(fight.id()));
     }
 
     public List<ServerPlayer> playersHere() {
@@ -296,9 +326,30 @@ public final class LiveSite {
                 if (site.doors.containsKey("gate_" + slot)) openDoor("gate_" + slot);
             }
         }
-        for (var wool : site.wools.entrySet()) if (offered.contains(wool.getKey())) set(wool.getValue(), run.woolBlock(wool.getKey()));
+        for (var wool : site.wools.entrySet()) {
+            if (!offered.contains(wool.getKey())) continue;
+            Site.Stand stand = site.stands.get(wool.getKey());
+            set(wool.getValue(), stand == null ? run.woolBlock(wool.getKey()) : RoomBlocks.WOOL_SPOT.get().defaultBlockState());
+            if (stand != null) wools.add(new IdleWool(this, wool.getKey(), stand));
+        }
         loot.setup();
         if (site.onSetup != null) site.onSetup.accept(this);
+    }
+
+    /** Plays from now on, next to whatever else is playing. */
+    public void play(Show show) {
+        shows.add(show);
+    }
+
+    /** Ends a wool's placing show and takes the names off the placed wools. Call it before the monument itself goes. */
+    public void clearMonument() {
+        for (Show show : List.copyOf(shows)) {
+            // A wool on its way to a player still has to get there.
+            if (!(show instanceof PlaceShow)) continue;
+            show.end();
+            shows.remove(show);
+        }
+        for (int i = 0; i < site.monument.size(); i++) hide("wool_" + i);
     }
 
     public void label(String id, Component text, int color) {
@@ -322,6 +373,8 @@ public final class LiveSite {
         tag.putString("id", "minecraft:item_display");
         tag.put("item", stack.save(level.registryAccess()));
         tag.putString("billboard", "vertical");
+        // The way it looks in a slot: a gun shows its side and not its end.
+        tag.putString("item_display", "gui");
         spawnDisplay(tag, "kc_show_" + id, local);
     }
 
@@ -334,14 +387,16 @@ public final class LiveSite {
         gone.forEach(Entity::discard);
     }
 
-    private void spawnDisplay(CompoundTag tag, String name, Vec3 local) {
+    /** @param tag with the entity's {@code id}; it goes with the run */
+    public @Nullable Entity spawnDisplay(CompoundTag tag, String name, Vec3 local) {
         Entity entity = EntityType.loadEntityRecursive(tag, level, e -> e);
-        if (entity == null) return;
+        if (entity == null) return null;
         Vec3 world = site.world(local);
         entity.moveTo(world.x, world.y, world.z);
         entity.addTag(Site.RUN_TAG);
         entity.addTag(name);
         level.addFreshEntity(entity);
+        return entity;
     }
 
     private void placeChest(Site.Chest chest) {
@@ -461,6 +516,10 @@ public final class LiveSite {
 
     /** Takes everything this run did out again. */
     public void end() {
+        shows.forEach(Show::end);
+        shows.clear();
+        wools.forEach(IdleWool::hide);
+        wools.clear();
         battles.values().forEach(Encounter::end);
         battles.clear();
         running.clear();
@@ -497,6 +556,8 @@ public final class LiveSite {
             later.remove(l);
             l.work().run();
         }
+        for (Show show : List.copyOf(shows)) if (show.tick()) shows.remove(show);
+        for (IdleWool wool : wools) wool.tick(ticks);
         tickBattles(here);
         if (here.isEmpty()) return;
         for (ServerPlayer player : here) {
@@ -799,7 +860,9 @@ public final class LiveSite {
         for (var wool : site.wools.entrySet()) {
             if (wool.getValue().equals(local)) return run.takeWool(this, wool.getKey(), player);
         }
-        if (site.monument.contains(local)) return run.placeWool(this, site.monument.indexOf(local), player);
+        if (site.dial != null) {
+            for (int i = 0; i < site.dial.sockets().size(); i++) if (site.dial.sockets().get(i).cells().contains(local)) return run.placeWool(this, i, player);
+        }
         if (local.equals(site.bigChest)) return run.openBigChest(this, player);
         for (Site.Zip zip : site.zips) {
             if (zip.handle().equals(local)) {

@@ -2,7 +2,7 @@
 # Run a dev client on a machine with no display (Claude cloud sessions). See docs/dev/CLOUD.md.
 #   scripts/cloud-client.sh                  the playground
 #   KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh   press every button, screenshot, exit
-#   scripts/cloud-client.sh runClient        any other Gradle run task
+#   scripts/cloud-client.sh runClient        any other Gradle run task, with its -P options
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,4 +15,4 @@ if [ ! -f run/options.txt ]; then
 fi
 
 export ALSOFT_DRIVERS=null  # no sound card
-exec xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew "${1:-runPlayground}" --console=plain
+exec xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew "${@:-runPlayground}" --console=plain

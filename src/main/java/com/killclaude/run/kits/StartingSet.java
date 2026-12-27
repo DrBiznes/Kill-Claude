@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public enum StartingSet {
     BLADE("duelist"),
-    /** The Blackpowder Revolver that never runs out. */
+    /** The Blackpowder Revolver and a good supply of bullets; after that the Pacer keeps it fed. */
     REVOLVER("gunslinger"),
     /** Spark Wand + 1 Scroll of Pulse. */
     WAND("mage"),
@@ -64,6 +64,7 @@ public enum StartingSet {
             case CHAKRAM -> items.add(new ItemStack(ThrownModule.CHAKRAM.get()));
         }
         items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));
+        if (this == REVOLVER) items.addAll(GunKit.bullets(GunTuning.STARTING_BULLETS));
         items.removeIf(ItemStack::isEmpty);
         return items;
     }

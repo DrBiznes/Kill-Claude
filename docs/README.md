@@ -1,0 +1,64 @@
+# The docs: what each one settles
+
+Start here if you are an agent picking up work. Read [ROADMAP.md](ROADMAP.md) for what is happening now, then only
+the docs your task touches.
+
+## Which doc wins
+
+Each fact lives in one place. If two docs disagree, the one listed here for that subject is right: fix the other.
+If a doc and the code disagree on a **number**, the code is right. If they disagree on **intent**, ask or raise it.
+
+| Subject | Doc |
+|---|---|
+| What we work on now, what is next, what is undecided | [ROADMAP.md](ROADMAP.md) |
+| What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
+| The story, each world's look, Grok's look, both hubs | [STORY.md](STORY.md) |
+| Fighting, weapons, spells, movement, tools, items, enemies, the final boss | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
+| Ordinary enemies: spawn tags, when they appear, modifiers, the list, the model queue | [ENEMIES.md](ENEMIES.md) |
+| The boss of each branch and the finale of layer 1 | `BOSSES.md` (arrives with the boss work) |
+| Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
+| Chests, prices, money, shrines, difficulty steps: the numbers | `LOOT.md` (arrives with the loot work) |
+| What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
+| How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
+| Who builds what when several agents make one layer | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+| Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
+| The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
+| HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
+| Inviting friends | [LOBBY.md](LOBBY.md) |
+| Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
+| The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
+| Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |
+
+**Code notes** say how finished code works and what was tested: [m1/](m1/CONTRACT.md) (combat core, HUD, enemies, models),
+[m1b/](m1b/arsenal.md) (guns, weapons, spells), [m2b/](m2b/items.md) (items, Hookshot). Read the one for the module you change.
+Plans mentioned in them may be old.
+
+**Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md),
+[CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
+
+**[archive/](archive/README.md) is history.** Never build from it.
+
+## How sure is it?
+
+Say how sure a decision is, with a date. Four words, used the same way in every doc:
+
+| Word | Means | What an agent may do |
+|---|---|---|
+| **Decided** | james said so | Build it. Only james changes it |
+| **Claude's call** | We chose, james can veto | Build it. Change it for a good reason, and write down why |
+| **Proposed** | Waiting for james's yes or no | Build on it only where it is cheap to redo |
+| **Open** | Nobody has chosen | Pick a default, keep it easy to change, and list it in ROADMAP |
+
+No label means Claude's call. "Built" is not a decision: it says the thing exists, not that james likes it. "Awaiting playtest" means only
+robots have tried it.
+
+## Keeping the docs clean
+
+1. **One writer per doc at a time.** The thread doing the work owns its own doc. Shared docs (everything in capitals at the top
+   level, and CLAUDE.md) take small, targeted edits; a rewrite is one thread's job.
+2. **Change the text, don't stack notes on it.** When a plan changes, rewrite the passage as if it had always been so. No "v0.4 changes"
+   lists, no crossed-out plans. Git remembers.
+3. **Status lives in ROADMAP** and nowhere else. A design doc says what a thing is, not whether it is finished.
+4. **Point, don't copy.** Numbers sit next to the code notes or in the doc that owns them.
+5. **A plan that is finished or dropped moves to `archive/`** with a line at the top saying what replaced it.
+6. Section numbers are cited in code comments. Keep them when you edit; if one goes, search `src` for it.

@@ -30,6 +30,9 @@ public final class KcIds {
     /** Where every run is played: each level stands in its own place in here (docs/ROOM_KIT.md §14). */
     public static final ResourceKey<Level> RUN = ResourceKey.create(Registries.DIMENSION, id("run"));
 
+    /** The invite lobby's stage (docs/LOBBY.md). */
+    public static final ResourceKey<Level> LOBBY = ResourceKey.create(Registries.DIMENSION, id("lobby"));
+
     /** The dev playground: a flat test world with button consoles (docs/dev/PLAYGROUND.md). */
     public static final ResourceKey<Level> PLAYGROUND = ResourceKey.create(Registries.DIMENSION, id("playground"));
 

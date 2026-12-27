@@ -20,6 +20,14 @@ public final class RoomBlocks {
     public static final DeferredBlock<Block> GRAPPLE_ANCHOR = BLOCKS.registerSimpleBlock("grapple_anchor",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0f, 3600000.0f).sound(SoundType.COPPER).lightLevel(state -> 9));
 
+    /** Holds the place of a wool on its stand. Not seen itself: the wool floats in it, turning. */
+    public static final DeferredBlock<ClickBlock> WOOL_SPOT = BLOCKS.registerBlock("wool_spot", p -> new ClickBlock(p, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).sound(SoundType.WOOL).noOcclusion().lightLevel(state -> 12));
+
+    /** A cell of an empty socket on the monument. */
+    public static final DeferredBlock<ClickBlock> WOOL_SOCKET = BLOCKS.registerBlock("wool_socket", p -> new ClickBlock(p, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).sound(SoundType.WOOL).noOcclusion().lightLevel(state -> 6));
+
     /** The crate a player pushes by walking into it (docs/ROOMS_AND_PUZZLES.md). Sable takes its weight and grip from the {@code sable:light} tag. */
     public static final DeferredBlock<Block> PUSH_CRATE = BLOCKS.registerSimpleBlock("push_crate",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD));
@@ -33,8 +41,13 @@ public final class RoomBlocks {
     public static final DeferredBlock<LootBlock> COMBAT_SHRINE = loot("combat_shrine", MapColor.COLOR_RED, 11, 2, 16);
     public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = loot("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, 11, 1, 16);
 
+    /** Where one of the shop's goods floats: takes the click, draws nothing. */
+    public static final DeferredBlock<LootBlock> SHOP_SPOT = BLOCKS.register("shop_spot", () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
+            .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.WOOL).lightLevel(state -> state.getValue(LootBlock.USED) ? 0 : 10), 2, 16, false));
+
     private static DeferredBlock<LootBlock> loot(String id, MapColor color, int light, int inset, int height) {
-        return BLOCKS.register(id, () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn() // or water washes it away
+        // Solid however low it is, or flowing water washes it away: there is a stash on the bottom of the Greenhouse's basin.
+        return BLOCKS.register(id, () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn()
                 .sound(SoundType.COPPER).lightLevel(state -> state.getValue(LootBlock.USED) ? 0 : light), inset, height));
     }
 

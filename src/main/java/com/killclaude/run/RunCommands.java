@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -20,12 +21,9 @@ import org.jetbrains.annotations.Nullable;
 final class RunCommands {
     private RunCommands() {}
 
-    /** The set the next run starts with; the console's set buttons change it. */
-    private static StartingSet set = StartingSet.BLADE;
-
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
-        for (String map : Levels.MAPS) {
+        for (String map : Levels.mainAreas()) {
             start.then(Commands.literal(map).executes(ctx -> start(ctx, map, null))
                     .then(Commands.argument("seed", LongArgumentType.longArg()).executes(ctx -> start(ctx, map, LongArgumentType.getLong(ctx, "seed")))));
         }
@@ -33,24 +31,24 @@ final class RunCommands {
         for (Run.Trial trial : Run.Trial.values()) {
             if (trial == Run.Trial.NONE) continue;
             LiteralArgumentBuilder<CommandSourceStack> on = Commands.literal(trial.name().toLowerCase(java.util.Locale.ROOT));
-            for (String map : Levels.MAPS) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
+            for (String map : Levels.mainAreas()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
             trials.then(on);
         }
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
         for (StartingSet s : StartingSet.values()) {
             sets.then(Commands.literal(s.id()).executes(ctx -> {
-                set = s;
+                Loadouts.choose(ctx.getSource().getPlayerOrException(), s);
                 ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.set", s.displayName()), true);
                 return 1;
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
         for (String wing : List.of("line_of_sight", "containment", "moving_parts", "load_test", "drop_tower", "greenhouse")) {
-            bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, com.killclaude.layout.Wings.get(wing).building() ? "campus" : "plateau", null, wing)));
+            bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {
-            bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "plateau", null, Run.FINALE + lessons.getValue())));
+            bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
         }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
@@ -73,7 +71,7 @@ final class RunCommands {
     private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.startTrial(source.getServer(), players, map, set, trial);
+        Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
     }
@@ -85,7 +83,7 @@ final class RunCommands {
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed, @Nullable String boss) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.start(source.getServer(), players, map, seed, set, boss);
+        Component problem = RunManager.start(source.getServer(), players, map, seed, null, boss);
         if (problem != null) {
             source.sendFailure(problem);
             return 0;

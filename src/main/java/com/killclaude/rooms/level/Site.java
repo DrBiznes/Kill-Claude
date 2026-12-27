@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Source;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
@@ -80,6 +81,9 @@ public final class Site {
     /** What a supply spot holds: ammo and healing for each player, or a few Tokens for everyone. */
     public enum SupplyKind { SUPPLY, MONEY }
 
+    /** One thing for sale: what kind of thing is the level's choice, which one is up to the seed. */
+    public record Goods(String id, BlockPos pos, LootRolls.Kind kind) {}
+
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
@@ -92,10 +96,10 @@ public final class Site {
      *
      * @param centre     its middle, at foot height
      * @param radius     how far from there the boss may go
-     * @param piers      the four piers are part of the level: three across, five high, 12 out along x and z. Otherwise they come up for the fight
+     * @param piers      how far out along x and z the level's own four piers stand, three across and five high. 0: it has none, and they come up for the fight
      * @param keeperGoes where the Keeper walks off to afterwards, or null to stay
      */
-    public record ExamFloor(Vec3 centre, double radius, boolean piers, @Nullable Vec3 keeperGoes) {}
+    public record ExamFloor(Vec3 centre, double radius, double piers, @Nullable Vec3 keeperGoes) {}
 
     /** Right-click a block. */
     public record Interact(String id, BlockPos pos, BiConsumer<LiveSite, ServerPlayer> action) {}
@@ -133,6 +137,60 @@ public final class Site {
      */
     public record Hook(String id, Vec3 from, BlockPos land, List<BlockPos> anchors) {}
 
+    /**
+     * What stands round a wool, by {@code style/WoolStand}.
+     *
+     * @param front  the side players come from; the wool comes out here when it is taken
+     * @param petals floor that takes the wool's colour, nearest first
+     */
+    public record Stand(BlockPos wool, Direction front, List<BlockPos> petals) {}
+
+    /** One of the monument's sockets: {@code cells} fill with wool, then {@code bed} (soil) blooms and {@code band} (paving) takes the colour, both nearest first. */
+    public record Socket(List<BlockPos> cells, List<BlockPos> bed, List<BlockPos> band) {
+        /** The middle of the wool that goes in. */
+        public Vec3 middle() {
+            Vec3 sum = Vec3.ZERO;
+            for (BlockPos cell : cells) sum = sum.add(Vec3.atCenterOf(cell));
+            return sum.scale(1.0 / cells.size());
+        }
+    }
+
+    /**
+     * What the monument does besides taking wool, by {@code style/Monument}.
+     *
+     * @param marks the twelve hours: a third of them light up with every wool
+     * @param sun   what the sundial turns into with the second wool, in the order it happens
+     */
+    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun) {}
+
+    /**
+     * A hidden smile, found by looking at it (docs/STORY.md §5a, the motif).
+     *
+     * @param at    the middle of it
+     * @param size  from there to its edge
+     * @param range from how far away it still counts as seen
+     * @param from  where a player's eyes are when it is right in front of them; {@link LevelChecks} keeps that view open
+     */
+    public record Smile(String id, Vec3 at, double size, double range, Vec3 from) {
+        /** Whether somebody whose eyes are at {@code eye} and who looks along {@code look} is looking at it, with nothing in between. Level coordinates. */
+        public boolean seen(Site site, Vec3 eye, Vec3 look) {
+            Vec3 to = at.subtract(eye);
+            double far = to.length();
+            if (far > range || far < 0.5) return false;
+            double off = Math.acos(Math.max(-1, Math.min(1, to.dot(look) / far / look.length())));
+            if (off > Math.max(Math.toRadians(3), Math.atan(size * 0.8 / far))) return false;
+            Vec3 step = to.scale(0.5 / far);
+            for (double t = 0; t < far - size * 0.6 - 1; t += 0.5) {
+                eye = eye.add(step);
+                BlockPos p = BlockPos.containing(eye);
+                // You can look through a window.
+                BlockState there = site.volume.at(p.getX(), p.getY(), p.getZ());
+                if (there.canOcclude() && !there.is(net.minecraft.world.level.block.Blocks.WATER) || there.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) return false;
+            }
+            return true;
+        }
+    }
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -147,6 +205,7 @@ public final class Site {
     public final List<ChestSpot> chestSpots = new ArrayList<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
+    public final List<Goods> goods = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -163,10 +222,14 @@ public final class Site {
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
+    public final List<Smile> smiles = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
-    /** The monument's three sockets. */
+    /** The stand each wool is on, by wing id. */
+    public final Map<String, Stand> stands = new LinkedHashMap<>();
+    /** One cell of each of the monument's three sockets. */
     public final List<BlockPos> monument = new ArrayList<>();
+    public @Nullable Dial dial;
     public @Nullable BlockPos bigChest;
     /** The Reroll Shrine, a block that does its own work; named here so it can be checked and pointed at. */
     public @Nullable BlockPos shrine;
@@ -181,12 +244,21 @@ public final class Site {
     public @Nullable AABB examTrigger;
     /** What the boss of the layer needs to know of the floor it fights on. */
     public @Nullable ExamFloor examFloor;
+    /** What the party rings to start the exam, from inside the trigger. Null: walking into the trigger starts it. */
+    public @Nullable BlockPos examBell;
+    /** Ticks between the start and the first wave, for what the level does in between. */
+    public int examDelay;
     /** Called when a wool is placed, with how many are in now. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
     public @Nullable Consumer<LiveSite> onExamStart, onExamWon;
     /** Called once when the site is set up for a run. */
     public @Nullable Consumer<LiveSite> onSetup;
+
+    /** Ground kept free for buildings that are not there yet, or that stand there now. */
+    public final List<Plot> plots = new ArrayList<>();
+    /** The biome its chunks get: colours of grass, water, sky and haze. Null leaves the dimension's own. */
+    public net.minecraft.resources.@Nullable ResourceKey<net.minecraft.world.level.biome.Biome> biome;
 
     public Site(String id, BlockPos origin, long seed) {
         this.id = id;
@@ -251,6 +323,11 @@ public final class Site {
 
     public Site supply(String id, int x, int y, int z, Direction facing, SupplyKind kind) {
         supplies.add(new Supply(id, new BlockPos(x, y, z), facing, kind));
+        return this;
+    }
+
+    public Site goods(String id, int x, int y, int z, LootRolls.Kind kind) {
+        goods.add(new Goods(id, new BlockPos(x, y, z), kind));
         return this;
     }
 

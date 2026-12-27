@@ -114,11 +114,12 @@ public final class RoomShots {
         }));
         for (String id : ids) {
             Site site = Levels.get(id).join();
-            boolean[] first = {true};
+            Vec3 last = null;
             for (Site.Camera camera : site.cameras) {
                 if (parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
-                int settle = first[0] ? 220 : 60;
-                first[0] = false;
+                // Far from the last one, the client has a whole view of chunks to receive and build.
+                int settle = last == null || last.distanceTo(camera.eye()) > 48 ? 260 : 60;
+                last = camera.eye();
                 STEPS.add(new Step(settle, player -> look(player, level, site.world(camera.eye()), site.world(camera.look()))));
                 STEPS.add(new Step(4, player -> {
                     shots++;

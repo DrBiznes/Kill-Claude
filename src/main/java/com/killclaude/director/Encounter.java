@@ -34,4 +34,9 @@ public interface Encounter {
     default @Nullable Component title() {
         return null;
     }
+
+    /** What a fight that won't end is waiting for, for the self-test's log. */
+    default String describe() {
+        return getClass().getSimpleName();
+    }
 }

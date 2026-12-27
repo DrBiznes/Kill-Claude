@@ -67,7 +67,18 @@ final class PlaygroundCommands {
         return moves
                 .then(Commands.literal("all").executes(ctx -> allMoves(ctx, true)))
                 .then(Commands.literal("none").executes(ctx -> allMoves(ctx, false)))
-                .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps));
+                .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps))
+                .then(Commands.literal("course").executes(PlaygroundCommands::jumpCourse));
+    }
+
+    /** To the start of the jump course. */
+    private static int jumpCourse(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        BlockPos at = PlaygroundBuilder.JUMP_START;
+        player.teleportTo(player.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 10);
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.course"), true);
+        return 1;
     }
 
     static @Nullable ServerPlayer playgroundPlayer(CommandSourceStack source) {

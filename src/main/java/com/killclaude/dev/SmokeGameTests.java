@@ -49,7 +49,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Server-side end-to-end smoke test for the M1/M1b combat slice, run by {@code gradlew runGameTestServer}.
  * A fake player enters the arena, gets attacked, fights back with the Blade, sits through a mixed
  * wave, switches to the Gunslinger and shoots a Token with the starter revolver (bullet damage must
- * go through the pipeline, the starter must not use ammo), and leaves; the survival inventory must
+ * go through the pipeline, the starter must use one round), and leaves; the survival inventory must
  * come back. Covers no client code.
  */
 @GameTestHolder(KillClaude.MODID)
@@ -218,8 +218,8 @@ public final class SmokeGameTests {
             KillClaude.LOGGER.info("[smoke] real shot: fired {}, magazine {} -> {}", fired, magazineBefore[0], ArtificeBridge.magazineCount(gun));
             check(helper, fired, "starter revolver did not fire");
             check(helper, shots.get() > 0, "firing did not fire ON_SHOT");
-            check(helper, ArtificeBridge.magazineCount(gun) == magazineBefore[0],
-                    "starter revolver used ammo: " + magazineBefore[0] + " -> " + ArtificeBridge.magazineCount(gun));
+            check(helper, ArtificeBridge.magazineCount(gun) == magazineBefore[0] - 1,
+                    "starter revolver did not use one round: " + magazineBefore[0] + " -> " + ArtificeBridge.magazineCount(gun));
         });
         helper.runAtTickTime(730, () -> {
             KillClaude.LOGGER.info("[smoke] after real shot: ranged hits {}, shots {}", rangedHits.get(), shots.get());

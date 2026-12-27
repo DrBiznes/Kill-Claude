@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -29,10 +30,17 @@ public class LootBlock extends Block {
     public static final BooleanProperty USED = BooleanProperty.create("used");
 
     private final VoxelShape shape;
+    private final boolean visible;
 
     /** @param inset how far the sides stand in from the block's edge, in pixels */
     public LootBlock(Properties properties, int inset, int height) {
+        this(properties, inset, height, true);
+    }
+
+    /** @param visible false for a place that only takes clicks, with a picture of the goods floating in it */
+    public LootBlock(Properties properties, int inset, int height, boolean visible) {
         super(properties);
+        this.visible = visible;
         this.shape = box(inset, 0, inset, 16 - inset, height, 16 - inset);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(USED, false));
     }
@@ -40,6 +48,11 @@ public class LootBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, USED);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return visible ? RenderShape.MODEL : RenderShape.INVISIBLE;
     }
 
     @Override

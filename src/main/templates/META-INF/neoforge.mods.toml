@@ -47,3 +47,11 @@ A co-op roguelite run by an AI director who is also the villain.
     versionRange="${sable_version_range}"
     ordering="AFTER"
     side="BOTH"
+
+# Client only: it opens a player's own world to friends. A dedicated server has an address already.
+[[dependencies.${mod_id}]]
+    modId="e4mc"
+    type="required"
+    versionRange="${e4mc_version_range}"
+    ordering="AFTER"
+    side="CLIENT"

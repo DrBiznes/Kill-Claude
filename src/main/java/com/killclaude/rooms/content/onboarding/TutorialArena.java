@@ -56,7 +56,7 @@ public final class TutorialArena implements TutorialEntity.Arena {
      */
     public static BossBattle fight(LiveSite live, List<String> branches, int party, int mountains, long seed) {
         TutorialArena arena = new TutorialArena(live);
-        if (!arena.floor.piers()) arena.raisePiers();
+        if (arena.floor.piers() == 0) arena.raisePiers();
         List<Lesson> lessons = branches.stream().map(Lesson::of).filter(Objects::nonNull).toList();
         Site.Boss spec = new Site.Boss(KcIds.TUTORIAL, arena.floor.centre(), (site, boss) -> {
             arena.boss = (TutorialEntity) boss;
@@ -84,7 +84,7 @@ public final class TutorialArena implements TutorialEntity.Arena {
 
     // ---- What the fight asks for ----------------------------------------------------------------
 
-    private List<Vec3> corners(int out) {
+    private List<Vec3> corners(double out) {
         List<Vec3> spots = new ArrayList<>();
         for (int[] corner : CORNERS) spots.add(centre().add(corner[0] * out, 0, corner[1] * out));
         return spots;
@@ -102,7 +102,7 @@ public final class TutorialArena implements TutorialEntity.Arena {
 
     @Override
     public List<Vec3> piers() {
-        return corners(PIER);
+        return corners(floor.piers() == 0 ? PIER : floor.piers());
     }
 
     @Override

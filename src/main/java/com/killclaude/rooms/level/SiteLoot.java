@@ -1,11 +1,13 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -22,12 +24,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /**
  * The money side of a {@link LiveSite} (docs/LOOT.md): chests that cost Tokens, combat and mountain shrines, and
@@ -52,11 +56,15 @@ public final class SiteLoot {
         }
     }
 
+    /** Something in the shop and its price. The same for everyone; each player can buy it once. */
+    public record Offer(Site.Goods goods, ItemStack stack, int price) {}
+
     private final LiveSite live;
     private final Map<BlockPos, Site.ChestSpot> chests = new HashMap<>();
     private final Map<BlockPos, Site.Shrine> shrines = new HashMap<>();
     private final Map<BlockPos, Site.Supply> supplies = new HashMap<>();
     private Map<Site.ChestSpot, Size> dealt = Map.of();
+    private Map<BlockPos, Offer> offers = Map.of();
     /** Who has had what is at a place. */
     private final Map<BlockPos, Set<UUID>> had = new HashMap<>();
 
@@ -70,7 +78,8 @@ public final class SiteLoot {
      */
     public static Map<Site.ChestSpot, Size> deal(Site site, long seed) {
         List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
-        java.util.Collections.shuffle(rest, new Random(seed ^ site.id.hashCode() ^ 0xC4E57L));
+        // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
+        java.util.Collections.shuffle(rest, new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L)));
         int count = (int) Math.ceil(rest.size() * Economy.SPOTS_FILLED);
         Map<Site.ChestSpot, Size> out = new LinkedHashMap<>();
         site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> rest.stream()
@@ -89,6 +98,28 @@ public final class SiteLoot {
         int large = (int) Math.round(count * Economy.LARGE_SHARE);
         for (Site.ChestSpot spot : more) out.put(spot, large-- > 0 ? Size.LARGE : Size.SMALL);
         return out;
+    }
+
+    /** What the shop sells this run, one tier better than the layer's small chests. */
+    public static Map<BlockPos, Offer> stock(ServerLevel level, Site site, long seed) {
+        Map<BlockPos, Offer> out = new LinkedHashMap<>();
+        // Nobody in particular: the shelves must not depend on what one player carries.
+        ServerPlayer nobody = FakePlayerFactory.getMinecraft(level);
+        for (Site.Goods goods : site.goods) {
+            ItemStack stack = LootRolls.one(nobody, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            if (stack.isEmpty()) continue;
+            int price = switch (goods.kind()) {
+                case WEAPON -> Economy.SHOP_WEAPON;
+                case ITEM -> Economy.SHOP_ITEM;
+                default -> Economy.SHOP_OTHER;
+            };
+            out.put(goods.pos(), new Offer(goods, stack, price));
+        }
+        return out;
+    }
+
+    public Map<BlockPos, Offer> offers() {
+        return offers;
     }
 
     /** The chests in play this run. */
@@ -113,6 +144,12 @@ public final class SiteLoot {
             place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
             supplies.put(supply.pos(), supply);
         }
+        offers = stock(live.level, live.site, live.run.seed());
+        offers.forEach((pos, offer) -> {
+            place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
+            live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
+            sign(pos, Component.empty().append(offer.stack().getHoverName()).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
+        });
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {
@@ -132,11 +169,13 @@ public final class SiteLoot {
         Site.ChestSpot chest = chests.get(local);
         Site.Shrine shrine = shrines.get(local);
         Site.Supply supply = supplies.get(local);
-        if (chest == null && shrine == null && supply == null) return false;
+        Offer offer = offers.get(local);
+        if (chest == null && shrine == null && supply == null && offer == null) return false;
         if (player.isSpectator()) return true;
         if (chest != null) open(player, chest);
         else if (shrine != null) pray(player, shrine);
-        else take(player, supply);
+        else if (supply != null) take(player, supply);
+        else buy(player, offer);
         return true;
     }
 
@@ -161,6 +200,24 @@ public final class SiteLoot {
         live.level.sendParticles(size == Size.GOLDEN ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.END_ROD, at.x, at.y + 0.5, at.z, 12 + 12 * size.ordinal(), 0.3, 0.3, 0.3, 0.08);
         live.sound(chest.pos(), SoundEvents.ENDER_CHEST_OPEN, 0.8f, 1.2f - 0.2f * size.ordinal());
         finishIfAllHad(chest.pos());
+    }
+
+    private void buy(ServerPlayer player, Offer offer) {
+        BlockPos pos = offer.goods().pos();
+        Set<UUID> buyers = had.computeIfAbsent(pos, p -> new HashSet<>());
+        if (buyers.contains(player.getUUID())) {
+            refuse(player, Component.translatable("killclaude.loot.bought"));
+            return;
+        }
+        if (!Tokens.spend(player, offer.price())) {
+            refuse(player, Component.translatable("killclaude.loot.poor", offer.price(), Tokens.balance(player)));
+            return;
+        }
+        buyers.add(player.getUUID());
+        toss(player, pos, offer.stack());
+        if (GunKit.isGun(offer.stack())) WeaponLoot.ammoFor(offer.stack()).forEach(stack -> toss(player, pos, stack));
+        live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
+        finishIfAllHad(pos);
     }
 
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */

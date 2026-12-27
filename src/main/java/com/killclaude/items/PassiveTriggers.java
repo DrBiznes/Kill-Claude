@@ -8,6 +8,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellItems.WandItem;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -111,11 +112,15 @@ final class PassiveTriggers {
         if (warmCache > 0) coolWands(player, warmCache * ItemTuning.WARM_CACHE_TICKS);
     }
 
-    /** Takes {@code ticks} off every carried wand's cooldown. */
+    /** Takes {@code ticks} off every carried wand's cooldown, and off its big spell's recharge. */
     static void coolWands(ServerPlayer player, int ticks) {
         ItemCooldowns cooldowns = player.getCooldowns();
         Set<Item> wands = new HashSet<>();
-        for (ItemStack stack : player.getInventory().items) if (stack.getItem() instanceof WandItem) wands.add(stack.getItem());
+        for (ItemStack stack : player.getInventory().items) {
+            if (!(stack.getItem() instanceof WandItem)) continue;
+            wands.add(stack.getItem());
+            SpellItems.speedUp(stack, ticks);
+        }
         for (Item wand : wands) {
             if (!cooldowns.isOnCooldown(wand)) continue;
             // Vanilla only reports the fraction left. One tick changes it by 1/total, which gives the total.

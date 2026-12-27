@@ -35,6 +35,15 @@ the harder spots first.
 
 The **big chest** is something else and stays: free, opened by the first wool, and it grants Slam, Wall Kick or Leap.
 
+## The shop
+
+Three things float over their stands with name and price, so here you choose what you pay for: a passive (15), a weapon
+(20, with ammo if it is a gun) and an accessory (10), all one tier better than a small chest. The seed picks them, they
+are the same for everyone, and each player can buy each of them once. A stand empties when the whole party has bought.
+It opens with the run. The sign on the counter: *Gift shop. One of each per new hire. No returns.*
+
+Later (M3): more goods, healing and ammo refills, a Heart Container, and prices that follow rarity.
+
 ## Shrines
 
 | Shrine | What it does |
@@ -84,6 +93,7 @@ There is no meter on screen yet.
 | `combatShrine(id, x, y, z, facing, spawns)` | About nine spawns in a ring, a third of them in the air |
 | `mountainShrine(id, x, y, z, facing)` | |
 | `supply(id, x, y, z, facing[, kind])` | `SUPPLY` (the default) or `MONEY`, a Token stash |
+| `goods(id, x, y, z, kind)` | One stand of a shop. The level picks the kind of thing, the seed picks which |
 
 The position is the empty block the thing stands in. `LevelChecks` makes sure that it is open, has a floor and can be
 reached. `rooms/content/onboarding/Finds` has helpers for paving a shrine and placing its spawns. The blocks are drawn by

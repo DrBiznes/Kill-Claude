@@ -33,6 +33,13 @@ repositories {
         }
     }
     maven {
+        name = 'Modrinth'  // e4mc
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup('maven.modrinth')
+        }
+    }
+    maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
@@ -70,7 +77,7 @@ neoForge {
             if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
             }
-            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console.
+            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console. =jumps: only the double jump and the jump course.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
             }
@@ -82,22 +89,50 @@ neoForge {
             client()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            systemProperty 'killclaude.dev.panorama', project.hasProperty('panorama').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
-        // A robot plays whole runs and checks what is left behind: gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]
+        // A robot plays whole runs and checks what is left behind: gradlew runRunSelfTest [-Pruns=<n>] [-Pmap=<id>] [-Pseed=<first seed>]
         // (dev/RunSelfTest). Opens a client. Each first seed has a game directory of its own, so two can run side by side.
         runSelfTest {
             client()
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+        }
+
+        // Two robots go through the invite lobby together (docs/LOBBY.md §5): start both, the guest once the host is in.
+        lobbyHost {
+            client()
+            gameDirectory = project.file('build/lobbytest/host')
+            systemProperty 'killclaude.dev.lobbySelfTest', 'host'
+            systemProperty 'killclaude.dev.lobbyPort', '25590'
+            programArguments.addAll '--username', 'Host'
+        }
+        lobbyGuest {
+            client()
+            gameDirectory = project.file('build/lobbytest/guest')
+            systemProperty 'killclaude.dev.lobbySelfTest', 'guest'
+            // -Paddress=<what the host's lobby shows> goes through e4mc instead of straight to the host.
+            systemProperty 'killclaude.dev.lobbyAddress', (project.findProperty('address') ?: 'localhost:25590').toString()
+            programArguments.addAll '--username', 'Guest'
+        }
+
+        // Presses the main menu's buttons in a fresh game folder and takes screenshots: gradlew runMenuSelfTest (client/dev/MenuSelfTest)
+        menuSelfTest {
+            client()
+            gameDirectory = project.file('build/selftest/menu')
+            systemProperty 'killclaude.dev.menuSelfTest', 'true'
         }
 
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
@@ -127,6 +162,11 @@ neoForge {
         data {
             data()
             systemProperty 'killclaude.bake.room', (project.findProperty('room') ?: '').toString()
+            // Quick pictures of one level instead of the bake: gradlew levelViews -Plevel=<id> [-Pviews=<camera>,...]
+            systemProperty 'killclaude.views.level', (project.findProperty('level') ?: '').toString()
+            systemProperty 'killclaude.views.resources', file('src/main/resources').getAbsolutePath()
+            systemProperty 'killclaude.views.game', file('build/moddev/artifacts').getAbsolutePath()
+            systemProperty 'killclaude.views.only', (project.findProperty('views') ?: '').toString()
             systemProperty 'killclaude.bake.layer', (project.findProperty('layer') ?: '').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
             // The bake writes into the project itself; datagen's own output folder is a throwaway (it purges what it did not write).
@@ -163,6 +203,11 @@ dependencies {
     // natives and sable-companion jar-in-jar, and its POM drags in Create's dev setup.
     implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
+    // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
+    compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+    if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
+        runtimeOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+    }
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -174,6 +219,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             geckolib_version_range : geckolib_version_range,
             irons_artifice_version_range : irons_artifice_version_range,
             sable_version_range    : sable_version_range,
+            e4mc_version_range     : e4mc_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
@@ -191,6 +237,12 @@ neoForge.ideSyncTask generateModMetadata
 tasks.register('roomBake') {
     group = 'kill claude'
     description = 'Bakes rooms to structures, metadata, map textures and build/room-review.'
+    dependsOn 'runData'
+}
+
+tasks.register('levelViews') {
+    group = 'kill claude'
+    description = 'Quick ray-traced pictures of a level, and its checks: -Plevel=<id> [-Pviews=<camera>,...] -> build/room-review/views.'
     dependsOn 'runData'
 }
 
