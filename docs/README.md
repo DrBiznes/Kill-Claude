@@ -21,14 +21,19 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chest rework after playtest two: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
+| Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+| The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
+| How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
+| Sound and music | [SOUND.md](SOUND.md) |
 | Inviting friends | [LOBBY.md](LOBBY.md) |
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
+| Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |
 

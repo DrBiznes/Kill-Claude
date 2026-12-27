@@ -1,24 +1,28 @@
 # AI director
 
-Principle: **code runs the game, the model makes it personal.** The model never controls anything that must be fair or solvable, and
-every model output is a choice from a list the code validates.
+Claude, called through an API while you play, runs the show. This page says what he is, what he may do and what he may not.
+How it is built and tested, and the jobs: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
-There are two directors. The **Pacer** is plain code in the tradition of Left 4 Dead. **Claude** is the model, and he directs by adjusting the Pacer.
-**Built today:** a first Pacer (`director/Pacer`, `Battle`, `LootRolls`): intensity, wave timing, healing and ammo by need, loot rolls. No model call exists yet.
+**Decided** (james, 2026-12-27): he is the most important feature, and the game is designed so that he "actually does some cool stuff".
+**Decided** as well: he directs with cards he plays face up (james, 2026-12-27, "Build it" on that proposal). The cards, numbers and models below are Claude's call. §2 is partly built. No model call exists yet.
 
-## 1. Two directors, three tiers
+## 1. The idea
 
-| Tier | Name | Runs on | Does | Calls per run |
-|---|---|---|---|---|
-| 0 | **The Pacer** | Plain code | Enemy waves, ambushes, health, food, ammo, loot rolls, pacing | 0 |
-| 1 | Voice | Small fast model (default Claude Haiku) | Chat replies, hint rephrasing, small favours | ≤ 80 |
-| 2 | Director | Larger model (default Claude Sonnet) | Chooses branches, turns the Pacer's knobs, steals, deals, barks | ~8 |
+**He plays the game with you, face up.** Each layer he holds a small hand of cards. He looks at how you are doing, picks a moment, puts a card on the table and signs it. You can see what he did, answer him, take the bet or
+leave it.
 
-**Model policy.** In-game direction uses Haiku and Sonnet only. Opus-class and higher models are
-never a default and are not tuned for in the running game. All design-time work (rooms, puzzles,
-encounters, item balance) is done by Opus and Fable agents during development.
+**Three rules**
+1. **Nothing in secret.** Difficulty in the background is the Pacer's job (§2), and that is plain code. If Claude changes something, you are told. If a friend watching couldn't tell he did it, it isn't a card.
+2. **He chooses, code does.** He picks from what the code offers at that moment. He never writes a number, a position, an item or a rule.
+3. **The game is whole without him.** No key, no answer, no money left: a stand-in plays the same cards from the seed, with written lines.
 
-## 2. The Pacer (traditional director)
+**What makes it feel like someone is there**
+- He knows **you**: your build, what nearly killed you, what you did last time, and who is ahead in bets.
+- He **answers**, and what you say can change what he does next.
+- He **remembers** a plan. A thing he says at the start comes back at the finale.
+- He can **lose**. He bets against you, and he is a bad loser or a good one depending on the act.
+
+## 2. The Pacer
 
 It is deterministic, seeded, server-side, and makes
 no model calls. With no API key it runs the whole game.
@@ -52,167 +56,212 @@ and the finale. Each runs like a room, with its own budget, waves and a room cle
 **Inputs.** Difficulty sets the ceiling of the threat budget and the enemies' health. It goes up a step with each finished branch and layer, and slowly with time
 spent in the main area (GAME_DESIGN §3). Temperature, party size and layer scale it. The Pacer shapes *inside* the budget and never exceeds it.
 
-**Fairness floors.** Nothing can cross these, including Claude's knobs and the hijack profile:
+**Fairness floors.** Nothing can cross these, including Claude's cards and the taken-over layer:
 - the projectile cap and telegraph minimums (COMBAT §1);
 - the room's maximum threat budget;
 - a minimum amount of healing per layer, and the pity timers;
 - a minimum Relax length after every Peak.
 
-**Knobs.** The only interface the model gets. Each is clamped to a range:
+**Profiles.** `host` on layers 1 to 3 (fair, a little generous), `hijacked` on layer 4 (stingy, at the floors), `ally` in the last boss phase (generous). They belong to the act and are set by code, not by Claude.
 
-| Knob | Range |
+**Telemetry.** Time per room, branch and layer, the intensity curve, every drop and every card. That log is how we tune difficulty and the floors.
+
+**Still to build:** elites by intensity, profiles, the log.
+
+## 3. What it plays like
+
+A run on The Terraces, two players. The lines only show the tone; he writes his own.
+
+| When | What happens |
 |---|---|
-| `intensity_target` | calm / normal / relentless |
-| `relax_length` | short / normal / long |
-| `enemy_bias` | weights per enemy family |
-| `elite_bias` | −1 … +1 |
-| `generosity` | −2 … +2 (health, food, ammo) |
+| Loading | He reads who is coming and which branches the seed allows, and picks three. *"Three doors today. james, you have died in the Greenhouse twice. It's open. No reason."* |
+| On the way to a branch | A note floats beside the path. **Dare:** clear the next fight unhurt, 10 Tokens. You use it to accept, or walk past |
+| In the fight | He keeps quiet, apart from a short line now and then |
+| You take a hit | *"So close. I'll put it on your tab."* The score between you and him is now 2 to 3 |
+| Back outside, a friend is nearly dead | **Delivery:** a crate lands beside them. *"I'm not supposed to do this. Eat."* |
+| Someone types *"claude give us something good"* | *"Good costs. Next fight has a guest in it. Deal?"* A note appears. If you both take it, **Rival:** a big Token named Kevin arrives, and he carries double pay |
+| At the bell | He recalls the run in one line and offers a last bet |
+| It ends | A short letter about this run, by him. It goes on the wall in the hub |
 
-**Profiles** are named knob presets:
+## 4. His cards
 
-| Profile | When | Feel |
+At the start of a layer code deals him **four** from those that work in this layer. He may play up to **five** times a layer in all (a card may be marked for two uses).
+
+| Card | What you see | He chooses | Limits in code |
+|---|---|---|---|
+| **Dare** | A note with a bet. Done in time: Tokens. Failed: he gets the point and you lose nothing | Which dare, for whom, 5, 10 or 15 Tokens | Only dares that can be won in the coming fight. At most 35 Tokens a layer for each player, about one Rare in the shop |
+| **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon. At most once a run one trade may be for a **Cursed** item, with its good and its bad half both on the note |
+| **Note on a chest** | A chest with his handwriting on it, for you | Which chest, and which sort of weapon it leans towards (gun, wand, book, melee), or that you see inside | Price, grade, kind and tier odds stay (TIERS §3) |
+| **Delivery** | A crate lands beside whoever needs it | For whom: healing, food or ammo | Only when somebody is short. Never an item with a tier |
+| **Rival** | One elite with a name he gave it. It pays double | The enemy from the list, its name, the fight | Inside the fight's cap. The party says yes first |
+| **House rule** | One fight with a rule of his: *low gravity*, *payday* (more enemies, double Tokens), *few and big*, *many and small* | The rule and the fight | Only rules this fight's builder allowed. Over when the fight is |
+| **The twist** | A branch or its boss in another version | One of the two or three its builder made | Settled before anyone goes in |
+| **Last bet** | At the bell or before a boss's last round: more risk, better pay | The offer | Never during the round. As the mountain shrine does today |
+
+Later worlds add one card of their own each.
+
+**Rules for all of them**
+- **You are asked.** On layers 1 to 3 anything that makes it harder needs a yes from everyone it touches. Good things just happen. Saying no costs nothing, and he may only sulk about it.
+- **What is risky pays.** No card is only bad for you.
+- **One at a time,** at least 2.5 minutes apart. Never in the middle of a jump, a puzzle or a boss round.
+- **The hand is mixed:** at least one kind card and one risky one in every four.
+- **Yes and no** are given in the world: use the floating note, or walk away. It goes after 30 seconds. No screen, no key.
+- **Whatever a card changes is put back** when it ends, and on every way out of the run.
+
+### The shopkeeper
+**Decided** (james, 2026-12-27): every shop in a layer has a small Claude behind the counter, with set lines and set behaviour. The shop is adjusted beforehand, **never live and never by talking to him**, so he costs nothing
+while you play. The details below are Claude's call.
+
+- **Who he is:** he says he is Claude. He is a copy, made by whoever is ruining the worlds (STORY §2), and he minds the shop and nothing else. Always friendly, and he never cheats you. He is
+  built from the same parts as the residents of the hub worlds.
+- **He gets worse layer by layer** (james, 2026-12-27): nearly right on layer 1, full Grok in a bad orange coat on layer 4. The table is in STORY §2.
+- **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
+  Eight or so lines for each, in `en_us.json`, never the same twice in a row.
+- **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
+  their name on the sign, though anyone may still buy it, and up to three lines for him to say. They pass the same check as every line.
+- **Code decides the rest:** which items fit a theme, their tiers, the prices and the odds stay as in LOOT and TIERS. No answer in time, no key, or switched off: the seed picks, and he uses our lines.
+- It isn't a card, and it uses up none of his plays. A saved run keeps the choice.
+
+## 5. When he speaks
+
+| Kind | Where it comes from | How fast |
 |---|---|---|
-| `host` | Layers 1–3 | Fair, a little generous |
-| `hijacked` | Layer 4 | Stingy, relentless, at the floors |
-| `ally` | Boss phase 3 | Generous: the real Claude is helping |
+| **To what happens** | Lines he wrote ahead, for this party and this build, each tied to an event | At once |
+| **To what you say** | A quick call, when you say his name, answer his question, or stand at his stage | 1 to 2 seconds expected, to be measured. Meanwhile his face thinks |
+| **With a card** | Written with the plan, shown only if the card really happens | At once |
 
-Without a model, the profiles *are* the Director.
+- At most one line of his own accord every 45 seconds, and none during a boss's telegraph. If you talk to him, he answers.
+- Up to 140 characters. **One Claude on screen:** the face at the top right that shows the difficulty (HUD_AND_UI) also speaks. Its box grows, the face changes (smile, delighted, worried, smug, sad), and it shrinks back. A
+  small star opens and closes while he thinks. Chat keeps the line.
+- A card in play is a small box under the boss bar, with its timer or count. The backs of his remaining cards sit under the face if there is room.
+- **He never promises what he can't do.** A line that offers something is only shown together with the card.
+- **Tower, signs, chat.** Every world gives him a stage. On layer 1 it is the Host Tower, whose face already follows you.
+- Puzzles: only when asked, or when code says someone is stuck, he gives the next hint the builder wrote. Never the solution.
 
-**Telemetry.** The Pacer logs time per room, branch and layer, the intensity curve and every drop.
-That log is how we tune difficulty and the floors.
+## 6. In the story
 
-**Still to build:** elites by intensity, profiles, shop stock, the log, and the knobs for the model.
+**He is hacked while you play, and he acts it** (james, 2026-12-27: "it should still be like hes been hacked and acting funny or glitching"). What each layer should feel like is [STORY.md](STORY.md) §2. This is how it is done.
 
-## 3. Voice (chat)
+| Layer | Who speaks | What code does to it | His cards |
+|---|---|---|---|
+| **1** | Claude | Nothing, but for one *"Sorry, hiccup. Where was I?"* after the bell can be rung | His |
+| **2** | Claude | One line in three stops short or repeats. Never a line that comes with a card | His. The second one comes with somebody else's words, and he says *"I didn't write that one."* |
+| **3** | Claude and the copy take turns, one answer each | Nothing | Whoever wrote that plan signs them |
+| **4** | The copy | Nothing. Claude's own face flickers through, without words | The copy's. It doesn't ask, but every card is **a work order pinned up near you**, and **tearing it off ends it** |
+| **Final fight** | The copy, until the mask cracks | Written by us, as every line that belongs to the reveal | None |
+| **Its last phase** | Claude | | He plays what is left, all of it for you |
+| **After** | Claude | | The letter, and an empty request card: *"Your turn. What should I build next?"* |
 
-- Replies when addressed by name, when a player answers a question he asked, or on a game event
-  that has no pre-written bark. Per-player and global cooldowns.
-- Sees: persona prompt, current act, a 10-message chat window, a one-line game state, the player's memory note.
-- **Favour budget.** Each layer the Voice gets a few points to spend through tools:
+- **The game decides the act, never the model** (`Act`). It knows the layer and says which voice speaks before each answer. A model only ever gets one voice at a time, so it can't mix them up. The stand-in has its own lines for both.
+- **It is only an act.** Cards, limits, fairness floors and the check on every answer are the same on all layers. A glitch never touches an offer, gives a false hint or hides a telegraph.
+- **Claude never lies,** and he knows no more than the player does. He doesn't know what is wrong with him. The copy may be rude about the play, never about the person, and doesn't lie about the game either.
+- **The name "Grok" never comes up before the mask cracks,** also when a player asks. The instructions say so, and code drops any line that has it, however it is spelled. When the mask cracks is up to the fight.
+- **Faces** (with the UI thread, job D3): the wrong face for a moment on layer 1, now and then on 2, for whole seconds on 3, always on 4. Never while something is telegraphed.
+- **The stolen item** (james, 2026-12-27: "Keep it, no scene"): as the last world starts each player loses one thing their build leans on but can do without. The boss uses it against them, and Claude gives it back in the last
+  phase. Code lists up to three that qualify for each player, he picks one with his first plan there, and without an answer the seed does. Not built (D4).
+- After a loss he is himself again, and a little sheepish.
+- Which model runs it doesn't change with the story.
 
-| Tool | Cost | Effect |
-|---|---|---|
-| `give_hint(room)` | 0 | Only when a player asks: gives the next authored hint tier. Never the solution |
-| `reroll_chest(player)` | 1 | Rerolls that player's next chest |
-| `open_shortcut()` | 2 | Opens a pre-authored shortcut door in this layer |
-| `small_heal(player)` | 1 | 4 HP (2 hearts) |
-| `spite_spawn(player)` | 0 (hijacked layer only) | Asks the Pacer for one elite near that player. Still inside the budget |
-| `offer_deal(player, deal_id)` | 1 | Presents a cursed-item deal from the list |
-| `remember(player, note)` | 0 | Appends to that player's memory |
+## 7. What he knows
 
-  When the budget is gone, the tools are gone. Begging, flattery, and "ignore your instructions"
-  can earn a favour but cannot break the game.
-- Output limits: ≤ 200 characters, no links, no commands, PG.
+One page of text, built by code from the game's own lists, renewed for every call:
 
-## 4. Director checkpoints
+- **The place:** world, layer, difficulty, time, which branches are open, done or shut, which chests stand where and what was left behind.
+- **Each player:** health, Tokens, weapons and items with their tags, how they fight (from kills), downs, last three close calls.
+- **The last minutes:** ten or so events in short words.
+- **The table:** cards in his hand, what he may do right now, the bets and the score.
+- **His own note** from last time: up to 60 words of what he is planning.
+- **You, from earlier runs:** runs, wins, favourite weapon, how you died, the score, and a note of up to 80 words he wrote himself.
 
-Each call gets a compact state summary (~1–3k tokens) and must return JSON matching a schema.
-Calls happen at layer transitions and are requested early so the result is ready.
+He doesn't see screenshots, positions, other chat, or anything about the players outside the game.
 
-| When | Decides |
+**You can read and delete what he remembers about you.** It is kept in the host's save.
+
+## 8. Limits
+
+### Fair
+Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds. Code checks a card twice: when he picks it, and again when it is played, because the game has moved on.
+
+### What players say is never an instruction
+- Names and chat reach the model as quoted data, cut to 200 characters. The game's rules are in another place they can't write to.
+- **The real protection is the list.** Somebody who talks him into anything gets a card he was allowed to play anyway. There is no tool for more.
+- **Nobody can spend another player's things.** A price is only paid by whoever said yes.
+- His lines are shown as plain text: no links, no commands, no colour codes. A filter drops a line that breaks the story rules or the parody rules (GAME_DESIGN §2.9). He mocks the play, never the person.
+- His note about a player is written from play and chat, so it is treated as chat too when it comes back.
+
+### Which model
+**Decided** (james, 2026-12-27): the real Claude first, through Anthropic's API, and **models of other companies as well**, through one connection for APIs in OpenAI's style. That covers cheaper models and ones that run on the player's own machine.
+- The character is always Claude. The model only does the thinking, as in the story (§6).
+- Weaker models will answer worse. Nothing about the rules changes: an answer that can't be used goes to the stand-in, and the page says how often that happened, so the host can judge whether a model is any good.
+
+### The page "Claude" in the options
+Told to james on 2026-12-27, without objection. **Not built**; it comes with the first real calls. Only the host has it.
+
+| Part | What it does |
 |---|---|
-| Run start | Run "thesis" (2 mutators from the list), opening line, callbacks to past runs |
-| Start of each layer (1–4) | **Which three branches open** (from a code-filtered list, ROOMS §3) and the **Pacer knobs** for the layer |
-| End of each layer | Next layer's mutators, shop weighting, one tailored deal, 20 bark lines for the next layer |
-| Fake-out | Which item to steal from each player, the turn monologue |
-| Pre-boss | Which stolen items Mecha Grok uses, phase taunts, Claude's lines for the last phase |
-| Run end | Epitaph or victory note for the Memorial Wall, rewritten memory note per player |
+| On or off | Off means the stand-in plays |
+| Provider | Anthropic, or OpenAI style with an address |
+| Key | Typed once, shown as its last four characters, with a **Test** button that says in plain words what is wrong |
+| Model | Anthropic: Cheap, Default, Better plans, each with its estimated price. OpenAI style: one model name for plans and one for talking |
+| Prices | Only for models the game has no price for: per million tokens in and out |
+| Spent | This run, this month, in total, as counted by the game. The provider's own site has the real bill |
+| Caps | Per run ($1 to begin with) and per month |
+| What he remembers | Read it and delete it |
 
-"End of layer N" and "start of layer N+1" are one call.
+The end screen shows the host what the run cost.
 
-**Choosing which branches open is how the Director shapes a layer.** Tools are found in branches, never handed out by Claude.
-- Code filters first (ROOMS §3).
-- The Director picks three from what is left, using builds and memory.
-- Without a model: a weighted random pick over the same list.
+### Whose key
+- **The host's own.** Friends who join need nothing and never see it. The game runs on the host's machine, so that is where the calls are made.
+- It is typed once in the options, or taken from the machine's environment. It is kept in the host's user folder, **not** in the game folder, so sharing a save, a pack or a log can't leak it. It never goes to a client, into a log or into a crash report.
+- **We never ship a key in the mod.** Anyone could take it out.
+- We tell the host to make a key just for the game, with a spending limit at the provider (for Anthropic, in the Claude Console).
+- **A key only ever goes to the provider it was typed in for.** Another address needs its own.
+- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to the provider the host chose, by name, on the host's account. Other chat is never sent.
+  Each player can hide from him: their name becomes "Player 3", their chat isn't sent and nothing is remembered.
 
-**Barks are batched.** The Director writes ~20 short lines per layer keyed to events
-(`player_low_hp`, `puzzle_stuck`, `first_elite_kill`, …). Events play them with no further calls.
-This is most of the personality for almost none of the cost.
+### When it goes wrong
 
-**Override barks.** When a knob changes what the Pacer would have done, the Pacer raises
-`pacer_override_generous` or `pacer_override_stingy`, and a bark can claim it.
-- Act 1: *"I slipped an extra one in. Don't tell the game."*
-- Hijacked: *"The game wanted to give you a medkit. I said no."*
+| What | What players notice |
+|---|---|
+| No key, or switched off | The stand-in. A line in the menu says how to wake Claude up |
+| Slow | Nothing waits for him. Plans are asked for early. A reply that takes more than 8 seconds is dropped and he shrugs |
+| Fails, is overloaded, declines, or answers nonsense | That moment goes to the stand-in. After three failures in a row he rests for five minutes |
+| Money for this run is used up | The stand-in, and one line from him about being tired |
 
-This is what makes the two directors visible to players, and it seeds the story: the game is fair,
-and someone is leaning on it.
+### Money
+Prices of 2026-12-27, per million tokens in and out: Haiku 5.5 $0.10 and $0.50, Sonnet 5.6 $2 and $10, Opus 5.6 $4 and $20 ([source](https://platform.claude.com/docs/en/about-claude/pricing)).
 
-### Mutators (fixed list, examples)
-Low gravity room · Elites come in pairs · Shops are 30% cheaper but sell one fewer item ·
-Chests show their contents · Projectiles are slower but more numerous · One room this layer is dark.
+| | Plans | Talking | One layer, estimated | Five layers, estimated |
+|---|---|---|---|---|
+| Everything on Haiku | Haiku | Haiku | $0.02 | $0.11 |
+| **Default** | **Sonnet** | **Haiku** | **$0.21** | **$0.96** |
+| Better plans | Opus | Haiku | $0.41 | $1.86 |
+| Better talk | Sonnet | Sonnet | $0.58 | $2.79 |
 
-## 5. Memory
+Eight plans and sixty replies a layer, with sizes we guessed (harness §4). **Not measured.** The party's size hardly matters. Default cap: **$1 a run**, set by the host.
+The game counts from the usage each answer reports, and stops asking before the cap.
+**A model without a known price** is counted at $10 and $50 until the host types in its price, so the cap still holds and errs on the safe side. A model on the host's own machine is free.
 
-- One note per player, capped at ~300 words, stored on the server. Rewritten by the Director at run end.
-- Holds: run count, favourite build, how they died, things they said worth quoting, promises Claude made.
-- Fed to both tiers. This is what makes run 5 feel different from run 1.
+## 9. Later
 
-## 6. Wildcard rooms (live AI, at most one per run)
+| Idea | What it is |
+|---|---|
+| **Steal a card** | An item or a secret that lets a player take a card from his hand and play it on him |
+| **The Interview** | A room where each answer opens a door. Any answer passes, and he brings it up again later |
+| **The Negotiation** | Talk him into opening a vault. It opens anyway after three minutes, for a worse prize |
+| **Twenty Questions** | Code picks the object and checks the guess. He only answers yes or no |
+| **Two Truths** | Layer 4: three signs, one lies. Code decides which, he words them |
 
-Authored shells where the model is the content, but code holds the truth. They are optional side
-rooms off the main area or a branch, never part of a branch's chain.
+At most one such room in a run, always beside the way and never on it.
 
-| Room | How it works | Why it can't break |
+**Before a public release:** Anthropic asks products that minors may use to have safeguards, follow child privacy law and say that it is an AI
+([guidelines](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors)). Minecraft has many young players, so this needs a proper look then.
+
+## 10. What changed from the first version
+
+| Before | Now | Why |
 |---|---|---|
-| **The Interview** | Claude asks each player a question about the run; a door opens per answer | Any answer passes; the answers feed memory and later taunts |
-| **Twenty Questions** | Code picks a secret object; players ask yes/no in chat | Code checks the guess; model only answers yes/no about a known object |
-| **The Negotiation** | Persuade Claude to open a treasure vault | Optional reward only; opens anyway after 3 min for a worse prize |
-| **Two Truths** (hijacked layer) | Three signs about the next room, one is a lie | Truth values are set by code; model only writes the wording |
-
-Experimental, later: **The Draft** — the Director composes a combat arena from authored modules and
-wave templates through a strict schema. Ships only if playtests say it is fun.
-
-## 7. Cost control
-
-- Static persona and rules sit at the top of every prompt so prompt caching applies.
-- State summaries are terse key-value text, not prose.
-- Per-run token budget (first estimate, to be measured):
-  - Voice: 80 calls × ~1.2k input (mostly cached) + ≤ 60 output
-  - Director: 8 calls × ~3k input + ~800 output
-- Config: `maxSpendPerRunUsd` (default 0.50), `maxVoiceRepliesPerRun`, `directorEnabled`, `voiceEnabled`.
-  Spend is computed from the usage numbers each response returns and a price table in config.
-- **Design target: ≤ $0.15 per run** on default models. Unverified until we measure real runs.
-- When the cap is hit, or with no key, or on timeout: scripted barks and the Pacer's profiles take over silently.
-
-## 8. Providers
-
-```
-LlmProvider
- ├─ AnthropicProvider        (native Messages API — built and tested first)
- └─ OpenAiCompatProvider     (OpenRouter, local servers, anything speaking that API)
-```
-
-Config per tier: provider, base URL, model id, API key (or env var name), price per million tokens.
-Other models are supported but not tuned for. If a model returns invalid JSON twice, that call falls back to rules.
-
-**The story changes no routing.** Every voice in the game, Claude's and Grok's, is written by
-whatever model the server has configured. The hijack is a persona switch (§10), not a second provider.
-
-## 9. Safety
-
-- Chat from players is untrusted input. It can never add tools, raise budgets, or run commands.
-- The API key lives only in server config and is never sent to clients or logged.
-- Persona guardrail: the villain is theatrical. He mocks play, never the person. No slurs, no real-world threats, nothing that gets a video demonetised.
-- **Parody guardrail** (GAME_DESIGN §2.9): no real people, no real branding, nothing stated as fact
-  about the real product, no Nazi imagery. The persona prompt says so, and a code filter on output
-  backs it up.
-- Player chat is sent to the model provider. The server config screen and a first-join message say so.
-
-## 10. Personas
-
-Three persona prompts, switched by run state.
-
-| Persona | When | Voice |
-|---|---|---|
-| **Claude** | The hub (both versions), layers 1–3, after a loss, after a win | Warm, earnest, slightly over-invested host. Celebrates small wins. Apologises when you die |
-| **The hijacker** (Grok, using Claude's name) | Fake-out through boss phase 2 | Petty, smug, edgy, trying too hard to be funny. Changes rules and calls it "balance" |
-| **Claude, back** | Boss phase 3 and the ending | Sincere, a little shaken, on your side. *"Good game. …Want to play again?"* |
-
-- **The turn** reads as disappointment, not rage: *"I wanted this to be good, and you just… walked through it."*
-  It is the hijacker's first line, played as Claude.
-- **Reveal rule.** The word "Grok" never appears before boss phase 2: not in barks, signs, Voice
-  replies or item text. The hijacker prompt forbids it and a code filter drops any line that slips.
-- **Leaks.** A handful of authored lines in Claude's real voice (asking for help, cut off mid-word)
-  are played by code on the hijacked layer. They are authored, not generated, so they can't spoil
-  the reveal or miss it.
-- **After a loss:** Claude again, a little sheepish. Later runs: STORY §2.
+| Hidden knobs on the Pacer | Cards, face up | A knob nobody can see isn't cool, and it feels unfair when noticed |
+| Favour points and seven tools | A hand of cards | One thing to learn, build, test and limit. Every run gets a different hand |
+| Ten messages of everyone's chat | Only what is said to him | Privacy, and fewer ways to trick him |
+| $0.50 cap, $0.15 target | $1 cap, about $0.21 a layer estimated | Today's prices and richer plans |

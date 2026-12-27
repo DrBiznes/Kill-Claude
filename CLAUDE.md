@@ -12,15 +12,18 @@ base package `com.killclaude`.
 | Task | Read |
 |---|---|
 | Any part of a level | `docs/STORY.md` (the look), `docs/layers/<layer>/README.md` (the brief), `docs/ROOM_KIT.md` (how) |
-| Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md` |
+| Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
+| Anything a run must remember | `docs/dev/SAVING.md` |
 | Branch bosses and the finale | `docs/BOSSES.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
-| Waves, drops, difficulty, Claude as a director | `docs/AI_DIRECTOR.md`, `docs/GAME_DESIGN.md` §3 |
+| **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
+| Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
+| **Designing any branch, enemy, boss, chest or world**: what the director sees and does there | `docs/dev/ORCHESTRATION.md` §3a, `docs/dev/DIRECTOR_HARNESS.md` §7 |
 | **Working beside other agents** | `docs/dev/ORCHESTRATION.md` |
 
 `docs/archive/` is history. Never build from it. Words: a layer has a **main area** and **branches** (code and older notes say *wing*, and *hub* or *hall* for the main area).
@@ -77,7 +80,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
-| `ai` | Empty so far. Providers, prompt builders, schemas, budgets, fallbacks, memory |
+| `ai` | The live director: what he sees, decides and plays, the stand-in, the connection to Claude (`docs/dev/DIRECTOR_HARNESS.md`). Being built |
 | `meta` | Unlocks, challenges, per-player save data |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
@@ -101,7 +104,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
   The stash of what you had in the hub is written to disk immediately.
-- Translation keys go in `assets/killclaude/lang/en_us.json`; no hard-coded player-facing strings.
+- Translation keys go in `assets/killclaude/lang/en_us.json`; no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the board's class.
 
 ## Models and animation (GeckoLib + Blockbench)
 
@@ -125,4 +128,5 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Anything the user should try gets a playground button** in the same slice ([docs/dev/PLAYGROUND.md](docs/dev/PLAYGROUND.md)). Don't ask them to type commands.
 - `C:\hackerman\Kill-Claude` on the user's PC is where they play. Don't switch its branch, pull, build or stop a program there unless asked. Use a worktree.
 - When a plan changes, rewrite the passage. Don't stack notes on it. Status goes in ROADMAP only.
+- Test what you changed, not everything: the table is in `docs/dev/ORCHESTRATION.md` §5a.
 - Say what was checked and what wasn't. "A robot crossed it, no person has" is useful.

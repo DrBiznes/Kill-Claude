@@ -27,7 +27,7 @@ Layout changes besides those: Line of Sight's side pad is three blocks lower, so
 of it. The Drop Tower's deck is 25 across instead of 19 and has three stands above it. The Greenhouse's tree is a
 flower: six leaves are the stairs, and the fallen petal is the way in.
 
-**Renovations** (STORY §3): one per sealed branch so far. A gray slab over the wall, scaffolding, a cold lamp and a work order.
+**Renovations** (STORY §3): one stands in each sealed branch, a gray slab over the wall with a cold lamp and a work order. They stay, and none are added. The scaffolding beside them is Claude's own (STORY §3a).
 
 **Push crates** are `RoomBlocks.PUSH_CRATE`: orange frame, pale panel, arrows. Nothing else may look like that. Once the
 player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old long slide, higher stops sooner).
@@ -81,7 +81,4 @@ for detours, supplies are for the main way and before a boss. What they give is 
 
 ## 6. For the detail pass
 
-- Round rooms: windows get ragged where the wall steps. A hand-placed window every other bay would be better.
-- The glass lift car is the same in every branch; it could be a train cab, a slide, a goods lift and so on.
-- The tanks in Containment's nature table are still the lab's.
-- One renovation per branch is well under STORY's one in ten.
+Nothing for the sealed branches: they are plain on purpose now (**Decided**, james, 2026-12-27; ROOM_KIT §3c). Report only what a player can't read.

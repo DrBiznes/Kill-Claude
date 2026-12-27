@@ -34,7 +34,7 @@ only changed blocks are put back    the next run reuses the same blocks
 
 1. **Massing.** Only the big shapes, plain blocks. Look at it from far, middle and near. Do you know what it is from its outline?
 2. **Structure.** Floors, stairs, routes, doors, fights. It has to play before it is pretty.
-3. **Detail.** Materials, light, props, signs.
+3. **Detail.** Materials, light, props, signs. How much depends on the place: §3c.
 
 Take pictures at each step and expect several rounds. A dull shape is not rescued by detail.
 
@@ -82,6 +82,66 @@ One package of shared parts per layer makes separate builders' work read as one 
 `client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
 work here first.
 
+### 2e. Blocks of our own (not built)
+
+**Decided** (james, 2026-12-27): "a like factory black a yellow diagonal stripe industrial block", "useful in puzzles and as a potential border", and "other designed border blocks more custom
+texture blocks for you to use in the building phases". They don't want the stripe overused. The set and the rules are Claude's call.
+
+| Block | Shapes | For |
+|---|---|---|
+| **Hazard stripe,** black and yellow diagonals | Block, slab, a thin edge strip | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
+| **Edge strip,** plain, in light and dark | Thin strip, corner | The border of a platform or a path, in place of a row of slabs |
+| **Panel** with a frame | Block that joins its neighbours into one large panel | Machine walls, puzzle boards |
+| **Trim with a pattern,** one for each world | Block, corner | Door frames, the foot and top of pillars |
+| **Inset light,** neutral white | Block, strip | Light in a floor or a wall without a lamp |
+| **Puzzle tile,** off, on, done | Block | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language |
+
+- **The stripe always means the same.** Players learn it once. So never as decoration, and at most one or two uses in a room.
+- **Not on fight floors.** Its yellow is close to the orange that marks an attack.
+- **The diagonal runs on** from block to block, round corners and across slabs. Drawn at 16 pixels, by a script in `art/blocks/`, so a new colour is one line.
+- **Drawn to sit beside vanilla blocks.** Take a picture next to the materials of The Terraces and The Sandbox before calling one done.
+- In code: one package of their own (dev/ORCHESTRATION §3), usable from `Mix` and `Props` like any block, and a wall of them all in the playground.
+
+### 2f. The biome
+
+**Decided** (james, 2026-12-27): layers and branches carry **normal Minecraft biomes**, "just for the metadata", so that biome fog mods and shaders work with them. **We make no biomes of our own.**
+
+**Every layer, branch and hub names its biome in its brief.** `site.biome` puts it on every chunk of the `Site`. A sealed branch takes its world's biome unless it plays somewhere else, such as a cave.
+No two worlds share one, or a fog mod can't tell them apart.
+
+| World | Biome | |
+|---|---|---|
+| Onboarding | `cherry_grove` | Fresh green grass and turquoise water, nearest to what it has now. Compare with `meadow` in pictures |
+| The Sandbox | `desert` | Dry: never rain |
+| The Workshop | `basalt_deltas` | Brings drifting white ash and a gray haze |
+| The Cookie Jar | `mushroom_fields` | |
+| Cold Storage | `ice_spikes` | Open water freezes, see below |
+| The Cache | `warm_ocean` | The clearest water |
+| The Server Farm | `sunflower_plains` | |
+| The Gallery | `flower_forest` | |
+| The Weights | `deep_dark` | |
+| The hubs | Chosen by the thread that builds them | Two states may be two biomes |
+
+First choices, Claude's call. A taken-over layer keeps its biome.
+
+**What of a biome we keep**
+
+| It brings | We | How |
+|---|---|---|
+| Id, temperature, whether it rains | **Keep.** This is what other mods and shaders read | |
+| Colour of grass, leaves, water, sky, fog | **Keep, and choose blocks to go with it.** A look that needs another haze or light gets it in `client/RunSky`, for each world, never in a biome | |
+| Particles, such as ash | Keep, if they don't hide a telegraph | Look at a fight |
+| **Animals and monsters** | **Never** | Our own save switches spawning off by a game rule. A dedicated server doesn't, and until now only the empty biome saved us. So block it in code for all our dimensions |
+| **Rain, snow, thunder** | **Off.** Weather is a choice of the level's builder | The weather cycle is off in our own save only. Force clear weather in our dimensions |
+| **Freezing** | **Off** | In a cold biome open water turns to ice even without snowfall. It hangs on random ticks, so stop those in our dimensions. That also stops leaves falling and copper aging in a finished level |
+| **Music** | **Off.** Our own system decides (SOUND §3) | `SelectMusicEvent` |
+| **Ambient sounds:** a loop in Nether biomes, and cave noises in dark places in nearly all | The loop may stay if it suits. Cave noises are off, except where a builder wants them | The sound thread |
+
+**Atmospherics** and mods like it are something a player may install. We don't depend on it, copy from it or need it, and the game must look finished without. It is all rights reserved. Its page allows putting
+it unchanged into a modpack with credit, and that is a question for the day we make one.
+
+**Today:** The Terraces has a biome of our own, `killclaude:terraces`. Everything else, the sealed branches and both hub drafts included, is `minecraft:the_void`.
+
 ## 3. The tools
 
 `rooms/sculpt`, no world access, so all of it can run in a test.
@@ -109,6 +169,25 @@ work here first.
 5. **Scale is for our movement.** Double jumps and slams want more room than a house has.
 6. **Fights get calm floors.** Detail lives on walls and ceilings.
 7. **Somebody was here.** It says something about who asked for this world (STORY).
+
+### 3c. How much detail, and where
+
+**Decided** (james, 2026-12-27, after the playtest): in the hidden branches "just the nicer walls are good enough", because "the special unique additions didnt really add much". "In the world built in ones they are good."
+
+| Place | Detail |
+|---|---|
+| **Main area,** with every building front on it | Full. This is where the look of the world lives, with works in progress (below) |
+| **Branch built into the map** (Drop Tower, Greenhouse) | Full, inside and out |
+| **Hidden (sealed) branch** | **Good walls, posts, a ceiling, light, and stop.** One `Look` and `Space` with its bays give all of that. No unique props, no scenery behind windows, no easter eggs, no renovation set pieces. The time goes into the rooms, the puzzles, the fight and its boss |
+
+- **Never saved on, anywhere:** what a player has to read. Attack warnings, puzzle parts and their state, edges you can fall off, exits, the way on. One big shape per room (§3b, 1) can be the puzzle or the arena itself.
+- What stands in layer 1's hidden branches stays. Nothing is added to it.
+
+**Works in progress** (**Decided**, james, 2026-12-27: "you are still building your worlds its just claude playing minecraft"). Every main area shows that Claude is not finished: scaffolding, a frame without walls, a roof half laid, a
+chest and a crafting table beside it, a sign with a plan. Layer 1 keeps the ones it has. The rest is Claude's call:
+
+- **Three to five in a world,** each a thing that would be nice when done. Not a mess, and never in the way.
+- **Not to be mixed up with the renovation.** Claude's own: that world's blocks, tidy, warm light. The damage: a work order, flat gray over something finished, cold lamps, copies. **Scaffolding is Claude's** and no longer marks damage (STORY §3a).
 
 ## 4. What a Site can hold
 
@@ -164,6 +243,31 @@ site.lift(lift);                                                   // the rest c
 - Chairs are not entities. Both sides work out where they are from the game time (`LiftPath`), so a lift costs one entity and one more per rider. Speeds are constants there.
 - Models and textures are ours, from `art/lift/chairlift_models.py`. The way the rope is drawn (`RopeMesh`) is adapted from Create Aeronautics, whose **code** is MIT and whose **assets are
   all rights reserved**: never copy a model or texture from it. The notice is in `META-INF/licenses/simulated-project.txt` and stays there.
+
+### 4f. A feature of its own for every world
+
+**Decided** (james, 2026-12-27): every world has **at least one thing with a custom model that belongs to it and that players use,** as the chairlift belongs to The Terraces. "it could be simple like a
+launchpad or involved with sable features like the chairlift". The rest of this section is Claude's call.
+
+- **Chosen in the world's brief, before the terrain,** with its size, where it starts and where it ends. The map is shaped round it: the chairlift works because there are cliffs.
+- **Tried in the playground before the world is built,** on a small plot of its own, ridden by a robot and by james. If it isn't fun there, it won't be in the world.
+- **You use it more than once.** It takes you somewhere, or does something in a fight. A thing to look at is an ornament.
+- **It grows out of the world's request and its toy** (STORY §4). Nobody should be able to move it to another world.
+- **It goes wrong gently:** you can always get off, nobody is stuck, it is back at its start for the next player, and it works for four.
+- **Nothing depends on it** that can't be reached another way, unless it runs by itself as the chairlift does.
+- The director may have one card for it (dev/DIRECTOR_HARNESS §7).
+
+**Learning from other mods,** Create and Create Aeronautics above all: look at how their machines move, how chunky the parts are, how you see what drives what. **Then draw our own.** Never copy a model, texture
+or sound. **Code only after reading that mod's licence,** file by file if need be, with its notice in `META-INF/licenses/`, as for the rope. In Aeronautics the code is MIT and all art is reserved. Every other
+mod is unknown until someone has looked. We depend on neither.
+
+| World | Its feature | |
+|---|---|---|
+| **The Terraces** | The chairlift | Built, §4e |
+| **The Sandbox** | **The sand yacht** (**Proposed**). A wide wooden sledge with a mast and a sail for the whole party. It runs in a rut through the dunes, between three or four landings. You set the sail: more is faster, in a gust it lifts off a crest. Jump off wherever you like | The deck can be a Sable body, moved along the rut by us, so it can't get stuck or lost. Steering freely over open sand is the bigger version; try that only if the first is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
+| **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
+
+Later worlds choose theirs in their brief.
 
 ## 5. One world per branch
 

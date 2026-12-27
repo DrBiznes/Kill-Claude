@@ -31,7 +31,7 @@ different game, and take inspiration from classic and modern **Complete the Monu
 
 | CTM convention | Kill Claude version | Doc |
 |---|---|---|
-| Victory Monument with wool slots | **The Monument.** Each main area has one. Wools come from the ends of branches; with two in, the party can start the finale. The hub's has a slot per branch. The fake-out adds more slots | GAME_DESIGN §2.3a |
+| Victory Monument with wool slots | **The Monument.** Each main area has one. Wools come from the ends of branches; with two in, the party can start the finale. The hub's has a slot per branch. | GAME_DESIGN §2.3a |
 | Optional objectives and gems | **Bonus objectives:** 1–2 hidden per layer. They never gate the win; they unlock challenges and Logbook entries | ROOMS §7 |
 | Big branching areas | **A main area and branches:** every layer has a large main area with branches off it, each ending in a boss and a wool | ROOMS §2 |
 | Spawner-heavy halls | **Spawner Hall:** a combat variant whose enemies come from breakable spawner constructs until you destroy them, instead of from waves | ROOMS §6 |
