@@ -97,24 +97,27 @@ lake with the second wool would have made the third branch impossible. No single
 ### 3a. Made for the director
 
 The live AI director is the most important feature of the game (**Decided**, james, 2026-12-27). He can only be interesting in places that give him something to see and to do. So **whoever designs a part
-says what he sees and does there, in the design and not afterwards.** Four answers:
+says what he sees and does there, in the design and not afterwards.** Six answers:
 
 | | Question | Good | Bad |
 |---|---|---|---|
-| **Sees** | What does he know about it, and what does he hear while it is played? | An id, one sentence written for him, tags, usual minutes. Events: entered, stuck, nearly died, finished, something funny | Every hit and every step |
+| **Sees** | What does he know about it, and what does he hear while it is played? | An id, one sentence written for him, tags, usual minutes. Events: entered, nearly died, finished, something funny. Code works out "stuck" from the usual minutes | Every hit and every step |
 | **Can change** | Which two to four things may he choose? | A choice from a short list, each option built and tested by us, and you notice the difference | A number nobody feels, or free text that builds something |
+| **Never here** | What would break this place? | Low gravity over a pit | Nothing listed, and found out by a player |
+| **Spots** | Where can a note float, a delivery land, and he be seen? | Beside the way in, in view | On a jump, a hook route or a telegraph |
 | **Moments** | Where does he have something to react to, or a place to appear? | A window he looks through, a sign he can write, a bet before the boss | A line every ten seconds |
 | **Without him** | What happens with no key, no answer in time, or no money left? | The seed picks from the same list | A hole in the game |
 
 | Part | It must bring |
 |---|---|
 | **Branch** | One sentence of what is new about it, which builds it suits. A choice of twist room or fight variant, a lean for its enemies. Two hint steps per puzzle. One place where he can speak |
-| **Enemy** | Its tags, which builds find it hard or easy, whether he may ask for it by name |
+| **Enemy** | Its tags, which builds find it hard or easy, whether he may ask for it by name. Only one that can stand alone as a rival |
 | **Boss** | What opened it, how close it was. One thing he may offer or bet before the last round |
 | **Item, chest** | Who would want it. Whether he may lean towards it, show it, reroll it or offer it in a deal |
 | **World** | Who asked for it (STORY §4), its mutators, one or two set pieces he can set off, and a stage for him |
 
 - **Every option is fair and can be finished,** in every combination. The checks try them all, so keep the lists short.
+- **What he sees is written in code,** beside the definition of the thing, so that his list of what exists fills itself.
 - **He chooses, code does it.** What he chose goes through the same path as the seed's choice, and is undone on every way out of a run.
 - **The best test:** could a friend watching tell that he did it? If not, leave it out.
 
@@ -160,7 +163,7 @@ Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, <code to copy from
 It must:     <three to six things a player will notice>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>
-Director:    <what he sees, what he can change, his moments, what happens without him (§3a)>
+Director:    <what he sees, what he can change, never here, spots, moments, without him (§3a)>
 Not yours:   <what others do, and which thread>
 Agree with:  <threads>, about <what>
 Branch from: <branch>

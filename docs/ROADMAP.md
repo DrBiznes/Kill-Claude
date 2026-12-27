@@ -82,7 +82,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 1 | Checks run on every pull request, the robot reports tick time, the Plateau and the Campus are deleted | |
    | 2 | The robot, the tests and the game's text split by feature | Weapons and items, building blocks |
    | 3 | An enemy, a boss and a branch are each one entry in a list (ENEMIES job E1) | New enemies |
-   | 4 | `LiveSite` split up | Chests, the director's deeds, layer 1 revisions |
+   | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, and a run crosses two of them | The Sandbox |
 
 2. **The round itself,** side by side.
