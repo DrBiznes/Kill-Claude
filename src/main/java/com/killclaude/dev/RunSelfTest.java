@@ -153,6 +153,7 @@ public final class RunSelfTest {
             if (!BOSS.isEmpty()) {
                 try {
                     if (BOSS.equals("containment")) hallMonitor();
+                    else if (BOSS.equals("moving_parts")) stationmaster();
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -551,6 +552,88 @@ public final class RunSelfTest {
         quick("5_perch");
         PlaygroundSelfTest.aimAt = null;
         hooks(run, site, h -> h.id().equals("exam"));
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Rides the decks, steps on beside where the steam goes, and hits the coupling once it has been carried behind it. */
+    private static void stationmaster() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(x -> x.site.id.equals(BOSS)).findFirst().orElseThrow();
+        waitTicks(40);
+        quick("0_door");
+        Vec3 foot = on(() -> site.site.world(new Vec3(-44.5, 59, 192.5)));
+        act(() -> run.teleport(me(), foot.add(7, 0.1, 0), 90));
+        Supplier<com.killclaude.enemy.boss.StationmasterEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.StationmasterEntity)
+                .map(e -> (com.killclaude.enemy.boss.StationmasterEntity) e).findFirst().orElse(null);
+        until("the Stationmaster", 200, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(60);
+        quick("1_enters");
+        int began = ticks, round = 0, rides = 0, longest = 0, since = 0;
+        boolean aboard = false;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 8000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + boss.position().subtract(foot) + ", me " + me().position().subtract(foot)));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} rides, the longest {} ticks, at {} s", round, rides, longest, (ticks - began) / 20);
+                round = on(boss::round);
+                rides = 0;
+                longest = 0;
+            }
+            var state = on(boss::getEnemyState);
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT);
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                aboard = false;
+                act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(4.5)).add(0, 0.1, 0), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+            } else if (state == com.killclaude.enemy.EnemyState.TELEGRAPH && !aboard) {
+                // Onto the deck that is nearest to its side, as someone who waited for the steam would.
+                act(() -> {
+                    Vec3 best = null;
+                    double most = 0;
+                    for (Site.Body body : site.site.bodies.values()) {
+                        if (!body.id().startsWith("shed_ride") || site.bodyId(body.id()) == null) continue;
+                        Vec3 at = SableBridge.position(site.level, site.bodyId(body.id()));
+                        if (Math.abs(at.y - boss.getY()) > 2.5) continue;
+                        Vec3 out = at.subtract(foot);
+                        double off = net.minecraft.util.Mth.degreesDifferenceAbs(com.killclaude.enemy.KcEnemyEntity.yawOf(out.x, out.z), boss.getYRot());
+                        if (best != null && off < most) continue;
+                        best = at;
+                        most = off;
+                    }
+                    if (best != null) run.teleport(me(), best.add(0, 0.6, 0), 0);
+                });
+                aboard = true;
+                since = ticks;
+                rides++;
+                waitTicks(10);
+                if (shots.add(shot)) quick(shot);
+            } else if (aboard) {
+                longest = Math.max(longest, ticks - since);
+                if (shots.add(shot)) quick(shot);
+                if (on(() -> SableBridge.bodyUnder(me()) == null && Math.abs(me().getY() - boss.getY()) > 3.5)) aboard = false;
+                else if (ticks - since > 25 && on(() -> boss.wellPlaced(me()))) act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                waitTicks(2);
+            } else {
+                waitTicks(3);
+                if (shots.add(shot)) quick(shot);
+            }
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        until("the room to be cleared", 100, () -> site.isCleared("shed"));
+        waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);
     }

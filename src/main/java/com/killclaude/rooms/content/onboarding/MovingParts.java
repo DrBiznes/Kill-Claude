@@ -192,9 +192,7 @@ public final class MovingParts {
         shedLift(site, s, "shed_c", 240, SHED_FEET + 14, 6);
         site.supply("shed", -33, SHED_FEET, 200, Direction.NORTH);
         site.supply("shed_top", SHED, SHED_FEET + 20, SHED_Z - 14, Direction.SOUTH, SupplyKind.MONEY);
-        site.fights.add(new Site.Fight("shed", box(SHED - 9, SHED_FEET, SHED_Z - 9, SHED + 9, SHED_FEET + 4, SHED_Z + 9), List.of("shed_in"), List.of("shed_out"),
-                List.of(ground(SHED - 13, SHED_FEET, SHED_Z + 4), ground(SHED - 13, SHED_FEET, SHED_Z - 4), air(SHED, SHED_FEET + 9, SHED_Z), air(SHED + 8, SHED_FEET + 12, SHED_Z - 6), air(SHED - 8, SHED_FEET + 12, SHED_Z + 6)),
-                16, 3, true, null, null));
+        StationmasterArena.build(site, s, SHED, SHED_Z, SHED_FEET);
     }
 
     private static void ledge(Sculpt s, double cx, double cz, double from, double to, int feet) {
