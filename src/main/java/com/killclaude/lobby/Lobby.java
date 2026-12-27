@@ -1,6 +1,5 @@
 package com.killclaude.lobby;
 
-import com.killclaude.KcIds;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyPayload;
@@ -8,7 +7,7 @@ import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
-import java.lang.ref.WeakReference;
+import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -17,11 +16,8 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -32,8 +28,8 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The server's side of the lobby (docs/LOBBY.md): who is in the lineup, where they stand, who is ready, and
- * leaving for the hub. Server thread only.
+ * The server's side of the lobby (docs/LOBBY.md): who waits at the hub's way in, where they stand, who is ready, and
+ * letting them go. Server thread only.
  */
 public final class Lobby {
     private Lobby() {}
@@ -44,7 +40,6 @@ public final class Lobby {
     /** In the order they arrived. */
     private static final Set<UUID> LINEUP = new LinkedHashSet<>();
     private static final Set<UUID> READY = new HashSet<>();
-    private static WeakReference<MinecraftServer> built = new WeakReference<>(null);
 
     public static void init() {
         Home.onArrive(Home.Door.LOBBY, Lobby::arrive);
@@ -55,11 +50,11 @@ public final class Lobby {
             if (event.getEntity() instanceof ServerPlayer player) remove(player);
         });
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
-            if (event.getFrom() == KcIds.LOBBY && event.getEntity() instanceof ServerPlayer player) remove(player);
+            if (!Hub.isHub(event.getEntity().level()) && event.getEntity() instanceof ServerPlayer player) remove(player);
         });
         bus.addListener((ServerTickEvent.Post event) -> holdStill(event.getServer()));
         bus.addListener((LivingIncomingDamageEvent event) -> {
-            if (event.getEntity() instanceof Player player && player.level().dimension() == KcIds.LOBBY) event.setCanceled(true);
+            if (event.getEntity() instanceof ServerPlayer player && LINEUP.contains(player.getUUID())) event.setCanceled(true);
         });
         bus.addListener((ServerStoppedEvent event) -> {
             LINEUP.clear();
@@ -76,21 +71,9 @@ public final class Lobby {
 
     private static boolean arrive(ServerPlayer player) {
         if (!player.connection.isAcceptingMessages()) return true;  // just turned away
-        ServerLevel level = player.server.getLevel(KcIds.LOBBY);
-        if (level == null) return false;
-        if (built.get() != player.server) {
-            LobbyStage.build(level);
-            built = new WeakReference<>(player.server);
-        }
+        if (!Hub.enter(player)) return false;
         LINEUP.add(player.getUUID());
-        player.stopRiding();
-        player.setGameMode(GameType.ADVENTURE);
         lineUp(player.server);
-        if (player.level() != level) {
-            remove(player);
-            return false;
-        }
-        showSet(player);
         sync(player.server);
         return true;
     }
@@ -108,7 +91,7 @@ public final class Lobby {
             case NOT_READY -> READY.remove(player.getUUID());
             case START -> {
                 if (!isHost(player) || !canStart(player.server)) return;
-                leaveForHub(player.server);
+                go(player.server);
                 return;
             }
         }
@@ -122,12 +105,16 @@ public final class Lobby {
         ArenaSession.giveKit(player, Loadouts.get(player).startingItems());
     }
 
-    private static void leaveForHub(MinecraftServer server) {
+    /** They are in the hub already: they turn round, and the camera hands over to their own eyes. */
+    private static void go(MinecraftServer server) {
         // From here on, friends who join late go straight to the hub.
         Home.setDoor(Home.Door.HUB);
-        for (ServerPlayer player : lineup(server)) {
-            remove(player);
-            Home.toHub(player);
+        List<ServerPlayer> party = lineup(server);
+        LINEUP.clear();
+        READY.clear();
+        for (ServerPlayer player : party) {
+            player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), LobbyStage.GO_YAW, 0);
+            KcNetwork.sendToPlayer(player, LobbyPayload.CLOSED);
         }
     }
 
@@ -160,12 +147,11 @@ public final class Lobby {
     }
 
     private static void lineUp(MinecraftServer server) {
-        ServerLevel level = server.getLevel(KcIds.LOBBY);
-        if (level == null) return;
         List<ServerPlayer> players = lineup(server);
         for (int i = 0; i < players.size(); i++) {
             Vec3 spot = LobbyStage.spot(i, players.size());
-            players.get(i).teleportTo(level, spot.x, spot.y, spot.z, Set.of(), LobbyStage.PLAYER_YAW, 0);
+            ServerPlayer player = players.get(i);
+            player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, Set.of(), LobbyStage.WAIT_YAW, 0);
         }
     }
 

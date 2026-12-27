@@ -202,11 +202,12 @@ Today that thread is "Build custom bosses for layer 1", through its own worktree
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
-1. Fixes to models that exist. All layer 1 bosses and The Tutorial are done.
+1. Fixes to models that exist. The six branch bosses of layer 1 and The Tutorial are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses, then batch D.
+5. The Sandbox: its bosses and final boss, then batch D.
+6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

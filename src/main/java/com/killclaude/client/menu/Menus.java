@@ -23,6 +23,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -31,9 +32,9 @@ import org.jetbrains.annotations.Nullable;
 public final class Menus {
     private Menus() {}
 
-    public static void init() {
+    public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(Menus::onOpening);
-        MenuMusic.init();
+        MenuMusic.init(modBus);
         Leftovers.init();
     }
 

@@ -15,7 +15,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The story, each world's look, Grok's look, both hubs | [STORY.md](STORY.md) |
 | Fighting, weapons, spells, movement, tools, items, enemies, the final boss | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
 | Ordinary enemies: spawn tags, when they appear, modifiers, the list, the model queue | [ENEMIES.md](ENEMIES.md) |
-| The boss of each branch and the finale of layer 1 | [BOSSES.md](BOSSES.md) |
+| The boss of each branch, the final bosses of a layer | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
@@ -25,6 +25,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 | The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
+| The brief of each thread in that round, ready to send | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
