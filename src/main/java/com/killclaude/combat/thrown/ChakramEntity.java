@@ -2,6 +2,7 @@ package com.killclaude.combat.thrown;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.physics.SableBridge;
@@ -211,6 +212,7 @@ public class ChakramEntity extends Entity {
         Surface hit = surface(from, vel);
         hitAlong(owner, hit == null ? vel : hit.at.subtract(from), stats);
         if (hit != null) {
+            LooseHits.shot((ServerLevel) level(), hit.hit, vel, LooseHits.CHAKRAM, owner);
             moveToHit(hit.at, vel);
             bounce(owner, hit.normal, stats);
             return;
@@ -276,7 +278,7 @@ public class ChakramEntity extends Entity {
     }
 
     /** Where this tick's path meets a surface, in world space, and that surface's outward normal. */
-    private record Surface(Vec3 at, Vec3 normal) {}
+    private record Surface(Vec3 at, Vec3 normal, BlockHitResult hit) {}
 
     /**
      * The first block face along this tick's path, world or Sable body. A body hit comes back from
@@ -291,7 +293,7 @@ public class ChakramEntity extends Entity {
         Vec3 at = SableBridge.toWorld(level(), raw);
         Vec3 normal = SableBridge.toWorldDirection(level(), raw, face);
         if (at.distanceToSqr(from) > Math.pow(vel.length() + 1.5, 2)) return null;
-        return new Surface(at, normal);
+        return new Surface(at, normal, block);
     }
 
     private void moveToHit(Vec3 at, Vec3 vel) {

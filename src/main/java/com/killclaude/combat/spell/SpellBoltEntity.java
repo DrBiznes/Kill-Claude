@@ -1,6 +1,8 @@
 package com.killclaude.combat.spell;
 
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.physics.SableBridge;
 import java.util.Comparator;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -73,6 +75,16 @@ public class SpellBoltEntity extends Entity {
         owner.level().addFreshEntity(bolt);
     }
 
+    private double damage() {
+        return share * switch (kind()) {
+            case SPARK -> SpellTuning.SPARK_DAMAGE;
+            case EMBER -> SpellTuning.EMBER_DAMAGE;
+            case FROST -> SpellTuning.FROST_DAMAGE;
+            case ECHO -> SpellTuning.ECHO_DAMAGE;
+            case FORK -> 0;
+        };
+    }
+
     double share() {
         return share;
     }
@@ -107,7 +119,7 @@ public class SpellBoltEntity extends Entity {
         Vec3 from = position();
         Vec3 to = from.add(vel);
         BlockHitResult block = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
+        Vec3 end = block.getType() == HitResult.Type.MISS ? to : SableBridge.toWorld(level(), block.getLocation());
 
         AABB sweep = getBoundingBox().expandTowards(end.subtract(from)).inflate(SpellTuning.BOLT_HIT_INFLATE);
         LivingEntity target = level().getEntitiesOfClass(LivingEntity.class, sweep, e -> KitTargeting.isValidTarget(owner, e)).stream()
@@ -118,7 +130,8 @@ public class SpellBoltEntity extends Entity {
             return;
         }
         if (block.getType() != HitResult.Type.MISS) {
-            Spells.boltHitBlock(owner, this, block.getLocation());
+            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(damage()), owner);
+            Spells.boltHitBlock(owner, this, end);
             discard();
             return;
         }
