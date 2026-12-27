@@ -122,6 +122,11 @@ public final class PlaygroundSelfTest {
             hookshot(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=spells: every spell in the pool, cast at living targets, close-up shots.
+        if ("spells".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            spells(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
         if ("items".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             items(buttons);
@@ -249,6 +254,71 @@ public final class PlaygroundSelfTest {
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+    }
+
+    /** Casts the whole pool (docs/MAGIC.md) at a crowd, through the same input path a player uses, and checks that each one hurt it. */
+    private static void spells(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "arsenal/arsenal_spells", 10);
+        then(1, player -> closeUp = true);
+        cast("spark", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), false, 16, 20);
+        cast("thunderstrike", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 28);
+        cast("ember", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), false, 20, 20);
+        cast("meteor", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), true, 1, 44);
+        cast("frost", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), false, 20, 16);
+        cast("ice wave", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), true, 1, 48);
+        cast("black hole", com.killclaude.combat.spell.SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 96);
+        cast("beam", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 90);
+        cast("pulse", com.killclaude.combat.spell.SpellModule.SCROLL_OF_PULSE.get(), false, 1, 16);
+        cast("blink", com.killclaude.combat.spell.SpellModule.SCROLL_OF_BLINK.get(), false, 1, 16);
+        // The same three big ones as another player would see them.
+        then(1, player -> frontCamera = true);
+        cast("thunderstrike, seen from outside", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 24);
+        cast("beam, seen from outside", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 50);
+        then(1, player -> {
+            frontCamera = false;
+            closeUp = false;
+        });
+        press(buttons, "enemies/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** One spell: stand, aim at a fresh crowd of six Spinners, hold the button for {@code hold} ticks, look for {@code watch}. */
+    private static void cast(String name, net.minecraft.world.item.Item item, boolean secondary, int hold, int watch) {
+        List<net.minecraft.world.entity.LivingEntity> crowd = new java.util.ArrayList<>();
+        float[] before = {0};
+        then(14, player -> {
+            ServerLevel level = player.serverLevel();
+            level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(60), e -> e instanceof KcEnemy)
+                    .forEach(Entity::discard);
+            player.setGameMode(GameType.ADVENTURE);
+            player.setHealth(player.getMaxHealth());
+            player.teleportTo(level, 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
+            for (int i = 0; i < 6; i++) {
+                var e = com.killclaude.enemy.EnemyEntities.SPINNER.get().create(level);
+                e.moveTo(-2.5 + i % 3 * 2.5 + i / 3, Playground.STAND_Y, -14.5 + i / 3 * 2.5, 180, 0);
+                e.setNoAi(true);
+                level.addFreshEntity(e);
+                crowd.add(e);
+            }
+            int slot = player.getInventory().findSlotMatchingItem(new ItemStack(item));
+            if (slot < 0) player.getInventory().setItem(slot = 0, new ItemStack(item));
+            player.getInventory().setItem(0, new ItemStack(item));
+            player.getInventory().selected = 0;
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+            look(player, new Vec3(0.5, Playground.STAND_Y + 0.9, -12));
+        });
+        then(hold, player -> {
+            before[0] = (float) crowd.stream().mapToDouble(e -> e.getHealth()).sum();
+            KillClaude.LOGGER.info("[selftest] cast {}", name);
+            ActionServer.onInput(new ArsenalInputPayload(secondary, true), player);
+        });
+        then(watch, player -> ActionServer.onInput(new ArsenalInputPayload(secondary, false), player));
+        then(1, player -> {
+            float dealt = before[0] - (float) crowd.stream().mapToDouble(e -> Math.max(0, e.getHealth())).sum();
+            boolean hurts = !name.equals("pulse") && !name.equals("blink");
+            check("spell " + name, dealt > 0 == hurts, "dealt " + dealt + " to six");
+        });
     }
 
     /** Swings the whole Hookshot range with the real client, letting go at speed, and looks at the marks and the model. */

@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Spell items (COMBAT §2.4, docs/m1b/arsenal.md §5): registries and the room-clear refill. */
+/** Spell items (COMBAT §2.4, docs/MAGIC.md): registries and the room-clear refill. */
 public final class SpellModule {
     private SpellModule() {}
 
@@ -40,8 +40,12 @@ public final class SpellModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGES =
             COMPONENTS.registerComponentType("charges", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** On a wand while its big spell comes back. Synced for the item bar. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpellItems.Recharge>> RECHARGE =
+            COMPONENTS.registerComponentType("recharge", b -> b.persistent(SpellItems.Recharge.CODEC).networkSynchronized(SpellItems.Recharge.STREAM_CODEC));
+
     public static final DeferredItem<WandItem> SPARK_WAND = wand("spark_wand", Wand.SPARK, Rarity.COMMON);
-    public static final DeferredItem<WandItem> EMBER_WAND = wand("ember_wand", Wand.EMBER, Rarity.COMMON);
+    public static final DeferredItem<WandItem> EMBER_WAND = wand("ember_wand", Wand.EMBER, Rarity.UNCOMMON);
     public static final DeferredItem<WandItem> FROST_WAND = wand("frost_wand", Wand.FROST, Rarity.UNCOMMON);
     public static final DeferredItem<WandItem> ECHO_WAND = wand("echo_wand", Wand.ECHO, Rarity.UNCOMMON);
     public static final DeferredItem<WandItem> STATIC_WAND = wand("static_wand", Wand.STATIC, Rarity.RARE);
@@ -52,6 +56,11 @@ public final class SpellModule {
             book("book_of_fork_bomb", Book.FORK_BOMB, SpellTuning.FORK_BOMB_CHARGES, Rarity.UNCOMMON);
     public static final DeferredItem<SpellbookItem> BOOK_OF_FIREWALL =
             book("book_of_firewall", Book.FIREWALL, SpellTuning.FIREWALL_CHARGES, Rarity.UNCOMMON);
+
+    public static final DeferredItem<SpellbookItem> BOOK_OF_GARBAGE_COLLECTION =
+            book("book_of_garbage_collection", Book.GARBAGE_COLLECTION, SpellTuning.HOLE_CHARGES, Rarity.RARE);
+    public static final DeferredItem<SpellbookItem> BOOK_OF_FULL_ATTENTION =
+            book("book_of_full_attention", Book.FULL_ATTENTION, SpellTuning.BEAM_CHARGES, Rarity.EPIC);
 
     public static final DeferredItem<ScrollItem> SCROLL_OF_INTERRUPT = scroll("scroll_of_interrupt", Scroll.INTERRUPT, Rarity.UNCOMMON);
     public static final DeferredItem<ScrollItem> SCROLL_OF_PULSE = scroll("scroll_of_pulse", Scroll.PULSE, Rarity.COMMON);
@@ -101,18 +110,17 @@ public final class SpellModule {
     }
 
     static void onLeave(ServerPlayer player) {
-        WandItem.stopChannel(player);
+        SpellItems.freeCaster(player);
     }
 
-    /** All wands, books and a few of each scroll. For the playground. */
+    /** The pool (docs/MAGIC.md §2): three wands, two books and a few of each scroll. For the playground. */
     public static List<ItemStack> allSpellItems() {
         List<ItemStack> out = new ArrayList<>();
-        for (DeferredItem<?> wand : List.of(SPARK_WAND, EMBER_WAND, FROST_WAND, ECHO_WAND, STATIC_WAND)) out.add(new ItemStack(wand.get()));
-        for (DeferredItem<?> book : List.of(BOOK_OF_COLD_STORAGE, BOOK_OF_FORK_BOMB, BOOK_OF_FIREWALL)) out.add(new ItemStack(book.get()));
+        for (DeferredItem<?> wand : List.of(SPARK_WAND, EMBER_WAND, FROST_WAND)) out.add(new ItemStack(wand.get()));
+        for (DeferredItem<?> book : List.of(BOOK_OF_GARBAGE_COLLECTION, BOOK_OF_FULL_ATTENTION)) out.add(new ItemStack(book.get()));
         out.add(new ItemStack(SCROLL_OF_INTERRUPT.get(), 4));
         out.add(new ItemStack(SCROLL_OF_PULSE.get(), 4));
         out.add(new ItemStack(SCROLL_OF_BLINK.get(), 8));
-        out.add(new ItemStack(SCROLL_OF_SNAPSHOT.get(), 4));
         return out;
     }
 }

@@ -12,6 +12,7 @@ and builds that feel different in the hands, not just in the numbers.
    - **Blue** — ground wave, jump it.
    - **Purple** — can be reflected or parried.
    - **White outline on floor** — area about to be hit.
+   - Your own spells may be fire, ice or lightning, but never look like these four (MAGIC §4).
 4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
@@ -286,37 +287,31 @@ weapon class. It is also how companions come in.
 
 ### 2.4 Spells (items, no spell button)
 
-To cast, you switch to a spell item and press LMB (RMB for an alt-cast where listed). There are three
-kinds:
+Our own magic, with **no mana** (**Decided**, james, 2026-12-27). A spell should look like the biggest thing in the room.
+Few spells, a lot of work in each. Numbers and how effects are drawn: [MAGIC.md](MAGIC.md).
 
-| Kind | Uses | Recharge | Role |
+To cast, you switch to a spell item and press a button. There are three kinds:
+
+| Kind | Buttons | Recharge | Role |
 |---|---|---|---|
-| **Wand** | Unlimited | Short cooldown per wand (vanilla item cooldown, shown as the hotbar sweep) | Spell "guns": your main attack if you build around spells |
-| **Spellbook** | 1–3 charges | Charges refill on room clear (shown as the item bar) | Big, swingy spells you save for a bad room |
-| **Scroll** | Single use, stacks to 16 | None | Cheap panic or utility buttons, mostly from shops and chests |
+| **Wand** | LMB: a quick attack, unlimited, hold to repeat. RMB: the wand's **big spell** | The big spell comes back in 6 to 10 s, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
+| **Spellbook** | LMB | 1 or 2 charges, back on room clear (item bar) | One huge spell you save for a bad fight |
+| **Scroll** | LMB | Single use, stacks to 16 | Cheap panic buttons |
 
-Every wand and book casts **one** spell. Each spell belongs to a **school** that is one of the four
-status families (Ignite, Shock, Frost, Echo), or none. Items can boost a school ("Frost spells +1
-charge"). Cast types are Instant, Wind-up (short, player-side telegraph) and Channel (hold LMB; it
-ticks and slows you).
+| Spell item | Kind | School | What it does |
+|---|---|---|---|
+| **Spark Wand** | Wand | Shock | Seeking sparks. Big spell: **Thunderstrike**, lightning where you aim that jumps on through the crowd. Wand set |
+| **Ember Wand** | Wand | Ignite | Fireballs that burst and burn. Big spell: **Meteor** |
+| **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
+| **Book of Garbage Collection** | Book, 2 | Void | A black hole drags enemies together, swallows their shots, then bursts |
+| **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
+| **Scroll of Pulse** | Scroll | None | Knockback ring, clears orange projectiles near you |
+| **Scroll of Blink** | Scroll | None | Teleport a short way where you look |
+| **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 
-| Spell item | Kind | School | Cast | Effect |
-|---|---|---|---|---|
-| **Spark Wand** | Wand | Shock | Instant, 0.35 s | Seeking sparks; 15% chain to a second enemy. Wand set |
-| **Ember Wand** | Wand | Ignite | Instant, 1 s | Firebolt that ignites and splashes small fire |
-| **Frost Wand** | Wand | Frost | Instant, 1.2 s | Cone of 5 ice shards; frosted enemies slow |
-| **Echo Wand** | Wand | Echo | Instant, 1.5 s | Orb that repeats its hit 1 s later |
-| **Static Wand** | Wand | Shock | Channel | Arcs to up to 3 enemies while held; you move at 60% |
-| **Book of Cold Storage** | Book, 1 | Frost | Instant | Freezes every enemy projectile in the room for 2 s, then they shatter |
-| **Book of Fork Bomb** | Book, 2 | Echo | Wind-up | An orb that splits into 2, then 4, then 8 small explosions |
-| **Book of Turrets** | Book, 2 | Echo | Instant | Deploys a turret that copies your on-hit effects at 30% |
-| **Book of Decoys** | Book, 2 | — | Instant | A copy of you that enemies target for 4 s, then explodes |
-| **Book of Firewall** | Book, 3 | Ignite | Wind-up | A short wall of fire that blocks orange projectiles and burns walkers |
-| **Scroll of Pulse** | Scroll | — | Instant | Knockback ring, clears orange projectiles near you |
-| **Scroll of Snapshot** | Scroll | Echo | Instant | Marks your position and HP; after 4 s you snap back to both |
-| **Scroll of Overclock** | Scroll | — | Instant | 5 s of +50% attack speed and reload speed |
-| **Scroll of Garbage Collect** | Scroll | — | Instant | Pulls in every Token and ammo pickup in the room; heals 1 HP (half a heart) per 5 enemy projectiles deleted within 6 blocks, up to 4 HP |
-| **Scroll of Interrupt** | Scroll | — | Instant | Our "blank", §2.6 |
+They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
+
+**Later, one at a time and with the same care:** an echo wand whose hits repeat, turrets, decoys, Overclock.
 
 Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
 never swap items to dodge. Extra mobility can be an item, though, such as a Blink scroll or the

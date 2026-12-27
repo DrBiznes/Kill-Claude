@@ -3,14 +3,14 @@ package com.killclaude.combat.spell;
 import com.killclaude.combat.weapon.KitTargeting;
 import java.util.Comparator;
 import java.util.UUID;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -23,23 +23,21 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 /**
- * One projectile type for every bolt-shaped spell. It has no model: the client draws a particle
- * trail by {@link Kind}. What a hit does is in {@link Spells}. Stops on the first enemy or block.
+ * One projectile type for every bolt-shaped spell. It has no model: the client draws it by
+ * {@link Kind} in {@code client/BoltFx}. What a hit does is in {@link Spells}. Stops on the first enemy or block.
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
     public enum Kind { SPARK, EMBER, FROST, ECHO, FORK }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
-    private static final DustParticleOptions TEAL = new DustParticleOptions(new Vector3f(0.1f, 0.95f, 0.85f), 1.2f);
-    private static final DustParticleOptions ECHO_DUST = new DustParticleOptions(new Vector3f(0.55f, 1.0f, 0.95f), 1.6f);
 
     private @Nullable UUID ownerId;
     private int life = SpellTuning.BOLT_LIFE;
     private int age;
+    private int casterId = -1;
 
     public SpellBoltEntity(EntityType<? extends SpellBoltEntity> type, Level level) {
         super(type, level);
@@ -49,6 +47,7 @@ public class SpellBoltEntity extends Entity {
     static SpellBoltEntity fire(ServerPlayer owner, Kind kind, Vec3 direction, double speed, int life) {
         SpellBoltEntity bolt = new SpellBoltEntity(SpellModule.BOLT_ENTITY.get(), owner.level());
         bolt.ownerId = owner.getUUID();
+        bolt.casterId = owner.getId();
         bolt.entityData.set(KIND, (byte) kind.ordinal());
         bolt.life = life;
         Vec3 start = owner.getEyePosition().add(direction.normalize().scale(0.5)).subtract(0, 0.15, 0);
@@ -70,10 +69,7 @@ public class SpellBoltEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
-            trail();
-            return;
-        }
+        if (level().isClientSide) return;
         ServerPlayer owner = owner();
         if (owner == null || owner.level() != level() || ++age > life) {
             if (owner != null && kind() == Kind.FORK) Spells.forkBomb(owner, position());
@@ -127,19 +123,6 @@ public class SpellBoltEntity extends Entity {
         return turned.scale(vel.length());
     }
 
-    private void trail() {
-        ParticleOptions p = switch (kind()) {
-            case SPARK -> ParticleTypes.ELECTRIC_SPARK;
-            case EMBER -> ParticleTypes.FLAME;
-            case FROST -> ParticleTypes.SNOWFLAKE;
-            case ECHO -> ECHO_DUST;
-            case FORK -> TEAL;
-        };
-        level().addParticle(p, getX(), getY(), getZ(), 0, 0, 0);
-        if (kind() == Kind.EMBER && tickCount % 2 == 0) level().addParticle(ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, 0.01, 0);
-        if (kind() == Kind.FORK || kind() == Kind.ECHO) level().addParticle(TEAL, getX(), getY(), getZ(), 0, 0, 0);
-    }
-
     @Nullable ServerPlayer owner() {
         if (ownerId == null || !(level() instanceof ServerLevel server)) return null;
         return server.getServer().getPlayerList().getPlayer(ownerId);
@@ -149,6 +132,18 @@ public class SpellBoltEntity extends Entity {
     public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
         setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
+        casterId = packet.getData();
+    }
+
+    /** The caster's entity id travels with the spawn packet, so the client can draw the bolt leaving their hand. */
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        return new ClientboundAddEntityPacket(this, entity, casterId);
+    }
+
+    /** Entity id of who cast it; both sides. */
+    public int casterId() {
+        return casterId;
     }
 
     @Override
