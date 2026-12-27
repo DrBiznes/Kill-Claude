@@ -34,7 +34,7 @@ final class CombatHud {
         MobilityHud.reset();
     }
 
-    private static boolean active(Minecraft mc) {
+    static boolean active(Minecraft mc) {
         return mc.player != null && !mc.options.hideGui && CombatZones.isCombatZone(mc.player);
     }
 
@@ -66,6 +66,10 @@ final class CombatHud {
         }
         wasActive = true;
         LocalPlayer player = mc.player;
+        LocatorBar.renderSigns(g, player, delta.getGameTimeDeltaPartialTick(false));
+        // Somebody who is down still wants to see how the others do.
+        PartyHud.frames(g, mc);
+        DifficultyFace.render(g);
         if (player.isSpectator()) return;
         int w = g.guiWidth();
         int h = g.guiHeight();
@@ -73,6 +77,7 @@ final class CombatHud {
 
         if (mc.options.getCameraType().isFirstPerson()) renderCrosshairWidgets(g, player, w, h, now);
         MobilityHud.render(g, player, w, h, now);
+        ProcHud.render(g, mc);
     }
 
     /** XP bar slot (the vanilla XP bar and level are hidden in zones): the locator bar. */
@@ -80,6 +85,12 @@ final class CombatHud {
         Minecraft mc = Minecraft.getInstance();
         if (!active(mc) || mc.player.isSpectator()) return;
         LocatorBar.render(g, mc.player, g.guiWidth(), g.guiHeight(), delta.getGameTimeDeltaPartialTick(false), Util.getMillis());
+    }
+
+    /** Our party list in place of the vanilla one, which is hidden in zones. Works alone too, to look at your own build. */
+    static void renderPartyList(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (active(mc) && mc.options.keyPlayerList.isDown()) PartyHud.list(g, mc);
     }
 
     // ---- Crosshair-adjacent ---------------------------------------------------------------

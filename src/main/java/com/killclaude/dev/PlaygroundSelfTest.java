@@ -154,6 +154,11 @@ public final class PlaygroundSelfTest {
             items(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=hud: every part of the HUD, the inventory and the party list, for the screenshots.
+        if ("hud".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            hud(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=rooms: just the room shots, for looking at a kit change in a minute.
         if ("rooms".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             rooms(buttons);
@@ -665,6 +670,58 @@ public final class PlaygroundSelfTest {
         press(buttons, "player/clear_inv", 10);
         press(buttons, "player/heal", 5);
     }
+
+    private static void hud(Map<String, PlacedButton> buttons) {
+        view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
+        press(buttons, "player/fight", 5);
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "sets/blade", 10);
+        for (String id : new String[] {"passives", "passives", "accessories", "healing", "tokens"}) press(buttons, "items/" + id, 5);
+        press(buttons, "moves/all", 5);
+        press(buttons, "hud/clear", 5);
+        press(buttons, "hud/difficulty", 40);
+        for (String id : new String[] {"guardian", "chest", "exit"}) press(buttons, "locator/" + id, 5);
+        view(40, 0.0, Playground.STAND_Y, -46.0, 0, 5, false);
+        view(40, 0.0, Playground.STAND_Y, -46.0, -90, 5, false);
+        view(5, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
+        press(buttons, "locator/clear", 5);
+        press(buttons, "hud/party", 5);
+        press(buttons, "hud/boss", 5);
+        press(buttons, "hud/wave", 60);
+        press(buttons, "hud/procs", 6);
+        press(buttons, "hud/procs", 60);
+        press(buttons, "hud/down", 40);
+        for (int i = 0; i < 8; i++) press(buttons, "hud/difficulty", 25);
+        press(buttons, "hud/clock", 40);
+        press(buttons, "hud/boss", 5);
+        then(60, player -> holdList = true);
+        then(5, player -> holdList = false);
+        then(60, player -> openInventory = 1);
+        then(40, player -> openInventory = 2);
+        then(10, player -> openInventory = 0);
+        then(10, player -> {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 200));
+            com.killclaude.items.Tokens.add(player, 7);
+            net.minecraft.world.phys.Vec3 at = player.position().add(0, 1, 9);
+            for (int i = 0; i < 7; i++) {
+                var coin = new net.minecraft.world.entity.item.ItemEntity(player.level(), at.x - 3 + i, at.y, at.z,
+                        new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.TOKEN_COIN.get()), 0, 0, 0);
+                coin.setNeverPickUp();
+                player.level().addFreshEntity(coin);
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.finale.sure"), true);
+        });
+        then(60, player -> {});
+        press(buttons, "hud/clear", 10);
+        press(buttons, "items/reset", 5);
+        press(buttons, "moves/none", 5);
+        press(buttons, "player/clear_inv", 5);
+    }
+
+    /** The client holds the player list key. */
+    public static volatile boolean holdList;
+    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on the first passive. */
+    public static volatile int openInventory;
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;

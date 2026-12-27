@@ -23,6 +23,15 @@ public interface Encounter {
 
     int killed();
 
+    /** Enemies of this wave still standing or on their way, of {@link #waveSize}. Both 0 where nobody counts them. */
+    default int left() {
+        return 0;
+    }
+
+    default int waveSize() {
+        return 0;
+    }
+
     Vec3 centre();
 
     List<UUID> enemies();

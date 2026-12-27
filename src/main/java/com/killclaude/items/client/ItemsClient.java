@@ -19,9 +19,12 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class ItemsClient {
     private ItemsClient() {}
 
+    /** As many as art/gui/ui_sprites.py draws. */
+    private static final int TOKEN_LETTERS = 5;
+
     public static void init(IEventBus modBus) {
         WornClient.init(modBus);
-        TokensPayload.onReceive = amount -> ItemHud.tokens = amount;
+        TokensPayload.onReceive = ItemHud::set;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> {
@@ -29,15 +32,18 @@ public final class ItemsClient {
             event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("tokens"), ItemHud::renderTokens);
         });
         modBus.addListener((ModelEvent.RegisterAdditional event) -> event.register(HookRenderer.HOOK));
-        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(ItemModule.HOOKSHOT.get(),
-                KcIds.id("fired"), (stack, level, holder, seed) -> HookClient.fired(stack, holder))));
-        NeoForge.EVENT_BUS.addListener(HookReticle::capture);
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            ItemProperties.register(ItemModule.HOOKSHOT.get(), KcIds.id("fired"), (stack, level, holder, seed) -> HookClient.fired(stack, holder));
+            // Which letter a Token is. On the ground the seed is the entity's id, so each drop spells something else.
+            ItemProperties.register(ItemModule.TOKEN_COIN.get(), KcIds.id("letter"),
+                    (stack, level, holder, seed) -> Math.floorMod(seed, TOKEN_LETTERS) / (float) TOKEN_LETTERS);
+        }));
         NeoForge.EVENT_BUS.addListener(HookClient::fov);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> HookClient.preTick());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HookClient.updateAim());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             HookClient.reset();
-            ItemHud.tokens = 0;
+            ItemHud.set(0);
         });
     }
 }

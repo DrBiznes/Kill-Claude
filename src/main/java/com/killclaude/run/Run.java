@@ -153,6 +153,11 @@ public final class Run {
         return Wings.get(wing).wool().defaultBlockState();
     }
 
+    /** Whether the difficulty's clock is ticking: somebody is up and in the main area. */
+    boolean clockRunning() {
+        return party().stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub);
+    }
+
     /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one (GAME_DESIGN §3). */
     public double difficulty() {
         return Economy.difficulty(branches, clock);
@@ -626,11 +631,10 @@ public final class Run {
         List<ServerPlayer> party = party();
         if (party.isEmpty()) return true;
         pacer.tick(party);
-        if (party.stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub)) clock++;
+        if (clockRunning()) clock++;
         for (LiveSite site : sites.values()) site.tick();
         if (outcome != null) return ticks >= endAt;
         if (ticks % 5 == 0) tryExam();
-        if (ticks % 20 == 0) marks();
         if (ticks % BELL_CALL == 0) callToBell();
         for (ServerPlayer player : party) {
             // Ghosts fly near the living, not off through the rock.
@@ -659,27 +663,42 @@ public final class Run {
         }
     }
 
-    /** What the locator bar points at: open gates, then the big chest, then the exam. */
-    private void marks() {
-        Locator.removeAll("run/");
-        if (examStarted) return;
-        if (placed.size() >= WOOLS_NEEDED && hub.site.examTrigger != null) {
-            mark("exam", Locator.Kind.GUARDIAN, hub.site.examBell == null ? hub.site.examTrigger.getCenter() : Vec3.atCenterOf(hub.site.examBell));
-        } else if (!held.isEmpty()) {
-            mark("monument", Locator.Kind.EXIT, Vec3.atCenterOf(hub.site.monument.get(1)));
-        } else {
-            for (var entry : dealt.entrySet()) {
-                Vec3 at = hub.site.labels.get("gate_" + entry.getKey());
-                if (at != null && !placed.containsValue(entry.getValue())) mark(entry.getKey(), Locator.Kind.EXIT, at);
-            }
+    /**
+     * Where this player should go next, for the locator bar (HUD_AND_UI §2a): out of a branch whose wool is taken,
+     * with a wool to the monument, and otherwise to the bell once enough are placed, the big chest and the branches
+     * not done yet. Inside a branch the way on is the branch's own business.
+     */
+    public List<Locator.Mark> goals(ServerPlayer player) {
+        LiveSite site = siteOf(player);
+        if (site == null || examStarted || outcome != null) return List.of();
+        if (site != hub) {
+            if (!held.contains(site.site.id) && !placed.containsValue(site.site.id)) return List.of();
+            return site.site.portals.stream().filter(p -> p.to().equals("back")).map(p -> site.site.world(p.volume().getCenter()))
+                    .min(java.util.Comparator.comparingDouble(player::distanceToSqr))
+                    .map(at -> List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), at, Component.translatable("killclaude.goal.back"), 0xFFFFFF)))
+                    .orElse(List.of());
         }
-        if (!placed.isEmpty() && !bigChestOpen && hub.site.bigChest != null) mark("chest", Locator.Kind.CHEST, Vec3.atCenterOf(hub.site.bigChest));
+        if (!held.isEmpty()) {
+            return List.of(goal(Locator.Kind.MONUMENT, Vec3.atCenterOf(hub.site.monument.get(1)), Component.translatable("killclaude.goal.monument"), 0xFFFFFF));
+        }
+        List<Locator.Mark> out = new ArrayList<>();
+        if (placed.size() >= WOOLS_NEEDED && hub.site.examTrigger != null) {
+            out.add(hub.site.examBell == null
+                    ? goal(Locator.Kind.GUARDIAN, hub.site.examTrigger.getCenter(), Component.translatable("killclaude.goal.exam"), 0xFFFFFF)
+                    : goal(Locator.Kind.BELL, Vec3.atCenterOf(hub.site.examBell), Component.translatable("killclaude.goal.bell"), 0xFFFFFF));
+        }
+        if (!placed.isEmpty() && !bigChestOpen && hub.site.bigChest != null) {
+            out.add(goal(Locator.Kind.CHEST, Vec3.atCenterOf(hub.site.bigChest), Component.translatable("killclaude.goal.chest"), 0xFFFFFF));
+        }
+        dealt.forEach((slot, id) -> {
+            Vec3 at = hub.site.labels.get("gate_" + slot);
+            if (at != null && !placed.containsValue(id)) out.add(goal(Locator.Kind.BRANCH, at, Wings.get(id).title(), Wings.get(id).color()));
+        });
+        return out;
     }
 
-    private void mark(String id, Locator.Kind kind, Vec3 local) {
-        // Only in the hub: inside a wing the way on is the wing's own business.
-        if (party().stream().noneMatch(p -> where.get(p.getUUID()) == hub)) return;
-        Locator.put("run/" + id, new Locator.Mark(kind, level.dimension(), hub.site.world(local), null, null, false));
+    private Locator.Mark goal(Locator.Kind kind, Vec3 local, Component label, int colour) {
+        return Locator.Mark.goal(kind, level.dimension(), hub.site.world(local), label, colour);
     }
 
     /** One player out, everything they had before given back. */
@@ -692,7 +711,6 @@ public final class Run {
 
     /** Everyone out, results in chat, and the levels as they were. */
     void end() {
-        Locator.removeAll("run/");
         List<ServerPlayer> players = party();
         for (ServerPlayer player : players) leave(player);
         sites.values().forEach(LiveSite::end);

@@ -66,9 +66,7 @@ item("heart_piece", [
     ".krRrrrrrk......", ".krRrrrrrk......", ".krrrrrrrk......", ".kkrrrrrrkyyy...",
     "..kkrrrrrk...y..", "...kkrrrrk...y..", "....kkrrrk..y...", ".....kkrrk.y....",
     "......kkrky.....", ".......kkk......", "................", "................"])
-item("token_coin", [
-    "................", "................", ".....kkk", "...kkYYY", "..kYYyyy", "..kYyyoo", ".kYyyoyy", ".kYyyoyy",
-    ".kyyyoyy", ".kyyyoyy", "..kyyyoo", "..koyyyy", "...kkooo", ".....kkk", "................", "................"])
+# The Token's letter blocks are part of the UI skin: art/gui/ui_sprites.py.
 
 # Passives. A small object each, so they read apart in a full inventory.
 item("headroom", [  # a monitor with a lot of empty space
