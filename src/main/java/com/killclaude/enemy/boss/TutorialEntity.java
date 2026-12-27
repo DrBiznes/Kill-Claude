@@ -670,6 +670,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         return attackKind() == Attack.ORDER && (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK) ? this.order : null;
     }
 
+    /** On this floor or on something that stands on it. */
+    private boolean isHere(Player player) {
+        return isValidTarget(player) && Math.abs(player.getY() - getY()) < 12 && Math.hypot(player.getX() - getX(), player.getZ() - getZ()) < 40;
+    }
+
     /** From the last bell on it watches for a moment, so that nobody has to be exact to the tick. */
     private void judge(int ticks) {
         if (ticks == 1) {
@@ -678,7 +683,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             playEnemySound(SoundEvents.BELL_BLOCK, 3f, 1.2f);
         }
         List<Player> here = new ArrayList<>();
-        for (Player player : level().players()) if (isValidTarget(player) && distanceToSqr(player) < 40 * 40) here.add(player);
+        for (Player player : level().players()) if (isHere(player)) here.add(player);
         for (Player player : here) {
             this.atBell.putIfAbsent(player.getUUID(), player.position());
             if (!player.onGround()) this.leapt.add(player.getUUID());
@@ -728,7 +733,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (number >= keysToDrop() || !(level() instanceof ServerLevel server)) return;
         this.keys.removeIf(Entity::isRemoved);
         if (this.keys.size() >= MAX_KEYS) this.keys.removeFirst().shatter();
-        List<? extends Player> here = level().players().stream().filter(this::isValidTarget).toList();
+        List<? extends Player> here = level().players().stream().filter(this::isHere).toList();
         Vec3 at = null;
         for (int tries = 0; tries < 12 && at == null; tries++) {
             boolean aimed = tries == 0 && number > 0 && !here.isEmpty();

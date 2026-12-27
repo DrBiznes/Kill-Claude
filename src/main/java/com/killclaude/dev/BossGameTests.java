@@ -38,8 +38,9 @@ public final class BossGameTests {
     /** Shut it takes nothing, a round can't be skipped, and each round's hook works from the right place only. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stargazerIsHookedDownThreeTimes(GameTestHelper helper) {
-        // Away from the others: the floor of a test above it would come between its player and the boss in round 3.
-        Stage s = new Stage(helper, new BlockPos(-60, 78, -10));
+        Stage s = new Stage(helper, new BlockPos(-20, 78, -10));
+        // Another batch leaves a floor eight blocks up, which would come between this player and the boss in round 3.
+        for (BlockPos at : BlockPos.betweenClosed(s.base.offset(-10, 8, -10), s.base.offset(16, 13, 22))) s.level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         StargazerEntity boss = EnemyEntities.STARGAZER.get().create(s.level);
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.setArena(new StargazerEntity.Arena() {
