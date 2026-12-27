@@ -126,10 +126,11 @@ We ship none of its files. Players install it, and we only reference its registr
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**Target for v1 (revised 2026-11-30): 30 builds from Iron's Arms' own modifiers first**, listed in
-[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. Token Stream, 5 modifiers
-of ours and 10 more builds were added on 2026-12-25 (40 in all, §2a and §2b there). The examples below are
-in that list.
+**The playtest pool (user call, 2026-12-27): few weapons, each worked on.** Six guns drop, one per frame, and
+each has a trick no other gun has ([m1b/arsenal.md](m1b/arsenal.md) §2): Token Stream (Common), Hot Path
+(Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Beside them: Blade,
+Chakram, the magic pool and the Hard Reset grenade. The other 35 builds are benched, not deleted. A gun joins
+the pool only with a trick of its own.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -144,7 +145,7 @@ first guess, tune in playtest):
 | Arquebus | Rare | 4 shots; the most modifier slots, so the frame for our biggest builds |
 | Clockwork Rifle | Rare | The only AUTO gun, 10 rounds |
 
-**Example builds** (names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
+**Example builds** (Breaking Change is in the pool with a new set, the rest are benched; names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
 
 | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|
@@ -163,7 +164,7 @@ our name and lore. Only guns we register ourselves need our own art.
 
 | Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
-| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, placeholder art |
+| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, model redone 2026-12-27 |
 | **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
@@ -171,7 +172,7 @@ our name and lore. Only guns we register ourselves need our own art.
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
 | **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy |
-| **Long Context** | Uncommon | *own code* (charge) | Rail shot. Pierces everything. Damage grows with distance |
+| **Long Context** | Legendary | Musket build | One huge shot through everything in line, stronger for each enemy. **Built 2026-12-27** |
 | **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
 
 **Guns and passives.** A gun is fixed: what it does is decided when it drops. Passive items are the

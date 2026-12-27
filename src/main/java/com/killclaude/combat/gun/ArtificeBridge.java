@@ -261,10 +261,10 @@ public final class ArtificeBridge {
         io.redspace.irons_artifice.item.GunplayManager.attemptStartReload(player, player.getMainHandItem());
     }
 
-    /** A copy of this gun with nothing loaded. */
-    public static ItemStack emptyForTest(ItemStack gun) {
+    /** A copy of this gun with this many rounds loaded. */
+    public static ItemStack loadedForTest(ItemStack gun, int rounds) {
         ItemStack out = gun.copy();
-        GunItem.setMagazine(out, GunItem.getMagazine(out).with(0));
+        GunItem.setMagazine(out, GunItem.getMagazine(out).with(rounds));
         return out;
     }
 

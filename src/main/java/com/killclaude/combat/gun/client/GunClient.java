@@ -17,6 +17,7 @@ public final class GunClient {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(GunClient::onTooltip);
+        GunGlowLayer.init();
     }
 
     private static void onTooltip(ItemTooltipEvent event) {

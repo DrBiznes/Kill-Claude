@@ -29,7 +29,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Work | Branch | State on 2026-12-27 |
 |---|---|---|
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
-| Revolver ammo | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
+| Revolver ammo, and six reworked guns as the whole gun pool | `claude/project-thread-fdkuu9`, PR 8 | Ready for review; merge after PRs 12 and 13 |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
 | These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
 | Main area: one new map | `claude/project-thread-d92x34`, not pushed yet | Shaping the ground |

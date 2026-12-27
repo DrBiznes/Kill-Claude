@@ -157,7 +157,7 @@ public final class RunManager {
     }
 
     /** A run on a map with some of it already done, for playtests. */
-    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, StartingSet set, Run.Trial trial) {
+    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, @Nullable StartingSet set, Run.Trial trial) {
         Component problem = start(server, players, map, null, set);
         if (problem == null && preparing != null) preparing.trial = trial;
         return problem;

@@ -204,7 +204,7 @@ public final class LootRolls {
 
     /** What already exists, at equal chances, until the items and weapons modules register the real tables. */
     public static void registerFallbacks() {
-        for (GunBuilds.GunBuild build : GunBuilds.all()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
+        for (GunBuilds.GunBuild build : GunBuilds.pool()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
         fallback("chakram", Kind.WEAPON, 1.0, () -> new ItemStack(ThrownModule.CHAKRAM.get()));
         fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));

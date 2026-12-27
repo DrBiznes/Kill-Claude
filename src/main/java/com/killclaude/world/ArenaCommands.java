@@ -93,7 +93,7 @@ final class ArenaCommands {
     }
 
     /**
-     * {@code give guns|builds|own_guns|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
+     * {@code give guns|builds|benched|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
      * {@code give refill}: test loadouts for players already in the arena. Stand-in for chests and shops
      * (M3). {@code modifiers} is dev wiring only: no kit or button hands out modifier items (COMBAT §2.2).
      */
@@ -101,7 +101,7 @@ final class ArenaCommands {
         return Commands.literal("give")
                 .then(Commands.literal("guns").executes(ctx -> give(ctx, "guns", withAmmo(GunKit.artificeArsenal()))))
                 .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack(false)))))
-                .then(Commands.literal("own_guns").executes(ctx -> give(ctx, "own_guns", withAmmo(GunBuilds.rack(true)))))
+                .then(Commands.literal("benched").executes(ctx -> give(ctx, "benched", GunBuilds.rack(true))))
                 .then(Commands.literal("loot").then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
                         .executes(ctx -> give(ctx, "loot", weaponLoot(ctx.getSource().getPlayerOrException(),
                                 IntegerArgumentType.getInteger(ctx, "tier"))))))
@@ -134,8 +134,9 @@ final class ArenaCommands {
 
     private static List<ItemStack> weapons() {
         List<ItemStack> out = new ArrayList<>();
+        out.add(new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get()));
         out.add(new ItemStack(ThrownModule.CHAKRAM.get()));
-        out.addAll(ThrownModule.grenades());
+        out.add(new ItemStack(ThrownModule.HARD_RESET.get(), 8));
         return out;
     }
 

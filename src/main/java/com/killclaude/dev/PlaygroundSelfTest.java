@@ -154,11 +154,11 @@ public final class PlaygroundSelfTest {
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
 
         for (String id : new String[] {"set_blade", "set_revolver", "set_wand", "set_chakram"}) press(buttons, "kits/" + id, 10);
-        for (String id : new String[] {"arsenal_builds", "guns", "arsenal_spells", "arsenal_weapons", "arsenal_refill", "arsenal_summoner"}) {
+        for (String id : new String[] {"arsenal_builds", "arsenal_spells", "arsenal_weapons", "arsenal_refill"}) {
             press(buttons, "arsenal/" + id, 10);
         }
         press(buttons, "player/clear_inv", 5);
-        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 10);
+        for (String id : new String[] {"loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 10);
         for (String id : new String[] {"heal", "build", "fight"}) press(buttons, "player/" + id, 10);
         for (String id : new String[] {"token", "tokens", "cursor", "spinner"}) press(buttons, "enemies/" + id, 10);
         then(80, p -> {});
@@ -592,10 +592,12 @@ public final class PlaygroundSelfTest {
         double y = Playground.STAND_Y;
         press(buttons, "player/clear_inv", 5);
         view(60, -9.0, y, -30.0, 0, 25, false);
-        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 20);
+        for (String id : new String[] {"loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 20);
         press(buttons, "items/items_tokens", 5); // the shrine costs Tokens
         view(40, PlaygroundBuilder.SHRINE_SPOT.getX() + 0.5, y, PlaygroundBuilder.SHRINE_SPOT.getZ() - 2.0, 0, 30, false);
         ItemStack[] offered = {null};
+        // The loot above is random; the shrine only takes guns.
+        then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path")));
         then(30, player -> {
             offered[0] = player.getMainHandItem().copy();
             player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(
@@ -623,6 +625,16 @@ public final class PlaygroundSelfTest {
         for (int i = 0; i < 10; i++) then(2, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
         then(30, player -> {});
         then(5, player -> frontCamera = false);
+        // The rest of the pool: each held, then a moment after a shot, then from the front.
+        for (GunBuilds.GunBuild build : GunBuilds.pool()) {
+            if (build.id().equals("token_stream")) continue;
+            then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build)));
+            then(30, player -> KillClaude.LOGGER.info("[selftest] holding {}", build.id()));
+            then(3, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
+            then(30, player -> frontCamera = true);
+            then(20, player -> {});
+            then(5, player -> frontCamera = false);
+        }
     }
 
     /** The button put its room on the pad in this skin, and the player inside it. */
