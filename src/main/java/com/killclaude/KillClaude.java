@@ -51,6 +51,7 @@ public final class KillClaude {
         com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
         com.killclaude.ai.Directors.init();
+        com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);

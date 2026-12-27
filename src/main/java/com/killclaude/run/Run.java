@@ -1263,6 +1263,7 @@ public final class Run {
                     Component.translatable("killclaude.results." + (outcome == null ? Outcome.LEFT : outcome).name().toLowerCase(java.util.Locale.ROOT)),
                     Component.translatable("killclaude.map." + map)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             player.sendSystemMessage(Component.translatable("killclaude.results.line", String.format("%d:%02d", seconds / 60, seconds % 60), progress.placed.size(), progress.rooms, progress.kills, progress.chests));
+            com.killclaude.stats.Summary.lines(this, player).forEach(player::sendSystemMessage);
             if (!progress.finds.isEmpty()) {
                 Component list = net.minecraft.network.chat.ComponentUtils.formatList(progress.finds, Component.literal(", "));
                 player.sendSystemMessage(Component.translatable("killclaude.results.finds", list).withStyle(ChatFormatting.GRAY));
