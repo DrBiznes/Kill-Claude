@@ -69,6 +69,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 
 | Board | Buttons |
 |---|---|
+| **SHOPKEEPERS** | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
 | **PLAY A RUN** | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
@@ -265,8 +266,8 @@ $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 
 `dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
 what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
-second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
-layout. It takes about eight minutes in the cloud.
+second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run all of it only after
+changing the playground's own code: it takes about eight minutes in the cloud. For anything else, run one part (ORCHESTRATION §5a).
 
 In the platform yard it also plays a little: it stands the player on each platform for five seconds
 and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the player was carried,
@@ -292,6 +293,9 @@ skin with the player inside it. For a physics room it also logs `PASS rooms/<but
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
+**Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
+shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
+
 **Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
 the button that leads to The Terraces.
 
@@ -314,7 +318,7 @@ pedestal and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
-With three or more runs the last one is lost on purpose. About 45 seconds a run. Two can go side by side
+With three or more runs the last one is lost on purpose. A whole run takes about 4 minutes in the cloud, launch included. Two can go side by side
 with different seeds. `-Pwing=<id>` starts with that wing. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
 `-Pfinale=terraces` plays only that map's finale, every second time made harder as the Challenge of the Mountain does.
 

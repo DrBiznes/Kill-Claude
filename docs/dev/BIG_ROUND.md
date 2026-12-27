@@ -1,0 +1,75 @@
+# The big round: who builds what
+
+The threads that work side by side after §2 of [../ROADMAP.md](../ROADMAP.md) is finished. **The order is james's** (**Decided**, 2026-12-27): "we can start a new round of orchestration
+starting with new weapons and items which I will balance in the playground while the new layers and branches and layer 1 revisions are done the whole time. and a thread for new enemies and
+the local computer thread for blockbench." The cut into threads is Claude's call. Status stays in ROADMAP. How to work side by side is in [ORCHESTRATION.md](ORCHESTRATION.md).
+
+## 1. At a glance
+
+| When | Threads |
+|---|---|
+| **Before all others** | 15. Saving and playing together, under way · 14. World features, in the playground |
+| **First, alone** | 0. Clean-up |
+| **Then together** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 6. Chests · 7. Layer 1 revisions · 8. The Sandbox, terrain · 13. Sound and music |
+| **When The Sandbox has its site list** | 9. and 10. Its branches · 11. Its bosses and finale · 12. Its buildings and secrets |
+| **When The Sandbox stands together** | Its detail pass and review. Then the third world, cut the same way as 8 to 12 |
+
+## 2. The threads
+
+Packages are under `src/main/java/com/killclaude/`.
+
+| # | Thread | Builds | Waits for | Owns |
+|---|---|---|---|---|
+| 0 | **Clean-up** | The five parts in ROADMAP §3, step 1 | §2 finished and in the trunk, but for 15 | Everything, for that short time. Nobody else changes code, except 15 where the two have agreed on it |
+| 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button. Every passive and accessory names its stacking curve in code (`items/Stacking`), and its card says what more copies do (TIERS §5) | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
+| 2 | **New enemies** | Jobs E2 to E6 of ENEMIES §6, on stand-in models. (E1 is in the clean-up) | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
+| 3 | **Blockbench,** on james's PC | The queue in ENEMIES §8, one model after another | A brief for each model. Its PC on, Blockbench open | `art/models`, and `geo`, `animations`, `textures` of those models |
+| 4 | **Live AI director** | Jobs D2 to D6 of [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §8, on layer 1 first. Reads the "For the director" part of every other thread's design before it is built | 0, parts 3 to 5 for D4. The rest is under way | `ai/`, `director/Pacer`. Docs: AI_DIRECTOR, DIRECTOR_HARNESS |
+| 5 | **Building blocks** | ROOM_KIT §2e. Short, and early, because 7 to 12 use them | 0, part 2 | A package of its own, its script in `art/blocks` |
+| 6 | **Chests** | [../CHESTS.md](../CHESTS.md), all of it | 0, part 4 | `rooms/level/SiteLoot`, a package of its own. Docs: CHESTS, LOOT |
+| 7 | **Layer 1 revisions** | Tools stay in their branch (COMBAT §2.7). Secrets on The Terraces, and the checks that know the moves (ROOMS §2d). Branch entrances, once james has chosen (ROOMS §3b). What he changes in the six branches, with 4. **No more decoration in the four hidden branches** (ROOM_KIT §3c). **First of all the biome** (ROOM_KIT §2f), with the switches for spawning, weather and freezing that every later level needs | 0. Secrets agree on `secret(...)` with 6 first | `rooms/content/onboarding`, `rooms/style`, `items/tool`, `LevelChecks`, `Reachable`. Docs: `layers/onboarding/` |
+| 8 | **The Sandbox: terrain, then integrator** | The brief with its four branches, their biome, ground shaped round the world's feature from 14, site list, sky. Later puts the whole layer together, and the run from layer 1 into it | 0, part 5. The yacht has been tried (14) | `rooms/content/sandbox` for the land, `client/RunSky`. Docs: `layers/sandbox/` |
+| 9 | **The Sandbox: two combat branches** | Each with one floor idea nobody else has (ROOMS §2c). A hidden one stays plain inside; the work goes into rooms and fights (ROOM_KIT §3c) | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
+| 10 | **The Sandbox: a combat and a puzzle branch** | The same | The same | The same |
+| 11 | **The Sandbox: bosses and finale** | Four branch bosses and the Guardian: design, briefs for 3, fights on stand-ins | The four branch ideas from 8 | `enemy/boss`, its arena classes. Doc: BOSSES |
+| 12 | **The Sandbox: buildings and secrets** | Entrances as one family, landmark, Claude's works in progress, shop and food, each with a shopkeeper's place behind the counter, shrines, secrets, easter eggs, its three enemies with 2 | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
+| 13 | **Sound and music** | [../SOUND.md](../SOUND.md), all of it: the mod Sound Physics Remastered first, then names for sounds, reactive music from Minecraft's own tracks, and a pass over each lot from 1, 2, 4, 6 and the UI | 0, part 2. The first job needs nothing | `client/sound`, `sounds.json`. Doc: SOUND |
+| 14 | **World features** | One custom-modelled feature for each world (ROOM_KIT §4f): the sand yacht first, on a playground plot, then the bellows. Gives 8 its size and the line that places it | Nothing: a package of its own, as `rooms/lift` was. A break during 0 | One package for each feature, its script in `art/`. Doc: ROOM_KIT §4 |
+| 15 | **Saving a run and playing together** ("Build run saving and rejoining") | The save, the countdown at doors, the dead and the disconnected ([SAVING.md](SAVING.md), [../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). The rules stand before anyone designs a branch | Under way. Into `Run`, `RunManager`, `LiveSite` and `SiteLoot` in step with 0, parts 4 and 5 | `run/save`, `run/together`. Docs: those two |
+
+**The docs and this plan** stay with the thread "Clean up agent and plan docs".
+
+- **Keep it to about eight at once.** More would wait on the trunk keeper. 5 is short and makes room for 9. 13 works in lots behind the others, so it can pause.
+- **The third world** (**Proposed: The Workshop**): it starts when The Sandbox is one map a robot can cross, not before. What went wrong in the first goes into the second's brief.
+- **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
+
+## 3. How james balances
+
+- **Thread 1 hands over small lots,** three to five things, with a button for each and the weapon range beside it. james tries them, says what is off, and the numbers change. Then the next lot.
+- **Numbers sit in one place per class,** so a change is one line, and the doc says what james asked for.
+- **Old weapon damage may change now,** when james says so in the playground. Until then it stays (**Decided**).
+- An enemy lot goes the same way: thread 2 tells thread 1 which new enemy is a good test for what.
+
+## 4. Where they would meet
+
+| Place | Who | Rule |
+|---|---|---|
+| Biome rules | 7, 13 | 7 blocks spawning, weather and freezing in all our dimensions. 13 decides on a biome's music and cave noises |
+| `Site`, `LiveSite` | 4, 6, 7 | One record and one line each (ORCHESTRATION §3). Bigger changes: ask the trunk keeper |
+| A run's save | 15, and 4, 6, 7, 8 | Whoever adds something a run must remember notes it as SAVING.md says, with a test |
+| `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
+| `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
+| `enemy/boss` and `enemy/` | 11 and 2 | Shared base classes belong to 2 |
+| Blockbench | 2, 6, 11, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
+| The playground | All | Each its own board class |
+| Sounds | 13, and everyone | Name your sound and point it at a Minecraft one. 13 makes it good, in `sounds.json` (SOUND §6) |
+| Tiers and prices | 1, 6 | TIERS §3 and §4 and `director/Economy` belong to 6, the tier of an item to 1 |
+
+## 5. Who merges
+
+1. **One trunk.** `main`, once james has let PR 16 in. Until then PR 16's branch.
+2. **One trunk keeper,** "Shape the layer 1 main terrain", as today. It merges finished pieces into the trunk, small and often, tests as ORCHESTRATION §5a says, and says when a new build is
+   worth playing. It fixes seams and doesn't redesign anyone's work.
+3. **A layer has its own integrator** (8 for The Sandbox). Threads 9 to 12 hand to it, and it hands the layer to the trunk keeper, first as terrain, then as a map that works.
+4. **Before handing over,** merge the trunk into your own branch and run the tests there.
+5. **Only james lets anything into `main`** (ROADMAP §4), and it is always a merge commit.

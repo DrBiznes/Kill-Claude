@@ -144,6 +144,11 @@ public final class SiteLoot {
         return dealt;
     }
 
+    /** Whether this player has opened this chest. */
+    public boolean opened(Site.ChestSpot chest, ServerPlayer player) {
+        return had.getOrDefault(chest.pos(), Set.of()).contains(player.getUUID());
+    }
+
     void setup() {
         dealt = deal(live.site, live.run.seed());
         dealt.forEach((spot, size) -> {

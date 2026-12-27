@@ -131,7 +131,7 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 ## 2d. Party
 
 - **Frames:** head, name, a thin health line, red under 30%. A downed friend's frame turns red. There is no
-  timer: they come back when a room is cleared.
+  timer: they come back at the boss fight and when the branch is cleared (PLAYING_TOGETHER).
 - **Party list** (hold the player list key): everyone's health, Tokens, weapons and tools, and every passive with its count. Works alone too.
 
 ## 2e. Difficulty
@@ -139,7 +139,7 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 Claude's face and one word: **Hi!**, **Helpful**, **Eager**, **Keen**, **Clingy**, **Help.** One mood for each 0.25 of
 difficulty from 1.0 (GAME_DESIGN §3). Six small segments; the one that is filling is the **time to the next mood**. While the clock stands still (nobody in
 the main area) he naps and the segments go grey. He blinks and looks about, jumps when his mood changes, and from
-Clingy on he can't keep still.
+Clingy on he can't keep still. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the segments stay readable through any glitch.
 
 ## 2f. Item procs
 
