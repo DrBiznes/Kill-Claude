@@ -19,7 +19,7 @@ public final class HookStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
-        for (Wings.Wing wing : Wings.hidden()) {
+        for (Wings.Wing wing : List.of(Wings.get("garbage_collection"), Wings.get("pull_request"))) {
             String id = wing.id(), boss = wing.boss().getPath(), name = id.equals("garbage_collection") ? "Garbage Coll." : "Pull Request";
             out.add(StationButton.action(id, name, "from the door", player -> HookPlay.fromDoor(id)));
             out.add(StationButton.command(boss, "The " + Character.toUpperCase(boss.charAt(0)) + boss.substring(1), "its boss", "killclaude run boss " + id));

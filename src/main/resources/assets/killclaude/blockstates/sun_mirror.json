@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "lit=false,way=0": {
+      "model": "killclaude:block/sun_mirror"
+    },
+    "lit=false,way=1": {
+      "model": "killclaude:block/sun_mirror_slant"
+    },
+    "lit=false,way=2": {
+      "model": "killclaude:block/sun_mirror",
+      "y": 90
+    },
+    "lit=false,way=3": {
+      "model": "killclaude:block/sun_mirror_slant",
+      "y": 90
+    },
+    "lit=false,way=4": {
+      "model": "killclaude:block/sun_mirror",
+      "y": 180
+    },
+    "lit=false,way=5": {
+      "model": "killclaude:block/sun_mirror_slant",
+      "y": 180
+    },
+    "lit=false,way=6": {
+      "model": "killclaude:block/sun_mirror",
+      "y": 270
+    },
+    "lit=false,way=7": {
+      "model": "killclaude:block/sun_mirror_slant",
+      "y": 270
+    },
+    "lit=true,way=0": {
+      "model": "killclaude:block/sun_mirror_lit"
+    },
+    "lit=true,way=1": {
+      "model": "killclaude:block/sun_mirror_slant_lit"
+    },
+    "lit=true,way=2": {
+      "model": "killclaude:block/sun_mirror_lit",
+      "y": 90
+    },
+    "lit=true,way=3": {
+      "model": "killclaude:block/sun_mirror_slant_lit",
+      "y": 90
+    },
+    "lit=true,way=4": {
+      "model": "killclaude:block/sun_mirror_lit",
+      "y": 180
+    },
+    "lit=true,way=5": {
+      "model": "killclaude:block/sun_mirror_slant_lit",
+      "y": 180
+    },
+    "lit=true,way=6": {
+      "model": "killclaude:block/sun_mirror_lit",
+      "y": 270
+    },
+    "lit=true,way=7": {
+      "model": "killclaude:block/sun_mirror_slant_lit",
+      "y": 270
+    }
+  }
+}

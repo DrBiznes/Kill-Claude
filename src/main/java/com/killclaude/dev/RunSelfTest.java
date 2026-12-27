@@ -124,7 +124,7 @@ public final class RunSelfTest {
 
     private static boolean started;
     static volatile int ticks;
-    private static volatile boolean immortal = true;
+    static volatile boolean immortal = true;
     static MinecraftServer server;
     private static UUID id;
     private static int problems;
@@ -259,7 +259,8 @@ public final class RunSelfTest {
                 // No run is dealt a hidden branch: it goes through that one alone.
                 if (Wings.hidden().stream().anyMatch(w -> w.id().equals(WING))) {
                     try {
-                        HookRobot.branch(WING);
+                        if (NoonRobot.knows(WING)) NoonRobot.branch(WING);
+                        else HookRobot.branch(WING);
                     } catch (RuntimeException e) {
                         problem(WING + ": " + e);
                         KillClaude.LOGGER.error("[runtest]", e);
