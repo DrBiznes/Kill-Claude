@@ -55,6 +55,8 @@ public final class PlaygroundSelfTest {
     }
 
     static volatile boolean frontCamera;
+    /** The client looks over the player's shoulder instead. */
+    public static volatile boolean backCamera;
 
     /** True while the script wants the client to look at the player from the front. */
     public static boolean frontCamera() {
@@ -113,6 +115,8 @@ public final class PlaygroundSelfTest {
             Map.entry("hookshot", HookshotScript::hookshot),
             // The Token, Cursor and Spinner posed side by side, then each one attacking and dying, close-up shots.
             Map.entry("enemies", LabScripts::enemies),
+            // Force Push, Attention Head, Backprop and the Ensemble at work, from your eyes and from outside.
+            Map.entry("firstlot", FirstLotScript::firstLot),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
             // A robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).

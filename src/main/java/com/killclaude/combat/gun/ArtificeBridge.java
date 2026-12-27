@@ -1,5 +1,6 @@
 package com.killclaude.combat.gun;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerContext;
@@ -8,11 +9,17 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
+import io.redspace.irons_artifice.data.ComponentType;
+import io.redspace.irons_artifice.data.ShotComponents;
+import io.redspace.irons_artifice.data.ValueModifier;
 import io.redspace.irons_artifice.entity.Bullet;
+import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.GunItem;
+import io.redspace.irons_artifice.item.GunplayManager;
 import io.redspace.irons_artifice.menu.GunContainer;
 import io.redspace.irons_artifice.menu.GunModifierMenu;
 import io.redspace.irons_artifice.modifier.ModifierItem;
+import io.redspace.irons_artifice.registry.IronsArtificeEntities;
 import java.util.List;
 import java.util.HashMap;
 import java.util.UUID;
@@ -97,6 +104,7 @@ public final class ArtificeBridge {
         } else {
             hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
         }
+        if (direct instanceof Bullet b && b.getProfile().peek(ALONG)) hit.hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 1);
         // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
         Combat.api().damage(hit);
     }
@@ -113,6 +121,32 @@ public final class ArtificeBridge {
         }
         return source.typeHolder().unwrapKey().map(k -> k.location())
                 .orElse(ResourceLocation.fromNamespaceAndPath(MODID, "unknown"));
+    }
+
+    // --- Firing along -----------------------------------------------------------------------------------
+
+    /** On a bullet nobody pulled the trigger for: items count it as an item's hit, not as the player's own. */
+    private static final ComponentType<Boolean> ALONG = new ComponentType<>(KcIds.id("along"), () -> false);
+
+    /** See {@link GunKit#fireAlong}. */
+    static int fireAlong(ServerPlayer player, ItemStack gun, double share, Vec3 from, Vec3 at) {
+        if (!(gun.getItem() instanceof GunItem item)) return 0;
+        ShotProfile held = GunplayManager.compose(player, item.getGun(), gun);
+        // As if full: a gun put away empty would otherwise fire its last round for ever.
+        ShotProfile shot = new ShotProfile(gun, item.getGun(), GunItem.getMagazine(gun).with(item.magazineCapacity()), held.components());
+        shot.components().set(ALONG, true);
+        shot.modifyValue(ShotComponents.DAMAGE, new ValueModifier(share - 1, ValueModifier.Operation.MULTIPLY_TOTAL));
+        Vec3 way = at.subtract(from).normalize();
+        for (int i = 0, n = Math.max(1, (int) Math.round(shot.value(ShotComponents.PROJECTILE_COUNT))); i < n; i++) {
+            Bullet bullet = new Bullet(IronsArtificeEntities.BULLET.get(), player.level());
+            bullet.setOwner(player);
+            bullet.applyProfile(shot.copy());
+            bullet.setPos(from);
+            bullet.shoot(way.x, way.y, way.z, (float) shot.value(ShotComponents.BULLET_SPEED), (float) shot.value(ShotComponents.SPREAD));
+            player.level().addFreshEntity(bullet);
+        }
+        double reload = item.getGun().reloadTimeTicks() / Math.max(0.1, shot.value(ShotComponents.RELOAD_SPEED_MULTIPLIER));
+        return Math.max(1, (int) Math.round(shot.fireDelayTicks() + reload / Math.max(1, item.magazineCapacity())));
     }
 
     // --- Aim ------------------------------------------------------------------------------------------
