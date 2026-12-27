@@ -78,7 +78,7 @@ public final class ToyChest {
         Halls.gate(site, s, "chest_in", 0, HIGH, 235, Direction.SOUTH, false);
         Halls.gate(site, s, "chest_out", 0, HIGH, 279, Direction.SOUTH, true);
         HookBranch.mouths(s, new int[][] {{1, 20, 0}, {1, 42, 1}, {1, 52, 0}, {1, 80, 1}, {1, 90, 0}, {HIGH, 116, 1}, {HIGH, 126, 0}, {HIGH, 170, 1}, {HIGH, 180, 0}, {HIGH, 210, 1}, {HIGH, 218, 0}, {HIGH, 230, 1}});
-        HookBranch.words(site, "lobby", 3.5, 3.4, 7.5);
+        HookBranch.asked(site);
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("reach", -7, 7, 21, 4, 4, 38).camera("shelves", -11, 8, 53, 10, 4, 70).camera("shelves_far", -8, 5, 78, 12, 6, 62)
                 .camera("scales", 11, 9, 91, -4, 3, 106).camera("scales_top", -9, 14, 114, 2, 3, 98).camera("umbrella", -3, 13, 127, 1, 11, 145).camera("umbrella_end", 3, 14, 156, 0, 10, 168)
                 .camera("playroom", -12, 18, 181, 3, 10, 200).camera("porch", -6, 14, 219, 2, 11, 229).camera("chest", -13, 20, 243, 3, 10, 260).camera("wool", 6, 14, 285, -2, 11, 295);
@@ -225,7 +225,6 @@ public final class ToyChest {
         Space.build(s, Sdf.slabRound(-8, HIGH, 218, 8, HIGH + 7, 230, 2), null, HIGH, Space.Bays.STRAIGHT);
         site.supply("porch", -7, HIGH, 224, Direction.EAST);
         site.arrival("boss", 0.5, HIGH, 225.5, 0);
-        HookBranch.words(site, "porch", 0.5, HIGH + 2.8, 228.5);
     }
 
     private static void lastRoom(Site site, Sculpt s) {

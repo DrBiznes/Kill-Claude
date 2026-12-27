@@ -63,7 +63,12 @@ final class HookBranch {
 
     /** Text in the air (ROOM_KIT §4c). Its key is {@code killclaude.text.<site>.<id>}. */
     static void words(Site site, String id, double x, double y, double z) {
-        site.onSetup.add(live -> live.label("text_" + id, Component.translatable("killclaude.text." + site.id + "." + id), 0xFFF3D6, new Vec3(x, y, z)));
+        site.sculpt.text((int) Math.floor(x), (int) Math.round(y - 1.75), (int) Math.floor(z), "killclaude.text." + site.id + "." + id);
+    }
+
+    /** By the way in: what somebody asked for, and what Claude made of it. */
+    static void asked(Site site) {
+        site.sculpt.chat(3, 1, 7, "killclaude.text." + site.id + ".lobby");
     }
 
     /** Fills a platform's inside down to the bottom, so that nobody gets under it. */

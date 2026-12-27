@@ -18,7 +18,7 @@ final class WayOut {
     static void place(Site site, Sculpt s, int x, int y, int z) {
         s.set(x, y, z, Blocks.CHISELED_SANDSTONE);
         s.set(x, y + 1, z, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.NORTH).setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-        s.text(x, y, z - 1, "killclaude.sign.leave", 3);
+        s.wallSign(x, y, z - 1, Direction.NORTH, "killclaude.sign.leave", 3);
         site.interacts.add(new Site.Interact("leave", new BlockPos(x, y + 1, z), (live, player) -> {
             Object last = live.memory().put("leave", live.run.ticks());
             if (last != null && live.run.ticks() - (int) last < 100) RunManager.leave();

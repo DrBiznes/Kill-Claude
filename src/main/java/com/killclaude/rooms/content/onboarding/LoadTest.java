@@ -130,7 +130,7 @@ public final class LoadTest {
         Halls.crate(site, s, "p3_c", 8, 4, 98);
         Halls.reset(site, s, "p3_", -14, 5, 98, Direction.EAST);
         Halls.plate(site, s, "ferry_plate", 0, 4, 125, live -> live.openDoor("ferry_out"));
-        s.text(4, 4, 94, "killclaude.sign.ferry", 4);
+        s.chat(4, 4, 94, "killclaude.sign.ferry");
         site.supply("ferry", 11, 4, 127, Direction.WEST, SupplyKind.MONEY);
         site.pits.add(box(-20, -30, 88, 20, -1, 134));
         // Mooring posts along the quay, and a boat nobody has asked for in years.

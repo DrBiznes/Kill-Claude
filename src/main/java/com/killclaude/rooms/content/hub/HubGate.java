@@ -181,6 +181,6 @@ public final class HubGate {
         s.set(x + 5, y, z + 2, Blocks.CRAFTING_TABLE);
         s.set(x + 5, y, z + 1, facing(Blocks.CHEST, Direction.EAST));
         s.set(x - 1, y, z + 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        s.note(x + 5, y, z + 4, "killclaude.hub." + (before ? "before" : "after") + ".sign.obsidian", 4);
+        s.chat(x + 5, y, z + 4, "killclaude.hub." + (before ? "before" : "after") + ".sign.obsidian");
     }
 }

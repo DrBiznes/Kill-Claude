@@ -25,8 +25,6 @@
   "killclaude.sign.front_firework_shed.2": "Making some",
   "killclaude.sign.front_firework_shed.3": "noise!",
   "killclaude.sign.front_firework_shed.4": "- Claude",
-  "killclaude.sign.order_shed.1": "WORK ORDER",
-  "killclaude.sign.order_shed.2": "Rocket too big.",
-  "killclaude.sign.order_shed.3": "Made the shed",
-  "killclaude.sign.order_shed.4": "smaller."
+  "killclaude.sign.order_shed.ask": "the rocket doesn't fit in the shed",
+  "killclaude.sign.order_shed.reply": "Made the shed smaller."
 }

@@ -75,7 +75,7 @@ public final class HubKeepers {
         Lodge.clutter(s, CX - 1, F + 1, CZ - 6, Direction.SOUTH);
         s.set(CX - 6, F + 1, CZ + 1, Blocks.COMPOSTER);
         s.set(CX - 6, F + 2, CZ + 1, Blocks.ORANGE_TULIP);
-        s.note(CX + 3, F + 1, CZ - 5, "killclaude.hub.keepers.note", 4);
+        s.sign(CX + 3, F + 1, CZ - 5, Direction.SOUTH, "killclaude.hub.keepers.note", 4);
         Lodge.path(s, CX + 8.5, CZ + 0.5, CX + PLOT.radius() + 5, CZ + 2.5, F, 1.8);
         Lodge.lawn(s, PLOT);
         site.arrival("keepers", CX + 8.5, F + 1, CZ + 0.5, 90);
