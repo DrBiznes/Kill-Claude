@@ -199,6 +199,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         if (state == EnemyState.ATTACK && this.modifier != null) this.modifier.onAttack(this);
     }
 
+    /** For a figure on a player's own screen that is in no world, such as in the hub's museum. */
+    public void pose(EnemyState state) {
+        setEnemyState(state);
+    }
+
     /** Server only. Put one on with {@link Modifiers#put}. */
     public @Nullable Modifier modifier() {
         return this.modifier;

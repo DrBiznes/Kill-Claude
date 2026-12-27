@@ -30,9 +30,9 @@ public final class HubLighthouse {
     private static final int TX = CX + 3, TZ = CZ, TOP = F + 28;
     private static final int X0 = CX - 8, X1 = CX - 1, Z0 = CZ - 3, Z1 = CZ + 3;
 
-    /** The open book. Whoever reads it reads the log (what is in it comes with the stats). */
+    /** The open book. Whoever uses it reads the log of their own runs ({@code world/hub/keepsakes/client/LogBook}). */
     public static final BlockPos LOG = new BlockPos(X0 + 2, F + 1, Z1 - 2);
-    /** The shelves for the books that are full, one row over the other. */
+    /** The shelves, one row over the other. Each player sees a book in them for every run they finished. */
     public static final List<BlockPos> BOOKS = books();
 
     private static List<BlockPos> books() {
@@ -129,9 +129,7 @@ public final class HubLighthouse {
 
     private static void room(Sculpt s) {
         for (BlockPos p : BOOKS) s.set(p.getX(), p.getY(), p.getZ(), facing(Blocks.CHISELED_BOOKSHELF, Direction.EAST));
-        BlockPos first = BOOKS.get(3);
-        s.set(first.getX(), first.getY(), first.getZ(), facing(Blocks.CHISELED_BOOKSHELF, Direction.EAST).setValue(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED, true));
-        s.set(LOG.getX(), LOG.getY(), LOG.getZ(), facing(Blocks.LECTERN, Direction.EAST).setValue(BlockStateProperties.HAS_BOOK, false));
+        s.set(LOG.getX(), LOG.getY(), LOG.getZ(), facing(Blocks.LECTERN, Direction.EAST).setValue(BlockStateProperties.HAS_BOOK, true));
         s.set(X0 + 1, F + 1, Z1 - 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         s.set(X0 + 1, F + 2, Z1 - 1, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
         // His bed, a stove and a chest of things the sea brought.
