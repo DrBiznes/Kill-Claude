@@ -372,7 +372,9 @@ public final class RunSelfTest {
         until("the Stargazer to be free", 100, boss::isFreed);
         until("the room to be cleared", 100, () -> site.isCleared("exam"));
         log("  fought in {} s", (ticks - began) / 20);
-        waitTicks(50);
+        waitTicks(10);
+        act(() -> run.teleport(me(), centre.add(0, 0, -6), 0));
+        waitTicks(25);
         quick("4_freed");
         waitTicks(150);
         act(() -> run.teleport(me(), site.site.world(new Vec3(0.5, 9, 193.5)), 0));

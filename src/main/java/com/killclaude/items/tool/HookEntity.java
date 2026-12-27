@@ -241,6 +241,7 @@ public final class HookEntity extends Entity {
     private @Nullable Vec3 grip(ServerLevel level) {
         if (this.victim instanceof HookTarget target && !target.holdsHook()) return null;
         if (this.anchor != null && !level.getBlockState(this.anchor).is(HookshotItem.ANCHORS)) return null;
+        if (this.victim instanceof HookTarget target) return this.victim.isAlive() ? target.hookPoint() : null;
         if (this.victim != null) return this.victim.isAlive() ? this.victim.getBoundingBox().getCenter() : null;
         if (this.gripPoint == null || (this.body != null && !SableBridge.exists(level, this.body))) return null;
         return this.body == null ? this.gripPoint : SableBridge.toWorld(level, this.gripPoint);

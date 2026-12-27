@@ -16,6 +16,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -156,7 +157,10 @@ public abstract class BossEntity extends KcEnemyEntity {
         this.sinceOpened++;
         switch (state) {
             case BREAKING -> {
-                if (ticks == BURST_TICK) burst();
+                if (ticks == BURST_TICK) {
+                    burst();
+                    if (this.round >= ROUNDS) shove(1.2); // it is about to lift off
+                }
                 if (ticks < BREAK_TICKS) return;
                 if (this.round >= ROUNDS) {
                     enter(EnemyState.FREED);
@@ -185,6 +189,22 @@ public abstract class BossEntity extends KcEnemyEntity {
     }
 
     // ---------------------------------------------------------------- moving
+
+    /** Down, it is as solid as a crate: you stand on it or beside it, never in it. */
+    @Override
+    public boolean canBeCollidedWith() {
+        return isAlive() && (isDown() || getEnemyState() == EnemyState.BREAKING);
+    }
+
+    /** Pushes players off who are touching it or stand within this much of it. */
+    protected void shove(double margin) {
+        for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(margin), p -> !p.isSpectator())) {
+            Vec3 out = new Vec3(player.getX() - getX(), 0, player.getZ() - getZ());
+            out = out.lengthSqr() < 0.01 ? dirOfYaw(getYRot()) : out.normalize();
+            player.setDeltaMovement(out.x * 0.55, 0.35, out.z * 0.55);
+            player.hurtMarked = true;
+        }
+    }
 
     /** One tick toward a point. @return true once there */
     protected boolean glide(Vec3 to, double speed) {

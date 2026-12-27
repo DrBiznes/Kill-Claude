@@ -33,7 +33,7 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It drops crates at you; shove one onto the plate under it and the press comes down | Fewer crates, and it starts taking them back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell. Slam does it from lower down | The bell goes up a stage each round, with more wind |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Turn a valve to float up to its flower | Higher water, smaller islands, roots that shut valves again |
-| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each branch you finished gives one round its way in | It stops announcing its attacks. The last hit opens it and the Keeper climbs out |
+| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It stops announcing its attacks. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
 Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the same way.
@@ -41,6 +41,10 @@ Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the s
 **Hookshot elsewhere.** You keep it for the rest of the run, so the other arenas may have one or two
 hook points as a faster way up. The level check must pass without them. In the finale, having finished Line
 of Sight means one round opens by hooking, as the Stargazer's first round does.
+
+**Starting the finale.** Two wools of three are enough. The second one makes the monument ready, and the party
+starts the finale there itself, so "one more branch, or go now?" is a real choice. Doing the third branch first gives the
+finale's last round an easier way in.
 
 **Build order:** the Stargazer first, with the shared boss code. Then the Hall Monitor, because it needs no
 new room. The others follow with the branch rebuild after the story.

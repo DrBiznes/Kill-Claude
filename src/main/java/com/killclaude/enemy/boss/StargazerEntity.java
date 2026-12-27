@@ -174,7 +174,7 @@ public class StargazerEntity extends BossEntity implements HookTarget {
         boolean out = round() == 3;
         this.orbit += out ? 0.011 : 0.013;
         double radius = arena().anchors().isEmpty() ? 5 : out ? 11 : 3.5;
-        double height = arena().anchors().isEmpty() ? 3 : out ? 7 : 7.5;
+        double height = arena().anchors().isEmpty() ? 3 : out ? 6 : 7.5;
         glide(arena().centre().add(Math.cos(this.orbit) * radius, height, Math.sin(this.orbit) * radius), 0.35);
     }
 
@@ -311,7 +311,8 @@ public class StargazerEntity extends BossEntity implements HookTarget {
         return switch (round()) {
             case 1 -> facing < 100;
             case 2 -> facing > 105;
-            default -> !player.onGround() && player.getY() > getY() + 0.8;
+            // Level with it will do: they fall while the hook is on its way.
+            default -> !player.onGround() && player.getY() > getY() - 0.5;
         };
     }
 
@@ -329,6 +330,12 @@ public class StargazerEntity extends BossEntity implements HookTarget {
         }
         yank(player);
         return round() == 3 ? Answer.REEL : Answer.HOLD;
+    }
+
+    /** The grip of this round. In the last it is just over the handle, so whoever rides it down ends up on the lid. */
+    @Override
+    public Vec3 hookPoint() {
+        return round() == 3 ? position().add(0, 3.9, 0) : isDown() ? getBoundingBox().getCenter() : grip();
     }
 
     @Override
@@ -357,7 +364,7 @@ public class StargazerEntity extends BossEntity implements HookTarget {
         if (round() == 3 && !this.riding && this.puller != null) {
             // It holds until they arrive. Letting go on the way loses it.
             if (HookEntity.holds(this.puller, this) && ticks < 50) {
-                if (HookMotion.chest(this.puller).distanceTo(getBoundingBox().getCenter()) < REACH) {
+                if (HookMotion.chest(this.puller).distanceTo(hookPoint()) < HookMotion.HANG_DISTANCE + 0.6) {
                     this.riding = true;
                     playEnemySound(SoundEvents.IRON_GOLEM_HURT, 1.5f, 0.8f);
                 }
@@ -370,6 +377,7 @@ public class StargazerEntity extends BossEntity implements HookTarget {
         if (round() < 3 && ticks <= TUG_TICKS) return;
         if (!rush(this.landing, 0.95)) return;
         this.puller = null;
+        shove(0);
         enter(EnemyState.STUNNED);
         particles(ParticleTypes.CLOUD, position(), 30, 1.2);
         playEnemySound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, 0.9f);
