@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 @PlaygroundStation
 public final class HudStation extends BasicStation {
     public HudStation() {
-        super("hud", "HUD", District.ROOMS, 30, Blocks.BROWN_CONCRETE);
+        super("hud", "HUD", District.MOVES, 90, Blocks.BROWN_CONCRETE);
     }
 
     private static final int BOSS_TICKS = 24 * 20, WAVE_TICKS = 30, WAVE_SIZE = 9, WAVES = 3;
