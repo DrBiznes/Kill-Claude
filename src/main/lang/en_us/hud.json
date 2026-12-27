@@ -1,6 +1,6 @@
 {
   "killclaude.big_map.title": "Map",
-  "killclaude.big_map.help_hub": "Click a place to go there, %s to close",
+  "killclaude.big_map.help_hub": "Point at an icon for its name, click to go there, %s to close",
   "killclaude.big_map.away": "%s, in %s",
   "killclaude.big_map.help": "Drag to move, scroll to zoom, %s to close",
   "killclaude.hud.party": "Party",

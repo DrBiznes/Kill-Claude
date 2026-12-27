@@ -55,7 +55,6 @@ public final class Finds {
     static void build(Site site, Land land) {
         Sculpt s = site.sculpt;
         for (Spot spot : SPOTS) site.lootChest(spot.id, spot.x, land.top(spot.x, spot.z) + 1, spot.z, spot.facing, spot.reach);
-        for (Site.Secret secret : SECRETS) if (secret.move() != Move.SLAM) site.secrets.add(secret);
         // Two caves at the foot of the canyon's walls, each beside a curtain of falling sand.
         den(site, "den_south", 17, 88, 1);
         den(site, "den_castle", -36, 53, -1);

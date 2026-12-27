@@ -391,11 +391,16 @@ public final class RunSelfTest {
         after(map, seed, marker, before, Run.Outcome.WON, now, number % 2 == 1 ? LAYERS - 1 : 0);
     }
 
+    private static List<String> lockedItems() {
+        return com.killclaude.meta.unlock.Unlocks.all().keySet().stream().filter(item -> !com.killclaude.meta.unlock.ItemPool.allows(item)).toList();
+    }
+
     /** From a won layer into the next: with everything they had, and no way through the hub, unless they leave on the way. */
     private static Run cross(Run run, boolean leaving) {
         until("the layer to be won", 100, () -> run.outcome() == Run.Outcome.NEXT);
         waitTicks(20);
         double hard = on(run::difficulty);
+        List<String> locked = on(RunSelfTest::lockedItems);
         List<Belongings> had = on(() -> party().stream().map(Belongings::withoutWools).toList());
         List<Vec3> seenOutside = new ArrayList<>();
         if (leaving) {
@@ -413,10 +418,12 @@ public final class RunSelfTest {
         });
         Run next = RunManager.current();
         log("  layer {}: {}", next.layer(), next.dealt());
+        log("  the host lacks {} items", locked.size());
         waitTicks(20);
         check(seenOutside.isEmpty(), "the crossing led out of the run");
         check(next.id().equals(run.id()) && next.runSeed() == run.runSeed(), "the next layer is another run");
         check(next.seed() != run.seed(), "both layers are drawn alike");
+        check(on(RunSelfTest::lockedItems).equals(locked), "the next layer gives other items: without " + on(RunSelfTest::lockedItems) + ", not " + locked);
         check(on(next::difficulty) >= hard * com.killclaude.director.Economy.PER_LAYER - 0.001 || on(next::difficulty) == com.killclaude.director.Economy.MAX_DIFFICULTY,
                 "the next layer is no harder: " + hard + " and " + next.difficulty());
         List<Belongings> have = on(() -> party().stream().map(Belongings::withoutWools).toList());

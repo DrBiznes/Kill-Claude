@@ -205,8 +205,8 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 - **Only the level you are in** (user: "just make sure they can only see the zone they are in"). The map ends at the level's edge and can't be dragged past it. In a branch
   you see the branch, in the main area the main area.
 - **Blank with every run,** as the minimap is: it is the same memory. Only what has been loaded shows, and inside only what you have seen.
-- **Marks:** your goals and the hub's places, with their names, and teammates as their faces. When two names collide the more important one stays; point at the other to read it.
-- **In the hub, a click on a place takes you there** (user, 2026-12-27), on its icon or its name. In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
+- **Marks:** your goals and the hub's places as icons, teammates as their faces. **A name shows only while you point at its icon,** in every world (user, 2026-12-27): all of them at once hid the map.
+- **In the hub, a click on a place's icon takes you there** (user, 2026-12-27). In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
   and only in a hub: the server checks (`Hub.travel`). A place says where you arrive with the `way` of `site.place`; the game test `mapsShowOneLevel` checks that you can stand there and walk on.
 - Drag to move, scroll to zoom. It opens on you and everything that is marked. The game goes on behind it.
 - **Ours, not Diorama's own full map:** that one has buttons for waypoints, dimensions, drawing, saving a picture and teleporting, and no way to keep it inside a level.
