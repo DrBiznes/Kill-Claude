@@ -25,7 +25,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
-| **19** | A new thread | 15 is connected. **Waits only for 0,** which has `Run` in hand for the layers |
+| **19** | A new thread | 15 is connected. **Waits only for 0.** The events it needs are in PR 62 |
 | **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
 | 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
@@ -46,7 +46,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
 5. **Say what a run must remember** of it ([SAVING.md](SAVING.md)), and **what the live director sees and can do** with it (ORCHESTRATION §3a). In the design, not afterwards.
-   **If it gives or takes** ammo, health, food or Tokens, announce that as a run event, so the playtest stats (19) count it.
+   **If it gives or takes** ammo, health, food or Tokens, tell 19 how, so the playtest stats count it. What a run announces already is in `run/RunEvent`.
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
@@ -55,7 +55,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
-- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), which comes first, as a pull request of its own, because 4, 19 and 21 wait for it; the robot that plays runs, split by feature; Plateau and Campus go.
+- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), built, PR 62; the robot that plays runs, split by feature; Plateau and Campus go.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
@@ -269,6 +269,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
   - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet, and the file goes on when the same id returns. Practice runs have an id too: `run.counts()` is true only for real ones. `run.away()` lists who dropped out and can still come back.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
+- **What a run announces** (0's, PR 62): `RunEvents.listen((run, event) -> …)` once at load; `run/RunEvent` lists the events. **Damage, healing, ammo and things picked up from the ground are not in it,** so measuring those is your work, in `stats/`, with the smallest hooks you can.
 - **With the live director** (4's answer):
   - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.
   - "Short of" health, food or bullets means the same for both: one set of thresholds in one place, taken from the Watcher.
