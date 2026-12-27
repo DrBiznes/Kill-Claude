@@ -38,6 +38,7 @@ The **hub** is the place between runs.
 ./gradlew levelViews -Plevel=<id>   # quick ray-traced pictures of a level without a game, and its checks (-Pviews=<camera>,... or 'front_*') -> build/room-review/views/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
+./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/; opens a client
 ./gradlew roomBake        # only for the older baked test rooms (-Proom=<id>), as are roomSim, runData and roomShots without level:
 ```

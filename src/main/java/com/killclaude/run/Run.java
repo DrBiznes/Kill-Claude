@@ -6,6 +6,7 @@ import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.onboarding.TutorialArena;
@@ -16,6 +17,7 @@ import com.killclaude.rooms.level.show.TakeShow;
 import com.killclaude.world.ArenaSession;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -57,6 +59,8 @@ public final class Run {
     private static final int BELL_CALL = 60;
     /** Before the branches to practise the finale with, separated by slashes. */
     static final String FINALE = "finale/";
+    /** How long a party of ghosts waits for someone whose connection dropped. */
+    private static final int WAIT_FOR_THE_LIVING = 20 * 45;
 
     public enum Outcome { WON, WIPED, QUIT }
 
@@ -71,6 +75,11 @@ public final class Run {
     private final Set<String> livePois = new HashSet<>();
     private final Set<UUID> party = new LinkedHashSet<>();
     private final Map<UUID, LiveSite> where = new HashMap<>();
+    /** Players whose connection dropped, and what they had. They can come back until the run ends. */
+    private final Map<UUID, Away> away = new HashMap<>();
+    /** Downed and not brought back yet. Not the same as being a spectator, which anyone testing can switch to. */
+    private final Set<UUID> ghosts = new HashSet<>();
+    private final Set<UUID> hadBigChest = new HashSet<>();
     /** Wings whose wool was taken and not placed yet, and those placed. */
     private final Set<String> held = new LinkedHashSet<>();
     private final Map<Integer, String> placed = new java.util.LinkedHashMap<>();
@@ -89,6 +98,12 @@ public final class Run {
     private final List<Component> finds = new ArrayList<>();
     private @Nullable Outcome outcome;
     private int endAt;
+
+    private record Away(RunPack pack, boolean ghost, LiveSite site, Vec3 spot, Set<String> fights, int cleared, int since) {
+        Away paid(int tokens) {
+            return new Away(pack.paid(tokens), ghost, site, spot, fights, cleared, since);
+        }
+    }
 
     Run(ServerLevel level, String map, long seed, Site hubSite, Map<String, Site> wingSites, Map<String, String> dealt) {
         this.level = level;
@@ -175,8 +190,9 @@ public final class Run {
         return bought.add(player.getUUID());
     }
 
-    /** Tokens for everyone in the party, ghosts too. */
+    /** Tokens for everyone in the party, ghosts and those who dropped out too. */
     public void pay(int tokens, Component why) {
+        away.replaceAll((id, gone) -> gone.paid(tokens));
         for (ServerPlayer player : party()) {
             Tokens.add(player, tokens);
             player.sendSystemMessage(Component.translatable("killclaude.loot.pay", tokens, why).withStyle(ChatFormatting.GOLD));
@@ -276,7 +292,7 @@ public final class Run {
         Site.Arrival in = hub.site.arrivals.get("in");
         Vec3 at = hub.site.world(in.pos());
         if (ArenaSession.enter(player, kit, level, at, in.yaw()) != ArenaSession.EnterResult.ENTERED) return false;
-        com.killclaude.items.RunItems.reset(player);
+        RunItems.reset(player);
         party.add(player.getUUID());
         where.put(player.getUUID(), hub);
         hub.forgetGround(player, at);
@@ -445,14 +461,17 @@ public final class Run {
         Vec3 at = site.site.world(Vec3.atCenterOf(site.site.bigChest));
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, at.x, at.y + 1, at.z, 80, 0.4, 0.6, 0.4, 0.4);
         site.sound(site.site.bigChest, SoundEvents.TOTEM_USE, 0.6f, 1.2f);
-        for (ServerPlayer p : party()) {
-            MoveServer.grant(p, prize);
-            List<ItemStack> loot = LootRolls.roll(p, LootRolls.Source.BIG_CHEST, 1, seed ^ p.getUUID().getLeastSignificantBits());
-            // First, because what goes into the inventory is taken out of the stack.
-            countChest(loot);
-            loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
-        }
+        party().forEach(this::bigChestFor);
         return true;
+    }
+
+    private void bigChestFor(ServerPlayer player) {
+        if (!hadBigChest.add(player.getUUID())) return;
+        MoveServer.grant(player, prize);
+        List<ItemStack> loot = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits());
+        // First, because what goes into the inventory is taken out of the stack.
+        countChest(loot);
+        loot.forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
     }
 
     /** Past choosing a starting set: a wing was entered or something was found. */
@@ -488,6 +507,7 @@ public final class Run {
             where.put(player.getUUID(), site);
             site.forgetGround(player, standing.position());
             teleport(player, standing.position(), standing.getYRot());
+            ghosts.remove(player.getUUID());
             player.setGameMode(GameType.ADVENTURE);
             player.setHealth(player.getMaxHealth() * 0.5f);
         }
@@ -507,11 +527,18 @@ public final class Run {
             title(player, Component.translatable("killclaude.run.draft"), Component.translatable("killclaude.run.draft.sub"));
             return;
         }
+        ghosts.add(player.getUUID());
         player.setGameMode(GameType.SPECTATOR);
         player.setHealth(player.getMaxHealth());
         party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.downed", player.getDisplayName())));
-        if (party().stream().allMatch(ServerPlayer::isSpectator)) finish(Outcome.WIPED);
+        if (nobodyLeft()) finish(Outcome.WIPED);
         else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable("killclaude.run.ghost.sub"));
+    }
+
+    /** Only ghosts, and nobody on the way back who could still save them. */
+    private boolean nobodyLeft() {
+        return party().stream().allMatch(p -> p.isSpectator() && ghosts.contains(p.getUUID()))
+                && away.values().stream().allMatch(gone -> gone.ghost() || ticks - gone.since() > WAIT_FOR_THE_LIVING);
     }
 
     private void tryExam() {
@@ -620,6 +647,11 @@ public final class Run {
         if (party.stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub)) clock++;
         for (LiveSite site : sites.values()) site.tick();
         if (outcome != null) return ticks >= endAt;
+        // The last one standing may have lost the connection.
+        if (nobodyLeft()) {
+            finish(Outcome.WIPED);
+            return false;
+        }
         if (ticks % 5 == 0) tryExam();
         if (ticks % 20 == 0) marks();
         if (ticks % BELL_CALL == 0) callToBell();
@@ -673,11 +705,68 @@ public final class Run {
         Locator.put("run/" + id, new Locator.Mark(kind, level.dimension(), hub.site.world(local), null, null, false));
     }
 
+    /** Out because the connection is gone. What they had is kept for as long as the run lasts. */
+    void dropped(ServerPlayer player) {
+        LiveSite site = where.get(player.getUUID());
+        if (outcome == null && site != null && player.level() == level) {
+            away.put(player.getUUID(), new Away(RunPack.of(player), player.isSpectator(), site, footing(site, player),
+                    site.fightsAround(player.position()), rooms, ticks));
+        }
+        leave(player);
+        party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.dropped", player.getDisplayName())));
+    }
+
+    /** Where someone can be put who should be with this player, or back where they were. */
+    private Vec3 footing(LiveSite site, ServerPlayer player) {
+        // The island of the finale sinks: ground remembered from before is up in the air by now.
+        boolean here = player.onGround() && com.killclaude.physics.SableBridge.bodyUnder(player) == null || examStarted;
+        return here ? player.position() : site.lastGround(player);
+    }
+
+    /** Lets back in whoever dropped out and has logged in again, wherever that led them. */
+    void comeBack() {
+        for (UUID id : List.copyOf(away.keySet())) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+            // A second for the login to put them in their place first: that is where the run sends them afterwards.
+            if (player == null || player.tickCount < 20 || outcome != null) continue;
+            comeBack(player, away.remove(id));
+        }
+    }
+
+    /**
+     * With whoever is still standing, or where they were if nobody is. Someone who left in the middle of a fight watches the
+     * rest of it as a ghost, so leaving is no way out of one; but if only they can still win it, they are back in it.
+     */
+    private void comeBack(ServerPlayer player, Away had) {
+        ServerPlayer standing = party().stream().filter(p -> !p.isSpectator()).findFirst().orElse(null);
+        LiveSite site = standing == null ? had.site() : where.get(standing.getUUID());
+        Vec3 spot = standing == null ? had.spot() : footing(site, standing);
+        if (ArenaSession.enter(player, List.of(), level, spot, player.getYRot()) != ArenaSession.EnterResult.ENTERED) return;
+        party.add(player.getUUID());
+        where.put(player.getUUID(), site);
+        site.forgetGround(player, spot);
+        had.pack().giveTo(player);
+        for (String wing : dealt.values()) if (!held.contains(wing)) removeWool(player.getInventory(), wing);
+        if (bigChestOpen) bigChestFor(player);
+        boolean midFight = standing != null && !Collections.disjoint(had.fights(), had.site().fightsAround(had.spot()));
+        // A ghost would have stood up again with a room that was cleared in the meantime.
+        boolean ghost = had.ghost() && rooms == had.cleared() || midFight;
+        if (ghost) {
+            ghosts.add(player.getUUID());
+            player.setGameMode(GameType.SPECTATOR);
+        }
+        if (!ghost && had.ghost()) player.setHealth(player.getMaxHealth() * 0.5f);
+        for (LiveSite other : sites.values()) other.someoneMoved();
+        title(player, Component.translatable("killclaude.run.back"), ghost ? Component.translatable("killclaude.run.ghost.sub") : Component.translatable("killclaude.map." + map));
+        party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.returned", player.getDisplayName())));
+    }
+
     /** One player out, everything they had before given back. */
     void leave(ServerPlayer player) {
         party.remove(player.getUUID());
+        ghosts.remove(player.getUUID());
         where.remove(player.getUUID());
-        com.killclaude.items.RunItems.reset(player);
+        RunItems.reset(player);
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
     }
 
