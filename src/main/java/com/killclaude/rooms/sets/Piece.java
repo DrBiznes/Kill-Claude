@@ -132,9 +132,9 @@ public final class Piece {
         for (long p : gone) site.volume.set(BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p), null);
     }
 
-    /** For a boss that brings kegs of its own: from now on this room's spots stay empty. */
+    /** For a boss that brings kegs of its own: this room's are gone, and stay gone. */
     public static void noMoreKegs(LiveSite live, String room) {
-        live.memory().put("kegs_off_" + room, true);
+        KegRack.of(live).close(room);
     }
 
     /** Puts one down that belongs to nobody's spot but tears paper like the others. */

@@ -5,8 +5,11 @@ import com.killclaude.combat.keg.KegTuning;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,6 +26,8 @@ final class KegRack {
     private final LiveSite live;
     private final Layout layout;
     private final List<Spot> spots = new ArrayList<>();
+    /** Fights whose kegs are over. */
+    private final Set<String> closed = new HashSet<>();
     private int ticks;
 
     private static final class Spot {
@@ -65,12 +70,21 @@ final class KegRack {
                 if (fight != null && !live.fighting(fight)) continue;
                 if (ticks - spot.burst < (fight == null ? BACK : BACK_IN_A_FIGHT)) continue;
             }
-            if (fight != null && live.memory().containsKey("kegs_off_" + fight)) continue;
+            if (closed.contains(fight)) continue;
             Vec3 at = live.site.world(spot.spec.at());
             if (here.stream().noneMatch(p -> p.position().closerThan(at, NEAR)) || here.stream().anyMatch(p -> p.position().closerThan(at, ROOM_TO_STEP))) continue;
             if (!live.level.isPositionEntityTicking(BlockPos.containing(at))) continue;
             spot.burst = -1;
             spot.keg = put(at, () -> spot.burst = ticks);
+        }
+    }
+
+    void close(String fight) {
+        if (!closed.add(fight)) return;
+        for (Spot spot : spots) {
+            if (!fight.equals(spot.spec.fight()) || spot.keg == null || spot.keg.isRemoved()) continue;
+            live.level.sendParticles(ParticleTypes.POOF, spot.keg.getX(), spot.keg.getY() + 0.4, spot.keg.getZ(), 12, 0.3, 0.3, 0.3, 0.03);
+            spot.keg.discard();
         }
     }
 

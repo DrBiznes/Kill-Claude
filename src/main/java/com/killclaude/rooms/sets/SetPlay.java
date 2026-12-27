@@ -5,6 +5,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
 import java.util.List;
+import java.util.Random;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,7 +59,7 @@ public final class SetPlay {
     }
 
     static void fresh(MinecraftServer server, RoomSet set) {
-        play(server, set, Layouts.fresh(set, server.overworld().random::nextInt), false);
+        play(server, set, Layouts.fresh(set, new Random()), false);
     }
 
     private static void tick(MinecraftServer server) {
