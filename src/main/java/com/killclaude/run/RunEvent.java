@@ -55,10 +55,10 @@ public sealed interface RunEvent {
     record Up(UUID player, String place) implements RunEvent {}
 
     /** Where a player gets things from. */
-    enum Source { SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST, LEVEL_CHEST, BIG_CHEST, SHOP, MEAL, SUPPLY, FINALE }
+    enum Source { SMALL_CHEST, WEAPON_CHEST, MEDICAL_CHEST, LARGE_CHEST, GOLDEN_CHEST, LEVEL_CHEST, BIG_CHEST, SHOP, MEAL, SUPPLY, FINALE }
 
     /**
-     * A player was given something. It may still lie at their feet.
+     * A player was given something. It may still be in the chest that was opened for it, or lie at their feet.
      *
      * @param spot  the chest's, shelf's or supply spot's id in the level, or empty
      * @param price in Tokens, 0 if it was free
@@ -79,7 +79,7 @@ public sealed interface RunEvent {
     }
 
     /** Why the whole party is given Tokens. */
-    enum Pay { BRANCH, ROOM, SHRINE, STASH, FISHING, SMILE, TEST }
+    enum Pay { BRANCH, ROOM, SHRINE, STASH, FISHING, SMILE, CLAUDE, TEST }
 
     /** @param each what every player gets */
     record Paid(Pay why, int each) implements RunEvent {}

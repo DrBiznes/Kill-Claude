@@ -108,7 +108,8 @@ public final class Homestead {
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage");
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2",
+            "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -151,8 +152,12 @@ public final class Homestead {
         HubStudy.build(site, before);
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
+        HubOldTown.build(site, land);
+        HubRedBridge.build(site, land, before);
+        HubOddments.build(site, before);
         HubTubes.build(site, land, before);
         HubStorage.build(site, before);
+        HubTables.build(site);
         HubPeople.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
@@ -186,6 +191,8 @@ public final class Homestead {
         place(site, "lighthouse", Items.LANTERN);
         place(site, "beacon", Items.BEACON);
         place(site, "spare_yard", Items.BELL);
+        // One for all the worktables, on the path between them: how many there are is nobody's business.
+        site.place("worlds", 0.5, 130, -44, Items.CRAFTING_TABLE);
         // One for the whole lane, in the middle of it.
         site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
     }
@@ -290,7 +297,7 @@ public final class Homestead {
     }
 
     private static void lamps(Sculpt s, Land land) {
-        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -42}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
+        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -34}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
                 {-54, 20}, {-28, -7}, {24, 18}, {24, -12}, {54, -11}, {67, 6}, {67, 26}, {30, 63}, {50, 77}, {77, 79}, {101, 109}, {-20, -54}, {-50, -58}, {24, -62}, {42, -72}, {66, -97}, {94, -76}, {102, 9}, {112, -26},
                 {-40, -99}, {-70, -108}, {24, -95}}) {
             int[] at = beside(s, land, l[0], l[1]);
@@ -299,7 +306,7 @@ public final class Homestead {
     }
 
     /** The nearest dry, level spot next to a road and not on it. */
-    private static int[] beside(Sculpt s, Land land, int x, int z) {
+    static int[] beside(Sculpt s, Land land, int x, int z) {
         for (int r = 0; r < 7; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -346,9 +353,12 @@ public final class Homestead {
         }
     }
 
+    /** Houses you should see from the lane, over whatever crowns stand round them. */
+    private static final java.util.Set<String> TALL = java.util.Set.of("sonnet_37", "opus_4");
+
     /** Off every plot and out of the way of the tubes. */
     private static boolean clear(int x, int y, int z) {
-        for (Plot p : PLOTS) if (Math.hypot(x - p.x(), z - p.z()) < p.radius() + 5) return false;
+        for (Plot p : PLOTS) if (Math.hypot(x - p.x(), z - p.z()) < p.radius() + (TALL.contains(p.id()) ? 10 : 5)) return false;
         for (List<Vec3> tube : TUBES) {
             for (int i = 0; i + 1 < tube.size(); i++) {
                 Vec3 a = tube.get(i), b = tube.get(i + 1);

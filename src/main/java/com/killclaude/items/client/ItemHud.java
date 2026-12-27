@@ -13,7 +13,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 
 /** Token count left of the hotbar (HUD_AND_UI §2). */
-final class ItemHud {
+public final class ItemHud {
     private ItemHud() {}
 
     /** Width of the vanilla offhand slot, which sits left of the hotbar for a right-handed player. */
@@ -27,6 +27,11 @@ final class ItemHud {
     static void set(int amount) {
         if (amount > tokens) changed = Util.getMillis();
         tokens = amount;
+    }
+
+    /** What we last heard we have. */
+    public static int tokens() {
+        return tokens;
     }
 
     static boolean hidden(Minecraft mc) {

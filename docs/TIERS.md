@@ -1,6 +1,6 @@
 # Tiers: how rare a thing is, and where it comes from
 
-One system for weapons, spells, passives, accessories and armour. **This page owns the tier of every item,** built or planned, and the odds.
+One system for weapons, spells, passives, and accessories. **This page owns the tier of every item,** built or planned, and the odds.
 Prices are in [LOOT.md](LOOT.md), chests in [CHESTS.md](CHESTS.md), what an item does in [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md).
 
 james left the setup to us (2026-12-27: "you decide how we set that up and sort weapons and items and all that stuff"), so all of it is Claude's call unless marked.
@@ -44,7 +44,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 
 | Grade | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|---|
-| **1** | Weapon | 30 | 45 | 22 | 3 |
+| **1** | Weapon | 40 | 45 | 14 | 1 |
 | | Passive, accessory | 80 | 16 | 3 | 1 |
 | **2** | Weapon | 10 | 40 | 38 | 12 |
 | | Passive, accessory | 35 | 50 | 13 | 2 |
@@ -52,10 +52,15 @@ You use them up, or everybody gets them. Their names are white and they are draw
 | | Passive, accessory | 0 | 62 | 30 | 8 |
 | **First chest of a run** | Weapon | 0 | 0 | 85 | 15 |
 
+- **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
+  one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor. Best item in 1,500 of each: Rare or better in 9% of small chests, 49% of weapon, 57% of large and all golden ones.
+- **More of what you began with** (james, same day: "not guarenteed but more significantly more often"). Half of all weapons are of your starting set's sort outright, if their tier has one you don't carry; the other half
+  roll as for anyone. The tier is never touched. Guns 59% to 80% with the revolver, wands 33% to 57% with the wand, melee and thrown 9% to 31% with the blade or the chakram, which is all that a pool of three allows.
+  Passives and accessories with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Today there is one Legendary passive, the Ensemble. Without this rule it would be every Legendary passive anyone finds. With it, grade 1 gives it about once in 400.
-- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories: jewellery 3, armour 1.
+- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories share a tier equally.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
@@ -69,10 +74,10 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 
 | Source | Grade | The promise |
 |---|---|---|
-| Small chest | 1 | Something useful |
-| Weapon chest | 2 | A weapon, whatever you carry |
-| Large chest | 2 | Better odds on everything in it |
-| **Golden chest** | 3 | **A Rare or Legendary weapon, and nothing Common** |
+| Small chest | 1 | Something useful, mostly Common |
+| Weapon chest | 2 | A weapon, whatever you carry, never a Common one |
+| Large chest | 2 | Nothing Common |
+| **Golden chest** | 3 | **A Rare or Legendary weapon and passive, and nothing Common** |
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |
 | Food shop | | No tiers. Cheap, in every layer |
@@ -81,7 +86,7 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 | Ordinary enemies | | Tokens and supplies, never an item |
 
 - **Mostly low, now and then high,** as in Risk of Rain 2: of the 11 or so chests in the open, one in six is large.
-- **Secrets hold the high-level ones:** one golden and one large per layer, at spots this party's moves open (ROOMS §2d). A golden chest in the open is a once in ten runs event.
+- **Secrets hold the high-level ones:** one golden and one large per layer, at spots that take two different moves (ROOMS §2d). A golden chest in the open is a once in ten runs event.
 - **The chest shows its grade, the light shows the tier.** From far off the model tells you how good the odds are. When the lid opens, the colour of the best item inside comes out first.
 - **Everyone rolls for themselves,** and nobody sees what they can't take (**Decided**, CHESTS §1). A friend's Legendary is announced in chat with its name, so there is something to be happy or jealous about.
 
@@ -100,7 +105,7 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 | Kind | One slot holds |
 |---|---|
 | Passive, accessory | 64 |
-| Weapon, spell, armour | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
+| Weapon, spell | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
 | Scroll, grenade | 16 |
 | Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
 
@@ -176,12 +181,11 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Backport** | Overfit, Fork, Ricochet Policy | Last Token | |
 | Bigger Context | Rubber Duck (was Common) | | |
 
-**Accessories and armour**
+**Accessories** (no armour: **Decided**, COMBAT §2.9)
 
 | | Common | Uncommon | Rare |
 |---|---|---|---|
 | Jewellery | **Checksum Ring**, **Rate Limit Bracelet** | **Heartbeat Pendant**, Sandbox Bracelet, Firewall Bracelet, Warm Standby Locket (was Rare) | Failover Necklace |
-| Armour | **Chainmail** | **Iron**, Sandbox Set | Diamond, Overclocked Set, Legacy Set |
 
 **No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
@@ -194,12 +198,12 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: a Rare accessory, a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
+**Gaps** the next items should fill, in this order: more accessories of every tier (three were left when armour went, so most finds are a second Ring or Bracelet) and a Rare one first, a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
 
 ## 6a. Whom an item suits
 
 Every weapon, passive and accessory has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
-Swap Space has none, because it suits everyone alike. Chests and shops don't use them. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
+Swap Space has none, because it suits everyone alike. Chests use only the tag of your starting weapon (§3), shops none. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
 
 | Tag | Means | Weapons | Passives and accessories |
 |---|---|---|---|
@@ -213,7 +217,7 @@ Swap Space has none, because it suits everyone alike. Chests and shops don't use
 | Crit | Better with crits | Full Stop | Zero-Shot |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
 | Speed | For moving fast |  | Tail Call, Attention Head |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
@@ -247,15 +251,15 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 | Whom an item suits (§6a) | `items/BuildTag`. `BuildTag.of(stack)` gives the tags of anything |
 | The odds of §3 | `director/LootOdds` |
 | Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line, with its tags |
-| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
-| Fewer weapons from 4 on | `LootTuning`, `LootRolls.roll` |
+| Passives, accessories | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
+| Fewer weapons from 4 on, more of your own sort, what a chest never gives | `LootTuning`, `LootRolls.roll`, `WeaponLoot.pick` |
 | Shop prices | `Economy.shopPrice` |
 | The word on the card | `items/client/TierTooltip` |
 
-**Not built yet:** weapon and medical chests, secrets, the light in the tier's colour and the chat line for a Legendary (all with the chest thread, CHESTS §7).
+**Not built yet:** secrets in a level. The call for them is there (LOOT).
 
 **Tests** (`WeaponLootGameTests.weaponLootRolls`, `carriedLootRolls`, `ItemGameTests.lootStacks`): 4,000 rolls for each kind and grade match §3 within 3 points; everything that drops has a tier or is meant to have none;
-more Commons leave the odds of a Rare as they were; a golden chest never holds a Common; two finds of a stackable item make one stack.
+more Commons leave the odds of a Rare as they were; a golden or large chest never holds a Common; dearer chests are better, and each starting set finds more of its own sort (`ChestGameTests.chestsKeepTheirWord`); two finds of a stackable item make one stack.
 For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything`): one copy is worth one, each further copy adds something and never more than the last, limits hold, every card has its line, and with 64 of everything each gun still fires, hits and reloads.
 
 ## 9. How it grows
@@ -273,10 +277,8 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
 | Passives: now | 6 | 4 | 4 | 1 |
 | Passives: first complete run | 10 | 12 | 8 | 4 |
-| Accessories and armour: now | 6 | 5 | 0 | 0 |
-| Accessories and armour: first complete run | 8 | 10 | 5 | 0 |
-
-(Four pieces of armour count as four.)
+| Accessories: now | 2 | 1 | 0 | 0 |
+| Accessories: first complete run | 4 | 5 | 3 | 0 |
 
 **Strength, for later.** When numbers are tuned, compare each weapon's damage over ten seconds in the same fight with the Blade's. Yardstick: Common 1, Uncommon 1.15, Rare 1.3, Legendary 1.5. Measured, not applied.
 A bigger gap than that would make a Common find worthless.

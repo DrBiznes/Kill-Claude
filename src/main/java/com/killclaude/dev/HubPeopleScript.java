@@ -69,6 +69,17 @@ final class HubPeopleScript {
         }
     }
 
+    /** The Old Town and the small finds, each of them from in front. They are the same in both versions, so one is enough. */
+    static void oldTown(Map<String, PlacedButton> buttons) {
+        then(0, player -> player.setGameMode(GameType.ADVENTURE));
+        BlockPos front = buttons.get("people/fire_after").buttonPos();
+        PlaygroundSelfTest.view(60, front.getX() + 0.5, com.killclaude.world.Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "people/fire_after", 20);
+        arrive(120);
+        for (String id : new String[] {"archivist", "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "claudius", "bridge", "lost", "fisher"}) portrait(id);
+        then(40, player -> check(find(player, Resident.UNSEEN) == null || find(player, Resident.UNSEEN).isInvisible(), "nobody sees Opus 3.5"));
+    }
+
     /** The land is worked out and put down first, which takes a slow machine a while: looks again every second, this many times at most. */
     private static void arrive(int tries) {
         PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> again(player, tries)));
@@ -94,7 +105,7 @@ final class HubPeopleScript {
         then(60, player -> {
             Vec3 label = Levels.get(HubLayout.LAND.id(false)).join().labels.get(Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().label());
             float yaw = Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().yaw();
-            Vec3 at = HubLayout.LAND.world(label), front = at.add(Vec3.directionFromRotation(0, yaw).scale(2.6));
+            Vec3 at = HubLayout.LAND.world(label), front = at.add(Vec3.directionFromRotation(0, yaw).scale(id.equals("fisher") ? -2.6 : 2.6)); // before the fisher is only water
             stand(player, front);
             look(player, at.add(0, 1.4, 0));
         });

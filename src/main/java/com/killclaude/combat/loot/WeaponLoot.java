@@ -14,6 +14,7 @@ import com.killclaude.items.BuildTag;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.meta.unlock.ItemPool;
+import com.killclaude.run.kits.Loadouts;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -25,6 +26,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -137,10 +139,12 @@ public final class WeaponLoot {
      * a better grade gives more of them.
      */
     static void register() {
-        Set<LootRolls.Source> chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST));
+        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST));
+        chests.removeAll(good);
         for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
-            entry("weapons", grade, chests, WEAPONS);
-            entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN));
+            entry("weapons", grade, chests, WEAPONS, Tier.COMMON);
+            entry("good_weapons", grade, good, WEAPONS, Tier.UNCOMMON);
+            entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN), Tier.COMMON);
             supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
             supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
             supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
@@ -149,9 +153,9 @@ public final class WeaponLoot {
                 EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));
     }
 
-    private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds) {
+    private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {
         LootRolls.register(new LootRolls.Entry("weapons/" + id + grade, LootRolls.Kind.WEAPON, grade, grade, 1.0, sources,
-                (player, random) -> pick(player, grade, random, kinds).stack().get(), false));
+                (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), random)), random, kinds).stack().get(), false));
     }
 
     private static void supply(String id, int grade, double weight, Supplier<? extends Item> item, int count) {
@@ -183,18 +187,48 @@ public final class WeaponLoot {
             }
         }
         boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
+        Kind sort = favourite(player);
+        boolean mine = sort != null && lean == null && random.nextDouble() < LootTuning.KIT_WEAPON;
         // Someone who has all of a tier gets the one above, or else one below: finding much should never punish a roll.
         Tier[] tiers = Tier.values();
         List<Tier> order = new ArrayList<>();
         for (int t = rolled.ordinal(); t < tiers.length; t++) order.add(tiers[t]);
         for (int t = rolled.ordinal() - 1; t >= 0; t--) order.add(tiers[t]);
         for (Tier tier : order) {
-            Entry entry = draw(random, e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK)
-                    && !carried.contains(e.id()));
+            Predicate<Entry> fits = e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK) && !carried.contains(e.id());
+            Entry entry = mine ? draw(random, fits.and(e -> e.kind() == sort)) : null;
+            if (entry == null) entry = draw(random, fits);
             if (entry != null) return entry;
         }
         // Someone who owns everything: repeats are fine.
         return java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds);
+    }
+
+    /** The sort of weapon this player began with, or null if they never picked one. */
+    private static @Nullable Kind favourite(@Nullable Player player) {
+        return player instanceof ServerPlayer p && Loadouts.hasChosen(p) ? Loadouts.get(p).sort() : null;
+    }
+
+    /** What a passive or accessory with these tags counts for with this player: more if it goes with what they began with. */
+    public static double suits(@Nullable Player player, Set<BuildTag> tags) {
+        Kind sort = favourite(player);
+        return sort != null && tags.contains(sort.tag) ? LootTuning.KIT_PASSIVE : 1;
+    }
+
+    private static @Nullable Kind lean;
+
+    /** Rolls with one sort of weapon likelier than usual; null for none. The odds of a tier stay as they are. Server thread only. */
+    public static <T> T leaning(@Nullable Kind towards, Supplier<T> roll) {
+        lean = towards;
+        try {
+            return roll.get();
+        } finally {
+            lean = null;
+        }
+    }
+
+    private static double weight(Kind kind) {
+        return kind == lean ? kind.weight * LootTuning.LEAN : kind.weight;
     }
 
     /** By kind weight first, then evenly within the kind. */
@@ -203,14 +237,14 @@ public final class WeaponLoot {
         double total = 0;
         for (Entry e : all()) {
             if (!ItemPool.allows(e.id()) || !fits.test(e)) continue;
-            if (!byKind.containsKey(e.kind())) total += e.kind().weight;
+            if (!byKind.containsKey(e.kind())) total += weight(e.kind());
             byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
         }
         double at = random.nextDouble() * total;
         List<Entry> pool = null;
         for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) {
             pool = e.getValue();
-            at -= e.getKey().weight;
+            at -= weight(e.getKey());
             if (at < 0) break;
         }
         return pool == null ? null : pool.get(random.nextInt(pool.size()));
