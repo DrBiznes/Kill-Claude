@@ -2,6 +2,7 @@ package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
 import com.killclaude.world.Home;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -10,6 +11,7 @@ import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -33,10 +35,23 @@ public final class MenuMusic {
     /** The first song has been heard to start; once nothing plays after that, it is over. */
     private static boolean started, over;
     private static int inWorld;
+    private static long lastFed;
     private static @Nullable SoundInstance track;
 
     static void init() {
         NeoForge.EVENT_BUS.addListener(MenuMusic::onSelect);
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre event) -> feed());
+    }
+
+    /**
+     * Minecraft draws the loading screen without ticking, and a streamed song that is not topped up runs dry
+     * after about four seconds. This tops it up from the frames instead.
+     */
+    private static void feed() {
+        long now = Util.getMillis();
+        if (now - lastFed < 250 || track() == null) return;
+        lastFed = now;
+        Minecraft.getInstance().getSoundManager().tick(true);
     }
 
     /** Back to the first song. */
@@ -49,7 +64,7 @@ public final class MenuMusic {
         return track != null && Minecraft.getInstance().getSoundManager().isActive(track) ? track : null;
     }
 
-    /** Minecraft silences everything when a world loads or closes ({@code mixin/client/KeepMenuMusicMixin}); our song stays. */
+    /** Minecraft silences everything when a world loads or closes ({@code mixin/client/KeepMenuMusicMixin} and {@code KeepMenuMusicOnMoveMixin}); our song stays. */
     public static void stopTheRest(SoundManager sounds) {
         if (track() == null) {
             sounds.stop();

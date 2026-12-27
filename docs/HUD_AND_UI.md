@@ -244,7 +244,8 @@ does is in GAME_DESIGN §2.1.
   The window title and the mod name are Kill Claude throughout.
 - **Music** (user, 2026-12-27). `MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
   everywhere outside a world and in the invite lobby, under the Music slider. The song carries on from the
-  menu into the lobby, through the loading screen, and stops when the party leaves for the game. Coming
+  menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
+  when you change dimension; two mixins hold it back for our songs only.) Coming
   back from a game starts it over.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
