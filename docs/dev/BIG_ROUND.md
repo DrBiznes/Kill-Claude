@@ -27,7 +27,7 @@ Until then no new thread of this round starts, but for one. **What carries on:**
 |---|---|---|
 | **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 0. Clean-up · H1. The hub's land | Playtest three |
 | **When 0 is done and 15 is connected,** round open or not | 19. Playtest stats | Nothing new. Their runs are recorded from then on |
-| **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes · H2 to H6. The hub (§2a), as its site list allows | The new hub, bare land first |
+| **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes · H2a and H4 of the hub, then the rest as places come free (§2a) | The new hub, bare land first |
 | **Then, first** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 7. Layer 1 revisions · 8. The Sandbox, terrain | New items and enemies in the playground, lot by lot |
 | **As places come free** | 6. Chests · 17. Final bosses · 16. Second buildings on The Terraces · 13. Sound and music | Layer 1 with what is new in it |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
@@ -65,7 +65,7 @@ Packages are under `src/main/java/com/killclaude/`.
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
-- **Keep it to about eight at once.** More would wait on the trunk keeper. 5 and 19 are short and make room for the next. 13 works in lots behind the others, so it can pause.
+- **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
 - **The third world** (**Proposed: The Workshop**) is not in this round. What went wrong in The Sandbox goes into its brief.
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
@@ -80,18 +80,20 @@ Packages are under `src/main/java/com/killclaude/`.
 ## 2a. The hub, a world of its own
 
 **Decided** (james, playtest three, 2026-12-27): the hub is "at least as complex as the tutorial layer and just as cool", and it is built "in the same way": one agent for terrain, trees, paths and topography, who leaves room for the buildings, then others for the rest.
-The cut below is **a first sketch.** "Rebuild the hub world bigger" plans the place, and its list replaces this one. It has started; H2 to H6 wait for its site list and for the round to be open.
+The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.** The land and that plan are built, bare. H2a to H6 wait for the round to be open. Briefs: [BRIEFS.md](BRIEFS.md), "The hub".
 
-| # | Thread | Builds | Waits for |
+| # | Thread | Starts | With whom outside the hub |
 |---|---|---|---|
-| H1 | **The land** ("Rebuild the hub world bigger") | The plan of areas, topography, trees, paths, the site list. Later puts the hub together. Both states from one plan, differing in small damage | Running |
-| H2 | **Buildings and places** | A place for each part of the game: starting a run, the party's meeting place, starting items, options, and room for achievements, unlocks, bestiary and stats. The early Claudes' houses | H1's site list |
-| H3 | **People and physical menus** | Somebody at each place who does its job, as the shopkeepers do theirs. The early Claudes, gossip, what changes after the win. Set lines, not live | H2's places. The shopkeepers are in |
-| H4 | **The custom element** | One thing with a model of our own that you use, as the chairlift (ROOM_KIT §4f). Tried in the playground first | H1's plan, since the land is shaped round it |
-| H5 | **The pets** | A side game: earn them, keep them between runs, they help you. "maybe a side game like monsterhunter has", so james sees the design first | A page of design. 1, 2 and 15: how much they help, their code, what is saved |
-| H6 | **Details and easter eggs,** then a review by somebody who built none of it | As the detail pass on The Terraces | H2 to H4 |
+| H1 | **The land,** then integrator ("Rebuild the hub world bigger") | Land done. Then it takes in every piece and moves the game over | The trunk keeper |
+| H2a | **The places a game needs** | **First,** when the round is open. The game can move over once these stand | |
+| H4 | **The mail tubes,** the paper plane later | Beside H2a, in the playground first. Best before H2a builds the post office | 14: how one places something of our own making |
+| H3 | **People and physical menus** | When H2a has its rooms | "Explore multiplayer invites with e4mc" for the invitation |
+| H5 | **The subagents** | Its page goes to james first. Code only after their yes | 1, 2 and 15: how much they help, their code, what is saved. 3 for the models |
+| H2b | **The places for what you keep** | As places come free. Shells first, since the unlocks come after the round | 19 for the lighthouse's stats |
+| H2c | **The Old Town and the easter eggs** | Any time a place is free | |
+| H6 | **Detail pass,** then a review by somebody who built none of it | Last but H1 | |
 
-**Files:** `rooms/content/hub` and `docs/HUB.md` belong to H1, who hands out classes. STORY §6 is changed by H1 for the look and by H3 for the lines.
+**Files:** `rooms/content/hub` and `docs/HUB.md` belong to H1. Each other thread writes classes for its own plots. STORY §6 is changed by H1 for the look and by H3 for the lines.
 
 ## 4. Where they would meet
 

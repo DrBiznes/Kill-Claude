@@ -15,7 +15,7 @@ something, updates it in the same pull request.
 | 4 | **The big round** (§3). **Waits until james says their playtest three feedback is in,** and it is logged and in the briefs (**Decided**, 2026-12-27; dev/BIG_ROUND). New weapons, items and enemies come first, in small lots | Each lot in the playground, while the layers get built |
 | 5 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
-**First feedback on playtest three is in, more is coming** ([PLAYTESTS.md](PLAYTESTS.md)). The biggest: **the hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §2a). "Rebuild the hub world bigger" plans it and shapes the land now.
+**First feedback on playtest three is in, more is coming** ([PLAYTESTS.md](PLAYTESTS.md)). The biggest: **the hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §2a). Its land and plan are built, bare, and can be walked from the playground once PR 47 is in; no person has yet. The game still uses the old hub.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.

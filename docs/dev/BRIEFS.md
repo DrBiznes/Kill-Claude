@@ -2,7 +2,7 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
-**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15, the hub's land and what already runs go on until then, and **19 starts as soon as 0 is done and 15 is connected** (**Decided**, james). The hub's briefs (BIG_ROUND §2a) are written once its plan is there.
+**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15, the hub's land and what already runs go on until then, and **19 starts as soon as 0 is done and 15 is connected** (**Decided**, james). The hub's threads have theirs at the end.
 
 **To start a thread,** send it this, with the number and the name filled in:
 
@@ -25,6 +25,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 17 | A new thread | 0, part 3 |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
+| H2a, H4 | New threads | The round is open |
+| H2b, H2c, H3, H5, H6 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
@@ -259,3 +261,23 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   - What 4 needs from past runs, most useful first: **each fight** with its id, how long it took, damage taken, and everyone's health and rounds before and after; **the share of time** each player was short of something; **Tokens** earned and spent, by source. His cards are in his own log, so the run's id in both files is enough. His 45 second bet and his 35 Tokens a layer are guesses until then.
 - **Agree with:** 4 and 15, on the points above. 1, 2 and 6, what they need to see to balance.
 - **Done when:** a robot's won run (through both layers once there are two), one that wipes, one that is quit and one that is left and continued each leave one correct file, checked against what the robot did, and the report of ten robot runs answers james's question about ammo and health.
+
+## The hub: H2a to H6
+
+**For all of them.** james: "at least as complex as the tutorial layer and just as cool". The idea that holds it together: this is Claude's own survival base.
+
+- **Read:** [HUB.md](../HUB.md), all of it: the places, your plots in §7 and the rules for builders under it. STORY §6. ROOM_KIT §3b. [PLAYTESTS.md](../PLAYTESTS.md), playtest three, on the hub.
+- **Both versions at once,** nearly alike, with one small thing that is off in the first. Never in ruins.
+- **The humor stays fond.** james: "you dont have to be mean to yourself".
+- **Hand to H1,** "Rebuild the hub world bigger", who takes it in and hands it to the trunk keeper.
+- **Waypoints** (**Decided,** james): the hub has the minimap and the locator bar, and places show in the bar, never as big markers in the world. Name your place and its icon for that. The map itself is "Add the Diorama minimap".
+
+| # | Do | Watch for | Done when |
+|---|---|---|---|
+| **H2a** | The landing, the gate and the class hall first, since a run needs them. Then range, post office, Claude's house, campfire, monument, beacon | What `Hub` and the lobby need from a plan (HUB §8). Keep the view between the party's row and its camera clear. Dummies stay put when hit | Four players arrive, pick a class, try a weapon and start a run in the new hub, and H1 can switch the game over |
+| **H2b** | Six shells with their inside and an empty state that looks meant: storage hall, trophy house, museum, workshop, lighthouse, Keepers' corner | What they show comes later, with the unlocks. Leave one clear place in code where it goes in. Don't invent the unlocks | Each place reads from the door as what it is, while it is still empty |
+| **H2c** | The seven houses of the early Claudes, Claudius's stall, the red bridge, the lost Claude in the mine, the jetty | The old houses are bad on purpose, each in its own way (HUB §6). They are the same in both versions | Somebody who doesn't know the plan can tell the houses apart and wants to look into each |
+| **H3** | Everybody in HUB §2 and §6 with their lines, gossip that changes after the win, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | Set lines, not live. Nobody explains the plot. The word Grok appears nowhere before the win. Sonnet 3.5's theories are harmless, never about real people or politics. The host decides difficulty, each player their own options | Everything the menus do can be done by hand in the hub, and still in the menus |
+| **H4** | The mail tubes: a short course in the playground, then all stations. The paper plane later | Four riders at once, getting out halfway, losing the connection inside. Nothing may depend on them | james has ridden it in the playground, then a robot rides every line |
+| **H5** | **First one page for james:** how you find one, what each kind does, how rare, what is saved. Code after their yes | They help a little and are no raw power. They are kept between runs, so they are the player's and not the run's | One can be earned in a run, comes home, comes along again, and survives a lost connection |
+| **H6** | What is left between the plots, then a review of the whole by somebody who built none of it | Paths, views and the tubes' course stay clear | The review's list is worked off |
