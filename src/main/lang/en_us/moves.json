@@ -1,0 +1,8 @@
+{
+  "killclaude.move.wall_kick": "Wall Kick",
+  "killclaude.move.wall_kick.input": "Jump in the air at a wall. Gives your double jump back",
+  "killclaude.move.slam": "Slam",
+  "killclaude.move.slam.input": "Sneak in the air. Jump as you land to shoot off",
+  "killclaude.move.leap": "Leap",
+  "killclaude.move.leap.input": "Jump while sprinting"
+}

@@ -132,7 +132,7 @@ natives. Mass, platforms, walkers and buoyancy are answered in §7a.
 
 ## 7a. Room-kit answers (2026-11-30, Sable 2.0.6, M1c slice 3)
 
-How each was checked: **GameTest** means a headless test in `dev/SmokeGameTests` that
+How each was checked: **GameTest** means a headless test in `dev/PhysicsGameTests` that
 `gradlew runGameTestServer` runs every time; **self-test** means the playground self-test, with a
 real client player; **source** means read in Sable's decompiled jar.
 

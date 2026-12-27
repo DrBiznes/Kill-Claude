@@ -1,0 +1,22 @@
+{
+  "entity.killclaude.tutorial": "The Tutorial",
+  "killclaude.boss.tutorial.enter": "That's The Tutorial. But look, in the window: that's the Keeper! It's locked in!",
+  "killclaude.boss.tutorial.round1": "The boots are off! Careful now, I don't think you can trust what it says any more.",
+  "killclaude.boss.tutorial.round2": "It's gone quiet. You know everything it could teach you anyway.",
+  "killclaude.boss.tutorial.lesson.sight": "It reaches up now and then, and there's a handle on its back. Get behind it and hook that.",
+  "killclaude.boss.tutorial.lesson.posts": "It runs straight at you. Stand in front of a pier, then don't be there.",
+  "killclaude.boss.tutorial.lesson.coupling": "When it starts to turn, watch its back. Hit the coupling as it comes past.",
+  "killclaude.boss.tutorial.lesson.crate": "It never could leave a crate alone. Push one onto the lit plate.",
+  "killclaude.boss.tutorial.lesson.fall": "Ride a gust up by a pier and come down right on its bell.",
+  "killclaude.boss.tutorial.lesson.spout": "Two valves this time. Turn both quickly, ride the water up, and hit it from up there.",
+  "killclaude.boss.tutorial.lesson.lamps": "Three lamps on its head, too high to reach from the floor. Double jump, and hit them.",
+  "killclaude.boss.tutorial.tip.stamp": "TIP: Step away from the big foot!",
+  "killclaude.boss.tutorial.tip.pointer": "TIP: Step to the side!",
+  "killclaude.boss.tutorial.tip.questions": "TIP: Stand between the shots!",
+  "killclaude.boss.tutorial.tip.charge": "TIP: Wait, then step to the side!",
+  "killclaude.boss.tutorial.lie.stamp": "TIP: Come closer for a hug!",
+  "killclaude.boss.tutorial.lie.pointer": "TIP: Stand very still!",
+  "killclaude.boss.tutorial.lie.questions": "TIP: Catch as many as you can!",
+  "killclaude.boss.tutorial.lie.charge": "TIP: It will stop for you!",
+  "killclaude.boss.tutorial.hello": "[The Tutorial] Hello, %s! Welcome. You already know what to do."
+}

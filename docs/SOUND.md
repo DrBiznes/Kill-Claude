@@ -83,7 +83,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 - **So this thread changes how things sound without touching anyone's code.** The first job after §2 is the list of names and a small helper, `KcSounds`. New work by any thread uses it from then on: name the sound,
   point it at a Minecraft sound that is roughly right, done. The sound thread makes it good.
 - Old calls are moved over one package at a time, agreed with the thread that owns it.
-- Every name has a subtitle in `en_us.json`. Players who can't hear get the telegraphs too.
+- Every name has a subtitle in `src/main/lang/en_us/`. Players who can't hear get the telegraphs too.
 - Our own recordings: none for now. If a sound can't be built from Minecraft's, say so and ask james.
 
 ## 7. Jobs

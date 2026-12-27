@@ -3,6 +3,9 @@ package com.killclaude.ai;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.enemy.Enemy;
+import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.Tag;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
@@ -52,7 +55,10 @@ final class Moves {
                 case SWAP -> party.forEach(p -> swaps(out, watcher, p));
                 case CHEST_NOTE -> party.forEach(p -> chest(out, watcher, p));
                 case RIVAL -> {
-                    if (fight) for (String enemy : List.of("token", "cursor", "spinner")) {
+                    if (fight) for (Enemy<?> kind : EnemyEntities.forSale()) {
+                        // An elite is a kind of modifier.
+                        if (kind.has(Tag.NO_MODIFIER)) continue;
+                        String enemy = kind.id().getPath();
                         out.add(new Legal(card, enemy, Legal.ALL, true, 0, "An elite " + enemy + " with a name joins the next fight and pays double."));
                     }
                 }
