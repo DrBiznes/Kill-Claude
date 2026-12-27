@@ -39,7 +39,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Hookshot | `claude/project-thread-wt9h55`, PR 11 | Ready for review |
 | Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
 | Magic, redone | Not pushed yet | Started. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
-| Double jump and momentum | Not pushed yet | Started |
+| Double jump and momentum | `claude/project-thread-11z374`, PR | Ready for review, contains PR 12 |
 | Monument and wool pickups | Not pushed yet | Started |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
 

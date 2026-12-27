@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 19;
+    public static final int BUILD_VERSION = 20;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -117,6 +117,7 @@ public final class PlaygroundBuilder {
         yard(level);
         platformYard(level);
         movesCourse(level);
+        jumpCourse(level);
         hookRange(level);
         PlaygroundMarkers.clear(level);
         consoles(level);
@@ -238,6 +239,25 @@ public final class PlaygroundBuilder {
         fill(level, 6, Y + 1, -57, 9, Y + 2, -54, stone);
         fill(level, 5, Y + 1, -45, 5, Y + 1, -45, stone);
         fillGround(level, 6, -53, 9, -48, SWEEP);
+    }
+
+    /** Where the jump course starts, facing south. */
+    public static final BlockPos JUMP_START = new BlockPos(33, Y + 3, -17);
+    /** The jump course's pads in order: x0, z0, x1, z1. */
+    public static final List<int[]> JUMP_PADS = List.of(new int[] {32, -18, 36, -10}, new int[] {32, -1, 36, 3}, new int[] {32, 13, 38, 19},
+            new int[] {47, 13, 56, 19}, new int[] {47, -1, 56, 3}, new int[] {47, -18, 56, -12});
+
+    /**
+     * The jump course, east of the arena: a loop of pads for the double jump's momentum. The gaps are
+     * 8, 9, 8, 9 and 10 wide, spaced so that jumping again the moment you land carries you round without a stop.
+     * Beside it a flat lane, for building speed.
+     */
+    private static void jumpCourse(ServerLevel level) {
+        BlockState stone = Blocks.STONE_BRICKS.defaultBlockState();
+        fillGround(level, 27, -18, 29, 28, MARK);
+        fillGround(level, 31, -19, 58, 28, SWEEP);
+        for (int[] p : JUMP_PADS) fill(level, p[0], Y + 1, p[1], p[2], Y + 2, p[3], stone);
+        for (int[] p : JUMP_PADS) fill(level, p[0] - 1, Y + 1, p[1] + 1, p[0] - 1, Y + 1, p[1] + 2, stone);
     }
 
     /** Middle of the start pad of {@link #hookRange}, facing south along the line of anchors. */
@@ -395,7 +415,8 @@ public final class PlaygroundBuilder {
                         buttonSub("moves_leap", "execute as @p run killclaude playground moves leap"),
                         buttonSub("moves_all", "execute as @p run killclaude playground moves all"),
                         buttonSub("moves_none", "execute as @p run killclaude playground moves none"),
-                        buttonSub("moves_air_jump", "execute as @p run killclaude playground moves air_jump"))),
+                        buttonSub("moves_air_jump", "execute as @p run killclaude playground moves air_jump"),
+                        buttonSub("moves_course", "execute as @p run killclaude playground moves course"))),
                 // Behind the spawn, far right: baked rooms, stamped north of the moves course (ROOM_KIT §12).
                 // A room button pressed again loads that room's next skin. The last three are the physics rooms.
                 new Console(new BlockPos(4, Y, -41), Direction.EAST, Direction.SOUTH, "rooms", Blocks.LIME_CONCRETE.defaultBlockState(),

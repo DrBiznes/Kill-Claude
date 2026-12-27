@@ -19,17 +19,29 @@ import net.minecraft.world.phys.AABB;
  * {@link Site.Route}s stand in for rides and pushes. Falling into a pit volume is not a move.
  */
 public final class Reachable {
-    private static final int UP = 2, RANGE = 5, MAX_DROP = 40;
+    private static final int UP = 2, MAX_DROP = 40;
+    /** One more than the widest level gap: 4 for everyone, 15 for someone chaining double jumps at full speed (combat/Momentum). */
+    public static final int EVERYONE = 5, FASTEST = 16;
+    private static final int FALL_EXTRA = 5;
 
     private final Site site;
     private final Volume v;
     private final int floor;
+    private final int range;
+    private final boolean rides;
     private Long2ObjectOpenHashMap<LongArrayList> links;
     private final LongOpenHashSet doors = new LongOpenHashSet();
     private final Long2LongOpenHashMap from = new Long2LongOpenHashMap();
 
     public Reachable(Site site) {
+        this(site, EVERYONE, true);
+    }
+
+    /** @param rides whether the site's {@link Site.Route}s count */
+    public Reachable(Site site, int range, boolean rides) {
         this.site = site;
+        this.range = range;
+        this.rides = rides;
         this.v = site.volume;
         this.floor = v.bounds()[1];
         for (Site.Door door : site.doors.values()) for (BlockPos cell : door.cells()) doors.add(cell.asLong());
@@ -62,7 +74,7 @@ public final class Reachable {
     public Reachable flood(BlockPos start) {
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         Long2ObjectOpenHashMap<List<BlockPos>> routes = new Long2ObjectOpenHashMap<>();
-        for (Site.Route route : site.routes) {
+        for (Site.Route route : rides ? site.routes : List.<Site.Route>of()) {
             // Leaving from anywhere right next to the marked spot counts.
             for (BlockPos p : BlockPos.betweenClosed(route.from().offset(-1, -1, -1), route.from().offset(1, 1, 1))) {
                 routes.computeIfAbsent(p.asLong(), k -> new ArrayList<>()).add(route.to());
@@ -84,9 +96,10 @@ public final class Reachable {
             if (ladder(ax, ay, az) || wet(ax, ay, az)) {
                 for (int dy = -1; dy <= 1; dy += 2) if (standable(ax, ay + dy, az)) add(BlockPos.asLong(ax, ay + dy, az), at, queue);
             }
-            for (int dx = -RANGE; dx <= RANGE; dx++) {
-                for (int dz = -RANGE; dz <= RANGE; dz++) {
-                    if ((dx == 0 && dz == 0) || dx * dx + dz * dz > (RANGE + 0.5) * (RANGE + 0.5)) continue;
+            int widest = far(-MAX_DROP);
+            for (int dx = -widest; dx <= widest; dx++) {
+                for (int dz = -widest; dz <= widest; dz++) {
+                    if ((dx == 0 && dz == 0) || dx * dx + dz * dz > (widest + 0.5) * (widest + 0.5)) continue;
                     for (int y = ay + UP; y >= Math.max(floor, ay - MAX_DROP); y--) {
                         int x = ax + dx, z = az + dz;
                         if (!open(x, y, z)) {
@@ -95,6 +108,11 @@ public final class Reachable {
                             continue;
                         }
                         if (!standable(x, y, z)) continue;
+                        double far = far(y - ay) + 0.5;
+                        if (dx * dx + dz * dz > far * far) {
+                            if (y <= ay) break;
+                            continue;
+                        }
                         long to = BlockPos.asLong(x, y, z);
                         if ((links != null || !from.containsKey(to)) && clear(ax, ay, az, x, y, z)) add(to, at, queue);
                         break;
@@ -103,6 +121,12 @@ public final class Reachable {
             }
         }
         return this;
+    }
+
+    /** How far a jump to {@code up} blocks higher goes. Speed takes you less far up and further down; the careful figure is the same everywhere. */
+    private int far(int up) {
+        if (range <= EVERYONE) return range;
+        return up > 0 ? range - 3 * up : range + Math.min(FALL_EXTRA, -up / 2);
     }
 
     private void add(long to, long at, LongArrayFIFOQueue queue) {
@@ -149,6 +173,17 @@ public final class Reachable {
         traps.removeAll(good);
         links = null;
         return traps;
+    }
+
+    /** The jumps on the way to a spot that not everyone can make, for saying how speed got there. */
+    public String bigJumps(BlockPos near) {
+        StringBuilder out = new StringBuilder();
+        for (long at = nearest(near).asLong(), before; (before = from.get(at)) != at; at = before) {
+            BlockPos a = BlockPos.of(before), b = BlockPos.of(at);
+            if (Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()) <= EVERYONE + 0.5) continue;
+            out.insert(0, (out.isEmpty() ? "" : "; ")).insert(0, a.toShortString() + " to " + b.toShortString());
+        }
+        return out.toString();
     }
 
     public boolean reached(BlockPos pos) {

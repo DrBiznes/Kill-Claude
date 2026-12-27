@@ -42,8 +42,9 @@ public final class PlaygroundSelfTestClient {
                 }
                 return;
             }
+            JumpRobot.tick(mc, PlaygroundSelfTest.jumping);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
-            mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack);
+            mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             if (PlaygroundSelfTest.frontCamera() != (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT)) {
                 mc.options.setCameraType(PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
             }

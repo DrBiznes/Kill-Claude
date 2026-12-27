@@ -55,6 +55,25 @@ public final class LevelChecks {
         return out;
     }
 
+    /**
+     * What speed alone can reach that is meant to need a ride or the Hookshot. Not a mistake by itself: a shortcut for
+     * an expert is fine, a whole branch skipped is not. It ignores the runway the speed needs, so it says too much, never too little.
+     */
+    public static List<String> skips(Site site) {
+        Site.Arrival in = site.arrivals.get("in");
+        if (in == null) return List.of();
+        BlockPos start = BlockPos.containing(in.pos());
+        Reachable slow = new Reachable(site, Reachable.EVERYONE, false).flood(start), fast = new Reachable(site, Reachable.FASTEST, false).flood(start);
+        List<String> out = new ArrayList<>();
+        for (Site.Route r : site.routes) if (!slow.reached(r.to()) && fast.reached(r.to())) out.add("ride to " + r.to().toShortString() + " by jumping " + fast.bigJumps(r.to()));
+        for (Site.Hook h : site.hooks) if (!slow.reached(h.land()) && fast.reached(h.land())) out.add("hook " + h.id() + " by jumping " + fast.bigJumps(h.land()));
+        for (Site.Chest c : site.chests) if (!slow.canTouch(c.pos()) && fast.canTouch(c.pos())) out.add("chest " + c.id());
+        site.wools.forEach((id, pos) -> {
+            if (!slow.canTouch(pos) && fast.canTouch(pos)) out.add("wool " + id + " by jumping " + fast.bigJumps(pos));
+        });
+        return out;
+    }
+
     /** How far a pull may be, a little short of the Hookshot's 24. */
     private static final double HOOK_RANGE = 22.5;
 

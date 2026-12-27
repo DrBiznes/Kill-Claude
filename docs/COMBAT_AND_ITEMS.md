@@ -329,7 +329,7 @@ and later rooms are built around them.
 
 | Move | Input | Effect | How you get it |
 |---|---|---|---|
-| **Double Jump** | Space in the air | Second jump | Always |
+| **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with more speed. Jump again as you land to keep it | Always |
 | **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
 | **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
 | **Leap** | Jump while sprinting, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
@@ -369,6 +369,25 @@ damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first 
   (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
   damage in a 2-block radius.
 - Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
+
+**Double Jump carries speed (2026-12-27).** james hardly used it in playtest one: "maybe some minor tweaks to double jump to feel more fun and
+momentum speed game like a bhop". The height is as it was, so nothing new can be climbed. What changed, awaiting playtest (`combat/Momentum`, numbers in blocks a tick):
+- **A double jump turns all your speed** to where the keys point and adds up to 0.22, to at most 0.65. Turning back the way you came keeps half.
+- **For 20 ticks after it the speed holds up** while you hold a direction, and the keys bend the flight 5° a tick at no cost. Holding back brakes.
+- **Jump within 3 ticks of a fast landing and you keep the landing speed,** up to 0.9. Holding Space through the landing does it too. The hop alone
+  adds nothing: double jumps build the speed, hops keep it. A plain sprint jump is exactly the vanilla one.
+- **A press just before the ground waits for the ground** (2 ticks, or 4 with no double jump left), so a slightly early tap doesn't waste the double jump.
+- **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it; a landing
+  can run on into hops.
+- The view widens a little with speed, and the jump sounds higher the faster you go.
+
+| Measured in the game | Before | Now |
+|---|---|---|
+| Sprint, jump, double jump | about 8 blocks | 10 |
+| The same, chained | about 9 | 13.4 to 14.5 |
+| Height | 2 blocks | 2 blocks |
+
+(The "before" figures are calculated.) **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**.
 
 ### 2.6 Interrupt (our "blank", a scroll)
 

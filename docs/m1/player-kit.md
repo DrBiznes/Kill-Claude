@@ -15,7 +15,7 @@ Code: `combat/weapon/**` (common) and `combat/weapon/client/**` (moved from `com
 | `KitFx` | Server-sent particles and sounds; the teal particle colours |
 | `client/KitClient` | Entry point: key mappings, renderer, tick hooks |
 | `client/KitInputClient` | Input capture, vanilla suppression, charge and combo HUD mirrors |
-| `client/AirJumpClient` | Predicted double jump |
+| `client/AirJumpClient` | Predicted double jump and its momentum |
 | `client/BoltRenderer` | Code-drawn teal streak |
 
 ## Tuning
@@ -66,7 +66,7 @@ Times are ticks (20 per second), distances blocks, speeds blocks per tick.
 |---|---|
 | Air jumps | client assumes 1; server checks `Stat.AIR_JUMPS` |
 | Upward velocity | 0.42 × 1.1 + jump boost |
-| Horizontal push | 0.15 in the movement-input direction |
+| Speed along the ground | `combat/Momentum`, COMBAT_AND_ITEMS §2.5 |
 
 ## Input flow
 

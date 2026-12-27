@@ -45,6 +45,7 @@ final class HookClient {
     private static Vec3 carried = Vec3.ZERO;
     private static int hanging;
     private static int glide;
+    private static boolean pulling;
     /** The anchor just let go of, while the block is still in the way, and the upward speed waiting until it is not. */
     private static @Nullable Vec3 passing;
     private static double owed;
@@ -105,6 +106,12 @@ final class HookClient {
 
     /** Before the player moves this tick. */
     static void preTick() {
+        pulling = false;
+        move();
+        ClientCombatState.roped = pulling || glide > 0;
+    }
+
+    private static void move() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (mc.isPaused() || player == null) return;
@@ -148,6 +155,7 @@ final class HookClient {
             }
             return;
         }
+        pulling = true;
         HookMotion.reel(player, hook.position(), hook.onAnchor(), wish);
         Vec3 now = player.getDeltaMovement();
         // The last tick before the grip is cut short; the speed worth keeping is the one before it.

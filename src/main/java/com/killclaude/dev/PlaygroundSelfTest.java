@@ -121,6 +121,11 @@ public final class PlaygroundSelfTest {
             hookshot(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=jumps: a robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).
+        if ("jumps".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            jumps(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
         if ("items".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             items(buttons);
@@ -224,7 +229,7 @@ public final class PlaygroundSelfTest {
 
         // Moves console and course, then the locator console, from the hub's north edge looking north.
         view(30, -2.0, Playground.STAND_Y, -38.5, 180, 15, false);
-        for (String id : new String[] {"moves_wall_kick", "moves_slam", "moves_leap", "moves_none", "moves_all", "moves_air_jump"}) {
+        for (String id : new String[] {"moves_wall_kick", "moves_slam", "moves_leap", "moves_none", "moves_all", "moves_air_jump", "moves_course"}) {
             press(buttons, "moves/" + id, 15);
         }
         then(5, player -> {
@@ -248,6 +253,33 @@ public final class PlaygroundSelfTest {
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+    }
+
+    /** What the robot on the client should do: null, "run", "single", "double", "chain", "early", "back", "course" or "rope". */
+    public static volatile String jumping;
+
+    private static void jumps(Map<String, PlacedButton> buttons) {
+        press(buttons, "moves/moves_none", 5);
+        for (String how : new String[] {"run", "single", "double", "chain", "early", "back"}) {
+            then(20, player -> {
+                player.setGameMode(GameType.ADVENTURE);
+                player.teleportTo(player.serverLevel(), 28.5, Playground.STAND_Y, -17.5, 0f, 10f);
+            });
+            then(80, player -> jumping = how);
+            then(5, player -> jumping = null);
+        }
+        press(buttons, "moves/moves_course", 20);
+        then(240, player -> {
+            closeUp = true;
+            jumping = "course";
+        });
+        then(5, player -> {
+            closeUp = false;
+            jumping = null;
+            int[] end = PlaygroundBuilder.JUMP_PADS.get(PlaygroundBuilder.JUMP_PADS.size() - 1);
+            check("jumps: round the course without touching the ground", player.getY() > Playground.STAND_Y + 1.9 && player.getX() > end[0] - 0.5 && player.getZ() < end[3] + 1.5,
+                    player.position().toString());
+        });
     }
 
     /** Swings the whole Hookshot range with the real client, letting go at speed, and looks at the marks and the model. */
@@ -288,6 +320,14 @@ public final class PlaygroundSelfTest {
         then(25, player -> {});
         then(1, player -> check("hookshot: holding back after letting go brakes", player.getZ() > first.z && player.getZ() < first.z + 7, "z " + player.getZ() + ", anchor " + first.z));
         then(1, player -> holdBack = false);
+
+        // Off the rope into a double jump and a chain (client/dev/JumpRobot logs where each lands).
+        then(20, toStart);
+        then(6, player -> look(player, first));
+        swing(List.of(first), 13);
+        then(50, player -> jumping = "rope");
+        then(1, player -> check("hookshot: a throw runs on into jumps", player.getZ() > first.z + 24, "z " + player.getZ() + ", anchor " + first.z));
+        then(1, player -> jumping = null);
 
         // The whole range without touching the ground.
         then(20, toStart);
