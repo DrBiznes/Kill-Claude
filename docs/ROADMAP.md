@@ -34,14 +34,14 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Approved by james.** Ready for review |
 | These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7, 9, 10 and 11, and the ammo part of PR 8. Merge order: 7, 10, 9, 11, 12, 13, 8 |
 | Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
-| The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
-| Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | The Stargazer is ready for review |
+| The six branches' new look | `claude/project-thread-c9g4ns`, PR 20, contains 11 and 13 | Ready for review. Robots have played each |
+| Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | Stargazer, Hall Monitor and Stationmaster are in it |
 | Chests, money, shrines, difficulty | `claude/project-thread-od1gk0`, PR 13 | Ready for review. Not yet placed on the new map |
 | Hookshot | `claude/project-thread-wt9h55`, PR 11 | Ready for review |
 | Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
 | Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
-| Double jump and momentum | `claude/project-thread-11z374`, PR 17 | Ready for review, contains PR 12 |
-| Monument and wool pickups | `claude/project-thread-aguh2x` | Built, no person has tried it. Playground button **Wool show** |
+| Double jump and momentum | `claude/project-thread-11z374`, PR 17 | Ready for review |
+| Monument and wool pickups | `claude/project-thread-aguh2x`, PR 19 | Ready for review. Playground button **Wool show** |
 | Host Tower, arch, entry, shop, easter eggs; branch entrances; finale arena | Not pushed yet | Started, three threads ([brief §4](layers/onboarding/README.md)) |
 | **Combining it all on The Terraces** | `claude/project-thread-d92x34` | The terrain thread. Then a detail pass and an independent review |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
