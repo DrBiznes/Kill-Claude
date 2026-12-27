@@ -135,6 +135,8 @@ public final class PlaygroundSelfTest {
             Map.entry("enemies", LabScripts::enemies),
             // Force Push, Attention Head, Backprop and the Ensemble at work, from your eyes and from outside.
             Map.entry("firstlot", FirstLotScript::firstLot),
+            // The accessories that answer a hit: Circuit Breaker, Failover Necklace and the rest.
+            Map.entry("defence", FirstLotScript::defence),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
             // A robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).

@@ -20,7 +20,7 @@ public final class LooseHits {
     /** A bullet or a bolt pushes by the damage it does, so a stronger gun pushes harder without a number of its own. */
     public static final double PER_DAMAGE = 0.2, SHOT_LEAST = 0.8, SHOT_MOST = 5;
     public static final double BLADE = 4, BLADE_SPIN = 7, RISING = 5, CHAKRAM = 3;
-    public static final double EMBER = 3, FULL_STOP = 8, BACKPROP = 8, PULSE = 8, SLAM = 10, STRIKE = 10, GRENADE = 12, METEOR = 18;
+    public static final double EMBER = 3, FULL_STOP = 8, BACKPROP = 8, PULSE = 8, BREAKER = 8, SLAM = 10, STRIKE = 10, GRENADE = 12, METEOR = 18;
     /** Per row of crystals. */
     public static final double ICE_WAVE = 2;
     /** Per tick; enough to lift a crate or a barrel, not a stone. */

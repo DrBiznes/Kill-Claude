@@ -328,6 +328,8 @@ the button that leads to The Terraces.
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
 
+**Defensive accessories only.** `KC_SELFTEST_ONLY='defence'` trips the Circuit Breaker in a crowd of Tokens and brings out the Failover Necklace's shield. 15 seconds.
+
 **First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head, the Ensemble and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
