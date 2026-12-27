@@ -121,7 +121,7 @@ Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health 
 
 | Enemy | Tags | Cost | Health | What it does | Your answer | Model |
 |---|---|---|---|---|---|---|
-| **Hallucination** | As the original, `NO_MODIFIER` | Half its original | 1 | A copy of any enemy in the cast. Real damage, but no shadow and it flickers now and then | Sweep, or use the Phase Lens | *script* (the original's model, seen through) |
+| **Hallucination** | As the original, `NO_MODIFIER` | Half its original | 1 | A copy of any enemy in the cast. Real damage, but no shadow and it flickers now and then | Sweep: only the real one casts a shadow | *script* (the original's model, seen through) |
 
 The rest of the cast appears here in the taken-over look, a darker texture on the same models.
 
@@ -204,8 +204,9 @@ Today that thread is "Build custom bosses for layer 1", through its own worktree
 1. What playtest two says about models that exist.
 2. The remaining layer 1 bosses, as briefed in `BOSSES.md`: Dockhand, High Striker, Gardener, The Tutorial with its Keeper.
 3. Whatever the hubs need: Claude, and the Keepers who live there.
-4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses, then batch D.
+4. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
+5. Enemies, batch A, then B, then C.
+6. The Sandbox: its bosses, then batch D.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

@@ -53,7 +53,7 @@ dedicated server kicks a player who floats for 4 s. A grip gives your air jumps 
 leaves the launcher when it is fired. The chain waves on the way out and is taut on the pull. The view
 widens a little with speed, less with the FOV Effects setting turned down.
 
-It is a **tool**: granted by a wing, never dropped, given back within a second if lost.
+It is a **tool**: granted by a wing, never dropped, given back within a second if lost. Kept for the run today; it is to stay in its branch (COMBAT §2.7).
 
 **Healing.** Stacks to 8. Hotfix: 0.5 s use, 5 HP. Patch: 1 s use, 1 HP a second for 8 s, stopped by
 an orange projectile.

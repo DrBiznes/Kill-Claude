@@ -34,11 +34,12 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Finale arena | Where the Guardian is fought. Best when it is a place you already know that changes |
 | Branch entrances | One for each branch the world has. Each says from outside what is inside. The ones not open this run are visibly shut |
 | Big chest | The movement upgrade. Free, opens with the first wool |
-| Chests you pay for | More spots than a run uses, from plain sight to well hidden |
+| Chests you pay for | More spots than a run uses, from plain sight to well hidden. Mostly low-level, a better one now and then ([CHESTS.md](CHESTS.md)) |
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
 | Shop, Reroll Shrine | One of each, near the middle |
-| Secrets | Hidden chests, a Heart Piece, a bonus objective, easter eggs |
+| Food shop | Cheap, in every layer (**Decided**, james, 2026-12-27) |
+| Secrets | Spots only a move gets you to, with the high-level chests (§2d). Also a Heart Piece, a bonus objective, easter eggs |
 
 **Rules**
 - **It is calm.** Enemies do not keep spawning (**Decided**). Fights here are ones you start: the combat shrine, the finale.
@@ -53,10 +54,10 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 
 - About four rooms on **one idea**, in the order of §4a: introduce, practise, twist, exam.
 - **The exam is the branch's own boss** (**Decided**): three rounds, beaten with what the branch taught, or pure fighting in a combat branch. Rules in
-  `BOSSES.md`, which arrives with the boss work.
+  [BOSSES.md](BOSSES.md).
 - After the boss: the wool, then a fast way back to the main area.
 - **No item or weapon chests** (**Decided**). A branch gives money, plus supply spots with ammo and healing: on side routes and just before
-  the boss. The one item a branch may hand out is the tool it teaches (COMBAT §2.7).
+  the boss. The one item a branch hands out is the tool it teaches, and that stays in the branch (COMBAT §2.7).
 - At least one fight and at least one room without enemies in every branch.
 - At least one room where physics matters without a tool.
 
@@ -68,13 +69,13 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Kind | What it is |
 |---|---|
 | **Puzzle** | One puzzle family (§5) built up over the rooms |
-| **Idea** | Built round a tool found in its first room |
+| **Idea** | Built round a tool found in its first room and handed back at the end |
 | **Combat** | An arena shape and an enemy lesson that escalate |
 | **Parkour** | The movement moves, moving platforms |
 | **Novelty** (later, rare) | A classic map idea with our twist: a dropper you steer, a glider course, an ice boat race, mini golf with a physics ball |
 
 - Every branch belongs to one world and is built from its materials. Puzzle logic, physics pieces and enemy lessons are shared code.
-- A world has at least four branches. At least three must need no tool from elsewhere, so that three can always open.
+- A world has at least four branches. None may need anything from another branch, so any three can open in any order.
 
 ### 2c. How much there is
 
@@ -84,10 +85,60 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | First complete run | 4 worlds and The Weights | At least 18 |
 | Full | 8 worlds and The Weights | About 32 |
 
+**The mix for the first 18** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
+element in them not just basic combat rooms one after another"). Mostly combat, with floors like Zelda's dungeons that you can fall through as in Gungeon:
+
+| | Combat | Puzzle | Movement | Tool first |
+|---|---|---|---|---|
+| Layer 1, as built | Containment | Load Test, The Greenhouse | Moving Parts, The Drop Tower | Line of Sight |
+| Each of the next three worlds | 3 | 1 | | |
+| **Total** | **10** | **5** | **2** | **1** |
+
+- **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
+  one or two of a world's four, so that a tool stays a treat.
+- **No combat branch is a row of plain fights.** Each has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
+  can't say in one sentence what is new about it, it isn't ready to build. Usually that element is the floor:
+
+| Floor idea | How it plays |
+|---|---|
+| Fall and climb | Holes in the floor drop you to a lower floor without hurting you. There is a fight down there, and a way back up |
+| The floor goes | It breaks where you stand, or where a big enemy lands. With a shovel, where you dig |
+| Lanes and pits | Narrow ways between pits. Shove them in before they shove you |
+| Two floors at once | A gallery over a pit, and both shoot at each other |
+| It turns, tips or floods | A ring that turns, a floor that tips to the heavier side, water that rises (§6a) |
+| Locks and keys | A small dungeon round one hall. Its rooms open in any order and each changes the hall |
+
+- **A puzzle branch doesn't need a tool either.** §5 has families that work with bare hands.
+
+### 2d. Secrets
+
+**Decided** (james, 2026-12-27): "we should still have secret areas in the main layer overworlds and maybe even in layers because we have our global movement
+power up items that people can unlock. so we rely on those and we can place some high level chests there". After playtest two (ROADMAP §3). The rest is Claude's call.
+
+| Move | A secret it opens | What keeps others out |
+|---|---|---|
+| **Wall Kick** | A shaft or a gap between two walls, with a ledge at the top | More than 3 up, no steps, no ride |
+| **Leap** | A ledge or an island over a drop | Wider than the fastest double jump: 17 and up |
+| **Slam** | A cracked lid in the floor with a hollow under it | Only a Slam breaks it. It is whole again next run |
+
+- **Every main area has at least two spots for each move,** six or more in all. On layer 1 a party gets one of the three moves at random, so a map with
+  spots for one move only would have no secret in two runs of three.
+- **The seed knows the move** the big chest will give. Two secrets per layer hold a chest, and always at spots this party will be able to open: with this layer's move or one
+  from an earlier layer. The other spots stay open to visit, with something small to find.
+- **You see it before you can reach it.** A glint, a chest lid over an edge, a crack with light in it. You go past, get the move from the first wool, and
+  remember.
+- **Nothing you need is there.** Not a route, not a hint, not the big chest.
+- **Every secret has a way back** that needs no move, for a friend who was pulled along and for a mistake.
+- **In branches** (**Proposed**): at most one secret per branch, from the second world on, off to the side. A branch of layer 1 can be a party's first, before any move. Its chest would be
+  the one exception to "no item chests in a branch" (§2b).
+- **The checks learn moves.** A secret must be out of reach at the fastest double jump and in reach with its move (`Reachable`, `LevelChecks`). How far Leap
+  goes with a double jump isn't measured. **Measure it first:** if it doesn't clear 17, Leap needs another kind of spot.
+- **On The Terraces** the golden chest's three hidden spots can be walked to today. They become ordinary detours, and new secrets get built.
+
 ## 3. Choosing what a run gets
 
 1. Layer 1 is Onboarding. The others are drawn from the pool without repeats. Layer 4 gets the hijack pass (§8).
-2. Three branches open per layer. Code filters first: only tools the party has, not the same three as last run, at least one building if the world has
+2. Three branches open per layer. Code filters first: not the same three as last run, at least one building if the world has
    any. Then the Director picks, or a weighted random without a model (AI_DIRECTOR §4). Today it is plain random (`layout/Wings.deal`).
 3. The seed picks chest spots, enemy mixes and the big chest's move.
 4. A game test deals many seeds and checks that every layer gets three branches that can be finished.
@@ -97,6 +148,21 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 - A branch's entrance stays shut until every party member stands in it. Ghosts count. Everyone sees **"Waiting for players 2/3"**.
 - The finale starts the same way.
 - The way back out of a branch is open to anyone.
+
+### 3b. Entrances (Proposed)
+
+**Today,** on The Terraces: six fixed entrances, three open. The Drop Tower and the Greenhouse stand on the map, the other four are fronts that take you to rooms out of sight.
+
+**james's idea** (2026-12-27, a question and not a decision): they like the branches built into the map, but not that those never change.
+
+| On the map | What is random |
+|---|---|
+| Two landmark plots | Each holds one of two buildings: the Drop Tower or another tower, the Greenhouse or another house |
+| A few general entrances | Which are open, and which hidden branch is behind each |
+
+- **It can be done.** `Wings.deal` already puts any hidden branch behind an entrance that isn't named after one, and `DropTower.build` and `Greenhouse.build` take a
+  position. New: two buildings that fit one plot, choosing one before the map is built, and general fronts whose sign shows what is behind them today.
+- **What it costs:** two buildings per plot instead of one, and fronts that no longer look like their branch.
 
 ## 4. Puzzle design rules
 
@@ -119,7 +185,7 @@ Every mechanic follows **introduce → practise → twist → exam**, and later 
 | Twist | A later room of the branch | The mechanic used in a way you did not expect (grapple an *enemy* to cross; reflect a shot onto a switch). |
 | Exam | The branch's boss | Can't be beaten without the branch's idea. Then the wool. |
 | Final | The layer's Guardian, in the main area | Draws on the branches the party finished (COMBAT §4). Always winnable without the third. |
-| Combine | Later layers | Branches may require older tools alongside their own, but only tools the party owns (§3). |
+| Carry on | Later layers | What carries over is moves and skill, never a tool. A later branch may use a move only if every party has it by then. |
 
 A branch *is* this table: its rooms are written in this order and never shuffled.
 
@@ -127,9 +193,8 @@ Rules that make this work with shuffled rooms:
 
 - **Double Jump is everyone's from the start.** Provisional until playtests settle it (ROADMAP §6), but build on it.
 - **Slam, Wall Kick and Leap** come from the big chest, one per layer, in random order (COMBAT §2.5). On layer 1 no branch may need one,
-  because any branch can be a party's first. Shortcuts and secrets may use them.
-- **Tools are found in branches and kept for the rest of the run.** A later branch may be easier with one. It may only need one if it is
-  offered solely to parties that have it.
+  because any branch can be a party's first. Shortcuts may use them, and secrets are built for them (§2d).
+- **Tools stay in the branch that teaches them** (**Decided**, COMBAT §2.7). Every branch starts from nothing and may be as odd as it likes.
 - **The Glider** is loot and never gates anything.
 - Projectile mechanics are taught the same way: a quiet room with one Spinner before any room mixes it with other enemies; one purple shot and a switch before reflection is ever needed under fire.
 - The hijacked layer assumes what the party owns and stops teaching. That contrast is part of the tone shift.
@@ -146,10 +211,12 @@ Rules that make this work with shuffled rooms:
 | Weight and plates | Pressure plates, Weight Cube, mobs as weights | *Hold the Door* |
 | Physics (tool-free) | Sable bodies anyone can use: push, stand on, tip over, balance (§5a) | *Seesaw*, *Swing Set* |
 | Physics (Tool Use) | Grab, carry, stack and throw loose objects (§5a) | *Stack Overflow*, *Hello, World* |
-| Hidden information | Phase Lens reveals a code written elsewhere in the layer | *The Redacted Room* |
+| Hidden information | Phase Lens reveals a code written elsewhere in the branch | *The Redacted Room* |
 | Traversal | Grapple anchors, wall kicks, timed platforms | *The Atrium* |
 | Sequence and sound | Note blocks play an order to repeat | *Call and Response* |
 | Observation | Two near-identical rooms, find the differences | *Diff* |
+| Line puzzles | Draw one line through every tile of a panel or a floor, no tile twice. Bigger ones are walked, with the tiles falling behind you | *Attention* |
+| Shapes that fit | Turn and push big pieces into the holes they belong in. One piece turns out to be a bridge, or a key seen from the side | *Square Peg* |
 | Escape room | Several small locks feeding one door, clues spread around | *The Waiting Room* |
 | Construction | Build Kit: break a fixed budget of marked blocks, build a route with them | *The Ascent* (exit high on the wall), *Bridge Budget* (exactly enough blocks to cross, if you don't waste any) |
 
@@ -190,8 +257,7 @@ body push it (we apply the impulse; Sable alone doesn't).
 | Twist | *Pull the Rug* | Yank the platform an enemy turret stands on into the void |
 | Exam | *Return to Sender* (capstone) | An elite that throws debris. Its weak point can only be hit by throwing the debris back. Holds the wool |
 
-Rooms combine Tool Use with older tools in later layers: grab a Charge Cell crate and throw it
-into a socket; Hookshot onto a platform you threw.
+Its branch may bring its own Charge Cells: grab one and throw it into a socket.
 
 Act 2 corrupts them: the Diff room has a third copy that lies, the note blocks play slightly wrong,
 a Layer 1 room is stamped upside down with the door on the ceiling.
@@ -202,8 +268,8 @@ a Layer 1 room is stamped upside down with the door on the ceiling.
 - Spawn markers are authored; the **Pacer** (plain code, AI doc §2) fills them from a threat budget
   set by layer, difficulty and party size, and times the waves by how the party is doing. Claude can
   bias the mix but not the budget.
-- **Supply spots,** not chests: ammo and healing on side routes and before the boss (§2b). In the main area, hide chests off the obvious route:
-  behind a waterfall, up a wall-kick ledge, under a floor. Exploring pays.
+- **Supply spots,** not chests: ammo and healing on side routes and before the boss (§2b). In the main area, put some chests off the obvious route,
+  behind a waterfall or round a corner, and the best ones in secrets (§2d). Exploring pays.
 - **Spawner Hall.** Instead of waves, 2–4 spawner constructs keep producing enemies until they are
   destroyed.
   - The doors don't lock, so pushing through is a choice.
@@ -241,7 +307,7 @@ Tool Use.
 
 - **The Exit (fake):** the largest, prettiest room in the game. Built to look like an ending.
 - **Wildcard rooms:** authored shells with a live AI element. Listed in the AI doc.
-- **Secret rooms:** cracked walls and Lens-only doors. Some unlock challenges or hold a bonus objective.
+- **Secret rooms:** §2d. Some unlock challenges or hold a bonus objective.
 - **Signs and books.** Hints, jokes and lore are vanilla signs and written books, CTM style. The text
   is authored and Claude may rephrase it in character, but it never gives a solution (rule 4).
 

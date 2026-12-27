@@ -35,6 +35,9 @@ the harder spots first.
 
 The **big chest** is something else and stays: free, opened by the first wool, and it grants Slam, Wall Kick or Leap.
 
+**After playtest two** the chests get their own models, two more kinds and secret spots: [CHESTS.md](CHESTS.md). This page describes what is built, and takes over the
+numbers once that is.
+
 ## The shop
 
 Three things float over their stands with name and price, so here you choose what you pay for: a passive (15), a weapon
