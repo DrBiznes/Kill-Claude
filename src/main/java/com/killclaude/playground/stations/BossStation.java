@@ -27,9 +27,9 @@ public final class BossStation extends BasicStation {
         // Its flowers teach the fight, so it is worth playing from the start.
         out.add(StationButton.command("greenhouse_whole", "The Greenhouse", "from its door", "killclaude run branch greenhouse"));
         // The finale's fight, each time with other lessons in it.
-        out.add(StationButton.command("finale_a", "The Tutorial 1", "hook, charge", "killclaude run boss finale_a"));
-        out.add(StationButton.command("finale_b", "The Tutorial 2", "coupling, crate", "killclaude run boss finale_b"));
-        out.add(StationButton.command("finale_c", "The Tutorial 3", "fall, water", "killclaude run boss finale_c"));
+        out.add(StationButton.command("finale_a", "The Tutorial 1", "light, sign", "killclaude run boss finale_a"));
+        out.add(StationButton.command("finale_b", "The Tutorial 2", "rails, crate", "killclaude run boss finale_b"));
+        out.add(StationButton.command("finale_c", "The Tutorial 3", "plate, wheel", "killclaude run boss finale_c"));
         return out;
     }
 
