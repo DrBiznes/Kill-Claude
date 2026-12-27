@@ -3,7 +3,7 @@
 Who lives in the new hub, what they say, and the menus you use with your hands (thread H3 of the big round). The places themselves are in [HUB.md](HUB.md) §2, the tone in [STORY.md](STORY.md) §2b.
 Claude's call unless marked. **Decided** (james, playtest three): "physical menus and npcs and stuff like the shop keepers but for different parts of the game", old Claudes with lines, "like gossip like other newer claudes say 3.5 halucinates a lot".
 
-**Status:** the lines are written, no code yet. Code starts when the hub's main places (PR 51) are in the combined build.
+**What stands:** slice 1, and the greeter and the scorekeeper from slice 2, on the new land in both versions. A robot has talked to everybody and mailed a letter with a made-up address. No person has, no real address has been tried, and neither have two players.
 
 ## 1. Rules
 
@@ -29,7 +29,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
 | Storage, trophies, museum, lighthouse, ranch, workshop | Storekeeper, curator and the others | Lines are written when their places are, so that they fit what is there |
 
-**Who is at the campfire changes** later: the three above are always there at first, and once the Old Town stands one of them swaps with a visitor from it now and then.
+**Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
 
 ## 3. How they talk
 
@@ -45,15 +45,15 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope." Nothing has happened yet.
 2. **Taking the envelope from the counter is the yes.** Only then does the world open to friends, which can't be undone until it is closed, and the game no longer pauses in menus. You hold a **letter** while they write the address, a few seconds. If the world is open already, the address is there at once.
-3. The letter then has the address on it. **Use it, and the address is copied.** The letter goes up the pipe, and you paste the address to your friend.
+3. The letter then shows the address. **Use it, and the address is copied.** The letter is gone, and you paste the address to your friend.
 4. When the friend arrives, the postmaster calls their name.
 
 - **Only the host can invite,** because the friends join the host's game. A guest gets a joke instead of a letter.
-- **Four slots behind the counter** show the party: a head for everyone who is here, an empty slot for each place left.
-- **No answer from the relay:** the letter comes back blank. Ring again to try again.
+- **On top of the pigeonholes** stands the party: a head for everyone who is here, an empty flower pot for each place left.
+- **No answer from the relay:** the letter stays blank. Clicking the envelopes again tries again.
 - **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4mc itself writes it in the host's own chat.)
 - **The address can change** when the relay hangs up. So `InviteLink.state()` and `address()` are read when the letter is used and never kept, and nothing is copied unless the state is `OPEN`.
-- **Not in the playground's save** (`Playground.owns`), like the pause menu's button. Its buttons show the postmaster with a made-up address.
+- **Not in the playground's save** (`Playground.owns`), like the pause menu's button. There the letter gets a made-up address and nothing is opened or copied.
 - **Not testable by robots:** a real address. They test the wait, the failure and the guest.
 - The pause menu and the lobby keep their buttons. All of them use the one `InviteLink`.
 
@@ -73,14 +73,25 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 
 ## 6. In code
 
-- Package `world/hub/people`, with its own `client` part. New files only.
-- `Resident` is the list of people: id, skin, level label, how far they walk, what they hold. Somebody appears when their label is in the level, so a new house brings its Claude by placing one.
-- Tests: every line's length, that numbers have no gaps, the forbidden name, that everybody who has a label has lines in both versions.
-- **For a run's save and the live director:** nothing. Nobody here is saved, and he doesn't play here.
+Package `world/hub/people`, with its own `client` part.
 
-## 7. The slices
+| Class | Job |
+|---|---|
+| `Resident` | The list of people: id, level label, how they look about, what they hold. Somebody appears where the level has their label, so a new house brings its Claude by placing one |
+| `ResidentEntity` | Greets, talks when clicked, picks the next line. Everything is said once before anything is said twice, and gossip is shared: what one has told, the next doesn't |
+| `Campfire` | The scenes and who says which line |
+| `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
+| `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
+| `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
+| `client/SpeechBubble` | The bubble, shared with the shopkeepers |
 
-1. Campfire and post office, with playground buttons.
-2. The greeter, the scorekeeper, and bubbles for those who came over from the old hub.
-3. The workbench with dials and levers, on a playground plot.
-4. The Old Town and the easter eggs, when their houses stand. Then the temperature.
+- **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes.
+- **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
+- **Trying it:** playground, board HUB PEOPLE: the campfire and the post office, before and after. The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
+- **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
+
+## 7. Still to come
+
+1. Bubbles for those who came over from the old hub.
+2. The workbench with dials and levers, on a playground plot.
+3. The Old Town and the easter eggs, when their houses stand. Then the temperature.

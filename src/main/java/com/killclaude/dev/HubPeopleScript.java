@@ -30,7 +30,11 @@ final class HubPeopleScript {
         for (boolean after : new boolean[] {false, true}) {
             String version = after ? "after" : "before";
             then(0, player -> player.setGameMode(GameType.ADVENTURE));
-            press(buttons, "people/fire_" + version, 600);
+            // A button's command waits until its chunk runs, so stand in front of it as a person does.
+            BlockPos front = buttons.get("people/fire_" + version).buttonPos();
+            PlaygroundSelfTest.view(60, front.getX() + 0.5, com.killclaude.world.Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+            press(buttons, "people/fire_" + version, 20);
+            arrive(120);
             then(80, player -> look(player, spot(player, "campfire")));
             then(5, player -> {
                 for (Resident who : Resident.ALL) if (who.label().startsWith("fire_")) check(find(player, who.id()) != null, who.id() + " is at the fire, " + version);
@@ -59,6 +63,17 @@ final class HubPeopleScript {
             portrait("scorekeeper");
             then(20, player -> com.killclaude.world.Playground.enter(player));
         }
+    }
+
+    /** The land is worked out and put down first, which takes a slow machine a while: looks again every second, this many times at most. */
+    private static void arrive(int tries) {
+        PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> again(player, tries)));
+    }
+
+    private static void again(ServerPlayer player, int tries) {
+        if (find(player, "sonnet45") != null) return;
+        if (tries == 0) check(false, "nobody came to the campfire");
+        else PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(20, p -> again(p, tries - 1)));
     }
 
     private static void check(boolean ok, String what) {
