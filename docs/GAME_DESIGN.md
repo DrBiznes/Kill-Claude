@@ -44,7 +44,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
-- **Paused by james, 2026-12-27.** Until it is built, Play lands in the playground.
+- **Paused by james until playtest two's feedback is in; then first in line (ROADMAP §3).** Until it is built, Play lands in the playground.
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
 - One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6.
 - You leave by quitting. Nothing holds you there.

@@ -189,7 +189,7 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 ## 6. The two hubs
 
-Described only; the build is paused. It is one place in two states, so each room is designed once.
+Described only; the build waits for playtest two (ROADMAP §3). It is one place in two states, so each room is designed once.
 
 - **What it is.** Claude's house, where requests arrive. They hang as cards on a wall, and each world you
   have visited has its card turned round to show a picture.

@@ -1,21 +1,24 @@
 # Roadmap
 
-The one place that says what is happening. Written 2026-12-27, during playtest one. The coordinator, or the thread that lands
+The one place that says what is happening. Written 2026-12-27, just after playtest one. The coordinator, or the thread that lands
 something, updates it in the same pull request.
 
 ## 1. Where we are
 
-james is in **playtest one**: the Plateau and Campus version of layer 1, as merged on 2026-12-25.
+**Playtest one is done** (2026-12-27): the Plateau and Campus version of layer 1. We are building the version for playtest two. Claude says when it is ready.
 
-**What it told us so far** (james, 2026-12-27)
+**What it told us** (james, 2026-12-27)
 
 | Liked | To change |
 |---|---|
-| "Pretty fun so far" | The main areas are "really not good right now": one new map, terrain first |
+| "It was a lot of fun" | The main areas are "really not good right now": one new map, terrain first |
 | How the branches play and are laid out | How they look: palettes, pillars, small flourishes |
 | The Hookshot branch, and the floor that goes at its end | The Hookshot itself: aim, momentum, a real model, a better crosshair |
 | | A boss of its own for every branch, "three times and you win" |
 | | Items come from chests you pay for in the main area, never from branches |
+| | No cool weapons turned up in the whole run |
+| | Magic needs a redo: far better spells and effects |
+| | Double jump went mostly unused. It should carry speed, like a bhop |
 | | The starting revolver uses ammo |
 | | No survival worlds: a total conversion with its own menu, hubs and invites |
 
@@ -35,9 +38,13 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Chests, money, shrines, difficulty | Not pushed yet | Started |
 | Hookshot | `claude/project-thread-wt9h55`, PR 11 | Ready for review |
 | Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
-| Hubs | `claude/project-thread-t4zze3` | **Paused by james** |
+| Magic, redone | Not pushed yet | Started. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
+| Double jump and momentum | Not pushed yet | Started |
+| Monument and wool pickups | Not pushed yet | Started |
+| Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
 
-**Ready for playtest two when** (Claude's call)
+**Ready for playtest two when** all of it plays together in one build. james agreed to the list on 2026-12-27: new main area, prettier branches, the first new
+boss, chests, magic and movement. The details are Claude's call.
 
 1. A run starts from a button, on the new map, with any three of the six branches, and ends in the finale.
 2. No item or weapon chest is left in a branch. Money comes in, chests in the main area take it.
@@ -45,19 +52,28 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 4. The Stargazer is in. A branch or finale whose boss isn't finished keeps its old wave fight, so nothing waits for the last model.
 5. The detail pass has been over the whole layer once.
 6. The game tests pass, robot runs finish clean, and someone has looked at screenshots of every space.
-7. The Plateau and the Campus are gone from the menu of buttons, so nobody plays the wrong one.
+7. The new magic is in, and Double Jump carries momentum and rewards chaining jumps.
+8. A run gives an exciting weapon early.
+9. The Plateau and the Campus are gone from the menu of buttons, so nobody plays the wrong one.
 
 ## 3. Next: after playtest two
 
-james wants larger orchestration and independent development from here. In this order (Claude's call):
+james wants larger orchestration and independent development from here. The order after step 1 is Claude's call.
 
-1. **Fix what playtest two says.** Always first.
+1. **Take in playtest two's feedback,** and then, before any new world, **finish these three** (**Decided**, james, 2026-12-27: "don't forget about them"):
+
+   | Finish | Where it is |
+   |---|---|
+   | **Multiplayer:** the invite lobby | PR 10 |
+   | **Total conversion:** menu, save, everything that still shows Minecraft | PR 7 |
+   | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
+
+   They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
 2. **A second world, and a run that crosses two layers.** Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
-3. **The hubs,** when james lifts the pause: one place in two states (STORY §6), built with the same method.
-4. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
-5. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
-   beside 2 to 4.
+3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+4. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
+   beside 2 and 3.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set, new
 enemy species. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
