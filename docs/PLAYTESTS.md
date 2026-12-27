@@ -32,7 +32,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 | james said | What was done | Now |
 |---|---|---|
-| "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | The land and the plan are built (HUB.md, PR 47), bare. Buildings, people and the rest come with the big round. The game still uses the old hub | **Open:** "Rebuild the hub world bigger" |
+| "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | The land is built, and its nine main places wait to be merged (PR 51). People, the mail tubes, the Old Town and the rest come with the big round. The game still uses the old hub | **Open:** "Rebuild the hub world bigger" |
 | The two hubs should be alike: "minor changes and griefing from grok like cracks showing but not obvious" | Part of the new hub | **Open:** the same |
 | The early Claudes should talk, as the shopkeepers do. Newer ones gossip that 3.5 hallucinates a lot; he says crazy conspiracy stuff, or Grok stuff in the first hub | Part of the new hub | **Open:** the same |
 | The dummies in the hub take knockback. They should stay in place | They stand still (`600c8ea`) | **Built**, after the build james is playing |

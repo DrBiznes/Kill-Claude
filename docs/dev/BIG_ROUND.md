@@ -82,9 +82,9 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | # | Thread | Starts | With whom outside the hub |
 |---|---|---|---|
 | H1 | **The land,** then integrator ("Rebuild the hub world bigger") | Land done. Then it takes in every piece and moves the game over | The trunk keeper |
-| H2a | **The places a game needs** | **First,** in wave 1. The game can move over once these stand | |
+| H2a | **The places a game needs** | **Built,** PR 51. The game can move over once these stand | |
 | H4 | **The mail tubes,** the paper plane later | Wave 1, in the playground first. Best before H2a builds the post office | 14: how one places something of our own making |
-| H3 | **People and physical menus** | When H2a has its rooms | "Explore multiplayer invites with e4mc" for the invitation |
+| H3 | **People and physical menus** | When PR 51 is in | "Explore multiplayer invites with e4mc" for the invitation |
 | H5 | **The subagents** | Its page goes to james first. Code only after their yes | 1, 2 and 15: how much they help, their code, what is saved. 3 for the models |
 | H2b | **The places for what you keep** | As places come free. Shells first, since the unlocks come after the round | 19 for the lighthouse's stats |
 | H2c | **The Old Town and the easter eggs** | Any time a place is free | |
