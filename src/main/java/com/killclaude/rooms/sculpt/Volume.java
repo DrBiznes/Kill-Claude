@@ -22,12 +22,17 @@ public final class Volume {
     // Shapes write in runs, so the last section is nearly always the next one too.
     private long lastKey = Long.MIN_VALUE;
     private BlockState @Nullable [] last;
+    /** What {@link #bounds} last worked out, until there is a new section. A run asks for it every tick. */
+    private volatile int @Nullable [] bounds;
 
     private BlockState @Nullable [] section(int x, int y, int z, boolean make) {
         long key = SectionPos.asLong(x >> 4, y >> 4, z >> 4);
         if (key == lastKey && last != null) return last;
         BlockState[] found = sections.get(key);
-        if (found == null && make) sections.put(key, found = new BlockState[4096]);
+        if (found == null && make) {
+            sections.put(key, found = new BlockState[4096]);
+            bounds = null;
+        }
         if (found != null) {
             lastKey = key;
             last = found;
@@ -97,6 +102,8 @@ public final class Volume {
 
     /** Block bounds of what was written, rounded out to whole sections: x0, y0, z0, x1, y1, z1 inclusive. */
     public int[] bounds() {
+        int[] known = bounds;
+        if (known != null) return known.clone();
         int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
         for (long key : sections.keySet()) {
             int x = SectionPos.x(key) << 4, y = SectionPos.y(key) << 4, z = SectionPos.z(key) << 4;
@@ -107,6 +114,7 @@ public final class Volume {
             b[4] = Math.max(b[4], y + 15);
             b[5] = Math.max(b[5], z + 15);
         }
+        bounds = b.clone();
         return b;
     }
 

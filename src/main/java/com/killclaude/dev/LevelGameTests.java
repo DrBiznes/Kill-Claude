@@ -136,6 +136,19 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** The size of a level is remembered, but not past the next block that makes it bigger. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void boundsFollowTheBlocks(GameTestHelper helper) {
+        com.killclaude.rooms.sculpt.Volume volume = new com.killclaude.rooms.sculpt.Volume();
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        volume.set(1, 1, 1, stone);
+        volume.bounds()[0] = -999;
+        helper.assertTrue(java.util.Arrays.equals(volume.bounds(), new int[] {0, 0, 0, 15, 15, 15}), "bounds of one section");
+        volume.set(-1, 40, 1, stone);
+        helper.assertTrue(java.util.Arrays.equals(volume.bounds(), new int[] {-16, 0, 0, 15, 47, 15}), "bounds after a second section");
+        helper.succeed();
+    }
+
     /** Water takes what is not solid, and some loot stands under water. */
     @GameTest(template = "empty", batch = BATCH)
     public static void waterLeavesLootAlone(GameTestHelper helper) {
