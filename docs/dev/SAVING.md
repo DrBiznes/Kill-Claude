@@ -45,3 +45,4 @@ replaces the old one, so a crash leaves a whole save. No backup is kept, because
 - Loot lying on the ground belongs to a player who paid for it. It has to go into the save, or quitting beside an open chest loses it.
 - A gun inside the Reroll Shrine is in nobody's pack for three seconds. No save is written during that time.
 - The Terraces' levels react to a placed wool (`onWool`) with an ambush and Claude's lines. Coming back needs the change without those.
+- A shop's `ShopPlan` (theme, the item put aside and for whom, extra lines) goes into a save part, not back to the seed: once the director fills it in, the seed no longer gives it. The shelf is stocked from the saved plan. Shopkeepers are placed at setup and need nothing.
