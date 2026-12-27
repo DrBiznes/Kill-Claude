@@ -40,7 +40,7 @@
 | `items` | Passive item registry, proc handlers |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: intensity, wave timing, pickup and loot rolls (AI_DIRECTOR §2). Plain code, no model calls |
-| `ai` | *Not built.* Providers, prompt builders, schemas (including Pacer knobs), budgets, fallbacks, memory, personas |
+| `ai` | *Not built.* Providers, prompt builders, the page he reads, his cards, checks, budgets, the stand-in, memory, personas |
 | `meta` | *Mostly not built.* Unlocks, challenges, per-player save data |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
@@ -209,20 +209,19 @@ for the next layer have to be found close to the origin (§5b).
 
 ## 7. AI integration (not built, except the Pacer)
 
-- All model calls run on a worker pool, never on the server tick thread. Hard timeouts (Voice 4 s, Director 15 s).
-- Director calls happen during natural pauses (layer transitions) and are requested early so the result is ready.
-- Every call has a rule-based fallback returning the same schema.
-- **The Pacer is not part of `ai`.** It lives in `director`, runs on the server tick (about once a
-  second), is seeded and deterministic, and never waits on a model. The model only writes knob
-  values, which `director` clamps (AI_DIRECTOR §2).
-- Token usage and estimated spend are tracked per run and written to a log for tuning.
+How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) (**Proposed**). What holds whatever the design:
+
+- Model calls run on their own threads, never on the server tick thread, with hard timeouts, and are asked for early.
+- Every answer has a rule-based stand-in with the same shape.
+- **The Pacer is not part of `ai`.** It lives in `director`, runs on the server tick, is seeded and deterministic, and never waits on a model.
+- `ai` imports the game, never the other way round.
 
 ## 8. Persistence
 
 | Data | Where |
 |---|---|
 | Unlocks, challenge progress, has-won flag | Player data attachment |
-| Claude's memory note per player | Server saved data (world folder) |
+| What Claude remembers about each player | Server saved data (world folder) |
 | Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
 | Hub inventory and state during a run | Player data attachment, flushed on write |
 | Active run state | Memory only; a server restart ends the run and returns players to the hub |

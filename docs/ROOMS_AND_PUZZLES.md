@@ -140,7 +140,7 @@ power up items that people can unlock. so we rely on those and we can place some
 
 1. Layer 1 is Onboarding. The others are drawn from the pool without repeats. Layer 4 gets the hijack pass (§8).
 2. Three branches open per layer. Code filters first: not the same three as last run, at least one building if the world has
-   any. Then the Director picks, or a weighted random without a model (AI_DIRECTOR §4). Today it is plain random (`layout/Wings.deal`).
+   any. Then the Director picks, or a weighted random without a model (AI_DIRECTOR §4 and dev/DIRECTOR_HARNESS §6). Today it is plain random (`layout/Wings.deal`).
 3. The seed picks chest spots, enemy mixes and the big chest's move.
 4. A game test deals many seeds and checks that every layer gets three branches that can be finished.
 
@@ -307,7 +307,7 @@ Tool Use.
 ## 7. Special rooms
 
 - **The Exit (fake):** the largest, prettiest room in the game. Built to look like an ending.
-- **Wildcard rooms:** authored shells with a live AI element. Listed in the AI doc.
+- **Wildcard rooms:** authored shells with a live AI element. Listed in AI_DIRECTOR §9.
 - **Secret rooms:** §2d. Some unlock challenges or hold a bonus objective.
 - **Signs and books.** Hints, jokes and lore are vanilla signs and written books, CTM style. The text
   is authored and Claude may rephrase it in character, but it never gives a solution (rule 4).
