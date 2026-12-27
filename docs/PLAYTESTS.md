@@ -16,14 +16,15 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 ## Playtest three, 2026-12-27, going on
 
-**Builds:** `3c4267a` first. An updated one is being put together. On james's PC with Sodium, Atmospherics, Camera Overhaul and Diorama.
+**Builds:** `3c4267a` first, then `8724249`. On james's PC with Sodium, Atmospherics, Camera Overhaul and Diorama.
 **New to james in it:** both hubs, our own UI, the minimap, the chairlift, stacking and worn items, the canteen, the split double jump, The Tutorial, playground v2.
+**Added in the second build:** redrawn item icons, inviting friends in the hub, coming back after a lost connection, and the live director as a watcher (off until it is switched on at the CLAUDE board).
 
 | james said | What was done | Now |
 |---|---|---|
-| "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Waiting**, on `claude/project-thread-hid698` |
+| "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Built**, in the second build |
 
-Found on the way, not by james: quitting a world could hang for good at "Saving world" (`9ab6e95`, same branch, **Waiting**). Atmospherics' lens flare fails to load on their PC; nobody has seen what that looks like.
+Found on the way, not by james: quitting a world could hang for good at "Saving world" (`9ab6e95`, **built**, in the second build). Atmospherics' lens flare fails to load on their PC; nobody has seen what that looks like.
 
 **No word yet** on anything else in this build.
 
@@ -49,7 +50,7 @@ They got stuck at the bell. Whether they then played the last fight, they didn't
 | The way to the finale is "covered in water still was it supposed to drain?" | It drains when the bell is rung, and nothing said so. Now the wool's message and the bell itself do. The second ring also did nothing from the tower side (`6bed2f7`) | **Built** |
 | The tracker bar should work from further away, point to the monument while you hold a wool, and leave out finished branches | Its goals follow what you hold and what is done, in the new style (PR 30, HUD_AND_UI §2a) | **Built** |
 | A UI of our own: no item messages in the action bar, boss and wave bars, party health, a player list with builds, something useful for the crafting grid, the difficulty, a new Token | PR 30, and the Token in PR 32. The list, the bars and the faces are in [HUD_AND_UI.md](HUD_AND_UI.md) | **Built** |
-| All items redrawn to match | PR 35 | **Waiting** |
+| All items redrawn to match | PR 35 | **Built** |
 | A minimap, from Diorama, with a view for underground | `d568e2d` | **Built** |
 | Spell effects are "overly detailed too high resolution" | Redrawn at 16 pixels a block (PR 33) | **Built** |
 | Passive items should show on the player | PR 27 | **Built** |
