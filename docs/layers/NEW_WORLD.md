@@ -44,7 +44,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 ## 3. What waits for The Sandbox
 
-james plays The Sandbox whole before a world is handed out (**Decided**). What comes out of that playtest goes **here**, and the two briefs get changed where it matters.
+Both worlds go out now, up to their land, and stop there for james. The Sandbox hasn't been played whole yet. What comes out of that playtest goes **here**, and the two briefs get changed where it matters.
 
 | Open until then | What the drafts assume |
 |---|---|
@@ -57,4 +57,4 @@ james plays The Sandbox whole before a world is handed out (**Decided**). What c
 
 **What james said:** *nothing yet.*
 
-**Doesn't wait for it:** The Rink and Finders Keepers (BRANCH_JOBS, J1 and J2). They need no second layer. Whether one goes out earlier is james's to say.
+**Doesn't wait for it:** The Rink and Finders Keepers (BRANCH_JOBS, J1 and J2). They need no second layer.

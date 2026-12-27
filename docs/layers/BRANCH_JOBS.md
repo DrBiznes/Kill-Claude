@@ -1,6 +1,6 @@
 # Branch jobs
 
-**DRAFT. Nothing here goes out** until james has played The Sandbox whole. james: "i think we could also have gemini work on combat branches unique and procedural system too" (2026-12-27).
+**J1's first two rooms are built** (PR 107). J1 goes on with Cold Storage, J2 goes with The Cache: whoever leads that world builds it. **J3 and J4 are drafts** and wait until james has played The Sandbox whole. james: "i think we could also have gemini work on combat branches unique and procedural system too" (2026-12-27).
 Which jobs there are and what is in them is **Claude's call**.
 
 Each row is a job for one agent, without the rest of its world. It is finished when it can be played from the playground. Its door in a world comes later, once james likes it. Rules, checks and pull requests: [../dev/OTHER_AGENTS.md](../dev/OTHER_AGENTS.md).

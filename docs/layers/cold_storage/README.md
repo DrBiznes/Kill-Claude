@@ -332,7 +332,7 @@ Curling stones, chandeliers and floes are blocks. Something else needed? OTHER_A
 
 How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
-1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? **Stop here until james has tried it.**
+1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.* james tries it while the land is built; nothing after step 2 starts before that.
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above. **Stop until james has seen it.**
 3. The sled run's points, checked with `Rut`, on the land.
 4. The main area: ship, entrances, shop, hut, shrines, monument, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
