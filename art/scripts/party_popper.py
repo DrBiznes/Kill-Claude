@@ -82,7 +82,7 @@ def popper():
             [Cube((-12,51.02,-7),(24,0,14),'cream',{'up':inside},['up']),Cube((-7,51.04,-12),(14,0,24),'cream',{'up':inside},['up']),Cube((-10,51.06,-10),(20,0,20),'cream',{'up':inside},['up']),
             # The label with the face on it.
             Cube((-10,26,-14.5),(20,11,4),'cream',{'north':lambda im:im.paste(CREAM[3],(0,0,*im.size))}),Cube((-8,24,-14.45),(16,15,4),'cream',{'north':lambda im:im.paste(CREAM[3],(0,0,*im.size))})]),
-        Bone('cheeks','body',(0,29,-14.5),[Cube((x,27,-15.5),(4,4,2),'blush') for x in(-10,6)]),
+        Bone('cheeks','body',(0,29,-14.5),[Cube((x,27,-15.5),(4,4,2),'blush') for x in(-10.1,6.1)]),
         face('face',HOLD),face('face_push',PUSH),face('face_dizzy',DIZZY),face('face_glad',GLAD),
         Bone('streamers','body',(0,50,0),ribbons),
         *[Bone(f'bit_{i}','body',(x,44,z),[Cube((x-1.5,42.5,z-.5),(3,3,1),m)]) for i,(m,x,z) in enumerate(BITS,1)],
@@ -120,8 +120,20 @@ def arms(*k): l,r=both(k); return {'arm_left':l,'arm_right':r}
 def clamps(*k):   # (time, degrees outward)
     return {'box_1a':{'rotation':[(t,(0,0,a),*e) for t,a,*e in k]},'box_1b':{'rotation':[(t,(0,0,-a),*e) for t,a,*e in k]}}
 def lid(rot,pos): return {'box_2':{'rotation':list(rot),'position':list(pos)}}
-def puff(*k): return {'cheeks':{'scale':[(t,(s,s,s),*e) for t,s,*e in k]}}
+def puff(*k): return {'cheeks':{'scale':[(t,(1+.35*(s-1) if s>1 else s,s,s),*e) for t,s,*e in k]}}
 def tail(*k): return {'string':{'rotation':[(t,(x,0,z),*e) for t,x,z,*e in k]}}
+def grip(*k):
+    """The right hand holds the string at a point behind the tube: keys (time, point, ease) for the arm and the string."""
+    off=(0,-3,6); arm={c:[] for c in CH}; line={'rotation':[],'scale':[]}
+    def aim(a,b):   # turns what hangs straight down from a so that it points at b
+        d=[q-p for p,q in zip(a,b)]; n=math.sqrt(sum(q*q for q in d)); d=[q/n for q in d]
+        return (round(math.degrees(math.asin(-d[2])),2),0,round(math.degrees(math.atan2(d[0],-d[1])),2)),n
+    for t,at,*e in k:
+        rot,n=aim((14,35+off[1],off[2]),at); arm['rotation'].append((t,(rot[0],0,-rot[2]),*e)); arm['position'].append((t,off,*e)); arm['scale'].append((t,(1,round(n/14,3),1),*e))
+        rot,n=aim((0,26,11),at); line['rotation'].append((t,rot,*e)); line['scale'].append((t,(1,round(.6+n/25,3),1),*e))
+    return arm,line
+CH=('rotation','position','scale')
+PULL=(6,24.4,22)
 SIT_B=(0,-7.5,0); LIE=(90,0,-9); LEG=(0,-7.5,0)      # sitting on the floor, legs straight out in front
 AJAR=((24,0,0),(0,4,8))                              # the lid pushed up and back
 def popper_anims():
@@ -131,6 +143,12 @@ def popper_anims():
     shake=lambda a,b,n,amp:[(round(a+.05*i,2),(-1)**i*amp(i/n)) for i in range(1,n)]
     crouch=lambda *k: {n:{'position':[(t,(0,-10*(1-s),0),*e) for t,s,*e in k],'scale':[(t,(1+.25*(1-s),s,1+.25*(1-s)),*e) for t,s,*e in k]} for n in('leg_left','leg_right')}
     tense=[(round(.3+.05*i,2),(0,0,(-1)**i*(.5+.1*i))) for i in range(1,12)]
+    # Reaches round, takes hold, and pulls twice.
+    PULLS=grip((.25,(3,25,16),S),(.35,(4,25,18),S),(.6,(3.5,25,17.3)),(.75,(5,24.6,20),OUT),(1,PULL,OUT),(1.1,PULL))
+    first=((0,0,-6),Z,ON),((0,0,-4),None,ON)
+    for part,(rot,pos,sc) in zip(PULLS,first):
+        for c,v in(('rotation',rot),('position',pos),('scale',sc)):
+            if v is not None: part[c].insert(0,(0,v))
     out={
      # It breathes, and holds it. Once every time round, it nearly doesn't.
      'idle':(3,'loop',{**tr(body=([(0,Z),(1.5,(1.5,0,0),S),(1.9,(-2,0,0),S),(1.95,(-2,0,2)),(2,(-2,0,-2)),(2.05,(-2,0,2)),(2.1,(-2,0,-1)),(2.3,Z,S),(3,Z)],None,[(0,ON),(.75,(1.02,.985,1.02),S),(1.5,ON,S),(1.9,(1.07,.97,1.07),S),(2.1,(1.08,.96,1.08)),(2.3,(.98,1.02,.98),S),(2.6,ON,S),(3,ON)])),
@@ -166,13 +184,13 @@ def popper_anims():
         **puff((0,1.75),(.15,.8,Q),(.6,1,S)),**tail((0,-36,0),(.15,20,0,Q),(.35,50,0,S),(.6,0,-4,S)),**mask(.6,('face_push',0),('face',.45))}),
      # Leans back and winds itself up by its own string. It swells from the bottom.
      'telegraph_mortar':(1.1,'hold',{**{n:{'rotation':hold(Z,0,1.1)} for n in('leg_left','leg_right')},**tr(body=([(0,Z),(.35,(8,0,0),OUT),(.6,(7,0,0)),(.75,(15,0,0),OUT),(.85,(14,0,0)),(1,(20,0,0),OUT),(1.1,(20,0,0))],None,[(0,ON),(.35,(1.05,.97,1.05),S),(.6,(1.03,.98,1.03),S),(.75,(1.1,.94,1.1),S),(1,(1.16,.9,1.16),S),(1.1,(1.17,.9,1.17))])),
-        'arm_right':{'rotation':[(0,(0,0,-6)),(.25,(-55,30,-10),S),(.35,(-62,34,-4)),(.6,(-58,34,-4)),(.75,(-78,38,-4),OUT),(1,(-92,40,-4),OUT),(1.1,(-92,40,-4))]},'arm_left':{'rotation':[(0,(0,0,6)),(.35,(35,0,30),S),(1,(60,0,42),S),(1.1,(60,0,42))]},
-        'string':{'rotation':[(0,(0,0,-4)),(.25,(-30,0,10),S),(.6,(-34,0,10)),(.75,(-54,0,12),OUT),(1,(-70,0,12),OUT),(1.1,(-70,0,12))],'scale':[(0,ON),(.25,ON),(.35,(.9,1.12,.9),S),(.6,(.92,1.08,.92)),(.75,(.85,1.25,.85),OUT),(1,(.8,1.4,.8),OUT),(1.1,(.8,1.4,.8))]},
+        'arm_right':PULLS[0],'arm_left':{'rotation':[(0,(0,0,6)),(.35,(35,0,30),S),(1,(60,0,42),S),(1.1,(60,0,42))]},
+        'string':PULLS[1],
         **lid([(0,Z),(.75,Z),(.8,(2,0,2)),(.85,(-2,0,-2)),(.9,(2,0,-2)),(.95,(-2,0,2)),(1,(2,0,2)),(1.05,(-2,0,-2)),(1.1,Z)],[(0,Z),(.75,Z),(1.1,(0,1.5,0))]),**clamps((0,0),(.75,0),(1.1,6)),**puff((0,1),(.35,1.25,S),(.6,1.2),(.75,1.5,S),(1,1.8,S),(1.1,1.8)),**mask(1.1,('face',0),('face_push',.3))}),
      # Lets go: the lid flies up on its hinge at 0.15 s and claps shut again.
      'attack_mortar':(.6,'once',{**{n:{'rotation':hold(Z,0,.6)} for n in('leg_left','leg_right')},**tr(body=([(0,(20,0,0)),(.15,(-5,0,0),Q),(.25,(-8,0,0),S),(.45,(3,0,0),S),(.6,Z,S)],None,[(0,(1.17,.9,1.17)),(.1,(.92,1.16,.92),Q),(.15,(1.12,.84,1.12)),(.3,(.97,1.05,.97),S),(.45,(1.05,.95,1.05),S),(.6,ON,S)])),
-        'arm_right':{'rotation':[(0,(-92,40,-4)),(.15,(40,0,-50),Q),(.6,(0,0,-6),S)]},'arm_left':{'rotation':[(0,(60,0,42)),(.15,(30,0,70),Q),(.6,(0,0,6),S)]},
-        'string':{'rotation':[(0,(-70,0,12)),(.15,(35,0,0),Q),(.35,(-14,0,-4),S),(.6,(0,0,-4),S)],'scale':[(0,(.8,1.4,.8)),(.1,ON,Q),(.6,ON)]},
+        'arm_right':{'rotation':[(0,PULLS[0]['rotation'][-1][1]),(.15,(40,0,-50),Q),(.6,(0,0,-6),S)],'position':[(0,PULLS[0]['position'][-1][1]),(.15,Z,Q),(.6,Z)],'scale':[(0,PULLS[0]['scale'][-1][1]),(.15,ON,Q),(.6,ON)]},'arm_left':{'rotation':[(0,(60,0,42)),(.15,(30,0,70),Q),(.6,(0,0,6),S)]},
+        'string':{'rotation':[(0,PULLS[1]['rotation'][-1][1]),(.15,(35,0,0),Q),(.35,(-14,0,-4),S),(.6,(0,0,-4),S)],'scale':[(0,PULLS[1]['scale'][-1][1]),(.1,ON,Q),(.6,ON)]},
         **lid([(0,Z),(.1,Z),(.15,(48,0,0),Q),(.3,(56,0,0),S),(.45,Z,IN),(.6,Z)],[(0,(0,1.5,0)),(.1,(0,1.5,0)),(.15,(0,12,13),Q),(.3,(0,12,14),S),(.45,Z,IN),(.6,Z)]),**clamps((0,6),(.1,6),(.15,34,Q),(.3,34),(.45,0,IN),(.6,0)),
         'streamers':{'scale':[(0,ON),(.1,ON),(.2,(1.15,1.7,1.15),Q),(.35,(1.05,1.3,1.05),S),(.45,ON,IN),(.6,ON)]},**puff((0,1.8),(.1,.7,Q),(.6,1,S)),**mask(.6,('face_push',0),('face',.45))}),
      'strain':(1,'loop',{**tr(body=([(0,Z),*[(round(.1*i,2),(0,0,(-1)**i*1.2)) for i in range(1,10)],(1,Z)],None,wag(1,(1.05,.96,1.05),(1.1,.93,1.1)))),**puff((0,1.4),(.5,1.6,S),(1,1.4,S)),**arms((0,(150,0,-6)),(1,(150,0,-6))),**mask(1,('face_push',0))}),
@@ -181,7 +199,7 @@ def popper_anims():
      'stunned':(2,'loop',{**legs_out(0,2),**tr(body=([(0,(8,0,-6)),(.5,(11,0,0),S),(1,(8,0,6),S),(1.5,(5,0,0),S),(2,(8,0,-6),S)],hold(SIT_B,0,2),[(0,ON),(.5,(1.03,.97,1.03),S),(1,ON,S),(1.5,(1.03,.97,1.03),S),(2,ON,S)])),
         **lid([(0,AJAR[0]),(.5,(26,0,3),S),(1,AJAR[0],S),(1.5,(26,0,-3),S),(2,AJAR[0],S)],hold(AJAR[1],0,2)),**clamps((0,24),(1,21,S),(2,24,S)),'streamers':{'scale':wag(2,(1,1.15,1),(1,1.3,1))},
         **arms((0,(10,0,-16)),(1,(14,0,-20),S),(2,(10,0,-16),S)),**puff((0,.85),(1,.95,S),(2,.85,S)),**tail((0,-72,-8),(1,-72,8,S),(2,-72,-8,S)),**mask(2,('face_dizzy',0))}),
-     'break':(1.5,'once',{**tr(body=([(0,(8,0,-6)),*[(t,(8,0,v)) for t,v in shake(0,.8,16,lambda q:2+6*q)],(.8,(4,0,0)),(.95,(-6,0,0),S),(1,(6,0,0),Q),(1.3,(-3,0,0),S),(1.5,Z,S)],[(0,SIT_B),(.8,SIT_B),(.95,(0,-10,0),S),(1.1,(0,9,0),Q),(1.3,Z,IN),(1.5,Z)],[(0,ON),(.8,(1.1,.92,1.1),S),(.95,(1.2,.8,1.2),S),(1,(.84,1.22,.84),Q),(1.15,(.97,1.05,.97),S),(1.3,(1.12,.88,1.12),IN),(1.5,ON,S)])),
+     'break':(1.5,'once',{**tr(body=([(0,(8,0,-6)),*[(t,(8,0,v)) for t,v in shake(0,.8,16,lambda q:2+6*q)],(.8,(4,0,0)),(.95,(-6,0,0),S),(1,(6,0,0),Q),(1.3,(-3,0,0),S),(1.5,Z,S)],[(0,SIT_B),(.8,SIT_B),(.95,(0,-6,0),S),(1.1,(0,9,0),Q),(1.3,Z,IN),(1.5,Z)],[(0,ON),(.8,(1.1,.92,1.1),S),(.95,(1.2,.8,1.2),S),(1,(.84,1.22,.84),Q),(1.15,(.97,1.05,.97),S),(1.3,(1.12,.88,1.12),IN),(1.5,ON,S)])),
         **dict(zip(('leg_left','leg_right'),both([(0,LIE),(.95,LIE),(1.1,(30,0,0),Q),(1.3,Z,IN),(1.5,Z)],[(0,LEG),(.95,LEG),(1.1,(0,9,0),Q),(1.3,Z,IN),(1.5,Z)]))),
         **lid([(0,AJAR[0]),(.8,(12,0,0),S),(.95,Z,S),(1,(20,0,-8),Q),(1.15,(8,0,4),S),(1.3,Z,IN),(1.5,Z)],[(0,AJAR[1]),(.8,(0,3,3),S),(.95,Z,S),(1,(0,10,2),Q),(1.15,(0,9,1),S),(1.3,Z,IN),(1.5,Z)]),**clamps((0,24),(.8,14,S),(.95,0,S),(1,40,Q),(1.15,36),(1.3,0,IN),(1.5,0)),
         'streamers':{'scale':[(0,(1,1.15,1)),(.95,ON,S),(1.05,(1.2,2,1.2),Q),(1.3,ON,IN),(1.5,ON)]},**arms((0,(10,0,-16)),(.8,(50,0,10),S),(.95,(56,0,16),S),(1.05,(20,0,-120),Q),(1.3,(0,0,-30),S),(1.5,(0,0,-6),S)),**puff((0,.85),(.8,1.7,S),(.95,1.9),(1,.7,Q),(1.5,1,S)),
@@ -203,7 +221,7 @@ def popper_anims():
         **tail((0,0,-4),(.6,40,0,Q),(1,-15,0,S),(1.4,5,0,S),(3,0,-4,S)),**mask(3,('face_push',0),('face_glad',.65),('face',1.3),('face_glad',2.2))}),
      'happy':(4,'loop',{**{f'bit_{i}':{'scale':hold(OFF,0,4)} for i in range(1,len(BITS)+1)},**tr(body=([(0,Z),(1,(0,0,7),S),(2,Z,S),(3,(0,0,-7),S),(4,Z,S)],[(0,Z),(1,(0,.6,0),S),(2,Z,S),(3,(0,.6,0),S),(4,Z,S)],[(0,THIN),(1,(.92,1.03,.92),S),(2,THIN,S),(3,(.92,1.03,.92),S),(4,THIN,S)])),
         # Four claps, then a wait, twice over.
-        **arms((0,(0,0,-8)),(.4,(80,0,-12),S),*[(round(.5+.15*i,2),(76,42 if i%2 else 4,0),S) for i in range(8)],(1.9,(0,0,-8),S),(2.4,(80,0,-12),S),*[(round(2.5+.15*i,2),(76,42 if i%2 else 4,0),S) for i in range(8)],(3.9,(0,0,-8),S),(4,(0,0,-8))),
+        **arms((0,(0,0,-8)),(.4,(80,0,-12),S),*[(round(.5+.15*i,2),(76,47 if i%2 else 4,0),S) for i in range(8)],(1.9,(0,0,-8),S),(2.4,(80,0,-12),S),*[(round(2.5+.15*i,2),(76,47 if i%2 else 4,0),S) for i in range(8)],(3.9,(0,0,-8),S),(4,(0,0,-8))),
         'streamers':{'rotation':[(0,Z),(1,(0,8,-6),S),(3,(0,-8,6),S),(4,Z,S)],'scale':wag(4,(1.2,1.6,1.2),(1.25,1.8,1.25))},**puff((0,1.05),(2,1.12,S),(4,1.05,S)),**tail((0,0,-4),(1,0,-14,S),(3,0,10,S),(4,0,-4,S)),**mask(4,('face_glad',0))}),
      'death':(.6,'hold',{**SW((0,ON),(.1,(1.08,)*3,Q),(.6,OFF,IN)),**mask(.6,('face_dizzy',0))}),
     }
