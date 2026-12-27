@@ -286,7 +286,7 @@ james: few, and shared between layers (ENEMIES). Eight from the list, two of its
 | **Drift** | `GROUND` `FODDER` `CHARGER` `LAUNCHABLE` | 2 | 14 | A tin penguin. Locks a line for 0.8 s, drops on its belly and slides 12, off a wall once. Then it lies there for 1.5 s. 2.4 | Step aside. Hit it while it slides and it goes the other way, into its friends |
 | **Cold Start** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands frozen in a block of ice, and you can see it. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, 3, and is slow for its first 3 s | Wake it when you want to. Or push it, block and all, into the others |
 
-They belong to "Add new enemies for the next layers". Until they are there, a Scraper and a Token stand in.
+Built, on borrowed models (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LISTS`.
 
 ## 8. Models Claude makes
 
@@ -355,6 +355,8 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 5. **The ship hardly tilts.** 7 degrees is about 5 blocks from one side of the deck to the other.
 
 **Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: built (`client/NightSky`). It hangs over this map only, and `scripts/cloud-client.sh roomShots -Proom=level:cold_storage` shows it. Seen there: paths and doors can be found by their lamps, and the stripes of the glacier are still busy at night.
+
+**If you rework `IceSliding`,** keep its check for `KcEnemy.slidesByItself`: Drift and a frozen Cold Start move on ice in their own way.
 
 **Then,** once james has walked the land: step 3. Don't start it before.
 

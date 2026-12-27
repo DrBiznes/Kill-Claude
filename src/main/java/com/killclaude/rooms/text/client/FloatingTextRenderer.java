@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Draws floating text in a {@link FloatingBox}. */
+/** Draws floating text in a {@link FloatingBox}, or as the bubbles of a {@link ChatBubbles}. */
 public final class FloatingTextRenderer implements BlockEntityRenderer<FloatingTextEntity> {
     /** It fades out over the last blocks. */
     private static final double FADE_FROM = 16, GONE = 20;
@@ -39,15 +39,22 @@ public final class FloatingTextRenderer implements BlockEntityRenderer<FloatingT
         double far = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(Vec3.atLowerCornerWithOffset(text.getBlockPos(), 0.5, MIDDLE, 0.5));
         float alpha = FloatingBox.alpha(far, FADE_FROM, GONE);
         if (alpha == 0) return;
+        if (text.chat()) {
+            pose.pushPose();
+            pose.translate(0.5, MIDDLE, 0.5);
+            ChatBubbles.draw(font, text, pose, buffers, far, alpha);
+            pose.popPose();
+            return;
+        }
         List<Component> lines = text.lines();
         while (!lines.isEmpty() && lines.getLast().getString().isEmpty()) lines.removeLast();
         if (lines.isEmpty()) return;
         int wide = 0;
         for (Component line : lines) wide = Math.max(wide, font.width(line));
-        int h = lines.size() * LINE - 1 + PAD_Y * 2, ink = FloatingBox.fade(text.paper() ? Ui.SLATE : Ui.IVORY, alpha);
+        int h = lines.size() * LINE - 1 + PAD_Y * 2, ink = FloatingBox.fade(Ui.IVORY, alpha);
         pose.pushPose();
         pose.translate(0.5, MIDDLE, 0.5);
-        FloatingBox.draw(pose, buffers, far, wide / 2 + PAD_X, -h / 2f, h, text.paper(), alpha, at -> {
+        FloatingBox.draw(pose, buffers, far, wide / 2 + PAD_X, -h / 2f, h, alpha, at -> {
             for (int i = 0; i < lines.size(); i++) FloatingBox.write(font, lines.get(i), -font.width(lines.get(i)) / 2f, PAD_Y + i * LINE, ink, at, buffers);
         });
         pose.popPose();
@@ -55,7 +62,7 @@ public final class FloatingTextRenderer implements BlockEntityRenderer<FloatingT
 
     @Override
     public AABB getRenderBoundingBox(FloatingTextEntity text) {
-        return new AABB(text.getBlockPos()).inflate(3, 1.5, 3);
+        return new AABB(text.getBlockPos()).inflate(3, 2, 3);
     }
 
     @Override

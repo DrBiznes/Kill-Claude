@@ -101,7 +101,7 @@ final class LiveFights {
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, new Cast.Home(run.layer(), run.world().id()), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
 
@@ -205,7 +205,7 @@ final class LiveFights {
         for (String door : fight.opens()) live.openDoor(door);
         live.chests().appearAfter(fight.id());
         if (fight.onClear() != null) fight.onClear().accept(live);
-        run.roomCleared(live, here);
+        run.roomCleared(!place(battle).equals(run.hub().site.id), here);
     }
 
     /** The fights someone at this spot is part of: the ones whose bar they see. */

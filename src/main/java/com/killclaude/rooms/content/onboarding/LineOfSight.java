@@ -166,7 +166,6 @@ public final class LineOfSight {
         site.hook("mast", Site.mid(-4, 9, 137), new BlockPos(-10, 9, 148), new BlockPos(-10, 14, 150));
         site.hook("mast_on", Site.mid(-8, 9, 152), new BlockPos(0, 9, 166), new BlockPos(0, 16, 167));
         site.supply("moving", 15, 9, 170, Direction.WEST, SupplyKind.MONEY);
-        s.text(4, 9, 133, "killclaude.sign.hook_moving", 4);
         site.fights.add(new Site.Fight("moving", box(-17, 9, 164, 17, 13, 176), List.of(), List.of(), List.of(ground(-11, 9, 172), ground(10, 9, 174), air(-9, 17, 152), air(10, 18, 156)), 9, 2,
                 false, null, null));
         Props.telescope(s, 12, 9, 132, Direction.EAST);
@@ -183,7 +182,7 @@ public final class LineOfSight {
         Halls.platform(s, hall, Sdf.box(-24, 22, 226, 24, 22, 238), 23);
         StargazerArena.build(site, s);
         site.supply("exam", 9, 23, 230, Direction.WEST);
-        s.text(4, 9, 190, "killclaude.sign.hook_exam", 4);
+        s.chat(4, 9, 190, "killclaude.sign.hook_exam");
         site.pits.add(box(-24, -20, 186, 24, 3, 238));
     }
 }

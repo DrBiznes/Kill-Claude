@@ -3,7 +3,7 @@
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 **Decided** (james, 2026-12-27): the design as a whole, after one round of changes. **Every number is a first guess.** The code is `subagent`; its numbers are in `SubagentTuning` and the table below, change both together.
 
-**Built, awaiting playtest:** all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
+**Built, awaiting playtest:** the ranch, keeping them between runs, all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
 
 ## 1. What they are
 
@@ -65,16 +65,20 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 On the main island (**Decided**, james), HUB §2a's plot `ranch`. Up to twelve run around in their clothes, the rest nap in the barn. There are a ball, a barrel and a seesaw for them (GAME_DESIGN §1b).
 They greet you with a report. Click one to take it along or send it home, without a menu. The rancher is a Claude. Everybody sees their own at the ranch, and the ones that follow the others.
 
+- **Those at home exist only in their owner's game** (`client/RanchLife`), and so do the toys, the album and the paint. The server learns of a click and makes the one that comes along.
+- **Toys:** walk into the ball to kick it. Two ride the seesaw, and whoever sits at the other end flies when you step on it. One runs on top of the rolling barrel. Nothing of it can be broken or pushed out.
+- **The album** is a board of faces, one for each kind in each skin. A question mark is one you don't have.
+- **Paint:** click a pot with one along, and it is painted. The same pot again washes it off. An empty pot says how it is earned.
+- **Nobody can find one yet** outside the playground, so the real ranch is empty until step 4.
+
 **What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, paint, album, toys, postcards and errands.
 In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who is knocked out, and what Carry holds. Only the last exists so far (save part `subagents`): whoever comes back finds it in their pack.
 
 ## 7. How it gets built
 
-1. Fetch, Carry, Distract and the Scout. **Built.** For now one is called from the playground's board, goes along everywhere, also into a run, and is forgotten when the game closes.
+1. Fetch, Carry, Distract and the Scout. **Built.** The playground's board also lends one that you don't own; that one is forgotten when the game closes.
 2. Torch, Rocket, Wizard and Medic. **Built.**
-3. The ranch, the skins, and keeping them. **Paused half done** (2026-12-27, james: save usage). The code is a patch in the project's shared files, `subagents/ranch-wip/ranch.patch`, for `git am`. It compiles and has never been run.
-   - **In it:** the profile part (`Herd`), taking one along and painting it (`Ranch`), the place (`HubRanch`), and in the player's own game those at home, their toys, the album and the pots (`client/Ranch*`).
-   - **Missing:** every line of text (`killclaude.ranch.*`, `killclaude.subagent.line.home`), the rancher (a `Resident` at the label `rancher`, two skins, lines), a playground board that fills the copy of a profile, tests, `levelViews` of both hubs, a robot and pictures.
+3. The ranch, the skins, and keeping them. **Built:** the profile part is `Herd`, the place `HubRanch`, the server's side `Ranch`.
 4. Finding one in a run.
 5. Errands and clothes.
 
@@ -83,4 +87,4 @@ In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who
 - **A new kind** is one line in `SubagentKind`, a `Job`, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
 - **The model** comes from `art/scripts/subagents.py`, which paints the skins and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
-- **Tests:** `SubagentGameTests`, and `KC_SELFTEST_ONLY=subagents` for a real client.
+- **Tests:** `SubagentGameTests`, `RanchGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents` and `ranch`.

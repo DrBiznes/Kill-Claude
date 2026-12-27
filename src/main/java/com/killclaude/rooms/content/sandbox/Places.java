@@ -147,7 +147,7 @@ final class Places {
         site.shrine = new BlockPos(px, f + 1, pz);
         s.set(px, f + 1, pz, Halls.shrine());
         BlockPos note = p.at(1, 0, 3);
-        s.text(note.getX(), note.getY(), note.getZ(), "killclaude.sign.shrine", 3);
+        s.sign(note.getX(), note.getY(), note.getZ(), p.faces(), "killclaude.sign.shrine", 3);
         // Somebody's towel.
         p.each(-1, 0, -4, 2, 0, -3, (x, y, z, out, up, right) -> s.set(x, y, z, Math.floorMod(out, 2) == 0 ? Blocks.WHITE_CARPET : Blocks.YELLOW_CARPET));
         Vec3 eye = p.mid(5, 6, 13);

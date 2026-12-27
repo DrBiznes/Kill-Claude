@@ -2,10 +2,14 @@ package com.killclaude.items;
 
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.director.Economy;
 import com.killclaude.director.FightRules;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
 import com.killclaude.stats.Stats;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -23,6 +27,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Tokens {
     private Tokens() {}
+
+    /** On an enemy: the part of its coins it pays ({@link Economy#share}). Without it, all of them. */
+    public static final String SHARE = "killclaude_token_share";
 
     public static int balance(ServerPlayer player) {
         return player.hasData(ItemModule.TOKENS.get()) ? player.getData(ItemModule.TOKENS.get()) : 0;
@@ -62,7 +69,15 @@ public final class Tokens {
 
     /** What an enemy is worth. By max HP, so elite versions pay more without a table. */
     public static int worth(LivingEntity enemy) {
-        return Math.max(1, (int) Math.round(enemy.getMaxHealth() / ItemTuning.HP_PER_TOKEN)) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
+        int party = enemy.level() instanceof ServerLevel level ? paid(level).size() : 1;
+        double share = enemy.getPersistentData().contains(SHARE) ? enemy.getPersistentData().getDouble(SHARE) : 1;
+        Run run = RunManager.current();
+        return Economy.worth(enemy.getMaxHealth() * share, party, run == null ? 1 : run.layer()) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
+    }
+
+    /** Everyone a collected coin pays. */
+    private static List<ServerPlayer> paid(ServerLevel level) {
+        return level.players().stream().filter(p -> CombatZones.isCombatZone(p) && !p.isSpectator()).toList();
     }
 
     static void dropFrom(LivingEntity enemy) {
@@ -93,9 +108,7 @@ public final class Tokens {
             if (distance <= ItemTuning.COIN_COLLECT_RANGE) {
                 int value = coin.getItem().getCount();
                 coin.discard();
-                for (ServerPlayer member : level.players()) {
-                    if (CombatZones.isCombatZone(member) && !member.isSpectator()) add(member, value, "coins");
-                }
+                for (ServerPlayer member : paid(level)) add(member, value, "coins");
                 KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.3f, 1.5f + player.getRandom().nextFloat() * 0.3f);
                 continue;
             }

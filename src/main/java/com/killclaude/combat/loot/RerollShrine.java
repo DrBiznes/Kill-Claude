@@ -4,6 +4,7 @@ import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.director.Economy;
 import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.run.save.SavePart;
 import it.unimi.dsi.fastutil.HashCommon;
@@ -110,7 +111,7 @@ public final class RerollShrine {
 
     /** What this player's next reroll costs. */
     public static int price(Player player) {
-        return LootTuning.REROLL_BASE_PRICE + LootTuning.REROLL_PRICE_STEP * USES.getOrDefault(player.getUUID(), 0);
+        return Economy.price(Economy.REROLL_PRICE + Economy.REROLL_STEP * USES.getOrDefault(player.getUUID(), 0), layer);
     }
 
     /** @return true if the shrine took the gun in the player's main hand */

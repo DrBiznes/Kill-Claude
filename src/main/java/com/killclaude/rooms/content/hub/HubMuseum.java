@@ -205,7 +205,7 @@ public final class HubMuseum {
         for (int side : new int[] {-1, 1}) s.set(CX - 4, f + 9, z + side, Blocks.BLACK_CONCRETE);
         s.box(CX - 6, f + 8, z, CX - 6, f + 8, z, Blocks.YELLOW_TERRACOTTA);
         s.set(CX - 4, f + 10, z, Blocks.RED_TERRACOTTA);
-        s.note(CX - 3, f, z + 4, "killclaude.hub.museum.chicken", 4);
+        s.chat(CX - 3, f, z + 4, "killclaude.hub.museum.chicken");
     }
 
     private void leg(int x, int z, BlockState up, BlockState along) {

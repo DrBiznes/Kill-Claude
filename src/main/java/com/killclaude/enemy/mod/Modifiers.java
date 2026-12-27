@@ -26,7 +26,8 @@ public final class Modifiers {
     /** An enemy stronger than its kind. The Pacer drops something for it. */
     public static final String STRONG = "kc_elite";
     private static final ResourceLocation DAMAGE = KcIds.id("elite");
-    private static final double HEALTH = 2.5, LEAST_HEALTH = 60, HITS = 1.5;
+    public static final double HEALTH = 2.5, LEAST_HEALTH = 60;
+    private static final double HITS = 1.5;
     private static final double ELITE_SIZE = 1.6, MODIFIED_SIZE = 1.25;
 
     private static final Map<String, Modifier> ALL = new LinkedHashMap<>();

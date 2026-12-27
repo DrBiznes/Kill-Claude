@@ -4,6 +4,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.enemy.Cast;
+import com.killclaude.director.Economy;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.Tag;
 import com.killclaude.items.ItemTiers;
@@ -59,7 +60,7 @@ final class Moves {
                     if (fight) rivals(out, watcher);
                 }
                 case HOUSE_RULE -> {
-                    if (fight) for (House house : House.values()) out.add(new Legal(card, house.id(), Legal.ALL, true, 0, house.says));
+                    if (fight) for (House house : House.values()) out.add(new Legal(card, house.id(), Legal.ALL, true, 0, house.says(watcher.run.layer())));
                 }
                 case LAST_BET -> {
                     if (watcher.run.mountains() == 0) {
@@ -73,7 +74,7 @@ final class Moves {
 
     /** Three from this run's cast that they have met. A name comes with each. */
     private static void rivals(List<Legal> out, Watcher watcher) {
-        Cast cast = Cast.of(watcher.run, watcher.run.layer(), watcher.run.seed());
+        Cast cast = Cast.of(watcher.run, new Cast.Home(watcher.run.layer(), watcher.run.world().id()), watcher.run.seed());
         List<Enemy<?>> kinds = new ArrayList<>(cast.members().stream().filter(e -> !e.has(Tag.NO_MODIFIER) && cast.hasMet(e)).toList());
         Collections.shuffle(kinds, new Random(watcher.run.seed()));
         for (Enemy<?> kind : kinds.subList(0, Math.min(3, kinds.size()))) {
@@ -91,15 +92,17 @@ final class Moves {
     private static void dares(List<Legal> out, Watcher watcher, Purse purse, ServerPlayer player) {
         String who = watcher.tag(player);
         if (who == null || player.isSpectator()) return;
-        dare(out, purse, "unhurt", who, 10, "Win the next fight without being hurt, for 10 Tokens.");
-        dare(out, purse, "hurry", who, 5, "Win the next fight within 45 seconds, for 5 Tokens.");
+        int layer = watcher.run.layer();
+        dare(out, purse, layer, "unhurt", who, 20, "Win the next fight without being hurt");
+        dare(out, purse, layer, "hurry", who, 10, "Win the next fight within 45 seconds");
         boolean wand = player.getInventory().contains(s -> s.getItem() instanceof SpellItems.WandItem);
         // Only a bet for someone who could do otherwise.
-        if (wand && WeaponLoot.carried(player) > 1) dare(out, purse, "wands_only", who, 15, "Win the next fight with wands alone, for 15 Tokens.");
+        if (wand && WeaponLoot.carried(player) > 1) dare(out, purse, layer, "wands_only", who, 30, "Win the next fight with wands alone");
     }
 
-    private static void dare(List<Legal> out, Purse purse, String option, String who, int pays, String says) {
-        if (purse.affords(who, pays)) out.add(new Legal(Card.DARE, option, who, true, pays, says));
+    private static void dare(List<Legal> out, Purse purse, int layer, String option, String who, int first, String says) {
+        int pays = Economy.pay(first, layer);
+        if (purse.affords(who, pays, layer)) out.add(new Legal(Card.DARE, option, who, true, pays, says + ", for " + pays + " Tokens."));
     }
 
     private static void delivery(List<Legal> out, Watcher watcher, ServerPlayer player) {
@@ -139,7 +142,7 @@ final class Moves {
         SiteLoot loot = watcher.run.hub().loot();
         int tokens = com.killclaude.items.Tokens.balance(player);
         return loot.dealt().entrySet().stream()
-                .filter(e -> !loot.opened(e.getKey(), player) && e.getValue().price <= tokens + shortBy && distance(watcher, player, e.getKey()) <= range)
+                .filter(e -> !loot.opened(e.getKey(), player) && Economy.chestPrice(e.getValue(), watcher.run.layer()) <= tokens + shortBy && distance(watcher, player, e.getKey()) <= range)
                 .map(Map.Entry::getKey).min(Comparator.comparingDouble(c -> distance(watcher, player, c))).orElse(null);
     }
 

@@ -70,7 +70,7 @@ public final class GarbageCollection {
         Halls.gate(site, s, "exam_out", 0, 1, 302, Direction.SOUTH, true);
         HookBranch.mouths(s, new int[][] {{1, 20, 0}, {1, 58, 1}, {1, 68, 0}, {9, 142, 1}, {9, 152, 0}});
         HookBranch.pedestal(site, s);
-        HookBranch.words(site, "lobby", 3.5, 3.4, 7.5);
+        HookBranch.asked(site);
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("first", -7, 7, 21, 2, 2, 48).camera("chain", 11, 11, 72, -3, 9, 108).camera("chain_end", -11, 18, 106, 2, 12, 134)
                 .camera("plate", 10, 16, 154, 0, 10, 166).camera("lid", -10, 18, 171, 1, 9, 182).camera("below", 7, 4, 174, 0, 2, 196).camera("fight", 10, 5, 215, -4, 3, 232)
                 .camera("exam", -12, 12, 262, 3, 2, 280).camera("exam_up", 0, 3, 262, 0, 13, 280).camera("wool", 6, 5, 310, -2, 2, 320);

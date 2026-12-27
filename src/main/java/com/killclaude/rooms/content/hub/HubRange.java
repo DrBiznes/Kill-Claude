@@ -132,7 +132,7 @@ public final class HubRange {
         for (int d : new int[] {-6, 0, 6}) Lodge.hang(s, SX0 + 2, F + 5, CZ + d, 1);
         Lodge.clutter(s, SX0 + 1, F, SZ1 - 1, Direction.NORTH);
         s.set(SX0 + 3, F, SZ0 + 1, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-        s.note(SX0 + 3, F, CZ + 2, "killclaude.hub.sign.racks", 4);
+        s.sign(SX0 + 3, F, CZ + 2, Direction.WEST, "killclaude.hub.sign.racks", 4);
     }
 
     /** Twice as tall as a house, straw to the fingertips, with a scarf because it gets cold out here. */

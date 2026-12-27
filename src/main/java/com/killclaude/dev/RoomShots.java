@@ -1,5 +1,9 @@
 package com.killclaude.dev;
 
+import com.killclaude.rooms.text.TextModule;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.SignBlock;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.RoomLibrary;
@@ -106,7 +110,11 @@ public final class RoomShots {
         player.teleportTo(level, eye.x, eye.y - EYE_HEIGHT, eye.z, Set.of(), yaw, pitch);
     }
 
-    /** {@code level:<id>[/<camera>]}: a whole sculpted level from its own cameras, saved under {@code levels/<id>/}. */
+    /**
+     * {@code level:<id>[/<camera>]}: a whole sculpted level from its own cameras, saved under {@code levels/<id>/}. {@code level:<id>/texts} looks
+     * at everything that hangs in the air to be read, and {@code level:<id>/signs} at every sign, as somebody does who stands before it.
+     * One more part keeps those with one of these in their key: {@code level:terraces/signs/shop,desk}.
+     */
     private static void levelScript(MinecraftServer server, String target) {
         String[] parts = target.split("/");
         List<String> ids = parts[0].equals("all") ? Levels.ids() : List.of(parts[0].split(","));
@@ -124,8 +132,10 @@ public final class RoomShots {
             Site site = Levels.get(id).join();
             ServerLevel level = server.getLevel(site.dimension);
             Vec3 last = null;
-            for (Site.Camera camera : site.cameras) {
-                if (parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
+            boolean texts = parts.length > 1 && parts[1].equals("texts"), signs = parts.length > 1 && parts[1].equals("signs");
+            for (Site.Camera camera : texts || signs ? readers(site, signs) : site.cameras) {
+                if (parts.length > 2 && java.util.Arrays.stream(parts[2].split(",")).noneMatch(camera.name()::contains)) continue;
+                if (!texts && !signs && parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
                 // Far from the last one, the client has a whole view of chunks to receive and build.
                 int settle = last == null || last.distanceTo(camera.eye()) > 48 ? 260 : 60;
                 last = camera.eye();
@@ -136,6 +146,36 @@ public final class RoomShots {
                 }));
             }
         }
+    }
+
+    /** Before each text or sign, on the side with the most room. A sign is looked at from its front. */
+    private static List<Site.Camera> readers(Site site, boolean signs) {
+        List<Site.Camera> out = new ArrayList<>();
+        for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+            BlockPos at = BlockPos.of(entry.getLongKey());
+            BlockState state = site.authored(at);
+            if (signs ? !(state.getBlock() instanceof SignBlock) : !state.is(TextModule.BLOCK.get())) continue;
+            Vec3 middle = Vec3.atCenterOf(at).add(0, signs ? 0 : 0.25, 0), best = null;
+            double most = -1, reach = signs ? 3 : 5;
+            for (int i = 0; i < 16; i++) {
+                double turn = i * 22.5;
+                if (signs && Math.abs(Mth.wrapDegrees(turn - ((SignBlock) state.getBlock()).getYRotationDegrees(state))) > 1) continue;
+                Vec3 out1 = Vec3.directionFromRotation(signs ? -20 : 0, (float) turn);
+                double room = 0;
+                while (room < reach) {
+                    BlockPos p = BlockPos.containing(middle.add(out1.scale(room + 0.5)));
+                    if (!p.equals(at) && !site.volume.isOpen(p.getX(), p.getY(), p.getZ())) break;
+                    room += 0.25;
+                }
+                if (room <= most) continue;
+                most = room;
+                best = middle.add(out1.scale(Math.max(room - 0.25, 1.2)));
+            }
+            if (best == null) continue;
+            String key = entry.getValue().contains("key") ? entry.getValue().getString("key") : entry.getValue().getCompound("front_text").getList("messages", 8).getString(0).replaceAll(".*\"translate\":\"|\\.1\"}", "");
+            out.add(new Site.Camera(key.replace("killclaude.", "") + "_" + at.getX() + "_" + at.getY() + "_" + at.getZ(), best, middle));
+        }
+        return out;
     }
 
     /** The minimap in the levels ({@code map:<id>,...}), and how much it costs: {@code client/dev/MapProbe}. */

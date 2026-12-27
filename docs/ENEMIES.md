@@ -79,7 +79,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 | Rule | Value |
 |---|---|
 | `layers(2, 3)` | Seen on these layers and no others. The table is in §4 |
-| **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Layers are in code; the list of worlds comes with the second world of layer 2 (**Claude's call**) |
+| **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Layers and worlds are both in code (`Cast.Home`): a world with a list of its own goes by that, any other by the layer (**Claude's call**) |
 | **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, eight in a world with its own, which are always among them, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor or the Spinner: without one of those two hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
 | **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
 | Per wave | At most three kinds, two of them fodder, plus modifiers. A wave that buys a modifier keeps at least three enemies without one. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
@@ -87,7 +87,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 | Alive at once | 14 in a wave, and at most a quarter of the last one beside them. To be measured |
 | Later layers | More of them and more health, through the difficulty steps (GAME_DESIGN §3), never faster telegraphs |
 
-Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn cast.
+Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: The Terraces, The Sandbox, Cold Storage or The Cache, with everyone at home there instead of a drawn cast.
 
 ## 4. The list
 
@@ -167,16 +167,26 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 | **Digger** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A toy spade that swims under the sand as a moving bump. Circle under you for 0.8 s, up it comes, and you go up with it. 3. Then it stands about for 2 s | Keep moving, or stand on paths, planks and stone (block tag `too_hard_to_dig`). There it has to climb out, and is slow | built |
 | **Bucket** | `GROUND` `NORMAL` `LOBBER` `SHIELDED` | 4 | 45 | A crab under an upturned sand bucket, going sideways round you. Shut, nothing hurts it. It lifts the bucket to throw a ball of wet sand: 2.4, and slow for 2 s | Hit it while it throws. A blast, a thrown thing or a launching hit takes the bucket off for good | built |
 
-In code they are `own()`: a world's own are always in its cast. As long as The Sandbox is layer 2's only world, they are simply on layer 2. Whoever adds the second world makes `own` name the world. **Still to do:** no person has played the three. The robot's mixed fights (`KC_MIX_FIGHTS=7 ./gradlew runGameTestServer`, `MixGameTests`) stand on stone, where the Digger can't dig, so its damage in a mix isn't measured: give layer 2 a floor of sandstone there. Nine of those fights ran and all ended.
+In code an enemy names its world with `own("sandbox")`: a world's own are always in its cast. No person has played the three yet.
 
-**Layer 2's other two worlds** (james picked them on 2026-12-27; nobody builds them before The Sandbox is played). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither:
+**Layer 2's other two worlds** (james picked them on 2026-12-27). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither. The lists are in `Cast.LISTS`, by the world's id (`cold_storage`, `cache`):
 
-| World | From the shared list | Its own (**Proposed**) |
-|---|---|---|
-| **Cold Storage** | Token, Ping, Cursor, Uploader, Scraper, Fork, Daemon, Legacy | **Drift** slides along a line and bounces once. **Cold Start** stands frozen until you come near or hit it |
-| **The Cache** | Token, Pop-up, Speculator, Spinner, Crawler, Linter, Daemon, Legacy | **Evictor** picks up the nearest loose thing, carries it and throws it at you. It is that world's `LOBBER`, which the shared list leaves out there |
+| World | From the shared list |
+|---|---|
+| **Cold Storage** | Token, Ping, Cursor, Uploader, Scraper, Fork, Daemon, Legacy |
+| **The Cache** | Token, Pop-up, Speculator, Spinner, Crawler, Linter, Daemon, Legacy |
 
-They share three, so the two feel different, and each has what a cast needs (§3). **To build:** an enemy says its worlds beside its layers, and `Cast.draw` asks for both.
+They share three, so the two feel different, and each has what a cast needs (§3). Their own are built, on borrowed models (§8):
+
+| Its own | Tags | Cost | Health | What it does | Your answer |
+|---|---|---|---|---|---|
+| **Drift** (Cold Storage) | `GROUND` `FODDER` `CHARGER` `LAUNCHABLE` | 2 | 14 | A tin penguin. Locks a line for 0.8 s, drops on its belly and slides 12, off a wall once. Then it lies there for 1.5 s. 2.4 | Step aside. Hit it while it slides and it goes the other way, faster, and takes 8 from each friend it meets. Then it hurts no player |
+| **Cold Start** (Cold Storage) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands in a block of ice. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, circle of 1.6, 3. Slow for its first 3 s, then it jumps again every few seconds. After 25 s it wakes by itself, so nobody has to look for the last one | Wake it when you want to. Or push it, block and all: 9 far, 18 on ice, 8 for each it meets |
+| **Evictor** (The Cache) | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Takes the nearest loose thing within 12, a crate or barrel of mass 1 at most, an item, a dropped Token, and carries it over its head. Within 6.5 of you it throws it after 0.7 s: 3 with a drawer of its box, a crate by its weight (a push crate 1.5). With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a Token more than it took |
+
+- **For levels:** `EvictorEntity.steal(holes, gone)` makes it the thief of Finders Keepers: it only takes items, never attacks while it carries one, and is gone with it at the nearest hole.
+- **On ice:** while a Drift slides or a Cold Start is frozen, `KcEnemy.slidesByItself` is true. Whatever else makes enemies slide has to leave them alone then, or both rules hit.
+- **Tried:** a robot fought five mixed fights in each (`KC_MIX_FIGHTS`, `MixGameTests`), all of them ended. The three did it no damage there: it never stands still. No person has played them, and the numbers are a first guess.
 
 ## 5. Modifiers
 
@@ -343,7 +353,15 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | D2 | **Digger** | 0.8 × 1.4 | A toy spade standing on its blade with a face on it. Only the handle shows while it digs | `blade`, `handle`, `face` | `rise` 0.8 s: only the handle, turning → bursts up at 0.1 s |
 | D3 | **Bucket** | 1.1 × 1.0 | An upturned bucket with six crab legs and two eyes in the gap. A real crab underneath when it comes off | `bucket`, `claw_left`, `claw_right`, `leg_1`–`6`, `eyes` | `throw` 0.8 s: bucket lifts, claw back → throws, bucket down again |
 
-Fourteen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
+**Batch E: Cold Storage and The Cache.** The code is built and plays on borrowed models: drop the files in, take `standIn(...)` out of `EnemyEntities`, and delete `DriftRenderer` and `EvictorRenderer`.
+
+| # | Model | Box (blocks) | Silhouette | Parts that move | Telegraph → attack |
+|---|---|---|---|---|---|
+| E1 | **Drift** | 0.7 × 0.9 | A tin penguin with a wind-up key | `body`, `flipper_left`, `flipper_right`, `feet`, `key` | `slide` 0.8 s: leans back, key turning → flat on its belly (loop). `lying` 1.5 s (loop): on its belly, feet kicking |
+| E2 | **Cold Start** | 0.9 × 1.7 | A tall crew machine with its arms round itself, shivering. The block of ice is drawn by code (`ColdStartRenderer`), 1.15 × 2.0 | `body`, `arm_left`, `arm_right`, `legs` | `jump` 1.0 s: shakes, crouches → in the air for 0.45 s, lands. `idle` is the frozen pose |
+| E3 | **Evictor** | 0.8 × 0.8 | A hermit crab in a filing box with a drawer | `box`, `drawer`, `claw_left`, `claw_right`, `leg_1`–`6` | `throw` 0.7 s: claws back → throws. `pinch` 0.5 s: claws open → snap. What it carries hangs 0.55 over it, by code |
+
+Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
 
 ## 9. Open
 

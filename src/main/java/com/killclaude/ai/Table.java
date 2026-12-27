@@ -166,6 +166,11 @@ final class Table {
 
     // ---- The note --------------------------------------------------------------------------------
 
+    private int house(Legal legal) {
+        House house = House.byId(legal.option());
+        return house == null ? 0 : house.pays(run.layer());
+    }
+
     private void note(LiveSite site, Vec3 spot, Legal legal, ServerPlayer player) {
         boolean all = legal.card().asksEveryone();
         Vec3 at = local(site, spot);
@@ -173,7 +178,7 @@ final class Table {
         Component body = switch (legal.card()) {
             case SWAP -> Trade.of(legal.option()).text();
             case RIVAL -> Component.translatable("killclaude.director.note.rival", rivalName(legal), Component.translatable("entity.killclaude." + legal.option()));
-            case HOUSE_RULE -> Component.translatable("killclaude.director.house." + legal.option());
+            case HOUSE_RULE -> Component.translatable("killclaude.director.house." + legal.option(), house(legal));
             case LAST_BET -> Component.translatable("killclaude.director.note.last_bet");
             default -> Component.translatable("killclaude.director.dare." + legal.option(), legal.pays());
         };
@@ -419,7 +424,7 @@ final class Table {
         if (was.card().asksEveryone()) {
             House house = House.byId(was.option());
             run.nextFight(null, null);
-            if (how == End.WON && house != null && house.pays > 0) run.pay(RunEvent.Pay.CLAUDE, house.pays, Component.translatable("killclaude.director.house.why"));
+            if (how == End.WON && house != null && house.pays(run.layer()) > 0) run.pay(RunEvent.Pay.CLAUDE, house.pays(run.layer()), Component.translatable("killclaude.director.house.why"));
             listener.ended(was, how);
             return;
         }

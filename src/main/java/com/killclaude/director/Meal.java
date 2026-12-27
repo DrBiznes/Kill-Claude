@@ -17,6 +17,7 @@ public enum Meal {
 
     private final Supplier<? extends Item> item;
     private final int count;
+    /** On layer 1 ({@link Economy#mealPrice}). */
     public final int price;
 
     Meal(Supplier<? extends Item> item, int count, int price) {

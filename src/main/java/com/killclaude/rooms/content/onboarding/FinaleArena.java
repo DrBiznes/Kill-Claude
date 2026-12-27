@@ -357,7 +357,7 @@ final class FinaleArena {
                 s.set(p.getX() + d[0], y, p.getZ() + d[1], Blocks.SCAFFOLDING.defaultBlockState().setValue(net.minecraft.world.level.block.ScaffoldingBlock.DISTANCE, 0));
             }
         }
-        s.wallSign(q.getX() + 1, SHORE + 3, q.getZ(), Direction.EAST, "killclaude.sign.assembly_order", 4);
+        s.workOrder(q.getX() + 2, SHORE + 1, q.getZ(), "killclaude.sign.assembly_order");
     }
 
     // ---- What goes away ------------------------------------------------------------------------
@@ -421,7 +421,7 @@ final class FinaleArena {
     /** Two school bells under a little roof over the north boardwalk, just off the island, with the tower behind them. */
     private static void bell(Site site, Sculpt s) {
         bellHouse(s, true);
-        s.note(-2, SHORE + 1, BELL_Z + 1, "killclaude.sign.assembly", 4);
+        s.sign(-2, SHORE + 1, BELL_Z + 1, Direction.SOUTH, "killclaude.sign.assembly", 4);
         for (int x = -1; x <= 0; x++) site.interacts.add(new Site.Interact("finale_bell_" + (x + 1), new BlockPos(x, SHORE + 3, BELL_Z), (live, player) -> live.run.ringBell(player)));
         site.examBell = new BlockPos(0, SHORE + 3, BELL_Z);
     }
