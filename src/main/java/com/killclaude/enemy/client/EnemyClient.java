@@ -14,6 +14,7 @@ public final class EnemyClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(EnemyClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(TelegraphRenderer::onRenderStage);
+        NeoForge.EVENT_BUS.addListener(CableRenderer::onRenderStage);
     }
 
     /** Everything on the list is drawn from its entry. Only what needs more than its model has a renderer of its own here. */

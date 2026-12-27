@@ -76,6 +76,16 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER).cost(3).perWave(3).fromLayer(2)
             .says("Keeps far away and lobs parcels over cover onto the floor under you.").add();
 
+    public static final Enemy<SpeculatorEntity> SPECULATOR = Enemy.of("speculator", SpeculatorEntity::new)
+            .size(0.9f, 1.5f, 1.1f).shadow(0.45f).health(SpeculatorEntity.MAX_HP).speed(SpeculatorEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.SHOOTER).cost(3).perWave(3).fromLayer(2)
+            .says("Shoots at where you will be if you go on as you are. Stopping or turning makes it miss.").add();
+
+    public static final Enemy<DaemonEntity> DAEMON = Enemy.of("daemon", DaemonEntity::new)
+            .size(0.8f, 1.3f, 0.8f).shadow(0.35f).health(DaemonEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.NORMAL, Tag.SUPPORT).cost(4).perWave(1).fromLayer(2)
+            .says("Hides behind the others with a cable in up to three of them. They take half damage until it is gone.").add();
+
     public static final Enemy<LegacyEntity> LEGACY = Enemy.of("legacy", LegacyEntity::new)
             .size(2.4f, 3.6f, 3.0f).shadow(1.4f).health(LegacyEntity.MAX_HP).speed(LegacyEntity.MOVE_SPEED).immovable()
             .tags(Tag.GROUND, Tag.HEAVY, Tag.BLOCKER).cost(10).perWave(1).fromLayer(2)
