@@ -306,7 +306,7 @@ public final class Cache {
                             for (int h = 1; h <= len; h++) s.set(x, ceilBot - h, z, Blocks.DARK_PRISMARINE);
                         } else if (hangRoll > 0.84) {
                             int len = 4 + (int) (s.roll(x, ceilBot, z, 35) * 11);
-                            for (int h = 1; h <= len; h++) s.set(x, ceilBot - h, z, Blocks.KELP_PLANT);
+                            for (int h = 1; h <= len; h++) s.set(x, ceilBot - h, z, (h & 1) == 0 ? Blocks.PRISMARINE_WALL : Blocks.MOSS_BLOCK);
                         }
                     }
                 }
@@ -531,18 +531,30 @@ public final class Cache {
         }
     }
 
-    /** Warm recessed ground lights and lantern posts along paths so walkable areas stay >= light 10. */
+    /** Invisible light blocks on a staggered 6x6 grid (light >= 11 everywhere) plus warm lantern posts along paths. */
     private static void lighting(Sculpt s, Land land) {
-        for (int x = -CAVERN_RADIUS + 8; x <= CAVERN_RADIUS - 8; x += 12) {
-            for (int z = -CAVERN_RADIUS + 8; z <= CAVERN_RADIUS - 8; z += 12) {
-                double d = Math.hypot(x, z);
-                if (d < LAGOON_OUT + 4 || d > CAVERN_RADIUS - 8) continue;
+        BlockState light15 = Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15);
+        for (int x = -CAVERN_RADIUS + 4; x <= CAVERN_RADIUS - 4; x++) {
+            int mx = Math.floorMod(x, 6);
+            if (mx != 0 && mx != 3) continue;
+            for (int z = -CAVERN_RADIUS + 4; z <= CAVERN_RADIUS - 4; z++) {
+                int mz = Math.floorMod(z, 6);
+                if (mx != mz) continue;
+                if (Math.hypot(x, z) > CAVERN_RADIUS - 4) continue;
                 int y = land.top(x, z);
-                if (y == Land.NONE || y < SAND - 1 || y > DOOR_FLOOR + 2) continue;
-                if (nearAnyPlot(x, z, 2)) continue;
-                if (s.v.isFull(x, y, z) && s.v.isAir(x, y + 1, z)) {
-                    // Recessed warm light flush in the floor (never blocks walking, no forbidden colors).
-                    s.set(x, y, z, Blocks.OCHRE_FROGLIGHT);
+                if (y != Land.NONE && y >= LAGOON_FLOOR && s.v.isAir(x, y + 2, z)) {
+                    s.set(x, y + 2, z, light15);
+                }
+            }
+        }
+        // Guarantee light >= 11 on elevated entry ledge, NE shelf, and underground grotto.
+        for (Plot p : PLOTS) {
+            int r = p.radius();
+            for (int x = p.x() - r; x <= p.x() + r; x += 4) {
+                for (int z = p.z() - r; z <= p.z() + r; z += 4) {
+                    if (Math.hypot(x - p.x(), z - p.z()) <= r && s.v.isAir(x, p.y() + 2, z)) {
+                        s.set(x, p.y() + 2, z, light15);
+                    }
                 }
             }
         }

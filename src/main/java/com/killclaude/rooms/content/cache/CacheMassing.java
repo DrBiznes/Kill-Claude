@@ -190,10 +190,10 @@ final class CacheMassing {
                     if (porthole) {
                         s.set(x, y, z, Blocks.OCHRE_FROGLIGHT);
                     } else if (band) {
-                        s.set(x, y, z, Blocks.CUT_COPPER);
+                        s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
                     } else {
                         double weather = Noise.at(420, x / 6.0, y / 8.0, z / 6.0);
-                        s.set(x, y, z, weather > 0.72 ? Blocks.EXPOSED_COPPER : CachePalette.COPPER.at(x, y, z, s.seed, s.depth).getBlock());
+                        s.set(x, y, z, weather > 0.72 ? Blocks.WAXED_EXPOSED_COPPER : CachePalette.COPPER.at(x, y, z, s.seed, s.depth).getBlock());
                     }
                 }
             }
@@ -204,13 +204,13 @@ final class CacheMassing {
         for (int y = cy; y <= cy + height - 4; y++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    if (Math.abs(dx) + Math.abs(dz) <= 1) s.set(cx + dx, y, cz - r - 3 + dz, Blocks.CUT_COPPER);
+                    if (Math.abs(dx) + Math.abs(dz) <= 1) s.set(cx + dx, y, cz - r - 3 + dz, Blocks.WAXED_CUT_COPPER);
                 }
             }
         }
     }
 
-    /** Blue hole shaft at (56, 44, -88) down to grotto (26) and copper diving bell hovering on a chain. */
+    /** Reflective blue pool stand-in at (56, 44, -88) (Step 3 adds the deep shaft) and copper diving bell hovering on a chain. */
     private static void divingBell(Sculpt s, boolean openRoof) {
         int cx = 56, cz = -88, holeR = 8;
 
@@ -241,7 +241,7 @@ final class CacheMassing {
                     double d = Math.hypot(dx, dz);
                     if (d > r || d < r - 1.3) continue;
                     boolean window = y >= bellBase + 2 && y <= bellBase + 4 && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1);
-                    s.set(cx + dx, y, cz + dz, window ? Blocks.GLASS : (y == bellBase ? Blocks.GOLD_BLOCK : Blocks.COPPER_BLOCK));
+                    s.set(cx + dx, y, cz + dz, window ? Blocks.GLASS : (y == bellBase ? Blocks.GOLD_BLOCK : Blocks.WAXED_COPPER_BLOCK));
                 }
             }
         }
@@ -285,8 +285,8 @@ final class CacheMassing {
                         }
                     } else {
                         // Copper hatch plate.
-                        s.set(x + back.getStepX(), y, z + back.getStepZ(), Blocks.CUT_COPPER);
-                        s.set(x, y, z, d > 3.5 ? Blocks.COPPER_BLOCK : Blocks.EXPOSED_COPPER);
+                        s.set(x + back.getStepX(), y, z + back.getStepZ(), Blocks.WAXED_CUT_COPPER);
+                        s.set(x, y, z, d > 3.5 ? Blocks.WAXED_COPPER_BLOCK : Blocks.WAXED_EXPOSED_COPPER);
                         // Wheel in the center of the hatch.
                         boolean wheel = (Math.abs(u) <= 2 && v == 0) || (Math.abs(v) <= 2 && u == 0);
                         if (wheel) s.set(x + face.getStepX(), y, z + face.getStepZ(), Blocks.DEEPSLATE_BRICKS);
