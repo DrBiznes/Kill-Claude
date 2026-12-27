@@ -125,9 +125,9 @@ public final class ToyPlot extends BasicStation {
         BlockState wood = Blocks.SPRUCE_PLANKS.defaultBlockState(), post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
         fill(level, plot, SWING_X - 3, 0, 13, SWING_X + 3, SWING_Y - 1, 19, wood);
         fill(level, plot, SWING_X - 1, 0, 12, SWING_X - 1, SWING_Y - 1, 12, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
-        fill(level, plot, SWING_X - 3, -1, 20, SWING_X + 3, -1, 33, Blocks.WATER.defaultBlockState());
-        fill(level, plot, SWING_X - 3, 0, 34, SWING_X + 3, BANK - 1, 42, wood);
-        level.setBlock(plot.at(SWING_X, BANK, 40), Blocks.GOLD_BLOCK.defaultBlockState(), FLAGS);
+        fill(level, plot, SWING_X - 3, -1, 20, SWING_X + 3, -1, 31, Blocks.WATER.defaultBlockState());
+        fill(level, plot, SWING_X - 3, 0, 32, SWING_X + 3, SWING_Y - 1, 42, wood);
+        level.setBlock(plot.at(SWING_X, SWING_Y, 40), Blocks.GOLD_BLOCK.defaultBlockState(), FLAGS);
         int beam = SWING_Y + ROPE + 1;
         for (int x : new int[] {SWING_X - 4, SWING_X + 4}) fill(level, plot, x, 0, SWING_Z, x, beam, SWING_Z, post);
         fill(level, plot, SWING_X - 3, beam, SWING_Z, SWING_X + 3, beam, SWING_Z, wood);

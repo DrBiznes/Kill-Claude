@@ -282,9 +282,9 @@ Toys.swing(level, seat, Direction.Axis.Z, 7, owner);                  // swings 
 
 | Toy | What it does | Give it |
 |---|---|---|
-| **Barrel** | Walk into it and it rolls, down steps of half a block too, and on for a long way on the flat. On a roll it hurts from 3 blocks a second on: at 5 it kills a Token. Players at most 6 | A lane with rails as high as it is, and something at the end that stops it |
+| **Barrel** | Walk into it and it rolls, down steps of half a block too, and on for a long way on the flat. On a roll it hurts from 3 blocks a second on: at 5 it takes 18, and never more than 20. Players at most 6 | A lane with rails as high as it is, and something at the end that stops it |
 | **Standing stone** | Two wide, one thick. Lean on its back and it goes over in about a second, faster with two. It grinds and dust marks where it will lie. It kills what is under it (up to 40, players at most 6), then it is a bridge two wide and one high | Level ground, or a gap at least 2 shorter than it is high. It falls one way only |
-| **Swing** | Jump on, hold forward to swing higher, back to brake. Jump lets go with all your speed: about 9 blocks far with a double jump. For two | A beam on the block above its chains, nothing in the way 7 blocks to either side |
+| **Swing** | Jump on, hold forward to swing higher, back to brake. Jump lets go and throws you on: a robot with a double jump came down 12 to 16 blocks past the beam, so make the landing long and as high as the start. For two | A beam on the block above its chains, nothing in the way 7 blocks to either side |
 
 - The owner is the name they are tracked under: `PhysicsRegistry.remove(level, owner)` takes them away. **Not in a level yet:** `Site` gets its one line for each when the clean-up of `LiveSite` is through.
 - **A run remembers nothing of them.** After a break they stand where they were built, a fallen stone too, so nothing may depend on one that has fallen.

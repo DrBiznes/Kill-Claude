@@ -41,7 +41,7 @@ public final class PhysicsTuning {
     /** Damage = mass x (speed - min) x this. */
     public static final double DAMAGE_PER_MASS_SPEED = 1.0;
     /** The same two for a barrel on a roll. */
-    public static final double ROLL_MIN_SPEED = 3.0, ROLL_PER_MASS_SPEED = 4.0;
+    public static final double ROLL_MIN_SPEED = 3.0, ROLL_PER_MASS_SPEED = 6.0;
     public static final double DAMAGE_CAP_PLAYER = 6.0, DAMAGE_CAP_ENEMY = 20.0;
     /** The same body cannot hurt the same entity again for this long. */
     public static final int DAMAGE_REHIT_TICKS = 12;

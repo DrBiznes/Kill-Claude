@@ -57,6 +57,16 @@ final class ToyScript {
             PlaygroundSelfTest.walk = "";
             toyResult(inPlot(p, board).z > 27 && inPlot(p, board).y > 3.9, "over the bridge at " + inPlot(p, board));
         });
+        swing(buttons, board);
+        press(buttons, "toys/bang", 70);
+        then(60, p -> toyResult(true, "bang"));
+        press(buttons, "toys/reset", 40);
+        view(40, side.getX(), side.getY(), side.getZ(), 55, 15, true);
+        then(5, p -> toyResult(PhysicsRegistry.count(p.serverLevel(), ToyPlot.OWNER) == 11, "reset puts everything back"));
+    }
+
+    /** Jumps on, swings up, lets go on the way forward and double jumps onto the landing. */
+    private static void swing(Map<String, PlacedButton> buttons, Board board) {
         press(buttons, "toys/swing", 20);
         double[] best = new double[3];
         for (int i = 0; i < 260; i++) {
@@ -70,10 +80,10 @@ final class ToyScript {
                 }
                 double fast = (at.z - best[2]) * 20;
                 best[2] = at.z;
-                if (now % 10 == 0) KillClaude.LOGGER.info("[selftest] swing: {} at {}, {} b/s", p.isPassenger(), at, fast);
+                if (now % 10 == 0 || best[1] > 0 && now < best[1] + 40) KillClaude.LOGGER.info("[selftest] swing: {} at {}, {} b/s", p.isPassenger(), at, fast);
                 if (best[1] > 0) {
-                    // Let go of the key, then a double jump at the top.
-                    PlaygroundSelfTest.walk = now - best[1] > 9 && now - best[1] < 14 ? "wj" : "w";
+                    // Let go of the key, then a double jump at the top, and stand still once down.
+                    PlaygroundSelfTest.walk = p.onGround() && now - best[1] > 14 ? "" : now - best[1] > 9 && now - best[1] < 14 ? "wj" : "w";
                     return;
                 }
                 best[0] = Math.max(best[0], at.z - 23);
@@ -85,15 +95,10 @@ final class ToyScript {
                 }
             });
         }
-        then(50, p -> PlaygroundSelfTest.walk = "w");
+        then(20, p -> {});
         then(0, p -> {
             PlaygroundSelfTest.walk = "";
-            toyResult(best[1] > 0 && inPlot(p, board).z > 33.7 && inPlot(p, board).y > 3.9, "swung out " + best[0] + ", let go after " + best[1] + " ticks, landed at " + inPlot(p, board));
+            toyResult(best[1] > 0 && inPlot(p, board).z > 31.7 && inPlot(p, board).y > 2.9, "swung out " + best[0] + ", let go after " + best[1] + " ticks, landed at " + inPlot(p, board));
         });
-        press(buttons, "toys/bang", 70);
-        then(60, p -> toyResult(true, "bang"));
-        press(buttons, "toys/reset", 40);
-        view(40, side.getX(), side.getY(), side.getZ(), 55, 15, true);
-        then(5, p -> toyResult(PhysicsRegistry.count(p.serverLevel(), ToyPlot.OWNER) == 11, "reset puts everything back"));
     }
 }

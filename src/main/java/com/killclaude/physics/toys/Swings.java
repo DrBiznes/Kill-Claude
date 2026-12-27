@@ -74,13 +74,13 @@ final class Swings {
                 || RESTING.getOrDefault(player.getUUID(), 0L) > now) return;
         Vec3 middle = swing.seat[0].lerp(swing.seat[1], 0.5);
         Vec3 at = SableBridge.toBody(level, id, player.position());
-        // Onto the seat, or into it from the side: from a bit below it to just above.
-        if (at == null || Math.abs(at.x - middle.x) > 1.6 || Math.abs(at.z - middle.z) > 1.6 || at.y < middle.y - 1.3 || at.y > middle.y + 0.6) return;
+        // Onto the seat, or into it from the side: from below it to a jump above.
+        if (at == null || Math.abs(at.x - middle.x) > 1.8 || Math.abs(at.z - middle.z) > 1.8 || at.y < middle.y - 1.6 || at.y > middle.y + 1.2) return;
         Vec3 across = swing.seat[1].subtract(middle).normalize();
         Vec3 off = at.subtract(middle);
         double along = Math.abs(off.x * across.z) + Math.abs(off.z * across.x);
         // In the air you can reach for it.
-        if (along > (player.onGround() ? 0.75 : 1.1)) return;
+        if (along > (player.onGround() ? 0.75 : 1.6)) return;
         int first = off.dot(across) < 0 ? 0 : 1;
         for (int place : new int[] {first, 1 - first}) {
             if (swing.taken[place] != null) continue;
