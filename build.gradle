@@ -106,6 +106,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.set', (project.findProperty('set') ?: 'blade').toString()
             systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             // -Pdirector=stand_in, chaos or pretend: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
