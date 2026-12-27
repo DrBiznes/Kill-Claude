@@ -7,6 +7,7 @@ import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.combat.weapon.KitRegistry.Weapon;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
+import com.killclaude.items.tool.HookMotion;
 import com.killclaude.net.ActionInputPayload;
 import com.killclaude.net.CooldownPayload;
 import java.util.Arrays;
@@ -122,8 +123,8 @@ final class KitInputClient {
             // +1: this tick's countdown has not run yet when the payload arrives mid-tick.
             comboTicksLeft = KitTuning.comboResetTicks(payload.totalTicks()) + 1;
             if (step == 3) {
-                Vec3 forward = KitTargeting.horizontalLook(player);
-                player.setDeltaMovement(player.getDeltaMovement().add(forward.scale(KitTuning.BLADE_CLEAVE_STEP)));
+                Vec3 wish = HookMotion.wish(player.getYRot(), player.input.leftImpulse, player.input.forwardImpulse);
+                player.setDeltaMovement(player.getDeltaMovement().add(KitTargeting.cleaveStep(wish, KitTargeting.horizontalLook(player))));
             }
         } else if (payload.slot() == ActionSlot.SECONDARY) {
             AirJumpClient.refill();
