@@ -66,7 +66,9 @@ public final class LootRolls {
         /** Grenades and the Scroll of Interrupt: used up. */
         CONSUMABLE,
         FOOD,
-        AMMO
+        AMMO,
+        /** An item that gives a move, picked without a tier: only the big chest asks for one. */
+        MOVE
     }
 
     public static final int MIN_GRADE = 1, MAX_GRADE = 3;
@@ -151,10 +153,12 @@ public final class LootRolls {
                 draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.WEAPON);
                 draw(out, used, player, source, better, random, random.nextInt(100) < 50 ? Kind.HEART : Kind.CONSUMABLE);
             }
+            // To choose one from: a move they don't have yet, against the best of what makes them stronger.
             case BIG_CHEST -> {
-                draw(out, used, player, source, better, random, Kind.WEAPON);
-                draw(out, used, player, source, better, random, Kind.ITEM);
-                draw(out, used, player, source, t, random, Kind.HEALING);
+                draw(out, used, player, source, t, random, Kind.MOVE);
+                if (out.isEmpty()) draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
             }
             case FIRST_CHEST -> {
                 draw(out, used, player, source, t, random, Kind.WEAPON);
@@ -243,8 +247,8 @@ public final class LootRolls {
             boolean owned = player != null && !stack.isEmpty() && !stack.isStackable() && player.getInventory().contains(stack);
             if (!stack.isEmpty() && (!owned || pool.size() == 1)) {
                 out.add(stack);
-                // A gun you can't feed is no find. The shrine only swaps guns, so it adds nothing.
-                if (source != Source.SHRINE && GunKit.isGun(stack)) out.addAll(WeaponLoot.ammoFor(stack));
+                // A gun you can't feed is no find. The shrine only swaps guns, and in the big chest it comes with the gun they choose.
+                if (source != Source.SHRINE && source != Source.BIG_CHEST && GunKit.isGun(stack)) out.addAll(WeaponLoot.ammoFor(stack));
                 return;
             }
             pool.remove(picked);

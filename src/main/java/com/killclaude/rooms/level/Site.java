@@ -13,10 +13,12 @@ import com.killclaude.rooms.lift.LiftPath;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -201,6 +203,26 @@ public final class Site {
     /** Blocks to change all at once: a water level, a bridge, the floor opening. */
     public record Stage(String id, Map<BlockPos, BlockState> blocks) {}
 
+    /**
+     * Something heavy that hangs and can come down ({@link com.killclaude.rooms.hook.Weights}).
+     *
+     * @param pos    its lowest block: a crumbling anchor, or any other block if it is only ever dropped by the level
+     * @param with   blocks that fall along with it
+     * @param hold   ticks it bears somebody who hangs on it, or 0 if nobody can
+     * @param back   ticks until it is there again
+     * @param landed told where it hit the floor, in level coordinates
+     */
+    public record Weight(BlockPos pos, List<BlockPos> with, int hold, int back, @Nullable BiConsumer<LiveSite, Vec3> landed) {}
+
+    /**
+     * A handle for the Hookshot to pull ({@link com.killclaude.rooms.hook.Handles}).
+     *
+     * @param at   its middle
+     * @param body the physics body it sits on, or null
+     * @param rest ticks before it can be pulled again
+     */
+    public record Handle(String id, Vec3 at, Direction faces, @Nullable String body, int rest, BiConsumer<LiveSite, ServerPlayer> onPull) {}
+
     public record Launch(AABB pad, Vec3 velocity) {}
 
     public record Zip(BlockPos handle, Vec3 from, Vec3 to) {}
@@ -306,6 +328,8 @@ public final class Site {
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
+    public final List<Weight> weights = new ArrayList<>();
+    public final List<Handle> handles = new ArrayList<>();
     public final List<Smile> smiles = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
@@ -333,6 +357,8 @@ public final class Site {
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
+    /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
+    public final Map<String, Set<Move>> lends = new HashMap<>();
     /** What changes for good when a wool is placed, with how many are in now. Called again for each when a run is opened that was left. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
@@ -375,7 +401,15 @@ public final class Site {
         this.sculpt = new Sculpt(volume, seed);
     }
 
+    /** Maps of one layer that differ in what stands on them share their ground: this is the same for all of them. */
+    public String ground() {
+        return id.split("\\.")[0];
+    }
+
     // ---- Shorthands for authors ----------------------------------------------------------------
+
+    /** The trigger of a fight that only code starts. */
+    public static final AABB NEVER = box(-999, 0, -999, -998, 1, -998);
 
     public static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
         return new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);
@@ -395,6 +429,17 @@ public final class Site {
 
     public static Spawn turret(int x, int y, int z) {
         return new Spawn(mid(x, y, z), Mode.TURRET);
+    }
+
+    /** Everyone has this move for as long as they are in this branch, and hands it back at the door. Then its way may need it. */
+    public Site lend(Move move) {
+        return lend(id, move);
+    }
+
+    /** The same for a branch that stands in this level, by its {@link Building}'s id. */
+    public Site lend(String branch, Move move) {
+        lends.computeIfAbsent(branch, k -> EnumSet.noneOf(Move.class)).add(move);
+        return this;
     }
 
     public Site door(String id, int x0, int y0, int z0, int x1, int y1, int z1, BlockState closed, boolean startsShut) {

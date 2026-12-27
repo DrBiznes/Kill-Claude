@@ -43,7 +43,8 @@ final class StatsCheck {
 
     static void init() {
         RunEvents.listen((run, event) -> {
-            if (event instanceof RunEvent.Began) {
+            // The next layer is the same run.
+            if (event instanceof RunEvent.Began began && (began.again() || run.layer() == 1)) {
                 fights = paid = 0;
                 tried = false;
             }

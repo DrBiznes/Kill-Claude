@@ -8,6 +8,7 @@ import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.layout.Layers;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
@@ -215,7 +216,7 @@ public final class Hub {
         player.setHealth(player.getMaxHealth());
         ArenaSession.rekit(player, Loadouts.get(player).startingItems());
         // So that the first run does not wait for the map to be worked out.
-        Levels.MAPS.forEach(Levels::get);
+        Layers.get(Layers.ROUTE.getFirst()).maps().forEach(Levels::get);
         return true;
     }
 
@@ -464,7 +465,7 @@ public final class Hub {
         MinecraftServer server = player.server;
         if (step == 0) {
             ASKED.put(player.getUUID(), new Asked(step, now));
-            Component what = Component.translatable("killclaude.hub.left", Component.translatable("killclaude.map." + left.map()),
+            Component what = Component.translatable("killclaude.hub.left", left.world().title(),
                     Component.translatable("killclaude.hub.left.wools." + Math.min(left.wools(), 3)), left.minutes());
             boolean open = gateOpen(server);
             gateUntil = now + GATE_OPEN;

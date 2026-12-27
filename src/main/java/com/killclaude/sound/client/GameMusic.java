@@ -1,0 +1,115 @@
+package com.killclaude.sound.client;
+
+import com.killclaude.KcIds;
+import com.killclaude.client.hud.HudState;
+import com.killclaude.sound.MusicPayload;
+import com.killclaude.sound.SoundModule;
+import com.killclaude.sound.Track;
+import com.killclaude.sound.Tracks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import org.jetbrains.annotations.Nullable;
+
+/** Makes what the server asked for sound (docs/SOUND.md §3): one song at a time, and never a hard edge, except where a boss falls. Client thread only. */
+public final class GameMusic {
+    private GameMusic() {}
+
+    /** Ticks. A boss does not wait for the last song to leave slowly. */
+    private static final int LEAVE = 60, LEAVE_FOR_BOSS = 12, AGAIN = 40;
+    /** How loud it is for somebody who is out. */
+    private static final float OUT = 0.35f;
+    private static final int MOST_STEPS = 3;
+
+    private static MusicPayload want = MusicPayload.SILENCE;
+    private static @Nullable Song song;
+    /** The calm song that has been heard: it does not start again. */
+    private static int heard;
+    private static int wait;
+
+    static void init() {
+        SoundModule.onMusic = payload -> want = payload;
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel().isClientSide()) forget();
+        });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> forget());
+        NeoForge.EVENT_BUS.addListener(GameMusic::onSound);
+    }
+
+    /** The record somebody put on here, or null. */
+    static @Nullable Track record() {
+        return want.jukebox() ? Tracks.get(want.track()) : null;
+    }
+
+    /** See {@link SoundModule#sounding}. */
+    public static String playing() {
+        Song now = song;
+        return now != null && !now.paused() && Minecraft.getInstance().getSoundManager().isActive(now) ? now.track.id() + (now.step() > 0 ? "+" + now.step() : "") : "";
+    }
+
+    private static void forget() {
+        want = MusicPayload.SILENCE;
+        silence();
+        Pulse.stop();
+        heard = wait = 0;
+    }
+
+    private static void silence() {
+        if (song != null) Minecraft.getInstance().getSoundManager().stop(song);
+        song = null;
+    }
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.isPaused()) return;
+        if (mc.level == null || mc.player == null || MenuMusic.on()) {
+            silence();
+            Pulse.stop();
+            return;
+        }
+        // Turned off, Minecraft drops the song but still counts it as playing.
+        if (mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0) {
+            if (song != null && !want.loop()) heard = song.serial;
+            silence();
+            Pulse.stop();
+            return;
+        }
+        Pulse.tick(want.pulse());
+        if (song != null && (song.isStopped() || !mc.getSoundManager().isActive(song))) {
+            // A fight's song only ends by itself when another sound device takes over.
+            if (!song.isStopped()) wait = AGAIN;
+            if (!song.isLooping()) heard = song.serial;
+            song = null;
+        }
+        if (song != null) {
+            if (song.serial != want.serial()) {
+                if (want.cut()) silence();
+                else song.leave(want.loop() ? LEAVE_FOR_BOSS : LEAVE);
+            } else {
+                song.hold(want.pulse() >= 0);
+                song.loudness(mc.player.isSpectator() ? OUT : 1);
+                if (want.loop()) song.step(Math.min(MOST_STEPS, Math.max(want.step(), HudState.bossRound() - 1)));
+            }
+        }
+        if (wait > 0) wait--;
+        else if (song == null && want.serial() != heard && want.pulse() < 0) {
+            Track track = Tracks.get(want.track());
+            if (track == null) return;
+            song = new Song(want.serial(), track, want.loop());
+            mc.getSoundManager().play(song);
+        }
+    }
+
+    /** Minecraft's cave noises mean nothing in our levels (docs/SOUND.md §4). */
+    private static void onSound(PlaySoundEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getSound() == null || mc.level == null || !mc.level.dimension().location().getNamespace().equals(KcIds.id("x").getNamespace())) return;
+        String name = event.getSound().getLocation().getPath();
+        if (name.equals("ambient.cave") || name.startsWith("ambient.") && name.endsWith(".mood")) event.setSound(null);
+    }
+}

@@ -285,7 +285,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §5. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses and final boss, then batch D.
+5. The Sandbox: its bosses and final boss, then batch D. Two bosses have briefs: the Sweeper and the Stacker, with the hook's handle (BOSSES §23 and §25). Only once james has played both branches and likes them.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 

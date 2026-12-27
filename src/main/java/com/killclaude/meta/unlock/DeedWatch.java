@@ -31,7 +31,8 @@ final class DeedWatch {
     private static int ticks;
 
     static void told(Run run, RunEvent event) {
-        if (event instanceof RunEvent.Over) ItemPool.end();
+        // Into the next layer it is the same run.
+        if (event instanceof RunEvent.Over over && over.outcome() != Run.Outcome.NEXT) ItemPool.end();
         if (!run.counts()) return;
         switch (event) {
             case RunEvent.Began began -> CARRIED.clear();

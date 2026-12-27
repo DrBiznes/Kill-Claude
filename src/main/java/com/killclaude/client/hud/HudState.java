@@ -36,6 +36,12 @@ public final class HudState {
         return hud.stats();
     }
 
+    /** The round the boss is in, from 1, or 0 without a boss. */
+    public static int bossRound() {
+        for (HudPayload.Fight fight : hud.fights()) if (fight.boss()) return fight.round();
+        return 0;
+    }
+
     static @Nullable HudPayload.Fight fight(UUID bar) {
         for (HudPayload.Fight fight : hud.fights()) if (fight.bar().equals(bar)) return fight;
         return null;

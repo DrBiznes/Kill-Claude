@@ -2,7 +2,7 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
-**The round is open** (2026-12-27). Who starts in which wave, and why, is in [BIG_ROUND.md](BIG_ROUND.md) §1. **Until the clean-up (0) is done and run saving (15) is connected, write new files only.** Need a change in shared code? Ask 0, "Review the mod's code structure", for it.
+**The round is open** (2026-12-27). Who starts in which wave, and why, is in [BIG_ROUND.md](BIG_ROUND.md) §1. What you may touch: your own package, and small agreed changes in shared code (BIG_ROUND, top).
 
 **To start a thread,** send it this, with the number and the name filled in:
 
@@ -10,14 +10,16 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
 
+**Some of these are paused to save usage:** [ROADMAP.md](../ROADMAP.md) §1 says which. That list wins over this table.
+
 | # | Send it to | Can start when |
 |---|---|---|
-| 0 | Review the mod's code structure | Running |
+| 0 | Review the mod's code structure | A layer is one definition and a run crosses into the next (PR 80, in the trunk). Paused: splitting the robot that plays runs; what is written lies in the project's shared folder `robot-split`. Until then new robot code goes into `dev/RunSelfTest` |
 | 15 | Build run saving and rejoining | In the trunk (PR 59) |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
-| 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
-| **20** | Build the combat branch generator | Running. james finds the Firework Shed "pretty fun". Now into real runs, then a second set |
-| **14** | Add more physics to play with | Running. The toys and Push are in the trunk. The sand yacht is built in the playground (`e79f98c`, not merged yet) and stays **Proposed** until james has ridden it. Its sizes and the calls that place it, which 8 needs, are in ROOM_KIT §4h on that branch. Next: the bellows, one line for a level to place toys and yacht, then a model for the yacht if james likes it. No person has played any of it |
+| **17** | Build custom bosses for layer 1 | The Tutorial without tools is in the trunk. Next: the shared shape of a final boss and the second one, once 0 is through |
+| **20** | Build the combat branch generator | Running. With PR 89 the Firework Shed is in every run, behind its own door on The Terraces. Next: **The Sand Works** for The Sandbox, a toy quarry whose moving belts carry you and the enemies, with a switch that turns them round |
+| **14** | Add more physics to play with | Running. Toys, Push, the push from weapons and the sand yacht are in the trunk. **james should ride the yacht** (board SAND YACHT): it stays **Proposed** until then. Next: the bellows, one line for a level to place toys and yacht |
 | H2a | Build the new hub's main places | Done, in the trunk |
 | H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |
 | **H3** | Fill the hub with characters. The settings house: Build Claude's settings house in the hub | Running |
@@ -25,22 +27,23 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
-| **19** | Record playtest stats and logs | Running. The events it needs are in PR 62 |
-| **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
+| **19** | Record playtest stats and logs | In the trunk. What a run crossing layers adds comes with 0 |
+| **6** | Build the new run chests | In the trunk. No person has opened one |
 | **22** | Rework the hotbar and item slots | In the trunk. No person has played it |
 | **23** | Redo healing and consumables | In the trunk. No person has played it |
 | **24** | Add difficulty levels like Risk of Rain 2 | In the trunk, names included. No person has played it |
-| **25** | Rework the greenhouse and its boss | Running |
-| **26** | Turn movement unlocks into items | Running |
-| **27** | Build harder Hookshot branches | Running. The bug is fixed (PR 71). Now Garbage Collection and Pull Request, in the playground first |
-| 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
-| **8** | Build The Sandbox, layer 2 | Running. james said yes to its shape and to the castle falling for the finale. The dunes wait until they have ridden the yacht, the way in from layer 1 for 0's pull request |
-| **13** | Rework the game's sound and music | Running |
+| **25** | Rework the greenhouse and its boss | In the trunk. No person has played it |
+| **26** | Turn movement unlocks into items | In the trunk. No person has played it |
+| **28** | Remove armor from the game | In the trunk |
+| **27** | Build harder Hookshot branches | **Built, waiting for james to play them:** board HOOK BRANCHES (PR 92). Their places in The Sandbox come with 8 |
+| 7 | A new thread | Could start, but paused. The Greenhouse stays with 25 |
+| **8** | Build The Sandbox, layer 2 | Running. Land and site list are in the trunk (`c78aabe3`). The dunes wait until james has ridden the yacht, the way in from layer 1 can be built now |
+| **13** | Rework the game's sound and music | Running. Sound Physics, the music system and the jukebox are built (PR 93). **james picks the songs** on the board MUSIC. Next: the full list of sound names, the passes over each lot, the director's sounds, The Sandbox's songs |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
-| 9, 10, 11, 12 | New threads | 8 has pushed its site list |
+| **9, 10, 11, 12** | A thread each | Running: the site list is in the trunk, every plot is tested to be flat, empty and in reach. Numbers in `Sandbox.PLOTS`, chests and secrets in `Finds`. Whoever builds on a plot takes its stand-in out of `Massing` |
 | **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
-| **H2c** | Build Old Town in the hub | Running |
-| **H7** | Add miniature worlds to the hub | Running. It has models, plots and the profile |
+| **H2c** | Build Old Town in the hub | In the trunk |
+| **H7** | Add miniature worlds to the hub | In the trunk, with The Terraces |
 | **H2b** | A new thread, if none has it | Now. It builds the workshop's room, H3 its dials |
 | **H5** | Design the hub's Subagent pets | Running, the page for james. Code after their yes |
 | H6 | A new thread | H2b, H2c, H3 and H7 are done |
@@ -65,7 +68,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
-- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), built, PR 62; the robot that plays runs, split by feature; Plateau and Campus go.
+- **Still to do** (2026-12-27): the robot that plays runs, split by feature.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.

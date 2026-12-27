@@ -46,7 +46,7 @@ public record HubLayout(String before, String after, BlockPos origin, List<Spot>
             java.util.Arrays.stream(HubPlan.DUMMIES).map(at -> Dummy.still(at.x, at.y, at.z, 180)).toList(), HubPlan.GATE, HubPlan.GATE_CENTRE, HubPlan.GATE_RADIUS * 2, HubPlan.GATE_RADIUS * 2, HubPlan.DEV_RETURN, HubPlan.MEET);
 
     public static final HubLayout LAND = new HubLayout("homestead_before", "homestead", Homestead.ORIGIN, IntStream.range(0, 4).mapToObj(i -> new Spot(HubClassHall.teacher(i), HubClassHall.teacherYaw(i))).toList(),
-            Map.of("fisher", 0f), HubRange.DUMMIES, HubGate.THROUGH, HubGate.MIDDLE, HubGate.WIDE, HubGate.TALL, HubLanding.DEV_RETURN, HubLanding.ROW);
+            Map.of(), HubRange.DUMMIES, HubGate.THROUGH, HubGate.MIDDLE, HubGate.WIDE, HubGate.TALL, HubLanding.DEV_RETURN, HubLanding.ROW);
 
     /** The one the game uses. The other is only reached from the playground. */
     public static final HubLayout GAME = LAND;
