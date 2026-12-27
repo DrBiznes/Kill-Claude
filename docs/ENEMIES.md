@@ -176,7 +176,7 @@ In code an enemy names its world with `own("sandbox")`: a world's own are always
 | **Cold Storage** | Token, Ping, Cursor, Uploader, Scraper, Fork, Daemon, Legacy |
 | **The Cache** | Token, Pop-up, Speculator, Spinner, Crawler, Linter, Daemon, Legacy |
 
-They share three, so the two feel different, and each has what a cast needs (§3). Their own are built, on borrowed models (§8):
+They share three, so the two feel different, and each has what a cast needs (§3). Their own are built, with models of their own (§8):
 
 | Its own | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
@@ -271,6 +271,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `catherine_wheel.py` | The Catherine Wheel (BOSSES §20) |
 | `party_popper.py` | The Party Popper (BOSSES §19) |
 | `sandbox_crew.py` | Kite, Digger, Bucket |
+| `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
+| `cold_crew.py` | Drift, Cold Start, Evictor |
+| `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the two rows above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
@@ -290,6 +293,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Kite:** `attack_dive` is a loop of 0.4 s for as long as it dives, nose slightly down; code turns the whole model along the line. `stuck` (2.0 s, loop) puts its nose 3 px into the floor.
 - **Digger:** `move` and `telegraph_rise` show only the grip and a bump of sand (bone `bump`, part of the model), `idle` stands on the sand. It breaks through at 0.1 s of `attack_rise` (0.6 s) and lands at 0.35 s.
 - **Bucket:** open from 0.3 s of `telegraph_throw` until 0.35 s of `attack_throw` (0.5 s); the ball leaves the claw at 0.1 s and the model hides its own from 0.15 s. Launched off: code hides the bone `bucket`, there is a whole crab under it.
+- **Drift:** `attack_slide` (0.4 s, loop) and `lying` (1.5 s, loop) are flat on its belly, nose first. Code turns nothing.
+- **Cold Start:** `idle` is the frozen pose, arms round itself. `attack_jump` is 0.8 s and lands at 0.45 s; code moves it.
+- **Evictor:** the claws come forward at 0.08 s of `attack_throw`, and shut at 0.06 s of `attack_pinch` (both 0.4 s).
+- **King of the Castle:** code hides the bone `crown` while its rings are out. **Skipper:** code hides `anchor` while that is in the deck, and plays `slide`. **Jack:** `pop`, `duck` and `hidden` go with his lid, code shows `wheels` in round 3.
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
@@ -298,7 +305,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests, second set ([CHESTS.md](CHESTS.md) §5): done.
 4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses and final boss, then batch D. Briefs in BOSSES: the King of the Castle (§31, first, because it ends the layer), the Egg Timer (§27), the Skipper (§29), Brain Freeze (§37), Jack (§39), the Sweeper and the Stacker with the hook's handle (§23 and §25). Only once james has played them and likes them.
+5. The Sandbox: its bosses and final boss, then batch D. The King of the Castle, the Egg Timer, the Skipper, Brain Freeze, Jack and batch D: done. Left: the Sweeper and the Stacker with the hook's handle (BOSSES §23 and §25), only once james has played them and likes them.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
@@ -353,7 +360,7 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | D2 | **Digger** | 0.8 × 1.4 | A toy spade standing on its blade with a face on it. Only the handle shows while it digs | `blade`, `handle`, `face` | `rise` 0.8 s: only the handle, turning → bursts up at 0.1 s |
 | D3 | **Bucket** | 1.1 × 1.0 | An upturned bucket with six crab legs and two eyes in the gap. A real crab underneath when it comes off | `bucket`, `claw_left`, `claw_right`, `leg_1`–`6`, `eyes` | `throw` 0.8 s: bucket lifts, claw back → throws, bucket down again |
 
-**Batch E: Cold Storage and The Cache.** The code is built and plays on borrowed models: drop the files in, take `standIn(...)` out of `EnemyEntities`, and delete `DriftRenderer` and `EvictorRenderer`.
+**Batch E: Cold Storage and The Cache. Done.**
 
 | # | Model | Box (blocks) | Silhouette | Parts that move | Telegraph → attack |
 |---|---|---|---|---|---|

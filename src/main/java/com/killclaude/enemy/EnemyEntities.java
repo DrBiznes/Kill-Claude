@@ -140,20 +140,20 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own("sandbox")
             .says("A crab under a bucket. Nothing hurts it until it lifts that to throw wet sand, or a blast knocks it off.").add();
 
-    // ---- Cold Storage's own, and The Cache's. On other enemies' models until they have their own
+    // ---- Cold Storage's own, and The Cache's
 
     public static final Enemy<DriftEntity> DRIFT = Enemy.of("drift", DriftEntity::new)
-            .size(0.7f, 0.9f, 0.6f).shadow(0.4f).health(DriftEntity.MAX_HP).speed(DriftEntity.MOVE_SPEED).standIn("token")
+            .size(0.7f, 0.9f, 0.6f).shadow(0.4f).health(DriftEntity.MAX_HP).speed(DriftEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.FODDER, Tag.CHARGER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cold_storage")
             .says("Drops on its belly and slides along a line, off a wall once. Hit on its way, it slides into its friends.").add();
 
     public static final Enemy<ColdStartEntity> COLD_START = Enemy.of("cold_start", ColdStartEntity::new)
-            .size(0.9f, 1.7f, 1.4f).shadow(0.6f).health(ColdStartEntity.MAX_HP).speed(ColdStartEntity.MOVE_SPEED).standIn("fork_half")
+            .size(0.9f, 1.7f, 1.4f).shadow(0.6f).health(ColdStartEntity.MAX_HP).speed(ColdStartEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).own("cold_storage")
             .says("Stands frozen in a block of ice until somebody comes near or hits it, then jumps at them. Pushed, the block bowls over the others.").add();
 
     public static final Enemy<EvictorEntity> EVICTOR = Enemy.of("evictor", EvictorEntity::new)
-            .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED).standIn("bucket")
+            .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")
             .says("Picks up what lies about, crates and lost Tokens, and throws it at whoever comes near. Hit, it drops it.").add();
 
