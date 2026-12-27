@@ -115,6 +115,23 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(2).perWave(2).layers(2)
             .says("Climbs a wall and throws webs that slow you down. Harmless alone, and one hit brings it off the wall.").add();
 
+    // ---- The Sandbox's own. Layer 2 has no other world yet; with the second one they need to name theirs
+
+    public static final Enemy<KiteEntity> KITE = Enemy.of("kite", KiteEntity::new)
+            .size(1.2f, 0.5f, 0.25f).shadow(0.5f).health(KiteEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.FODDER, Tag.CHARGER, Tag.LAUNCHABLE).cost(2).perWave(4).layers(2).own()
+            .says("Circles high and dives at where you stand, one after another. Its nose is stuck in the ground for a while after.").add();
+
+    public static final Enemy<DiggerEntity> DIGGER = Enemy.of("digger", DiggerEntity::new)
+            .size(0.8f, 1.4f, 0.6f).shadow(0.4f).health(DiggerEntity.MAX_HP).speed(DiggerEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).layers(2).own()
+            .says("Swims under the sand and comes up under whoever stands still. On hard ground it has to climb out.").add();
+
+    public static final Enemy<BucketEntity> BUCKET = Enemy.of("bucket", BucketEntity::new)
+            .size(1.1f, 1.0f, 0.4f).shadow(0.6f).health(BucketEntity.MAX_HP).speed(BucketEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own()
+            .says("A crab under a bucket. Nothing hurts it until it lifts that to throw wet sand, or a blast knocks it off.").add();
+
     // ---- Met on layer 3 first
 
     /** One of them on the list, two in the fight: it brings its twin, and the cost is for both. */

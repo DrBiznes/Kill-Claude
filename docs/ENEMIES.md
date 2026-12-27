@@ -11,7 +11,7 @@ The plan for a reusable enemy system and for the enemies it will hold. james ask
 
 Every name, number and design below is Claude's call and a first guess.
 
-**Built** (2026-12-27): the frame (§2, §3), every enemy of §4 but the Hallucination and The Sandbox's three, and layer 2's five modifiers (§5). Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
+**Built** (2026-12-27): the frame (§2, §3), every enemy of §4 but the Hallucination, and layer 2's five modifiers (§5). Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
 
 ## 1. Rules
 
@@ -80,7 +80,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 |---|---|
 | `layers(2, 3)` | Seen on these layers and no others. The table is in §4 |
 | **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Layers are in code; the list of worlds comes with the second world of layer 2 (**Claude's call**) |
-| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor or the Spinner: without one of those two hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
+| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, eight in a world with its own, which are always among them, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor or the Spinner: without one of those two hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
 | **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
 | Per wave | At most three kinds, two of them fodder, plus modifiers. A wave that buys a modifier keeps at least three enemies without one. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
 | `perWave` | A limit for each kind. It doesn't grow with the party yet: to be judged in the multiplayer test |
@@ -109,6 +109,7 @@ Most are shared between some layers, few are on all of them, and each layer has 
 | **Uploader**, **Fork** | | ● | | ● | |
 | **Legacy** | | ● | ● | ● | The only heavy one, and every layer from the second needs one |
 | **Crawler** | | ● | | | Layer 2's own |
+| **Kite**, **Digger**, **Bucket** | | ● | | | The Sandbox's own, see below |
 | **Captcha**, **Guardrail** | | | ● | | Layer 3's own |
 | **Race Condition**, **Broadcaster** | | | ● | ● | |
 | **Hallucination** (not built) | | | | ● | Layer 4's own |
@@ -162,9 +163,11 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 
 | The Sandbox | Tags | Cost | Health | What it does | Your answer | Model |
 |---|---|---|---|---|---|---|
-| **Kite** | `FLYING` `FODDER` `CHARGER` | 2 | 14 | Circles high, locks a line for 0.8 s, dives along it and sticks in the sand for 2 s. 2.4 | Sidestep, then hit it while it's stuck | *Blockbench* |
-| **Digger** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A toy spade that swims under the sand as a moving bump. Circle under you for 0.8 s, up it comes. 3 | Keep moving, or stand on stone | *Blockbench* |
-| **Bucket** | `GROUND` `NORMAL` `LOBBER` `SHIELDED` | 4 | 45 | A crab under an upturned sand bucket. Shut, nothing hurts it. It lifts the bucket to throw a ball of wet sand | Hit it while it throws, or launch the bucket off | *Blockbench* |
+| **Kite** | `FLYING` `FODDER` `CHARGER` | 2 | 14 | Circles 5 blocks up, points at where you stand for 0.8 s, dives along that line and sticks in the sand for 2 s. A flock dives one after another. 2.4 | A step aside, not along the line, then hit it while it's stuck | built |
+| **Digger** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A toy spade that swims under the sand as a moving bump. Circle under you for 0.8 s, up it comes, and you go up with it. 3. Then it stands about for 2 s | Keep moving, or stand on paths, planks and stone (block tag `too_hard_to_dig`). There it has to climb out, and is slow | built |
+| **Bucket** | `GROUND` `NORMAL` `LOBBER` `SHIELDED` | 4 | 45 | A crab under an upturned sand bucket, going sideways round you. Shut, nothing hurts it. It lifts the bucket to throw a ball of wet sand: 2.4, and slow for 2 s | Hit it while it throws. A blast, a thrown thing or a launching hit takes the bucket off for good | built |
+
+In code they are `own()`: a world's own are always in its cast. As long as The Sandbox is layer 2's only world, they are simply on layer 2. Whoever adds the second world makes `own` name the world. **Still to do:** no person has played the three. The robot's mixed fights (`KC_MIX_FIGHTS=7 ./gradlew runGameTestServer`, `MixGameTests`) stand on stone, where the Digger can't dig, so its damage in a mix isn't measured: give layer 2 a floor of sandstone there. Nine of those fights ran and all ended.
 
 **Layer 2's other two worlds** (james picked them on 2026-12-27; nobody builds them before The Sandbox is played). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither:
 
