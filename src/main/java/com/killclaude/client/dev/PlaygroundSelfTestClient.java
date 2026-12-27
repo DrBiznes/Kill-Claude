@@ -1,6 +1,7 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.dev.PlaygroundSelfTest;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.world.Playground;
@@ -48,11 +49,28 @@ public final class PlaygroundSelfTestClient {
             return;
         }
         if (mc.screen == null) mc.setScreen(new InventoryScreen(mc.player));
-        if (PlaygroundSelfTest.openInventory != 2 || !(mc.screen instanceof InventoryScreen screen)) return;
+        if (PlaygroundSelfTest.openInventory == 1) point(mc, 1, 1);
+        if (PlaygroundSelfTest.openInventory < 2 || !(mc.screen instanceof InventoryScreen screen)) return;
         for (Slot slot : screen.getMenu().slots) {
-            if (!(slot.getItem().getItem() instanceof PassiveItem item) || item.passive() != Passive.LOW_LATENCY) continue;
+            // 2: an item that changes a stat. 3: a closed slot.
+            if (PlaygroundSelfTest.openInventory == 3 ? slot.index != PackRules.AMMO_FROM - 1
+                    : !(slot.getItem().getItem() instanceof PassiveItem item) || item.passive() != Passive.LOW_LATENCY) continue;
             double scale = mc.getWindow().getGuiScale();
-            GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), (screen.getGuiLeft() + slot.x + 8) * scale, (screen.getGuiTop() + slot.y + 8) * scale);
+            point(mc, (screen.getGuiLeft() + slot.x + 8) * scale, (screen.getGuiTop() + slot.y + 8) * scale);
+        }
+    }
+
+    /** Moves the mouse. A window without focus, as on a virtual display, ignores GLFW, so the game is told directly. */
+    private static void point(Minecraft mc, double x, double y) {
+        GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);
+        try {
+            for (var one : java.util.Map.of("xpos", x, "ypos", y).entrySet()) {
+                var field = net.minecraft.client.MouseHandler.class.getDeclaredField(one.getKey());
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, one.getValue());
+            }
+        } catch (ReflectiveOperationException e) {
+            com.killclaude.KillClaude.LOGGER.error("[selftest] can't move the mouse", e);
         }
     }
 

@@ -57,10 +57,9 @@ final class PlaygroundItems {
                     return given;
                 }))
                 .then(button("sorted", player -> {
-                    List<ItemStack> mixed = new java.util.ArrayList<>(ItemModule.passives(false));
+                    List<ItemStack> mixed = new java.util.ArrayList<>(com.killclaude.run.kits.StartingSet.WAND.startingItems());
+                    for (ItemStack passive : ItemModule.passives(false)) if (!passive.is(ItemModule.item(Passive.SWAP_SPACE))) mixed.add(passive);
                     mixed.addAll(GunKit.bullets(150));
-                    mixed.add(new ItemStack(Items.BREAD, 4));
-                    mixed.addAll(com.killclaude.run.kits.StartingSet.WAND.startingItems());
                     mixed.add(new ItemStack(ItemModule.HOOKSHOT.get()));
                     ArenaSession.rekit(player, mixed);
                     say(player, Component.translatable("killclaude.playground.items.sorted"));

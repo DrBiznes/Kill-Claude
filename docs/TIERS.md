@@ -131,6 +131,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Attention Head, damage a shot at full focus | Linear | 8 | 16 | 40 | 80 | no limit |
 | Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
 | Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
+| Swap Space, pack slots opened | Linear | 2 | 4 | 6 | 6 | 6, all there are |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
 
 **Rules for a new item**
@@ -167,7 +168,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Stack Trace** | **Gradient Descent** | **Attention Head** | Bottomless Context |
 | **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
 | **Lazy Loading** | Chain of Thought | Recursion | |
-| **Retry** (was Uncommon) | Overfit, Fork, Ricochet Policy | Last Token | |
+| **Retry** (was Uncommon) | **Swap Space**, Overfit, Fork, Ricochet Policy | Last Token | |
 | Bigger Context | Rubber Duck (was Common) | | |
 
 **Accessories and armour**
@@ -193,7 +194,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 ## 6a. Whom an item suits
 
 Every weapon, passive and accessory has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
-Chests and shops don't use them. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
+Swap Space has none, because it suits everyone alike. Chests and shops don't use them. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
 
 | Tag | Means | Weapons | Passives and accessories |
 |---|---|---|---|
