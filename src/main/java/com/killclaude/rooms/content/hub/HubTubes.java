@@ -16,7 +16,7 @@ public final class HubTubes {
     /** The plots with a station, in the order they stand on the address boards. The first is where the gate's own pad leads. */
     static final List<String> STOPS = List.of("post_office", "tube_gate", "tube_yard", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
     /** Over the middle of the wall of request cards at the gate, where the cards come out. */
-    private static final Vec3 WALL = new Vec3(10.5, 146.2, -92.5);
+    private static final Vec3 WALL = Vec3.atBottomCenterOf(HubGate.cardsArrive()).add(0, 0.2, 0);
 
     /** In the level's own coordinates. */
     public static TubeNet net(boolean before) {
@@ -54,7 +54,7 @@ public final class HubTubes {
         return World.of(before);
     }
 
-    /** Apart, because {@link Homestead} asks for the stops before it has its plots. */
+    /** Worked out when somebody first asks. */
     private static final class World {
         private static final TubeNet BEFORE = net(true).moved(Vec3.atLowerCornerOf(Homestead.ORIGIN)), AFTER = net(false).moved(Vec3.atLowerCornerOf(Homestead.ORIGIN));
 
