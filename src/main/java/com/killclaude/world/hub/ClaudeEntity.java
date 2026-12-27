@@ -67,7 +67,7 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         builder.define(STUCK, false);
     }
 
-    void cast(String role, String skin, Vec3 at, float yaw, int roam, boolean renovated) {
+    protected void cast(String role, String skin, Vec3 at, float yaw, int roam, boolean renovated) {
         this.role = role;
         this.post = at;
         this.postYaw = yaw;

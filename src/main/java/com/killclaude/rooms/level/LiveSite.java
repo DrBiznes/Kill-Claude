@@ -536,6 +536,7 @@ public final class LiveSite {
         }
         rides.clear();
         lifts.end();
+        loot.end();
         PhysicsRegistry.remove(level, owner);
         for (BlockPos local : touched) {
             BlockPos world = site.world(local);
@@ -573,6 +574,7 @@ public final class LiveSite {
         }
         tickRides();
         lifts.tick();
+        if (ticks % 20 == 0) loot.tick();
         tickPortals(here);
         if (ticks % 5 == 0) {
             startFights(here);
