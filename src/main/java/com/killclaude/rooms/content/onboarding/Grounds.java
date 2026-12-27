@@ -31,7 +31,11 @@ final class Grounds {
     /** Where the shop's three goods will stand: the empty block over each display. */
     static final List<BlockPos> SHOP_DISPLAYS = List.of(new BlockPos(56, 58, 8), new BlockPos(56, 58, 12), new BlockPos(56, 58, 16));
 
+    /** Everything on the map that belongs to no branch: these, the {@link HostTower} and the {@link Traces}. Before the chests and shrines. */
     static void build(Site site, Sculpt s) {
+        HostTower.build(site, s);
+        Plot in = Terraces.plot("entry"), free = Terraces.plot("big_chest");
+        StartingPedestals.place(site, s, in.x() - 7, in.y() + 1, in.z() + 1, 7);
         entry(s);
         arch(s);
         practice(s);
@@ -39,8 +43,11 @@ final class Grounds {
         reroll(site, s);
         shop(s);
         keeperWalk(s);
+        Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
+        Cottage.lawn(s, free.x(), free.z(), free.radius(), free.y(), Blocks.CORNFLOWER);
         lift(site, s, "gust_west", -62, -84, Direction.EAST);
         lift(site, s, "gust_east", 56, -90, Direction.WEST);
+        Traces.build(site, s);
     }
 
     // ---- The way in ----------------------------------------------------------------------------

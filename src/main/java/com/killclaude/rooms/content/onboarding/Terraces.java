@@ -115,17 +115,16 @@ public final class Terraces {
         Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
-        HostTower.build(site, s);
-        Plot entry = plot("entry");
-        StartingPedestals.place(site, s, entry.x() - 7, entry.y() + 1, entry.z() + 1, 7);
         Grounds.build(site, s);
-        Traces.build(site, s);
         finds(site, s);
-        PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
+        BranchFronts.build(site, s);
+        PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
+        Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
         // Off the edge: into the clouds.
         site.pits.add(box(-400, -48, -400, 400, 24, 400));
         cameras(site);
+        BranchFronts.cameras(site);
         return site;
     }
 
@@ -137,8 +136,6 @@ public final class Terraces {
         Plot fight = plot("combat_shrine"), mountain = plot("mountain_shrine");
         Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces(), Finds.GARDEN);
         Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces(), Finds.GARDEN);
-        Plot free = plot("big_chest");
-        Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
     }
 
     // ---- Topography ----------------------------------------------------------------------------
