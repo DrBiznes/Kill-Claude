@@ -11,7 +11,6 @@ import com.killclaude.sound.client.GameMusic;
 import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
-import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
@@ -23,11 +22,13 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -45,7 +46,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * {@code gradlew runMenuSelfTest}: goes through the main menu as a player would. Opens the playground and wins a run there,
@@ -140,8 +140,21 @@ public final class MenuSelfTest {
                     && b.getMessage().getContents() instanceof TranslatableContents t && t.getKey().startsWith("killclaude.lobby.invite")), "singleplayer shows an invite button");
             playing(MenuMusic.BEFORE);
             shot("singleplayer");
-            PacketDistributor.sendToServer(new LobbyActionPayload(LobbyActionPayload.Action.CHOOSE, StartingSet.WAND.id()));
+            pickScreen = mc.screen;
+            // Over the first starting item, for its tooltip in the pictures.
+            double scale = mc.getWindow().getGuiScale();
+            pointAt((mc.screen.width / 2.0 + 25) * scale, (mc.screen.height - 27) * scale);
         });
+        for (StartingSet set : new StartingSet[] {StartingSet.CHAKRAM, StartingSet.REVOLVER, StartingSet.BLADE, StartingSet.WAND}) {
+            step("press " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 5, () -> press("killclaude.set." + set.id()));
+            step("look at " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 20, () -> {
+                // A new screen puts the mouse back in the middle.
+                check(mc.screen == pickScreen, "picking " + set.id() + " opened the class screen again");
+                check(Math.abs(mc.mouseHandler.xpos() - (mc.screen.width / 2.0 + 25) * mc.getWindow().getGuiScale()) < 2, "picking " + set.id() + " moved the mouse");
+                check(mc.player.getMainHandItem().is(set.startingItems().get(0).getItem()), "holding " + mc.player.getMainHandItem() + " after picking " + set.id());
+                shot("class_" + set.id());
+            });
+        }
         step("start", () -> LobbyClient.waiting() && mc.screen != null, 20, () -> press("killclaude.lobby.button.start"));
         step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
@@ -315,7 +328,20 @@ public final class MenuSelfTest {
         return mc.player != null && playing && mc.hasSingleplayerServer();
     }
 
+    /** What the window reports when the mouse moves. Without a display to focus, moving the real one tells nobody. */
+    private static void pointAt(double x, double y) {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var moved = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            moved.setAccessible(true);
+            moved.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x, y);
+        } catch (ReflectiveOperationException e) {
+            check(false, "could not move the mouse: " + e);
+        }
+    }
+
     private static boolean clash;
+    private static Screen pickScreen;
 
     /** Never two songs at once, wherever we are. */
     private static void listen() {

@@ -169,9 +169,11 @@ Point at an item, and the part of a stat it gives turns clay. The recipe book an
 Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
 The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, across from the invite address: under the players there is only room for the cards and the starting items.
 - **Card** under each player: face, name, starting items. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
-- **Starting items:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
+- **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
-- **Ready up / Start** is the one main action, so it is the widest button.
+- **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
+  You can switch as often as you like until you are ready. The mouse stays where it is.
+- **Ready up / Start** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
 
 ## 3. Minimap (2026-12-27)
