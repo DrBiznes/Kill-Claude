@@ -373,7 +373,7 @@ public final class Director {
     // ---- Cards -----------------------------------------------------------------------------------
 
     private boolean everyoneOutside() {
-        return run.party().stream().allMatch(p -> run.siteOf(p) == run.hub());
+        return run.building() == null && run.party().stream().allMatch(p -> run.siteOf(p) == run.hub());
     }
 
     private void openings() {

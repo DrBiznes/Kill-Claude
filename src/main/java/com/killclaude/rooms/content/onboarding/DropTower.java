@@ -82,6 +82,10 @@ final class DropTower {
         Halls.gate(site, s, "gate_drop_tower", x - FRAME, f, z, Direction.WEST, true);
         site.slots.add("drop_tower");
         site.arrival("gate_drop_tower", x - 15 + 0.5, f, z + 0.5, 90);
+        site.arrival("in_drop_tower", x - 7.5, f, z + 0.5, -90);
+        // Low down only the booth and the pool. Higher up the climb goes round the outside.
+        site.buildings.put("drop_tower", new Site.Building("drop_tower", List.of(box(x - FRAME, f - 9, z - 15, x + 15, f + 14, z + 34),
+                box(x - 17, f + 15, z - 17, x + 17, top + 40, z + 34)), box(x - 13, f, z - 2, x - FRAME - 1, f + 2, z + 2)));
         site.labels.put("gate_drop_tower", new Vec3(x - FRAME - 0.8, f + 6, z + 0.5));
         site.supply("drop_base", x + 7, f, z + 7, Direction.WEST);
         site.fights.add(new Site.Fight("drop_base", box(x - 8, f, z - 9, x + 9, f + 3, z + 9), List.of(), List.of(), List.of(ground(x + 7, f, z - 7), ground(x, f, z + 7), ground(x + 7, f, z), ground(x, f, z - 7),

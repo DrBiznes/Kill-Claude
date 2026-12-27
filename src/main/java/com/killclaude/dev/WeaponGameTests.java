@@ -55,6 +55,10 @@ public final class WeaponGameTests {
     private WeaponGameTests() {}
 
     private static final String BATCH = "weapons";
+    // These two fire every gun, and an Edge Case bullet that bounces turns to any enemy within 24 blocks: another test's
+    // target too. One of the players carries 64 of every item, so its Stack Trace mark makes that target take 7.4 times
+    // the damage. Each runs alone.
+    private static final String ALL_GUNS = "weapons_all_guns", ALL_ITEMS = "weapons_all_items";
 
     /** A player on a test floor facing +Z, who never crits, and a 100 HP target {@code distance} blocks ahead. */
     private record Range(ServerLevel level, BlockPos base, ServerPlayer player, LivingEntity target, Vec3 spot) {
@@ -107,7 +111,7 @@ public final class WeaponGameTests {
 
     /** Every build fires and hurts what it hits, through the pipeline. Logs one line of damage per build. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = ALL_GUNS, timeoutTicks = 1000)
     public static void everyBuildShoots(GameTestHelper helper) {
         Range range = Range.at(helper, new BlockPos(0, 70, -10), 5);
         List<GunBuild> builds = GunBuilds.all();
@@ -242,7 +246,7 @@ public final class WeaponGameTests {
 
     /** Guns still work for someone carrying a full slot of every item. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 300)
+    @GameTest(template = "empty", batch = ALL_ITEMS, timeoutTicks = 300)
     public static void gunsWorkWithEverything(GameTestHelper helper) {
         Range range = Range.at(helper, new BlockPos(16, 90, -10), 5);
         for (Passive passive : Passive.values()) range.player().getInventory().add(new ItemStack(ItemModule.item(passive), 64));

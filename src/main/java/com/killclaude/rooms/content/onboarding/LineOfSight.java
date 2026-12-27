@@ -83,7 +83,7 @@ public final class LineOfSight {
 
     private static void take(LiveSite live) {
         for (ServerPlayer player : live.run.party()) ToolServer.grant(player, Tool.HOOKSHOT);
-        if (live.memory().putIfAbsent("hook", true) != null) return;
+        if (!live.facts().mark("progress", "hook")) return;
         live.hide("hook");
         live.openDoor("hook_out");
         live.sound(new BlockPos(-4, 2, 6), SoundEvents.CHAIN_PLACE, 1.4f, 0.7f);

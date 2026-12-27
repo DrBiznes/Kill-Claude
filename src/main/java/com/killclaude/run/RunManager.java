@@ -249,7 +249,7 @@ public final class RunManager {
         p.bar.removeAllPlayers();
         sweep(level);
         Site hub = sites.remove(p.map);
-        Run run = new Run(level, p.map, p.seed, hub, sites, p.dealt);
+        Run run = new Run(level, p.map, p.seed, hub, sites, p.dealt, new com.killclaude.run.save.Facts());
         current = run;
         int joined = 0;
         for (UUID id : p.players) {

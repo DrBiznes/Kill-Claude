@@ -64,9 +64,9 @@ spent in the main area (GAME_DESIGN §3). Temperature, party size and layer scal
 
 **Profiles.** `host` on layers 1 to 3 (fair, a little generous), `hijacked` on layer 4 (stingy, at the floors), `ally` in the last boss phase (generous). They belong to the act and are set by code, not by Claude.
 
-**Telemetry.** Time per room, branch and layer, the intensity curve, every drop and every card. That log is how we tune difficulty and the floors.
+**Telemetry.** Time per room, branch and layer, the intensity curve, every drop and every card. That log is how we tune difficulty and the floors. It is part of the playtest stats (dev/BRIEFS §19).
 
-**Still to build:** elites by intensity, profiles, the log.
+**Still to build:** elites by intensity, profiles.
 
 ## 3. What it plays like
 

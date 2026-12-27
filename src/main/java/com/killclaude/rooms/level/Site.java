@@ -116,6 +116,15 @@ public final class Site {
     public record Arrival(String id, Vec3 pos, float yaw) {}
 
     /**
+     * A branch that stands on the main area's own map. The party goes in and out together, as through a portal: its door stays
+     * shut until the wool is taken, and standing before it takes you to the arrival {@code in_<id>}.
+     *
+     * @param inside everywhere the branch can lead a player. Whoever is outside all of it has left
+     * @param door   where to stand to go in, outside
+     */
+    public record Building(String id, List<AABB> inside, AABB door) {}
+
+    /**
      * A round floor for the layer's last boss, with nothing on it that is higher than a low wall.
      *
      * @param centre     its middle, at foot height
@@ -276,6 +285,7 @@ public final class Site {
     public @Nullable BlockPos examBell;
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
+    public final Map<String, Building> buildings = new LinkedHashMap<>();
     /** Called when a wool is placed, with how many are in now. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */

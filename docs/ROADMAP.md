@@ -15,6 +15,8 @@ something, updates it in the same pull request.
 | 4 | **The big round** (§3). **Waits until james says their playtest three feedback is in,** and it is logged and in the briefs (**Decided**, 2026-12-27; dev/BIG_ROUND). New weapons, items and enemies come first, in small lots | Each lot in the playground, while the layers get built |
 | 5 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
+**First feedback on playtest three is in, more is coming** ([PLAYTESTS.md](PLAYTESTS.md)). The biggest: **the hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §2a). "Rebuild the hub world bigger" plans it and shapes the land now.
+
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
 
@@ -45,7 +47,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | Work | Thread |
 |---|---|
 | **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
-| **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are written and the save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
+| **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are in the game, played by robots only. The save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first three cards, a bet, a trade and a crate (D3). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |
 
@@ -81,7 +83,9 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 
-2. **The round itself,** side by side.
+2. **Playtest stats,** as soon as the clean-up is done and run saving is connected to the run. It doesn't wait for the round (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
+
+3. **The round itself,** side by side.
 
    | What | Brief |
    |---|---|
@@ -102,8 +106,8 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
-3. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-4. **Unlocks, and what the hub still lacks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in ([HUB.md](HUB.md)). Any time after the weapons.
+4. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
+5. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 

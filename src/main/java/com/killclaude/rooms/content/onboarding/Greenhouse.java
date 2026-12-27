@@ -131,6 +131,9 @@ final class Greenhouse {
         Halls.gate(site, s, "gate_greenhouse", x0 + 16, rim, z, Direction.WEST, true);
         site.slots.add("greenhouse");
         site.arrival("gate_greenhouse", x0 + 1.5, f, z + 0.5, 90);
+        site.arrival("in_greenhouse", x - 21.5, rim, z + 0.5, -90);
+        site.buildings.put("greenhouse", new Site.Building("greenhouse", List.of(Site.box(x - 25, bottom - 2, z - 26, x + 26, rim + 45, z + 26)),
+                Site.box(x0 + 12, rim - 2, z - 2, x0 + 15, rim + 2, z + 2)));
         site.labels.put("gate_greenhouse", new Vec3(x0 + 14.5, rim + 6, z + 0.5));
         s.sign(x0 + 20, rim, z + 3, Direction.WEST, "killclaude.sign.greenhouse", 4);
     }
@@ -233,9 +236,10 @@ final class Greenhouse {
 
     /** One layer every half second, so you see it come. */
     private void turn(LiveSite live, String id, int level) {
-        int from = (int) live.memory().getOrDefault("water", water);
+        // Nothing noted yet: as it was built.
+        int from = live.facts().has("progress", "water") ? live.facts().count("progress", "water") : water;
         if (level <= from) return;
-        live.memory().put("water", level);
+        live.facts().set("progress", "water", level);
         live.sound(new BlockPos(x, rim, z), SoundEvents.BUCKET_EMPTY, 2f, 0.6f);
         for (int y = from + 1; y <= level; y++) {
             int layer = y;
