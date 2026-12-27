@@ -229,25 +229,26 @@ Each `box_*` must look finished with the others hidden, and so must the helper w
 A round little toy engine that ran the shuttles in Moving Parts. It taught people to get around. Now it is clamped to a pole
 in the middle of the engine shed and runs the timetable for itself.
 
-**The room:** the engine shed: radius 17, a turntable round the pole, three lifts with ledges at 8, 14 and 20 up.
+**The room:** the engine shed: radius 17, a turntable round the pole, three lifts with ledges at 8, 14 and 20 up. At 8 and at
+14 two round decks circle the pole, a double jump away from the ledge, so a sword can reach it.
 
 **Shut:** it hangs on the pole at one ledge's height, turning to face someone. An amber coupling on its back holds it there.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Steam** | 1.0 s, white fan | A jet of steam across the front, at its own height and on the floor below | Be behind it, or ride past |
+| **Steam** | 1.0 s, white fan | A jet of steam across the front, at its own height | Be behind it, or ride past |
 | **Luggage** | 0.9 s, white rings on the floor | Three trunks drop where people stand | Keep moving |
-| **Whistle** (from round 2) | 0.9 s | The turntable and the lifts change speed for 6 s | Watch your step |
+| **Whistle** (from round 2) | 0.9 s | The decks go half as fast again for 6 s | Watch your step |
 
-**Opening it:** hit the coupling, with anything, while you are level with it: standing on a lift or a ledge, no more than
-three blocks above or below. From the floor it clinks, so a gun is no way round the lifts. It slides down the pole, crashes on
+**Opening it:** hit the coupling, with anything, while you are level with it and behind it: on a deck or a ledge, no more than
+three blocks above or below. It can't turn from the start of an attack until it has its breath back, about 3½ seconds. From the floor it clinks, so a gun is no way round the lifts. It slides down the pole, crashes on
 the turntable and lies there for 7 seconds.
 
 | Round | Where it hangs | What you ride |
 |---|---|---|
-| 1 | 8 up | Lifts at their normal speed, the turntable slow |
+| 1 | 8 up | The decks go round slowly |
 | 2 | 14 up | Faster |
-| 3 | 20 up | Faster, and the turntable runs the other way after every whistle |
+| 3 | Changes between 8 and 14 with every whistle | Faster still, and the other way after every whistle |
 
 A fall costs nothing here: you land on the turntable. **Free:** it rolls once round the turntable, whistling, and calls a lift
 down for you.

@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
+import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.items.tool.HookEntity;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -175,6 +176,61 @@ public final class BossGameTests {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(centre));
             helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
             helper.assertTrue(boss.piecesLost() == 3 && boss.isAlive(), "it should be whole and free");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** From the floor or from in front the coupling holds; level with it and behind it, one hit brings it down. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void stationmasterIsUncoupledFromBehind(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 126, -10));
+        StationmasterEntity boss = EnemyEntities.STATIONMASTER.get().create(s.level);
+        Vec3 foot = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boss.setArena(new StationmasterEntity.Arena() {
+            @Override
+            public Vec3 foot() {
+                return foot;
+            }
+
+            @Override
+            public double[] stops() {
+                return new double[] {5, 7};
+            }
+
+            @Override
+            public void ride(double speed) {}
+        });
+        boss.moveTo(foot.x, foot.y + 5, foot.z + StationmasterEntity.POLE, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.YANKED || state == EnemyState.BREAKING || state == EnemyState.SPAWNING) return;
+            if (boss.isDown()) {
+                seen[boss.round()] = true;
+                s.hit(boss, 1000);
+                return;
+            }
+            float before = boss.getHealth();
+            Vec3 front = KcEnemyEntity.dirOfYaw(boss.getYRot());
+            for (Vec3 wrong : List.of(foot.add(front.scale(-5)), new Vec3(foot.x, boss.getY(), foot.z).add(front.scale(5)))) {
+                s.player.teleportTo(wrong.x, wrong.y, wrong.z);
+                s.hit(boss, 50);
+                s.check(boss.getEnemyState() != EnemyState.YANKED, "it came loose to a hit from " + wrong.subtract(foot));
+            }
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (state != EnemyState.RECOVER) return;
+            Vec3 at = new Vec3(foot.x, boss.getY(), foot.z).add(front.scale(-5));
+            s.player.teleportTo(at.x, at.y, at.z);
+            s.hit(boss, 1);
+            s.check(boss.getEnemyState() == EnemyState.YANKED, "it held on to a hit from behind");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(foot));
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });

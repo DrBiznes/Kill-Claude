@@ -125,13 +125,27 @@ public final class LevelChecks {
                     double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, z = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
                     BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) + offset.y,
                             middle.z + offset.z - x * sin + z * cos);
-                    if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ())) {
+                    if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ()) && !hasLeft(site, body, at, t)) {
                         out.add("platform " + body.id() + " runs into " + site.volume.at(at.getX(), at.getY(), at.getZ()).getBlock() + " at " + at.toShortString() + " after " + Math.round(t) + " s");
                         return;
                     }
                 }
             }
         }
+    }
+
+    /** What was authored there is another platform, which has moved on by now: two that follow each other round. */
+    private static boolean hasLeft(Site site, Site.Body self, BlockPos at, double seconds) {
+        for (Site.Body other : site.bodies.values()) {
+            if (other == self || other.path() == null || other.path().topSpin() > 0 || !within(other, at)) continue;
+            return !within(other, BlockPos.containing(Vec3.atCenterOf(at).subtract(other.path().offset(seconds))));
+        }
+        return false;
+    }
+
+    private static boolean within(Site.Body body, BlockPos at) {
+        return at.getX() >= body.from().getX() && at.getY() >= body.from().getY() && at.getZ() >= body.from().getZ()
+                && at.getX() <= body.to().getX() && at.getY() <= body.to().getY() && at.getZ() <= body.to().getZ();
     }
 
     private static void stand(List<String> out, Reachable reach, String what, BlockPos pos) {
