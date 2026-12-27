@@ -26,8 +26,8 @@ Packages are under `src/main/java/com/killclaude/`.
 | 4 | **Live AI director** | Jobs D2 to D6 of [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §8, on layer 1 first. Reads the "For the director" part of every other thread's design before it is built | 0, parts 3 to 5 for D4. The rest is under way | `ai/`, `director/Pacer`. Docs: AI_DIRECTOR, DIRECTOR_HARNESS |
 | 5 | **Building blocks** | ROOM_KIT §2e. Short, and early, because 7 to 12 use them | 0, part 2 | A package of its own, its script in `art/blocks` |
 | 6 | **Chests** | [../CHESTS.md](../CHESTS.md), all of it | 0, part 4 | `rooms/level/SiteLoot`, a package of its own. Docs: CHESTS, LOOT |
-| 7 | **Layer 1 revisions** | Tools stay in their branch (COMBAT §2.7). Secrets on The Terraces, and the checks that know the moves (ROOMS §2d). Branch entrances, once james has chosen (ROOMS §3b). What he changes in the six branches, with 4 | 0. Secrets agree on `secret(...)` with 6 first | `rooms/content/onboarding`, `rooms/style`, `items/tool`, `LevelChecks`, `Reachable`. Docs: `layers/onboarding/` |
-| 8 | **The Sandbox: terrain, then integrator** | The brief with its four branches, ground, site list, sky. Later puts the whole layer together, and the run from layer 1 into it | 0, part 5 | `rooms/content/sandbox` for the land, `client/RunSky`. Docs: `layers/sandbox/` |
+| 7 | **Layer 1 revisions** | Tools stay in their branch (COMBAT §2.7). Secrets on The Terraces, and the checks that know the moves (ROOMS §2d). Branch entrances, once james has chosen (ROOMS §3b). What he changes in the six branches, with 4. **First of all the biome** (ROOM_KIT §2f), with the switches for spawning, weather and freezing that every later level needs | 0. Secrets agree on `secret(...)` with 6 first | `rooms/content/onboarding`, `rooms/style`, `items/tool`, `LevelChecks`, `Reachable`. Docs: `layers/onboarding/` |
+| 8 | **The Sandbox: terrain, then integrator** | The brief with its four branches, their biome, ground, site list, sky. Later puts the whole layer together, and the run from layer 1 into it | 0, part 5 | `rooms/content/sandbox` for the land, `client/RunSky`. Docs: `layers/sandbox/` |
 | 9 | **The Sandbox: two combat branches** | Inside and out, each with one floor idea nobody else has (ROOMS §2c) | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
 | 10 | **The Sandbox: a combat and a puzzle branch** | The same | The same | The same |
 | 11 | **The Sandbox: bosses and finale** | Four branch bosses and the Guardian: design, briefs for 3, fights on stand-ins | The four branch ideas from 8 | `enemy/boss`, its arena classes. Doc: BOSSES |
@@ -51,6 +51,7 @@ Packages are under `src/main/java/com/killclaude/`.
 
 | Place | Who | Rule |
 |---|---|---|
+| Biome rules | 7, 13 | 7 blocks spawning, weather and freezing in all our dimensions. 13 decides on a biome's music and cave noises |
 | `Site`, `LiveSite` | 4, 6, 7 | One record and one line each (ORCHESTRATION §3). Bigger changes: ask the trunk keeper |
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |

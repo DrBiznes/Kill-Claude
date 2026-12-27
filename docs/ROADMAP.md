@@ -92,11 +92,13 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
    | **The live AI director on layer 1:** jobs D2 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
-   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances | COMBAT §2.7, ROOMS §2d and §3b |
+   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances, a normal Minecraft biome | COMBAT §2.7, ROOMS §2d and §3b, ROOM_KIT §2f |
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+
+   **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world.
 3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.

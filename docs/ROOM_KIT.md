@@ -102,6 +102,46 @@ texture blocks for you to use in the building phases". They don't want the strip
 - **Drawn to sit beside vanilla blocks.** Take a picture next to the materials of The Terraces and The Sandbox before calling one done.
 - In code: one package of their own (dev/ORCHESTRATION §3), usable from `Mix` and `Props` like any block, and a wall of them all in the playground.
 
+### 2f. The biome
+
+**Decided** (james, 2026-12-27): layers and branches carry **normal Minecraft biomes**, "just for the metadata", so that biome fog mods and shaders work with them. **We make no biomes of our own.**
+
+**Every layer, branch and hub names its biome in its brief.** `site.biome` puts it on every chunk of the `Site`. A sealed branch takes its world's biome unless it plays somewhere else, such as a cave.
+No two worlds share one, or a fog mod can't tell them apart.
+
+| World | Biome | |
+|---|---|---|
+| Onboarding | `cherry_grove` | Fresh green grass and turquoise water, nearest to what it has now. Compare with `meadow` in pictures |
+| The Sandbox | `desert` | Dry: never rain |
+| The Workshop | `basalt_deltas` | Brings drifting white ash and a gray haze |
+| The Cookie Jar | `mushroom_fields` | |
+| Cold Storage | `ice_spikes` | Open water freezes, see below |
+| The Cache | `warm_ocean` | The clearest water |
+| The Server Farm | `sunflower_plains` | |
+| The Gallery | `flower_forest` | |
+| The Weights | `deep_dark` | |
+| The hubs | Chosen by the thread that builds them | Two states may be two biomes |
+
+First choices, Claude's call. A taken-over layer keeps its biome.
+
+**What of a biome we keep**
+
+| It brings | We | How |
+|---|---|---|
+| Id, temperature, whether it rains | **Keep.** This is what other mods and shaders read | |
+| Colour of grass, leaves, water, sky, fog | **Keep, and choose blocks to go with it.** A look that needs another haze or light gets it in `client/RunSky`, for each world, never in a biome | |
+| Particles, such as ash | Keep, if they don't hide a telegraph | Look at a fight |
+| **Animals and monsters** | **Never** | Our own save switches spawning off by a game rule. A dedicated server doesn't, and until now only the empty biome saved us. So block it in code for all our dimensions |
+| **Rain, snow, thunder** | **Off.** Weather is a choice of the level's builder | The weather cycle is off in our own save only. Force clear weather in our dimensions |
+| **Freezing** | **Off** | In a cold biome open water turns to ice even without snowfall. It hangs on random ticks, so stop those in our dimensions. That also stops leaves falling and copper aging in a finished level |
+| **Music** | **Off.** Our own system decides (SOUND §3) | `SelectMusicEvent` |
+| **Ambient sounds:** a loop in Nether biomes, and cave noises in dark places in nearly all | The loop may stay if it suits. Cave noises are off, except where a builder wants them | The sound thread |
+
+**Atmospherics** and mods like it are something a player may install. We don't depend on it, copy from it or need it, and the game must look finished without. It is all rights reserved. Its page allows putting
+it unchanged into a modpack with credit, and that is a question for the day we make one.
+
+**Today:** The Terraces has a biome of our own, `killclaude:terraces`. Everything else, the sealed branches and both hub drafts included, is `minecraft:the_void`.
+
 ## 3. The tools
 
 `rooms/sculpt`, no world access, so all of it can run in a test.

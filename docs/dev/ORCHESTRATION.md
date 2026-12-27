@@ -20,7 +20,7 @@ How to write a level is in [../ROOM_KIT.md](../ROOM_KIT.md). What a layer must c
 ### Step 1: terrain, in this order
 
 1. **Topography.** Heights, water level, cliffs, the way through. In plain blocks.
-2. **Biome.** Ground, rock, colour, light, sky.
+2. **Biome.** The Minecraft biome it carries (ROOM_KIT §2f). Ground, rock, colour, light, sky.
 3. **Plants, water, small natural things.**
 
 The terrain agent **reserves, and does not build.** Open, level ground is left for every building, with the height and direction the builder needs. **Ask the
@@ -155,6 +155,7 @@ Copy this, fill it in, leave nothing implied.
 Build:       <the part, in one sentence>
 Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, <code to copy from>
 It must:     <three to six things a player will notice>
+Biome:       <a normal Minecraft one, ROOM_KIT §2f>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>
 Director:    <what he sees, what he can change, never here, spots, moments, without him (§3a)>

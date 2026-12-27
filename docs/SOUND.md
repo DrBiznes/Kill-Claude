@@ -38,6 +38,8 @@ Before anything else, so that everything after it is chosen and mixed with it on
 - **Candidates** are chosen by listening. A cloud session can't hear, so it offers james **two or three per moment in the playground**, each with a button, and they pick.
 - **We ship no audio.** `sounds.json` points at files the player already has in Minecraft. Only tracks that are in 1.21.1, and it's worth noting who wrote each.
 - **What the built-in system can do:** volume and pitch over time, start, stop, fade, and several sounds at once. It can't cross-fade layers of one song or start in the middle. Check that before planning on more.
+- **Every level carries a normal Minecraft biome** (ROOM_KIT §2f), and those bring music, a loop in the Nether ones, and cave noises in dark places. Our system replaces the music. Cave noises are off unless a level
+  asks for them, above all in sealed branches, where they would come up in any dark corner. A biome's loop may stay if it suits the world.
 - **The Music slider rules it,** and at zero nothing is missed: no information is in the music alone.
 - In code: one place decides what should play (`client/sound`), from the world, the fight and the round. `MenuMusic` and its mixins become part of it. The server only says what is going on.
 
