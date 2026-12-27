@@ -43,12 +43,13 @@ final class HookReticle {
         float ticks = Math.min(3, delta.getGameTimeDeltaTicks());
         RenderSystem.enableBlend();
         for (BlockPos pos : HookClient.others) {
-            float[] at = ScreenPoint.of(g, Vec3.atCenterOf(pos));
+            float[] at = ScreenPoint.of(g, HookAim.centre(mc.level, pos));
             if (at != null) sprite(g, DOT, at[0], at[1], DOT_SIZE, 1, 0.85f);
         }
         HookAim.Target target = HookClient.aimed;
         if (target != null) {
-            Vec3 point = target.kind() == HookAim.Kind.ANCHOR ? centre(target, mc) : target.point(mc.level);
+            // The middle of an anchor, not of the face the hook lands on, so the mark doesn't hop as you move round it.
+            Vec3 point = target.kind() == HookAim.Kind.ANCHOR ? HookAim.centre(mc.level, target.pos()) : target.point(mc.level);
             if (target.entity() != null) {
                 point = target.entity().getPosition(delta.getGameTimeDeltaPartialTick(false)).add(0, target.entity().getBbHeight() / 2, 0);
             }
@@ -67,24 +68,19 @@ final class HookReticle {
                 x = Mth.lerp(step, x, at[0]);
                 y = Mth.lerp(step, y, at[1]);
                 float scale = 1 + SNAP * Math.max(0, 1 - age / SNAP_TICKS);
-                sprite(g, target.kind() == HookAim.Kind.LIGHT_ENEMY ? FETCH : GO, x, y, MARK, scale, 1);
+                sprite(g, target.kind() == HookAim.Kind.LIGHT_ENEMY || target.kind() == HookAim.Kind.BODY ? FETCH : GO, x, y, MARK, scale, 1);
             }
         } else {
             lockedOn = null;
             BlockPos far = HookClient.tooFar;
-            float[] at = far == null ? null : ScreenPoint.of(g, Vec3.atCenterOf(far));
+            float[] at = far == null ? null : ScreenPoint.of(g, HookAim.centre(mc.level, far));
             if (at != null) {
                 sprite(g, FAR, at[0], at[1], MARK, 1, 0.9f);
-                String text = Integer.toString((int) Math.round(Vec3.atCenterOf(far).distanceTo(mc.player.getEyePosition())));
+                String text = Integer.toString((int) Math.round(HookAim.centre(mc.level, far).distanceTo(mc.player.getEyePosition())));
                 g.drawString(mc.font, text, Math.round(at[0]) - mc.font.width(text) / 2, Math.round(at[1]) + MARK / 2 + 3, 0xB0B4BC, true);
             }
         }
         RenderSystem.disableBlend();
-    }
-
-    /** The middle of the block, not of the face the hook lands on, so the mark doesn't hop as you move round it. */
-    private static Vec3 centre(HookAim.Target target, Minecraft mc) {
-        return com.killclaude.physics.SableBridge.toWorld(mc.level, Vec3.atCenterOf(target.pos()));
     }
 
     private static void sprite(GuiGraphics g, ResourceLocation id, float x, float y, int size, float scale, float alpha) {

@@ -13,8 +13,9 @@ COMBAT_AND_ITEMS §2.7, §2.9, §2.10, §3. Code: `items/**`. Numbers live in `I
 | `killclaude:grapple_anchor` (block tag `killclaude:grapple_anchors`) | Pulls you there, and you hang while you hold |
 | A light enemy (Token) | 2 damage, and it comes to you |
 | Any other enemy | 2 damage, and you go to it |
-| A loose physics body of mass 3 or less | It comes to you |
-| A heavier body, or a moving platform | You go to it, wherever it has moved to |
+| An anchor on a moving platform | The same as any anchor, wherever the platform has moved to |
+| A loose physics body of mass 3 or less | It comes to you, and the mark is orange |
+| Any other part of a platform, and heavy or hinged bodies | It slips off, and there is no mark. Only the anchor counts (**Decided**, james, 2026-12-27) |
 | A boss with a handle (`HookTarget`) | The boss decides: it slips, you go to it, or it comes to you. The mark sits on the handle and shows only while it would hold ([../BOSSES.md](../BOSSES.md) §3) |
 | Any other block | It slips off |
 

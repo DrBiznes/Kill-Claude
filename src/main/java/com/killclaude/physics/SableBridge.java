@@ -256,9 +256,25 @@ public final class SableBridge {
     }
 
     /** The body that owns a block position a raycast reported (plot coordinates), or null for a world block. */
-    public static @Nullable UUID bodyAt(ServerLevel level, BlockPos pos) {
+    public static @Nullable UUID bodyAt(net.minecraft.world.level.Level level, BlockPos pos) {
         SubLevel body = Sable.HELPER.getContaining(level, pos);
         return body == null || body.isRemoved() ? null : body.getUniqueId();
+    }
+
+    /** Every block position, in plot coordinates, of the bodies whose world box touches {@code near}, if it passes. Safe on either side. */
+    public static List<BlockPos> blocksOfBodies(net.minecraft.world.level.Level level, AABB near, Predicate<BlockState> wanted) {
+        List<BlockPos> out = new ArrayList<>();
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) return out;
+        for (SubLevel body : container.getAllSubLevels()) {
+            var box = body.boundingBox();
+            if (body.isRemoved() || !near.intersects(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) continue;
+            BoundingBox3ic blocks = body.getPlot().getBoundingBox();
+            for (BlockPos pos : BlockPos.betweenClosed(blocks.minX(), blocks.minY(), blocks.minZ(), blocks.maxX(), blocks.maxY(), blocks.maxZ())) {
+                if (wanted.test(level.getBlockState(pos))) out.add(pos.immutable());
+            }
+        }
+        return out;
     }
 
     /** The body an entity is standing on or riding, or null. */
