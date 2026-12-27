@@ -855,8 +855,10 @@ public final class RunSelfTest {
             }));
             waitTicks(60);
             for (ServerPlayer p : on(RunSelfTest::party)) {
-                // With a full pack it lies at their feet.
-                check(on(() -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : p.getInventory().getFreeSlot() < 0 || p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
+                BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : p.getInventory().getFreeSlot() < 0 || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
+                for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
+                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName());
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
