@@ -43,7 +43,12 @@ public final class RoomShotsClient {
                 com.killclaude.dev.RunSelfTest.clickAttack = false;
                 net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
             }
+            if (com.killclaude.dev.RunSelfTest.clickUse) {
+                com.killclaude.dev.RunSelfTest.clickUse = false;
+                net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+            }
             if (com.killclaude.dev.RunSelfTest.enabled()) {
+                mc.options.keyAttack.setDown(com.killclaude.dev.RunSelfTest.holdAttack);
                 mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
                 mc.options.keyUp.setDown(com.killclaude.dev.PlaygroundSelfTest.holdForward);

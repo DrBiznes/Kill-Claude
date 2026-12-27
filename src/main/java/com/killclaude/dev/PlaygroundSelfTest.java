@@ -334,7 +334,7 @@ public final class PlaygroundSelfTest {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub).
-                if (b.command().contains("killclaude run ") || b.key().equals("claude/run") || b.key().startsWith("hub/")) continue;
+                if (b.command().contains("killclaude run ") || List.of("claude/run", "claude/dare", "claude/swap", "claude/delivery").contains(b.key()) || b.key().startsWith("hub/")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);
@@ -480,6 +480,19 @@ public final class PlaygroundSelfTest {
                         new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
             });
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the hub to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
+                    player.level().dimension().location()));
+        }
+        // The land it moves to, in both versions: there, and home by its own button.
+        for (String key : new String[] {"land_before", "land_after"}) {
+            press(buttons, "hub/" + key, 600);
+            inHub(key.equals("land_before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
+            then(60, player -> {
+                KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", player.getX() > 700 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
+                BlockPos back = com.killclaude.rooms.content.hub.Homestead.ORIGIN.offset(4, com.killclaude.rooms.content.hub.Homestead.LANDING + 2, 86);
+                player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
+            });
+            then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the new land to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
                     player.level().dimension().location()));
         }
     }

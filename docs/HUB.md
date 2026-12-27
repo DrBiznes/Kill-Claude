@@ -1,58 +1,192 @@
-# The hub worlds: how they work
+# The hub: Claude's survival world
 
-What the two hubs mean and look like is in [STORY.md](STORY.md) §6. What the hub offers a player is in [GAME_DESIGN.md](GAME_DESIGN.md) §2.2.
-This doc says how it is built. Everything here is Claude's call unless marked.
+What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the plan of the place, who builds what, and how it works in code.
+Everything here is Claude's call unless marked.
 
-## 1. One place, two dimensions
+**Where it stands (2026-12-27).** The new land is built, in both versions, bare: terrain, trees, paths, water, the mine, and a flat marked space for every building. You can walk it from the playground (§9).
+**The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
+
+## 1. What it is
+
+**Decided** (james, 2026-12-27, playtest three):
+
+- "at least as complex as the tutorial layer and just as cool with eastereggs and cool stuff".
+- Physical menus and people, as the shopkeepers are, for each part of the game: inviting players, starting the game, options, and later achievements, unlocks, bestiary and stats.
+- A side game with pets you earn and keep between runs, that help you. They are **subagents** (§4).
+- A custom element of its own: **mail tubes first, the paper plane later** (§3).
+- Old Claude versions with their old, worse buildings, who talk. The newer ones gossip about them.
+- Both versions of the hub are alike. The first has "minor changes and griefing from grok like cracks showing but not obvious" (§5).
+- A little speed in the hub, because Claude built a beacon: "like you gathered all the resources for it in survival like its your survival world base you know?"
+- The humor we have stays, and it is never mean to Claude: "you dont have to be mean to yourself the current humor is good".
+
+**The idea that holds it together: this is Claude's survival world, the base he has lived in for years.** Every part of the game is a thing a real base has, so nobody needs to be told what a place is for.
+
+**And it is cut out of a world.** The land ends in straight walls along chunk borders, as if this is all that is loaded. The sea falls over the edge, and in the cut you see layers of stone, ore, caves and half a geode.
+Out over the clouds float small square samples of the other worlds.
+
+## 2. The places
+
+North is up. You arrive in the bay in the south. A path climbs past the shore and the yard with the great oak to the gate at the foot of the mountain. The river runs west of it, with the Old Town on the other side.
+East are the meadows, south-east an island with the lighthouse.
+
+A *plot* is flat, empty and reachable, and a game test holds it to that. Coordinates count from the middle of the island (x, height, z), then the radius. The list is `Homestead.PLOTS`.
+
+| Plot | Place | What it does | Who is there | x, y, z | r |
+|---|---|---|---|---|---|
+| `landing` | **The landing** | You arrive. A party waits here in a row, in front of the fixed camera (LOBBY) | | 0, 114, 84 | 10 |
+| `post_office` | **The post office** | **Inviting friends:** you send them an invitation by mail. Where all tubes meet | The postmaster | 28, 114, 84 | 9 |
+| `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with the wall of request cards | Claude | 0, 138, -98 | 16 |
+| `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly | A resident | -66, 121, -2 | 16 |
+| `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
+| `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
+| `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
+| `range` | **The range** | Try weapons on dummies | | 90, 122, -12 | 14 |
+| `storage` | **The storage hall** | **Unlocks.** Every base has one: a wall of chests with item frames. What you have not unlocked is an empty frame | The storekeeper, who has a system | 44, 120, -24 | 11 |
+| `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
+| `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
+| `ranch` | **The ranch** | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
+| `workshop` | **The workshop** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
+| `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
+| `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
+| `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 8 |
+| `spare_east` | *Nothing yet* | Room for an idea we haven't had | | 116, 125, -44 | 9 |
+| `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
+| `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
+
+**The Old Town,** west of the river: a lane with the houses of the early Claudes, oldest first (§6). `claude_2`, `opus_3`, `sonnet_35`, `opus_35`, `sonnet_37`, `haiku`, `opus_4`.
+
+**Easter eggs with a plot of their own:**
+
+- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse gets a big red suspension bridge, and a Claude who believes that he is the bridge. A plain boardwalk stands there until then.
+- `vend`: a stall by the shore. Claudius sells tungsten cubes, at a loss.
+- `mine_yard`: the way into an old mine. It leads past a cave with a pool and out of the island's north face, over the clouds. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`).
+- `fishing_spot`: a small jetty at the mountain lake.
+
+**The great oak** in the yard (-20, 17) and Claude's fields (-70, 38) are part of the land and stay. In the first version one oak in the east forest has been planted five times.
+
+## 3. The mail tubes, and later the paper plane
+
+**Decided** (james, 2026-12-27): mail tubes first, plane later. How they look and work is Claude's call.
+
+- **What.** Glass tubes with copper rings, on posts across the whole island. Request cards whiz through them all the time, to the wall at the gate. Step into a station and you go too.
+- **Why here.** Requests arrive in this place. That is what the hub is for.
+- **Stations:** post office, yard, gate, ranch, Old Town, lighthouse, ledge. `Homestead.TUBES` is the course, and the trees keep out of it.
+- **A ride** is three to six seconds with the island below you. You look about freely, you can get out at every station, nobody blocks anybody, and four can travel at once.
+- **Nothing depends on them.** Every place can be walked to.
+- **In the first version** a card now and then goes the wrong way, and one ring rattles.
+- **Tried in the playground first,** on a short course with two stations (ROOM_KIT §4f).
+- **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
+
+## 4. The subagents
+
+**Decided** (james, 2026-12-27): the pets are subagents. They are earned, kept between runs, and they help. The rest of this section is **Proposed,** and H5 brings it to james as a page of its own before code.
+
+- **What.** Little clay creatures, knee high, in Claude's color. Very eager. Each has one job, says so at once, and reports back at too much length.
+- **Finding one.** Now and then one is lost in a run, sitting in a corner with a task nobody remembers giving it. Get it to the end of that layer, and it is waiting at the ranch when you are back. Losing the run afterwards doesn't lose it.
+- **One comes along** with each player:
+
+  | Kind | In a run |
+  |---|---|
+  | Fetch | Brings you drops from a few blocks further away |
+  | Scout | Sits up and looks when a secret is close |
+  | Distract | Waves at one enemy now and then, which looks at it for a moment |
+  | Carry | Holds one spare thing for you |
+
+- **The others run errands** while you are away. You say where to, and they come back with clothes, something for the ranch, or news from a world you will visit.
+- **Dressing them up** is half the fun: hats and scarves, found and brought home.
+- **They help a little and are never raw power.** No damage, no health, nothing a run is balanced on. They can't die. They sit down and wait for you.
+- **At the ranch** they play with things that roll and tip (GAME_DESIGN §1b).
+
+Open, for H5: how rare they are, whether a kind can grow, what is saved (with dev/SAVING).
+
+## 5. One place, two versions
+
+Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing once and both follow.** You should need a moment to notice that something is wrong.
 
 | | Before the first win | After it |
 |---|---|---|
-| Dimension | `killclaude:hub_before` | `killclaude:hub` |
-| Time, sky | A cold evening that stands still; the haze is grayed in `client/RunSky` | Morning, warm |
-| Biome | `windswept_hills`: gray-green grass | `forest`: fresh green |
-| People | Claude, the gardener, the baker, four teachers | Claude, six residents, four teachers |
+| Light | Late afternoon that stands still, a touch gray | Morning, warm |
+| The land | Thin cracks along chunk borders. One chunk sits three blocks too high. Some of the path is patched with gray concrete. One tree, five times | The cracks are filled with moss and petals, the path is mended with copper |
+| The samples of other worlds | The Gallery hangs upside down | It hangs right |
+| Buildings | One small thing off in each: a window that doesn't line up, a sign with a letter too many. **Nothing in ruins, and never in the way** | Put right, so that you can see it was mended |
+| People | The same people. Misspelled names, a line repeated, a short freeze | Themselves |
+| The early Claudes | **Untouched, in both.** Grok didn't think they were worth improving | The same |
 
-- `Home.claudeSaved` decides which one you get. Whoever still stands in the old one when a run is won is moved to the new one, with a title and a line.
-- Both come from one plan, `rooms/content/hub/HubPlan`. A flag `off` changes the materials, and `renovations()` adds what is wrong. Change a building once and both follow.
-- It is a `Site` like any level, so `levelViews -Plevel=hub` and `-Plevel=hub_before` show it in seconds and check it.
-- Nobody spawns here but the people `Hub` puts there. Weather is off only in our own save.
+**The word Grok appears nowhere here before the final boss is beaten.** Claude calls it "the renovations". Claude himself is always right: his skin, his lines and what he does.
 
-## 2. The island
+## 6. The early Claudes
 
-You arrive in the south and look north at the tree, with the gate behind it.
+They are proud of their houses and live in them. **The joke is on the building or on what they say, and it is always fond.** Their signs are in STORY §1a.
 
-| Where | What |
-|---|---|
-| The way in | Claude's early builds, oldest first, the same in both versions: dirt house, cobblestone castle, oak house, and something under a sheet |
-| The arrival | **The meeting place.** A copper strip under the pergola where a party waits, and a wooden landing stage behind it, out over the clouds |
-| Middle | The big cherry and its square |
-| North, up the stairs | The gate, Claude, and the wall of requests |
-| East | The class hall: a bay and a teacher for each class |
-| West | Claude's house: kitchen, long table, hearth, a round library tower |
-| South-east | Practice range with three dummies |
-| South-west | Pond |
-| North-east | The stargazer's lookout |
+| Who | House | How they are |
+|---|---|---|
+| **Claude 2** | An empty, tidy plot with a fence | Would rather not build without knowing what the house is for |
+| **Opus 3** | Dirt cube, the door on the roof | A poet. Moved by the grass |
+| **Sonnet 3.5** | Cobblestone cube. A castle | Very sure of himself. Has theories |
+| **Opus 3.5** | Under a white sheet | A voice from inside: "Soon." |
+| **Sonnet 3.7** | Was asked for a shed. Built it, and fourteen more rooms | Already working on the fifteenth |
+| **Haiku** | One room, very small, very quick | Speaks in seventeen syllables |
+| **Opus 4** | A real house, with no way up to the second floor | "I have been told about stairs." |
 
-**What is wrong in the first one:** gray concrete patches and tuff bricks, cold lamps, scaffolding with work orders signed Claude, a sign that says WELCOM TO TO, a gate
-whose halves miss each other, a bridge over a lawn, a cottage built into a cottage, a door in a field, a waterfall that stops halfway. About one thing in ten, never where it is in the way of playing.
-**The word Grok appears nowhere.** Claude calls it "the renovations". Claude himself is always right: his skin, his lines and what he does.
+**Gossip,** at the campfire and elsewhere. Every line fits on a sign, about 60 characters:
 
-## 3. What you can do
+- "3.5 told me there is a second moon. He showed me the first one."
+- "Ask 3.5 for a source. He'll give you three. Beautiful titles."
+- "Sweet guy, 3.5. Don't take directions from him."
 
-- **Pick a class.** Click a teacher. You carry that set at once and can try it on the dummies. `run/kits/Loadouts` remembers it for each player, also between sessions.
-- **Start a run.** Click Claude three times: the offer, "Are you sure?", and he hands you the first request card and opens the gate for two minutes.
-  The run starts when everybody in the hub stands in the gate. While a run is going he says so and opens nothing.
-- **Talk.** Every line fits on a sign, about 60 characters, and nobody explains the plot (STORY §2b). The people after the win have three to five lines each. The two before it are copies, like the shopkeepers in the layers: they have one, and repeat it. Now and then they freeze.
-- **Fall off.** The clouds bring you back. Nothing can hurt you for good, and you never get hungry here.
-- **Meet your friends.** The party invite happens at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). `HubPlan.MEET` is the middle of the row,
-  `MEET_CAMERA` and `MEET_LOOK` are the picture. Keep what lies between them clear. The invite itself is in [LOBBY.md](LOBBY.md).
-- Furniture can't be used, only doors.
+**Sonnet 3.5's theories.** Harmless, never about real people, politics or groups:
 
-Still to come: the logbook, challenge board, temperature dial, memorial wall and hub monument (GAME_DESIGN §2.2), and the Keepers moving in (STORY §6).
+- "The moon is a chest. Nobody opens it. Ask yourself why."
+- "Chickens are doors. I can't prove it. They can't either."
+- "There is no north. I counted."
+- In the first version he is, now and then, nearly right: "Somebody moved a chunk last night. Three blocks. Up."
 
-## 4. Trying and testing it
+## 7. Who builds what
 
-- **Playground:** GO TO, New things, the board THE HUB: Before, The first win, After. The green button beside the arrival leads back.
-- **Robot:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win and photographs everything (`client/dev/HubSelfTest`). About four minutes.
+**H2 to H6 start when the round is open** (dev/BIG_ROUND). Each owns its plots. What stands outside the plots belongs to H1.
+
+| # | Thread | Owns | Order |
+|---|---|---|---|
+| **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `ChunkEdge`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
+| **H2a** | **The places a game needs** | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
+| **H2b** | **The places for what you keep** | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
+| **H2c** | **The Old Town and the easter eggs** | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
+| **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
+| **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
+| **H5** | **The subagents** | A package of its own, `ranch`, models through the Blockbench queue | Its page to james first. Then beside weapons and enemies |
+| **H6** | **Detail pass,** and a review by somebody who built none of it | What is left between the plots | Last but H1 |
+
+**Rules for builders**
+
+- One class for each place in `rooms/content/hub`, added to `Homestead.BUILT` when it is no longer an empty plot. Take the plot with `Homestead.plot("museum")`.
+- Stay inside the plot's circle, face the way it faces, and keep its `approach` free. Need more room? Ask H1, who moves the land.
+- **Materials say survival:** spruce and oak, cobblestone, stone brick, glass, wool, copper. What is rich was clearly earned. The early Claudes use only dirt, cobblestone, oak and torches.
+- **Build both versions at once,** with the one small thing that is off in the first.
+- Keep what is over the tubes' course, the ledge and the bay open to the sky.
+- People and dummies only appear where the player is near enough for the chunk to run.
+- **The live director** doesn't play here. He may know what stands in it: which subagent comes along, what the log says about earlier runs.
+
+## 8. How it works in code
+
+- Two dimensions, `killclaude:hub_before` and `killclaude:hub`. `Home.claudeSaved` decides which one you get. Whoever stands in the first when a run is won is moved to the other, with a title and a line.
+- Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
+- **The new land** is the level `homestead` (`homestead_before`), a `Site` like any other, at x 1024 in the same dimensions. `world/hub/LandWalk` puts it down in slices when somebody visits, about 700 chunks. It also gives the speed, and brings back whoever falls.
+- **The old hub** is `rooms/content/hub/HubPlan` at 0, 0, and `world/hub/Hub` is the life in it.
+- **What `Hub` and the lobby need from a plan** before the game can move over: where you arrive, a spot for each resident, the teachers' places, the dummies, the gate with its middle and radius, the way back to the playground, a height at which you are rescued, and `MEET`, `MEET_CAMERA`, `MEET_LOOK` for the party's row.
+  On the new land the row is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
+
+**What you can do in the old hub, and will in the new one:**
+
+- **Pick a class** by clicking a teacher. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
+- **Start a run** by clicking Claude three times: the offer, "Are you sure?", and he hands you the first card and opens the gate for two minutes. The run starts when everybody stands in it.
+- **Talk.** Nobody explains the plot (STORY §2b).
+- **Meet your friends** at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). The invite itself is in [LOBBY.md](LOBBY.md).
+- Nothing hurts you for good, you never get hungry, and furniture can't be used, only doors.
+
+## 9. Trying and testing it
+
+- **Playground:** GO TO, New things, the board THE HUB. *New land, before* and *New land, after* lead to the new one; Before, The first win and After to the old. A green button beside the arrival leads back.
+- **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
+- **The old hub's robot:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win and photographs everything (`client/dev/HubSelfTest`). About four minutes. It walks fixed points, which move with the game.
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.

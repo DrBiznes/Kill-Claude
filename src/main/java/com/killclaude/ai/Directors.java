@@ -9,8 +9,11 @@ import com.killclaude.run.RunManager;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -40,6 +43,10 @@ public final class Directors {
     private static Mode mode = start(System.getProperty("killclaude.dev.director", ""));
     /** Whose act he plays, while there is only one layer to play it on. */
     private static int layer = Math.clamp(Integer.getInteger("killclaude.dev.director.layer", 1), 1, Act.values().length);
+    /** The one card the next run is for, or null. */
+    private static @Nullable Card rehearse;
+    /** The robot's: every run is for this card. */
+    private static final @Nullable Card ALWAYS = Card.byId(System.getProperty("killclaude.dev.director.card", ""));
     private static @Nullable Run run;
     private static @Nullable Director director;
 
@@ -55,6 +62,18 @@ public final class Directors {
             director = null;
         });
         NeoForge.EVENT_BUS.addListener((ServerChatEvent event) -> chat(event.getPlayer(), event.getRawText()));
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract event) -> {
+            if (director == null || !(event.getEntity() instanceof ServerPlayer player) || !director.table.isNote(event.getTarget())) return;
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            director.table.use(player);
+        });
+        NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
+            if (director != null && event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0) director.table.hurt(player);
+        });
+        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
+            if (director != null && ctx.owner() instanceof ServerPlayer) director.table.hit(ctx);
+        });
         Combat.api().registerTrigger(TriggerType.ON_KILL, ctx -> {
             if (director != null && ctx.owner() instanceof ServerPlayer player && ctx.other() instanceof KcEnemy) director.killed(player, ctx);
         });
@@ -67,15 +86,22 @@ public final class Directors {
             run = now;
             // The last one stays readable until the next run starts.
             if (now != null) {
-                director = new Director(now, brain(now), layer);
+                Card card = ALWAYS != null ? ALWAYS : rehearse;
+                director = new Director(now, card != null ? new StandIn() : brain(now), layer, card);
+                rehearse = null;
             }
         }
         if (run != null && director != null) director.tick();
     }
 
+    /** The next run is for trying out this card: he plays it as often as he can, with our lines. */
+    public static void rehearse(Card card) {
+        rehearse = card;
+    }
+
     private static @Nullable Brain brain(Run run) {
         return switch (mode) {
-            case PAGE -> !Setup.get().on ? null : Setup.get().complete() ? ModelBrain.host() : new StandIn();
+            case PAGE -> Setup.get().on && Setup.get().complete() ? ModelBrain.host() : new StandIn();
             case OFF -> null;
             case STAND_IN -> new StandIn();
             case CHAOS -> new Chaos(run.seed());
@@ -117,17 +143,16 @@ public final class Directors {
     /** A made-up moment, to try a brain on without playing. */
     public static Situation example(long seed, int layer, Act.Voice voice) {
         Situation.Person one = new Situation.Person("P1", "Alex", 14, 20, 38, List.of("Hot Path", "Blade"), List.of("Air Gap x2", "Headroom"), "70% shots, mostly in the air",
-                List.of(), 0, false, Watcher.MAIN_AREA);
-        Situation.Person two = new Situation.Person("P2", "Sam", 6, 20, 12, List.of("Spark Wand", "Frost Wand"), List.of("Warm Cache"), "", List.of("health"), 1, false, Watcher.MAIN_AREA);
+                List.of(), 0, false, Watcher.MAIN_AREA, 2, 1);
+        Situation.Person two = new Situation.Person("P2", "Sam", 6, 20, 12, List.of("Spark Wand", "Frost Wand"), List.of("Warm Cache"), "", List.of("health"), 1, false, Watcher.MAIN_AREA, 0, 0);
         List<Legal> legal = List.of(
                 new Legal(Card.DARE, "unhurt", "P1", true, 10, "Win the next fight without being hurt, for 10 Tokens."),
                 new Legal(Card.DARE, "hurry", "P2", true, 5, "Win the next fight within 45 seconds, for 5 Tokens."),
                 new Legal(Card.DELIVERY, "health", "P1", false, 0, "Something that heals."),
                 new Legal(Card.DELIVERY, "health", "P2", true, 0, "Something that heals."),
-                new Legal(Card.RIVAL, "token", Legal.ALL, true, 0, "An elite token with a name joins the next fight and pays double."),
                 new Legal(Card.SWAP, "warm_cache_for_stack_trace", "P2", true, 0, "One Warm Cache for Stack Trace, both common."));
         return new Situation(layer, voice, "terraces", seed, 700, 1.3, 1, false, List.of("drop_tower", "load_test"), List.of("greenhouse"), List.of(one, two),
                 List.of("P2 went down in greenhouse", "the fight was won (the boss) in greenhouse", "the wool was taken in greenhouse"),
-                List.of(Card.DARE, Card.SWAP, Card.DELIVERY, Card.RIVAL), 3, "", legal, "");
+                List.of(Card.DARE, Card.SWAP, Card.DELIVERY), 3, "", legal, "");
     }
 }

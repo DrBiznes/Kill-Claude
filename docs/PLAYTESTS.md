@@ -14,23 +14,25 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
-## Playtest three, 2026-12-27, going on
+## Playtest three, 2026-12-27
 
 **Builds:** `3c4267a` first, then `8724249`. On james's PC with Sodium, Atmospherics, Camera Overhaul and Diorama.
 **New to james in it:** both hubs, our own UI, the minimap, the chairlift, stacking and worn items, the canteen, the split double jump, The Tutorial, playground v2.
 **Added in the second build:** redrawn item icons, inviting friends in the hub, coming back after a lost connection, and the live director as a watcher (off until it is switched on at the CLAUDE board).
 
-**First round of feedback,** on `8724249`. james cleared one branch, Moving Parts, and plays on for the second wool. More is coming.
+**Feedback,** on `8724249`. james cleared Moving Parts first, then reached the finale and fought The Tutorial, but couldn't beat him. "im done with my playtest three": everything is in.
 
 **Liked. Keep it:**
 - **The Stationmaster,** the steam train boss in Moving Parts: "wow that was cool good job".
 - **The glitchy Claudes with the wrong names:** "those are all good".
+- **The minimap:** "other than that the minimap seems good", once the waypoints below are right.
+- **The Tutorial's bullet hell** while he spins "was good".
 - **The humor as it is:** "the current humor is good", and "you dont have to be mean to yourself".
 - **The early Claudes and their bad old houses:** "still a funny idea".
 
 | james said | What was done | Now |
 |---|---|---|
-| "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | A new hub, planned as a world of its own and built as one: land first, then buildings, people and details (dev/BIG_ROUND §2a) | **Open:** "Rebuild the hub world bigger" |
+| "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | The land and the plan are built (HUB.md, PR 47), bare. Buildings, people and the rest come with the big round. The game still uses the old hub | **Open:** "Rebuild the hub world bigger" |
 | The two hubs should be alike: "minor changes and griefing from grok like cracks showing but not obvious" | Part of the new hub | **Open:** the same |
 | The early Claudes should talk, as the shopkeepers do. Newer ones gossip that 3.5 hallucinates a lot; he says crazy conspiracy stuff, or Grok stuff in the first hub | Part of the new hub | **Open:** the same |
 | The dummies in the hub take knockback. They should stay in place | They stand still (`600c8ea`) | **Built**, after the build james is playing |
@@ -40,13 +42,21 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | | **Open:** "Build custom bosses for layer 1" |
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | | **Open:** the same |
 | "a hole to the void under the first elevator in the boss room" | | **Open:** the same |
-| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | | **Open:** "Refine a smaller weapon pool" |
+| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point, and forward when none is held (`bcb1677`) | **Built**, after the build james is playing |
 | Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | A thread of its own, with a brief (dev/BRIEFS §19). It starts right after the clean-up and run saving, before the big round | **Open:** thread 19, "Playtest stats" |
+| The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | | **Open:** "Add the Diorama minimap" |
+| Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | | **Open:** the same |
+| The hub gets the minimap and the locator bar too. Its waypoints show only in the locator bar, not big in the world, because there will be too many | | **Open:** the same, with the new hub |
+| Maybe Diorama's world map as well, in the hub and in runs. You only see the zone you are in, and it resets between runs | | **Open:** the same |
+| Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | | **Open:** "Build the layer 1 finale arena" |
+| **The Tutorial can't be beaten.** While he spins, neither the sword nor the gun seemed to hit him, "idk if thats just broken" | | **Open:** "Build custom bosses for layer 1" |
+| The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | | **Open:** the same |
+| A generator for the basic combat branches, with its own rooms and bosses to mix, "that way each combat branch is different every time". Their worry: "not handcrafting each combat and boss fight branch ending together so its less cohesive". And "some special traditionally hand crafted combat branches too that deeply integrate combat with a different mechanic" | **Decided:** themed sets of handmade rooms, with handcrafted branches beside them (ROOMS §3c). "okay good add that to the big orchestration for the next round of playtesting" | **Open:** thread 20 of the big round |
 | "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Built**, in the second build |
 
 Found on the way, not by james: quitting a world could hang for good at "Saving world" (`9ab6e95`, **built**, in the second build). Atmospherics' lens flare fails to load on their PC; nobody has seen what that looks like.
 
-**No word yet** on the UI, the minimap, the chairlift, stacking and worn items, the canteen, the split double jump, The Tutorial and playground v2.
+**No word yet** on the UI, the chairlift, stacking and worn items, the canteen, the split double jump and playground v2.
 
 ## Playtest two, 2026-12-27
 

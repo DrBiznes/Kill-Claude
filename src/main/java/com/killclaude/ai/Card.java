@@ -10,8 +10,8 @@ import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * His cards (docs/AI_DIRECTOR.md §4). House rules and twists join once fights and branches can take them (harness §6, D4);
- * until then they are not here, so nobody can be dealt one that does nothing.
+ * His cards (docs/AI_DIRECTOR.md §4). Only those that are {@link #built} are dealt, so nobody gets one that does nothing. House rules
+ * and twists join once fights and branches can take them (harness §6, D4).
  */
 public enum Card {
     DARE(Mood.FAIR, "A bet against one player on the next fight. Won: Tokens. Lost: you get the point and they lose nothing.",
@@ -53,18 +53,28 @@ public enum Card {
         return null;
     }
 
-    /** Four cards from the seed, with at least one kind and one risky one. */
+    /** Whether playing it does something. The others come with harness job D4. */
+    public boolean built() {
+        return this == DARE || this == SWAP || this == DELIVERY;
+    }
+
+    public static List<Card> allBuilt() {
+        return java.util.Arrays.stream(values()).filter(Card::built).toList();
+    }
+
+    /** Four cards from the seed, or all there are, with at least one kind and one risky one where there is one. */
     public static List<Card> deal(long seed) {
         Random random = new Random(seed ^ 0xCA4D5L);
-        List<Card> rest = new ArrayList<>(List.of(values()));
+        List<Card> rest = new ArrayList<>(allBuilt());
         Collections.shuffle(rest, random);
         List<Card> hand = new ArrayList<>();
         for (Mood must : new Mood[] {Mood.KIND, Mood.RISKY}) {
-            Card card = rest.stream().filter(c -> c.mood == must).findFirst().orElseThrow();
+            Card card = rest.stream().filter(c -> c.mood == must).findFirst().orElse(null);
+            if (card == null) continue;
             rest.remove(card);
             hand.add(card);
         }
-        hand.addAll(rest.subList(0, HAND - hand.size()));
+        hand.addAll(rest.subList(0, Math.min(rest.size(), HAND - hand.size())));
         Collections.sort(hand);
         return List.copyOf(hand);
     }
