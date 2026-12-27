@@ -17,6 +17,7 @@ Everything here is Claude's call unless marked.
 - Old Claude versions with their old, worse buildings, who talk. The newer ones gossip about them.
 - Both versions of the hub are alike. The first has "minor changes and griefing from grok like cracks showing but not obvious" (§5).
 - A little speed in the hub, because Claude built a beacon: "like you gathered all the resources for it in survival like its your survival world base you know?"
+- The minimap and the locator bar work here. Places are marked **on the bar only,** never with big markers in the world. (The easter eggs and the early Claudes' houses are not marked: Claude's call.)
 - The humor we have stays, and it is never mean to Claude: "you dont have to be mean to yourself the current humor is good".
 
 **The idea that holds it together: this is Claude's survival world, the base he has lived in for years.** Every part of the game is a thing a real base has, so nobody needs to be told what a place is for.
