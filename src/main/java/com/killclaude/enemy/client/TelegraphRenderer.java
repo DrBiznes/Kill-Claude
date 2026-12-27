@@ -124,11 +124,16 @@ final class TelegraphRenderer {
 
     private static void drawFan(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
                                 float yaw, float length, float halfAngle, float progress, boolean flash) {
+        drawFan(buffer, pose, x, y, z, yaw, 0, length, halfAngle, progress, flash);
+    }
+
+    private static void drawFan(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
+                                float yaw, float inner, float length, float halfAngle, float progress, boolean flash) {
         float middle = (yaw + 90) * Mth.DEG_TO_RAD, half = halfAngle * Mth.DEG_TO_RAD;
-        arc(buffer, pose, x, y + 0.020f, z, middle - half, middle + half, 0, length + RING_EDGE, 12, 12, 20, 125);
-        arc(buffer, pose, x, y + 0.025f, z, middle - half, middle + half, 0, length, 255, 255, 255, 60);
-        arc(buffer, pose, x, y + 0.030f, z, middle - half, middle + half, 0, length * progress, 255, 255, 255, 175);
-        if (flash) arc(buffer, pose, x, y + 0.035f, z, middle - half, middle + half, 0, length, 255, 255, 255, 255);
+        arc(buffer, pose, x, y + 0.020f, z, middle - half, middle + half, Math.max(0, inner - RING_EDGE), length + RING_EDGE, 12, 12, 20, 125);
+        arc(buffer, pose, x, y + 0.025f, z, middle - half, middle + half, inner, length, 255, 255, 255, 60);
+        arc(buffer, pose, x, y + 0.030f, z, middle - half, middle + half, inner, Mth.lerp(progress, inner, length), 255, 255, 255, 175);
+        if (flash) arc(buffer, pose, x, y + 0.035f, z, middle - half, middle + half, inner, length, 255, 255, 255, 255);
     }
 
     /** Drawn level and then sheared, so that it lies on a floor that tips. */
@@ -136,7 +141,7 @@ final class TelegraphRenderer {
         poseStack.pushPose();
         poseStack.translate(mark.at().x, mark.at().y, mark.at().z);
         poseStack.last().pose().mul(new Matrix4f().m21(mark.slopeZ()));
-        if (mark.fan()) drawFan(buffer, poseStack.last(), 0, 0, 0, mark.yaw(), mark.length(), mark.half(), mark.progress(), mark.flash());
+        if (mark.fan()) drawFan(buffer, poseStack.last(), 0, 0, 0, mark.yaw(), mark.inner(), mark.length(), mark.half(), mark.progress(), mark.flash());
         else drawLine(buffer, poseStack.last(), 0, 0, 0, mark.yaw(), mark.length(), mark.half(), mark.progress(), mark.flash());
         poseStack.popPose();
     }

@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The Egg Timer, the red clock hands it sweeps the room with, and the ring it has to stand on, teal while it counts. */
+/** The Egg Timer, the blue clock hands it sweeps the room with, and the ring it has to stand on, teal while it counts. */
 public class EggTimerRenderer extends BossRenderer<EggTimerEntity> {
     private static final int HAND = 0x3FA9F5, TIP = 0xFFF1D6;
 

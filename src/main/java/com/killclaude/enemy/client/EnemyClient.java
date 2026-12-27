@@ -26,6 +26,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
         event.registerEntityRenderer(EnemyEntities.STARGAZER.get(), ctx -> new StargazerRenderer(ctx, KcIds.STARGAZER, EnemyEntities.STARGAZER.shadow()));
         event.registerEntityRenderer(EnemyEntities.EGG_TIMER.get(), ctx -> new EggTimerRenderer(ctx, EnemyEntities.EGG_TIMER.model(), EnemyEntities.EGG_TIMER.shadow()));
+        event.registerEntityRenderer(EnemyEntities.CASTLE_KING.get(), ctx -> new CastleKingRenderer(ctx, EnemyEntities.CASTLE_KING.model(), EnemyEntities.CASTLE_KING.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER.get(), ctx -> new SkipperRenderer(ctx, EnemyEntities.SKIPPER.model(), EnemyEntities.SKIPPER.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.SPROUT.get(), SproutRenderer::new);
