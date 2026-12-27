@@ -4,6 +4,8 @@ Written 2026-12-27 after james's first playtest: the branches play well but look
 they are built from, and what is left for the detail pass. The story and the reasons behind each theme are in
 docs/STORY.md §5e, which james approved. Colours are still easy to change (§2).
 
+Before and after pictures are in `pictures/`.
+
 ## 1. The six
 
 All share cream or white walls, birch, warm lamps, one bright line on every edge you can fall off, and copper decks to
