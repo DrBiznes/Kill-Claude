@@ -2821,7 +2821,9 @@ public final class RunSelfTest {
                         boss.forceDown();
                         continue;
                     }
-                    Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 30).noCrit().hitStop(0));
+                    // The robot never walks round anybody, and a Linter alone with it would turn its shield to it for ever.
+                    DamageEvent.Kind kind = e instanceof com.killclaude.enemy.LinterEntity ? DamageEvent.Kind.AREA : DamageEvent.Kind.MELEE;
+                    Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"), kind, 30).noCrit().hitStop(0));
                 }
             });
             waitTicks(8);
