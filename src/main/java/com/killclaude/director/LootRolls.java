@@ -9,6 +9,9 @@ import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.items.BuildTag;
+import com.killclaude.items.Hotfix;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Tier;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -176,8 +179,13 @@ public final class LootRolls {
                 draw(out, used, player, source, better, random, Kind.ACCESSORY);
             }
             case MEDICAL_CHEST -> {
-                draw(out, used, player, source, t, random, Kind.HEALING);
-                draw(out, used, player, source, t, random, Kind.CONSUMABLE);
+                // For Tokens it is sure to make the Hotfix better, as long as it can be.
+                if (Hotfix.version(player) < ItemTuning.HOTFIX_VERSIONS) out.add(new ItemStack(ItemModule.UPDATE.get()));
+                else draw(out, used, player, source, t, random, Kind.HEALING);
+                int before = out.size();
+                // And a stack of what lies about for free, even if the first was the same.
+                draw(out, new HashSet<>(), player, Source.CHEST, t, random, Kind.HEALING);
+                if (out.size() > before) out.get(before).setCount(out.get(before).getCount() * LootTuning.MEDICAL_STACK);
                 if (random.nextInt(100) < LootTuning.MEDICAL_HEART) draw(out, used, player, source, t, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
@@ -293,12 +301,7 @@ public final class LootRolls {
         fallback("interrupt", Kind.CONSUMABLE, 2.0, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 2));
         fallback("hard_reset", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 3));
         fallback("rate_limiter", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));
-        // Vanilla stand-ins: armour is damage reduction in a zone, golden apples are absorption.
-        fallback("iron_helmet", Kind.ITEM, 1.0, () -> new ItemStack(Items.IRON_HELMET));
-        fallback("iron_chestplate", Kind.ITEM, 1.0, () -> new ItemStack(Items.IRON_CHESTPLATE));
-        fallback("iron_leggings", Kind.ITEM, 1.0, () -> new ItemStack(Items.IRON_LEGGINGS));
-        fallback("iron_boots", Kind.ITEM, 1.0, () -> new ItemStack(Items.IRON_BOOTS));
-        fallback("shield", Kind.ACCESSORY, 1.0, () -> new ItemStack(Items.SHIELD));
+        // A vanilla stand-in: golden apples are absorption.
         fallback("golden_apples", Kind.HEART, 1.0, () -> new ItemStack(Items.GOLDEN_APPLE, 2));
         fallback("beef", Kind.FOOD, 1.0, () -> new ItemStack(Items.COOKED_BEEF, 4));
         fallback("bread", Kind.FOOD, 1.0, () -> new ItemStack(Items.BREAD, 5));

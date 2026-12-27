@@ -13,7 +13,7 @@ public final class LootTuning {
     public static final int SMALL_WEAPON = 45, SMALL_WEAPON_ENOUGH = 15, LARGE_WEAPON_ENOUGH = 50;
 
     /** A medical chest: how many times the usual healing, and out of 100 how often a Heart Piece. */
-    public static final int MEDICAL_HEART = 30;
+    public static final int MEDICAL_STACK = 2, MEDICAL_HEART = 30;
     /** How much likelier the sort of weapon is that the director's note on a chest leans towards. */
     static final double LEAN = 4;
 

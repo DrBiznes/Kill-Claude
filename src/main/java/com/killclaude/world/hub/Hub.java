@@ -153,6 +153,7 @@ public final class Hub {
         HubShows.init(modBus);
         TrainingGround.init(bus);
         Study.init(bus);
+        OddPlaces.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
         // The hubs have real biomes, and real biomes come with sheep.
@@ -296,9 +297,10 @@ public final class Hub {
     private static void tick(ServerPlayer player, ServerLevel level, boolean after, int now) {
         UUID id = player.getUUID();
         Integer win = WINNING.get(id);
-        if (win != null && now >= win) {
+        // Not before the other one stands, or the game would freeze for it.
+        if (win != null && now >= win && LandWalk.stands(true)) {
             WINNING.remove(id);
-            VISITING.put(id, new Visit(HubLayout.OLD, true));
+            VISITING.put(id, new Visit(HubLayout.GAME, true));
         }
         Visit wants = VISITING.get(id);
         boolean should = wants != null ? wants.after() : Home.claudeSaved(player.server);
@@ -596,9 +598,16 @@ public final class Hub {
         LandWalk.enter(player, after);
     }
 
+    /** For the robot: whether that version of the game's hub stands already. */
+    public static boolean ready(boolean after) {
+        return stands(HubLayout.GAME, after);
+    }
+
     /** The hub before, and six seconds later the swap, as if a run had just been won. */
     static void showWin(ServerPlayer player) {
-        if (visit(player, HubLayout.OLD, false)) WINNING.put(player.getUUID(), player.server.getTickCount() + 120);
+        if (!visit(player, HubLayout.GAME, false)) return;
+        WINNING.put(player.getUUID(), player.server.getTickCount() + 120);
+        LandWalk.prepare(true);
     }
 
     /** A run was won: someone who came from the playground to look at the old hub goes back to the new one too. */

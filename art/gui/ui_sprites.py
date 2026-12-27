@@ -243,9 +243,9 @@ def page(h):
 
 
 img = page(166)
-slots(img, 8, 8, 1, 4)
+# No armour slots (COMBAT §2.9): the figure has their room too.
 slot(img, 77, 62)
-fill(img, 26, 7, 49, 71, OAT)
+fill(img, 7, 7, 68, 71, OAT)
 slots(img, 8, 84, 9, 3)
 slots(img, 8, 142, 9, 1)
 save(img, MC / "container/inventory.png")

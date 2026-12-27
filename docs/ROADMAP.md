@@ -17,7 +17,7 @@ something, updates it in the same pull request.
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). The island in its open sea and the nine places a game needs stand, and can be walked from the playground; no person has yet. **Claude's study** under his house holds his settings and usage (HUB §10). The game still uses the old hub. Next: moving the game over (HUB §8).
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. The nine places a game needs stand; the rest are marked, empty plots. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is still in the playground (HUB §8).
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.

@@ -1,6 +1,6 @@
 # Tiers: how rare a thing is, and where it comes from
 
-One system for weapons, spells, passives, accessories and armour. **This page owns the tier of every item,** built or planned, and the odds.
+One system for weapons, spells, passives, and accessories. **This page owns the tier of every item,** built or planned, and the odds.
 Prices are in [LOOT.md](LOOT.md), chests in [CHESTS.md](CHESTS.md), what an item does in [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md).
 
 james left the setup to us (2026-12-27: "you decide how we set that up and sort weapons and items and all that stuff"), so all of it is Claude's call unless marked.
@@ -60,7 +60,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Today there is one Legendary passive, the Ensemble. Without this rule it would be every Legendary passive anyone finds. With it, grade 1 gives it about once in 400.
-- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories: jewellery 3, armour 1.
+- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories share a tier equally.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
@@ -106,7 +106,7 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 | Kind | One slot holds |
 |---|---|
 | Passive, accessory | 64 |
-| Weapon, spell, armour | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
+| Weapon, spell | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
 | Scroll, grenade | 16 |
 | Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
 
@@ -185,12 +185,11 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Backport** | **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7) | Last Token | |
 | Bigger Context | Overfit, Fork, Ricochet Policy, Rubber Duck (was Common) | | |
 
-**Accessories and armour**
+**Accessories** (no armour: **Decided**, COMBAT §2.9)
 
 | | Common | Uncommon | Rare |
 |---|---|---|---|
 | Jewellery | **Checksum Ring**, **Rate Limit Bracelet** | **Heartbeat Pendant**, Sandbox Bracelet, Firewall Bracelet, Warm Standby Locket (was Rare) | Failover Necklace |
-| Armour | **Chainmail** | **Iron**, Sandbox Set | Diamond, Overclocked Set, Legacy Set |
 
 **No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
@@ -203,7 +202,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: a Rare accessory, a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
+**Gaps** the next items should fill, in this order: more accessories of every tier (three were left when armour went, so most finds are a second Ring or Bracelet) and a Rare one first, a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
 
 ## 6a. Whom an item suits
 
@@ -222,7 +221,7 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Crit | Better with crits | Full Stop | Zero-Shot |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
 | Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
@@ -256,7 +255,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 | Whom an item suits (§6a) | `items/BuildTag`. `BuildTag.of(stack)` gives the tags of anything |
 | The odds of §3 | `director/LootOdds` |
 | Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line, with its tags |
-| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
+| Passives, accessories | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
 | Fewer weapons from 4 on, more of your own sort, what a chest never gives | `LootTuning`, `LootRolls.roll`, `WeaponLoot.pick` |
 | Shop prices | `Economy.shopPrice` |
 | The word on the card | `items/client/TierTooltip` |
@@ -282,10 +281,8 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
 | Passives: now | 6 | 4 | 4 | 1 |
 | Passives: first complete run | 10 | 12 | 8 | 4 |
-| Accessories and armour: now | 6 | 5 | 0 | 0 |
-| Accessories and armour: first complete run | 8 | 10 | 5 | 0 |
-
-(Four pieces of armour count as four.)
+| Accessories: now | 2 | 1 | 0 | 0 |
+| Accessories: first complete run | 4 | 5 | 3 | 0 |
 
 **Strength, for later.** When numbers are tuned, compare each weapon's damage over ten seconds in the same fight with the Blade's. Yardstick: Common 1, Uncommon 1.15, Rare 1.3, Legendary 1.5. Measured, not applied.
 A bigger gap than that would make a Common find worthless.

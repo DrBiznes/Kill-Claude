@@ -39,7 +39,7 @@ final class HotfixPassives {
 
     static void tick(ServerPlayer player, State s) {
         if (s.mendTicks > 0 && s.mendTicks-- % 20 == 0) {
-            Combat.api().heal(player, s.mend);
+            Combat.api().heal(player, s.mend, "backport");
             KitFx.particles(player.serverLevel(), KitFx.TEAL_SMALL, player.position().add(0, 0.2, 0), 4, 0.5, 0);
         }
         if (s.hotTicks > 0 && --s.hotTicks == 0) Passive.HOT_RELOAD.setHot(player, false);
@@ -59,7 +59,7 @@ final class HotfixPassives {
         hit.amount = 0;
         s.sparedUntil = now + ItemTuning.ROLLBACK_MERCY_TICKS;
         // Up to so much, never down to it. Combat's heal stops at full health.
-        Combat.api().heal(player, charges * ItemTuning.ROLLBACK_HP * Passive.ROLLBACK.strength(copies) - player.getHealth());
+        Combat.api().heal(player, charges * ItemTuning.ROLLBACK_HP * Passive.ROLLBACK.strength(copies) - player.getHealth(), "rollback");
         player.serverLevel().sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
         KitFx.sound(player, SoundEvents.TOTEM_USE, 0.6f, 1.5f);
         PassiveTriggers.show(player, Passive.ROLLBACK);

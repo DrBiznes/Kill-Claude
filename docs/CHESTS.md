@@ -20,7 +20,7 @@ The rest is Claude's call: change it for a good reason and say why.
 |---|---|---|---|
 | **Small** | 10 | 2: a weapon or a passive, and something small. Grade 1 | |
 | **Weapon** | 20 | 2: a weapon and an accessory. Grade 2 | A Common weapon |
-| **Medical** | 10 | 2 or 3: an Update or Patches for the Hotfix, something to use up, now and then (30%) a Heart Piece | Anything with a tier |
+| **Medical** | 10 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
 | **Large** | 25 | 3: a weapon, a passive, and an accessory or something to use up. Grade 2 | Anything Common |
 | **Golden** | 60 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
 | **Supply** | Free | 2: ammo if you carry a gun, or food, and two Patches | Anything with a tier |

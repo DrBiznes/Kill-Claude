@@ -74,6 +74,8 @@ public final class Run {
     private static final float NEARLY_DEAD = 1 / 3f;
     /** Before the branches to practise the finale with, separated by slashes. */
     static final String FINALE = "finale/";
+    /** Before a branch: from its way in, not at its boss. */
+    static final String BRANCH = "branch/";
     /** Of somebody who has not come back since the run was opened again. Nobody waits for them. */
     private static final int NOT_HERE_YET = -1;
     /** How long a party of ghosts waits for someone whose connection dropped. */
@@ -636,13 +638,16 @@ public final class Run {
             practiseFinale(List.of(wing.substring(FINALE.length()).split("/")));
             return;
         }
+        boolean whole = wing.startsWith(BRANCH);
+        if (whole) wing = wing.substring(BRANCH.length());
         LiveSite site = sites.getOrDefault(wing, hub);
         // The buildings share the hub, so each has a spot of its own there.
-        Site.Arrival at = site.site.arrivals.get(site == hub ? "boss_" + wing : "boss");
+        Site.Arrival at = site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
         if (at == null) return;
         progress.wingsEntered = true;
+        if (!whole) site.memory().put("practise", wing);
         for (ServerPlayer player : party()) {
-            site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
+            if (!whole) site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
             Vec3 spot = site.site.world(at.pos());
             puts(player, site);
             site.forgetGround(player, spot);
@@ -1314,6 +1319,7 @@ public final class Run {
                     Component.translatable("killclaude.results." + (outcome == null ? Outcome.LEFT : outcome).name().toLowerCase(java.util.Locale.ROOT)),
                     Component.translatable("killclaude.map." + map)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             player.sendSystemMessage(Component.translatable("killclaude.results.line", String.format("%d:%02d", seconds / 60, seconds % 60), progress.placed.size(), progress.rooms, progress.kills, progress.chests));
+            com.killclaude.stats.Summary.lines(this, player).forEach(player::sendSystemMessage);
             if (!progress.finds.isEmpty()) {
                 Component list = net.minecraft.network.chat.ComponentUtils.formatList(progress.finds, Component.literal(", "));
                 player.sendSystemMessage(Component.translatable("killclaude.results.finds", list).withStyle(ChatFormatting.GRAY));

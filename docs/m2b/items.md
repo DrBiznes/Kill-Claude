@@ -137,7 +137,6 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Feet | Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
-- **Armour doesn't hide them:** each place says where the item moves to while that armour slot is filled.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.
 
@@ -145,8 +144,8 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 1. Draw its model in `art/items/worn_models.py` and run it. It writes `models/worn/<id>.json`.
 2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
    `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
-   `copies` (shows from that many on) and `armor` (`slot`, `at`, `scale`). `name_lift` moves the player's name up for something tall on the head.
-3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, over armour, and each alone.
+   `copies` (shows from that many on). `name_lift` moves the player's name up for something tall on the head.
+3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, and each alone.
 
 The game test `everyPassiveIsWorn` fails while a passive has no file. In the game a missing one just isn't drawn.
 
@@ -161,7 +160,18 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for
   magazine size.
 - **Low Latency speeds guns up too.** Otherwise it would do nothing for a gun player.
-- **Vanilla armour drops with the accessories**: chainmail is Common, iron Uncommon ([../TIERS.md](../TIERS.md) §3).
+- **No armour** (**Decided**, james, 2026-12-27; COMBAT §2.9). A run saved with some opens as usual, and each piece becomes a Checksum Ring (`PackRules.tidy`).
+- **Enemy damage stays as it was.** Armour stopped less than it seemed: it was one accessory find in four, and those finds are now mostly rings. Simulated from the loot tables, with a small
+  chest at 40% for an accessory and a large one at 50%:
+
+  | Damage stopped on average | With armour | Without | A hit does |
+  |---|---|---|---|
+  | Layer 1, 7 small and 1 large chest | 9.5% | 7.2% | 3% more |
+  | Layer 1, every chest and one accessory from the shop | 14% | 10% | 5% more |
+  | Three layers of the first | 23% | 14% | 11% more |
+  | Three layers of the second | 31% | 17% | 20% more |
+
+  So layer 1 needs nothing. Later layers need more defensive items or a smaller `Economy.HIT_SHARE`; decide once a run crosses two layers.
 - **No vanilla shield in loot.** Our damage type goes past it, so it would be a trap.
 - **Heart Pieces come from any chest, whole containers only from the exam**, which stands in for the
   Guardian.
@@ -196,8 +206,8 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
   Hookshot wing, and its two small landings a second time letting go at full speed.
-- **Worn items:** `dev/WornGameTests` (2). In a real client: all 18 from six sides, wide and slim, over iron armour, and alone. With two clients
-  connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes, elytra, and other armour than iron.
+- **Worn items:** `dev/WornGameTests` (2). In a real client: all 18 from six sides, wide and slim, and alone. With two clients
+  connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes.
 - **Attention Head, Backprop, Ensemble:** `dev/FirstLotGameTests`, and in a real client with `KC_SELFTEST_ONLY=firstlot`. No person has played with them.
 - **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.

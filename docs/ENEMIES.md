@@ -226,6 +226,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
 | `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
 | `catherine_wheel.py` | The Catherine Wheel (BOSSES §20) |
+| `party_popper.py` | The Party Popper (BOSSES §19) |
 | `sandbox_crew.py` | Kite, Digger, Bucket |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
@@ -256,7 +257,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
-7. The first branch set's other boss, the Party Popper (brief: BOSSES §19). Only once james likes the fight: it may still change.
+7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
