@@ -112,6 +112,18 @@ What a run remembers of them is the item in the inventory. Backprop's store and 
 | Checksum Ring | Common | 6% less damage taken |
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
+| Firewall Bracelet | Uncommon | Enemy shots (`KcEnemyProjectile`) do 15% less |
+| Backoff Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over: the fifth in a row does 28% less |
+| Circuit Breaker | Rare | A hit trips it: 4 damage and a throw to everything within 5 blocks, loose objects too, and enemy shots there vanish. 10 s. Heavy enemies are only nudged. It clicks when it is ready |
+| Failover Necklace | Rare | A hit that would leave you with 6 HP or less brings 8 golden HP first, for 10 s. Ready after 60 s or a cleared room, with a hum |
+
+**For the director:**
+- *Firewall Bracelet:* against many who shoot; nothing against Tokens.
+- *Backoff Anklet:* for someone in the thick of it. The first hit always lands in full, so one big hit is still a threat.
+- *Circuit Breaker:* room to breathe in a swarm. For ten seconds after it trips, a swarm is dangerous again.
+- *Failover Necklace:* saves someone from a string of hits, not from one enormous hit. Rollback is what saves from that.
+
+A run remembers nothing of their cooldowns: after a break they are ready. Code: `items/Defences`, tests `dev/DefenceGameTests`, and `KC_SELFTEST_ONLY=defence` in a real client.
 
 ## Worn on the body
 
@@ -125,11 +137,11 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Beside the head | Attention Head, floating on the right |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
-| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
+| Chest, belt, back | Heartbeat Pendant, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
+| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
 | Thighs | Stack Trace right, Lazy Loading left |
-| Feet | Low Latency on the outside of both, Gradient Descent on both toes |
+| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Armour doesn't hide them:** each place says where the item moves to while that armour slot is filled.

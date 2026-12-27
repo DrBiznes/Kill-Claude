@@ -75,7 +75,8 @@ public final class WornShots {
             mc.options.hideGui = true;
             for (String items : new String[] {"passives", "accessories"}) mc.player.connection.sendCommand("killclaude playground items " + items);
         } else if (after == 40) {
-            check(Arrays.stream(Passive.values()).allMatch(p -> count(mc, p) == 1), "the server's counts reach the client");
+            // Some stay on the ground: there are more kinds than the pack has room for.
+            check(count(mc, Passive.HEADROOM) == 1 && Arrays.stream(Passive.values()).allMatch(p -> count(mc, p) == mc.player.getInventory().countItem(ItemModule.item(p))), "what is carried is worn");
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         } else if (after == 50) {
             grab(mc, "real_front");

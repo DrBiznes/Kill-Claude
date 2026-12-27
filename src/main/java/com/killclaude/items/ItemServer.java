@@ -39,6 +39,14 @@ public final class ItemServer {
         int mendTicks;
         int hotTicks;
         int sparedUntil = Integer.MIN_VALUE;
+        /** Backoff Anklet: hits in a row that made the next one smaller. */
+        int backoff;
+        // Circuit Breaker and Failover Necklace: when they work again, whether that is still to be announced, and how long the shield lasts.
+        int breakerReadyAt = Integer.MIN_VALUE;
+        boolean breakerWaits;
+        int failoverReadyAt = Integer.MIN_VALUE;
+        boolean failoverWaits;
+        int shieldTicks;
         int lastHurt = Integer.MIN_VALUE / 2;
         int heartbeatTicks;
         int hits;

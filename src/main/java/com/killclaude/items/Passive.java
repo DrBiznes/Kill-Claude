@@ -46,7 +46,12 @@ public enum Passive {
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
-    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY));
+    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
+    // What answers a hit: Defences
+    FIREWALL_BRACELET("firewall_bracelet", Tier.UNCOMMON, true, Stacking.upTo(3), BuildTag.of(BuildTag.TANKY)),
+    BACKOFF_ANKLET("backoff_anklet", Tier.UNCOMMON, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
+    CIRCUIT_BREAKER("circuit_breaker", Tier.RARE, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.AREA)),
+    FAILOVER_NECKLACE("failover_necklace", Tier.RARE, true, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY));
 
     public final String id;
     public final Tier tier;
@@ -99,6 +104,9 @@ public enum Passive {
             case AIR_GAP -> sheet.removeModifiers(source);
             case HOT_RELOAD -> {
                 if (n == 0) setHot(player, false);
+            }
+            case FAILOVER_NECKLACE -> {
+                if (n == 0) Defences.shield(player, 0);
             }
             default -> {}
         }
