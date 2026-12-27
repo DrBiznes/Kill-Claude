@@ -125,6 +125,11 @@ neoForge {
         data {
             data()
             systemProperty 'killclaude.bake.room', (project.findProperty('room') ?: '').toString()
+            // Quick pictures of one level instead of the bake: gradlew levelViews -Plevel=<id> [-Pviews=<camera>,...]
+            systemProperty 'killclaude.views.level', (project.findProperty('level') ?: '').toString()
+            systemProperty 'killclaude.views.resources', file('src/main/resources').getAbsolutePath()
+            systemProperty 'killclaude.views.game', file('build/moddev/artifacts').getAbsolutePath()
+            systemProperty 'killclaude.views.only', (project.findProperty('views') ?: '').toString()
             systemProperty 'killclaude.bake.layer', (project.findProperty('layer') ?: '').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
             // The bake writes into the project itself; datagen's own output folder is a throwaway (it purges what it did not write).
@@ -189,6 +194,12 @@ neoForge.ideSyncTask generateModMetadata
 tasks.register('roomBake') {
     group = 'kill claude'
     description = 'Bakes rooms to structures, metadata, map textures and build/room-review.'
+    dependsOn 'runData'
+}
+
+tasks.register('levelViews') {
+    group = 'kill claude'
+    description = 'Quick ray-traced pictures of a level, and its checks: -Plevel=<id> [-Pviews=<camera>,...] -> build/room-review/views.'
     dependsOn 'runData'
 }
 

@@ -112,7 +112,8 @@ public final class Terraces {
         lake(site, s);
         plots(s, land);
         growth(s, land);
-        PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
+        BranchFronts.build(site, s);
+        PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
         // The starting sets and the way out, as on the other maps, until the entry is built.
@@ -120,6 +121,7 @@ public final class Terraces {
         // Off the edge: into the clouds.
         site.pits.add(box(-400, -48, -400, 400, 24, 400));
         cameras(site);
+        BranchFronts.cameras(site);
         return site;
     }
 
