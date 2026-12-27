@@ -18,6 +18,7 @@ import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.Show;
 import com.killclaude.layout.Wings;
 import com.killclaude.run.Run;
+import com.killclaude.run.save.Facts;
 import com.killclaude.run.together.Gather;
 import com.killclaude.run.RoomClear;
 import com.killclaude.world.ArenaSpawner;
@@ -69,7 +70,8 @@ public final class LiveSite {
     private final String owner;
 
     private final Set<BlockPos> touched = new HashSet<>();
-    private final Set<String> cleared = new HashSet<>();
+    /** What has happened here so far, by authored id: "fight" won, "chest" opened, and whatever the level itself notes. */
+    private final Facts.Place facts;
     private final Map<String, Encounter> battles = new HashMap<>();
     /** The fights those battles belong to, authored or not. */
     private final Map<String, Site.Fight> running = new HashMap<>();
@@ -77,7 +79,6 @@ public final class LiveSite {
     private final Lifts lifts;
     private final Map<String, ServerBossEvent> bars = new HashMap<>();
     private final Map<BlockPos, Site.Chest> chests = new HashMap<>();
-    private final Set<String> opened = new HashSet<>();
     private final Map<String, UUID> bodies = new HashMap<>();
     private final Map<String, KinematicMover.Path> pathOverrides = new HashMap<>();
     private final Set<String> pressed = new HashSet<>();
@@ -92,6 +93,7 @@ public final class LiveSite {
     private final Set<String> openGates = new HashSet<>();
     private @Nullable AABB catches;
     private final Map<BlockPos, java.util.function.Consumer<ServerPlayer>> clicks = new HashMap<>();
+    /** What the level's own code needs for the moment: a boss that is alive, when a button was last pressed. Not in the save. */
     private final Map<String, Object> memory = new HashMap<>();
     /** Bodies that are gone for the rest of the run. */
     private final Set<String> dropped = new HashSet<>();
@@ -114,6 +116,7 @@ public final class LiveSite {
         this.run = run;
         this.level = level;
         this.owner = "site/" + site.id;
+        this.facts = run.facts().at(site.id);
         this.loot = new SiteLoot(this);
         this.lifts = new Lifts(level, site);
     }
@@ -240,6 +243,12 @@ public final class LiveSite {
         return bodies.get(id);
     }
 
+    /** What has happened here so far. Everything a run has to remember goes in, under an authored id (docs/dev/SAVING.md). */
+    public Facts.Place facts() {
+        return facts;
+    }
+
+    /** For the moment only: whatever is in here is gone when the run is left. */
     public Map<String, Object> memory() {
         return memory;
     }
@@ -256,13 +265,13 @@ public final class LiveSite {
 
     /** Starts an authored fight without anyone walking into it: an ambush. */
     public void start(String fightId) {
-        if (cleared.contains(fightId) || battles.containsKey(fightId)) return;
+        if (isCleared(fightId) || battles.containsKey(fightId)) return;
         for (Site.Fight fight : site.fights) if (fight.id().equals(fightId)) begin(fight, playersHere());
     }
 
     /** Counts an authored fight as won before it began. */
     public void skip(String fightId) {
-        cleared.add(fightId);
+        facts.mark("fight", fightId);
     }
 
     void begin(Site.Fight fight, List<ServerPlayer> here) {
@@ -290,7 +299,7 @@ public final class LiveSite {
     }
 
     public boolean isCleared(String fight) {
-        return cleared.contains(fight);
+        return facts.has("fight", fight);
     }
 
     public boolean fighting() {
@@ -311,7 +320,7 @@ public final class LiveSite {
             if (bar != null) bar.removeAllPlayers();
             for (String lock : fight.locks()) openDoor(lock);
         }
-        site.fights.forEach(fight -> cleared.add(fight.id()));
+        site.fights.forEach(fight -> skip(fight.id()));
     }
 
     public List<ServerPlayer> playersHere() {
@@ -637,7 +646,7 @@ public final class LiveSite {
     private void startFights(List<ServerPlayer> here) {
         for (Site.Fight fight : site.fights) {
             if (!gathers(fight) && ticks % 5 != 0) continue;
-            if (cleared.contains(fight.id()) || battles.containsKey(fight.id())) continue;
+            if (isCleared(fight.id()) || battles.containsKey(fight.id())) continue;
             if (fight.poi() != null && !run.livePoi(fight.poi())) continue;
             AABB trigger = site.world(fight.trigger());
             Predicate<ServerPlayer> inside = p -> run.siteOf(p) == this && trigger.contains(p.position().add(0, 0.1, 0));
@@ -659,7 +668,7 @@ public final class LiveSite {
         running.remove(fight.id());
         ServerBossEvent bar = bars.remove(fight.id());
         if (bar != null) bar.removeAllPlayers();
-        cleared.add(fight.id());
+        facts.mark("fight", fight.id());
         for (String lock : fight.locks()) openDoor(lock);
         for (String door : fight.opens()) openDoor(door);
         for (Site.Chest chest : site.chests) if (fight.id().equals(chest.after()) && (chest.poi() == null || run.livePoi(chest.poi()))) appear(chest);
@@ -951,8 +960,8 @@ public final class LiveSite {
     }
 
     private void fillChest(ServerPlayer player, Site.Chest chest) {
-        if (!opened.add(chest.id())) return;
-        if (!(level.getBlockEntity(site.world(chest.pos())) instanceof Container container)) return;
+        if (facts.has("chest", chest.id()) || !(level.getBlockEntity(site.world(chest.pos())) instanceof Container container)) return;
+        facts.mark("chest", chest.id());
         List<ItemStack> loot = LootRolls.roll(player, chest.source(), chest.tier(), run.seed() ^ (site.id + chest.id()).hashCode());
         int slot = 13 - loot.size() / 2;
         for (ItemStack stack : loot) container.setItem(slot++, stack);
