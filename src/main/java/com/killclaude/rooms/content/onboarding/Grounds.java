@@ -126,7 +126,6 @@ final class Grounds {
         for (int side = -1; side <= 1; side += 2) s.box(x + side * 7, f + 4, z, x + side * 7, f + 6, z, Cottage.TRIM);
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -1; dz <= 1; dz++) s.set(x + dx, f + 7, z + dz, dz == 0 ? Blocks.TERRACOTTA.defaultBlockState() : Sculpt.stairs(Blocks.BRICK_STAIRS, dz < 0 ? Direction.SOUTH : Direction.NORTH, false));
-            if (Math.abs(dx) < 7) s.set(x + dx, f + 8, z, Sculpt.slab(Blocks.BRICK_SLAB, false));
         }
         String word = "WELCOM";
         for (int i = 0; i < word.length(); i++) banner(s, new BlockPos(x - 6 + i * 2, f + 6, z + 1), Blocks.WHITE_WALL_BANNER.defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH), word.charAt(i));
@@ -315,10 +314,20 @@ final class Grounds {
         s.carve(Sdf.cylinder(x1 + 0.5, z1 + 0.5, 3.4, top + 1, top + 6));
         s.fill(Sdf.cylinder(p.x() + 0.5, p.z() + 0.5, 2.4, p.y(), p.y()), Cottage.PAVING);
         Vec3 low = new Vec3(p.x() + 0.5, p.y() + 1, p.z() + 0.5), high = new Vec3(x1 + 0.5, top + 1, z1 + 0.5);
+        // You ride well off the ground and are let go two blocks up. Branches and rims in the way are cut back.
+        Vec3 up = new Vec3(0, 2.4, 0);
+        s.carve(Sdf.capsule(low.add(up).add(0, 0.9, 0), high.add(up).add(0, 0.9, 0), 1.7));
+        for (double d = 0; d <= 1; d += 0.02) {
+            Vec3 at = low.lerp(high, d);
+            for (int x = (int) at.x - 3; x <= at.x + 3; x++) for (int z = (int) at.z - 3; z <= at.z + 3; z++) {
+                int y = s.top(x, z, (int) at.y + 5, (int) at.y - 2);
+                if (y != Integer.MIN_VALUE && s.v.at(x, y, z).is(Blocks.ROOTED_DIRT)) s.set(x, y, z, Garden.GROUND);
+            }
+        }
         BlockPos below = post(s, p.x(), p.y() + 1, p.z(), side), above = post(s, x1, top + 1, z1, side);
-        s.cable(low.add(0, 4.5, 0), high.add(0, 4.5, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z));
-        site.zips.add(new Site.Zip(below, low.add(0, 0.6, 0), high));
-        site.zips.add(new Site.Zip(above, high.add(0, 0.6, 0), low));
+        s.cable(low.add(0, 6.5, 0), high.add(0, 6.5, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z));
+        site.zips.add(new Site.Zip(below, low.add(up), high.add(up)));
+        site.zips.add(new Site.Zip(above, high.add(up), low.add(up)));
         site.link(p.x(), p.y() + 1, p.z(), x1, top + 1, z1);
         // The sign turns its back on the post, so you read it while you walk up.
         s.wallSign(below.getX() - side.getStepX() * -1, below.getY() + 1, below.getZ(), side, "killclaude.sign.lift", 3);
@@ -328,11 +337,11 @@ final class Grounds {
     private static BlockPos post(Sculpt s, int x, int y, int z, Direction side) {
         int px = x - side.getStepX() * 2;
         s.set(px, y, z, Blocks.LODESTONE);
-        for (int i = 1; i <= 4; i++) s.set(px, y + i, z, Blocks.STRIPPED_BIRCH_LOG);
-        for (int i = -1; i <= 3; i++) s.set(px + side.getStepX() * i, y + 5, z, Cottage.TRIM);
-        for (int i = -1; i <= 3; i++) s.set(px + side.getStepX() * i, y + 6, z, Sculpt.slab(Blocks.BRICK_SLAB, false));
-        for (int dz = -1; dz <= 1; dz += 2) s.set(px, y + 5, z + dz, Blocks.TERRACOTTA);
-        s.set(px + side.getStepX() * 3, y + 4, z, Cottage.HANGING);
+        for (int i = 1; i <= 6; i++) s.set(px, y + i, z, Blocks.STRIPPED_BIRCH_LOG);
+        for (int i = -1; i <= 3; i++) s.set(px + side.getStepX() * i, y + 7, z, Cottage.TRIM);
+        for (int i = -1; i <= 3; i++) s.set(px + side.getStepX() * i, y + 8, z, Sculpt.slab(Blocks.BRICK_SLAB, false));
+        for (int dz = -1; dz <= 1; dz += 2) s.set(px, y + 7, z + dz, Blocks.TERRACOTTA);
+        s.set(px + side.getStepX() * 3, y + 6, z, Cottage.HANGING);
         return new BlockPos(px, y, z);
     }
 }

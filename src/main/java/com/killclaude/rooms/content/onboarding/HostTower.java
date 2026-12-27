@@ -36,7 +36,7 @@ final class HostTower {
     private static final int X = PLOT.x(), Z = PLOT.z(), GROUND = PLOT.y();
     static final double CX = X + 0.5, CZ = Z + 0.5;
     /** The balcony's floor, the floor behind the face, the loft over it, and where the head's roof starts. */
-    static final int BALCONY = GROUND + 28, HEAD = GROUND + 42, LOFT = HEAD + 10, EAVE = HEAD + 24;
+    static final int BALCONY = GROUND + 28, HEAD = GROUND + 46, LOFT = HEAD + 10, EAVE = HEAD + 24;
     /** The hall's wall, and the inside of the shaft, which the stair fills. */
     private static final double HALL = 13, WELL = 7;
     private static final int HALL_TOP = GROUND + 16;
@@ -55,7 +55,7 @@ final class HostTower {
         lobby(s);
         study(s);
         renovation(s);
-        site.camera("desk", CX, GROUND + 3.2, Z + 14.5, CX, GROUND + 2.5, Z).camera("study", X - 9, HEAD + 3, Z + 8, X + 6, HEAD + 5, Z - 10).camera("context", CX, LOFT + 2.6, CZ - 6, CX + 5, LOFT - 4, CZ - 40);
+        site.camera("desk", CX, GROUND + 3.2, Z + 14.5, CX, GROUND + 2.5, Z).camera("study", X - 9, HEAD + 3, Z + 8, X + 6, HEAD + 5, Z - 10).camera("context", CX, LOFT + 3, CZ - 8.5, CX + 14, LOFT - 14, CZ - 54);
         Cottage.lawn(s, X, Z, PLOT.radius(), GROUND, Blocks.OXEYE_DAISY);
     }
 

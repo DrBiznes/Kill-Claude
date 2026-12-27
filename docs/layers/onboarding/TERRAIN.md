@@ -65,8 +65,8 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |
 | `shop` | 56, 12 | 56 | 8 | west | 46, 57, 11 | The shop |
 | `big_chest` | 40, -24 | 56 | 4 | west | 35, 57, -22 | The free chest that opens on the first wool (`site.bigChest`), in view of the monument |
-| `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Launch pad up to the observatory, about (-62, 91, -84) |
-| `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Launch pad up to the station, about (62, 85, -88) |
+| `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Chairlift ([SITES.md](SITES.md)) up to the observatory, about (-62, 91, -84) |
+| `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Chairlift up to the station, at (56, 84, -90) |
 | `lookout` | -52, 124 | 38 | 6 | east | -44, 39, 124 | Lunch table for one, under the oldest cherry, over the clouds |
 | `fishing_spot` | -148, 14 | 67 | 2 | east | -143, 68, 13 | End of a rock spit over the clouds |
 | `spring` | 16, -122 | 96 | 5 | south | 14, 97, -115 | The source of all the water, highest place you can walk to by road |
@@ -93,6 +93,8 @@ reports your building. Build in your own file with one call from `Terraces.build
 | 16 | 86, 122 | 32 | hidden | west |
 
 14 is behind the waterfall, 15 on the ledge under the horn, 16 on a shelf below the east meadow.
+
+What stands on the sites that are no branch: [SITES.md](SITES.md).
 
 ## 4. The lake and the finale
 
