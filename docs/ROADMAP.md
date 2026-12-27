@@ -14,7 +14,7 @@ something, updates it in the same pull request.
 | The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | Built, PR 16 |
 | Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | Fixed, PR 16 |
 | The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | §2, jobs |
-| | The double jump may make the other moves pointless | §5 |
+| | The double jump may make the other moves pointless. **Split** into a simple one for everyone and the Rare item Tail Call (**Decided**) | Built: TIERS §7. A robot has played it, no person has |
 | | A branch is always at the same place on the map. More of that should be random | §5 |
 | | More kinds of enemies | §3, step 3 |
 
@@ -128,7 +128,6 @@ None of it holds up the playtest. Add a row, with what we assume meanwhile, when
 
 | Question | We assume meanwhile |
 |---|---|
-| **Double jump:** james likes the new one but worries that it makes other moves irrelevant. We suggest splitting it: everyone keeps a small push, and the chained bhop becomes a Rare passive (**Proposed**, TIERS §7) | It stays as it is. The secrets (ROOMS §2d) are designed so that speed alone doesn't open them |
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 

@@ -131,8 +131,8 @@ power up items that people can unlock. so we rely on those and we can place some
 - **Every secret has a way back** that needs no move, for a friend who was pulled along and for a mistake.
 - **In branches** (**Proposed**): at most one secret per branch, from the second world on, off to the side. A branch of layer 1 can be a party's first, before any move. Its chest would be
   the one exception to "no item chests in a branch" (§2b).
-- **The checks learn moves.** A secret must be out of reach at the fastest double jump and in reach with its move (`Reachable`, `LevelChecks`). How far Leap
-  goes with a double jump isn't measured. **Measure it first:** if it doesn't clear 17, Leap needs another kind of spot.
+- **The checks learn moves.** A secret must be out of reach at the fastest double jump and in reach with its move (`Reachable`, `LevelChecks`). **Measured:**
+  Leap and a double jump go 20 blocks, chained double jumps at most 14.5 with a Tail Call (COMBAT §2.5). So build a Leap gap 17 or 18 wide.
 - **On The Terraces** the golden chest's three hidden spots can be walked to today. They become ordinary detours, and new secrets get built.
 
 ## 3. Choosing what a run gets

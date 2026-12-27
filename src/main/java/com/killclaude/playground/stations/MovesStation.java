@@ -21,6 +21,7 @@ public final class MovesStation extends BasicStation {
                 StationButton.asPlayer("slam", "Slam", "on / off", "killclaude playground moves slam"),
                 StationButton.asPlayer("leap", "Leap", "on / off", "killclaude playground moves leap"),
                 StationButton.asPlayer("air_jump", "Air jumps", "1 > 2 > 3", "killclaude playground moves air_jump"),
+                StationButton.asPlayer("tail_call", "Tail Call", "0 > 1 > 3", "killclaude playground moves tail_call"),
                 StationButton.asPlayer("all", "All moves", "kick slam leap", "killclaude playground moves all"),
                 StationButton.asPlayer("none", "No moves", "back to start", "killclaude playground moves none"),
                 StationButton.asPlayer("course", "Jump course", "go to its start", "killclaude playground moves course"));

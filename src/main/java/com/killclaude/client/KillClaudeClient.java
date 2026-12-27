@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class KillClaudeClient {
     public KillClaudeClient(IEventBus modBus, ModContainer container) {
         KcNetwork.onCooldown = p -> ClientCombatState.setCooldown(p.slot(), p.totalTicks(), p.remainingTicks());
-        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps());
+        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps(), p.tailCalls());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientCombatState.tick());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 

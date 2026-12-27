@@ -227,12 +227,13 @@ public final class Yards {
     /** Where the jump course starts, facing south. */
     public static final BlockPos JUMP_START = new BlockPos(33, Y + 3, -17);
     /** The jump course's pads in order: x0, z0, x1, z1. */
-    public static final List<int[]> JUMP_PADS = List.of(new int[] {32, -18, 36, -10}, new int[] {32, -1, 36, 3}, new int[] {32, 13, 38, 19},
-            new int[] {47, 13, 56, 19}, new int[] {47, -1, 56, 3}, new int[] {47, -18, 56, -12});
+    public static final List<int[]> JUMP_PADS = List.of(new int[] {32, -18, 36, -10}, new int[] {32, -1, 36, 3}, new int[] {32, 12, 38, 19},
+            new int[] {47, 12, 56, 19}, new int[] {47, -1, 56, 3}, new int[] {47, -18, 56, -10});
 
     /**
      * The jump course, east of the arena: a loop of pads for the double jump's momentum. The gaps are
-     * 8, 9, 8, 9 and 10 wide, spaced so that jumping again the moment you land carries you round without a stop.
+     * 8 wide, which a running double jump clears, and spaced so that with a Tail Call, jumping again the moment you
+     * land carries you round without a stop.
      * Beside it a flat lane, for building speed.
      */
     private static void jumpCourse(ServerLevel level) {

@@ -161,20 +161,22 @@ Slam, Wall Kick, Leap; **Hookshot** and every other branch tool. **Cursed:** Rat
 
 ## 7. Movement (Decided)
 
-james, 2026-12-27, on their own worry that the bhop makes the other movement finds irrelevant: **split it.** The thread "Make double jump more fun" builds both halves; its numbers win over this table.
+james, 2026-12-27, on their own worry that the bhop makes the other movement finds irrelevant: **split it.** Both halves are built, awaiting playtest.
 
 | | Everyone, from the start | **Tail Call**, a Rare passive |
 |---|---|---|
-| Double jump | Turns your speed to where the keys point, with a small push | A stronger push |
+| Double jump | Turns your speed to where the keys point, with a small push: 9 blocks | A stronger push: 10 blocks |
 | Landing | An ordinary landing | Jump as you land and you keep your speed |
-| Chaining | No | Yes. This is the bhop |
-| A second copy | | A higher top speed |
+| Chaining | Hardly worth it: 10.6 blocks | This is the bhop: 13.4 to 14.5 blocks |
+| More copies | | A slightly higher top speed, each worth half the last. 64 of them chain only 0.4 further than one |
+
+Measured by a robot in the game. The speeds are in COMBAT §2.5.
 
 - **Why:** the plain jump stays nice to use, the bhop becomes something to find, and Leap is the long jump again.
-- **It also helps levels.** A chained double jump covers about 14 blocks today, a single one about 10. If the bhop is an item, ordinary gaps can be built for the single jump. Secrets still have to hold
-  against the bhop, so ROOMS §2d keeps its 17.
+- **It also helps levels.** Ordinary gaps can be built for the single jump. Secrets still have to hold against the bhop, so ROOMS §2d keeps its 17.
 - **The price:** a Rare passive turns up in few runs. So it also gets a playground button, and it is the first thing to put in an early challenge as an unlock.
-- **Leap, Wall Kick and Slam** stay moves from the big chest: no tier, for the whole party.
+- **Leap, Wall Kick and Slam** stay moves from the big chest: no tier, for the whole party. Each got better: Leap holds its speed and steers (20 blocks with a double jump), jumping as a Slam
+  lands turns its height into speed, and a Wall Kick keeps your speed and gives the double jump back.
 
 ## 8. In code
 
@@ -189,7 +191,7 @@ james, 2026-12-27, on their own worry that the bhop makes the other movement fin
 | Shop prices | `Economy.shopPrice` |
 | The word on the card | `items/client/TierTooltip` |
 
-**Not built yet:** weapon and medical chests, secrets, the light in the tier's colour and the chat line for a Legendary (all with the chest thread, CHESTS §7); Tail Call (§7).
+**Not built yet:** weapon and medical chests, secrets, the light in the tier's colour and the chat line for a Legendary (all with the chest thread, CHESTS §7).
 
 **Tests** (`WeaponGameTests.weaponLootRolls`, `carriedLootRolls`, `ItemGameTests.lootStacks`): 4,000 rolls for each kind and grade match §3 within 3 points; everything that drops has a tier or is meant to have none;
 more Commons leave the odds of a Rare as they were; a golden chest never holds a Common; two finds of a stackable item make one stack.

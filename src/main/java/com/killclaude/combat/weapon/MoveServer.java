@@ -9,6 +9,8 @@ import com.killclaude.combat.Move.Tuning;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.items.ItemServer;
+import com.killclaude.items.Passive;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.MovePayload;
 import com.killclaude.net.MovesPayload;
@@ -49,6 +51,7 @@ public final class MoveServer {
         int extraJumps;
         int sentMask = -1;
         int sentJumps = -1;
+        int sentTails;
         boolean slamming;
         double slamStartY;
         int slamStartTick;
@@ -118,7 +121,7 @@ public final class MoveServer {
     public static void forget(ServerPlayer player) {
         State s = STATES.remove(player.getUUID());
         if (s != null && s.extraJumps > 0) Combat.api().stats(player).removeModifiers(EXTRA_JUMPS);
-        if (s != null) KcNetwork.sendToPlayer(player, new MovesPayload(0, airJumps(player)));
+        if (s != null) KcNetwork.sendToPlayer(player, new MovesPayload(0, airJumps(player), 0));
     }
 
     static void onRespawn(ServerPlayer player) {
@@ -142,10 +145,13 @@ public final class MoveServer {
         int mask = 0;
         for (Move move : s.owned) mask |= move.bit();
         int jumps = airJumps(player);
-        if (mask == s.sentMask && jumps == s.sentJumps) return;
+        // The double jump's momentum runs on the player's own client, so it has to know the count.
+        int tails = ItemServer.count(player, Passive.TAIL_CALL);
+        if (mask == s.sentMask && jumps == s.sentJumps && tails == s.sentTails) return;
         s.sentMask = mask;
         s.sentJumps = jumps;
-        KcNetwork.sendToPlayer(player, new MovesPayload(mask, jumps));
+        s.sentTails = tails;
+        KcNetwork.sendToPlayer(player, new MovesPayload(mask, jumps, tails));
     }
 
     // ---- Input and landings -----------------------------------------------------------------
@@ -174,6 +180,7 @@ public final class MoveServer {
                 KitFx.sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.2f);
             }
             case WALL_KICK -> {
+                KitServer.refillAirJumps(player);
                 KitFx.particlesExcept(level, player, KitFx.TEAL_SMALL, player.position().add(0, 0.8, 0), 6, 0.2, 0);
                 KitFx.sound(player, SoundEvents.STONE_STEP, 0.8f, 1.4f);
             }
@@ -187,6 +194,7 @@ public final class MoveServer {
             return;
         }
         State s = STATES.get(player.getUUID());
+        if (s == null && ItemServer.count(player, Passive.TAIL_CALL) > 0) s = state(player);
         if (s == null) return;
         sync(player, s);
         if (!player.isAlive()) {
@@ -195,22 +203,26 @@ public final class MoveServer {
             return;
         }
         int now = now(player);
-        if (s.slamming) {
-            player.resetFallDistance();
-            if (player.onGround() && now - s.slamStartTick >= 1) {
-                s.slamming = false;
-                slamLand(player, Math.max(0, s.slamStartY - player.getY()));
-            } else if (now - s.slamStartTick > 200) {
-                s.slamming = false;
-            }
+        if (s.slamming) player.resetFallDistance();
+        if (player.onGround()) land(player, s, now);
+        if (now - s.slamStartTick > 200) s.slamming = false;
+        if (now - s.leapStartTick > 100) s.leaping = false;
+    }
+
+    /** The landing can fall between two ticks (land and jump again); the fall event catches those. */
+    static void onLanded(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        if (s != null && player.isAlive()) land(player, s, now(player));
+    }
+
+    private static void land(ServerPlayer player, State s, int now) {
+        if (s.slamming && now - s.slamStartTick >= 1) {
+            s.slamming = false;
+            slamLand(player, Math.max(0, s.slamStartY - player.getY()));
         }
-        if (s.leaping) {
-            if (player.onGround() && now - s.leapStartTick >= 3) {
-                s.leaping = false;
-                leapLand(player);
-            } else if (now - s.leapStartTick > 100) {
-                s.leaping = false;
-            }
+        if (s.leaping && now - s.leapStartTick >= 3) {
+            s.leaping = false;
+            leapLand(player);
         }
     }
 

@@ -31,6 +31,8 @@ public enum Passive {
     GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false),
     RETRY("retry", Tier.COMMON, false),
     ZERO_SHOT("zero_shot", Tier.RARE, false),
+    /** Works on the player's own client: {@code combat/Momentum}. */
+    TAIL_CALL("tail_call", Tier.RARE, false),
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true),

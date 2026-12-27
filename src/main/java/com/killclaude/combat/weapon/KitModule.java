@@ -28,7 +28,10 @@ public final class KitModule {
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingFallEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player) KitServer.onLanded(player);
+            if (event.getEntity() instanceof ServerPlayer player) {
+                KitServer.onLanded(player);
+                MoveServer.onLanded(player);
+            }
         });
         // The client never sends vanilla attacks while a weapon is held in a zone; refuse them anyway.
         NeoForge.EVENT_BUS.addListener((AttackEntityEvent event) -> {

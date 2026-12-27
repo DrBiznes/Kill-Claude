@@ -3,6 +3,7 @@ package com.killclaude.combat.weapon.client;
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.Momentum;
+import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.items.tool.HookMotion;
@@ -34,6 +35,8 @@ final class AirJumpClient {
     private static boolean groundedAtTickStart;
     /** Ticks left in which speed is carried through the air. */
     private static int carry;
+    /** Of those, the ticks in which a Leap's higher speed is held too. */
+    private static int leaping;
     private static double landingSpeed;
     private static int sinceLanding;
     /** The flat velocity this tick's jump from the ground should leave with, once ground friction has had its turn. */
@@ -45,7 +48,7 @@ final class AirJumpClient {
     static void reset() {
         jumpWasDown = false;
         groundedAtTickStart = false;
-        carry = 0;
+        carry = leaping = 0;
         landingSpeed = 0;
         sinceLanding = 0;
         hop = null;
@@ -53,7 +56,13 @@ final class AirJumpClient {
         rush = 0;
     }
 
-    /** Rising slash refund. */
+    /** A Leap has just set off. */
+    static void leap() {
+        hop = null;
+        carry = leaping = Move.Tuning.LEAP_GLIDE_TICKS;
+    }
+
+    /** Rising slash and Wall Kick refund. */
     static void refill() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && CombatZones.isCombatZone(player)) ClientCombatState.airJumpsLeft = ClientCombatState.airJumpsMax;
@@ -80,15 +89,19 @@ final class AirJumpClient {
         sinceLanding++;
         hop = null;
         double speed = player.getDeltaMovement().horizontalDistance();
+        double cap = Momentum.cap(ClientCombatState.tailCalls);
         boolean fast = carry > 0 && !ClientCombatState.roped;
-        rush += ((fast ? (float) Mth.clamp((speed - Momentum.HOP_MIN) / (Momentum.CAP - Momentum.HOP_MIN), 0, 1) : 0) - rush) * 0.3f;
+        rush += ((fast ? (float) Mth.clamp((speed - Momentum.HOP_MIN) / (Momentum.TAIL_CAP - Momentum.HOP_MIN), 0, 1) : 0) - rush) * 0.3f;
         if (carry <= 0) return;
         carry--;
+        boolean leap = leaping > 0;
+        if (leap) leaping--;
         if (player.onGround() || player.horizontalCollision || blocked(player)) {
             // On the ground it waits for the next jump, which starts it again.
-            carry = 0;
+            carry = leaping = 0;
         } else if (!ClientCombatState.roped && !player.input.shiftKeyDown) {
-            setFlat(player, Momentum.carry(player.getDeltaMovement(), wish(player)));
+            setFlat(player, Momentum.carry(player.getDeltaMovement(), wish(player),
+                    leap ? Move.Tuning.LEAP_SPEED : cap, leap ? Move.Tuning.LEAP_GLIDE : Momentum.GLIDE));
         }
     }
 
@@ -104,7 +117,7 @@ final class AirJumpClient {
         buffered = 0;
         if (!CombatZones.isCombatZone(player) || blocked(player)) return;
         Vec3 now = Momentum.flat(player.getDeltaMovement()), wish = wish(player);
-        double keep = Momentum.hop(landingSpeed, sinceLanding, now, wish);
+        double keep = Math.max(Momentum.hop(landingSpeed, sinceLanding, now, wish, ClientCombatState.tailCalls), MoveClient.slamDash(now, wish));
         if (keep <= 0) return;
         Vec3 way = wish.normalize();
         hop = way.scale(keep);
@@ -128,7 +141,7 @@ final class AirJumpClient {
 
         if (!CombatZones.isCombatZone(player)) {
             ClientCombatState.airJumpsLeft = 0;
-            carry = buffered = 0;
+            carry = leaping = buffered = 0;
             return;
         }
         if (player.onGround()) {
@@ -181,14 +194,14 @@ final class AirJumpClient {
 
     private static void jump(LocalPlayer player) {
         double up = KitTuning.AIR_JUMP_BASE * KitTuning.AIR_JUMP_SCALE + player.getJumpBoostPower();
-        Vec3 flat = Momentum.airJump(player.getDeltaMovement(), wish(player));
+        Vec3 flat = Momentum.airJump(player.getDeltaMovement(), wish(player), ClientCombatState.tailCalls);
         player.setDeltaMovement(flat.x, up, flat.z);
         player.hasImpulse = true;
         player.resetFallDistance();
         carry = Momentum.CARRY_TICKS;
 
         // The faster you go, the higher it sounds.
-        float pitch = 1.5f + 0.4f * (float) Math.min(1, flat.length() / Momentum.CAP);
+        float pitch = 1.5f + 0.4f * (float) Math.min(1, flat.length() / Momentum.TAIL_CAP);
         player.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.35f, pitch);
         puff(player, 8);
 
