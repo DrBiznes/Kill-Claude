@@ -53,6 +53,8 @@ public final class RunSelfTest {
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
     private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
+    /** Instead of whole runs: only this map's finale. */
+    private static final String FINALE = System.getProperty("killclaude.dev.runSelfTest.finale", "");
     /** Every run on this map instead of the usual ones in turn. */
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
@@ -160,8 +162,18 @@ public final class RunSelfTest {
                     KillClaude.LOGGER.error("[runtest]", e);
                 }
             }
+            for (int i = 0; !FINALE.isEmpty() && i < RUNS; i++) {
+                try {
+                    finale(i);
+                } catch (RuntimeException e) {
+                    problem("the finale: " + e);
+                    KillClaude.LOGGER.error("[runtest]", e);
+                    act(RunManager::quit);
+                    waitTicks(20);
+                }
+            }
             if (SHOW) wools();
-            for (int i = 0; LAPS == 0 && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
+            for (int i = 0; LAPS == 0 && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
                 boolean building = i == 0 && Wings.buildings().contains(WING);
                 String map = !MAP.isEmpty() ? MAP : building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
@@ -260,20 +272,78 @@ public final class RunSelfTest {
             });
             check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
         }
-        if (run.hub().site.examSpawns.isEmpty()) {
-            log("  no finale on {} yet, so the run stops here", map);
-            act(RunManager::quit);
-            waitTicks(20);
-            return;
-        }
-        act(() -> {
-            Vec3 at = examSpot(run.hub().site);
-            run.teleport(me(), run.hub().site.world(at), 0);
-        });
-        until("the exam", 100, () -> run.hub().fighting());
-        if (number < 2) shot("exam_" + map);
-        slay("the exam", run, run.hub(), () -> run.outcome() != null);
+        exam(run, number < 2);
         after(map, seed, marker, before, Run.Outcome.WON, run);
+    }
+
+    /** Into the last fight, by walking in or by the bell, and through it. */
+    private static void exam(Run run, boolean photos) {
+        LiveSite hub = run.hub();
+        BlockPos bell = hub.site.examBell;
+        if (bell == null) {
+            act(() -> run.teleport(me(), hub.site.world(examSpot(hub.site)), 0));
+            until("the exam", 100, hub::fighting);
+        } else {
+            // The client moves the player, and it can't keep up with a fast server.
+            act(() -> server.tickRateManager().setTickRate(20));
+            act(() -> stand(hub, bell.offset(0, -2, 1)));
+            waitTicks(10);
+            act(() -> click(hub, bell));
+            waitTicks(20);
+            check(!on(hub::fighting) && on(() -> me().getY() > hub.site.world(bell).getY() - 3), "one ring already started the finale");
+            act(() -> click(hub, bell));
+            waitTicks(hub.site.examDelay / 2);
+            double half = on(() -> me().getY() - hub.site.origin.getY());
+            check(half > 48 && half < 56, "halfway down the island the player is at " + half);
+            until("the exam", hub.site.examDelay, hub::fighting);
+            waitTicks(15);
+            Vec3 at = on(() -> me().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
+            check(at.y == 47 && Math.hypot(at.x, at.z) < 9, "the ride ended at " + at);
+            check(on(() -> !me().isInWater()), "the ride down was wet");
+            log("  rode down to {}", at);
+            // Up in the seats is no place to fight from.
+            act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
+// It may set them down on a pier, which is fine too.
+            until("the gust back into the arena", 200, () -> me().onGround() && me().getY() < hub.site.origin.getY() + 53
+                    && Math.hypot(me().getX() - hub.site.origin.getX(), me().getZ() - hub.site.origin.getZ()) < 26);
+            act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+        }
+        if (photos) {
+            shot("exam_" + run.map());
+            if (bell != null) {
+                // From the air, as a ghost: the seats would throw a player back in.
+                act(() -> {
+                    me().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                    me().setXRot(38);
+                    run.teleport(me(), hub.site.world(new Vec3(0.5, 76, 40.5)), 180);
+                });
+                shot("exam_" + run.map() + "_above");
+                act(() -> {
+                    run.teleport(me(), hub.site.world(new Vec3(0.5, 47, 10.5)), 180);
+                    me().setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+                });
+            }
+        }
+        slay("the exam", run, hub, () -> run.outcome() != null);
+    }
+
+    /** Only the finale of one map, from the playground's own shortcut: {@code -Pfinale=<map>}. */
+    private static void finale(int number) {
+        ItemStack marker = new ItemStack(Items.DIAMOND, 7);
+        act(() -> {
+            me().getInventory().clearContent();
+            me().getInventory().setItem(5, marker.copy());
+        });
+        Vec3 before = on(() -> me().position());
+        Component refused = on(() -> RunManager.startTrial(server, List.of(me()), FINALE, StartingSet.BLADE, Run.Trial.FINALE));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        waitTicks(20);
+        // Every other time as the Challenge of the Mountain leaves it: harder.
+        if (number % 2 == 1) act(() -> check(run.raiseMountain(), "the finale could not be made harder"));
+        exam(run, number == 0);
+        after(FINALE, run.seed(), marker, before, Run.Outcome.WON, run);
     }
 
     private static void wools() {

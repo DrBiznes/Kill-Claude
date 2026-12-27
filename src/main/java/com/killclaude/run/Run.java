@@ -73,6 +73,7 @@ public final class Run {
     private boolean bigChestOpen, wingsEntered;
     private int drafts;
     private boolean examStarted;
+    private int rungAt;
     private int ticks;
     private int kills, chests, rooms;
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
@@ -195,9 +196,17 @@ public final class Run {
             hub.skip("ambush");
             List<String> wings = List.copyOf(dealt.values());
             for (int i = 0; i < WOOLS_NEEDED; i++) {
-                placed.put(i, wings.get(i));
-                PlaceShow.skip(hub, wings.get(i), hub.site.dial, i, i + 1);
+                // A map still being built may have no branches or no monument yet.
+                boolean real = i < wings.size() && hub.site.dial != null;
+                placed.put(i, i < wings.size() ? wings.get(i) : "trial_" + i);
+                if (real) PlaceShow.skip(hub, wings.get(i), hub.site.dial, i, i + 1);
                 if (hub.site.onWool != null) hub.site.onWool.accept(hub, i + 1);
+            }
+            if (hub.site.examBell == null) return;
+            Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.examBell).with(net.minecraft.core.Direction.Axis.Y, hub.site.examTrigger.minY).add(0, 0, 4));
+            for (ServerPlayer player : party()) {
+                hub.forgetGround(player, at);
+                teleport(player, at, 180);
             }
         } else if (trial == Trial.WOOL) {
             skipToWool();
@@ -468,6 +477,25 @@ public final class Run {
     }
 
     private void tryExam() {
+        if (hub.site.examBell == null) startExam();
+    }
+
+    /** The bell that starts the last fight, where a level has one. It takes two rings: there is no way back up. */
+    public void ringBell(ServerPlayer player) {
+        if (examStarted || outcome != null || player.isSpectator()) return;
+        if (placed.size() < WOOLS_NEEDED) {
+            player.displayClientMessage(Component.translatable("killclaude.finale.locked", placed.size(), WOOLS_NEEDED), true);
+        } else if (!held.isEmpty()) {
+            player.displayClientMessage(Component.translatable("killclaude.finale.holding"), true);
+        } else if (rungAt == 0 || ticks - rungAt > 100) {
+            rungAt = ticks;
+            party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.sure"), true));
+        } else if (ticks - rungAt > 5) {
+            startExam();
+        }
+    }
+
+    private void startExam() {
         if (examStarted || placed.size() < WOOLS_NEEDED || hub.site.examTrigger == null) return;
         var box = hub.site.world(hub.site.examTrigger);
         List<ServerPlayer> living = party().stream().filter(p -> !p.isSpectator()).toList();
@@ -479,9 +507,16 @@ public final class Run {
         }
         examStarted = true;
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
-        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, 4, true, null, null);
-        hub.fight(fight, Battle.exam(level, hub.site, Math.max(1, living.size()), mountains, difficulty(), seed ^ 0xE8A3), Component.translatable("killclaude.run.exam.wave1"));
+        if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::examWaves);
+        else examWaves();
         party().forEach(p -> title(p, Component.translatable("killclaude.run.exam"), Component.translatable("killclaude.run.exam.sub")));
+    }
+
+    private void examWaves() {
+        if (outcome != null) return;
+        int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
+        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, 4, true, null, null);
+        hub.fight(fight, Battle.exam(level, hub.site, Math.max(1, living), mountains, difficulty(), seed ^ 0xE8A3), Component.translatable("killclaude.run.exam.wave1"));
     }
 
     public void examWon(LiveSite site) {
@@ -554,7 +589,7 @@ public final class Run {
         Locator.removeAll("run/");
         if (examStarted) return;
         if (placed.size() >= WOOLS_NEEDED && hub.site.examTrigger != null) {
-            mark("exam", Locator.Kind.GUARDIAN, hub.site.examTrigger.getCenter());
+            mark("exam", Locator.Kind.GUARDIAN, hub.site.examBell == null ? hub.site.examTrigger.getCenter() : Vec3.atCenterOf(hub.site.examBell));
         } else if (!held.isEmpty()) {
             mark("monument", Locator.Kind.EXIT, Vec3.atCenterOf(hub.site.monument.get(1)));
         } else {

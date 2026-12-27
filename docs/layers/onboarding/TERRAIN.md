@@ -98,19 +98,32 @@ What stands on the sites that are no branch: [SITES.md](SITES.md).
 
 ## 4. The lake and the finale
 
-Agreed with the boss work (`docs/BOSSES.md`, The Tutorial).
+Built: `rooms/content/onboarding/FinaleArena.java`, sizes agreed with the boss work (`docs/BOSSES.md`, The Tutorial). It has no plot
+of its own, because the lake was never one. **In the story:** the First-Day Assembly, a round theatre Claude made for greeting newcomers. It lies
+under the lake because the renovation had no use for it.
 
 | Part | Where |
 |---|---|
-| Bed | Radius 26 round (0, 0), y 46, plain, two dark ring seams at 13 and 20.5 |
-| Wall and shelf | 8 up to a shelf at y 54, out to about radius 32, under one block of water |
-| Water | Top at y 55, shore at y 56 |
+| Bed | Radius 26 round (0, 0), y 46, plain, two dark ring seams at 13 and 20.5, and a smile inside the inner one |
+| Wall | 8 up. Sixteen bays between pillars: steps on the four compass sides, a round window on each diagonal, eight gates in between |
+| Gates | 3 wide, 3 high. Birch bars until the fight starts. Enemies come out of them |
+| Seats | The shelf at y 54, out to radius 33, under one block of water, with two curved rows of benches |
+| Water | Top at y 55, shore at y 56 with a stone edge |
 | Piers | 3 × 3, 5 high, at radius 17 on the diagonals, tops flat for Hookshot points |
 | Island | Radius 9, floor y 56. The monument stands on it. Nothing hangs over it or over the bed |
 | Boardwalks | 4 wide, on the four compass sides |
+| Bell stand | Over the north boardwalk at z -12, just off the island |
+| Colonnade | Four roofs at radius 33 to 39, to either side of the west and east boardwalks. North and south stay open for the view |
 
-Stages, each on its own and none started by the terrain. **The finale starts the drain, a wool never does**, or the third branch
-would be lost: `lake_drained` (also dams the two streams), `island_gone` (with everything up to 9 above it), `walks_gone`, `steps_gone`, `steps_back`.
+**How it starts.** With two wools in, the party stands on the island and rings the bell. The first ring only asks if you are sure, because a third
+wool can't be placed afterwards. It also refuses while somebody still carries one. Then the monument and the boardwalks go, and the island rides down as the water
+drains, 7 seconds. The windows turn cold, the gates open, and the waves begin. Whoever climbs into the seats during the fight is blown
+back in. Winning brings the steps back and warms every window.
+
+**For the boss:** `Site.examDelay` is the time from bell to fight. `Site.examBell` makes a finale start by hand; without it, walking into `examTrigger` does.
+
+Stages: `lake_drained` (also dams the two streams; one layer at a time as `drain_<y>`), `island_bare` (what stands on it), `island_gone`, `walks_gone`
+(with the bell stand), `steps_gone`, `steps_back`, `arena_fight`, `arena_won`. If the level has `tower_face_off`, `tower_face_angry` and `tower_face_smile`, the finale plays those too.
 
 ## 5. For whoever builds next
 
@@ -130,6 +143,11 @@ Builders: add yours at the end, with a position.
 - Mist and sound at the foot of the fall (36, 57, -84) and where the water leaves the island (-84, 118).
 - The harbour basin has lily pads all over it. Clear them where boats or crates go.
 - Nothing moves yet. This map still owes its physics set piece (ROOM_KIT §5a).
+
+- **Finale arena.** Free for detail: the grass between the stone edge (radius 35) and the ring road on the north and south sides, where low beds of one colour
+  would frame the view. Keep them under two blocks high. The edge is broken on purpose where the streams cross, at (17, -31) and (-23, 25): those two mouths want reeds or a low
+  sluice. The renovated end of the colonnade is the north-east one, round (28, -23): gray roof, a column that stops short, scaffolding, a work order. Its window below is at (19, 50, -19).
+  Leave the bed, the piers and the wall plain.
 
 From the branch entrances ([ENTRANCES.md](ENTRANCES.md)):
 

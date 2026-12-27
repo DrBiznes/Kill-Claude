@@ -31,7 +31,7 @@ final class RunCommands {
         for (Run.Trial trial : Run.Trial.values()) {
             if (trial == Run.Trial.NONE) continue;
             LiteralArgumentBuilder<CommandSourceStack> on = Commands.literal(trial.name().toLowerCase(java.util.Locale.ROOT));
-            for (String map : Levels.MAPS) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
+            for (String map : Stream.concat(Levels.MAPS.stream(), Levels.DRAFTS.stream()).toList()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
             trials.then(on);
         }
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");

@@ -111,7 +111,7 @@ public final class Terraces {
         archOverTheFall(s);
         stacks(s);
         grotto(s);
-        lake(site, s);
+        FinaleArena.build(site, s);
         Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
@@ -283,109 +283,6 @@ public final class Terraces {
         s.carve(cave.and(Sdf.box(0, SHORE + 1, -120, 80, 90, -86)));
         s.paint(cave.grow(1.6).and(Sdf.box(0, SHORE, -120, 80, SHORE, -89)), Mix.patches(Blocks.MOSS_BLOCK, 3, Blocks.CALCITE, 1));
         for (int[] l : new int[][] {{39, -95}, {48, -96}}) s.set(l[0], SHORE + 1, l[1], Blocks.LANTERN);
-    }
-
-    // ---- The lake ------------------------------------------------------------------------------
-
-    private static final Mix STONE = Mix.patches(Blocks.SMOOTH_SANDSTONE, 3, Blocks.CUT_SANDSTONE, 1);
-
-    /**
-     * The lake is the finale's arena under water (docs/BOSSES.md). Everything the fight needs to take away or put
-     * back is a stage of its own: {@code lake_drained}, {@code island_gone}, {@code walks_gone}, {@code steps_gone} and
-     * {@code steps_back}. The bed is plain on purpose, and nothing hangs over it.
-     */
-    private static void lake(Site site, Sculpt s) {
-        int r = (int) LAKE + 7;
-        for (int x = -r; x <= r; x++) {
-            for (int z = -r; z <= r; z++) {
-                double d = Math.hypot(x + 0.5, z + 0.5);
-                if (d > ARENA + 5) continue;
-                if (d > ARENA) {
-                    for (int y = BED - 3; y <= SHELF; y++) s.set(x, y, z, d < ARENA + 1.2 && y == SHELF ? STONE : Garden.ROCK);
-                    s.set(x, WATER, z, Land.WATER);
-                    continue;
-                }
-                for (int y = BED - 5; y < BED; y++) s.set(x, y, z, Garden.ROCK);
-                boolean seam = Math.abs(d - 13) < 0.5 || Math.abs(d - 20.5) < 0.5;
-                s.set(x, BED, z, seam ? Blocks.DRIPSTONE_BLOCK : Blocks.SMOOTH_SANDSTONE);
-                for (int y = BED + 1; y <= WATER; y++) s.set(x, y, z, Land.WATER);
-            }
-        }
-        // Cover, under water until the lake goes.
-        for (int i = 0; i < 4; i++) {
-            int px = (int) Math.round(Math.cos(Math.PI / 4 + i * Math.PI / 2) * 17), pz = (int) Math.round(Math.sin(Math.PI / 4 + i * Math.PI / 2) * 17);
-            s.box(px - 1, BED + 1, pz - 1, px + 1, BED + 5, pz + 1, (x, y, z, seed, depth) -> (y == BED + 1 || y == BED + 5 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE).defaultBlockState());
-        }
-        steps(s, true);
-        walks(s, true);
-        island(s);
-
-        site.stage("lake_drained", o -> {
-            for (int x = -r - 2; x <= r + 2; x++) {
-                for (int z = -r - 2; z <= r + 2; z++) {
-                    // The streams in and out are shut off, or they would run down into the fight.
-                    double d = Math.hypot(x + 0.5, z + 0.5);
-                    if (d > LAKE + 7 && d < LAKE + 8.6) for (int y = SHELF - 4; y <= WATER; y++) if (s.v.at(x, y, z).is(Blocks.WATER)) o.set(x, y, z, STONE);
-                    for (int y = BED + 1; y <= WATER; y++) if (Math.hypot(x + 0.5, z + 0.5) <= LAKE + 7 && s.v.at(x, y, z).is(Blocks.WATER)) o.set(x, y, z, Sculpt.AIR);
-                }
-            }
-        });
-        site.stage("island_gone", o -> {
-            // With whatever stands on it: the monument and its blooms, which only exist during a run.
-            for (int x = -10; x <= 9; x++) for (int z = -10; z <= 9; z++) for (int y = BED + 1; y <= SHORE + 9; y++) if (Math.hypot(x + 0.5, z + 0.5) <= ISLAND + 0.6 && (y > SHORE || Math.hypot(x + 0.5, z + 0.5) <= ISLAND)) o.set(x, y, z, Sculpt.AIR);
-        });
-        site.stage("walks_gone", o -> walks(o, false));
-        site.stage("steps_gone", o -> steps(o, false));
-        site.stage("steps_back", o -> steps(o, true));
-    }
-
-    /** Four flights from the bed to the shelf, one under the end of each boardwalk. */
-    private static void steps(Sculpt s, boolean there) {
-        for (Direction out : Direction.Plane.HORIZONTAL) {
-            Direction side = out.getClockWise();
-            for (int i = 0; i < SHELF - BED; i++) {
-                for (int w = -2; w <= 1; w++) {
-                    int far = (int) ARENA - (SHELF - BED) + i + (out.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0);
-                    int x = out.getStepX() * far + Math.abs(side.getStepX()) * w, z = out.getStepZ() * far + Math.abs(side.getStepZ()) * w;
-                    for (int y = BED + 1; y <= BED + 1 + i; y++) {
-                        BlockState stone = y == BED + 1 + i ? Sculpt.stairs(Blocks.SMOOTH_SANDSTONE_STAIRS, out, false).setValue(net.minecraft.world.level.block.StairBlock.WATERLOGGED, false)
-                                : Blocks.SMOOTH_SANDSTONE.defaultBlockState();
-                        s.set(x, y, z, there ? stone : Sculpt.AIR);
-                    }
-                }
-            }
-        }
-    }
-
-    /** Birch boardwalks from the shore to the island. Plain ones: the monument's builder may replace them. */
-    private static void walks(Sculpt s, boolean there) {
-        for (Direction out : Direction.Plane.HORIZONTAL) {
-            Direction side = out.getClockWise();
-            int from = (int) ISLAND, to = (int) LAKE + 6;
-            for (int i = from; i <= to; i++) {
-                for (int w = -2; w <= 1; w++) {
-                    int far = i + (out.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0);
-                    int x = out.getStepX() * far + Math.abs(side.getStepX()) * w, z = out.getStepZ() * far + Math.abs(side.getStepZ()) * w;
-                    if (Math.hypot(x + 0.5, z + 0.5) < ISLAND || Math.hypot(x + 0.5, z + 0.5) > LAKE + 6 || s.v.isFull(x, SHORE, z) && there) continue;
-                    s.set(x, SHORE, z, there ? (w == -2 || w == 1 ? Blocks.STRIPPED_BIRCH_WOOD : Blocks.BIRCH_PLANKS).defaultBlockState() : Sculpt.AIR);
-                }
-            }
-        }
-    }
-
-    private static void island(Sculpt s) {
-        for (int x = -10; x <= 10; x++) {
-            for (int z = -10; z <= 10; z++) {
-                double d = Math.hypot(x + 0.5, z + 0.5);
-                if (d > ISLAND) continue;
-                // Narrower under water, so it stands like a table.
-                for (int y = BED + 1; y <= SHORE; y++) {
-                    double wide = y >= WATER ? ISLAND : 6 + 3 * Math.pow((y - BED) / (double) (WATER - BED), 3);
-                    if (d > wide) continue;
-                    s.set(x, y, z, y == SHORE ? (d > ISLAND - 1.1 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE).defaultBlockState() : Garden.ROCK.at(x, y, z, s.seed, 0));
-                }
-            }
-        }
     }
 
     // ---- Ground and growth ---------------------------------------------------------------------
