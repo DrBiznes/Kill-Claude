@@ -49,7 +49,7 @@ final class LevelMapScreen extends Screen {
     }
 
     LevelMapScreen() {
-        super(Component.translatable("killclaude.map.title"));
+        super(Component.translatable("killclaude.big_map.title"));
     }
 
     /** The level on Diorama's slanted plane: x is east, y is south and down. Null while there is no level to show. */
@@ -102,7 +102,7 @@ final class LevelMapScreen extends Screen {
 
         float smooth = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
         marks(g, new ScreenRectangle(x0, y0, x1 - x0, y1 - y0), mouseX, mouseY, smooth);
-        Component help = Component.translatable("killclaude.map.help", DioramaClient.OPEN_MAP.getTranslatedKeyMessage());
+        Component help = Component.translatable("killclaude.big_map.help", DioramaClient.OPEN_MAP.getTranslatedKeyMessage());
         g.drawCenteredString(font, help, width / 2, height - 11, Ui.OAT_DARK);
         g.drawCenteredString(font, title, width / 2, 2, Ui.IVORY);
     }
