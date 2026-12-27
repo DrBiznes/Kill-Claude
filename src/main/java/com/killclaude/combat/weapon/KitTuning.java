@@ -25,7 +25,7 @@ public final class KitTuning {
     public static final double BLADE_CLEAVE_KNOCKBACK = 0.9;
     public static final double BLADE_CLEAVE_KNOCKBACK_Y = 0.25;
     public static final int BLADE_CLEAVE_HIT_STOP = 3;
-    /** Forward impulse the client adds to itself when its cleave is confirmed. */
+    /** Impulse the client gives itself when its cleave is confirmed: where the movement keys point, forward with none held. */
     public static final double BLADE_CLEAVE_STEP = 0.45;
     /** Targets closer than this (plus their half width) are hit regardless of facing. */
     public static final double BLADE_POINT_BLANK = 0.9;

@@ -13,7 +13,6 @@ import com.killclaude.rooms.style.Garden;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +54,7 @@ final class Traces {
         Consumer<LiveSite> before = site.onSetup;
         site.onSetup = live -> {
             if (before != null) before.accept(live);
-            watch(live, new HashSet<>(), new HashSet<>());
+            watch(live, new HashSet<>());
         };
     }
 
@@ -74,7 +73,7 @@ final class Traces {
         s.set(x + 1, f + 1, z, Blocks.FLOWER_POT);
         s.set(x + 3, f, z + 3, Blocks.LANTERN);
         site.interacts.add(new Site.Interact("lunch", box, (live, player) -> {
-            boolean first = found(live, "lunch").add(player.getUUID());
+            boolean first = live.facts().mark("trace", "lunch", player);
             if (first) {
                 player.heal(8);
                 live.sound(box, SoundEvents.GENERIC_EAT, 1, 1);
@@ -106,9 +105,8 @@ final class Traces {
                 player.displayClientMessage(Component.translatable("killclaude.trace.fishing.wait"), true);
                 return;
             }
-            int n = (int) live.memory().getOrDefault("fishing", 0);
+            int n = live.facts().add("trace", "fishing", 1) - 1;
             live.memory().put("fishing_at", now);
-            live.memory().put("fishing", n + 1);
             live.sound(bucket, SoundEvents.FISHING_BOBBER_RETRIEVE, 1, 0.9f);
             player.displayClientMessage(Component.translatable("killclaude.trace.fishing." + (n % CATCHES + 1)), true);
             if (n == CATCHES - 1) live.run.party().forEach(each -> Tokens.add(each, CATCH_PAY));
@@ -276,7 +274,7 @@ final class Traces {
     }
 
     /** Twice a second: a smile counts once somebody has looked at it for that long. */
-    private static void watch(LiveSite live, Set<String> found, Set<String> glimpsed) {
+    private static void watch(LiveSite live, Set<String> glimpsed) {
         Set<String> now = new HashSet<>();
         for (ServerPlayer player : live.playersHere()) {
             if (player.isSpectator()) continue;
@@ -284,25 +282,25 @@ final class Traces {
             for (Smile smile : live.site.smiles) {
                 // Beyond what their game draws there is only sky. The near edge is enough.
                 if (smile.at().distanceTo(eye) - smile.size() > player.requestedViewDistance() * 16) continue;
-                if (found.contains(smile.id()) || !smile.seen(live.site, eye, look)) continue;
+                if (live.facts().has("smile", smile.id()) || !smile.seen(live.site, eye, look)) continue;
                 String who = smile.id() + player.getUUID();
                 now.add(who);
-                if (glimpsed.contains(who)) smiledBack(live, player, smile, live.site.smiles.size(), found);
+                if (glimpsed.contains(who)) smiledBack(live, player, smile, live.site.smiles.size());
             }
         }
-        if (found.size() < live.site.smiles.size()) live.after(10, () -> watch(live, found, now));
+        if (smilesFound(live) < live.site.smiles.size()) live.after(10, () -> watch(live, now));
     }
 
-    private static void smiledBack(LiveSite live, ServerPlayer player, Smile smile, int all, Set<String> found) {
-        found.add(smile.id());
-        boolean last = found.size() == all;
-        live.run.say(Component.translatable(last ? "killclaude.trace.smile.last" : "killclaude.trace.smile", player.getDisplayName(), found.size(), all));
+    private static void smiledBack(LiveSite live, ServerPlayer player, Smile smile, int all) {
+        live.facts().mark("smile", smile.id());
+        int found = smilesFound(live);
+        boolean last = found == all;
+        live.run.say(Component.translatable(last ? "killclaude.trace.smile.last" : "killclaude.trace.smile", player.getDisplayName(), found, all));
         live.run.party().forEach(each -> Tokens.add(each, SMILE_PAY + (last ? ALL_SMILES_PAY : 0)));
-        live.level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.9f + found.size() * 0.15f);
+        live.level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.9f + found * 0.15f);
     }
 
-    @SuppressWarnings("unchecked")
-    private static Set<UUID> found(LiveSite live, String what) {
-        return (Set<UUID>) live.memory().computeIfAbsent(what, k -> new HashSet<UUID>());
+    private static int smilesFound(LiveSite live) {
+        return (int) live.site.smiles.stream().filter(smile -> live.facts().has("smile", smile.id())).count();
     }
 }

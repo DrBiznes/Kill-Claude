@@ -66,7 +66,7 @@ final class BranchFronts {
 
     /** For {@code levelViews} and {@code roomShots}: every front from its road, and from far enough to judge its outline. */
     static void cameras(Site site) {
-        site.camera("front_station", 70, 85, -70, 80, 94, -96).camera("front_station_far", 52, 98, -66, 80, 92, -98).camera("front_station_back", 63, 91, -112, 84, 85, -102).camera("front_station_in", 78, 85, -87, 77, 85, -98)
+        site.camera("front_station", 70, 85, -70, 80, 94, -96).camera("front_station_door", 80, 86.6, -80, 77.6, 85, -90).camera("front_station_far", 52, 98, -66, 80, 92, -98).camera("front_station_back", 63, 91, -112, 84, 85, -102).camera("front_station_in", 78, 85, -87, 77, 85, -98)
                 .camera("front_playground", -76, 71, -2, -104, 76, -6).camera("front_playground_far", -78, 90, 26, -108, 72, -8).camera("front_playground_in", -88, 74, 6, -112, 72, -10)
                 .camera("front_warehouse", -50, 50, 58, -76, 56, 63).camera("front_warehouse_far", -34, 64, 98, -74, 52, 70).camera("front_warehouse_in", -69, 50, 57, -90, 52, 65).camera("front_quay", -54, 49, 76, -66, 52, 92)
                 .camera("front_observatory", -72, 94, -72, -78, 101, -100).camera("front_observatory_far", -48, 104, -72, -78, 102, -100).camera("front_observatory_in", -78, 93, -90, -78, 97, -104)
@@ -85,6 +85,9 @@ final class BranchFronts {
     private void way(String id, int x, int f, int z, Direction faces, int cx, int cz) {
         Halls.car(s, cx, cz, f - 1, faces);
         Halls.gate(site, s, "gate_" + id, x, f, z, faces, true);
+        // Where a door takes a window's place, the sill in front of it goes too.
+        Direction right = faces.getCounterClockWise();
+        for (int w = -2; w <= 2; w++) for (int h = 0; h <= 3; h++) s.set(x + faces.getStepX() + right.getStepX() * w, f + h, z + faces.getStepZ() + right.getStepZ() * w, Sculpt.AIR);
         site.slots.add(id);
         site.portals.add(new Site.Portal("gate_" + id, box(cx - 2, f, cz - 2, cx + 2, f + 2, cz + 2), true, "wing:" + id));
         site.arrival("gate_" + id, x + 0.5 + faces.getStepX() * 4, f, z + 0.5 + faces.getStepZ() * 4, faces.toYRot());

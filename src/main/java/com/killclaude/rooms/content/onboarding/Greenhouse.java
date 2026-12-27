@@ -236,9 +236,10 @@ final class Greenhouse {
 
     /** One layer every half second, so you see it come. */
     private void turn(LiveSite live, String id, int level) {
-        int from = (int) live.memory().getOrDefault("water", water);
+        // Nothing noted yet: as it was built.
+        int from = live.facts().has("progress", "water") ? live.facts().count("progress", "water") : water;
         if (level <= from) return;
-        live.memory().put("water", level);
+        live.facts().set("progress", "water", level);
         live.sound(new BlockPos(x, rim, z), SoundEvents.BUCKET_EMPTY, 2f, 0.6f);
         for (int y = from + 1; y <= level; y++) {
             int layer = y;

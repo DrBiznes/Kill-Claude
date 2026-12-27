@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /** What must hold for a level before anyone plays it: everything can be reached, and nowhere is a dead end. */
@@ -51,6 +53,7 @@ public final class LevelChecks {
         }
 
         for (Plot plot : site.plots) plot(out, site, reach, plot);
+        for (Site.Door d : site.doors.values()) door(out, site, d);
         for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());
         for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
 
@@ -70,6 +73,19 @@ public final class LevelChecks {
             out.add("zip at " + zip.handle().toShortString() + " goes through " + site.authored(head).getBlock() + " at " + head.toShortString());
             return;
         }
+    }
+
+    /** Nothing hangs in front of a doorway or behind it, as high as a jump goes. A level can be crossed without this and still look wrong. */
+    private static void door(List<String> out, Site site, Site.Door door) {
+        BoundingBox box = BoundingBox.encapsulatingPositions(door.cells()).orElseThrow();
+        if (box.getXSpan() > 1 && box.getZSpan() > 1) return;
+        Direction through = box.getXSpan() == 1 ? Direction.EAST : Direction.SOUTH;
+        List<BlockPos> bad = new ArrayList<>();
+        for (BlockPos cell : door.cells()) {
+            if (cell.getY() > box.minY() + 2) continue;
+            for (BlockPos p : List.of(cell.relative(through), cell.relative(through.getOpposite()))) if (!site.volume.isOpen(p.getX(), p.getY(), p.getZ())) bad.add(p);
+        }
+        if (!bad.isEmpty()) out.add("door " + door.id() + " is blocked in " + bad.size() + " places, first " + site.authored(bad.getFirst()).getBlock() + " at " + bad.getFirst().toShortString());
     }
 
     /** Ground still kept for a builder is flat, empty and at the end of a way you can walk. */

@@ -7,6 +7,7 @@ import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
+import com.killclaude.run.save.Facts;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -144,6 +145,27 @@ public final class LevelGameTests {
             helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
         }
         helper.succeed();
+    }
+
+    /** Whatever a run remembers about a spot is noted under the spot's id: each is there once, and can be the name of a fact. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void whatRunsRememberHasAName(GameTestHelper helper) {
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            Facts.Place facts = new Facts().at(site.id);
+            site.fights.forEach(f -> named(helper, facts, site, "fight", f.id()));
+            site.chests.forEach(c -> named(helper, facts, site, "chest", c.id()));
+            site.chestSpots.forEach(c -> named(helper, facts, site, "loot_chest", c.id()));
+            site.goods.forEach(g -> named(helper, facts, site, "goods", g.id()));
+            site.supplies.forEach(s -> named(helper, facts, site, "supply", s.id()));
+            site.shrines.forEach(s -> named(helper, facts, site, "shrine", s.id()));
+            site.smiles.forEach(s -> named(helper, facts, site, "smile", s.id()));
+        }
+        helper.succeed();
+    }
+
+    private static void named(GameTestHelper helper, Facts.Place facts, Site site, String kind, String id) {
+        helper.assertTrue(facts.mark(kind, id), site.id + " has two of " + kind + " \"" + id + "\"");
     }
 
     /** The size of a level is remembered, but not past the next block that makes it bigger. */

@@ -864,7 +864,7 @@ public final class RunSelfTest {
         }
         for (Site.Sensor sensor : site.site.sensors) {
             act(() -> {
-                if (!site.memory().containsKey(sensor.id())) sensor.on().accept(site);
+                if (!site.facts().has("plate", sensor.id())) sensor.on().accept(site);
             });
         }
         for (Site.Interact i : site.site.interacts) if (i.id().startsWith("valve")) valve(run, site, i);
@@ -1807,7 +1807,7 @@ public final class RunSelfTest {
             Vec3 at = SableBridge.position(site.level, crate), v = SableBridge.velocity(site.level, crate);
             Vec3 way = new Vec3(plate.x - at.x, 0, plate.z - at.z);
             if (way.length() > 0.3 && v.horizontalDistance() < 2) SableBridge.addVelocity(site.level, crate, way.normalize().scale(0.6));
-            return site.memory().containsKey("plate");
+            return site.facts().has("plate", "plate");
         });
         log("  a crate holds the plate down");
 
