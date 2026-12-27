@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Containment, the combat wing (FIRST_PLAYABLE §3): a pit of Tokens, a pillar hall with a Spinner in the
- * middle, two floors with Cursors on the upper one, then the test chamber. It winds up and back until
+ * middle, two floors with Cursors on the upper one, then the Hall Monitor in the test chamber. It winds up and back until
  * the chamber stands over the lobby you came in by.
  */
 public final class Containment {
@@ -171,19 +171,10 @@ public final class Containment {
         });
         s.fill(Sdf.cylinder(10.5, -21.5, 12, 12, 12).cut(Sdf.cylinder(10.5, -21.5, 11, 12, 12)), Mix.of(Blocks.GRAY_CONCRETE));
         s.fill(Sdf.cylinder(10.5, -21.5, 3, 12, 12), Mix.of(Onb.LIGHT));
-        for (int i = 0; i < 6; i++) {
-            double a = (i + 0.5) / 6 * Math.PI * 2;
-            for (double k = -0.16; k <= 0.16; k += 0.03) {
-                int x = (int) Math.floor(10.5 + Math.cos(a + k) * 12.5), z = (int) Math.floor(-21.5 + Math.sin(a + k) * 12.5);
-                s.box(x, 13, z, x, i % 2 == 0 ? 14 : 13, z, Onb.BASE);
-            }
-        }
         s.fill(Sdf.torus(10.5, 28, -21.5, 9, 1), Mix.of(Onb.LIGHT));
         s.fill(Sdf.lathe(10.5, -21.5, 3, 24, 34, y -> 1 + (y - 24) * 0.2), Onb.PANEL);
         Onb.rubble(s, 20, -34, 7, 14, 12, 0.5);
         Onb.rubble(s, 0, -10, 7, 14, 12, 0.5);
-        List<Site.Spawn> spawns = List.of(ground(10, 13, -36), ground(10, 13, -7), ground(-2, 13, -30), ground(-3, 13, -10), ground(22, 13, -31), ground(22, 13, -12), ground(10, 13, -22), air(10, 20, -34), air(10, 20, -9),
-                air(0, 21, -22), turret(10, 13, -29), turret(10, 13, -15));
-        site.fights.add(new Site.Fight("chamber", box(-7, 13, -39, 27, 20, -5), Halls.ids("chamber_in"), Halls.ids("chamber_out"), spawns, 24, 3, true, null, null));
+        HallMonitorArena.build(site, s);
     }
 }

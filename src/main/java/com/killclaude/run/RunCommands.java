@@ -37,7 +37,7 @@ final class RunCommands {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (String wing : List.of("line_of_sight")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "plateau", null, wing)));
+        for (String wing : List.of("line_of_sight", "containment")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "plateau", null, wing)));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(sets)

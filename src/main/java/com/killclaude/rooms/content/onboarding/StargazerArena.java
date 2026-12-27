@@ -94,7 +94,6 @@ final class StargazerArena {
                 live.set(at.subtract(live.site.origin), on ? Halls.anchorBlock() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
             }
         });
-        live.run.say(Component.translatable("killclaude.boss.stargazer.enter"));
     }
 
     private static void roundLost(LiveSite live, int round) {

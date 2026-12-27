@@ -165,6 +165,9 @@ A charge that meets the wall only costs it a second.
 | 2 | Shoulder plates, helmet | 2, the second after 0.6 s | Three, every other one |
 | 3 | Helmet | 3, each after 0.6 s | Two, facing each other. Another two come up after each string |
 
+**From round 2 it doesn't run at you through a post.** Hiding behind one worked in round 1; now the post has to be behind
+you, and you step aside late. If you keep hiding it whistles.
+
 It aims again before every charge, so in rounds 2 and 3 you line up the next post while dodging the last one.
 **Free:** its helmet falls off, it blows a cheerful note, waves everyone through, and stands by the open door.
 

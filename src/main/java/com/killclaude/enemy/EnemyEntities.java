@@ -3,6 +3,7 @@ package com.killclaude.enemy;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -41,6 +42,11 @@ public final class EnemyEntities {
                     .sized(2.6f, 2.6f).eyeHeight(1.3f).fireImmune().clientTrackingRange(10).updateInterval(1)
                     .build(KcIds.STARGAZER.toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<HallMonitorEntity>> HALL_MONITOR = ENTITY_TYPES.register(KcIds.HALL_MONITOR.getPath(),
+            () -> EntityType.Builder.of(HallMonitorEntity::new, MobCategory.MISC)
+                    .sized(2.2f, 3.6f).eyeHeight(2.8f).fireImmune().clientTrackingRange(10).updateInterval(1)
+                    .build(KcIds.HALL_MONITOR.toString()));
+
     // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
     // the flight itself from the spawn packet and is never snapped by position corrections.
     public static final DeferredHolder<EntityType<?>, EntityType<EnemyProjectileEntity>> ENEMY_PROJECTILE = ENTITY_TYPES.register(KcIds.ENEMY_PROJECTILE.getPath(),
@@ -62,6 +68,12 @@ public final class EnemyEntities {
                 .build());
         event.put(STARGAZER.get(), Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, StargazerEntity.HP_PER_ROUND * BossEntity.ROUNDS)
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 64)
+                .build());
+        event.put(HALL_MONITOR.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, HallMonitorEntity.HP_PER_ROUND * BossEntity.ROUNDS)
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.FOLLOW_RANGE, 64)

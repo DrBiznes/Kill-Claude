@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 20;
+    public static final int BUILD_VERSION = 21;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -325,7 +325,8 @@ public final class PlaygroundBuilder {
                         buttonSub("run_plateau", "killclaude run start plateau"),
                         buttonSub("run_campus", "killclaude run start campus"),
                         buttonSub("run_again", "killclaude run again"),
-                        buttonSub("run_boss_stargazer", "killclaude run boss line_of_sight"))),
+                        buttonSub("run_boss_stargazer", "killclaude run boss line_of_sight"),
+                        buttonSub("run_boss_hall_monitor", "killclaude run boss containment"))),
                 // Loot you'd find in a run (docs/m1b/arsenal.md): added to the inventory, nothing replaced.
                 new Console(new BlockPos(-7, Y, -31), Direction.WEST, Direction.NORTH, "arsenal", Blocks.YELLOW_CONCRETE.defaultBlockState(),
                         ChatFormatting.GOLD, List.of(

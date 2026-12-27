@@ -35,6 +35,8 @@ public final class BossBattle implements Encounter {
     private final Random random;
     private final List<UUID> minions = new ArrayList<>();
     private UUID boss;
+    /** The object that knows the room. A boss reloaded with its chunk is a new one that doesn't. */
+    private BossEntity wired;
     private Vec3 lastSeen;
     private int missing;
     private int round = 1;
@@ -66,6 +68,10 @@ public final class BossBattle implements Encounter {
             return false;
         }
         missing = 0;
+        if (entity != wired) {
+            wired = entity;
+            spec.onEnter().accept(live, entity);
+        }
         lastSeen = entity.position();
         left = entity.fightLeft();
         if (entity.isFreed()) {
@@ -98,6 +104,8 @@ public final class BossBattle implements Encounter {
         entity.addTag(Site.RUN_TAG);
         entity.moveTo(at.x, at.y, at.z, 180, 0);
         entity.prepare(1 + 0.6 * (party - 1), round);
+        if (boss == null) live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
+        wired = entity;
         spec.onEnter().accept(live, entity);
         live.level.addFreshEntity(entity);
         boss = entity.getUUID();
