@@ -13,6 +13,7 @@ import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.people.Resident;
 import com.killclaude.world.hub.study.Study;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -318,6 +319,8 @@ public final class Hub {
         extra.forEach(Entity::discard);
         for (Role role : after ? AFTER : BEFORE) {
             if (here.containsKey(role.id()) || !site.labels.containsKey(role.id())) continue;
+            // On the new land these talk in bubbles.
+            if (layout == HubLayout.LAND && Resident.is(role.id())) continue;
             // Claude himself is never the one who is wrong.
             boolean wrong = !after && role != HOST;
             spawn(level, role.id(), role.id() + (wrong ? "_off" : ""), site.world(site.labels.get(role.id())), layout.yaws().getOrDefault(role.id(), role.yaw()), role.roam(), wrong, role.holds().get());
