@@ -28,10 +28,11 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
 | Start of the lane, jetty | The archivist, the fisher | After the win only, as in the old hub. One shows people round the Old Town, one would rather nothing bit |
+| Ranch | The rancher | Knows all of them, has lost count of none |
 | Workshop | The tinkerer | Says what the dials do (§5) |
 | Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |
 | Storage hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
-| Trophies, ranch | Nobody yet | Lines are written when their places are, so that they fit what is there |
+| Trophies | Nobody yet | Lines are written when their places are, so that they fit what is there |
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
 

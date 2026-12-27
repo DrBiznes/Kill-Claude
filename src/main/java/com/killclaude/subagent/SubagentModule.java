@@ -29,5 +29,6 @@ public final class SubagentModule {
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(SUBAGENT.get(), SubagentEntity.attributes().build()));
         Fights.init();
         Subagents.init(NeoForge.EVENT_BUS);
+        Ranch.init(NeoForge.EVENT_BUS);
     }
 }

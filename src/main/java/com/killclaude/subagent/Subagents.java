@@ -20,6 +20,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -28,9 +29,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Who has which Subagent with them. One each. Server thread only.
- *
- * <p>For now this lasts until the server stops. Which ones a player owns comes with the ranch (docs/SUBAGENTS.md, "How it gets built").
+ * Who has which Subagent with them. One each. Server thread only. Which ones a player owns, and which of them comes along,
+ * is in their profile ({@link Herd}); the playground lends out others.
  */
 public final class Subagents {
     private Subagents() {}
@@ -98,11 +98,16 @@ public final class Subagents {
 
     /** This one comes along from now on, in place of any other. */
     public static void call(ServerPlayer player, SubagentKind kind, SubagentSkin skin) {
+        call(player, kind, skin, null);
+    }
+
+    /** @param from where it stands already, or null for right beside the player */
+    static void call(ServerPlayer player, SubagentKind kind, SubagentSkin skin, @Nullable Vec3 from) {
         sendHome(player);
         Pet pet = new Pet(kind, skin);
         pet.inRun = inRun(player);
         WITH.put(player.getUUID(), pet);
-        arrive(player, pet);
+        if (player.isAlive() && !player.isSpectator()) arrive(player, pet, from == null ? SubagentEntity.beside(player) : from);
         say(player, pet, "hello");
     }
 
@@ -132,9 +137,9 @@ public final class Subagents {
         return player.level().dimension() == KcIds.RUN;
     }
 
-    private static void arrive(ServerPlayer player, Pet pet) {
+    private static void arrive(ServerPlayer player, Pet pet, Vec3 at) {
         SubagentEntity body = new SubagentEntity(SubagentModule.SUBAGENT.get(), player.level());
-        body.moveTo(SubagentEntity.beside(player), player.getYRot(), 0);
+        body.moveTo(at, player.getYRot(), 0);
         pet.body = body;
         body.bind(pet, player);
         player.level().addFreshEntity(body);
@@ -163,7 +168,7 @@ public final class Subagents {
             }
             boolean here = owner.isAlive() && !owner.isSpectator() && CombatZones.isCombatZone(owner);
             if (pet.body != null && (!here || pet.body.isRemoved() || pet.body.level() != owner.level() || pet.body.owner() != owner)) away(pet);
-            if (here && pet.body == null) arrive(owner, pet);
+            if (here && pet.body == null) arrive(owner, pet, SubagentEntity.beside(owner));
         }
         if (WAITING.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -255,7 +260,7 @@ public final class Subagents {
         hushed = quiet;
     }
 
-    /** One of its few lines, over the hotbar: {@code hello}, {@code down} or {@code up}. */
+    /** One of its few lines, over the hotbar: {@code hello}, {@code down}, {@code up} or {@code home}. */
     static void say(ServerPlayer owner, Pet pet, String line) {
         if (!hushed) tell(owner, Component.translatable("killclaude.subagent.says", pet.kind.title(), Component.translatable("killclaude.subagent.line." + line)));
     }
