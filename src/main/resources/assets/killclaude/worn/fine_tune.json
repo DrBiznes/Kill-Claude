@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/fine_tune",
+  "places": [
+    {"bone": "body", "at": [0, -10.6, -2.6], "armor": {"slot": "chest", "at": [0, -10.6, -3.4], "scale": [1.14, 1, 1.32]}}
+  ]
+}

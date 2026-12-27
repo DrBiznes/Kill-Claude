@@ -4,6 +4,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.tool.ToolServer;
+import com.killclaude.items.worn.Worn;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -138,12 +139,14 @@ public final class ItemServer {
             if (passive == Passive.AIR_GAP) s.airborne = false;
         }
         s.counts = counts;
+        Worn.set(player, counts);
     }
 
     /** Undoes every modifier and drops the state. */
     static void forget(ServerPlayer player) {
         if (STATES.remove(player.getUUID()) == null) return;
         for (Passive passive : Passive.values()) passive.apply(player, 0);
+        Worn.clear(player);
     }
 
     static void clear() {
