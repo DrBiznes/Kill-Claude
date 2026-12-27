@@ -235,15 +235,18 @@ does is in GAME_DESIGN §2.1.
   | | Before Claude is saved | After |
   |---|---|---|
   | Logo | **ClaudeCraft**, as AI slop: a shiny purple fade, a crooked A, a mirrored E, a T with an extra bar, sparkles | **Kill Claude**, straight and warm |
-  | Music | *Ward* | *Wait* |
+  | Music | *Ward*, then *Taswell* on loop | *Wait*, then *Taswell* on loop |
   | Background | Purple tint | Clear daylight |
   | Line under the logo | `killclaude.menu.line.before.<n>` | `killclaude.menu.line.after.<n>` |
   To add a line, add the next number to the lang file; nothing else needs changing.
 - **Why ClaudeCraft** (user, 2026-12-27). It is the name of the place where Claude shows off what he has
   built, and Grok has redone the sign. After the win Claude renames it Kill Claude (STORY §2a).
   The window title and the mod name are Kill Claude throughout.
-- **Music** (user, 2026-12-27). C418's records from the player's own Minecraft files; we ship no audio. It plays
-  everywhere outside a world, under the Music slider.
+- **Music** (user, 2026-12-27). `MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
+  everywhere outside a world and in the invite lobby, under the Music slider. The song carries on from the
+  menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
+  when you change dimension; two mixins hold it back for our songs only.) Coming
+  back from a game starts it over.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.

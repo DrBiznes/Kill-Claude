@@ -8,6 +8,8 @@
   ],
   "client": [
     "client.ChatComponentMixin",
+    "client.KeepMenuMusicMixin",
+    "client.KeepMenuMusicOnMoveMixin",
     "client.WindowTitleMixin"
   ],
   "injectors": {
