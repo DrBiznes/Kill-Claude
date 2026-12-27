@@ -56,6 +56,8 @@ public class JackRenderer extends BossRenderer<JackEntity> {
         Vec3 at = crate.subtract(boss.getPosition(partialTick));
         float beat = 0.5f + 0.5f * Mth.sin(time * 0.35f);
         Cues.ring((float) at.x, (float) at.y - 0.44f, (float) at.z, 1f, 1.25f + 0.2f * beat, 0, 255, pose, buffers);
+        // Right in front of you it would cover everything.
+        if (entityRenderDispatcher.camera.getPosition().distanceToSqr(crate) < 5 * 5) return;
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         Cues.words(cue.text(), true, time, 1.5, pose, buffers, entityRenderDispatcher, getFont());

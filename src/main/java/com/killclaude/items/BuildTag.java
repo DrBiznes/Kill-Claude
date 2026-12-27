@@ -27,6 +27,10 @@ public enum BuildTag {
     AREA,
     /** Better the more often, or the better, you crit. */
     CRIT,
+    /** Goes off by chance: better with many hits, and with luck. */
+    CHANCE,
+    /** Leaves something on enemies (bleeding, fire, cold, a mark), or makes use of it. */
+    EFFECT,
     /** For fighting in the air. */
     AIR,
     /** For moving fast. */

@@ -5,7 +5,9 @@ import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.EggTimerEntity;
+import com.killclaude.enemy.boss.JackEntity;
 import com.killclaude.enemy.boss.SkipperEntity;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -272,6 +274,153 @@ public final class SandboxBossGameTests {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
             helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + java.util.Arrays.toString(opened));
             helper.assertTrue(deck.swell == 0, "the swell goes on");
+            leave(s, boss);
+        });
+    }
+
+    /** One mirror over the whole floor, and a light that is on while that isn't iced over. */
+    private static final class Yard implements BrainFreezeEntity.Arena {
+        final Vec3 centre;
+        boolean iced, shines;
+        int scattered;
+
+        Yard(Vec3 centre) {
+            this.centre = centre;
+        }
+
+        @Override
+        public Vec3 centre() {
+            return centre;
+        }
+
+        @Override
+        public double radius() {
+            return 9;
+        }
+
+        @Override
+        public boolean lit(Vec3 at) {
+            return shines && !iced;
+        }
+
+        @Override
+        public int mirrors() {
+            return 1;
+        }
+
+        @Override
+        public Vec3 mirror(int i) {
+            return centre.add(8, 1, 8);
+        }
+
+        @Override
+        public boolean inSun(int mirror) {
+            return true;
+        }
+
+        @Override
+        public boolean shines(int mirror) {
+            return shines && !iced;
+        }
+
+        @Override
+        public boolean frozen(int mirror) {
+            return iced;
+        }
+
+        @Override
+        public void freeze(int mirror, boolean ice) {
+            iced = ice;
+        }
+
+        @Override
+        public void scatter() {
+            scattered++;
+            shines = false;
+        }
+
+        @Override
+        public void sunMoves(boolean moves) {}
+
+        @Override
+        public void moveSun() {}
+    }
+
+    /** Only light opens it, every round starts without any, and in round 2 it ices the mirror over. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void brainFreezeMeltsInTheSun(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 142);
+        Yard yard = new Yard(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        BrainFreezeEntity boss = enter(s, EnemyEntities.BRAIN_FREEZE.get().create(s.level), yard.centre.add(4, 0, 0), 1);
+        boss.setArena(yard);
+        int[] opened = new int[4], iced = {0}, dark = {0};
+        boolean[] was = {false}, wasIced = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            s.player.teleportTo(yard.centre.x, yard.centre.y, yard.centre.z);
+            if (boss.isFreed() || boss.getEnemyState() == EnemyState.SPAWNING || boss.getEnemyState() == EnemyState.BREAKING) return;
+            if (yard.iced && !wasIced[0]) iced[0]++;
+            wasIced[0] = yard.iced;
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                s.hit(boss, 1000);
+                return;
+            }
+            was[0] = false;
+            // Five seconds of shade, in which nothing may open it, and then light. The ice on the mirror is knocked off a second later.
+            if (!yard.shines && ++dark[0] < 100) return;
+            dark[0] = 0;
+            yard.shines = true;
+            if (yard.iced && s.level.getGameTime() % 40 == 0) yard.iced = false;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", melted " + boss.melted());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + java.util.Arrays.toString(opened));
+            helper.assertTrue(iced[0] >= 1 && !yard.iced && yard.scattered == 2, "iced " + iced[0] + ", scattered " + yard.scattered);
+            leave(s, boss);
+        });
+    }
+
+    /** A crate opens him while he is out of his box and does nothing to the lid. In round 1 he is always out, in round 3 his box moves. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void jackIsHitWhileHeIsOut(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 174);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        JackEntity boss = enter(s, EnemyEntities.JACK.get().create(s.level), middle, 1);
+        int[] opened = new int[4], lids = new int[4];
+        boolean[] was = {false}, wasOut = {true};
+        int[] outFor = {0};
+        double[] moved = {0};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            s.player.teleportTo(middle.x, middle.y, middle.z - 5);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                outFor[0] = 0;
+                s.hit(boss, 1000);
+                return;
+            }
+            was[0] = false;
+            if (!boss.isOut()) {
+                if (wasOut[0]) lids[boss.round()]++;
+                boss.struckBy(java.util.UUID.randomUUID(), s.player);
+                s.check(!boss.isDown(), "a crate went through the lid");
+            }
+            outFor[0] = boss.isOut() ? outFor[0] + 1 : 0;
+            wasOut[0] = boss.isOut();
+            if (boss.round() == 3) moved[0] = Math.max(moved[0], boss.position().distanceTo(middle));
+            if (outFor[0] > 60 && (boss.round() == 1 || lids[boss.round()] > 0)) boss.struckBy(java.util.UUID.randomUUID(), s.player);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + java.util.Arrays.toString(opened));
+            helper.assertTrue(lids[1] == 0 && moved[0] > 5, "lids " + java.util.Arrays.toString(lids) + ", moved " + moved[0]);
             leave(s, boss);
         });
     }

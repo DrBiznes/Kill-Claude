@@ -181,6 +181,12 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
 
     // ---------------------------------------------------------------- the fight
 
+    /** What it shows should do. This is for somebody who has been stuck for a minute. */
+    @Override
+    public int firstHintAfter() {
+        return 1200;
+    }
+
     @Override
     protected void startRound(int round) {
         actions = 0;

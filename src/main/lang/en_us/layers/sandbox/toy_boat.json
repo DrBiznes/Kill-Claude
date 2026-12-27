@@ -1,12 +1,10 @@
 {
   "killclaude.wing.toy_boat": "The Toy Boat",
   "killclaude.wing.toy_boat.sub": "Mind the slope",
-  "killclaude.sign.deck.1": "This floor tips to the heavier side.",
-  "killclaude.sign.deck.2": "The heavier side is probably you.",
-  "killclaude.sign.deck.3": "Hold sneak to hold on.",
-  "killclaude.sign.trunk.1": "Heavy things slide downhill.",
-  "killclaude.sign.trunk.2": "Make the brass side the low side,",
-  "killclaude.sign.trunk.3": "and mind the trunk.",
-  "killclaude.boat.trunk": "That trunk wants to hit the brass buffer. Stand on that side of the floor, then get out of its way.",
-  "killclaude.boat.thud": "Thud! Heavy things go where the deck sends them. The door is open."
+  "killclaude.sign.stowage.1": "Three trunks, one rope.",
+  "killclaude.sign.stowage.2": "A wheel ties down the trunk under it.",
+  "killclaude.sign.stowage.3": "Gold goes on gold.",
+  "killclaude.sign.lashing.1": "Two ropes. Bigger waves.",
+  "killclaude.sign.lashing.2": "One of these belongs in the middle.",
+  "killclaude.sign.lashing.3": "It has never stayed there."
 }

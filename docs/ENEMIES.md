@@ -204,7 +204,7 @@ Today's plain elite (`Modifiers.makeElite`) stays as the only kind on layer 1.
 - **In code** (**built,** with the five from layer 2) a `Modifier` has hooks and nothing else: `onSpawn`, `onTick`, `onAttack`, `onShot`, `onHitPlayer`, `onHurt`, `onDeath`. If one needs to know which enemy it sits on, it is designed wrong. `Modifiers.add` puts one on the list, its name is
   `killclaude.modifier.<id>`, and from its layer on fights buy it, paid for with fodder that stays away.
 - Pools and rings respect the shot limit and the telegraph minimums like everything else. They are all one entity, `PatchEntity`: white while it warns, then it goes off once or stays. A new one is a line in its `Kind`.
-- **Statuses** are `combat/status/Statuses`: `burn` and `slow`, the same for players and enemies. The spells still have their own.
+- **Statuses** are `combat/status/Statuses`: `burn`, `slow` and `bleed` (the only one that adds up), the same for players and enemies. The spells still have their own.
 - **Crowns** are boxes drawn by `CrownRenderer`, with no model. They float over the name.
 
 ## 6. Who does what
@@ -288,7 +288,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §5. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses and final boss, then batch D. Briefs in BOSSES: the King of the Castle (§31, first, because it ends the layer), the Egg Timer (§27), the Skipper (§29), the Sweeper and the Stacker with the hook's handle (§23 and §25). Only once james has played them and likes them.
+5. The Sandbox: its bosses and final boss, then batch D. Briefs in BOSSES: the King of the Castle (§31, first, because it ends the layer), the Egg Timer (§27), the Skipper (§29), Brain Freeze (§33), Jack (§35), the Sweeper and the Stacker with the hook's handle (§23 and §25). Only once james has played them and likes them.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 

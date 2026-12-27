@@ -58,6 +58,10 @@ public final class ItemServer {
         int gazeShots;
         int gazeTick;
         int gazeWait;
+        /** Positive Feedback: crits in a row that count, and until when. Bug Report: when the HUD may say so again. */
+        int feedback;
+        int feedbackTicks;
+        int reportAgainAt = Integer.MIN_VALUE;
         /** Backprop: what the next hit gives back. */
         double stored;
         /** Ensemble: when the weapon in each hotbar slot may play again. */
@@ -158,6 +162,8 @@ public final class ItemServer {
             // Air Gap sets its own modifiers; make the next tick do it again with the new count.
             if (passive == Passive.AIR_GAP) s.airborne = false;
         }
+        // The chance to save a round is an attribute on the player, so luck has to be worked into it again.
+        if (force || counts[Passive.LUCKY_SEED.ordinal()] != s.counts[Passive.LUCKY_SEED.ordinal()]) Passive.RETRY.apply(player, counts[Passive.RETRY.ordinal()]);
         s.counts = counts;
         Worn.set(player, counts);
     }

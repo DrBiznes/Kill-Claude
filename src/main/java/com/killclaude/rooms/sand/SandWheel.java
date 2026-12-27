@@ -48,7 +48,7 @@ public class SandWheel extends LivingEntity {
      * @param middle the middle of the wheel, just in front of the wall
      * @param faces  away from the wall
      */
-    static SandWheel hang(ServerLevel level, Vec3 middle, Direction faces, Consumer<ServerPlayer> onTurn) {
+    public static SandWheel hang(ServerLevel level, Vec3 middle, Direction faces, Consumer<ServerPlayer> onTurn) {
         SandWheel wheel = new SandWheel(SandModule.WHEEL.get(), level);
         wheel.moveTo(middle.x, middle.y - wheel.getBbHeight() / 2, middle.z, faces.toYRot(), 0);
         wheel.onTurn = onTurn;

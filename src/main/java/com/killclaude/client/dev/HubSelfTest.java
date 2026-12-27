@@ -8,6 +8,7 @@ import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.meta.Branches;
@@ -181,6 +182,12 @@ public final class HubSelfTest {
         step("the second hub stands", () -> Hub.ready(true), 1, () -> {});
         step("win it", () -> inWorld() && RunManager.current() != null, 60,
                 () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+        // Only winning the last layer beats the game.
+        for (int layer = 2; layer <= Layers.ALL.size(); layer++) {
+            int next = layer;
+            step("win layer " + layer, () -> inWorld() && RunManager.current() != null && RunManager.current().layer() == next && mc.player.level().dimension() == KcIds.RUN, 100,
+                    () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+        }
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
         overTheMiddle(at);
         people(at.dimension(true), 9);

@@ -575,7 +575,7 @@ public final class SunRoom extends Show {
         for (int i = 0; i < ways.length; i++) {
             Entity there = frosts.get(i);
             if (!frozen[i]) take(frosts, i);
-            else if (there == null || there.isRemoved()) frosts.put(i, box("frost_" + i, Blocks.ICE, Vec3.atLowerCornerOf(plan.mirrors.get(i).pos()).subtract(0.25, 0.1, 0.25), new Vec3(1.5, 1.5, 1.5), 0));
+            else if (there == null || there.isRemoved()) frosts.put(i, box("frost_" + i, Blocks.PACKED_ICE, Vec3.atLowerCornerOf(plan.mirrors.get(i).pos()).subtract(0.25, 0.1, 0.25), new Vec3(1.5, 1.5, 1.5), 0));
         }
         for (int i = 0; i < ways.length; i++) {
             int mirror = i;
