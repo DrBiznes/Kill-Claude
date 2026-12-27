@@ -76,7 +76,7 @@ public final class RunSelfTest {
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     /** What the robot starts The Tutorial with. */
     private static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
-    private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
+    static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
     /** Instead of whole runs: one that is left and opened again at every stage. */
@@ -105,7 +105,7 @@ public final class RunSelfTest {
     public static volatile boolean clickUse;
     private static final float TICK_RATE = 80;
 
-    private static final class Failed extends RuntimeException {
+    static final class Failed extends RuntimeException {
         Failed(String message) {
             super(message);
         }
@@ -155,15 +155,15 @@ public final class RunSelfTest {
 
     // ---- Talking to the server thread ------------------------------------------------------------
 
-    private static <T> T on(Supplier<T> work) {
+    static <T> T on(Supplier<T> work) {
         return server.submit(work).join();
     }
 
-    private static void act(Runnable work) {
+    static void act(Runnable work) {
         server.submit(work).join();
     }
 
-    private static void waitTicks(int n) {
+    static void waitTicks(int n) {
         int until = ticks + n;
         while (ticks < until) nap();
     }
@@ -176,7 +176,7 @@ public final class RunSelfTest {
         }
     }
 
-    private static void until(String what, int limit, BooleanSupplier done) {
+    static void until(String what, int limit, BooleanSupplier done) {
         int start = ticks;
         while (!on(done::getAsBoolean)) {
             if (ticks - start > limit) throw new Failed("waited " + limit + " ticks for " + what);
@@ -184,7 +184,7 @@ public final class RunSelfTest {
         }
     }
 
-    private static ServerPlayer me() {
+    static ServerPlayer me() {
         return server.getPlayerList().getPlayer(id);
     }
 
@@ -197,7 +197,7 @@ public final class RunSelfTest {
         return GUEST ? List.of(me(), friend()) : List.of(me());
     }
 
-    private static void log(String text, Object... args) {
+    static void log(String text, Object... args) {
         KillClaude.LOGGER.info("[runtest] " + text, args);
     }
 
@@ -206,7 +206,7 @@ public final class RunSelfTest {
         KillClaude.LOGGER.error("[runtest] PROBLEM {}", text);
     }
 
-    private static void check(boolean fine, String otherwise) {
+    static void check(boolean fine, String otherwise) {
         if (!fine) problem(otherwise);
     }
 
@@ -227,6 +227,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("greenhouse")) gardener();
                     else if (BOSS.equals("hourglass")) eggTimer();
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -992,7 +993,7 @@ public final class RunSelfTest {
 
     // ---- The Stargazer ---------------------------------------------------------------------------
 
-    private static void quick(String name) {
+    static void quick(String name) {
         RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "boss", name + ".png");
         int start = ticks;
         while (RoomShots.pendingShot != null && ticks - start < 200) nap();
@@ -2329,7 +2330,7 @@ public final class RunSelfTest {
     }
 
     /** Kills whatever comes until {@code done}, a few hits a second. */
-    private static void slay(String what, Run run, LiveSite site, BooleanSupplier done) {
+    static void slay(String what, Run run, LiveSite site, BooleanSupplier done) {
         int start = ticks;
         int[] seen = {0};
         while (!on(done::getAsBoolean)) {
@@ -2351,7 +2352,7 @@ public final class RunSelfTest {
         check(seen[0] > 0, what + " had no enemies");
     }
 
-    private static List<Entity> enemies(ServerLevel level) {
+    static List<Entity> enemies(ServerLevel level) {
         List<Entity> out = new ArrayList<>();
         for (Entity e : level.getAllEntities()) if (e instanceof KcEnemy enemy && e.isAlive() && !enemy.isSpent()) out.add(e);
         return out;
@@ -3032,7 +3033,7 @@ public final class RunSelfTest {
         site.run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(local)), 0);
     }
 
-    private static void click(LiveSite site, BlockPos local) {
+    static void click(LiveSite site, BlockPos local) {
         site.use(me(), site.site.world(local));
     }
 

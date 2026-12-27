@@ -169,23 +169,25 @@ final class Hourglass {
             s.box(px, GALLERY, pz, px, LOW - 2, pz, Blocks.STRIPPED_DARK_OAK_WOOD);
             s.set(px, GALLERY + 3, pz, s.look.light);
         }
-        wheelPlate(x, GALLERY + 2, z - 14, Direction.SOUTH);
-        s.text(x - 3, GALLERY, z - 11, "killclaude.sign.sand_wheel", 2);
+        // Within a sword's reach of whoever stands on the sand.
+        wheelPlate(x, GALLERY + 2, z - 11, Direction.SOUTH);
+        for (int side : new int[] {-1, 1}) s.box(x + side, GALLERY, z - 11, x + side, GALLERY, z - 11, Blocks.STRIPPED_DARK_OAK_WOOD);
+        s.text(x - 4, GALLERY, z - 10, "killclaude.sign.sand_wheel", 2);
 
         // At the bottom: a bay in the wall, with the wheel that fills it.
-        s.box(x - 4, WELL - 1, z + 8, x + 4, WELL + 5, z + 15, s.look.body);
-        s.box(x - 3, WELL - 1, z + 9, x + 3, WELL - 1, z + 14, s.look.floor);
-        s.clear(x - 3, WELL, z + 8, x + 3, WELL + 4, z + 14);
+        s.box(x - 4, WELL - 1, z + 8, x + 4, WELL + 5, z + 13, s.look.body);
+        s.box(x - 3, WELL - 1, z + 9, x + 3, WELL - 1, z + 11, s.look.floor);
+        s.clear(x - 3, WELL, z + 8, x + 3, WELL + 4, z + 11);
         for (int side : new int[] {-4, 4}) s.box(x + side, WELL, z + 9, x + side, WELL + 4, z + 9, Blocks.STRIPPED_DARK_OAK_WOOD);
-        s.set(x - 3, WELL + 4, z + 12, s.look.light);
-        s.set(x + 3, WELL + 4, z + 12, s.look.light);
-        wheelPlate(x, WELL + 2, z + 14, Direction.NORTH);
-        s.text(x + 2, WELL, z + 11, "killclaude.sign.sand_fill", 2);
-        site.supply("hourglass_well", x - 3, WELL, z + 13, Direction.EAST, SupplyKind.MONEY);
+        s.set(x - 3, WELL + 5, z + 10, s.look.light);
+        s.set(x + 3, WELL + 5, z + 10, s.look.light);
+        wheelPlate(x, WELL + 2, z + 12, Direction.NORTH);
+        s.text(x + 3, WELL, z + 10, "killclaude.sign.sand_fill", 2);
+        site.supply("hourglass_well", x - 3, WELL, z + 11, Direction.EAST, SupplyKind.MONEY);
 
         SandGlass.author(site, s, new SandGlass.Shape("well", cx, cz, WELL, LOW, y -> WELL_WIDE, GALLERY - WELL, RING, null, 3.2, List.of(
-                new Wheel(new Vec3(cx, GALLERY + 2.5, z - 13 + 0.6), Direction.SOUTH, GALLERY - WELL, 0),
-                new Wheel(new Vec3(cx, WELL + 2.5, z + 13 + 0.4), Direction.NORTH, 0, LOW - WELL))));
+                new Wheel(new Vec3(cx, GALLERY + 2.5, z - 10 + 0.6), Direction.SOUTH, GALLERY - WELL, 0),
+                new Wheel(new Vec3(cx, WELL + 2.5, z + 11 + 0.4), Direction.NORTH, 0, LOW - WELL))));
         site.link(x - 11, GALLERY, z, x, WELL, z + 11).link(x, WELL, z + 11, x + 11, LOW, z);
     }
 
