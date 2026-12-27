@@ -6,6 +6,9 @@
   "mixins": [
     "OpenModifierMenuMixin"
   ],
+  "client": [
+    "client.WindowTitleMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -82,6 +82,7 @@ neoForge {
             client()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            systemProperty 'killclaude.dev.panorama', project.hasProperty('panorama').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
@@ -96,6 +97,13 @@ neoForge {
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+        }
+
+        // Presses the main menu's buttons in a fresh game folder and takes screenshots: gradlew runMenuSelfTest (client/dev/MenuSelfTest)
+        menuSelfTest {
+            client()
+            gameDirectory = project.file('build/selftest/menu')
+            systemProperty 'killclaude.dev.menuSelfTest', 'true'
         }
 
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.

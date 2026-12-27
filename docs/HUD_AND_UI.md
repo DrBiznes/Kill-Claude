@@ -223,3 +223,31 @@ so leave it alone unless it collides with three heart rows.
      (COMBAT §2.5). The playground's Moves console grants them.
    - Sprites are drawn by `art/gui/hud_sprites.py` into `textures/gui/sprites/hud/`; edit the
      script, not the PNGs.
+
+## 6. Menus (2026-12-27)
+
+The mod is a total conversion, so Minecraft's own menus are replaced (`client/menu`). What each button
+does is in GAME_DESIGN §2.1.
+
+- **Main menu** (`MainMenuScreen`). A column on the left; the Host Tower on the right, drifting slowly.
+  Vanilla buttons and font, by the same rule as the HUD (§1).
+- **Two looks,** picked from the save by `Menus.claudeSaved()`:
+  | | Before Claude is saved | After |
+  |---|---|---|
+  | Logo | Cold colours, a crooked A, a mirrored E | Straight and warm |
+  | Background | Purple tint | Clear daylight |
+  | Line under the logo | `killclaude.menu.line.before.<n>` | `killclaude.menu.line.after.<n>` |
+  To add a line, add the next number to the lang file; nothing else needs changing.
+- **Join a friend** (`JoinFriendScreen`). One address field.
+- **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
+  statistics or Open to LAN.
+- Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from
+  `ScreenEvent.Init.Post`. `Menus` swaps only the exact vanilla classes.
+- **Art.** The logos come from `art/logo/make_logo.py`; edit the script, not the PNGs. The background is six
+  faces taken in the real level and put in vanilla's own panorama files, so Settings and the other vanilla
+  screens show it too:
+  `gradlew roomShots -Proom=level:campus/hero -Ppanorama`.
+- The window is titled Kill Claude (`mixin/client/WindowTitleMixin`).
+- **Dev builds** have a small "Dev: worlds" button, top right, for opening other saves.
+- **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
+  of both looks.

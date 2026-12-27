@@ -7,11 +7,9 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
 
 1. **The modifier screen is closed by a mixin, not an event.** We cancel Iron's Arms' "open gun menu"
    packet on the server, so the screen never opens (no flicker, no item shuffling in the half-open
-   menu). It is closed:
-   - for every gun, in every combat zone (arena, playground, later the run dimension);
-   - for our pre-built guns everywhere, so a build can't be unpicked in the hub or survival.
-   A survival player's own Iron's Arms guns outside a zone still open normally: we are a guest in
-   their modpack. G shows an action-bar line instead.
+   menu). It is closed
+   for every gun, everywhere (since 2026-12-27; before the total conversion, a survival player's own
+   guns were left alone outside combat zones). G shows an action-bar line instead.
 2. **Builds used only Iron's Arms' own modifiers at first.** Since 2026-12-25 five are ours (§2b).
 3. **40 builds** (§2): the first 30 replaced the "12 builds" target, and 10 more came with our own gun
    and modifiers (2026-12-25).
