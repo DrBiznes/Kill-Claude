@@ -201,6 +201,26 @@ public final class Site {
     /** Blocks to change all at once: a water level, a bridge, the floor opening. */
     public record Stage(String id, Map<BlockPos, BlockState> blocks) {}
 
+    /**
+     * Something heavy that hangs and can come down ({@link com.killclaude.rooms.hook.Weights}).
+     *
+     * @param pos    its lowest block: a crumbling anchor, or any other block if it is only ever dropped by the level
+     * @param with   blocks that fall along with it
+     * @param hold   ticks it bears somebody who hangs on it, or 0 if nobody can
+     * @param back   ticks until it is there again
+     * @param landed told where it hit the floor, in level coordinates
+     */
+    public record Weight(BlockPos pos, List<BlockPos> with, int hold, int back, @Nullable BiConsumer<LiveSite, Vec3> landed) {}
+
+    /**
+     * A handle for the Hookshot to pull ({@link com.killclaude.rooms.hook.Handles}).
+     *
+     * @param at   its middle
+     * @param body the physics body it sits on, or null
+     * @param rest ticks before it can be pulled again
+     */
+    public record Handle(String id, Vec3 at, Direction faces, @Nullable String body, int rest, BiConsumer<LiveSite, ServerPlayer> onPull) {}
+
     public record Launch(AABB pad, Vec3 velocity) {}
 
     public record Zip(BlockPos handle, Vec3 from, Vec3 to) {}
@@ -306,6 +326,8 @@ public final class Site {
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
+    public final List<Weight> weights = new ArrayList<>();
+    public final List<Handle> handles = new ArrayList<>();
     public final List<Smile> smiles = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();

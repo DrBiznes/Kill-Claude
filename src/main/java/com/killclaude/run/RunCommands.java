@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.layout.Wings;
@@ -47,7 +48,7 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> temperatures = Commands.literal("temperature");
         for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (Wings.Wing wing : Wings.all()) {
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.hidden())) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
         }
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
