@@ -937,7 +937,7 @@ public final class RunSelfTest {
         act(() -> {
             me().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             me().setXRot(20);
-            run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(local.relative(facing, 34).above(14))), facing.getOpposite().toYRot());
+            run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(local.relative(facing, 24).above(9))), facing.getOpposite().toYRot());
         });
         shot(name);
         act(() -> me().setGameMode(net.minecraft.world.level.GameType.ADVENTURE));

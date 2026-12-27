@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 final class ChestLight {
     private ChestLight() {}
 
-    private static final int STEPS = 12;
+    private static final int STEPS = 16;
     /** The shaft is gone when we stand before the chest, and whole from here on. */
     private static final double GONE = 5, WHOLE = 20;
     private static final int RAYS = 9;
@@ -25,17 +25,19 @@ final class ChestLight {
         float strong = (float) Mth.clamp((far - GONE) / (WHOLE - GONE), 0, 1);
         if (strong <= 0) return;
         float breath = 0.9f + 0.1f * (float) Math.sin(now * 0.08), wide = (float) (0.16 + 0.004 * Math.min(far, 100));
-        column(pose, buffers, colour, 0.6f * strong * breath, 0, 18, wide, wide, wide);
-        column(pose, buffers, colour, 0.25f * strong * breath, 0, 13, wide * 2.2f, wide * 2.2f, wide * 2.2f);
+        // Something that moves catches the eye: every few seconds a brighter piece runs up it.
+        float runs = (float) (now % 60 / 30);
+        column(pose, buffers, colour, 0.85f * strong * breath, runs, 0, 20, wide, wide, wide);
+        column(pose, buffers, colour, 0.32f * strong * breath, runs, 0, 14, wide * 2.4f, wide * 2.4f, wide * 2.4f);
     }
 
-    /** Fades towards its top in steps. It reaches {@code x} and {@code z} from its middle at the bottom, and {@code top} instead of {@code x} at the top. */
-    static void column(PoseStack pose, MultiBufferSource buffers, int colour, float alpha, float from, float height, float x, float z, float top) {
+    /** Fades towards its top in steps. It reaches {@code x} and {@code z} from its middle at the bottom, and {@code top} instead of {@code x} at the top. @param runs how far up the brighter piece is, over 1 for none */
+    static void column(PoseStack pose, MultiBufferSource buffers, int colour, float alpha, float runs, float from, float height, float x, float z, float top) {
         VertexConsumer out = buffers.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
         PoseStack.Pose at = pose.last();
         float grow = top / x - 1;
         for (int i = 0; i < STEPS; i++) {
-            float low = i / (float) STEPS, high = (i + 1) / (float) STEPS, a = alpha * (1 - low) * (1 - low), y = from + low * height, y2 = from + high * height;
+            float low = i / (float) STEPS, high = (i + 1) / (float) STEPS, a = alpha * (float) Math.pow(1 - low, 1.4) * (1 + Math.max(0, 1 - 6 * Math.abs(low - runs))), y = from + low * height, y2 = from + high * height;
             float x1 = x * (1 + grow * low), z1 = z * (1 + grow * low), x2 = x * (1 + grow * high), z2 = z * (1 + grow * high);
             quad(out, at, colour, a, a, -x1, y, -z1, x1, y, -z1, x2, y2, -z2, -x2, y2, -z2);
             quad(out, at, colour, a, a, x1, y, -z1, x1, y, z1, x2, y2, z2, x2, y2, -z2);

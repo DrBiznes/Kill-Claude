@@ -178,7 +178,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(-view.facing.toYRot()));
             float x = kind.width / 32 * 0.78f, z = kind.depth / 32 * 0.72f, breath = 0.92f + 0.08f * (float) Math.sin(now * 0.15);
-            ChestLight.column(pose, buffers, colour, 0.75f * lit * breath, kind.from * 0.8f, 1.1f * lit, x, z, x * 1.25f);
+            ChestLight.column(pose, buffers, colour, 0.75f * lit * breath, 2, kind.from * 0.8f, 1.1f * lit, x, z, x * 1.25f);
             pose.popPose();
         }
         if (!view.open) return;
