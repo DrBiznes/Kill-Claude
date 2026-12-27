@@ -60,7 +60,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 **Carrying (vanilla rules).**
-- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack; some start closed, below), armour slots and offhand. It is
+- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack; some start closed, below) and offhand. No armour slots (§2.9). It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
 - **What an item is decides where it goes** (**Decided**, james, 2026-12-27). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
   the only place with slot rules:
@@ -90,7 +90,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 
 HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
 Every HP figure in this doc is on that scale. Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. The Hotfix replaces potions,
-and armour slots and accessories are used (§2.9).
+there is no armour, and accessories are used (§2.9).
 
 ### 2.1 Classes are starting item sets
 
@@ -567,7 +567,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 ### 2.8 Loot flow and synergies
 
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
-  thrown), spell items, passives, accessories, armour, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
+  thrown), spell items, passives, accessories, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
 - Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
@@ -579,7 +579,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 
   Target: about one synergy per weapon.
 
-### 2.9 Survival layer: hunger, healing, armour, accessories (decided 2026-11-16)
+### 2.9 Survival layer: hunger, healing, accessories (decided 2026-11-16)
 
 **Hunger is fully on in runs.** Vanilla food bar, exhaustion from sprinting and jumping, natural regen
 when fed, starving when empty. Food is a resource you manage, CTM style. Our damage type keeps
@@ -614,14 +614,8 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 
 The food bar is the slow way back between fights, the Hotfix the quick one inside them. Revive and death rules are unchanged.
 
-**Armour slots are used.** Armour is run loot:
-- **Vanilla armour** (leather to diamond) found early. Armour points convert to our `DAMAGE_REDUCTION`
-  (first guess: 2% per point, so full diamond = 40%; the pipeline caps total reduction at 90%).
-  Toughness and enchantments do nothing in runs; our damage type bypasses vanilla armour maths.
-- **Our armour sets** (Uncommon+), with points plus a stat line and a 2/4-piece set bonus.
-  Examples: *Sandbox Set* (statuses on you last half as long; 4-piece: immune to the first status each
-  room), *Overclocked Set* (+attack speed; 4-piece: kills refund 0.5 s of wand cooldowns), *Legacy Set*
-  (heavy, high armour, −move speed; 4-piece: knockback immunity).
+**No armour** (**Decided**, james, 2026-12-27): "remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items". So no armour in chests, shops or kits, no armour slots and no armour bar, and no armour sets of our own. A run from before that still holds armour gets a Checksum Ring for each piece (`PackRules.tidy`).
+What armour did, passive items and accessories do now: less damage taken, more health, shields. All of it goes through `DAMAGE_REDUCTION` and the damage pipeline, with its cap of 90%. What the armour sets promised (shorter statuses, knockback immunity, faster cooldowns) can come back as passives.
 
 **Accessories: passive defence, carried in your inventory.** Necklaces, bracelets and rings work
 from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is wearing.

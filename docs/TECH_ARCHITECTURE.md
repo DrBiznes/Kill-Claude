@@ -96,14 +96,12 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   Ask `Playground.owns(server)` which of the two a world is, never `Playground.DEV_MODE`: that only says the client was started with `runPlayground`.
 - **Entering a run:** snapshot inventory, armour, offhand, XP, health, hunger, effects → player data
   attachment → clear → give run kit. The run inventory is a full vanilla inventory (hotbar, main,
-  armour, offhand) that players use freely. The hub state is put back on leaving the run by any route
+  offhand) that players use freely. The hub state is put back on leaving the run by any route
   (win, wipe, disconnect, crash). The snapshot is written to disk immediately so a crash cannot lose it.
 - Vanilla damage and XP are disabled in the run dimension; combat uses our own pipeline.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
 - Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
-- **Armour:** worn armour points become a `DAMAGE_REDUCTION` modifier on the `StatSheet`. Our damage
-  type still bypasses vanilla armour maths. Our armour sets add their stat modifiers and set bonuses
-  the same way.
+- **No armour** (COMBAT §2.9). Our damage type bypasses vanilla armour maths. Less damage taken comes from items, as `DAMAGE_REDUCTION` on the `StatSheet`.
 - **Inventory passives** (accessories and passive items) are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
   with the item's own curve for more copies (`items/Stacking`, TIERS §5).

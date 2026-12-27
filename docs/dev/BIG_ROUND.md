@@ -10,7 +10,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **The round is open** (2026-12-27). james's condition, "wait to start big orchestration until my playtest three feedback is in too", is met: "im done with my playtest three". It is logged in [PLAYTESTS.md](../PLAYTESTS.md) and worked into the briefs.
 
-**The clean-up (0) isn't done yet;** run saving (15) is in the trunk. Until it is, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
+**The clean-up's part that others waited for is in the trunk** (PR 80). A level thread works in its layer's package under `rooms/content`, its own files in `rooms/style`, and one line in `layout/Layers.java`. The shared files in `rooms/style`, `Layer`, `Wings` and `Levels` take small changes, agreed with the trunk keeper.
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
@@ -65,6 +65,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
 | 26 | **Movement as items** | Slam, Wall Kick and Leap become passive items, a branch can lend one, and the big chest gets something else (**Decided**, COMBAT §2.5) | Running | `combat/` for the moves, `Run`'s part about them. Doc: COMBAT §2.5 |
 | 27 | **Harder Hookshot branches** | Two hidden ones for The Sandbox, each with a boss (**Decided**, playtest four). First a bug: the Hookshot catches any part of a moving platform | Running, in the playground. Its place in the layer: 8 | The Hookshot in `items/tool`, its own classes in `rooms/content/sandbox` and `enemy/boss`. Docs: ROOMS §2c, BOSSES for its two |
+| 28 | **No armour** | Armour leaves the game, and what it did for a tanky build moves to items (**Decided**, COMBAT §2.9) | Running | The armour rows in `items/ItemTiers`, `ItemLoot`, `combat/core/ZoneRules`. Docs: TIERS for its rows |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
@@ -111,7 +112,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11, 17 and 2 | Shared enemy classes belong to 2, what final bosses share to 17. 11 starts from 17's shape |
-| Combat branches | 20, and 9, 10, 16, 18, 27 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
+| Combat branches | 20, and 9, 10, 16, 18, 27 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one. **Taken:** powder kegs, conveyor belts (20); crumbling anchors, pulled drawers (27); the table in The Sandbox's brief (9, 10). Free: lights that go out |
 | `rooms/level/Levels`, the list of branches | 0 until it is done, then 8, 16, 20 | One line each. A generated branch goes in as one entry, not one per layout |
 | A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
 | Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
@@ -122,6 +123,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | Difficulty | 24, 4, 6, H3, 19 | 24 owns level, curve and clock. 4's cap is on the product, 6's prices follow it, the dial in the hub and the party screen only show and set it, 19 writes the level into each file |
 | The Greenhouse | 25, and 7, 17, 16 | 25 alone until it is done. It stays inside its footprint, because 16's Playhouse shares the spot. The Tutorial's Greenhouse lesson follows it, with 17 |
 | Movement items | 26, and 1, 6, 7, every level | 26 owns the moves, their items and lending. 1 leaves movement passives to it. 6 puts them into chests by tier and fills two secrets for two different moves. Levels hold against all moves and need none |
+| Less damage taken | "Remove armor from the game", and 1, 6, 24, 19 | No armour anywhere (COMBAT §2.9). That thread takes it out of loot, shops, slots, HUD and tiers, and checks the damage numbers without it. 1 fills the gap with passives, 6 leaves armour out of its chests |
 | Starting kits and drops | 6, 1 | 6 favours the kit's kind of weapon. 1 gives each weapon its kind |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
 | The Hookshot | 27, and 7, 14 | 27 owns how it aims and throws. 7 only makes sure it stays in its branch. 14 says which part of a body can be caught |
@@ -141,14 +143,15 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 
 ## 6. After the round: layer 2 gets three worlds
 
-**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". Gemini, in Antigravity, builds the two others; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
+**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". They picked **Cold Storage** and **The Cache.** Gemini, in Antigravity, builds these two; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
 
 | | What | Who |
 |---|---|---|
 | 1 | **Layer 1 revisions, The Sandbox,** and the branches, enemies and items under way, with small playtest builds along the way | This round |
 | 2 | **One big playtest with The Sandbox finished** | james |
 | 3 | What james says about it, worked in | This round's threads |
-| 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
+| 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt ([HANDOFF_PROMPTS.md](HANDOFF_PROMPTS.md)). Drafts are written | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
+| | **Combat branches as jobs of their own,** handmade ones and room sets for the generator (james: "i think we could also have gemini work on combat branches unique and procedural system too"). The jobs are listed in [BRANCH_JOBS.md](../layers/BRANCH_JOBS.md) | The same. "Build the combat branch generator" keeps the generator itself |
 | 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini builds, the trunk keeper merges |
 
 - **The documents can be written before step 2, but not frozen:** The Sandbox shows how a second layer plugs in, and james's words about it change what the next two should be.
