@@ -40,7 +40,7 @@ public final class MainMenuScreen extends TitleScreen {
     private static final float DRIFT_DEGREES = 10;
     private static final double DRIFT_MS = 90_000;
     /** The tower stands right of the buttons. */
-    private static final float YAW = 24, PITCH = 4;
+    private static final float YAW = 24, PITCH = -9;
 
     private final long opened = Util.getMillis();
 

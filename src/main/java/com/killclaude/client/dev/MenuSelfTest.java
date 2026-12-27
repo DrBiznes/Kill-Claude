@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.Music;
@@ -110,6 +111,8 @@ public final class MenuSelfTest {
             if (lobby) check(MenuMusic.track() != null && MenuMusic.track() == carried, "the menu's song did not carry on into the lobby");
             else check(MenuMusic.track() == null, "the menu's music plays on in the game");
             shot("world_" + name);
+            mc.setScreen(new AdvancementsScreen(mc.player.connection.getAdvancements()));
+            check(!(mc.screen instanceof AdvancementsScreen), "Minecraft's advancements opened");
         });
         step("pause", MenuSelfTest::inWorld, 5, () -> {
             // What Escape does, with and without a screen open.
