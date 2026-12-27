@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public final class HubPeople {
     private HubPeople() {}
 
-    private static final Plot POST = Homestead.plot("post_office"), FIRE = Homestead.plot("campfire"), LANDING = Homestead.plot("landing"), RANGE = Homestead.plot("range");
+    private static final Plot POST = Homestead.plot("post_office"), FIRE = Homestead.plot("campfire"), LANDING = Homestead.plot("landing"), RANGE = Homestead.plot("range"), HOUSE = Homestead.plot("claude_house");
 
     /** On the counter: the stack of envelopes, and the bell that {@link HubPostOffice} put there. */
     public static final BlockPos LETTERS = new BlockPos(POST.x() - 4, POST.y() + 2, POST.z()), BELL = LETTERS.south(2);
@@ -26,7 +26,9 @@ public final class HubPeople {
     /** Where the playground's buttons put you: in front of whoever it is about. */
     public static final Map<String, Spot> SPOTS = Map.of(
             "campfire", new Spot(Site.mid(FIRE.x() + 4, FIRE.y() + 1, FIRE.z() - 3), 45),
-            "post_office", new Spot(Site.mid(POST.x() - 2, POST.y() + 1, POST.z()), 90));
+            "post_office", new Spot(Site.mid(POST.x() - 2, POST.y() + 1, POST.z()), 90),
+            // In the kitchen door, with the baker in front of you.
+            "house", new Spot(Site.mid(HOUSE.x() + 3, HOUSE.y() + 1, HOUSE.z() + 2), 0));
 
     static void build(Site site) {
         site.sculpt.set(LETTERS.getX(), LETTERS.getY(), LETTERS.getZ(), Post.ENVELOPES.get());
