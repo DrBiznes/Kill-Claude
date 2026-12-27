@@ -8,6 +8,10 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **A brief for every thread, ready to send: [BRIEFS.md](BRIEFS.md).**
 
+**The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
+
+**Before a thread reworks something james has played, it reads [PLAYTESTS.md](../PLAYTESTS.md):** what they liked stays, what is open there is work for this round.
+
 ## 1. At a glance
 
 | When | Threads | james plays |

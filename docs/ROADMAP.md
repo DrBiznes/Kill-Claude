@@ -5,7 +5,7 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**Playtest three is ready** (2026-12-27, commit 3c4267a): both hubs, our own UI, the minimap, the chairlift, stacking items, playground v2. james plays it now. The order after it is james's (**Decided**, 2026-12-27):
+**Playtest three is going on** (2026-12-27, first build 3c4267a, an updated one is being put together): both hubs, our own UI, the minimap, the chairlift, stacking items, playground v2. The order after it is james's (**Decided**, 2026-12-27):
 
 | | What | james plays |
 |---|---|---|
@@ -18,26 +18,13 @@ something, updates it in the same pull request.
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
 
-**Playtest two** (2026-12-27) was layer 1 on The Terraces. james: "the playtest was good".
-
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
 [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3a. The director himself is in [AI_DIRECTOR.md](AI_DIRECTOR.md), how he is built in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
-**What playtest two told us**
-
-| Liked | To change | Where it goes |
-|---|---|---|
-| The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | Built |
-| Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | Fixed |
-| The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | Built |
-| | The double jump may make the other moves pointless. **Split** into a simple one for everyone and the Rare item Tail Call (**Decided**) | Built, no person has played it (TIERS §7) |
-| | A branch is always at the same place on the map. More of that should be random: **two buildings for each landmark spot** (**Decided**) | §3 |
-| | More kinds of enemies | §3 |
+**What james said in each playtest, what was done and what is open: [PLAYTESTS.md](PLAYTESTS.md).** Read it before you rework something they have played.
 
 **Leave weapon damage alone** (**Decided**): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test, or james says so while balancing in the playground (§3).
-
-**Playtest one** (2026-12-27) led to all of this build: one new map, prettier branches, a boss for each, paid chests, new magic, a better Hookshot, the faster double jump and the total conversion.
 
 ## 2. Now: finish what is open
 
