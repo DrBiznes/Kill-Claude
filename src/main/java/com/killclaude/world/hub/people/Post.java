@@ -1,6 +1,7 @@
 package com.killclaude.world.hub.people;
 
 import com.killclaude.KillClaude;
+import com.killclaude.items.ItemKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionHand;
@@ -55,7 +56,12 @@ public final class Post {
     }
 
     /** Knows nothing itself: the address is drawn, and copied, by the host's own game ({@code client/Letters}). */
-    public static final class Letter extends Item {
+    public static final class Letter extends Item implements ItemKind.Kinded {
+        @Override
+        public ItemKind kind() {
+            return ItemKind.OTHER;
+        }
+
         Letter(Properties properties) {
             super(properties);
         }
