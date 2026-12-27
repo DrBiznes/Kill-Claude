@@ -1,25 +1,25 @@
 package com.killclaude.enemy.client;
 
+import com.killclaude.KcIds;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
+import java.util.Locale;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** A keyboard key drawn in code until its model is made: a white shadow that fills up, then the key with its letter on all sides. */
-final class KeyCapRenderer extends EntityRenderer<KeyCapEntity> {
-    private static final int SKIRT = 0xB9B2A4, CAP = 0xF2ECDF, INK = 0xFF3A3531;
-    private static final float HALF = KeyCapEntity.SIZE / 2, TOP = KeyCapEntity.HEIGHT, INSET = 0.18f, DROP = 15;
+/** A keyboard key: a white shadow that fills up, then the key coming down on it. */
+final class KeyCapRenderer extends GeoEntityRenderer<KeyCapEntity> {
+    private static final float HALF = KeyCapEntity.SIZE / 2, DROP = 15;
 
     KeyCapRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, new DefaultedEntityGeoModel<>(KcIds.ATK_TUTORIAL_KEY));
+        addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override
@@ -30,29 +30,8 @@ final class KeyCapRenderer extends EntityRenderer<KeyCapEntity> {
         if (left >= 1) return;
         pose.pushPose();
         pose.translate(0, left * DROP, 0);
-        VertexConsumer solid = buffers.getBuffer(KcRenderTypes.SOLID);
-        Glyphs.box(solid, pose.last(), -HALF, 0, -HALF, HALF, 0.45f, HALF, SKIRT, 255, true);
-        Glyphs.box(solid, pose.last(), -HALF + INSET, 0.45f, -HALF + INSET, HALF - INSET, TOP, HALF - INSET, CAP, 255, true);
-        String legend = key.legend();
-        for (int side = 0; side < 4; side++) {
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(side * 90));
-            pose.translate(0, (TOP + 0.45f) / 2, HALF - INSET + 0.01f);
-            letter(legend, pose, buffers, 0.55f, 1.5f);
-            pose.popPose();
-        }
-        pose.translate(0, TOP + 0.01f, 0);
-        pose.mulPose(Axis.XP.rotationDegrees(-90));
-        letter(legend, pose, buffers, 1.3f, 1.6f);
+        super.render(key, yaw, partialTick, pose, buffers, light);
         pose.popPose();
-    }
-
-    /** @param high and wide: the most room there is for it */
-    private void letter(String text, PoseStack pose, MultiBufferSource buffers, float high, float wide) {
-        Font font = getFont();
-        float scale = Math.min(high / 8, wide / font.width(text));
-        pose.scale(scale, -scale, scale);
-        font.drawInBatch(text, -(font.width(text) - 1) / 2f, -3.5f, INK, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
     }
 
     private static void shadow(VertexConsumer floor, PoseStack.Pose pose, float progress) {
@@ -67,6 +46,6 @@ final class KeyCapRenderer extends EntityRenderer<KeyCapEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(KeyCapEntity key) {
-        return InventoryMenu.BLOCK_ATLAS;
+        return KcIds.id("textures/entity/tutorial_key_" + key.legend().toLowerCase(Locale.ROOT) + ".png");
     }
 }

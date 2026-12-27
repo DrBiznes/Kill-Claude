@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * The Tutorial, layer 1's finale (docs/BOSSES.md §15). Rounds 1 and 2 repeat the lesson of a branch the party finished;
@@ -165,6 +166,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     /** What its screen says: 0 nothing, an {@link Order} and one, or -1 for a screen that stays blank. */
     private static final EntityDataAccessor<Byte> DATA_SAYS = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
 
+    private static final EntityDataAccessor<Boolean> DATA_DIZZY = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final RawAnimation ANIM_DIZZY = RawAnimation.begin().thenLoop("dizzy");
+    private static final RawAnimation ANIM_SPIN = RawAnimation.begin().thenLoop("attack_spin");
+
     private @Nullable Arena arena;
     /** For rounds 1 to 3. The last may be {@link Lesson#LAMPS}: nothing besides those. */
     private List<Lesson> lessons = List.of(Lesson.POSTS, Lesson.COUPLING, Lesson.LAMPS);
@@ -174,7 +180,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private int explainAt;
     private final Set<UUID> struck = new HashSet<>();
     private int spin = 1;
-    /** Attacks chosen this round. Every other one is one that only it has. */
+    /** Attacks chosen this round. Two of three are ones that only it has. */
     private int turns;
     private int shows;
     private Order order = Order.JUMP;
@@ -416,6 +422,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (level().isClientSide || !isAlive()) return;
         arena();
         tickProps();
+        this.entityData.set(DATA_DIZZY, this.dizzy > 0);
         trample();
         for (Player player : level().players()) if (isAirborne(player, AIRBORNE)) this.airborneAt.put(player.getUUID(), tickCount);
         if (this.explainAt > 0 && tickCount >= this.explainAt) {
@@ -443,7 +450,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
                 if (ticks < telegraphDuration()) return;
                 this.struck.clear();
                 setEnemyState(EnemyState.ATTACK);
-                triggerAction("attack_" + pose());
+                triggerAction("attack_" + attackShown());
             }
             case ATTACK -> tickAttack(ticks);
             case RECOVER -> {
@@ -496,7 +503,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             return;
         }
         this.actions++;
-        if (this.turns++ % 2 == 0) {
+        if (this.turns++ % 3 < 2) {
             begin(signature(this.shows++), player);
             return;
         }
@@ -534,7 +541,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         faceYaw(yaw);
         enter(EnemyState.TELEGRAPH);
         String name = kind.name().toLowerCase(Locale.ROOT);
-        triggerAction("telegraph_" + pose());
+        triggerAction("telegraph_" + telegraphPose());
         playEnemySound(switch (kind) {
             case STAMP -> SoundEvents.PISTON_CONTRACT;
             case POINTER -> SoundEvents.CROSSBOW_LOADING_END.value();
@@ -626,6 +633,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         this.lastOrder = says;
         // Nothing else to dodge while it wants something: standing still would not be fair.
         for (EnemyProjectileEntity shot : level().getEntitiesOfClass(EnemyProjectileEntity.class, getBoundingBox().inflate(30))) if (shot.owner() == this) shot.discard();
+        level().getEntitiesOfClass(MarkEntity.class, getBoundingBox().inflate(30)).forEach(Entity::discard);
         this.order = round() == 2 ? says.not() : says;
         this.entityData.set(DATA_SAYS, (byte) (round() >= ROUNDS ? -1 : says.ordinal() + 1));
         int side = this.random.nextBoolean() ? 1 : -1;
@@ -1120,19 +1128,17 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         return Attack.values()[this.entityData.get(DATA_ATTACK)];
     }
 
-    /** The attack animation it moves with. Its body shows what an order is really about once its screen stays blank. */
-    private String pose() {
-        return switch (attackKind()) {
-            case ORDER -> switch (round() == 2 ? this.order.not() : this.order) {
-                case JUMP, GROUND -> "stamp";
-                case STILL, MOVE -> "questions";
-                case BEHIND -> "pointer";
-                case FRONT -> "charge";
-            };
-            case KEYS -> "stamp";
-            case SPIN -> "questions";
-            default -> attackShown();
-        };
+    /** Its body shows what an order is about, which is all there is to go by once its screen stays blank. In round 2 it lies as well. */
+    private String telegraphPose() {
+        if (attackKind() != Attack.ORDER) return attackShown();
+        return "order_" + (round() == 2 ? this.order.not() : this.order).name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Dizzy, or turning, whatever else it is at. */
+    @Override
+    protected @Nullable RawAnimation stateAnimation(EnemyState state) {
+        if (this.entityData.get(DATA_DIZZY)) return ANIM_DIZZY;
+        return state == EnemyState.OPEN && lesson() == Lesson.COUPLING ? ANIM_SPIN : super.stateAnimation(state);
     }
 
     /** For the robot's pictures. */
@@ -1147,6 +1153,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         builder.define(DATA_LESSON, (byte) Lesson.POSTS.ordinal());
         builder.define(DATA_LAMPS_OUT, (byte) 0);
         builder.define(DATA_SAYS, (byte) 0);
+        builder.define(DATA_DIZZY, false);
     }
 
     /** The pointer reaches much further than its body. */
@@ -1168,7 +1175,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     @Override
     protected boolean attackAnimLoops(String attack) {
-        return attack.equals("charge");
+        return attack.equals("charge") || attack.equals("spin");
     }
 
     @Override
@@ -1178,7 +1185,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     @Override
     protected List<String> attackNames() {
-        return List.of("stamp", "pointer", "questions", "charge");
+        return List.of("stamp", "pointer", "questions", "charge", "spin", "keys", "order", "order_jump", "order_still", "order_behind", "order_front");
     }
 
     @Override

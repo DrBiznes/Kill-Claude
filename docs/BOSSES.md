@@ -580,7 +580,7 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 | **Falling keys** | 1.4 s, a filling white square under each | Four to six giant keys drop one after another, onto players and around them. Each sends out a ring of eight blue shots | Out of the squares, then jump |
 | **Spin** | 1.0 s, arms out | Turns for 5.5 s. Orange question marks fly off in a spiral with one gap, which leads to its back. Every 2 s a purple exclamation mark floats at somebody | Follow the gap. Hit the mark |
 
-**Its own three.** Every other attack is one that only it has, and every round starts with an order. All three are the tutorial itself, gone wrong.
+**Its own three.** Two of three attacks are ones that only it has. Every round starts with an order, then the keys, or the spin in round 2, so that nobody beats it without having seen them. All three are the tutorial itself, gone wrong.
 
 - **Do as I say.** A screen before its belly gives everybody an order, and what you do in the 0.35 s after the last bell counts, for each player alone. *Round 1:* what it says is right:
   `JUMP`, `STAND STILL`, `GET BEHIND ME` or `GET IN FRONT`. *Round 2:* it lies, and the opposite is right: stay on the ground, keep moving, the other side of it. *Round 3:* the screen is blank and
@@ -664,8 +664,8 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 
 ## 17. Model brief: The Tutorial's keys and marks
 
-Four small models and a few more animations for The Tutorial itself. Box UV, 16 px a block, front −Z, origin at the bottom middle, no logos. Until they are
-in, code draws stand-ins (`KeyCapRenderer`, `MarkRenderer`, `Glyphs`). **Keep the sizes:** what is solid and what hits is set in code.
+Four small models and a few more animations for The Tutorial itself. Box UV, 16 px a block, front −Z, origin at the bottom middle, no logos. All of them are
+in. **Keep the sizes:** what is solid and what hits is set in code (`KeyCapEntity`, `MarkEntity`). `QuestionShape` draws the question marks standing still, because there can be forty of them.
 
 | Object id | Size (px) | Look | Moving parts and animations |
 |---|---|---|---|

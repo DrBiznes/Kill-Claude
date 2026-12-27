@@ -25,12 +25,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * A giant key The Tutorial drops. The entity stands on the floor from the start and only its picture falls, so nobody sees
  * it stutter. Once it is down it is solid, stops shots, and Space throws up whoever steps on it.
  */
-public class KeyCapEntity extends Entity {
+public class KeyCapEntity extends Entity implements GeoEntity {
     public static final float SIZE = 2.2f, HEIGHT = 1.15f;
     /** The shadow alone, and the fall at the end of it. */
     public static final int LANDS = 28, FALL = 7;
@@ -43,6 +49,7 @@ public class KeyCapEntity extends Entity {
     private static final EntityDataAccessor<Byte> DATA_KEY = SynchedEntityData.defineId(KeyCapEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_DOWN = SynchedEntityData.defineId(KeyCapEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable TutorialEntity owner;
 
     public KeyCapEntity(EntityType<? extends KeyCapEntity> type, Level level) {
@@ -90,12 +97,14 @@ public class KeyCapEntity extends Entity {
             player.setDeltaMovement(now.x, SPRING, now.z);
             player.hurtMarked = true;
             player.resetFallDistance();
+            triggerAnim("main", "press");
             sound(SoundEvents.SLIME_BLOCK_FALL, 1.2f, 1.2f);
         }
     }
 
     private void land(ServerLevel server) {
         this.entityData.set(DATA_DOWN, true);
+        triggerAnim("main", "land");
         sound(SoundEvents.STONE_BUTTON_CLICK_ON, 2f, 0.5f);
         sound(SoundEvents.MACE_SMASH_GROUND, 1.2f, 1.1f);
         server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.1, getZ(), 16, SIZE * 0.5, 0.05, SIZE * 0.5, 0.05);
@@ -121,6 +130,17 @@ public class KeyCapEntity extends Entity {
 
     private void sound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
         level().playSound(null, getX(), getY(), getZ(), sound, SoundSource.HOSTILE, volume, pitch);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 0, state -> state.setAndContinue(RawAnimation.begin().thenLoop("idle")))
+                .triggerableAnim("land", RawAnimation.begin().thenPlay("land")).triggerableAnim("press", RawAnimation.begin().thenPlay("press")));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 
     @Override

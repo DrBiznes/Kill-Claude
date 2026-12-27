@@ -18,17 +18,24 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * The Tutorial's exclamation mark. It floats at one player, and any hit sends it back to where it came from. It is a
  * creature and not a shot, so that every weapon finds it by itself.
  */
-public class MarkEntity extends Mob {
+public class MarkEntity extends Mob implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DATA_BACK = SynchedEntityData.defineId(MarkEntity.class, EntityDataSerializers.BOOLEAN);
     private static final double SPEED = 0.26, BACK_SPEED = 0.9;
     private static final float DAMAGE = 4;
     private static final int LIFE = 100;
 
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable TutorialEntity from;
     private Vec3 way = Vec3.ZERO;
 
@@ -90,6 +97,16 @@ public class MarkEntity extends Mob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_BACK, false);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 0, state -> state.setAndContinue(RawAnimation.begin().thenLoop(isGoingBack() ? "back" : "idle"))));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 
     @Override
