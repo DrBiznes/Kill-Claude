@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cache;
 
+import com.killclaude.KcIds;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -14,18 +15,24 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Full-size tide ring basin for The Cache (radius 46..57, 4 moving layers) with a dry south causeway,
- * a tide wheel stand-in, and a live floating tick-time readout.
+ * a tide wheel stand-in, and a live floating server tick-time readout.
  */
 @PlaygroundStation
 public final class CacheTidePlot extends BasicStation {
@@ -45,11 +52,37 @@ public final class CacheTidePlot extends BasicStation {
     private static final String LABEL_TAG = "kc_cache_tide_label";
     private static final int LABEL_BACKGROUND = 0xEB1F1E1D;
 
-    private @Nullable Tide.Ring ring;
+    private static @Nullable CacheTidePlot instance;
+    private static boolean initialized;
     private @Nullable String lastLabel;
 
     public CacheTidePlot() {
         super("cache_tide", "THE CACHE: TIDE", District.PLOTS, 35, Blocks.PRISMARINE);
+        instance = this;
+    }
+
+    public static void init() {
+        if (initialized) return;
+        initialized = true;
+        NeoForge.EVENT_BUS.addListener(CacheTidePlot::onUseWheel);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            if (instance != null) instance.lastLabel = null;
+        });
+    }
+
+    private static void onUseWheel(PlayerInteractEvent.RightClickBlock event) {
+        Level level = event.getLevel();
+        if (level.dimension() != KcIds.PLAYGROUND || instance == null) return;
+        Plot plot = PlaygroundBuilder.plot(instance);
+        if (plot == null) return;
+        BlockPos wheelBase = wheelBase(plot);
+        BlockPos clicked = event.getPos();
+        if (!clicked.equals(wheelBase) && !clicked.equals(wheelBase.above())) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) {
+            instance.toggle(player);
+        }
     }
 
     @Override
@@ -126,14 +159,14 @@ public final class CacheTidePlot extends BasicStation {
         }
 
         // Tide wheel stand-in beside the south causeway at (dx = 7, y = floorY + 7, dz = 58).
-        BlockPos wheelBase = new BlockPos(center.getX() + WHEEL_DX, floorY + 7, center.getZ() + WHEEL_DZ);
+        BlockPos wheelBase = wheelBase(plot);
         level.setBlock(wheelBase, Blocks.COPPER_BLOCK.defaultBlockState(), Tide.SET_FLAGS);
         level.setBlock(wheelBase.above(), Blocks.GRINDSTONE.defaultBlockState(), Tide.SET_FLAGS);
         level.setBlock(wheelBase.east(), Blocks.OAK_FENCE.defaultBlockState(), Tide.SET_FLAGS);
         level.setBlock(wheelBase.east().above(), lantern, Tide.SET_FLAGS);
 
         Tide.unregister(RING_ID);
-        ring = Tide.register(RING_ID, level, center, floorY);
+        Tide.Ring ring = Tide.register(RING_ID, level, center, floorY);
         ring.setImmediate(false);
         lastLabel = null;
         updateLabel(level, plot, ring, true);
@@ -161,6 +194,7 @@ public final class CacheTidePlot extends BasicStation {
         if (plot == null) return;
         Tide.Ring current = ensureRing(level, plot);
         current.setTarget(true);
+        player.displayClientMessage(Component.literal(current.statusLine()), false);
         updateLabel(level, plot, current, false);
     }
 
@@ -170,6 +204,7 @@ public final class CacheTidePlot extends BasicStation {
         if (plot == null) return;
         Tide.Ring current = ensureRing(level, plot);
         current.setTarget(false);
+        player.displayClientMessage(Component.literal(current.statusLine()), false);
         updateLabel(level, plot, current, false);
     }
 
@@ -186,16 +221,18 @@ public final class CacheTidePlot extends BasicStation {
         Tide.Ring current = ensureRing(level, plot);
         current.setImmediate(false);
         current.resetStats();
+        player.displayClientMessage(Component.literal(current.statusLine()), false);
         updateLabel(level, plot, current, true);
     }
 
     private Tide.Ring ensureRing(ServerLevel level, Plot plot) {
         BlockPos center = center(plot);
         int floorY = floorY(plot);
-        if (ring == null || ring.level() != level || !ring.center().equals(center) || ring.floorY() != floorY) {
-            ring = Tide.register(RING_ID, level, center, floorY);
+        Tide.Ring existing = Tide.get(RING_ID);
+        if (existing == null || existing.level() != level || !existing.center().equals(center) || existing.floorY() != floorY) {
+            return Tide.register(RING_ID, level, center, floorY);
         }
-        return ring;
+        return existing;
     }
 
     private void updateLabel(ServerLevel level, Plot plot, Tide.Ring current, boolean force) {
@@ -214,7 +251,7 @@ public final class CacheTidePlot extends BasicStation {
         tag.putString("text", Component.Serializer.toJson(Component.literal(text), level.registryAccess()));
         tag.putString("billboard", "center");
         tag.putString("alignment", "center");
-        tag.putInt("line_width", 300);
+        tag.putInt("line_width", 360);
         tag.putInt("background", LABEL_BACKGROUND);
         tag.putFloat("view_range", 4.0f);
         CompoundTag brightness = new CompoundTag();
@@ -232,6 +269,11 @@ public final class CacheTidePlot extends BasicStation {
 
     private static BlockPos center(Plot plot) {
         return plot.at(CENTER_X, FLOOR_OFFSET_Y, CENTER_Z);
+    }
+
+    private static BlockPos wheelBase(Plot plot) {
+        BlockPos c = center(plot);
+        return new BlockPos(c.getX() + WHEEL_DX, floorY(plot) + 7, c.getZ() + WHEEL_DZ);
     }
 
     private static int floorY(Plot plot) {

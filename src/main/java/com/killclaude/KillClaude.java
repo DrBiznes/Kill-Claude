@@ -65,7 +65,6 @@ public final class KillClaude {
         com.killclaude.run.RunManager.init();
         com.killclaude.rooms.content.sandbox.SandboxWalk.init();
         com.killclaude.rooms.content.sandbox.BucketShop.init();
-        com.killclaude.rooms.content.cache.CacheModule.init();
         com.killclaude.rooms.level.Lids.init();
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
@@ -73,6 +72,7 @@ public final class KillClaude {
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        com.killclaude.rooms.content.cache.CacheModule.init();
         LOGGER.info("Kill Claude loaded");
     }
 }

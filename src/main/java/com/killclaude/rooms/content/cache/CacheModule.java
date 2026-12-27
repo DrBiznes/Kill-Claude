@@ -6,5 +6,6 @@ public final class CacheModule {
 
     public static void init() {
         Tide.init();
+        CacheTidePlot.init();
     }
 }

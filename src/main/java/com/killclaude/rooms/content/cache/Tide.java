@@ -14,8 +14,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The Cache's lagoon tide (docs/layers/cache/README.md §3): a ring of water (inner radius 46, outer 57,
@@ -57,7 +59,7 @@ public final class Tide {
 
     private static List<BlockPos> buildEdgeSamples() {
         List<BlockPos> samples = new ArrayList<>();
-        int count = 24;
+        int count = 48;
         int[] radii = { INNER_RADIUS, OUTER_RADIUS };
         for (int i = 0; i < count; i++) {
             double angle = (2.0 * Math.PI * i) / count;
@@ -76,8 +78,12 @@ public final class Tide {
         initialized = true;
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             for (Ring ring : List.copyOf(RINGS.values())) {
+                if (ring.level().players().isEmpty()) continue;
                 ring.tick();
             }
+        });
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            RINGS.values().removeIf(r -> r.level() == event.getLevel());
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> RINGS.clear());
     }
@@ -97,6 +103,10 @@ public final class Tide {
         Ring ring = new Ring(id, level, center, floorY);
         RINGS.put(id, ring);
         return ring;
+    }
+
+    public static @Nullable Ring get(String id) {
+        return RINGS.get(id);
     }
 
     public static void unregister(String id) {
@@ -123,7 +133,23 @@ public final class Tide {
             this.level = level;
             this.center = center.immutable();
             this.floorY = floorY;
-            this.currentWaterY = lowY();
+            this.currentWaterY = detectWaterY();
+            this.targetHigh = this.currentWaterY >= highY();
+        }
+
+        private int detectWaterY() {
+            if (RING_COLUMNS.isEmpty()) return lowY();
+            BlockPos sample = RING_COLUMNS.get(0);
+            int sx = center.getX() + sample.getX();
+            int sz = center.getZ() + sample.getZ();
+            BlockPos check = new BlockPos(sx, highY(), sz);
+            if (!level.isLoaded(check)) return lowY();
+            for (int y = highY(); y >= lowY(); y--) {
+                if (level.getBlockState(new BlockPos(sx, y, sz)).is(Blocks.WATER)) {
+                    return y;
+                }
+            }
+            return lowY();
         }
 
         public String id() { return id; }
@@ -241,13 +267,15 @@ public final class Tide {
             String state = moving
                     ? (targetHigh ? "RISING" : "FALLING")
                     : (isHigh() ? "HIGH" : "LOW");
+            double serverMspt = level.getServer().getAverageTickTimeNanos() / 1_000_000.0;
             return String.format(
                     Locale.ROOT,
-                    "Tide: %s (y=%d, last=%.2f ms, max=%.2f ms)",
+                    "Tide: %s | y=%d | layer %.2f ms (max %.2f ms) | server %.2f ms/tick",
                     state,
                     currentWaterY,
                     lastLayerMs,
-                    maxLayerMs);
+                    maxLayerMs,
+                    serverMspt);
         }
 
         private double writeLayer(int y, BlockState state) {
@@ -258,7 +286,9 @@ public final class Tide {
             for (int i = 0, n = RING_COLUMNS.size(); i < n; i++) {
                 BlockPos col = RING_COLUMNS.get(i);
                 pos.set(cx + col.getX(), y, cz + col.getZ());
-                level.setBlock(pos, state, SET_FLAGS);
+                if (level.isLoaded(pos)) {
+                    level.setBlock(pos, state, SET_FLAGS);
+                }
             }
             return (System.nanoTime() - start) / 1_000_000.0;
         }
