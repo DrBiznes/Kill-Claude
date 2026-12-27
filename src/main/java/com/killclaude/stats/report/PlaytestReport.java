@@ -144,7 +144,7 @@ public final class PlaytestReport {
         Map<String, List<RunRecord>> levels = new TreeMap<>();
         for (RunRecord run : runs) levels.computeIfAbsent(run.level, k -> new ArrayList<>()).add(run);
         for (Map.Entry<String, List<RunRecord>> level : levels.entrySet()) {
-            if (levels.size() > 1) page.append("<h1 class=\"level\">").append(level.getKey().isEmpty() ? "No level" : "Level: " + esc(name(level.getKey()))).append("</h1>");
+            if (levels.size() > 1) page.append("<h1 class=\"level\">").append(level.getKey().isEmpty() ? "No level" : "Level: " + esc(levelName(level.getKey()))).append("</h1>");
             PlaytestReport part = new PlaytestReport(level.getValue());
             if (!part.people.isEmpty()) part.about();
             page.append(part.page);
@@ -478,7 +478,7 @@ public final class PlaytestReport {
         for (RunRecord run : runs) {
             String map = run.layers.isEmpty() ? "" : String.join(", ", run.layers.stream().map(l -> name(l.get("map").getAsString()) + " " + l.get("seed").getAsString()).toList());
             String kind = group(run).equals("real") ? "" : group(run).replace('_', ' ');
-            rows.add(List.of(run.at.replace('T', ' '), map, String.valueOf(run.players.size()), name(run.outcome), clock(run.ticks / 20.0), String.valueOf(run.wools), number(run.sum("downs")), run.level,
+            rows.add(List.of(run.at.replace('T', ' '), map, String.valueOf(run.players.size()), name(run.outcome), clock(run.ticks / 20.0), String.valueOf(run.wools), number(run.sum("downs")), levelName(run.level),
                     run.director, kind, run.build, run.file));
         }
         table(List.of("When", "Map and seed", "Players", "End", "Length", "Wools placed", "Downs", "Level", "Director", "Kind", "Build", "File"), rows);
@@ -526,6 +526,16 @@ public final class PlaytestReport {
     static String name(String id) {
         String text = id.replaceFirst("^1/", "").replaceFirst("^(\\d+)/", "Layer $1: ").replace('/', ' ').replace('_', ' ');
         return text.isEmpty() ? "" : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+    }
+
+    /** What the game calls it ({@code killclaude.temperature.<id>}). The page is made without the game, so it can't ask. */
+    private static String levelName(String id) {
+        return switch (id) {
+            case "cool" -> "Chilled";
+            case "warm" -> "Toasty";
+            case "hot" -> "Meltdown";
+            default -> name(id);
+        };
     }
 
     private static String number(double much) {
