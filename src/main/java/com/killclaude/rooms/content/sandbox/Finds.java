@@ -45,7 +45,26 @@ public final class Finds {
             new Spot("canyon_east", 122, 0, Direction.SOUTH, Site.Reach.DETOUR),
             new Spot("dunes_west", -118, -128, Direction.EAST, Site.Reach.DETOUR),
             new Spot("dunes_north", -50, -136, Direction.SOUTH, Site.Reach.DETOUR),
-            new Spot("dunes_east", 66, -138, Direction.SOUTH, Site.Reach.DETOUR));
+            new Spot("dunes_east", 66, -138, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("rim_east", 144, 32, Direction.WEST, Site.Reach.DETOUR),
+            new Spot("canyon_far_east", 144, -68, Direction.WEST, Site.Reach.DETOUR),
+            new Spot("canyon_far_west", -142, -74, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("rim_west", -144, 48, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("canyon_floor_east", 86, 50, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("south_corner", -74, 144, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("west_door", -96, 64, Direction.EAST, Site.Reach.PLAIN),
+            new Spot("canyon_foot_west", -126, 30, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("dunes_corner", 106, -142, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_floor_west", -130, -42, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("behind_shrine", 84, 82, Direction.EAST, Site.Reach.PLAIN),
+            new Spot("ring_wall_west", -76, 18, Direction.WEST, Site.Reach.DETOUR),
+            new Spot("ring_wall_east", 76, 18, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("back_garden", -24, -102, Direction.WEST, Site.Reach.PLAIN),
+            new Spot("dunes_top", 44, -144, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_end_east", 134, -42, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_bend", 50, 68, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("south_door", -86, 118, Direction.WEST, Site.Reach.PLAIN),
+            new Spot("canyon_shelf", 40, 92, Direction.WEST, Site.Reach.PLAIN));
 
     static boolean near(int x, int z) {
         return SPOTS.stream().anyMatch(s -> Math.abs(s.x - x) <= 3 && Math.abs(s.z - z) <= 3)

@@ -214,7 +214,7 @@ public final class ChestGameTests {
         int cost = 0, open = 0;
         for (long seed = 0; seed < 200; seed++) {
             Map<String, ChestKind> deal = new HashMap<>();
-            ChestDeal.deal(site, seed).forEach((spot, kind) -> deal.put(spot.id(), kind));
+            ChestDeal.deal(site, seed, 0).forEach((spot, kind) -> deal.put(spot.id(), kind));
             List<Site.Secret> secrets = site.secrets.stream().filter(s -> deal.containsKey(s.id())).toList();
             check(helper, secrets.size() == 2 && secrets.get(0).move() != secrets.get(1).move(), "seed " + seed + ": chests in " + secrets);
             check(helper, secrets.stream().map(s -> deal.get(s.id())).toList().containsAll(List.of(ChestKind.GOLDEN, ChestKind.LARGE)), "seed " + seed + ": secrets hold the wrong chests " + deal);
