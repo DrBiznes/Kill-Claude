@@ -154,6 +154,15 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
+## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
+
+Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
+- **Card** under each player: face, name, starting items. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
+- **Starting items:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
+  means "you can't press this", and it isn't solid clay, because that is the mouse.
+- **Ready up / Start** is the one main action, so it is the widest button.
+- **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+
 ## 3. Minimap (2026-12-27)
 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
@@ -221,6 +230,8 @@ does is in GAME_DESIGN §2.1.
   menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
   when you change dimension; two mixins hold it back for our songs only.) Coming
   back from a game starts it over.
+- **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again
+  instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.

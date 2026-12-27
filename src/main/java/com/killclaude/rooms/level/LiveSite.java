@@ -410,6 +410,8 @@ public final class LiveSite {
     }
 
     /** Bodies exist only near players: Sable needs their chunks ticking, and a big level is wider than that. */
+    /** Within this many blocks of a fight, you are in it. */
+    private static final double FIGHT_RANGE = 80;
     private static final double WAKE = 64, SLEEP = 78;
 
     private void wake() {
@@ -610,7 +612,7 @@ public final class LiveSite {
             com.killclaude.run.HudFeed.fight(level.getServer(), new com.killclaude.net.HudPayload.Fight(bar.getId(), battle.title() != null,
                     battle.wave(), battle.waveCount(), battle.left(), battle.waveSize()));
             Set<ServerPlayer> near = new HashSet<>();
-            for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < 80 * 80) near.add(p);
+            for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < FIGHT_RANGE * FIGHT_RANGE) near.add(p);
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
             near.forEach(bar::addPlayer);
         }
@@ -711,6 +713,20 @@ public final class LiveSite {
         safeGround.put(player.getUUID(), now);
         arrived.add(player.getUUID());
         inPortal.remove(player.getUUID());
+    }
+
+    /** The fights someone at this spot is part of: the ones whose bar they see. */
+    public Set<String> fightsAround(Vec3 at) {
+        Set<String> out = new HashSet<>();
+        battles.forEach((id, battle) -> {
+            if (at.distanceToSqr(battle.centre()) < FIGHT_RANGE * FIGHT_RANGE) out.add(id);
+        });
+        return out;
+    }
+
+    /** The last solid ground this player stood on here. */
+    public Vec3 lastGround(ServerPlayer player) {
+        return safeGround.getOrDefault(player.getUUID(), player.position());
     }
 
     private void tickPads(ServerPlayer player) {

@@ -13,16 +13,17 @@ from pathlib import Path
 from PIL import Image
 
 ASSETS = Path("src/main/resources/assets/killclaude")
+# The UI's colours (docs/HUD_AND_UI.md §1): slate outlines, warm greys, ivory paper, clay for orange. Teal is the player's own.
 P = {
-    "k": (28, 26, 34), "t": (31, 224, 204), "T": (160, 255, 242), "d": (16, 128, 116),
-    "r": (216, 40, 48), "R": (255, 138, 130), "m": (136, 16, 32),
-    "g": (150, 154, 164), "G": (214, 218, 226), "s": (92, 96, 108),
-    "y": (244, 200, 62), "Y": (255, 240, 160), "o": (176, 118, 28),
-    "w": (246, 246, 240), "W": (214, 206, 190), "b": (120, 82, 48), "B": (82, 54, 32),
-    "l": (112, 208, 72), "L": (186, 244, 130), "e": (52, 122, 44),
-    "c": (90, 150, 240), "C": (176, 212, 255), "n": (40, 74, 160),
-    "a": (240, 134, 48), "A": (255, 196, 120), "q": (160, 74, 16),
-    "v": (166, 108, 220), "V": (216, 180, 250), "u": (94, 50, 140),
+    "k": (31, 30, 29), "t": (31, 212, 192), "T": (168, 255, 240), "d": (22, 118, 108),
+    "r": (206, 62, 58), "R": (246, 158, 142), "m": (126, 32, 36),
+    "g": (156, 152, 144), "G": (224, 219, 208), "s": (94, 91, 85), "S": (58, 57, 54),
+    "y": (236, 184, 72), "Y": (253, 235, 172), "o": (166, 108, 42),
+    "w": (250, 249, 245), "W": (211, 201, 184), "b": (122, 82, 56), "B": (78, 54, 40),
+    "l": (126, 186, 92), "L": (194, 230, 150), "e": (62, 112, 58),
+    "c": (98, 148, 212), "C": (186, 214, 240), "n": (48, 72, 124),
+    "a": (217, 119, 87), "A": (246, 186, 150), "q": (166, 79, 54),
+    "v": (156, 116, 204), "V": (214, 190, 242), "u": (88, 56, 130),
 }
 
 
@@ -46,6 +47,13 @@ def item(name, rows, parent="minecraft:item/generated"):
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n")
 
 
+# The Blade: a broad dark blade with one bright cutting edge and a clay grip. Nothing like a diamond sword.
+item("blade", [
+    "...........kkkk.", "..........ksSSTk", ".........ksSStTk", "........ksSStTk.",
+    ".......ksSStTk..", "......ksSStTk...", ".....ksSStTk....", "....ksSStTk.....",
+    "...ksSStTk......", "...kSSstTk......", ".kkkyskTk.......", ".kyyyykk........",
+    "..kkyyk.........", ".kakkyk.........", "kaqk.kk.........", "kkk............."], "minecraft:item/handheld")
+
 # Healing: a patch cable-red syringe and a sticking plaster.
 item("hotfix", [
     "............kk..", "...........kGgk.", "..........kGgk..", ".......kkkGgk...",
@@ -61,11 +69,11 @@ item("patch", [
 item("heart_container", [
     "................", "..kkkk..", ".kyyyyk.", "kyYkkkyk", "kyYkrrkk", "kykrRRrk", "kykrRrrr", "kykrrrrr",
     "kyykrrrr", ".kyykrrr", "..kyykrr", "...kyykr", "....kyyk", ".....kyy", "......kk", "................"])
-item("heart_piece", [
-    "................", "...kkkk.........", "..krrrrk........", ".krRRrrrk.......",
-    ".krRrrrrrk......", ".krRrrrrrk......", ".krrrrrrrk......", ".kkrrrrrrkyyy...",
-    "..kkrrrrrk...y..", "...kkrrrrk...y..", "....kkrrrk..y...", ".....kkrrk.y....",
-    "......kkrky.....", ".......kkk......", "................", "................"])
+item("heart_piece", [  # the left half of a container, broken off
+    "................", "...kkkk.........", "..kyyyyk........", "..kyYkkkk.......",
+    "..kyYkrrk.......", "..kykrRRrk......", "..kykrRrk.......", "..kykrrrrk......",
+    "..kyykrrk.......", "...kyykrrk......", "....kyykrk......", ".....kyykk......",
+    "......kyyk......", ".......kyk......", "........kk......", "................"])
 # The Token's letter blocks are part of the UI skin: art/gui/ui_sprites.py.
 
 # Passives. A small object each, so they read apart in a full inventory.
@@ -73,10 +81,10 @@ item("headroom", [  # a monitor with a lot of empty space
     "................", "kkkkkkkk", "kGGGGGGG", "kGnnnnnn", "kGnnnnnn", "kGnnnnnn", "kGnnnncC", "kGnnnncc",
     "kGnnnnnn", "kGgggggg", "kkkkkkkk", "......ks", "......ks", "....kkgg", "....kkkk", "................"])
 item("low_latency", [  # a lightning bolt
-    "................", ".......kkkkkk...", "......kYYYyk....", "......kYYyk.....",
-    ".....kYYyk......", ".....kYyykkkk...", "....kYYyyyyk....", "....kkkkYyk.....",
-    ".......kYyk.....", "......kYyk......", "......kyk.......", ".....kyk........",
-    ".....kk.........", "................", "................", "................"])
+    "................", "......kkkkkkk...", ".....kYYYYyk....", ".....kYYyyk.....",
+    "....kYYyyk......", "....kYyyykkkk...", "...kYYyyyyyyk...", "...kkkkkYyyk....",
+    "......kYyyk.....", ".....kYyyk......", ".....kYyk.......", "....kYyk........",
+    "....kyk.........", "....kk..........", "................", "................"])
 item("autocomplete", [  # a tab key with an arrow
     "................", "................", "kkkkkkkk", "kwwwwwww", "kwWWWWWW",
     "kwWWWWWWWkWkWWWk", "kwWWWWWWWkkWkWWk", "kwWkkkkkkkkkkkWk", "kwWWWWWWWkkWkWWk", "kwWWWWWWWkWkWWWk",

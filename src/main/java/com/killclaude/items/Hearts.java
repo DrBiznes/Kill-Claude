@@ -39,6 +39,13 @@ public final class Hearts {
         KitFx.sound(player, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.2f);
     }
 
+    /** For someone who comes back into a run: the containers they had, without the fanfare. */
+    static void restore(ServerPlayer player, int containers) {
+        if (containers <= 0) return;
+        player.setData(ItemModule.HEARTS.get(), containers);
+        apply(player);
+    }
+
     static void apply(ServerPlayer player) {
         StatSheet sheet = Combat.api().stats(player);
         int n = containers(player);
