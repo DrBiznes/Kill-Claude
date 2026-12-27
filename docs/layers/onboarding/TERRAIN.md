@@ -20,7 +20,7 @@ Walk it: playground, **Play a run**, button **The Terraces**. Use a render dista
 - **One map replaces both the Plateau and the Campus.** One place you remember beats two you don't, and every hour of building
   goes into it. It keeps the best of both: the Plateau's height and clouds, the Campus's tower and dome. Runs still differ by
   which three of the six branches are open (20 sets, against 4 and 16), and by chests, shrines and loot.
-- **The old maps stay in the game until this one has its buildings.** `terraces` is in `Levels.DRAFTS`: no run picks it by itself.
+- **Runs use this map only.** The Plateau and the Campus are in `Levels.OLD_MAPS`: the playground still starts them, to compare.
 - **All six branches have their own fixed door** in a ring round the lake, so a branch is a place and not a lift.
 - **The lake is the finale's arena.** The bed is the floor; the water is a stage.
 - **Silhouette:** a pale mountain with a horn that curls over at the tip.
