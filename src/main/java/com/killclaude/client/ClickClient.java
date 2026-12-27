@@ -6,14 +6,16 @@ import com.killclaude.rooms.block.ClickBlock;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Clicks on a {@link ClickBlock}, and the fireworks that follow. */
+/** Clicks on a {@link ClickBlock} or on something floating in a level that can be used, and the fireworks that follow. */
 final class ClickClient {
     private ClickClient() {}
 
@@ -29,6 +31,15 @@ final class ClickClient {
     private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         if (!event.isAttack() && !event.isUseItem() || mc.level == null || mc.player == null || mc.player.isSpectator()) return;
+        if (event.isUseItem() && mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Interaction thing) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            if (event.getHand() != InteractionHand.MAIN_HAND) return;
+            event.getKeyMapping().setDown(false);
+            mc.player.swing(InteractionHand.MAIN_HAND);
+            mc.gameMode.interact(mc.player, thing, InteractionHand.MAIN_HAND);
+            return;
+        }
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
         if (!(mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof ClickBlock)) return;
         event.setCanceled(true);

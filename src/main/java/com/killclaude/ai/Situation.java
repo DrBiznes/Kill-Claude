@@ -25,7 +25,7 @@ public record Situation(int layer, Act.Voice voice, String map, long seed, int s
      * @param needs what they are short of
      */
     public record Person(String tag, String name, int health, int maxHealth, int tokens, List<String> weapons, List<String> items, String style,
-            List<String> needs, int downs, boolean out, String where) {}
+            List<String> needs, int downs, boolean out, String where, int betsWon, int betsLost) {}
 
     /** The fresh part of the page, for a plan or an answer. */
     public String page(Ask ask) {
@@ -44,6 +44,7 @@ public record Situation(int layer, Act.Voice voice, String map, long seed, int s
             if (!p.style().isEmpty()) line.append(" Kills: ").append(p.style()).append('.');
             if (!p.needs().isEmpty()) line.append(" Short of ").append(String.join(", ", p.needs())).append('.');
             if (p.downs() > 0) line.append(" Down ").append(p.downs()).append(p.downs() == 1 ? " time." : " times.");
+            if (p.betsWon() + p.betsLost() > 0) line.append(" Bets against you: won ").append(p.betsWon()).append(", lost ").append(p.betsLost()).append('.');
             out.add(line.toString());
         }
         out.add("LATELY " + (lately.isEmpty() ? "nothing" : String.join(" | ", lately)));
