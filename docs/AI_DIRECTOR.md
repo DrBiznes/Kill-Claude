@@ -1,6 +1,6 @@
 # AI director
 
-Claude, a real one, called through the API while you play, runs the show. This page says what he is, what he may do and what he may not.
+Claude, called through an API while you play, runs the show. This page says what he is, what he may do and what he may not.
 How it is built and tested, and the jobs: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
 **Decided** (james, 2026-12-27): he is the most important feature, and the game is designed so that he "actually does some cool stuff".
@@ -90,7 +90,7 @@ At the start of a layer code deals him **four** from those that work in this lay
 | Card | What you see | He chooses | Limits in code |
 |---|---|---|---|
 | **Dare** | A note with a bet. Done in time: Tokens. Failed: he gets the point and you lose nothing | Which dare, for whom, 5, 10 or 15 Tokens | Only dares that can be won in the coming fight. At most 35 Tokens a layer for each player, about one Rare in the shop |
-| **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon |
+| **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon. At most once a run one trade may be for a **Cursed** item, with its good and its bad half both on the note |
 | **Note on a chest** | A chest with his handwriting on it, for you | Which chest, and which sort of weapon it leans towards (gun, wand, book, melee), or that you see inside | Price, grade, kind and tier odds stay (TIERS §3) |
 | **Delivery** | A crate lands beside whoever needs it | For whom: healing, food or ammo | Only when somebody is short. Never an item with a tier |
 | **Rival** | One elite with a name he gave it. It pays double | The enemy from the list, its name, the fight | Inside the fight's cap. The party says yes first |
@@ -107,6 +107,20 @@ Later worlds add one card of their own each.
 - **The hand is mixed:** at least one kind card and one risky one in every four.
 - **Yes and no** are given in the world: use the floating note, or walk away. It goes after 30 seconds. No screen, no key.
 - **Whatever a card changes is put back** when it ends, and on every way out of the run.
+
+### The shopkeeper
+**Decided** (james, 2026-12-27): every shop in a layer has a small Claude behind the counter, with set lines and set behaviour. The shop is adjusted beforehand, **never live and never by talking to him**, so he costs nothing
+while you play. The details below are Claude's call.
+
+- **Who he is:** he says he is Claude. He is a copy, made by whoever is ruining the worlds (STORY §2), and he minds the shop and nothing else. Always friendly, and he never cheats you. He is
+  built from the same parts as the residents of the hub worlds.
+- **He gets worse layer by layer** (james, 2026-12-27): nearly right on layer 1, full Grok in a bad orange coat on layer 4. The table is in STORY §2.
+- **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
+  Eight or so lines for each, in `en_us.json`, never the same twice in a row.
+- **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
+  their name on the sign, though anyone may still buy it, and up to three lines for him to say. They pass the same check as every line.
+- **Code decides the rest:** which items fit a theme, their tiers, the prices and the odds stay as in LOOT and TIERS. No answer in time, no key, or switched off: the seed picks, and he uses our lines.
+- It isn't a card, and it uses up none of his plays. A saved run keeps the choice.
 
 ## 5. When he speaks
 
@@ -126,19 +140,27 @@ Later worlds add one card of their own each.
 
 ## 6. In the story
 
-| Part of the run | Who holds the cards | How it feels |
-|---|---|---|
-| **Layers 1 to 3** | Claude | An eager host. His notes are signed *Claude*, like the work orders. Players learn to trust that signature, which is what the fake-out needs |
-| **Fake-out** | Changes hands | The hand is taken over in front of you. The first thing it does is replay your favourite card, wrong |
-| **Layer 4** | "Claude" (Grok) | It doesn't ask. But every card is **a work order pinned up somewhere near**, and **tearing it off ends it.** Floors and caps are the same as ever. *"Balance change."* |
-| **Boss, last phase** | Claude again | He plays everything he has left, all of it for you |
-| **After** | Claude | The letter. After a loss he is a little sheepish |
+**He is hacked while you play, and he acts it** (james, 2026-12-27: "it should still be like hes been hacked and acting funny or glitching"). What each layer should feel like is [STORY.md](STORY.md) §2. This is how it is done.
 
-- **Three personas,** switched by the run's state: Claude (warm, earnest, too invested), the hijacker (petty, smug, thinks it is funny), Claude back (sincere, shaken, on your side).
-- **Claude never lies,** and in act 1 he knows no more than the player does (STORY §2).
-- **The word "Grok" never appears before boss phase 2,** in any line. The prompt forbids it and a code filter drops it.
-- **Leaks** on layer 4, his real voice cut off mid-word, are written by us, so they can't spoil the reveal or miss it.
-- Which model runs it doesn't change with the story. It is a persona, not another provider.
+| Layer | Who speaks | What code does to it | His cards |
+|---|---|---|---|
+| **1** | Claude | Nothing, but for one *"Sorry, hiccup. Where was I?"* after the bell can be rung | His |
+| **2** | Claude | One line in three stops short or repeats. Never a line that comes with a card | His. The second one comes with somebody else's words, and he says *"I didn't write that one."* |
+| **3** | Claude and the copy take turns, one answer each | Nothing | Whoever wrote that plan signs them |
+| **4** | The copy | Nothing. Claude's own face flickers through, without words | The copy's. It doesn't ask, but every card is **a work order pinned up near you**, and **tearing it off ends it** |
+| **Final fight** | The copy, until the mask cracks | Written by us, as every line that belongs to the reveal | None |
+| **Its last phase** | Claude | | He plays what is left, all of it for you |
+| **After** | Claude | | The letter, and an empty request card: *"Your turn. What should I build next?"* |
+
+- **The game decides the act, never the model** (`Act`). It knows the layer and says which voice speaks before each answer. A model only ever gets one voice at a time, so it can't mix them up. The stand-in has its own lines for both.
+- **It is only an act.** Cards, limits, fairness floors and the check on every answer are the same on all layers. A glitch never touches an offer, gives a false hint or hides a telegraph.
+- **Claude never lies,** and he knows no more than the player does. He doesn't know what is wrong with him. The copy may be rude about the play, never about the person, and doesn't lie about the game either.
+- **The name "Grok" never comes up before the mask cracks,** also when a player asks. The instructions say so, and code drops any line that has it, however it is spelled. When the mask cracks is up to the fight.
+- **Faces** (with the UI thread, job D3): the wrong face for a moment on layer 1, now and then on 2, for whole seconds on 3, always on 4. Never while something is telegraphed.
+- **The stolen item** (james, 2026-12-27: "Keep it, no scene"): as the last world starts each player loses one thing their build leans on but can do without. The boss uses it against them, and Claude gives it back in the last
+  phase. Code lists up to three that qualify for each player, he picks one with his first plan there, and without an answer the seed does. Not built (D4).
+- After a loss he is himself again, and a little sheepish.
+- Which model runs it doesn't change with the story.
 
 ## 7. What he knows
 
@@ -167,12 +189,34 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 - His lines are shown as plain text: no links, no commands, no colour codes. A filter drops a line that breaks the story rules or the parody rules (GAME_DESIGN §2.9). He mocks the play, never the person.
 - His note about a player is written from play and chat, so it is treated as chat too when it comes back.
 
+### Which model
+**Decided** (james, 2026-12-27): the real Claude first, through Anthropic's API, and **models of other companies as well**, through one connection for APIs in OpenAI's style. That covers cheaper models and ones that run on the player's own machine.
+- The character is always Claude. The model only does the thinking, as in the story (§6).
+- Weaker models will answer worse. Nothing about the rules changes: an answer that can't be used goes to the stand-in, and the page says how often that happened, so the host can judge whether a model is any good.
+
+### The page "Claude" in the options
+Told to james on 2026-12-27, without objection. **Not built**; it comes with the first real calls. Only the host has it.
+
+| Part | What it does |
+|---|---|
+| On or off | Off means the stand-in plays |
+| Provider | Anthropic, or OpenAI style with an address |
+| Key | Typed once, shown as its last four characters, with a **Test** button that says in plain words what is wrong |
+| Model | Anthropic: Cheap, Default, Better plans, each with its estimated price. OpenAI style: one model name for plans and one for talking |
+| Prices | Only for models the game has no price for: per million tokens in and out |
+| Spent | This run, this month, in total, as counted by the game. The provider's own site has the real bill |
+| Caps | Per run ($1 to begin with) and per month |
+| What he remembers | Read it and delete it |
+
+The end screen shows the host what the run cost.
+
 ### Whose key
 - **The host's own.** Friends who join need nothing and never see it. The game runs on the host's machine, so that is where the calls are made.
 - It is typed once in the options, or taken from the machine's environment. It is kept in the host's user folder, **not** in the game folder, so sharing a save, a pack or a log can't leak it. It never goes to a client, into a log or into a crash report.
 - **We never ship a key in the mod.** Anyone could take it out.
-- We tell the host to make a key just for the game, with a spending limit in the Claude Console.
-- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to Anthropic on the host's account. Other chat is never sent.
+- We tell the host to make a key just for the game, with a spending limit at the provider (for Anthropic, in the Claude Console).
+- **A key only ever goes to the provider it was typed in for.** Another address needs its own.
+- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to the provider the host chose, by name, on the host's account. Other chat is never sent.
   Each player can hide from him: their name becomes "Player 3", their chat isn't sent and nothing is remembered.
 
 ### When it goes wrong
@@ -196,6 +240,7 @@ Prices of 2026-12-27, per million tokens in and out: Haiku 5.5 $0.10 and $0.50, 
 
 Eight plans and sixty replies a layer, with sizes we guessed (harness §4). **Not measured.** The party's size hardly matters. Default cap: **$1 a run**, set by the host.
 The game counts from the usage each answer reports, and stops asking before the cap.
+**A model without a known price** is counted at $10 and $50 until the host types in its price, so the cap still holds and errs on the safe side. A model on the host's own machine is free.
 
 ## 9. Later
 
@@ -220,4 +265,3 @@ At most one such room in a run, always beside the way and never on it.
 | Favour points and seven tools | A hand of cards | One thing to learn, build, test and limit. Every run gets a different hand |
 | Ten messages of everyone's chat | Only what is said to him | Privacy, and fewer ways to trick him |
 | $0.50 cap, $0.15 target | $1 cap, about $0.21 a layer estimated | Today's prices and richer plans |
-| OpenRouter and local models as well | Claude only, behind one small interface | It is a game about Claude. Another provider can be added in one class |

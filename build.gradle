@@ -108,6 +108,10 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
+            // -Pdirector=stand_in or chaos: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
+            systemProperty 'killclaude.dev.director', (project.findProperty('director') ?: 'off').toString()
+            // -PdirectorLayer=2: he acts as on that layer (docs/AI_DIRECTOR.md §6).
+            systemProperty 'killclaude.dev.director.layer', (project.findProperty('directorLayer') ?: '1').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
