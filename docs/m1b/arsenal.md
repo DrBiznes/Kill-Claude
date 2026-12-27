@@ -229,6 +229,19 @@ for now). Little Claude and other companions come later. Code: `combat/summon`.
 
 Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never white.
 
+## 4a. Force Push (2026-12-27, awaiting playtest)
+
+A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `ShoveTuning`, model from `art/items/force_push_model.py`.
+
+- **LMB,** held to repeat every 14 ticks: shoves everything within 4.2 blocks and 120° for 6 damage. **Light** enemies (`KcEnemy.isLaunchable`) are thrown where you aim.
+  Into a wall: 22 more. Into another enemy: 16 to both, and that one flies on if it is light, up to three times.
+- **Heavy** enemies and bosses hardly move. They take the force at once, 20 more, so it is never useless: 26 a shove is 37 a second, a little under the Blade.
+- **RMB,** held for 16 ticks and let go: `--force`, 7 blocks, 60°, everything ×1.7. Let go early it is a plain shove.
+- It never moves the player, so it opens no secrets.
+- **For the director:** turns walls and crowds into weapons; best against many small enemies near something solid.
+- **Still to come:** it doesn't push loose objects yet. That waits for the physics thread's `Push`.
+- The range's targets don't move, so try the throws in the enemy lab.
+
 ## 5. Spells
 
 Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges

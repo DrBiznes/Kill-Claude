@@ -1,10 +1,13 @@
 package com.killclaude.layout;
 
 import com.killclaude.KcIds;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.rooms.content.onboarding.Containment;
 import com.killclaude.rooms.content.onboarding.LineOfSight;
 import com.killclaude.rooms.content.onboarding.LoadTest;
 import com.killclaude.rooms.content.onboarding.MovingParts;
+import com.killclaude.rooms.content.sets.firework.FireworkShed;
+import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -63,6 +66,10 @@ public final class Wings {
                 "A dome with a giant flower. Valves raise the water, and you swim up. Boss: the Gardener, hit while it drinks.");
     }
 
+    /** Made from a set's rooms, anew for every seed ({@link com.killclaude.rooms.sets.Layouts}). No run is dealt one yet: only the playground starts them. */
+    private static final Map<String, Wing> MADE = Map.of("firework_shed", new Wing("firework_shed", () -> Levels.get("firework_shed").join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D,
+            FireworkShed.SET.says()));
+
     public static List<Wing> all() {
         return List.copyOf(ALL.values());
     }
@@ -73,7 +80,7 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
-        Wing wing = ALL.get(id);
+        Wing wing = ALL.containsKey(id) ? ALL.get(id) : MADE.get(id);
         if (wing == null) throw new IllegalArgumentException("No wing " + id);
         return wing;
     }

@@ -649,3 +649,24 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 **Also needed:** the Keeper as a model of its own, object id `keeper`, the same figure at 14 px, hitbox 0.6 × 0.9, with `idle` 2.0 s, `move` 0.6 s, `wave` 2.0 s and
 `sit` 2.0 s loop. It walks off to the Host Tower after the fight, and later it lives in the hub.
 
+
+## 17. The Party Popper
+
+A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built on the Hall Monitor's model as a stand-in.** Robots beat it, no person has. Claude built it for one birthday and it never knew
+when the party was over.
+
+**Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.
+
+| Round | How it opens | What changes |
+|---|---|---|
+| 1 | One keg | |
+| 2 | Two kegs within 8 seconds: the first cracks the lid, the second takes it off | A little faster |
+| 3 | The room's kegs are gone. Some of its own shells don't go off and lie there as kegs | Faster again |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Stomp | 0.7 s, close | Step back or behind it |
+| Ring of balls | 0.9 s | Slip between two. More of them each round |
+| Mortar | 1.1 s, then circles on the floor for 1.4 s; a green circle is a dud | Leave the circle, remember the green one |
+
+**Still to come:** a model and sounds of its own, once james finds the set fun.
