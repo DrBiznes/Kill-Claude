@@ -77,7 +77,9 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **A ride** is three to six seconds with the island below you. You look about freely, you can get out at every station, nobody blocks anybody, and four can travel at once.
 - **Nothing depends on them.** Every place can be walked to.
 - **In the first version** a card now and then goes the wrong way, and one ring rattles.
-- **Tried in the playground first,** on a short course with two stations (ROOM_KIT §4f).
+- **Tried in the playground first,** on a short course with three stops: New things, MAIL TUBES. Built, ridden by a robot, not yet by a person.
+- **How you ride.** Stand on the copper pad under the pipe. With an address picked on the board behind it you go at once, without one after two seconds, to the gate. Everybody sits in a carrier of their own. Sneaking gets you out at the next station on the way. Whoever leaves the game inside a tube wakes up in front of the station they were going to.
+- **In code,** `world/tube`: a `TubeNet` is the stops and lines, `TubePath` where a rider is at which tick, `TubeStation` the blocks (pad, board, posts). Glass, copper and cards are drawn by the client and cost no entity; nothing collides with them. Textures come from `art/tube/tube_textures.py`.
 - **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
 
 ## 4. The subagents
