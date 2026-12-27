@@ -21,12 +21,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.nbt.CompoundTag;
@@ -64,8 +63,8 @@ public final class RunManager {
     private static @Nullable SaveFile file;
     /** Marks what belongs to the run that is on: a sleeping chunk may bring back things of an earlier one. */
     private static String session = "";
-    /** Levels checked against their code since the server started. */
-    private static final Set<String> STANDING = new HashSet<>();
+    /** Levels checked against their code since the server started, by id: a branch made from a set changes under the same one. */
+    private static final Map<String, Site> STANDING = new HashMap<>();
     private static @Nullable String lastMap;
     private static @Nullable String lastBoss;
     private static long lastSeed;
@@ -322,14 +321,14 @@ public final class RunManager {
         }
         if (p.stampers == null) {
             p.stampers = new ArrayDeque<>();
-            for (Site site : sites.values()) if (!STANDING.contains(site.id)) p.stampers.add(new SiteStamper(level, site));
+            for (Site site : sites.values()) if (STANDING.get(site.id) != site) p.stampers.add(new SiteStamper(level, site));
             p.count = p.stampers.size();
         }
         if (!p.stampers.isEmpty()) {
             SiteStamper stamper = p.stampers.peek();
             // Nobody is playing yet, so take most of the tick.
             if (stamper.work(40_000_000L)) {
-                STANDING.add(stamper.site().id);
+                STANDING.put(stamper.site().id, stamper.site());
                 p.stampers.poll();
             }
             p.bar.setProgress((float) Math.min(1, (p.count - p.stampers.size() + (p.stampers.isEmpty() ? 0 : p.stampers.peek().progress())) / p.count));
