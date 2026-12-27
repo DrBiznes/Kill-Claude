@@ -149,6 +149,8 @@ public final class PlaygroundSelfTest {
             Map.entry("blade", MoveScripts::blade),
             // The progress board: what a player keeps between runs, on a copy.
             Map.entry("progress", ProfileScript::progress),
+            // The item unlocks: earning one, all of them, whose items a run gives, and the way to the storage hall.
+            Map.entry("unlocks", UnlockScript::unlocks),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
             Map.entry("pack", ItemScripts::pack),
