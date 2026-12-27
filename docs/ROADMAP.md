@@ -29,9 +29,9 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Work | Branch | State on 2026-12-27 |
 |---|---|---|
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
-| Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
+| Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review; merge after PRs 12 and 13 |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Approved by james.** Ready for review |
-| These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
+| These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7, 9, 10 and 11, and the ammo part of PR 8. Merge order: 7, 10, 9, 11, 12, 13, 8 |
 | Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
 | Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | The Stargazer is ready for review |
