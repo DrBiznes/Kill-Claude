@@ -19,7 +19,6 @@ final class Massing {
         bridge(s);
         bucket(s);
         spade(s);
-        boat(s);
         yacht(s);
         falls(s, land);
         for (String id : new String[] {"door_south", "door_west", "door_east", "door_north"}) door(s, Sandbox.plot(id));
@@ -186,39 +185,6 @@ final class Massing {
         s.fill(Sdf.capsule(neck.subtract(up.scale(5)), top, 1.7), Mix.of(Blocks.STRIPPED_BIRCH_WOOD));
         Vec3 a = top.add(wide.scale(-5)), b = top.add(wide.scale(5)), lift = up.scale(8);
         s.fill(Sdf.tube(1.4, top, a, a.add(lift), b.add(lift), b, top), Mix.of(Blocks.YELLOW_CONCRETE));
-    }
-
-    /** The wide spot: a toy boat as big as a ship, on a cradle it can rock in. */
-    private static void boat(Sculpt s) {
-        Plot p = Sandbox.plot("wide_spot");
-        double cx = p.x() + 0.5, cz = p.z() + 0.5, tilt = Math.toRadians(7);
-        int y = p.y() + 1;
-        Sdf hull = Sdf.of(new double[] {cx - 30, y, cz - 13, cx + 30, y + 24, cz + 13}, (x, h, z) -> {
-            double u = (x - cx) * Math.cos(tilt) + (h - y - 8) * Math.sin(tilt), v = (h - y - 8) * Math.cos(tilt) - (x - cx) * Math.sin(tilt) + 6;
-            double n = Math.abs(u) / 27, sheer = 12 + n * n * 3;
-            double wide = 10.5 * (1 - Math.pow(Math.min(1, n), u > 0 ? 2.2 : 5)) * Math.pow(Math.max(0, Math.min(1, v / 11)), 0.45);
-            return Math.max(Math.max(Math.abs(z - cz) - wide, v - sheer), Math.max(n * 27 - 27, -v));
-        });
-        s.fill(hull, (x, h, z, seed, depth) -> {
-            double v = (h + 0.5 - y - 8) * Math.cos(tilt) - (x + 0.5 - cx) * Math.sin(tilt) + 6;
-            return (v < 5 ? Blocks.RED_CONCRETE : v < 6.2 ? Blocks.STRIPPED_BIRCH_WOOD : Blocks.WHITE_CONCRETE).defaultBlockState();
-        });
-        // Its deck, a cabin, a funnel and a mast with a sail.
-        s.carve(Sdf.of(new double[] {cx - 26, y + 8, cz - 11, cx + 26, y + 26, cz + 11}, (x, h, z) -> {
-            double v = (h - y - 8) * Math.cos(tilt) - (x - cx) * Math.sin(tilt) + 6;
-            return Math.max(hull.at(x, h - 0.0, z) + 1.4, 10.5 - v);
-        }));
-        int deck = y + 11;
-        s.box((int) cx - 18, deck - 2, (int) cz - 5, (int) cx - 7, deck + 6, (int) cz + 5, Blocks.STRIPPED_BIRCH_WOOD);
-        s.box((int) cx - 19, deck + 7, (int) cz - 6, (int) cx - 6, deck + 7, (int) cz + 6, Blocks.RED_CONCRETE);
-        s.fill(Sdf.cylinder(cx - 12, cz, 2.6, deck + 8, deck + 14), Mix.of(Blocks.YELLOW_CONCRETE));
-        s.fill(Sdf.cylinder(cx - 12, cz, 2.6, deck + 15, deck + 16), Mix.of(Blocks.RED_CONCRETE));
-        int mast = (int) cx + 5;
-        s.box(mast, deck, (int) cz, mast, deck + 34, (int) cz, Blocks.STRIPPED_ACACIA_LOG);
-        for (int h = 4; h <= 32; h++) for (int k = 1; k <= (32 - h) * 0.62 + 1; k++) s.set(mast + k, deck + h, (int) cz + (int) Math.round(Math.sin(k / 18.0 * Math.PI) * 2.4), h / 6 % 2 == 0 ? Blocks.WHITE_WOOL : Blocks.RED_WOOL);
-        for (int side = -1; side <= 1; side += 2) for (int end = -1; end <= 1; end += 2) {
-            s.fill(Sdf.capsule(new Vec3(cx + end * 13, y, cz + side * 13), new Vec3(cx + end * 13, y + 7, cz + side * 7), 1.2), Mix.of(Blocks.ACACIA_LOG));
-        }
     }
 
     /** The sand yacht, lying at its first landing, and the three jetties. */

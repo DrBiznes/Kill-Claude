@@ -181,6 +181,14 @@ public final class KinematicMover {
         return platform == null ? null : platform.home;
     }
 
+    /** Where the point of the body that follows the path is right now, or null if it is not a platform. */
+    public static @Nullable Vec3 at(ServerLevel level, UUID body) {
+        Map<UUID, Platform> platforms = PLATFORMS.get(level.dimension());
+        Platform platform = platforms == null ? null : platforms.get(body);
+        if (platform == null || !SableBridge.exists(level, body)) return null;
+        return platform.path.own() == null ? SableBridge.position(level, body) : SableBridge.toWorld(level, platform.path.own());
+    }
+
     /** Where the path wants the body's centre right now, or null if it is not a platform. */
     public static @Nullable Vec3 target(ServerLevel level, UUID body) {
         Map<UUID, Platform> platforms = PLATFORMS.get(level.dimension());

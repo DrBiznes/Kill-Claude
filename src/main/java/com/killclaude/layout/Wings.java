@@ -73,7 +73,9 @@ public final class Wings {
     private static final Map<String, Wing> MADE = Map.of("firework_shed", new Wing("firework_shed", () -> Levels.get("firework_shed").join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D,
             FireworkShed.SET.says()),
             "hourglass", new Wing("hourglass", null, KcIds.id("egg_timer"), Blocks.WHITE_WOOL, 0xF4EAD2,
-                    "An hourglass as tall as a tower. You fight on sand that runs out under you; wheels fill it and lift you again. Boss: the Egg Timer, stuck in the neck when it stands on the ring as the sand goes."));
+                    "An hourglass as tall as a tower. You fight on sand that runs out under you; wheels fill it and lift you again. Boss: the Egg Timer, stuck in the neck when it stands on the ring as the sand goes."),
+            "toy_boat", new Wing("toy_boat", null, KcIds.id("skipper"), Blocks.RED_WOOL, 0xD9534A,
+                    "A toy boat as big as a ship. Its decks tip to the heavier side; barrels, enemies and players slide, and whoever goes overboard is out or put back. Boss: the Skipper, open when it slides into the mast."));
 
     public static List<Wing> all() {
         return List.copyOf(ALL.values());
