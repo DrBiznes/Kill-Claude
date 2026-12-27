@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +26,8 @@ public final class ArenaSpawner {
     private ArenaSpawner() {}
 
     public static final int WAVE_COUNT = 4;
+    /** On an enemy that is part of the furniture: {@link #clear} leaves it. */
+    public static final String FIXTURE = "kc_fixture";
 
     /** One group of a spawn request. */
     public record Group(ResourceLocation typeId, int count) {}
@@ -55,6 +58,11 @@ public final class ArenaSpawner {
     }
 
     public static Result spawn(ServerLevel arena, List<Group> groups) {
+        return spawn(arena, groups, entity -> {});
+    }
+
+    /** @param each called with every enemy once it is in the world */
+    public static Result spawn(ServerLevel arena, List<Group> groups, Consumer<Entity> each) {
         int total = 0;
         for (Group group : groups) {
             if (BuiltInRegistries.ENTITY_TYPE.getOptional(group.typeId()).isEmpty()) return new Result(0, group.typeId());
@@ -67,7 +75,7 @@ public final class ArenaSpawner {
         for (Group group : groups) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(group.typeId()).orElseThrow();
             for (int i = 0; i < group.count(); i++) {
-                if (spawnOne(arena, type, positions.get(index++ % positions.size()))) spawned++;
+                if (spawnOne(arena, type, positions.get(index++ % positions.size()), each)) spawned++;
             }
         }
         return new Result(spawned, null);
@@ -75,10 +83,10 @@ public final class ArenaSpawner {
 
     /** Spawns one enemy at an exact spot, for set pieces that put enemies somewhere other than the spawn rings. */
     public static boolean spawnAt(ServerLevel level, ResourceLocation typeId, Vec3 pos) {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).map(type -> spawnOne(level, type, pos)).orElse(false);
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).map(type -> spawnOne(level, type, pos, entity -> {})).orElse(false);
     }
 
-    private static boolean spawnOne(ServerLevel arena, EntityType<?> type, Vec3 pos) {
+    private static boolean spawnOne(ServerLevel arena, EntityType<?> type, Vec3 pos, Consumer<Entity> each) {
         Entity entity = type.create(arena);
         if (entity == null) return false;
         // Face the centre.
@@ -89,7 +97,9 @@ public final class ArenaSpawner {
             mob.yHeadRot = yaw;
             mob.yBodyRot = yaw;
         }
-        return arena.tryAddFreshEntityWithPassengers(entity);
+        if (!arena.tryAddFreshEntityWithPassengers(entity)) return false;
+        each.accept(entity);
+        return true;
     }
 
     /**
@@ -140,11 +150,11 @@ public final class ArenaSpawner {
         return best;
     }
 
-    /** Discards every Kill Claude enemy and enemy projectile in the arena. */
+    /** Discards every Kill Claude enemy and enemy projectile in the arena, but not the playground's targets and models on show. */
     public static int clear(ServerLevel arena) {
         List<Entity> doomed = new ArrayList<>();
         for (Entity entity : arena.getAllEntities()) {
-            if (entity instanceof KcEnemy || entity instanceof KcEnemyProjectile) doomed.add(entity);
+            if ((entity instanceof KcEnemy || entity instanceof KcEnemyProjectile) && !entity.getTags().contains(FIXTURE)) doomed.add(entity);
         }
         doomed.forEach(Entity::discard);
         return doomed.size();
