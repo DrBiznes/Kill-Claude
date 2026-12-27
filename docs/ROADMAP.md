@@ -95,6 +95,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances | COMBAT §2.7, ROOMS §2d and §3b |
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
+   | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world.

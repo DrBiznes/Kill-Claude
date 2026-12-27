@@ -9,7 +9,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 | When | Threads |
 |---|---|
 | **First, alone** | 0. Clean-up |
-| **Then together** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 6. Chests · 7. Layer 1 revisions · 8. The Sandbox, terrain |
+| **Then together** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 6. Chests · 7. Layer 1 revisions · 8. The Sandbox, terrain · 13. Sound and music |
 | **When The Sandbox has its site list** | 9. and 10. Its branches · 11. Its bosses and finale · 12. Its buildings and secrets |
 | **When The Sandbox stands together** | Its detail pass and review. Then the third world, cut the same way as 8 to 12 |
 
@@ -32,10 +32,11 @@ Packages are under `src/main/java/com/killclaude/`.
 | 10 | **The Sandbox: a combat and a puzzle branch** | The same | The same | The same |
 | 11 | **The Sandbox: bosses and finale** | Four branch bosses and the Guardian: design, briefs for 3, fights on stand-ins | The four branch ideas from 8 | `enemy/boss`, its arena classes. Doc: BOSSES |
 | 12 | **The Sandbox: buildings and secrets** | Entrances as one family, landmark, shop, food, shrines, secrets, easter eggs, its three enemies with 2 | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
+| 13 | **Sound and music** | [../SOUND.md](../SOUND.md), all of it: the mod Sound Physics Remastered first, then names for sounds, reactive music from Minecraft's own tracks, and a pass over each lot from 1, 2, 4, 6 and the UI | 0, part 2. The first job needs nothing | `client/sound`, `sounds.json`. Doc: SOUND |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
-- **Keep it to about eight at once.** More would wait on the trunk keeper. 5 is short and makes room for 9.
+- **Keep it to about eight at once.** More would wait on the trunk keeper. 5 is short and makes room for 9. 13 works in lots behind the others, so it can pause.
 - **The third world** (**Proposed: The Workshop**): it starts when The Sandbox is one map a robot can cross, not before. What went wrong in the first goes into the second's brief.
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
 
@@ -56,6 +57,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | `enemy/boss` and `enemy/` | 11 and 2 | Shared base classes belong to 2 |
 | Blockbench | 2, 6, 11, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
 | The playground | All | Each its own board class |
+| Sounds | 13, and everyone | Name your sound and point it at a Minecraft one. 13 makes it good, in `sounds.json` (SOUND §6) |
 | Tiers and prices | 1, 6 | TIERS §3 and §4 and `director/Economy` belong to 6, the tier of an item to 1 |
 
 ## 5. Who merges

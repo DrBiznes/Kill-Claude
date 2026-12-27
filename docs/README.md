@@ -28,6 +28,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
+| Sound and music | [SOUND.md](SOUND.md) |
 | Inviting friends | [LOBBY.md](LOBBY.md) |
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
