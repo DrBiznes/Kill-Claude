@@ -20,7 +20,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | # | Thread | Builds | Waits for | Owns |
 |---|---|---|---|---|
 | 0 | **Clean-up** | The five parts in ROADMAP §3, step 1 | §2 finished and in the trunk | Everything, for that short time. Nobody else changes code |
-| 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
+| 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button. Every passive and accessory names its stacking curve in code (`items/Stacking`), and its card says what more copies do (TIERS §5) | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
 | 2 | **New enemies** | Jobs E2 to E6 of ENEMIES §6, on stand-in models. (E1 is in the clean-up) | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
 | 3 | **Blockbench,** on james's PC | The queue in ENEMIES §8, one model after another | A brief for each model. Its PC on, Blockbench open | `art/models`, and `geo`, `animations`, `textures` of those models |
 | 4 | **Live AI director** | What he knows, says, chooses and does, on layer 1 first. Reads the "For the director" part of every other thread's design before it is built | 0, part 4 for what he does in a level. The rest is under way | `ai/`, `director/Pacer`. Doc: AI_DIRECTOR |

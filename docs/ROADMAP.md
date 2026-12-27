@@ -49,7 +49,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **The minimap,** from the mod Diorama ([HUD_AND_UI.md](HUD_AND_UI.md) §3) | Add the Diorama minimap |
 | **The new UI:** HUD, token, buttons, inventory. The direction is approved and the rest is left to us (**Decided**) | Redesign the game's UI |
 | **A chairlift of our own,** a rope with a seat that moves along it | Build a custom chairlift |
-| **Item falloff:** how much each further copy of an item adds | Set item tiers and rarities |
+| **Stacking items:** carry as many as you find, and copies add up as in Risk of Rain 2, with falloff (**Decided**, james, 2026-12-27). Built in PR 29, not in PR 16 yet | Set item tiers and rarities |
 | **The finale's bell,** a fix | |
 | **The live AI director:** his design, and the first part, what he knows about a run | Design the live AI director |
 
@@ -127,6 +127,8 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 
 ## 6. Open, for a playtest to answer
 
+- Do passives need a row of their own? Each different one takes an inventory slot, and more than 25 are planned. Settle it before the new items fill the pool.
+- Is each item's stacking curve right? (TIERS §5)
 - How long does a layer take? The targets are guesses.
 - Revive when a room is cleared (now), or only when a branch is?
 - Is Double Jump right as something everyone has from the start? Everything so far assumes it.
