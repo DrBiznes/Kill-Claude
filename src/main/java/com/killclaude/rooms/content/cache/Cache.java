@@ -531,9 +531,9 @@ public final class Cache {
         }
     }
 
-    /** Invisible light blocks on a staggered 6x6 grid (light >= 11 everywhere) plus warm lantern posts along paths. */
+    /** Flush ochre froglights on a staggered 6x6 floor grid (light >= 11 everywhere) plus warm lantern posts. */
     private static void lighting(Sculpt s, Land land) {
-        BlockState light15 = Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15);
+        BlockState floorLight = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
         for (int x = -CAVERN_RADIUS + 4; x <= CAVERN_RADIUS - 4; x++) {
             int mx = Math.floorMod(x, 6);
             if (mx != 0 && mx != 3) continue;
@@ -542,18 +542,22 @@ public final class Cache {
                 if (mx != mz) continue;
                 if (Math.hypot(x, z) > CAVERN_RADIUS - 4) continue;
                 int y = land.top(x, z);
-                if (y != Land.NONE && y >= LAGOON_FLOOR && s.v.isAir(x, y + 2, z)) {
-                    s.set(x, y + 2, z, light15);
+                if (y != Land.NONE && y >= SAND - 1 && s.v.isFull(x, y, z) && s.v.isAir(x, y + 1, z)) {
+                    s.set(x, y, z, floorLight);
                 }
             }
         }
         // Guarantee light >= 11 on elevated entry ledge, NE shelf, and underground grotto.
         for (Plot p : PLOTS) {
             int r = p.radius();
-            for (int x = p.x() - r; x <= p.x() + r; x += 4) {
-                for (int z = p.z() - r; z <= p.z() + r; z += 4) {
-                    if (Math.hypot(x - p.x(), z - p.z()) <= r && s.v.isAir(x, p.y() + 2, z)) {
-                        s.set(x, p.y() + 2, z, light15);
+            for (int x = p.x() - r; x <= p.x() + r; x++) {
+                int mx = Math.floorMod(x, 6);
+                if (mx != 0 && mx != 3) continue;
+                for (int z = p.z() - r; z <= p.z() + r; z++) {
+                    int mz = Math.floorMod(z, 6);
+                    if (mx != mz) continue;
+                    if (Math.hypot(x - p.x(), z - p.z()) <= r && s.v.isFull(x, p.y(), z) && s.v.isAir(x, p.y() + 1, z)) {
+                        s.set(x, p.y(), z, floorLight);
                     }
                 }
             }
