@@ -9,8 +9,10 @@ import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
+import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.finale.FinalBosses;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.lift.Lift;
@@ -94,6 +96,8 @@ public final class Run {
     /** This layer's, from the choices. */
     @NotSaved("in the head of the save")
     private final long seed;
+    @NotSaved("only for practice")
+    private @org.jetbrains.annotations.Nullable FinalBoss practisedFinal;
     @NotSaved("only holds what a fight under way needs")
     private final Pacer pacer;
     @NotSaved("made again from the seed")
@@ -685,7 +689,10 @@ public final class Run {
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
         if (wing.startsWith(FINALE)) {
-            practiseFinale(List.of(wing.substring(FINALE.length()).split("/")));
+            // Branches, and maybe the final boss that is wanted.
+            List<String> parts = new ArrayList<>(List.of(wing.substring(FINALE.length()).split("/")));
+            for (FinalBoss each : FinalBosses.all()) if (parts.remove(each.id())) practisedFinal = each;
+            practiseFinale(parts);
             return;
         }
         boolean whole = wing.startsWith(BRANCH);
@@ -1095,7 +1102,13 @@ public final class Run {
         if (outcome != null) return;
         int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
         Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, BossEntity.ROUNDS, false, null, null);
-        hub.fight(fight, choices.boss().battle().begin(hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), choices.boss().title());
+        FinalBoss last = finalBoss();
+        hub.fight(fight, FinalBosses.fight(last, hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), last.title());
+    }
+
+    /** Who waits at the end of this layer. */
+    public FinalBoss finalBoss() {
+        return practisedFinal != null ? practisedFinal : choices.boss();
     }
 
     public void examWon(LiveSite site) {

@@ -28,21 +28,22 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 **Decided** (james, 2026-12-27): every layer has a custom final boss, and in time "multiple different final bosses for each layer", like the buildings at the landmark spots. "they dont need unique arenas or anything." So one is picked per run, and all
 of a layer's share its finale arena. The rest is **Claude's call:**
 
-- **Who picks:** the seed, or the director through the same path, when the run is made. Not the one you had last time, if there is another. The save keeps it.
-- **The arena is a plain promise:** a middle, a radius, whether it has piers, and where the Keeper goes afterwards (`Site.examFloor`). A boss uses nothing else of the map. What it needs, it brings up from the floor and takes away again, as
-  `TutorialArena` does. Then any final boss can fight in any layer's arena, and adding one touches no terrain.
-- **The same for all of them:** three rounds. The Keeper is inside and you can see them. The first two finished branches each open a round, and the last can always be opened by everyone. The Challenge of the Mountain makes it
-  harder. The last hit lets the Keeper out.
-- **A lesson is a part of its branch, not of the boss.** The branch says what appears on the floor and when it has worked; the boss says what it does then: it falls over, it stops, it opens. Otherwise eight branches and three bosses are 24 pieces
-  of work instead of eleven.
+- **Who picks:** the seed, from the layer's own list (`Layer.finals`). The run keeps it, so one that is left and picked up again has the same one. Once a layer has two: not the one you had last time. That part isn't built yet.
+- **The arena is a plain promise:** a middle, a radius, whether it has piers, and where the Keeper goes afterwards (`Site.examFloor`). A boss uses nothing else of the map. What it needs, it sets through `FinaleFloor` and takes away again, piers
+  too if it asks for them. Then any final boss can fight in any layer's arena, and adding one touches no terrain.
+- **The same for all of them:** three rounds. The Keeper is inside and you can see them, and the last hit lets them out (`FinalBossEntity`). The Challenge of the Mountain makes it tougher and hit harder (`FinalBosses.fight`).
+- **How it is beaten is its own.** It gets the list of finished branches and may use it or not. Whatever it asks for, everybody surely has: their weapons, the double jump, and what the fight itself puts on the floor. Never a branch's tool, because
+  tools stay in their branches. The Tutorial uses the list for the bosses you freed (§15), and that is its unique thing, so no other one copies it.
+- **Adding one:** its class on `FinalBossEntity`, its model, its texts (`entity.killclaude.<id>`, `killclaude.boss.<id>.enter`, `.round1`, `.round2`), one line in its layer's `finals`, and a button. `finale/<branch>/<branch>/<id>` in `RunCommands` starts
+  that one with those branches finished.
 - **They must differ in how you fight them,** not only in looks: one big thing, several small ones, one that moves the floor.
 - **Its attacks are its own.** james, on The Tutorial sharing one with a branch boss: "a nice homage", but "it should at least get its own texture and look". So most of a final boss's attacks appear nowhere else, and one that is borrowed looks and sounds like this boss.
 - **Each has one thing that is unique to it,** "a cool element" (james).
-- **You know which one it is** before you ring: a poster at the bell and one line from Claude.
+- **You know which one it is** before you ring: a poster at the bell and one line from Claude. Comes with a layer's second one.
 
 | Layer | First | Second | Later |
 |---|---|---|---|
-| **The Terraces** | **The Tutorial** (§15). Built, now with three attacks of its own. **It gets redesigned once more** (**Decided**, james, playtest four): nobody brings a branch's tool to it any more, and its Greenhouse lesson follows the new Greenhouse. It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
+| **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
@@ -625,7 +626,7 @@ is painted on the floor never lies.
 **The end.** The last hit opens the window's door and the Keeper climbs out, waves, and walks up the steps towards the Host Tower while the run ends. The Tutorial is itself again and says hello to you by name.
 Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
 
-**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all six helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate and takes them away again, so a
+**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all six helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate on the shared `FinaleFloor` (§1a) and takes them away again, so a
 level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
 for the fight. Practice:
 `killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every friend between them.
