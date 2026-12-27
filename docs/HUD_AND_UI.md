@@ -65,7 +65,7 @@ How it should look and what exists. Code notes for the first version: [m1/hud.md
 | Engagement / Patience (not built) | How far difficulty has risen (GAME_DESIGN §3) | Under the boss bar | Vanilla boss-bar sprite style, thin |
 | Party frames | Teammates' head, hearts, downed/ghost state | Top-left (co-op only) | Player head + mini heart row |
 | Guardian / boss bar | Name + HP | Vanilla boss-bar slot | Vanilla boss bar |
-| Minimap (not built) | §3 | Top-right, **below the vanilla effect icons** | Map-item-style frame |
+| Minimap (not built) | §3 | Top-right corner, the difficulty face under it | One-pixel edge |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
 | Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
@@ -126,19 +126,28 @@ The strip also teaches the input combos. We have no keybinds, so a slot lighting
 becomes possible is how players find the moves. The Iron's Arms ammo counter sits in the bottom-right
 corner; check at narrow GUI widths that it doesn't collide with a full strip.
 
-## 3. Map (not built, needs a new design)
+## 3. Minimap (not built)
 
-**Wanted:** a small map in the corner, and the whole layer when you hold a Layer Map item. No keybind.
+**Decided** (james, 2026-12-27): the mod **Diorama** as a minimap. No world map, and underground a view with the roof taken off. After playtest two (ROADMAP §3).
+What follows was read from its code. **Nobody has run it with our mod yet.**
 
-The first plan stitched one baked picture per room. Levels are no longer baked rooms, so that is dropped. What still holds:
+- **The mod:** MIT licence, 0.16.0 has a build for NeoForge 1.21.1, about 2 MB, client only.
+- **Where:** a square in the top right corner in our one-pixel edge, with the difficulty face right under it. The frame is a texture (`classic_square.png`), so it can be restyled without code.
+  The new HUD keeps that corner free until the map lands. Mockup: `/mnt/project-files/ui-direction/claudes-pick-2-hud.png`.
+- **Our own markers,** through its addon API: teammates, the exit, objectives. Only what the party has already found.
+- **Turned off:** full-screen map, waypoints, web map and their keys (M, B, U, = and -), coordinates, biome text, mob radar.
+- **The roof:** it can cut the world just above your head, and by itself does so when there is no sky and at least 8 blocks of cover. That guesses wrong under a glass dome or in a hall with a thin roof.
+  So **every level, or each part of one, says open or roofed,** and we set the view from that. Its API doesn't cover this yet: a mixin or a small fork.
 
-- Pixels in vanilla `MapColor`, one per block, drawn from the level itself, which exists in memory as a `Site`.
-- North is up. You are a teal arrow, teammates teal dots, a downed one blinks red.
-- Fog that lifts as the party explores. The map never shows what nobody has seen.
-- The main area is one picture. A sealed branch has its own, shown while you are in it. Several floors: show the one you stand on.
-- On the hijacked layer the map lies.
+| Step | What | Goes on if |
+|---|---|---|
+| 1 | Add it. Test speed and looks on The Terraces and in one branch with a roof | Both are good. Otherwise the fallback below |
+| 2 | The roof switch | |
+| 3 | Markers and frame | |
 
-Until then the locator bar (§2a) says which way to turn.
+**Fallback:** a flat map drawn from the level's own data, which is in memory as a `Site`: one `MapColor` pixel per block, north up, the main area one picture and each sealed branch its own.
+
+On the hijacked layer the map lies. Until there is one, the locator bar (§2a) says which way to turn.
 
 ## 4. Iron's Arms HUD
 

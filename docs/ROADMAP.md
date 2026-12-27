@@ -14,7 +14,7 @@ something, updates it in the same pull request.
 | The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | Built, PR 16 |
 | Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | Fixed, PR 16 |
 | The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | §2, jobs |
-| | The double jump may make the other moves pointless | §5 |
+| | The double jump may make the other moves pointless. **Split** into a simple one for everyone and the Rare item Tail Call (**Decided**) | Built: TIERS §7. A robot has played it, no person has |
 | | A branch is always at the same place on the map. More of that should be random | §5 |
 | | More kinds of enemies | §3, step 3 |
 
@@ -47,7 +47,8 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 |---|---|---|
 | Job | **A chairlift of our own:** a rope with a seat that moves along it | james suggests taking the rope from Create Aeronautics, as MIT. **Read that repository's licence before copying a line:** code and art may differ, and we haven't confirmed it. Write ours if it doesn't allow it. No dependency on Create (TECH §1) |
 | Job | **Is the code ready for many agents?** Reviewed. The rules for adding features are in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3 | The clean-up it calls for is **Proposed**, §3 step 2 |
-| Job | **Tiers and rarity:** one system for weapons, spells, items and chests | Designed: [TIERS.md](TIERS.md). Its code changes (§8) are still to do, with the thread that owns the loot code. **Before** the big round, and before the chest system |
+| Job | **Tiers and rarity:** one system for weapons, spells, items and chests ([TIERS.md](TIERS.md)) | Built, PR 25. Goes into PR 16 |
+| Job | **The new UI:** HUD, token, buttons, inventory. james approved the direction and leaves the rest to us (**Decided**, 2026-12-27). They'd like some movement or a timer in the difficulty faces | Being built by the thread "Redesign the game's UI", which writes it into HUD_AND_UI |
 
 **Paused by james** (2026-12-27): the hub worlds, on `claude/project-thread-t4zze3`. Only james resumes them. They come up again after the playtest (§3).
 
@@ -101,14 +102,21 @@ james wants larger orchestration and independent development from here. The orde
    | **Secrets** reached with Slam, Wall Kick and Leap: the checks first, then six or more spots on The Terraces | ROOMS §2d | One level thread |
    | **The chest system:** own models, opening, own loot for everyone, medical and weapon chests, dealing the secret ones | [CHESTS.md](CHESTS.md) | One thread for all of it |
 
-5. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
+5. **Our own building blocks, and the minimap** (**Decided** that we do both, james, 2026-12-27).
+
+   | Job | Brief | When |
+   |---|---|---|
+   | **Building blocks:** a black and yellow stripe, and a family of border and trim blocks | ROOM_KIT §2e | Any time from now. **Done before the second world is built,** so its builders have them |
+   | **The minimap,** from the mod Diorama. A minimap only, no world map, and a view without the roof underground | HUD_AND_UI §3 | After clean-up part 4, because every level has to say whether it has a roof. The speed test can be done sooner |
+
+6. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
    Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
-6. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
-7. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
-   beside 3 to 6.
+7. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+8. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
+   beside 3 to 7.
 
-Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
+Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
 ## 4. What agents may decide alone
 
@@ -128,7 +136,6 @@ None of it holds up the playtest. Add a row, with what we assume meanwhile, when
 
 | Question | We assume meanwhile |
 |---|---|
-| **Double jump:** james likes the new one but worries that it makes other moves irrelevant. We suggest splitting it: everyone keeps a small push, and the chained bhop becomes a Rare passive (**Proposed**, TIERS §7) | It stays as it is. The secrets (ROOMS §2d) are designed so that speed alone doesn't open them |
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 

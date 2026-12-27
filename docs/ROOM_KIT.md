@@ -82,6 +82,26 @@ One package of shared parts per layer makes separate builders' work read as one 
 `client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
 work here first.
 
+### 2e. Blocks of our own (not built)
+
+**Decided** (james, 2026-12-27): "a like factory black a yellow diagonal stripe industrial block", "useful in puzzles and as a potential border", and "other designed border blocks more custom
+texture blocks for you to use in the building phases". They don't want the stripe overused. The set and the rules are Claude's call.
+
+| Block | Shapes | For |
+|---|---|---|
+| **Hazard stripe,** black and yellow diagonals | Block, slab, a thin edge strip | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
+| **Edge strip,** plain, in light and dark | Thin strip, corner | The border of a platform or a path, in place of a row of slabs |
+| **Panel** with a frame | Block that joins its neighbours into one large panel | Machine walls, puzzle boards |
+| **Trim with a pattern,** one for each world | Block, corner | Door frames, the foot and top of pillars |
+| **Inset light,** neutral white | Block, strip | Light in a floor or a wall without a lamp |
+| **Puzzle tile,** off, on, done | Block | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language |
+
+- **The stripe always means the same.** Players learn it once. So never as decoration, and at most one or two uses in a room.
+- **Not on fight floors.** Its yellow is close to the orange that marks an attack.
+- **The diagonal runs on** from block to block, round corners and across slabs. Drawn at 16 pixels, by a script in `art/blocks/`, so a new colour is one line.
+- **Drawn to sit beside vanilla blocks.** Take a picture next to the materials of The Terraces and The Sandbox before calling one done.
+- In code: one package of their own (dev/ORCHESTRATION §3), usable from `Mix` and `Props` like any block, and a wall of them all in the playground.
+
 ## 3. The tools
 
 `rooms/sculpt`, no world access, so all of it can run in a test.
