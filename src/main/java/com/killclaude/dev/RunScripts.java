@@ -13,6 +13,7 @@ import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.content.onboarding.Terraces;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Playground;
 import java.util.Map;
@@ -29,18 +30,18 @@ import net.minecraft.world.phys.Vec3;
 final class RunScripts {
     private RunScripts() {}
 
-    /** Starts a run from each button, picks another starting set, and leaves by the button on the entry pad. */
+    /** Starts a run from each button, with the class picked at the board, and leaves by the button on the entry pad. */
     static void runs(Map<String, PlacedButton> buttons) {
         view(60, 9.0, Playground.STAND_Y, -37.0, -90, 0, false);
         String[] seen = {null};
-        for (String id : new String[] {"plateau", "campus", "terraces", "again", "start"}) {
+        for (String id : new String[] {"terraces", "again", "start"}) {
+            then(1, player -> Loadouts.choose(player, StartingSet.BLADE));
+            press(buttons, "run/class", 5);
             press(buttons, "run/" + id, 5);
             until("run/" + id, 1200, player -> player.level().dimension() == KcIds.RUN && RunManager.current() != null);
             then(60, player -> {
                 String map = RunManager.current().hub().site.id;
                 boolean right = switch (id) {
-                    case "plateau" -> map.equals("plateau");
-                    case "campus" -> map.equals("campus");
                     case "terraces" -> map.equals("terraces");
                     case "again" -> map.equals(seen[0]);
                     default -> true;
@@ -48,8 +49,7 @@ final class RunScripts {
                 seen[0] = map;
                 KillClaude.LOGGER.info("[selftest] {} run/{} opened {}", right ? "PASS" : "FAIL", id, map);
             });
-            then(20, player -> interact(player, "set_" + StartingSet.REVOLVER.id()));
-            then(5, player -> KillClaude.LOGGER.info("[selftest] {} run/{}: the revolver pedestal gives {}",
+            then(5, player -> KillClaude.LOGGER.info("[selftest] {} run/{}: the class button gives {}",
                     GunKit.isGun(player.getInventory().getItem(0)) ? "PASS" : "FAIL", id, player.getInventory().getItem(0)));
             if (id.equals("terraces")) drain();
             then(20, player -> interact(player, "leave"));

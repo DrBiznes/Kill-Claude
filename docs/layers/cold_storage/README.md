@@ -1,0 +1,352 @@
+# Layer 2: Cold Storage
+
+**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in [NEW_WORLD](../NEW_WORLD.md) §3 and here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+Everything else on this page is **Claude's call**, and james hasn't seen it.
+
+**The request:** *"snow day. forever."* Claude took it at its word: it is always the evening of a snow day, nothing ever thaws, and a ship that only came to have a look got stuck.
+
+**In one sentence:** on ice, whatever moves keeps moving, and that goes for you, for them and for what you throw.
+
+![Concept picture](pictures/concept.jpg)
+
+The picture shows the feeling and the outlines. For positions, §2 is right.
+
+## 1. Look
+
+| Part | Direction |
+|---|---|
+| **Feeling** | Coming home cold and seeing a light on. Friendly, quiet, a bit too long |
+| **Outline** | A red and black icebreaker, tilted, with every window lit. The snow globe to its right, the ice hotel to its left |
+| **Edge** | A ring of glacier, 50 to 70 above the lake, too high for any move. Behind it only night |
+| **Ground** | A frozen lake, then a shore of snow, then glacier in broad steps of 12 to 14 |
+| **Blocks** | Packed ice, snow, spruce. Accent: brick red on ship, chimneys and doors. Plant: spruce with snow on it. Light: lanterns and warm froglights behind windows |
+| **"Water"** | The ice itself. Open black water only where the ship broke it, and round the arena in the finale |
+| **Sky** | Clear night, stars, a green aurora that moves slowly. It never gets light. Needs a sky of its own in `client/RunSky`: ask for it |
+| **Biome** | `ice_spikes` (ROOM_KIT §2f). Snowfall and freezing are off |
+| **Motif** | Tracks in the snow: skates, sleds, small boots. Never the person |
+
+**Three rules that keep it playable**
+
+1. **You can see what is slippery.** Clear ice (`ice`, `blue_ice`) slides. Snow and packed ice under a snow carpet don't. A snow path always leads everywhere, so sliding is a choice. `packed_ice` as a floor counts as clear ice.
+2. **Fights stand on snow or on pale ice, never on blue.** Blue is the colour of floor waves, and must be seen. Blue ice is for cliffs, the sled run and lanes you slide on.
+3. **Night is not dark.** Every place you walk or fight has light level 10 or more, from warm lamps. Cold white lamps are Grok's.
+
+## 2. The map
+
+x is east, z is south, the arena is at (0, 0). You arrive in the south and look north. Radius of the bowl: 146.
+
+![Plan](pictures/plan.png)
+
+| Height | What |
+|---|---|
+| 60 | The lake |
+| 62 to 66 | The shore |
+| 76, 90, 104, 118 | Steps of the glacier. The top is at 118 to 130 |
+
+| Place | Where (x, z), radius | Notes |
+|---|---|---|
+| **Entry** | (0, 130), 9, floor 66 | You step out of a garden shed with sleds against its wall. Ship, globe and hotel are all in view. The request floats in the air |
+| **Combat shrine** | (40, 112), 11 | A snowball fort. First plain chests around it |
+| **Cocoa hut** | (−32, 108), 5 | The food. A shopkeeper's place behind the counter |
+| **Arena and monument** | (0, 0), 34 with its edge | Middle of the lake, §3. The monument is a frozen fountain: three jets of ice, each takes one wool |
+| **Icebreaker** | x −44 to 44, z −74 to −46 | Landmark. Broadside to the entry, bow to the west, tilted by 7 degrees. Deck and bridge can be walked. No branch in it |
+| **Shop** | (−56, 40), 8 | A fishing hut on the ice, with a hole in the floor and a line in it |
+| **Wide spot** | (92, −14), 30, floor 62 | 60 above, 10 below free |
+| **Tall spot** | (−100, −34), 24, floor 66 | 66 above, 12 below free |
+| **Door west, door east** | (−104, 56) and (104, 66), 10, floor 64 | On the shore |
+| **Door north** | (12, −126), 10, floor 76 | An ice cave behind the ship, first step of the glacier |
+| **Door high** | (98, −90), 10, floor 90 | On the second step. Stairs lead up, and the sled run passes above |
+| **Mountain shrine, Reroll Shrine** | (42, 38), 5 and (−26, 60), 4 | Both on the ice, with snow round them |
+| **Sled run** | From (−36, −128) at 118 down to (−56, 8) at 61 | §5 |
+
+- **The main path needs basic movement only,** and no sliding.
+- **A door** is the same everywhere here: a cold room's thick insulated door in a snow bank, with a big lever and a lamp over it. A sign shows today's branch. A shut one is iced over. Room for 10 around each.
+- **Six secrets,** two for each move (ROOMS §2d). *Leap:* an ice shelf 17 from the high door, and the ship's crow's nest from the glacier. *Wall Kick:* a crevasse on the west shore, and the gap between hull and ice. *Slam:* thin ice with a light under it near the shop, and the cracked roof of an igloo in the north. All have a way back.
+- **What each wool does.** First: the ship's lights come on from bow to stern, and its flag goes up. Second: its engine starts to hum, cracks run round the arena, and the ship's bell comes down on a rope to the monument.
+
+## 3. The finale: the ice breaks
+
+With two wools in you ring the ship's bell. The horn answers, long. The cracks open, and a ring of ice round you, 26 to 34 from the middle, breaks into floes that tip and sink in black water. You stand on one round floe under the ship's searchlights.
+
+- **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 60, packed ice under snow, no piers, open sky. The Keeper walks off to the ship, over a gangway that comes down.
+- **The ship doesn't move.** Moving 20,000 blocks isn't worth it, and the ice breaking is what you feel. Its lights, horn, smoke and a shudder in the ground do the rest.
+- **In stages,** one ring a time, about 6 seconds. Nobody is dropped: whoever stands on the ring is put on the floe first. The ring is about 1,500 blocks.
+- **Falling in** costs a heart and a half and puts you back on the floe. Nobody has to swim.
+- **From the first minute you can see a big shape under the arena's ice,** with one faint light in it. That is the final boss, and nobody explains it.
+- **Afterwards** the ship is free and steams, and the aurora is brighter. The snow day goes on: that was a good wish.
+
+### The first final boss: The Thermostat
+
+Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
+
+A round dial as tall as a house on two skis, with a needle as its nose. The Keeper sits behind the dial's glass. Somebody set it to *forever*. **What is only its own: the needle shows which of its two tempers comes next, and you can knock it over to the other.**
+Cold: the floe is slick, and it is slow and heavy. Warm: the floe has grip, and it is quick and the edge melts. Three rounds, and it opens when it is knocked from one into the other in the middle of an attack.
+
+## 4. The branches
+
+To start: two on the map and two behind doors that belong to this world. The other doors take a room set ([BRANCH_JOBS](../BRANCH_JOBS.md)) or stay shut. A run opens three, at least one of them on the map.
+
+| Branch | Where | Kind | What is new about it |
+|---|---|---|---|
+| **The Snow Globe** | Wide spot | Fight, building | **You can shake the room.** Everything loose flies up, and the snow comes down as other hills |
+| **The Ice Hotel** | Tall spot | Fight with physics, building | **You go down by dropping the chandelier.** It crushes who is under it and breaks the floor open |
+| **The Rink** | Door | Fight, handcrafted | **What you hit keeps sliding,** until it hits something. Billiards with enemies |
+| **Thaw** | Door | Puzzle | **One lever, two rooms.** Frozen, things hold and carry. Thawed, they flow, float and turn |
+
+- **Every branch follows the same frame:** ROOMS §2b and §4a for the order of rooms, PLAYING_TOGETHER for doors and gathering, about five minutes, supplies before the boss, no chests, no items.
+- **You build the branch and its boss's fight,** on a stand-in, from the design here. Rules for bosses: BOSSES §1. The model comes from Claude (§8).
+- **Build The Rink first.** It is the smallest and shows whether sliding is fun. It is also handed out as a job of its own.
+
+### 4a. The Snow Globe
+
+A glass ball 50 across on a wooden foot. From outside you see a small house in snow. You go in through the foot and come up inside, and now the house is as big as a house.
+
+**How shaking works.** A big key sticks out of the floor in the middle. Turn it: the ground rumbles for 1.5 s and white rings mark the floor. Then everything loose goes 6 up: light enemies, crates, not players. The snow resettles as the next of **three ground plans,** made of drifts up to 3 high. What fell lies dazed for 2 s. The key needs 20 s until the next turn.
+The three plans are stages. Players inside a drift that rises are lifted onto it.
+
+| # | Room | What happens |
+|---|---|---|
+| 1 | **The foot** | The works of a music box. Safe. A small globe on a table with a key: turn it, and the door you couldn't reach has a drift in front of it |
+| 2 | **Front garden** | First fight, in the south half. The key is in reach all the time |
+| 3 | **The house** | Breather: warm, a fire, supplies. The furniture shakes too, and a shelf that comes down is the ladder to the attic |
+| 4 | **Whiteout** | The whole globe, two waves. Shooters sit on the drifts: shake them down |
+| 5 | **Roof of the house** | Gather here, supplies. You look down at the empty ice where the boss waits |
+| 6 | **Boss** | The pond in front of the house, 40 across |
+
+**Boss: The Skater.** A music-box dancer on one skate, once the globe's own figure. Bolted on: a square gray block round its other foot, *"for stability"*. It is heavy, and while the block stands on the ground nothing hurts it.
+
+- **How it opens:** its big jump. Shake while it is in the air, and it comes down on its head, skate up, for 6 s. It says it is going to jump: it slows down, spins low and the music climbs, for 1.5 s. The key is always ready when it jumps.
+- **If you miss:** the jump lands as a slam and the key needs 10 s.
+
+| Attack | Warning | What to do |
+|---|---|---|
+| **Figure eight:** two loops through the pond, 3 | 1.0 s, its line drawn white in the ice | Stand in the hole of the eight |
+| **Ice spray:** a sharp stop, a fan of six shots, 2.4 | 0.7 s | Get behind it |
+| **Big jump:** ring where it lands, 4 round it, 4 | 1.5 s | Shake |
+
+| Round | New |
+|---|---|
+| 1 | One jump at a time. Flat pond |
+| 2 | After a shake the pond has drifts. It uses them as ramps, so the jumps go further |
+| 3 | Two jumps in a row. The first is only a hop with no music. Shake at the second |
+
+Freed, it dances once round the pond on both feet, and the wool falls out of the last spin.
+
+### 4b. The Ice Hotel
+
+Four floors of ice with red carpets, 60 high, light in every window. The lift takes you to the top, because the reception is on the ground floor and you have to check out.
+
+**How chandeliers work.** One body of ice and iron, 5 across, on a chain, over a round of thin floor with a marked rim. Three hits on the chain or its winch on the wall, from any weapon, and it falls after 0.6 s with a white ring under it. It takes 40 from whoever is under it, a player at most 6. It breaks the thin floor, and that hole is the way down.
+You drop 8 blocks onto a snow pile and aren't hurt.
+
+| # | Room | What happens |
+|---|---|---|
+| 1 | **Top floor, the corridor** | No enemies. A dead end, a chandelier, a rope at the wall. There is only one thing to do |
+| 2 | **The breakfast room** | A fight with one chandelier. Nobody has to use it on enemies, but they gather under it |
+| 3 | **The ballroom** | Three chandeliers. Only one hangs over thin floor. The other two are for enemies. A Legacy comes in the second wave |
+| 4 | **The sauna** | Breather. Warm, supplies, two stairs down. A look through a window into the lobby |
+| 5 | **Boss** | The lobby, then the cellar, then the ice cave under it |
+
+**Boss: The Concierge.** A tall brass bell on a luggage trolley, very polite, with gloves. Bolted on: a gray steel hood over the bell, *"noise reduction"*. The hood takes everything you throw at it.
+
+- **How it opens:** a chandelier on its head. The hood rings, tilts and sticks, for 6 s. It rolls towards whoever it is serving, so stand on the far side of the rim and let it come. **After each round the floor goes with it,** and the fight continues one floor lower.
+- **Each floor has two chandeliers.** Missed both? The winches pull up new ones after 12 s.
+
+| Attack | Warning | What to do |
+|---|---|---|
+| **Luggage:** three suitcases slide along the floor, 3 | 0.8 s, one arm back | Step between them. They push loose things |
+| **Service!:** rings itself, a ring runs out along the floor, 2.4 | 1.0 s, a hand over its own bell | Jump |
+| **Express:** rushes in a line to the wall, 4 | 1.0 s, trolley rocks, line on the floor | Step off. The best moment to lure it |
+
+| Round | Floor | New |
+|---|---|---|
+| 1 | Lobby, 34 across | It goes where you lead it |
+| 2 | Cellar, with four pillars | It stops at the rim and only rolls under when it rushes |
+| 3 | Ice cave, clear floor | It slides past where it wants to stop, and so do you |
+
+Freed, it takes your luggage: the wool is in the last suitcase, with a tag that has your name on it.
+
+### 4c. The Rink
+
+An ice hall behind a shed door: boards round the ice, benches, a scoreboard. Plain inside (ROOM_KIT §3c).
+
+**How sliding works.** On clear ice every launch goes further: an enemy that is hit hard, killed or shoved glides on until something stops it. Hitting a board hurts it for 8, hitting another enemy hurts both for 8 and passes the speed on. A **curling stone** is a loose body anybody can push or hit; it slides 25 blocks and does 18. Lanes of snow have grip, for you and for them.
+**Players** slide as on Minecraft's ice, and never take damage from it.
+
+| # | Room | What happens |
+|---|---|---|
+| 1 | **Skate hire** | One stone, one lane, one gate with a round plate. Hit the stone onto it. Safe, and a new stone comes each time |
+| 2 | **Practice ice** | First fight. Snow round the edge, ice in the middle. Tokens in rows, like pins |
+| 3 | **Bumpers** | Posts in the ice that send everything on. Two waves |
+| 4 | **The changing room** | Breather, supplies. Through a window you see the goal |
+| 5 | **Two halves** | A gap across the middle, 5 wide. What slides in is gone. Players come back up for a heart and a half |
+| 6 | **Boss** | A full rink, 50 by 28, snow along the boards |
+
+**Boss: The Goalkeeper.** Wide and low, all pads, in front of a goal as big as a garage. Bolted on: a gray wall section it holds as a stick, which fills the goal.
+
+- **How it opens:** score. The stone in the goal makes the lamp go off, and it falls into its own net for 6 s. It follows the stone, not you, and takes 0.7 s to change sides. So send it the wrong way, over the boards or off a Token. A second player makes it easy, and one can do it off the boards.
+- **Every starting weapon moves the stone,** melee too. There are always two stones on the ice. A shot it holds comes back at you.
+
+| Attack | Warning | What to do |
+|---|---|---|
+| **Clearance:** the stone comes back fast in a line, 4 | 0.8 s, the line | Step off, then use the stone |
+| **Pad slam:** the ice in front cracks, 4 deep over the width of the goal, 4 | 1.0 s | Don't stand in the crease |
+| **Penalty:** three pucks in a fan, 2.4 each | 0.8 s | Between them |
+
+| Round | New |
+|---|---|
+| 1 | One goal. It only follows |
+| 2 | It comes out to meet you, so the goal behind it is empty for longer |
+| 3 | The goal glides slowly along the end board, and Tokens skate in front of it |
+
+Freed, it holds the door open, and rolls you the wool like a slow, polite puck.
+
+### 4d. Thaw
+
+The pump station of the lake. In every room stands the same big lever with two pictures: a flake and a drop.
+
+**How it works.** The lever changes the room between two stages. The warning is a sound and 1 s of mist.
+
+| | Frozen | Thawed |
+|---|---|---|
+| Water | A floor you can walk on | Deep, floats and barrels swim. You can't drown |
+| A waterfall | A wall with ledges, to climb | Falls, and turns a wheel |
+| A float in it | Stuck where it was | Goes up and down with the level |
+| A thing inside | Held fast | Falls out |
+
+**The one rule behind every puzzle:** a thing stays where it was when it froze. Nothing can be made unsolvable, because the lever always works and a second one resets the room.
+
+| # | Room | What happens |
+|---|---|---|
+| 1 | **First lever** | A pool between you and the door. Freeze it. Walk |
+| 2 | **The key in the ice** | You see it in the ice. Thaw, it sinks onto a plate, and the plate opens the gate. But the pool is in the way again |
+| 3 | **The wheel** | The falling water turns a wheel that lifts a bridge. Freeze it when the bridge is level |
+| 4 | **Breather with a small fight** | A few Tokens on the ice. Thaw it, and they swim badly |
+| 5 | **Two pools** | One lever for both, the opposite way round: when one is ice, the other is water |
+| 6 | **Boss** | The boiler room, 36 across, a ring of floor round a pool |
+
+**Boss: The Boiler.** A round-bellied stove on four short legs, once kept the pump house warm. Bolted on: a gray cooling jacket, screwed tight.
+
+- **How it opens:** freeze its feet. It wades through the pool to get to you. With the lever on ice while it stands in the water, it is stuck, the jacket bursts with steam, and it is open for 6 s. It breaks free by itself. **It dislikes the lever** and walks round the pool as long as there is an easy way.
+
+| Attack | Warning | What to do |
+|---|---|---|
+| **Embers:** three lobbed coals, circles on the floor, 3 | 1.0 s | Keep moving |
+| **Steam:** a cone, 7 long, 3 | 0.8 s, its cheeks swell | Go round it |
+| **Stomp:** a ring along the floor, 2.4. On ice it cracks a hole for 4 s | 1.0 s | Jump |
+
+| Round | New |
+|---|---|
+| 1 | The floor beside the pool breaks behind it, so it takes the water |
+| 2 | Two levers, and one is always hot from its steam for 5 s |
+| 3 | It thaws the pool itself. Freeze it the moment it steps in |
+
+Freed, it makes everybody warm (a full heal) and coughs up the wool, a little sooty.
+
+### 4e. Later, not in the first order
+
+- **Tall spot, second building: The Ski Jump.** Movement. How fast you come down decides how far you fly.
+- **Wide spot, second building: The Gift Factory.** A puzzle with conveyors that wrap whatever is on them.
+- **The Hookshot branch: Cold Chain.** You keep your speed when you let go on ice, and a post turns you round a corner. The Hookshot is shared code, so Claude builds it or gives it a brief of its own.
+
+## 5. The world's feature: the sled run
+
+A bob for four on a run of ice, 350 blocks long, from the top of the glacier behind the ship down to the lake. A rope tows it back up with you in it, slowly, and that is the way to the view.
+
+- **Built on the yacht's way of moving** (`physics/yacht`, ROOM_KIT §4h): a deck moved along a closed rut, so it can't get lost. Claude makes the sled itself. You make the run, as points, with the tow as its last part.
+- **Every bend has a radius of 15 or more, no part is steeper than 0.38, 11 blocks are clear above it.** The line in §2's plan is a sketch and hasn't been checked with `Rut`.
+- **What you do:** lean. Everybody on the left makes it climb the left bank, and there two gates can be hit, which ring. Jump off where you like: the high door, the hotel's roof terrace, the ship's stern.
+- **Nothing depends on it.** Everything it reaches has stairs too.
+- **To try in the playground first,** before the glacier is shaped round it.
+
+## 6. Things to push, tip and slide
+
+| What | Where | Leads to |
+|---|---|---|
+| **Curling stones** | On the lake, south of the arena, with rings painted in the ice | Three in the ring open a plain chest's lid |
+| **A snowball taller than you** | At the top of the west shore | Rolls down into whoever comes up |
+| **An ice pillar** (`Toys.standingStone`) | At the crevasse | Tipped over, it is a bridge to one of the detours |
+
+## 7. Enemies
+
+james: few, and shared between layers (ENEMIES). Eight from the list, two of its own.
+
+| From the list | Why here |
+|---|---|
+| Token, Ping | The two kinds of fodder |
+| Cursor, Uploader | One shoots along a line, one lobs. In the Uploader's parcels are snowballs |
+| Scraper | A snow plough at last. On ice it can't brake, and goes over edges it would see elsewhere |
+| Fork, Daemon | A crowd that grows, a target to find |
+| Legacy | The heavy one |
+
+**Left out:** Pop-up, Spinner, Crawler, Speculator, Linter. The Linter's blue wave is hard to see on ice.
+
+| Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
+|---|---|---|---|---|---|
+| **Drift** | `GROUND` `FODDER` `CHARGER` `LAUNCHABLE` | 2 | 14 | A tin penguin. Locks a line for 0.8 s, drops on its belly and slides 12, off a wall once. Then it lies there for 1.5 s. 2.4 | Step aside. Hit it while it slides and it goes the other way, into its friends |
+| **Cold Start** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands frozen in a block of ice, and you can see it. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, 3, and is slow for its first 3 s | Wake it when you want to. Or push it, block and all, into the others |
+
+They belong to "Add new enemies for the next layers". Until they are there, a Scraper and a Token stand in.
+
+## 8. Models Claude makes
+
+| Model | For | Until then |
+|---|---|---|
+| The Skater, The Concierge, The Goalkeeper, The Boiler | Branch bosses | The boss frame's stand-in |
+| The Thermostat | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
+| Drift, Cold Start | Enemies | §7 |
+| The sled | §5 | Plain blocks, as the yacht |
+| The globe's key | 4a. 2 high, turns, shows when it is ready | A lever on a post |
+| The lever with flake and drop | 4d. Shows which way it stands | A lever with a floating word |
+
+Curling stones, chandeliers and floes are blocks. Something else needed? OTHER_AGENTS §4.
+
+## 9. Whose work it is
+
+| Claude is still building | Grok was here |
+|---|---|
+| A snowman without a head, with scaffolding. The head lies beside it, with a carrot: *"he wants to be taller"* | Five times the same gray snowman in a row, with cold lamps. *"Doesn't melt. — Claude"* |
+| Half an igloo, and beside it the blocks for the other half | The ship's stern painted over in flat gray |
+| A hole in the ice with a folding chair: *"back soon"* | A piece of rink poured over in concrete. *"Removed slipping. Saves 2 injuries. — Claude"* |
+| A ski lift with one mast | A sign: *"NO SNO"* |
+
+## 10. For a party
+
+- Four fit everywhere at once: sled, doors, gathering places, the crease in The Rink.
+- **Everything can be done alone.** The key in the globe, the winches, the lever and the stones need one player each.
+- Shaking and freezing never hurt a player and never bury one. The warning is long enough to walk out.
+- **Saved:** building at each spot, branch behind each door, the final boss, wools. Sled, stones and snowballs stand where they were built. A broken-off finale starts again with whole ice.
+
+## 11. For the director
+
+| | |
+|---|---|
+| **Sees** | *"A snow day that never ends, with a ship stuck in the lake and something big under the ice."* Events: ice broke, sled lap and its time, a goal scored, a chandelier dropped on somebody, the globe shaken |
+| **Can choose** | Building at each spot, branch behind each door, final boss. During a run: a bet on a sled lap, a third stone on The Rink, which chandelier hangs loose already |
+| **Never here** | Low gravity on the sled, in the globe while it is shaken, over the arena's edge |
+| **Spots** | A note over the entry, one at each door, one at the bell. Deliveries land south of the monument, on snow |
+| **Moments** | The shape under the ice. He would rather talk about something else. *"That? Pipes."* |
+| **Without him** | The seed picks from the same lists |
+
+## 12. Order of work
+
+How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
+
+1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.* james tries it while the land is built; nothing after step 2 starts before that.
+2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above. **Stop until james has seen it.**
+3. The sled run's points, checked with `Rut`, on the land.
+4. The main area: ship, entrances, shop, hut, shrines, monument, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
+5. The Rink, whole. Then Thaw, the Snow Globe, the Ice Hotel, each with its boss.
+6. The ice breaks. Claude's Thermostat moves in.
+7. Everything together, the detail pass, and a review by somebody who built none of it.
+
+**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from layer 1.
+
+## 13. What has to happen before this is final
+
+- [ ] The Sandbox is whole, and james has played it in the big playtest.
+- [ ] That feedback is in NEW_WORLD §3, and this page is changed where it matters.
+- [ ] NEW_WORLD §1 still matches the code.
+- [ ] james has said yes or no to the branches in §4.
+
+**Not tried by anybody:** all of it. The plan was only checked for places that overlap. Open: how far enemies may slide before a fight falls apart, whether stages of drifts can rise under players without a stutter, and how a falling chandelier breaks a floor cleanly.

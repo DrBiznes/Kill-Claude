@@ -37,6 +37,7 @@ A new kind goes on this list. A game test checks that every spot has an id of it
 | A door, a water level, anything a fact changes in the level | `site.onSetup.add(live -> ...)` puts it as the facts say. The doors of won fights and finished branches, used chests and shrines, and wools need nothing |
 | Something that starts a fight | Think of leaving between the two: work out what comes next from the facts, so an unwon fight starts again (`GardenLessons.tick`) |
 | An item | Nothing, if all it knows is in the stack's components. Otherwise it is state of the player and belongs in their pack |
+| A move a branch lends | Nothing: `site.lend`. It comes from where a player is |
 | An enemy, a boss, a fight | Nothing. Only the win is a fact |
 
 **Rules**
@@ -49,15 +50,29 @@ A new kind goes on this list. A game test checks that every spot has an id of it
 6. **The director's part** holds his plan, the cards he played and what he has spent. On coming back he is not asked, or paid for, again for what he already chose.
    **Built** (`ai/Director`): also what he has seen, so nothing is announced twice, and a bet somebody took. A note nobody has answered, and a plan still on its way, count as never made.
 
+## Into the next layer
+
+A won layer that isn't the last ends as `Outcome.NEXT`. Each layer is a `Run` of its own with the same `run.id()`, made from a save for the next layer. That save is written the moment the last fight is won, so quitting
+there loses nothing. The levels are built while the party is still in the arena, and nobody passes through the hub.
+
+- **`SavePart.carry()`** says what of a part goes along. Without it the part begins empty, which is right for everything that belongs to a level. The run's totals need one, or they start again at zero.
+- Packs, Tokens, results and the difficulty go along. Wools, facts, chests and the shop don't. Everybody arrives alive and healed.
+- `progress.ticks` and the other results count over the whole run. `progress.placed` holds this layer's wools, `progress.woolsBefore` the number of all earlier ones.
+- What is drawn from `run.seed()` differs in every layer. `run.runSeed()` is the one players see.
+- `RunEvent.Over(NEXT)` is told at the crossing. If the party leaves before it, that is `Over(LEFT)`.
+
+`runRunSelfTest -Players=2` plays two layers in each run, and leaves on the way in every second one. While there is only one layer, it is the same twice.
+
 ## How it is stored
 
-One file, `killclaude_run.dat`, in the host's save folder: format, mod version, map, seed, the branches as dealt, the parts, and one pack for each player
+One file, `killclaude_run.dat`, in the host's save folder: format, mod version, the choices (`RunChoices`: the layers of the run and which one this is, seed, map, the branches as dealt, the final boss), the parts, and one pack for each player
 (`PackTag`, the same `RunPack` that brings back somebody who dropped out). Written on its own thread to a new file that then
 replaces the old one, so a crash leaves a whole save. No backup is kept, because it would bring back a party that died. A file that can't be read is put aside as `.broken`.
 
 ## Good to know
 
-- What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet.
+- What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet. What they put down themselves can still be taken by anyone.
+- Whoever comes back has all their hearts before their health is set (`RunItems.giveBack`), or things that heal would be used up on hearts that were never missing.
 - No save is written while a gun is in the Reroll Shrine or an item hangs on somebody's cursor: they are in nobody's pack.
 - A shop's `ShopPlan` is a save part and not drawn from the seed again, because the director may have changed it.
 - Whoever was in the run and isn't here can still join later, with what they had. A new friend comes in with their own starting set.

@@ -12,6 +12,7 @@ import com.killclaude.items.tool.HookMotion;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.hook.Drawers;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -155,7 +156,7 @@ public final class HookshotGameTests {
         UUID deck = SableBridge.assemble(s.level, from, to, from, "kc_test_hook_deck");
         s.check(deck != null, "no deck");
         // Three to the side by the time the hook is fired, so an aim at where it was built finds nothing.
-        KinematicMover.start(s.level, deck, KinematicMover.shuttle(Vec3.ZERO, new Vec3(-3, 0, 0), 6, 60));
+        KinematicMover.start(s.level, deck, new Drawers.Errand(new Vec3(-3, 0, 0), 6, 60));
         boolean[] held = {false};
         helper.onEachTick(() -> {
             s.ride();
@@ -165,6 +166,7 @@ public final class HookshotGameTests {
         Vec3[] shift = {Vec3.ZERO};
         Vec3 built = SableBridge.position(s.level, deck);
         helper.runAtTickTime(20, () -> {
+            s.check(SableBridge.position(s.level, deck).distanceTo(built) > 2.5, "the deck never moved");
             shift[0] = SableBridge.position(s.level, deck).subtract(built);
             s.fire(Vec3.atCenterOf(from).add(shift[0]));
         });

@@ -3,6 +3,7 @@ package com.killclaude.enemy;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.physics.BodyNavigation;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -334,6 +336,10 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return true;
     }
 
+    protected boolean isDistracted() {
+        return this.lured > 0;
+    }
+
     /** Stands and looks. Its own clock stands still, so it takes up afterwards where it was. */
     private void stare() {
         this.stateTicks--;
@@ -346,6 +352,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new BodyNavigation(this, level);
+    }
 
     /**
      * The body is drawn the way it faces. Minecraft's own lets the body of a mob that turns on the spot trail far behind,

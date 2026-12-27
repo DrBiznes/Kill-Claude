@@ -81,7 +81,7 @@ public final class HubTrophies {
         }
         BlockPos first = SHELVES.get(SHELVES.size() / 4);
         s.set(first.getX(), first.getY(), first.getZ(), Blocks.POTTED_DEAD_BUSH);
-        s.note(first.getX() - 2, F + 1, first.getZ(), "killclaude.hub.trophies.first", 4);
+        s.note(first.getX() - 1, F + 1, first.getZ() + 2, "killclaude.hub.trophies.first", 4);
         // In the middle, a cushion for the best one there will ever be.
         s.box(CX, F + 1, CZ, CX, F + 1, CZ, Blocks.CHISELED_STONE_BRICKS);
         s.set(CX, F + 2, CZ, Blocks.RED_CARPET);
@@ -99,7 +99,7 @@ public final class HubTrophies {
     private static void hat(Sculpt s, boolean before) {
         int high = 13;
         for (int h = 0; h <= high; h++) {
-            double t = h / (double) high, r = 7.6 * Math.pow(1 - t, 1.35) + 0.35, in = h == high ? 0 : 7.6 * Math.pow(1 - (h + 1.0) / high, 1.35) - 0.7;
+            double t = h / (double) high, r = 7.6 * Math.pow(1 - t, 1.35) + 0.35, in = h == high ? 0 : h == 0 ? WALL : 7.6 * Math.pow(1 - (h + 1.0) / high, 1.35) - 0.7;
             int lean = before && h > high - 3 ? 1 : 0;
             for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
                 double d = Math.hypot(dx, dz);

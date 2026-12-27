@@ -102,6 +102,8 @@ neoForge {
         runSelfTest {
             client()
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
+            // -Players=2: each run goes on into a second layer. While there is only one, it is the same again.
+            systemProperty 'killclaude.dev.runSelfTest.layers', (project.findProperty('layers') ?: '1').toString()
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
@@ -112,6 +114,10 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.save', project.hasProperty('save').toString()
             // -Ptemperature=cool or hot: how hard the runs are.
             systemProperty 'killclaude.dev.runSelfTest.temperature', (project.findProperty('temperature') ?: 'warm').toString()
+            // -Pplaces: only what stands on The Sandbox's plots (docs/layers/sandbox/PLACES.md). Pictures in build/room-review/runs/.
+            systemProperty 'killclaude.dev.runSelfTest.places', project.hasProperty('places').toString()
+            // -Pmoves=none, all or lend: without Slam, Wall Kick and Leap, with all three, or with one lent by each branch.
+            systemProperty 'killclaude.dev.runSelfTest.moves', (project.findProperty('moves') ?: 'found').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             // -Pdirector=stand_in, chaos or pretend: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
             systemProperty 'killclaude.dev.director', (project.findProperty('director') ?: 'off').toString()
@@ -181,7 +187,7 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/hub')
             systemProperty 'killclaude.dev.hubSelfTest', 'true'
-            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study.
+            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study. -Pland=unlocks: only the storage hall.
             systemProperty 'killclaude.dev.hubLand', (project.findProperty('land') ?: '').toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
             systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()
@@ -265,6 +271,8 @@ dependencies {
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
         runtimeOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+        // Sound Physics Remastered: echo, and walls that muffle (docs/SOUND.md §2). No code of ours knows it. -PplainSound leaves it out, to compare.
+        if (!project.hasProperty('plainSound')) runtimeOnly "maven.modrinth:sound-physics-remastered:${sound_physics_version}"
     }
 }
 

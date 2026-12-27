@@ -34,7 +34,7 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 **Your first chest always holds a Rare or Legendary weapon** if it is a small, weapon or large one. A golden one rolls its own and counts as the first, a medical one doesn't.
 From the first playtest (2026-12-27): "I didn't get any cool weapons".
 
-The **big chest** is something else: free, opened by the first wool. Slam, Wall Kick and Leap are becoming items (COMBAT §2.5), and what this chest gives instead is being settled there.
+The **big chest** is something else: free, opened by the first wool. Each player chooses **one of three** from it: a movement item they lack, a Rare or Legendary weapon with its ammo, or a Rare or Legendary passive (COMBAT §2.5).
 
 ## The shop
 
@@ -73,8 +73,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.
 
-**Open:** a run ends with the final fight today, so its loot, the mountain's included, only shows in the results. It
-matters once there is a second layer.
+The loot of the last fight goes along into the next layer, also what nobody had the time to pick up. What was left lying in the layer before that fight stays there.
 
 ## Income
 

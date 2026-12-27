@@ -17,6 +17,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -64,6 +66,7 @@ public final class Sandbox {
             plot("door_west", Kind.BRANCH, -108, CANYON, 26, 9, Direction.EAST, -97, 27, 28),
             plot("door_east", Kind.BRANCH, 114, CANYON, 20, 9, Direction.WEST, 103, 27, 20),
             plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
+            plot("big_chest", Kind.CHEST, 20, BEACH + 4, -61, 5, Direction.SOUTH, 20, 65, -55),
             plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
             plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
 
@@ -93,15 +96,34 @@ public final class Sandbox {
         runners(s, land);
         Massing.frame(s);
         if (bare) site.plots.addAll(PLOTS);
-        else Massing.build(s, land);
+        else {
+            Massing.build(s, land);
+            Hourglass.build(site, s);
+            ToyBoat.build(site, s);
+            Court.build(site);
+            BucketShop.build(site, s);
+            DoorFronts.build(site, s);
+            Places.build(site, s);
+        }
         handprint(s, land);
         Finds.build(site, land);
+        if (!bare) Works.build(site, s);
         plants(s, land);
+        settle(s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
         site.pits.add(box(-400, -48, -400, 400, 12, 400));
         cameras(site);
         return site;
+    }
+
+    /** Sand with nothing under it would slide away the first time something beside it changes: its lowest block is stone. */
+    private static void settle(Sculpt s) {
+        int[] b = s.v.bounds();
+        for (int x = b[0]; x <= b[3]; x++) for (int z = b[2]; z <= b[5]; z++) for (int y = b[1]; y <= b[4]; y++) {
+            BlockState there = s.v.at(x, y, z);
+            if (there.getBlock() instanceof FallingBlock && FallingBlock.isFree(s.v.at(x, y - 1, z))) s.set(x, y, z, there.is(Blocks.RED_SAND) ? Blocks.SMOOTH_RED_SANDSTONE : Blocks.SMOOTH_SANDSTONE);
+        }
     }
 
     // ---- Land ------------------------------------------------------------------------------------
@@ -256,12 +278,18 @@ public final class Sandbox {
             if (land.kept(x, z) > 0 || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
             double roll = s.roll(x, y, z, 41);
             if (roll < 0.0016) {
-                for (int h = 1; h <= 2 + (int) (roll * 1200); h++) s.set(x, y + h, z, Blocks.CACTUS);
+                // Three high, or it would grow during a run.
+                for (int h = 1; h <= 3; h++) s.set(x, y + h, z, Blocks.CACTUS);
             } else if (roll > 0.994) s.set(x, y + 1, z, Blocks.DEAD_BUSH);
         }
     }
 
     private static void cameras(Site site) {
+        for (String id : DoorFronts.SLOTS) {
+            Spot p = Spot.of(id);
+            Vec3 eye = p.mid(23, 8, id.equals("door_north") || id.equals("door_west") ? 9 : -7);
+            site.camera("front_" + id, eye.x, eye.y, eye.z, p.plot().x(), p.feet() + 9, p.plot().z());
+        }
         site.camera("map_above", 0, 285, 120, 0, 50, 6);
         site.camera("map_corner", -215, 215, 235, 0, 50, 0);
         site.camera("arrive", 2, 66, 137, 0, 84, 0);
@@ -281,6 +309,11 @@ public final class Sandbox {
         site.camera("hand", -34, 82, 126, -34, 60, 102);
         site.camera("lid", 4, 68, 114, 11, 60, 106);
         site.camera("moat", 30, 78, 62, 14, 68, 36);
+        site.camera("hall", 0, 80, 14, 0, 77, -4);
+        site.camera("bells", 6, 78, 34, 0, 77, 18);
+        site.camera("door", -76, 66, 100, -96, 67, 104);
+        site.camera("door_canyon", 94, 30, 30, 114, 34, 20);
+        site.camera("chest", -4, 69, -50, 10, 66, -62);
         site.camera("dunes", 60, 96, -40, -40, 58, -112);
         site.camera("rut", -66, 82, -92, 30, 64, -112);
         site.camera("arena", 26, 122, 62, 0, 72, -4);

@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The six branch entrances on {@link Terraces} (docs/layers/onboarding/ENTRANCES.md). Each is a building of its own that
+ * The seven branch entrances on {@link Terraces} (docs/layers/onboarding/ENTRANCES.md). Each is a building of its own that
  * tells you from across the lake what is behind it, in the look its branch has inside ({@link Looks}).
  *
  * <p>A slot is named after its branch, and so are its door, arrival, label and portal ({@code gate_<branch>}). The four
@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class BranchFronts {
     /** The plots this fills. */
-    static final Set<String> SITES = Set.of("moving_parts", "containment", "load_test", "line_of_sight", "drop_tower", "greenhouse");
+    static final Set<String> SITES = Set.of("moving_parts", "containment", "load_test", "line_of_sight", "drop_tower", "greenhouse", ShedFront.ID);
 
     private static final BlockState GLASS = Blocks.YELLOW_STAINED_GLASS.defaultBlockState();
 
@@ -59,6 +59,7 @@ final class BranchFronts {
         fronts.observatory();
         fronts.fairground();
         fronts.greenhouse();
+        new ShedFront(fronts, site, s).build();
         for (String id : SITES) fronts.lawn(Terraces.plot(id));
         s.look = before;
         s.depth = depth;
@@ -66,6 +67,7 @@ final class BranchFronts {
 
     /** For {@code levelViews} and {@code roomShots}: every front from its road, and from far enough to judge its outline. */
     static void cameras(Site site) {
+        ShedFront.cameras(site);
         site.camera("front_station", 70, 85, -70, 80, 94, -96).camera("front_station_door", 80, 86.6, -80, 77.6, 85, -90).camera("front_station_far", 52, 98, -66, 80, 92, -98).camera("front_station_back", 63, 91, -112, 84, 85, -102).camera("front_station_in", 78, 85, -87, 77, 85, -98)
                 .camera("front_playground", -76, 71, -2, -104, 76, -6).camera("front_playground_far", -78, 90, 26, -108, 72, -8).camera("front_playground_in", -88, 74, 6, -112, 72, -10)
                 .camera("front_warehouse", -50, 50, 58, -76, 56, 63).camera("front_warehouse_far", -34, 64, 98, -74, 52, 70).camera("front_warehouse_in", -69, 50, 57, -90, 52, 65).camera("front_quay", -54, 49, 76, -66, 52, 92)
@@ -82,7 +84,7 @@ final class BranchFronts {
      * @param x,z   the middle of the door, in the front wall
      * @param cx,cz the middle of the car
      */
-    private void way(String id, int x, int f, int z, Direction faces, int cx, int cz) {
+    void way(String id, int x, int f, int z, Direction faces, int cx, int cz) {
         Halls.car(s, cx, cz, f - 1, faces);
         Halls.gate(site, s, "gate_" + id, x, f, z, faces, true);
         // Where a door takes a window's place, the sill in front of it goes too.
@@ -95,14 +97,14 @@ final class BranchFronts {
     }
 
     /** Claude's own cheerful words by the path. What was done to the place since is on the work order at the renovation. */
-    private void notice(int x, int f, int z, Direction faces, String id) {
+    void notice(int x, int f, int z, Direction faces, String id) {
         s.note(x, f, z, "killclaude.sign.front_" + id, 4);
         Direction right = faces.getCounterClockWise();
         s.set(x - right.getStepX() * 3, f, z - right.getStepZ() * 3, Blocks.OXEYE_DAISY);
     }
 
     /** Paving on the ground that is there, a little uneven at the edges. */
-    private void pave(int x0, int z0, int x1, int z1, int floor, Mix mix, double worn) {
+    void pave(int x0, int z0, int x1, int z1, int floor, Mix mix, double worn) {
         for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
             for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
                 boolean edge = x == Math.min(x0, x1) || x == Math.max(x0, x1) || z == Math.min(z0, z1) || z == Math.max(z0, z1);
@@ -133,7 +135,7 @@ final class BranchFronts {
      * Four outside walls in the current look: brick or timber foot, posts that stand out, a window in every bay and a
      * cornice. Odd sizes only; bays are counted from the middle of each side, so a door in the middle fits one.
      */
-    private void walls(int x0, int z0, int x1, int z1, int f, int height, int bay, boolean windows) {
+    void walls(int x0, int z0, int x1, int z1, int f, int height, int bay, boolean windows) {
         Look look = s.look;
         for (Direction out : Direction.Plane.HORIZONTAL) {
             boolean alongX = out.getAxis() == Direction.Axis.Z;
@@ -159,7 +161,7 @@ final class BranchFronts {
     }
 
     /** A gable roof whose eaves stand {@code over} blocks out. {@code y} is the first row above the walls. */
-    private void gable(int x0, int z0, int x1, int z1, int y, int over, boolean alongX, Block tile, Block ridge, Mix end, Block board) {
+    void gable(int x0, int z0, int x1, int z1, int y, int over, boolean alongX, Block tile, Block ridge, Mix end, Block board) {
         int a0 = alongX ? x0 : z0, a1 = alongX ? x1 : z1, b0 = (alongX ? z0 : x0) - over, b1 = (alongX ? z1 : x1) + over;
         Direction up = alongX ? Direction.SOUTH : Direction.EAST;
         for (int i = 0; b0 + i <= b1 - i; i++) {
@@ -214,7 +216,7 @@ final class BranchFronts {
         s.set(px + 1, y + height + 3, pz, Blocks.WHITE_WOOL);
     }
 
-    private void hang(int x, int y, int z) {
+    void hang(int x, int y, int z) {
         s.set(x, y, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 

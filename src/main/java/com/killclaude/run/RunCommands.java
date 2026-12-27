@@ -1,8 +1,12 @@
 package com.killclaude.run;
 
 import com.killclaude.combat.Move;
-import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -11,11 +15,13 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,27 +54,31 @@ final class RunCommands {
         for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
         for (Wings.Wing wing : Wings.all()) {
-            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, wing.id())));
         }
+        bosses.then(Commands.literal(SandboxLayer.TOY_CHEST.id()).executes(ctx -> start(ctx, SandboxLayer.LAYER.id(), null, SandboxLayer.TOY_CHEST.id())));
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
         for (Wings.Wing wing : Wings.all()) {
-            branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, Run.BRANCH + wing.id())));
+            branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, Run.BRANCH + wing.id())));
         }
-        // Each shows two or three of The Tutorial's lessons; together, all of them.
-        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse").entrySet()) {
+        // Each has two of the freed bosses to help against The Tutorial; together, all of them.
+        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse", "finale_d", "firework_shed/containment").entrySet()) {
             bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
         }
+        // The Sandbox's last: two of its branches done, before the bell.
+        bosses.then(Commands.literal("finale_king").executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/castle_king")));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)
                 .then(sets)
                 .then(temperatures)
                 .then(bosses)
+                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, Layers.ROUTE, new Random().nextInt(1_000_000))))
+                .then(Commands.literal("again").executes(RunCommands::again))
                 .then(branches)
-                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    for (Move move : Move.values()) MoveServer.grant(player, move);
+                    for (Move move : Move.values()) player.getInventory().placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.of(move))));
                     return 1;
                 }))
                 .then(Commands.literal("leave").executes(ctx -> {
@@ -89,6 +99,18 @@ final class RunCommands {
                     ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.quit"), true);
                     return 1;
                 }))));
+    }
+
+    private static int again(CommandContext<CommandSourceStack> ctx) {
+        if (RunManager.lastRoute() != null) return route(ctx, RunManager.lastRoute(), RunManager.lastSeed());
+        return start(ctx, RunManager.lastMap(), RunManager.lastSeed() < 0 ? null : RunManager.lastSeed(), RunManager.lastBoss());
+    }
+
+    private static int route(CommandContext<CommandSourceStack> ctx, List<String> layers, long seed) {
+        CommandSourceStack source = ctx.getSource();
+        Component problem = RunManager.startRoute(source.getServer(), here(source), layers, seed, null);
+        if (problem != null) source.sendFailure(problem);
+        return problem == null ? 1 : 0;
     }
 
     private static List<ServerPlayer> here(CommandSourceStack source) {
@@ -119,6 +141,12 @@ final class RunCommands {
         Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
+    }
+
+    /** The first map that has this branch. */
+    private static String mapWith(Wings.Wing wing) {
+        Layer layer = Layers.ALL.stream().filter(l -> l.branches().contains(wing)).findFirst().orElseThrow();
+        return layer.maps().stream().filter(map -> !wing.building() || layer.buildings(map).contains(wing.id())).findFirst().orElseThrow();
     }
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {

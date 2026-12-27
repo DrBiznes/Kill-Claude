@@ -145,7 +145,8 @@ final class Greenhouse {
         // Ladders out, from the bottom to the rim.
         for (int side : new int[] {-1, 1}) {
             for (int y = bottom; y < rim; y++) {
-                s.set(x, y, z + side * 19, Campus.ladder(side > 0 ? Direction.NORTH : Direction.SOUTH).setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, y < garden));
+                s.set(x, y, z + side * 19, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, side > 0 ? Direction.NORTH : Direction.SOUTH)
+                        .setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, y < garden));
             }
         }
         site.supply("greenhouse_low", x - 12, bottom, z - 12, Direction.SOUTH, SupplyKind.MONEY);

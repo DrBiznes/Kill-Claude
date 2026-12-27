@@ -2,6 +2,8 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.director.Encounter;
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.hook.Handles;
+import com.killclaude.rooms.hook.Weights;
 import com.killclaude.rooms.lift.Lifts;
 import com.killclaude.rooms.level.show.IdleWool;
 import com.killclaude.rooms.level.show.PlaceShow;
@@ -57,6 +59,8 @@ public final class LiveSite {
     private final ZipRides zips;
     private final SiteLoot loot;
     private final Lifts lifts;
+    private final Weights weights;
+    private final Handles handles;
     private final SiteChests chests;
     private final List<Later> later = new ArrayList<>();
     private final Map<BlockPos, java.util.function.Consumer<ServerPlayer>> clicks = new HashMap<>();
@@ -83,6 +87,8 @@ public final class LiveSite {
         this.chests = new SiteChests(this);
         this.loot = new SiteLoot(this);
         this.lifts = new Lifts(level, site);
+        this.weights = new Weights(this);
+        this.handles = new Handles(this);
     }
 
     // ---- What authored code can do --------------------------------------------------------------
@@ -176,6 +182,14 @@ public final class LiveSite {
         return loot;
     }
 
+    public Weights weights() {
+        return weights;
+    }
+
+    public Handles handles() {
+        return handles;
+    }
+
     public boolean isCleared(String fight) {
         return facts.has("fight", fight);
     }
@@ -189,7 +203,7 @@ public final class LiveSite {
     }
 
     /** Whether a fight is going on in one of these boxes. Level coordinates. */
-    boolean fightingIn(List<AABB> boxes) {
+    public boolean fightingIn(List<AABB> boxes) {
         return fights.inside(boxes);
     }
 
@@ -374,6 +388,8 @@ public final class LiveSite {
         fights.end();
         zips.end();
         lifts.end();
+        weights.end();
+        handles.end();
         loot.end();
         bodies.end();
         for (BlockPos local : touched) {
@@ -403,6 +419,8 @@ public final class LiveSite {
         for (ServerPlayer player : here) if (!player.isSpectator()) ground.tick(player);
         zips.tick();
         lifts.tick();
+        weights.tick(here);
+        handles.tick(here);
         if (ticks % 20 == 0) loot.tick();
         portals.tick(here);
         fights.startWhereEntered(here);

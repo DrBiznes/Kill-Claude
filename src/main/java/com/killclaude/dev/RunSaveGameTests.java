@@ -4,6 +4,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.tool.Tool;
+import com.killclaude.run.RunChoices;
 import com.killclaude.run.RunPack;
 import com.killclaude.run.save.Facts;
 import com.killclaude.run.save.NotSaved;
@@ -61,7 +62,7 @@ public final class RunSaveGameTests {
         dealt.put("drop_tower", "drop_tower");
         CompoundTag pack = new CompoundTag();
         pack.putInt("Tokens", 37);
-        return new RunSave("test", 1, "terraces", seed, dealt, RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
+        return new RunSave("test", new RunChoices(List.of("terraces"), 1, seed, "terraces", dealt, "tutorial"), RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
     }
 
     /** A folder of its own, gone afterwards. */
@@ -92,7 +93,7 @@ public final class RunSaveGameTests {
             file.write(before);
             RunSave after = file.read();
             helper.assertTrue(before.equals(after), "saved " + before + " and read " + after);
-            helper.assertTrue(List.copyOf(before.dealt().keySet()).equals(List.copyOf(after.dealt().keySet())), "the entrances changed places");
+            helper.assertTrue(List.copyOf(before.choices().dealt().keySet()).equals(List.copyOf(after.choices().dealt().keySet())), "the entrances changed places");
             Facts facts = new Facts();
             helper.assertTrue(after.restore(List.of(facts), registries).isEmpty(), "the facts could not be read");
             Facts.Place place = facts.at("terraces");
@@ -111,7 +112,7 @@ public final class RunSaveGameTests {
         inFolder(helper, (path, file) -> {
             for (int seed = 1; seed <= 30; seed++) file.write(save(registries, seed, someFacts()));
             RunSave read = file.read();
-            helper.assertTrue(read != null && read.seed() == 30, "not the last save");
+            helper.assertTrue(read != null && read.choices().runSeed() == 30, "not the last save");
             for (int i = 0; i < 20; i++) {
                 file.write(save(registries, i, someFacts()));
                 file.delete();
@@ -135,7 +136,7 @@ public final class RunSaveGameTests {
                 helper.assertTrue(!file.exists() && Files.exists(path.resolveSibling(SaveFile.NAME + ".broken")), "the broken file is in the way");
                 file.write(save(registries, 2, someFacts()));
                 RunSave read = file.read();
-                helper.assertTrue(read != null && read.seed() == 2, "no new run after a broken one");
+                helper.assertTrue(read != null && read.choices().runSeed() == 2, "no new run after a broken one");
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
             }
@@ -198,7 +199,7 @@ public final class RunSaveGameTests {
     public static void runStateIsDecidedAbout(GameTestHelper helper) throws ClassNotFoundException {
         for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.chest.Chests", "rooms.level.SiteChests",
                 "ai.Director", "ai.Purse", "ai.Table", "ai.Watcher", "ai.Watcher$Seen", "stats.RunStats", "stats.PlayerStats")) {
-            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "chest_loot", "director", "stats"));
+            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "chest_loot", "director", "stats", "items"));
             helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         }
         helper.succeed();
@@ -231,6 +232,7 @@ public final class RunSaveGameTests {
         helper.assertTrue(RunPack.class.getRecordComponents().length == 5 && RunItems.Kept.class.getRecordComponents().length == 3,
                 "a player's pack holds something new: add it to PackTag and to this test");
         CompoundTag odd = before.toTag();
+        helper.assertTrue(odd.contains("Moves"), "moves from an old save are lost when it is saved again");
         odd.getList("Moves", Tag.TAG_STRING).add(StringTag.valueOf("a_move_that_was_removed"));
         helper.assertTrue(PackTag.fromTag(odd).equals(before), "an unknown move spoils the pack");
         helper.succeed();

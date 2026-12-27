@@ -16,7 +16,7 @@ public enum ChestKind {
     GOLDEN("chest_golden", Economy.GOLDEN_PRICE, LootRolls.Source.GOLDEN_CHEST, 9, 14, 20, 14, 12, 15),
     /** Free. What is in it depends on what you carry, so it has no source. */
     SUPPLY("chest_supply", 0, null, 5, 13, 10, 13, 8, 4),
-    /** Free, for the whole party at once. Bigger than a block: {@link ChestPartBlock} fills in the rest. */
+    /** Free, opens for the whole party at once, and each of them takes one thing. Bigger than a block: {@link ChestPartBlock} fills in the rest. */
     BIG("chest_big", 0, LootRolls.Source.BIG_CHEST, 7, 44, 34, 30, 20, 38);
 
     /** Of the block, the model, its texture and its animations. */
@@ -42,6 +42,11 @@ public enum ChestKind {
         this.depth = depth;
         this.from = from / 16f;
         this.reveal = reveal;
+    }
+
+    /** Whether a player gets one of the things in it, and the rest goes. */
+    public boolean chooseOne() {
+        return this == BIG;
     }
 
     /** Its top when shut, in blocks. */
