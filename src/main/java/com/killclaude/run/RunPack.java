@@ -29,6 +29,11 @@ public record RunPack(ListTag inventory, int selected, RunItems.Kept items, Set<
         return new RunPack(inventory, selected, items.paid(tokens), oldMoves, health);
     }
 
+    /** The same with full health. */
+    RunPack healed() {
+        return new RunPack(inventory, selected, items, oldMoves, 1e6f);
+    }
+
     /** Replaces what the player has. They must be in the run's dimension already, or tools don't take. */
     public void giveTo(ServerPlayer player) {
         RunItems.reset(player);

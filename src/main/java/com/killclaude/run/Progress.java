@@ -54,6 +54,9 @@ final class Progress implements SavePart {
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
     @Saved("progress")
     int branches, clock;
+    /** Wools that were placed in earlier layers. */
+    @Saved("progress")
+    int woolsBefore;
     /** How hard the run is. Picked before it starts and never changed in it. */
     @Saved("progress")
     Temperature temperature = Temperature.WARM;
@@ -87,6 +90,7 @@ final class Progress implements SavePart {
     public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Run", run);
+        tag.putInt("WoolsBefore", woolsBefore);
         ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
         held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
         placed.forEach((slot, wing) -> {
@@ -115,6 +119,15 @@ final class Progress implements SavePart {
         return tag;
     }
 
+    /** The clock and the branches stay, because the run gets harder all the way. What belongs to one layer begins anew. */
+    @Override
+    public CompoundTag carry(HolderLookup.Provider registries) {
+        CompoundTag tag = save(registries);
+        for (String key : List.of("Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
+        tag.putInt("WoolsBefore", woolsBefore + placed.size());
+        return tag;
+    }
+
     @Override
     public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
         List<String> heldRead = new ArrayList<>();
@@ -127,6 +140,7 @@ final class Progress implements SavePart {
             if (text != null) findsRead.add(text);
         }
         Set<UUID> hadRead = ids(tag, "HadBigChest"), boughtRead = ids(tag, "Bought");
+        woolsBefore = tag.getInt("WoolsBefore");
         run = tag.getUUID("Run");
         held.addAll(heldRead);
         placed.putAll(placedRead);

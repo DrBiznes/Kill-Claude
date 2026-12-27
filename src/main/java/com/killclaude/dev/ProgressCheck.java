@@ -16,15 +16,15 @@ record ProgressCheck(UUID id, Worlds.World before) {
     /** A run may be left a few times, and each time up to a second is not counted. Time in a branch that was quit is. */
     private static final int LESS = 8, MORE = 60;
 
-    static ProgressCheck of(ServerPlayer player, String map) {
-        return new ProgressCheck(player.getUUID(), Profiles.get(player, Worlds.PART).get(map));
+    static ProgressCheck of(ServerPlayer player, String world) {
+        return new ProgressCheck(player.getUUID(), Profiles.get(player, Worlds.PART).get(world));
     }
 
     /** @return what is wrong, or null */
     @Nullable String after(MinecraftServer server, Run run, Collection<String> branches) {
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player == null) return "somebody is gone whose profile was to be checked";
-        Worlds.World now = Profiles.get(player, Worlds.PART).get(run.map());
+        Worlds.World now = Profiles.get(player, Worlds.PART).get(run.world().id());
         int visits = now.visits() - before.visits(), beaten = now.beaten() - before.beaten(), won = run.outcome() == Run.Outcome.WON ? 1 : 0;
         long late = now.seconds() - before.seconds() - run.played() / 20;
         var finished = Profiles.get(player, Branches.PART).finished();

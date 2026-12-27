@@ -65,7 +65,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
-- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), built, PR 62; the robot that plays runs, split by feature; Plateau and Campus go.
+- **Still to do** (2026-12-27): the robot that plays runs, split by feature.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.

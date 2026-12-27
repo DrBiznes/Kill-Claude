@@ -1,4 +1,4 @@
-# The six branch entrances (v0.1)
+# The seven branch entrances (v0.1)
 
 Written 2026-12-27. They stand on [The Terraces](TERRAIN.md), in the look each branch has inside (`rooms/style/Looks.java`,
 [STORY.md](../../STORY.md) §5e). Built in `rooms/content/onboarding/BranchFronts.java`, one method each.
@@ -12,12 +12,14 @@ Written 2026-12-27. They stand on [The Terraces](TERRAIN.md), in the look each b
 | Load Test | A timber warehouse, a quay and a cargo boat | One big roof and a crane | Middle of the floor |
 | Line of Sight | An observatory with its back in the cliff | Copper dome and a telescope | Under the dome |
 | The Drop Tower | A fairground arch, two booths and a carousel in front of the tower | The tower, with its flags | The tower's own door |
+| The Firework Shed | A bamboo shed with paper windows, small rockets by the door | One huge rocket through the roof | Under the rocket |
 | The Greenhouse | A flower pergola, a potting shed and a watering can in front of the dome | The dome | The dome's own door |
 
 ## How the doors join
 
 - A slot is named after its branch. Its door, label, arrival and portal are all `gate_<branch>`.
-- The four sealed branches have the same glass lift car in the building as in the branch's lobby, in the same materials.
+- The Firework Shed is a themed set's (ROOMS §3c) and has a file of its own, `ShedFront`. Its door is always open.
+- The sealed branches have the same glass lift car in the building as in the branch's lobby, in the same materials.
 - A branch that is not in this run keeps its building, lights and yard. Only the door stays shut, with the label the run gives it.
 - You come back out four blocks in front of the door, facing away from it.
 

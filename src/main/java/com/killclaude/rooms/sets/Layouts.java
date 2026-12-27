@@ -4,6 +4,7 @@ import com.killclaude.rooms.content.sets.firework.FireworkShed;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
+import java.util.Random;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,10 +60,32 @@ public final class Layouts {
         for (int i = 0; i < 200; i++) {
             next = Layout.plan(set, random.nextInt(SEEDS), null);
             if (last == null) return next;
-            boolean fights = !next.fights().getFirst().equals(last.fights().getFirst()) && !next.fights().getLast().equals(last.fights().getLast());
-            if (fights && (set.bosses().size() == 1 || !next.boss().equals(last.boss()))) return next;
+            if (another(set, last, next)) return next;
         }
         return next;
+    }
+
+    private static boolean another(RoomSet set, Layout.Plan last, Layout.Plan next) {
+        boolean fights = !next.fights().getFirst().equals(last.fights().getFirst()) && !next.fights().getLast().equals(last.fights().getLast());
+        return fights && (set.bosses().size() == 1 || !next.boss().equals(last.boss()));
+    }
+
+    /** What a run with this seed gets. Its own draw, so nothing else in the run depends on what rooms a set has. */
+    public static Layout.Plan ofRun(RoomSet set, long run) {
+        return Layout.plan(set, new Random(run ^ 0x1A7E57).nextInt(SEEDS), null);
+    }
+
+    /**
+     * A seed for a new run whose branches made from sets are not the ones that were played last. The seed is chosen and not
+     * the layout, so that the same seed is the same run for everybody, and a save needs nothing but the seed.
+     */
+    public static long seedForRun(RandomGenerator random, int below) {
+        long seed = random.nextInt(below);
+        for (int i = 0; i < 200; i++, seed = random.nextInt(below)) {
+            long run = seed;
+            if (SETS.stream().allMatch(set -> held(set) == null || another(set, held(set), ofRun(set, run)))) break;
+        }
+        return seed;
     }
 
     private static Held hold(RoomSet set, Layout.Plan plan) {
