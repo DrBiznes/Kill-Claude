@@ -266,6 +266,28 @@ public final class Land {
         });
     }
 
+    /**
+     * Open sea on all sides. Outside the lobes the ground sinks to the sea floor; inside, land near the shore comes down to it.
+     * Roads and plots keep their height, so call it after them.
+     *
+     * @param level the highest water block
+     * @param bed   the sea floor, reached some way out
+     * @param steep blocks the land may rise for each block from the shore, at a place: under 1 a beach, over 3 a cliff
+     */
+    public void sea(int level, int bed, java.util.function.DoubleBinaryOperator steep, double wander, Lobe... lobes) {
+        each(-half, -half, half, half, (x, z, i) -> {
+            double d = 1e9;
+            for (Lobe l : lobes) d = blend(d, segment(l.ax, l.az, l.bx, l.bz, x, z) - l.r, 18);
+            d += (Noise.fbm(seed + 621, x / 28.0, z / 28.0, 3) - 0.5) * 2 * wander;
+            if (kept[i] >= 0.5 && water[i] == NONE && raw[i] > level) return;
+            if (d > 0) {
+                raw[i] = Math.min(water[i] == level ? raw[i] : level, Math.max(bed, level - 1.5 - d * 0.75));
+                water[i] = level;
+                pool[i] = true;
+            } else if (water[i] == NONE) raw[i] = Math.min(raw[i], level + 1 - d * steep.applyAsDouble(x, z));
+        });
+    }
+
     private void wet(int i, double d, int level, double depth) {
         if (d > 5 || raw[i] < floor && d > 0) return;
         if (d <= 0) {
@@ -395,7 +417,7 @@ public final class Land {
         if (here == NONE && !edgeOfLand) return;
         if (edgeOfLand) lo = floor;
         if (hi - lo <= 2) {
-            for (int y = lo - 7; y <= here; y++) s.set(x, y, z, skin.rock);
+            for (int y = Math.max(floor, lo - 7); y <= here; y++) s.set(x, y, z, skin.rock);
             return;
         }
         // Uphill, from the wider surroundings: that is the way a cliff can grow out from.
