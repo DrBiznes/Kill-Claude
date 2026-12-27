@@ -50,6 +50,7 @@ public final class Levels {
         ALL.put("cold_storage", com.killclaude.rooms.content.cold_storage.ColdStorage::build);
         ALL.put(com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers.WING.id(),
                 com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers.WING.level());
+        ALL.put(com.killclaude.rooms.content.cache.Cache.ID, com.killclaude.rooms.content.cache.Cache::build);
     }
 
     public static List<String> ids() {
