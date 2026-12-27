@@ -173,8 +173,8 @@ public final class Directors {
                 List.of(), 0, false, Watcher.MAIN_AREA, 2, 1);
         Situation.Person two = new Situation.Person("P2", "Sam", 6, 20, 12, List.of("Spark Wand", "Frost Wand"), List.of("Warm Cache"), "", List.of("health"), 1, false, Watcher.MAIN_AREA, 0, 0);
         List<Legal> legal = List.of(
-                new Legal(Card.DARE, "unhurt", "P1", true, 10, "Win the next fight without being hurt, for 10 Tokens."),
-                new Legal(Card.DARE, "hurry", "P2", true, 5, "Win the next fight within 45 seconds, for 5 Tokens."),
+                new Legal(Card.DARE, "unhurt", "P1", true, 20, "Win the next fight without being hurt, for 20 Tokens."),
+                new Legal(Card.DARE, "hurry", "P2", true, 10, "Win the next fight within 45 seconds, for 10 Tokens."),
                 new Legal(Card.DELIVERY, "health", "P1", false, 0, "Something that heals."),
                 new Legal(Card.DELIVERY, "health", "P2", true, 0, "Something that heals."),
                 new Legal(Card.SWAP, "warm_cache_for_stack_trace", "P2", true, 0, "One Warm Cache for Stack Trace, both common."));

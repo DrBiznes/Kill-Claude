@@ -496,7 +496,7 @@ public final class RunSelfTest {
         check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
         log("difficulty {} after two branches, hits times {}", on(run::difficulty), on(run::hits));
         check(on(run::difficulty) > 1 + 0.15 * run.temperature().pace, "two branches did not raise the difficulty: " + run.difficulty());
-        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
+        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 2000)));
         int bought = 0;
         java.util.Set<com.killclaude.rooms.chest.ChestKind> seen = new java.util.HashSet<>();
         for (var chest : run.hub().loot().dealt().entrySet()) {
@@ -3465,7 +3465,7 @@ public final class RunSelfTest {
         combatShrine(run, false);
         chests(run, run.hub());
         Run first = run;
-        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
+        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 2000)));
         int bought = 0;
         for (var chest : first.hub().loot().dealt().entrySet()) if (bought < 2 && buy(first, chest.getKey(), price(first, chest.getValue()))) bought++;
         shop(run);

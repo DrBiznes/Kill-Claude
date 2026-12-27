@@ -31,7 +31,7 @@ public final class RunStation extends BasicStation {
                 StationButton.command("again", "Again", "same seed", "killclaude run again"),
                 StationButton.command("wool", "Wool show", "take 1, place 3", "killclaude run trial wool terraces"),
                 StationButton.toggle("temperature", "Temperature", RunStation::temperature, RunStation::turn),
-                StationButton.command("loot", "Loot run", "200 Tokens", "killclaude run trial loot terraces"),
+                StationButton.command("loot", "Loot run", "400 Tokens", "killclaude run trial loot terraces"),
                 StationButton.command("finale", "Finale run", "ring the bell", "killclaude run trial finale terraces"));
     }
 

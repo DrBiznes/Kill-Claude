@@ -31,9 +31,6 @@ public final class LootTuning {
 
     /** Chance that a reroll comes back one tier higher, by layer (layer 1 first; later layers use the last). */
     static final double[] REROLL_UPGRADE_CHANCE = {0.25, 0.30, 0.35, 0.40};
-    /** Tokens for the first reroll of a layer, and added for each one after it, per player. */
-    public static final int REROLL_BASE_PRICE = 10;
-    public static final int REROLL_PRICE_STEP = 5;
     /** The shrine shows other guns for this long before it hands one back. */
     public static final int REROLL_TICKS = 60;
     public static final int REROLL_CYCLE_TICKS = 4;
