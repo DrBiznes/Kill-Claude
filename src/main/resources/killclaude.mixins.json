@@ -6,6 +6,9 @@
   "mixins": [
     "OpenModifierMenuMixin"
   ],
+  "client": [
+    "ChatComponentMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
