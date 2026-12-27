@@ -12,6 +12,11 @@ public final class LootTuning {
     /** Out of 100: a small chest's weapon before and after that, and a large chest's after. */
     public static final int SMALL_WEAPON = 45, SMALL_WEAPON_ENOUGH = 15, LARGE_WEAPON_ENOUGH = 50;
 
+    /** A medical chest: how many times the usual healing, and out of 100 how often a Heart Piece. */
+    public static final int MEDICAL_STACK = 2, MEDICAL_HEART = 30;
+    /** How much likelier the sort of weapon is that the director's note on a chest leans towards. */
+    static final double LEAN = 4;
+
     /** A looted gun comes with this many magazines of bullets, within the limits below. */
     public static final int AMMO_MAGAZINES = 3;
     public static final int AMMO_MIN = 24;

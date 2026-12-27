@@ -1,0 +1,127 @@
+package com.killclaude.rooms.chest.client;
+
+import com.killclaude.rooms.chest.ChestBlock;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.ChestPayload;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/** How one chest is for us: what we were told of it, and when. Times are in {@link ChestViews#now}. */
+final class ChestView {
+    static final double LONG_AGO = -1e6;
+    /** How long an item takes to come up. */
+    static final int RISE = 7;
+    /** The last one is up after this many ticks, the big chest's after more: it opens once. */
+    private static final int ALL_UP = 48, ALL_UP_BIG = 66;
+    private static final int FRIEND_STAYS = 55;
+
+    /** Something on its way from the chest to our hands. */
+    record Flying(ItemStack stack, Vec3 from, double since) {}
+
+    final BlockPos pos;
+    final ChestKind kind;
+    final Direction facing;
+    boolean open;
+    int tier = -1;
+    List<ChestPayload.Item> items = List.of();
+    @Nullable Component note;
+    double openedAt = LONG_AGO, friendAt = LONG_AGO;
+    int friendTier = -1;
+    /** Counts the times it stayed shut, so that it rattles for each. */
+    int refusals;
+    final List<Flying> flying = new ArrayList<>();
+    /** Where in the row each item came up. What is left stays there when another is taken. */
+    private final Map<Integer, Integer> slots = new HashMap<>();
+
+    ChestView(BlockPos pos, ChestBlock block, Direction facing) {
+        this.pos = pos;
+        this.kind = block.kind;
+        this.facing = facing;
+    }
+
+    void hear(ChestPayload news, double now) {
+        switch (news.what()) {
+            case FRIEND -> {
+                friendAt = now;
+                friendTier = news.tier();
+                return;
+            }
+            case REFUSES -> refusals++;
+            case OPENS -> openedAt = now;
+            case IS -> {
+                if (open) for (ChestPayload.Item had : items) {
+                    int left = news.items().stream().filter(i -> i.id() == had.id()).mapToInt(ChestPayload.Item::count).sum();
+                    if (left < had.count()) flying.add(new Flying(had.stack(), at(had, now), now));
+                }
+            }
+        }
+        if (!open || news.what() == ChestPayload.What.OPENS) {
+            slots.clear();
+            for (ChestPayload.Item item : news.items()) slots.put(item.id(), slots.size());
+        }
+        open = news.open();
+        tier = news.tier();
+        items = news.items();
+        note = news.note();
+    }
+
+    boolean friendOpens(double now) {
+        return !open && now - friendAt < kind.reveal + FRIEND_STAYS;
+    }
+
+    // ---- Where things are ----------------------------------------------------------------------
+
+    int slot(ChestPayload.Item item) {
+        return slots.getOrDefault(item.id(), 0);
+    }
+
+    /** Four or more: the best has a place of its own in the middle, higher and larger, and lets us wait a moment. */
+    boolean star(ChestPayload.Item item) {
+        return slots.size() >= 4 && slot(item) == slots.size() - 1;
+    }
+
+    /** Ticks from the opening until this one begins to rise. */
+    double starts(ChestPayload.Item item) {
+        int all = slots.size();
+        double hang = all >= 4 ? 5 : 0;
+        double room = (kind == ChestKind.BIG ? ALL_UP_BIG : ALL_UP) - RISE - hang - kind.reveal;
+        double each = all < 2 ? 0 : Math.min(5, room / (all - 1));
+        return kind.reveal + slot(item) * each + (star(item) ? hang : 0);
+    }
+
+    /** 0 in the chest, 1 in its place. */
+    float up(ChestPayload.Item item, double now) {
+        return (float) Mth.clamp((now - openedAt - starts(item)) / RISE, 0, 1);
+    }
+
+    float size(ChestPayload.Item item) {
+        return star(item) ? 0.72f : 0.5f;
+    }
+
+    /** From the middle of the chest's floor, in the world's directions. */
+    Vec3 offset(ChestPayload.Item item, double now) {
+        int row = slots.size() >= 4 ? slots.size() - 1 : slots.size();
+        boolean big = kind == ChestKind.BIG, star = star(item);
+        double along = star ? 0 : (slot(item) - (row - 1) / 2.0) * (big ? 0.75 : 0.58);
+        // The big one is taller than we are: its things come out to the front, where we can reach them.
+        double front = big ? 1.35 : 0.12, high = (big ? 1.55 : kind.top() + 0.62) + (star ? 0.72 : -0.09 * along * along);
+        float p = up(item, now), eased = p >= 1 ? 1 : 1 + 2.2f * (float) Math.pow(p - 1, 3) + 1.2f * (float) Math.pow(p - 1, 2);
+        double bob = p < 1 ? 0 : 0.03 * Math.sin((now + slot(item) * 13) * 0.09);
+        Vec3 way = Vec3.atLowerCornerOf(facing.getNormal()), side = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
+        return side.scale(along * eased).add(way.scale(front * eased)).add(0, Mth.lerp(eased, kind.from, high) + bob, 0);
+    }
+
+    /** In the world. */
+    Vec3 at(ChestPayload.Item item, double now) {
+        return Vec3.atBottomCenterOf(pos).add(offset(item, now));
+    }
+}

@@ -143,7 +143,10 @@ public final class WeaponLoot {
             supply("scroll_of_pulse", grade, 30, SpellModule.SCROLL_OF_PULSE, 2 + grade);
             supply("scroll_of_interrupt", grade, 21, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
             supply("scroll_of_blink", grade, 21, SpellModule.SCROLL_OF_BLINK, 2 + grade);
-            supply("hard_reset", grade, 28, ThrownModule.HARD_RESET, 3 + grade);
+            int count = 3 + grade;
+            // Not medicine.
+            LootRolls.register(new LootRolls.Entry("supply/hard_reset" + grade, LootRolls.Kind.CONSUMABLE, grade, grade, 28,
+                    EnumSet.complementOf(EnumSet.of(LootRolls.Source.MEDICAL_CHEST)), (player, random) -> new ItemStack(ThrownModule.HARD_RESET.get(), count), false));
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
                 EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));
@@ -197,20 +200,36 @@ public final class WeaponLoot {
         return java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds);
     }
 
+    private static @Nullable Kind lean;
+
+    /** Rolls with one sort of weapon likelier than usual; null for none. The odds of a tier stay as they are. Server thread only. */
+    public static <T> T leaning(@Nullable Kind towards, Supplier<T> roll) {
+        lean = towards;
+        try {
+            return roll.get();
+        } finally {
+            lean = null;
+        }
+    }
+
+    private static double weight(Kind kind) {
+        return kind == lean ? kind.weight * LootTuning.LEAN : kind.weight;
+    }
+
     /** By kind weight first, then evenly within the kind. */
     private static @Nullable Entry draw(RandomSource random, Predicate<Entry> fits) {
         Map<Kind, List<Entry>> byKind = new EnumMap<>(Kind.class);
         double total = 0;
         for (Entry e : all()) {
             if (!fits.test(e)) continue;
-            if (!byKind.containsKey(e.kind())) total += e.kind().weight;
+            if (!byKind.containsKey(e.kind())) total += weight(e.kind());
             byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
         }
         double at = random.nextDouble() * total;
         List<Entry> pool = null;
         for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) {
             pool = e.getValue();
-            at -= e.getKey().weight;
+            at -= weight(e.getKey());
             if (at < 0) break;
         }
         return pool == null ? null : pool.get(random.nextInt(pool.size()));

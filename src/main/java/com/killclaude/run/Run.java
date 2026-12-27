@@ -408,6 +408,10 @@ public final class Run {
         return true;
     }
 
+    public boolean hadFirstChest(ServerPlayer player) {
+        return progress.bought.contains(player.getUUID());
+    }
+
     /** @return true the first time a player opens a chest they paid for */
     public boolean firstChest(ServerPlayer player) {
         return progress.bought.add(player.getUUID());
@@ -751,16 +755,10 @@ public final class Run {
         }
     }
 
-    public boolean openBigChest(LiveSite site, ServerPlayer player) {
-        if (player.isSpectator() || progress.bigChestOpen) return true;
-        if (progress.placed.isEmpty()) {
-            player.displayClientMessage(Component.translatable("killclaude.big_chest.locked"), true);
-            return true;
-        }
+    /** Opens it for everyone in the party, each with loot of their own in it, and they all learn its move. @return false if it already is */
+    public boolean openBigChest() {
+        if (progress.bigChestOpen) return false;
         progress.bigChestOpen = true;
-        Vec3 at = site.site.world(Vec3.atCenterOf(site.site.bigChest));
-        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, at.x, at.y + 1, at.z, 80, 0.4, 0.6, 0.4, 0.4);
-        site.sound(site.site.bigChest, SoundEvents.TOTEM_USE, 0.6f, 1.2f);
         party().forEach(this::bigChestFor);
         return true;
     }
@@ -768,10 +766,12 @@ public final class Run {
     private void bigChestFor(ServerPlayer player) {
         if (!progress.hadBigChest.add(player.getUUID())) return;
         MoveServer.grant(player, progress.prize);
-        List<ItemStack> loot = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits());
-        // First, because what goes into the inventory is taken out of the stack.
-        countChest(loot);
-        loot.forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
+        hub.loot().big(player, LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits()));
+    }
+
+    /** The movement upgrades this party has or will get before the layer is over. */
+    public Set<Move> moves() {
+        return Set.of(progress.prize);
     }
 
     /** Past choosing a starting set: a wing was entered or something was found. */

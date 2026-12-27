@@ -42,7 +42,9 @@ public final class LootRolls {
         /** The main area's chests, which cost Tokens ({@link Economy}). */
         SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST,
         /** The first of those a player opens in a run, whatever its size: a weapon worth building on. */
-        FIRST_CHEST
+        FIRST_CHEST,
+        /** Also for Tokens: always a weapon, and healing without one. */
+        WEAPON_CHEST, MEDICAL_CHEST
     }
 
     /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
@@ -107,6 +109,19 @@ public final class LootRolls {
      * @param seed   the run's seed mixed with something unique to the source, so a run can be replayed
      */
     public static List<ItemStack> roll(ServerPlayer player, Source source, int grade, long seed) {
+        return roll(player, source, grade, seed, false, null);
+    }
+
+    /**
+     * @param first the player's first chest of the run, one that is no golden one: its weapon is Rare or better. A small one always has a weapon then
+     * @param lean  a sort of weapon that is likelier than usual, or null
+     */
+    public static List<ItemStack> roll(ServerPlayer player, Source source, int grade, long seed, boolean first, WeaponLoot.@Nullable Kind lean) {
+        return WeaponLoot.leaning(lean, () -> roll(player, first && source == Source.SMALL_CHEST ? Source.FIRST_CHEST : source, grade, seed, first ? Source.FIRST_CHEST : source));
+    }
+
+    /** @param weapons where the weapon comes from: the source itself, or the promise of the first chest */
+    private static List<ItemStack> roll(ServerPlayer player, Source source, int grade, long seed, Source weapons) {
         // Neighbouring seeds must not give neighbouring rolls.
         RandomSource random = RandomSource.create(seed * 0x9E3779B97F4A7C15L ^ (source.ordinal() + 1) * 0xC2B2AE3D27D4EB4FL);
         random.nextLong();
@@ -139,7 +154,8 @@ public final class LootRolls {
                 draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ACCESSORY : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
             }
             case LARGE_CHEST -> {
-                draw(out, used, player, source, better, random, !enough || random.nextInt(100) < LootTuning.LARGE_WEAPON_ENOUGH ? Kind.WEAPON : Kind.ITEM);
+                boolean weapon = weapons == Source.FIRST_CHEST || !enough || random.nextInt(100) < LootTuning.LARGE_WEAPON_ENOUGH;
+                draw(out, used, player, weapon ? weapons : source, better, random, weapon ? Kind.WEAPON : Kind.ITEM);
                 draw(out, used, player, source, better, random, Kind.ITEM);
                 draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ACCESSORY : Kind.CONSUMABLE);
             }
@@ -148,6 +164,17 @@ public final class LootRolls {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM);
                 draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM);
                 draw(out, used, player, source, MAX_GRADE, random, Kind.HEART);
+            }
+            case WEAPON_CHEST -> {
+                draw(out, used, player, weapons, better, random, Kind.WEAPON);
+                draw(out, used, player, source, better, random, Kind.ACCESSORY);
+            }
+            case MEDICAL_CHEST -> {
+                draw(out, used, player, source, t, random, Kind.HEALING);
+                // A stack of it: that is what this chest is for.
+                if (!out.isEmpty()) out.get(0).setCount(out.get(0).getCount() * LootTuning.MEDICAL_STACK);
+                draw(out, used, player, source, t, random, Kind.CONSUMABLE);
+                if (random.nextInt(100) < LootTuning.MEDICAL_HEART) draw(out, used, player, source, t, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
             case EXAM -> {
