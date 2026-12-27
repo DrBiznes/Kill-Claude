@@ -11,8 +11,10 @@ import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
+import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,7 +40,10 @@ public final class MenuMusic {
     private static long lastFed;
     private static @Nullable SoundInstance track;
 
-    static void init() {
+    static void init(IEventBus modBus) {
+        OneSong.init();
+        // Another sound device, like headphones plugged in, silences everything. That is not the end of the first song: play it again.
+        modBus.addListener((SoundEngineLoadEvent event) -> started = false);
         NeoForge.EVENT_BUS.addListener(MenuMusic::onSelect);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre event) -> feed());
     }

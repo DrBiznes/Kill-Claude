@@ -13,6 +13,7 @@
     "client.ChatComponentMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
+    "client.StoppedSongMixin",
     "client.WindowTitleMixin",
     "client.map.DioramaClientMixin",
     "client.map.MapSessionMixin",

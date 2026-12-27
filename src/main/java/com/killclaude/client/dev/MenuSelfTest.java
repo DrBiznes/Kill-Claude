@@ -55,6 +55,7 @@ public final class MenuSelfTest {
 
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.menuSelfTest")) return;
+        MusicCheck.init();
         script();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
@@ -64,7 +65,22 @@ public final class MenuSelfTest {
         step("menu", MenuSelfTest::atMenu, 40, () -> {
             shot("menu_before");
             playing(MenuMusic.BEFORE);
+            // What the game does when headphones are plugged in.
+            mc.getSoundManager().reload();
         });
+        step("another sound device", MenuSelfTest::atMenu, 100, () -> {
+            playing(MenuMusic.BEFORE);
+            mc.getSoundManager().reload();
+        });
+        step("and back", MenuSelfTest::atMenu, 100, () -> {
+            playing(MenuMusic.BEFORE);
+            // A song that is told to stop before it has begun.
+            for (int i = 0; i < 6; i++) {
+                mc.getMusicManager().stopPlaying();
+                mc.getMusicManager().startPlaying(MenuMusic.BEFORE);
+            }
+        });
+        step("after a stumble", MenuSelfTest::atMenu, 60, () -> check(MusicCheck.playing().size() == 1, "songs on the menu: " + MusicCheck.playing()));
         step("join", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.join"));
         step("join screen", () -> mc.screen != null && !atMenu(), 10, () -> {
             shot("join");
@@ -198,7 +214,17 @@ public final class MenuSelfTest {
         return mc.player != null && playing && mc.hasSingleplayerServer();
     }
 
+    private static boolean clash;
+
+    /** Never two songs at once, wherever we are. */
+    private static void listen() {
+        var songs = MusicCheck.playing();
+        if (songs.size() > 1 && !clash) check(false, "songs on top of each other at '" + (STEPS.isEmpty() ? "the end" : STEPS.peek().name()) + "': " + songs);
+        clash = songs.size() > 1;
+    }
+
     private static void tick() {
+        listen();
         Step step = STEPS.peek();
         if (step == null) return;
         if (!step.until().getAsBoolean()) {
@@ -218,6 +244,7 @@ public final class MenuSelfTest {
 
     private static void finish() {
         STEPS.clear();
+        KillClaude.LOGGER.info("[menuTest] at most {} song at once", MusicCheck.most());
         KillClaude.LOGGER.info("[menuTest] {}", failed ? "FAIL" : "PASS");
         Minecraft.getInstance().stop();
     }
