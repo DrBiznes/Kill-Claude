@@ -108,7 +108,8 @@ public final class Homestead {
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge",
+            "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -151,6 +152,9 @@ public final class Homestead {
         HubStudy.build(site, before);
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
+        HubOldTown.build(site, land);
+        HubRedBridge.build(site, land, before);
+        HubOddments.build(site, before);
         HubTubes.build(site, land, before);
         HubPeople.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
@@ -298,7 +302,7 @@ public final class Homestead {
     }
 
     /** The nearest dry, level spot next to a road and not on it. */
-    private static int[] beside(Sculpt s, Land land, int x, int z) {
+    static int[] beside(Sculpt s, Land land, int x, int z) {
         for (int r = 0; r < 7; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -345,9 +349,12 @@ public final class Homestead {
         }
     }
 
+    /** Houses you should see from the lane, over whatever crowns stand round them. */
+    private static final java.util.Set<String> TALL = java.util.Set.of("sonnet_37", "opus_4");
+
     /** Off every plot and out of the way of the tubes. */
     private static boolean clear(int x, int y, int z) {
-        for (Plot p : PLOTS) if (Math.hypot(x - p.x(), z - p.z()) < p.radius() + 5) return false;
+        for (Plot p : PLOTS) if (Math.hypot(x - p.x(), z - p.z()) < p.radius() + (TALL.contains(p.id()) ? 10 : 5)) return false;
         for (List<Vec3> tube : TUBES) {
             for (int i = 0; i + 1 < tube.size(); i++) {
                 Vec3 a = tube.get(i), b = tube.get(i + 1);
