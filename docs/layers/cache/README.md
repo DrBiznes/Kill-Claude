@@ -1,6 +1,6 @@
 # Layer 2: The Cache
 
-**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in [NEW_WORLD](../NEW_WORLD.md) §3 and here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"sunken treasure but i can breathe."* Claude built the bottom of the sea with the treasure on it, and then had to put the sea somewhere. It comes and goes.
@@ -307,7 +307,7 @@ It belongs to "Add new enemies for the next layers". Until it is there, a Token 
 | Model | For | Until then |
 |---|---|---|
 | The Figurehead, The Siphon, The Magpie, The Angler | Branch bosses | The boss frame's stand-in |
-| The Collector | Final boss | The waves of `Battle.exam` |
+| The Collector | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
 | Evictor | Enemy | §8 |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
@@ -344,12 +344,12 @@ Something else needed? OTHER_AGENTS §4.
 
 ## 12. Order of work
 
-One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
+How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
 1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. **Stop here until james has tried them.**
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. **Stop until james has seen it.**
 3. The shaft for the bell, its three stops and the grotto.
-4. The main area: chest, lock, entrances, shop, food, shrines, secrets. Then a robot crosses it with three waves as a finale.
+4. The main area: chest, lock, entrances, shop, food, shrines, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
 5. Finders Keepers, whole. Then the Pump House, Sonar, the Wreck, each with its boss. The Wreck last: it is three rooms for each room.
 6. The chest opens. Claude's Collector moves in.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
@@ -359,8 +359,8 @@ One part, one pull request (OTHER_AGENTS §3). Each ends with something to look 
 ## 13. What has to happen before this is final
 
 - [ ] The Sandbox is whole, and james has played it in the big playtest.
-- [ ] That feedback is in this page.
-- [ ] The names of classes and lines of code that The Sandbox settled are in §12.
+- [ ] That feedback is in NEW_WORLD §3, and this page is changed where it matters.
+- [ ] NEW_WORLD §1 still matches the code.
 - [ ] james has said yes or no to the branches in §7.
 
 **Not tried by anybody:** all of it. The plan was only checked for places that overlap. Open: whether 15,000 blocks of water can move without a stutter, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.

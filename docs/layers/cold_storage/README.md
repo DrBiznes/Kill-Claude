@@ -1,6 +1,6 @@
 # Layer 2: Cold Storage
 
-**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in [NEW_WORLD](../NEW_WORLD.md) §3 and here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"snow day. forever."* Claude took it at its word: it is always the evening of a snow day, nothing ever thaws, and a ship that only came to have a look got stuck.
@@ -293,7 +293,7 @@ They belong to "Add new enemies for the next layers". Until they are there, a Sc
 | Model | For | Until then |
 |---|---|---|
 | The Skater, The Concierge, The Goalkeeper, The Boiler | Branch bosses | The boss frame's stand-in |
-| The Thermostat | Final boss | The waves of `Battle.exam` |
+| The Thermostat | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
 | Drift, Cold Start | Enemies | §7 |
 | The sled | §5 | Plain blocks, as the yacht |
 | The globe's key | 4a. 2 high, turns, shows when it is ready | A lever on a post |
@@ -330,12 +330,12 @@ Curling stones, chandeliers and floes are blocks. Something else needed? OTHER_A
 
 ## 12. Order of work
 
-One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
+How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? **Stop here until james has tried it.**
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above. **Stop until james has seen it.**
 3. The sled run's points, checked with `Rut`, on the land.
-4. The main area: ship, entrances, shop, hut, shrines, monument, secrets. Then a robot crosses it with three waves as a finale.
+4. The main area: ship, entrances, shop, hut, shrines, monument, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
 5. The Rink, whole. Then Thaw, the Snow Globe, the Ice Hotel, each with its boss.
 6. The ice breaks. Claude's Thermostat moves in.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
@@ -345,8 +345,8 @@ One part, one pull request (OTHER_AGENTS §3). Each ends with something to look 
 ## 13. What has to happen before this is final
 
 - [ ] The Sandbox is whole, and james has played it in the big playtest.
-- [ ] That feedback is in this page.
-- [ ] The names of classes and lines of code that The Sandbox settled are in §12.
+- [ ] That feedback is in NEW_WORLD §3, and this page is changed where it matters.
+- [ ] NEW_WORLD §1 still matches the code.
 - [ ] james has said yes or no to the branches in §4.
 
 **Not tried by anybody:** all of it. The plan was only checked for places that overlap. Open: how far enemies may slide before a fight falls apart, whether stages of drifts can rise under players without a stutter, and how a falling chandelier breaks a floor cleanly.
