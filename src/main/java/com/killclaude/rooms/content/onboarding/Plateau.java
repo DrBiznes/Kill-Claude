@@ -453,6 +453,12 @@ public final class Plateau {
         site.examSpawns.add(turret(-22, ARENA + 4, 0));
         site.examTrigger = box(-27, ARENA + 1, -27, 27, ARENA + 10, 27);
         site.examFloor = new Site.ExamFloor(new Vec3(0.5, ARENA + 1, 0.5), 20, false, null);
+        // The monument's pillar draws up its foot, so the middle of the floor is free for the fight.
+        site.stage("pillar_up", o -> o.fill(Sdf.cylinder(0, 0, 5.5, ARENA + 1, ARENA + 11), Mix.of(Blocks.AIR)));
+        site.onExamStart = live -> {
+            live.stage("pillar_up");
+            live.sound(new BlockPos(0, ARENA + 8, 0), net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, 3f, 0.5f);
+        };
         // Down by mistake: a gust back up beside the south bridge.
         s.box(-1, ARENA, 22, 0, ARENA, 23, Blocks.CHISELED_TUFF);
 

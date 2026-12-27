@@ -788,7 +788,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         }
         if (ticks == HELLO) {
             for (Player player : level().players()) {
-                if (!player.isSpectator() && distanceToSqr(player) < 80 * 80) arena().say(Component.translatable("killclaude.boss.tutorial.hello", player.getDisplayName()));
+                if (!player.isSpectator() && distanceToSqr(player) < 80 * 80) player.sendSystemMessage(Component.translatable("killclaude.boss.tutorial.hello", player.getDisplayName()));
             }
         }
     }

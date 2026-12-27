@@ -533,7 +533,7 @@
   "killclaude.boss.tutorial.lie.pointer": "TIP: Stand very still!",
   "killclaude.boss.tutorial.lie.questions": "TIP: Catch as many as you can!",
   "killclaude.boss.tutorial.lie.charge": "TIP: It will stop for you!",
-  "killclaude.boss.tutorial.hello": "The Tutorial: Hello, %s! Welcome. You already know what to do.",
+  "killclaude.boss.tutorial.hello": "[The Tutorial] Hello, %s! Welcome. You already know what to do.",
   "entity.killclaude.high_striker": "The High Striker",
   "killclaude.boss.high_striker.sub": "It taught people to try something scary",
   "killclaude.boss.high_striker.enter": "The High Striker! It used to ring for everybody, even the ones who only tapped it.",
