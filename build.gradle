@@ -278,7 +278,8 @@ tasks.register('roomSim') {
 
 // The menu robot tests a first launch, so it starts without saves.
 tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
-    doFirst { delete 'build/selftest/menu/saves' }
+    def saves = file('build/selftest/menu/saves')
+    doFirst { saves.deleteDir() }
 }
 
 tasks.withType(JavaCompile).configureEach {
