@@ -48,20 +48,26 @@ final class TubeMesh {
     }
 
     final List<Piece> pieces = new ArrayList<>();
-    final List<TubePath> pipes = new ArrayList<>();
+    final List<TubePath> pipes = new ArrayList<>(), chutes = new ArrayList<>();
     private int bands;
 
     TubeMesh(TubeNet net) {
         for (TubeNet.Line line : net.lines()) {
             TubePath pipe = TubePath.pipe(net, line);
             pipes.add(pipe);
-            pipe(pipe);
+            pipe(pipe, R, TubeStation.posts(pipe), TubeNet.BALL);
+        }
+        for (TubeNet.Chute chute : net.chutes()) {
+            TubePath pipe = TubePath.chute(net, chute);
+            chutes.add(pipe);
+            pipe(pipe, TubeNet.THIN, new double[0], 0);
         }
         for (TubeNet.Stop stop : net.stops()) station(stop);
     }
 
-    private void pipe(TubePath pipe) {
-        double from = TubeNet.BALL, to = pipe.length - TubeNet.BALL;
+    /** @param ball how much of its far end is inside a ball; the near end always is */
+    private void pipe(TubePath pipe, double r, double[] posts, double ball) {
+        double from = TubeNet.BALL, to = pipe.length - ball;
         int n = Math.max(2, (int) Math.round((to - from) / PANE));
         List<Frame> frames = new ArrayList<>();
         Vec3 up = null;
@@ -71,23 +77,22 @@ final class TubeMesh {
             up = upright(way, up);
             frames.add(new Frame(pipe.at(at), way, up));
         }
-        double[] posts = TubeStation.posts(pipe);
         int perBand = (int) Math.round(BANDS / PANE);
         for (int a = 0; a < n; a += PANES_IN_PIECE) {
             int b = Math.min(n, a + PANES_IN_PIECE);
             List<Part> glass = new ArrayList<>(), copper = new ArrayList<>();
             for (int i = a; i < b; i++) {
-                glass.add(new Part(frames.get(i).at, ring(frames.get(i), R, frames.get(i + 1), R, null), -1));
-                if (i % perBand == 0 && i > 0) copper.add(band(frames.get(i), 0.22, R + 0.12, bands++));
+                glass.add(new Part(frames.get(i).at, ring(frames.get(i), r, frames.get(i + 1), r, null), -1));
+                if (i % perBand == 0 && i > 0) copper.add(band(frames.get(i), 0.22, r + 0.12, r, bands++));
             }
-            if (a == 0) copper.add(band(frames.get(0), 0.3, R + 0.25, -1));
-            if (b == n) copper.add(band(frames.get(n), 0.3, R + 0.25, -1));
+            if (a == 0) copper.add(band(frames.get(0), 0.3, r + r * 0.2, r, -1));
+            if (b == n) copper.add(band(frames.get(n), 0.3, r + r * 0.2, r, -1));
             double low = from + (to - from) * a / n, high = from + (to - from) * b / n;
             for (double post : posts) {
                 if (post < low || post >= high) continue;
                 Frame frame = frames.get((int) Math.round((post - from) / (to - from) * n));
                 Vec3 way = pipe.direction(post);
-                copper.add(band(new Frame(pipe.at(post), way, upright(way, frame.up)), 0.4, R + 0.16, -1));
+                copper.add(band(new Frame(pipe.at(post), way, upright(way, frame.up)), 0.4, r + 0.16, r, -1));
                 copper.add(foot(pipe.at(post)));
             }
             add(glass, copper);
@@ -121,7 +126,7 @@ final class TubeMesh {
         copper.add(new Part(ball, ring(new Frame(ball.add(0, Math.sin(2 * step) * r, 0), up, side), Math.cos(2 * step) * r + 0.1, new Frame(ball.add(0, r + 0.1, 0), up, side), 0.35, Tile.COPPER), -1));
         copper.add(new Part(ball, ring(new Frame(ball.add(0, r + 0.1, 0), up, side), 0.35, new Frame(ball.add(0, r + 0.9, 0), up, side), 0.05, Tile.DARK), -1));
         copper.add(new Part(ball, band(new Frame(ball, up, side), 0.14, r + 0.08, r - 0.08, Tile.COPPER), -1));
-        copper.add(band(new Frame(ball.add(0, -Math.sin(2 * step) * r, 0), up, side), 0.25, Math.cos(2 * step) * r + 0.15, -1));
+        copper.add(band(new Frame(ball.add(0, -Math.sin(2 * step) * r, 0), up, side), 0.25, Math.cos(2 * step) * r + 0.15, R, -1));
 
         // The pipe down to the pad, and its mouth.
         double from = stop.feet().y + TubeNet.MOUTH + 0.7, to = ball.y - Math.sin(2 * step) * r;
@@ -129,20 +134,20 @@ final class TubeMesh {
         for (int i = 0; i < n; i++) {
             Frame a = new Frame(new Vec3(ball.x, from + (to - from) * i / n, ball.z), up, side), b = new Frame(new Vec3(ball.x, from + (to - from) * (i + 1) / n, ball.z), up, side);
             glass.add(new Part(a.at, ring(a, R, b, R, null), -1));
-            if (i > 0 && i % 4 == 0) copper.add(band(a, 0.22, R + 0.12, -1));
+            if (i > 0 && i % 4 == 0) copper.add(band(a, 0.22, R + 0.12, R, -1));
         }
         Vec3 mouth = stop.feet().add(0, TubeNet.MOUTH, 0);
         Frame lip = new Frame(mouth, up, side), neck = new Frame(mouth.add(0, 0.7, 0), up, side);
         List<Face> bell = new ArrayList<>(ring(lip, R + 0.45, neck, R + 0.05, Tile.COPPER));
         copper.add(new Part(mouth, bell, -1));
-        copper.add(band(new Frame(mouth, up, side), 0.12, R + 0.52, -1));
-        copper.add(band(neck, 0.18, R + 0.15, -1));
+        copper.add(band(new Frame(mouth, up, side), 0.12, R + 0.52, R + 0.35, -1));
+        copper.add(band(neck, 0.18, R + 0.15, R, -1));
         add(glass, copper);
     }
 
     /** A copper ring round a pipe: its outside and its two edges. */
-    static Part band(Frame at, double half, double r, int rattle) {
-        return new Part(at.at, band(at, half, r, R - 0.02, Tile.COPPER), rattle);
+    private static Part band(Frame at, double half, double r, double glass, int rattle) {
+        return new Part(at.at, band(at, half, r, glass - 0.02, Tile.COPPER), rattle);
     }
 
     static List<Face> band(Frame at, double half, double r, double inner, Tile tile) {

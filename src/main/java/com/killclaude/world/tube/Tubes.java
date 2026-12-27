@@ -101,7 +101,7 @@ public final class Tubes {
     }
 
     /** Sends a player on their way at once. @return false if no tube leads there */
-    static boolean send(ServerPlayer player, TubeNet net, int from, int to) {
+    public static boolean send(ServerPlayer player, TubeNet net, int from, int to) {
         List<Integer> route = net.route(from, to);
         if (route.size() < 2 || TubeRideEntity.launch(player, net, route) == null) return false;
         forget(player.getUUID());

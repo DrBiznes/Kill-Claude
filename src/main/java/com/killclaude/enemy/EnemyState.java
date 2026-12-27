@@ -22,7 +22,7 @@ public enum EnemyState {
     OPEN,
     /** Bosses: caught, on the way down. */
     YANKED,
-    /** Bosses: down, and everything hurts it. */
+    /** Bosses: down, and everything hurts it. Scraper: dazed by a wall. */
     STUNNED,
     /** Bosses: a round is lost and a piece comes off. */
     BREAKING,

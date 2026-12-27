@@ -40,9 +40,10 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 - Nobody waits for you, and your things are kept.
 - You come back at once, or as a ghost until the fight is over if one is going.
 - **Dropping out never beats dying** (**Claude's call**): who was a ghost comes back as a ghost, and who dropped out of a fight with less than a third of their health counts as dead, as long as somebody else still stands.
-- If the last one alive drops out, the run waits 45 seconds for them. Then it is over. Once saving is built, the party goes back to before the branch instead, the same as when the host quits (not built).
+- If the last one alive drops out, the run waits 45 seconds for them. Then the party goes back to the last save, which is before the branch, the same as when the host quits. That was a lost connection and no defeat.
 
 **Saving** (**Decided**): the main area saves as you go. Quitting in a branch, a shrine fight or the finale goes back to just before it. That someone can quit a losing fight and do the branch again is allowed.
+You come back through the hub's gate, everyone together, or with Continue on the main menu. Asking the host Claude again throws the old run away, and only whoever hosts can do that.
 
 ## What it means for a branch
 

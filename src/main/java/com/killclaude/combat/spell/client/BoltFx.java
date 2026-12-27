@@ -5,6 +5,7 @@ import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
 import com.killclaude.combat.spell.client.FxCanvas.Palette;
 import com.killclaude.net.SpellFxPayload.School;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,7 +34,13 @@ final class BoltFx {
         return hand == null ? at : hand.lerp(at, age / FROM_HAND);
     }
 
+    /** One that no hand threw (the Ensemble) flies past the player's head. That close it would be all they see. */
+    private static boolean inTheFace(SpellBoltEntity bolt, Vec3 at) {
+        return bolt.casterId() < 0 && at.distanceTo(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 2.5;
+    }
+
     static void tick(SpellBoltEntity bolt) {
+        if (inTheFace(bolt, at(bolt, 1))) return;
         Palette c = palette(bolt);
         Vec3 at = at(bolt, 1);
         Vec3 back = bolt.getDeltaMovement().scale(-0.12);
@@ -53,6 +60,7 @@ final class BoltFx {
     }
 
     static void draw(FxCanvas g, SpellBoltEntity bolt, float partial) {
+        if (inTheFace(bolt, at(bolt, partial))) return;
         // Slim while it leaves your own hand, full size a few blocks out.
         double k = Mth.clamp(at(bolt, partial).distanceTo(g.eye) / 6 - 0.05, 0.12, 1);
         Palette c = palette(bolt);

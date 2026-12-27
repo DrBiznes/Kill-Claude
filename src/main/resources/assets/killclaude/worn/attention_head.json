@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/attention_head",
+  "places": [
+    {"bone": "body", "at": [11, 9.3, 0]}
+  ]
+}

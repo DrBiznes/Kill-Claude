@@ -15,11 +15,13 @@ import net.minecraft.world.phys.Vec3;
  * @param home  the stop all request cards go to, and where somebody goes who picks no address
  * @param wrong the version of the hub where something is slightly off: a card goes the wrong way, a ring rattles
  */
-public record TubeNet(String id, List<Stop> stops, List<Line> lines, int home, boolean wrong) {
+public record TubeNet(String id, List<Stop> stops, List<Line> lines, List<Chute> chutes, int home, boolean wrong) {
     /** Outside of the glass. */
     public static final double RADIUS = 1.3;
     /** From a station's floor up to the open end of its pipe. */
     public static final double MOUTH = 3;
+    /** The same for a {@link Chute}. */
+    public static final double THIN = 0.5;
     /** Half the size of the glass ball where the pipes of a station meet. Riders turn the corner inside it. */
     public static final double BALL = 2.6;
 
@@ -50,14 +52,23 @@ public record TubeNet(String id, List<Stop> stops, List<Line> lines, int home, b
         }
     }
 
+    /** A thin pipe for cards alone, from the ball over a stop to an open {@code end}. */
+    public record Chute(int from, List<Vec3> bends, Vec3 end) {
+        public Chute {
+            bends = List.copyOf(bends);
+        }
+    }
+
     public TubeNet {
+        chutes = List.copyOf(chutes);
         stops = List.copyOf(stops);
         lines = List.copyOf(lines);
     }
 
     public TubeNet moved(Vec3 by) {
         return new TubeNet(id, stops.stream().map(s -> new Stop(s.id, s.feet.add(by), s.top + by.y, s.faces)).toList(),
-                lines.stream().map(l -> new Line(l.from, l.to, l.bends.stream().map(p -> p.add(by)).toList())).toList(), home, wrong);
+                lines.stream().map(l -> new Line(l.from, l.to, l.bends.stream().map(p -> p.add(by)).toList())).toList(),
+                chutes.stream().map(c -> new Chute(c.from, c.bends.stream().map(p -> p.add(by)).toList(), c.end.add(by))).toList(), home, wrong);
     }
 
     /** The stops on the way from one to another, both included. Empty if no pipe leads there. */

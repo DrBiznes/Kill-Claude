@@ -4,6 +4,8 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
+import com.killclaude.enemy.Asks;
+import com.killclaude.enemy.Tag;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -144,14 +146,14 @@ public final class LoadTest {
             s.box(x - 2, 3, 108, x + 2, 3, 112, s.look.rim);
             s.box(x - 1, 3, 109, x + 1, 3, 111, s.look.floor);
         }
-        site.fights.add(new Site.Fight("ferry", box(-3, 4, 103, 3, 9, 118), List.of(), List.of(), List.of(air(-10, 5, 110), air(10, 5, 110)), 6, 1, false, null, null));
+        site.fights.add(new Site.Fight("ferry", box(-3, 4, 103, 3, 9, 118), List.of(), List.of(), List.of(air(-10, 5, 110), air(10, 5, 110)), 6, 1, false, null, null)
+                .wave(Asks.two(Tag.FLYING, Tag.TELEPORTS)));
         Props.slungLoad(s, 9, 14, 110);
         Props.barrels(s, -12, 4, 129, Direction.EAST);
     }
 
     private static void press(LiveSite live) {
-        int down = live.facts().add("progress", "plates", 1);
-        if (down == 3) live.openDoor("exam_out");
+        if (List.of("plate_floor", "plate_low", "plate_high").stream().allMatch(id -> live.facts().has("plate", id))) live.openDoor("exam_out");
     }
 
     private static void exam(Site site, Sculpt s) {

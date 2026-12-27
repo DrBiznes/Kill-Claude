@@ -1,14 +1,15 @@
 package com.killclaude.director;
 
-import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.combat.Combat;
-import com.killclaude.combat.Stat;
-import com.killclaude.combat.StatSheet;
+import com.killclaude.enemy.Asks;
+import com.killclaude.enemy.Cast;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.Tag;
+import com.killclaude.enemy.mod.Modifier;
+import com.killclaude.enemy.mod.Modifiers;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.Mode;
 import com.killclaude.rooms.level.Site.Spawn;
@@ -20,11 +21,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -40,7 +40,6 @@ import org.jetbrains.annotations.Nullable;
  * when the last one is nearly dead, a little later if the party is hurting. Owns its enemies.
  */
 public final class Battle implements Encounter {
-    private static final ResourceLocation ELITE = KcIds.id("elite");
     private static final double MIN_DISTANCE = 7;
     /** A spot is marked this long before something appears on it. */
     private static final int WARNING = 14;
@@ -49,17 +48,20 @@ public final class Battle implements Encounter {
     /** Chunks this near a player should be awake. */
     private static final double SHOULD_BE_AWAKE = 64;
 
-    /** The layer whose enemies come. There is only the one so far. */
-    private static final int LAYER = 1;
     private static final int MOST_PER_WAVE = 14;
 
-    private record Order(Enemy<?> enemy, boolean elite) {}
+    private record Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier) {}
 
     private record Pending(Order order, Vec3 at, int due) {}
 
     private final ServerLevel level;
     private final Site site;
     private final List<Spawn> spawns;
+    private final Asks asks;
+    private final Cast cast;
+    /** Everyone who may come to this fight. */
+    private final List<Enemy<?>> allowed;
+    private final boolean canHaveFodder;
     private final List<List<Order>> waves = new ArrayList<>();
     private final Random random;
     /** Every enemy's health is multiplied by this. */
@@ -81,10 +83,14 @@ public final class Battle implements Encounter {
     private int waveStarted;
     private final Vec3 centre;
 
-    private Battle(ServerLevel level, Site site, List<Spawn> spawns, double difficulty, long seed) {
+    private Battle(ServerLevel level, Site site, Site.Fight fight, double difficulty, Cast cast, long seed) {
         this.level = level;
         this.site = site;
-        this.spawns = spawns;
+        this.spawns = fight.spawns();
+        this.asks = fight.asks();
+        this.cast = cast;
+        this.allowed = allowed();
+        this.canHaveFodder = allowed.stream().anyMatch(e -> e.has(Tag.FODDER));
         this.random = new Random(seed);
         this.health = Economy.health(difficulty);
         Vec3 sum = Vec3.ZERO;
@@ -95,18 +101,25 @@ public final class Battle implements Encounter {
     /**
      * @param party      how many players are in it; each one after the first adds 60%
      * @param difficulty the run's, from 1 up: more enemies, and tougher ones
+     * @param cast       who is about on this layer of the run
      */
-    public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, long seed) {
-        Battle battle = new Battle(level, site, fight.spawns(), difficulty, seed);
+    public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, Cast cast, long seed) {
+        Battle battle = new Battle(level, site, fight, difficulty, cast, seed);
+        double grown = (1 + 0.6 * (party - 1)) * difficulty;
         double budget = fight.budget() * (1 + 0.6 * (party - 1)) * difficulty;
         double share = 0;
         for (int i = 1; i <= fight.waves(); i++) share += 1 + 0.35 * i;
         for (int i = 1; i <= fight.waves(); i++) {
-            List<Order> orders = battle.buy(budget * (1 + 0.35 * i) / share);
+            List<Order> orders = battle.buy(budget * (1 + 0.35 * i) / share, fight.asks().of(i - 1), grown);
             if (i == fight.waves() && fight.elite()) orders.add(battle.elite());
             battle.waves.add(orders);
         }
         return battle;
+    }
+
+    /** On layer 1, with everyone it has. */
+    public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, long seed) {
+        return of(level, site, fight, party, difficulty, Cast.everyone(1), seed);
     }
 
     private boolean has(Mode mode) {
@@ -126,32 +139,154 @@ public final class Battle implements Encounter {
         return marker(enemy.has(Tag.FLYING) ? Tag.FLYING : enemy.has(Tag.FIXED) ? Tag.FIXED : Tag.GROUND);
     }
 
-    private Order elite() {
-        Tag place = has(Tag.GROUND) && (random.nextBoolean() || !has(Tag.FLYING)) ? Tag.GROUND : has(Tag.FLYING) ? Tag.FLYING : Tag.FIXED;
-        return new Order(one(EnemyEntities.forSale().stream().filter(e -> e.fromLayer() <= LAYER && e.has(place)).toList()), true);
+    // ---- What it brings (docs/ENEMIES.md §2 and §3)
+
+    private static final int MOST_KINDS = 3, MOST_FODDER_KINDS = 2;
+
+    /** What is bought for one wave so far. */
+    private final class Wave {
+        final List<Order> orders = new ArrayList<>();
+        final Map<Enemy<?>, Integer> bought = new HashMap<>();
+        /** The one kind in it that the party meets for the first time. */
+        @Nullable Enemy<?> newcomer;
+
+        void add(Enemy<?> enemy) {
+            if (!cast.hasMet(enemy)) newcomer = enemy;
+            bought.merge(enemy, 1, Integer::sum);
+            orders.add(new Order(enemy, false, null));
+        }
+
+        int count(Enemy<?> enemy) {
+            return bought.getOrDefault(enemy, 0);
+        }
+
+        boolean hasFodder() {
+            return bought.keySet().stream().anyMatch(e -> e.has(Tag.FODDER));
+        }
+
+        /** Few kinds at a time, with a place kept for fodder, and never two new ones: otherwise nobody learns what hit them. */
+        boolean suits(Enemy<?> enemy) {
+            if (count(enemy) > 0) return true;
+            if (enemy.has(Tag.FODDER) && bought.keySet().stream().filter(e -> e.has(Tag.FODDER)).count() >= MOST_FODDER_KINDS) return false;
+            int most = enemy.has(Tag.FODDER) || !canHaveFodder || hasFodder() ? MOST_KINDS : MOST_KINDS - 1;
+            return bought.size() < most && (newcomer == null || cast.hasMet(enemy));
+        }
+
+        /** Whether one more may come. A kind nobody has met comes in a small group. */
+        boolean room(Enemy<?> enemy) {
+            int most = cast.hasMet(enemy) ? enemy.perWave() : Math.min(enemy.perWave(), enemy.has(Tag.FODDER) ? 3 : 1);
+            return count(enemy) < most;
+        }
     }
 
-    private List<Order> buy(double budget) {
-        List<Order> out = new ArrayList<>();
-        Map<Enemy<?>, Integer> bought = new HashMap<>();
+    /** Everyone who may come: the layer's cast, or those the fight names, if the room has a marker for them. */
+    private List<Enemy<?>> allowed() {
+        List<Enemy<?>> from = asks.only().isEmpty() ? cast.members() : EnemyEntities.forSale().stream().filter(e -> asks.only().contains(e.id().getPath())).toList();
+        List<Enemy<?>> out = narrow(from);
+        // The cast has nobody for this room: anyone the layer knows.
+        if (out.isEmpty()) out = narrow(EnemyEntities.forSale().stream().filter(e -> e.fromLayer() <= cast.layer()).toList());
+        return out.isEmpty() ? List.of(EnemyEntities.SPINNER) : out;
+    }
+
+    private List<Enemy<?>> narrow(List<Enemy<?>> from) {
+        return from.stream().filter(e -> has(marker(e)) && asks.without().stream().noneMatch(e::has)).toList();
+    }
+
+    private Order elite() {
+        Tag place = has(Tag.GROUND) && (random.nextBoolean() || !has(Tag.FLYING)) ? Tag.GROUND : has(Tag.FLYING) ? Tag.FLYING : Tag.FIXED;
+        List<Enemy<?>> can = allowed.stream().filter(e -> !e.has(Tag.NO_MODIFIER) && cast.hasMet(e)).toList();
+        List<Enemy<?>> there = can.stream().filter(e -> e.has(place)).toList();
+        return new Order(one(there.isEmpty() ? can.isEmpty() ? allowed : can : there), true, null);
+    }
+
+    /** One wave: what the fight asks for, or a mix. */
+    private List<Order> buy(double budget, List<Asks.Slot> slots, double grown) {
+        Wave wave = new Wave();
         double left = Math.max(1, budget);
-        while (left >= 0.5 && out.size() < MOST_PER_WAVE) {
+        if (slots.isEmpty()) mix(wave, left);
+        else fill(wave, left, slots, grown);
+        if (wave.newcomer != null) cast.meet(wave.newcomer);
+        return dress(wave.orders);
+    }
+
+    private void mix(Wave wave, double budget) {
+        double left = budget;
+        while (left >= 0.5 && wave.orders.size() < MOST_PER_WAVE) {
             double roll = random.nextDouble();
             double most = left;
-            List<Enemy<?>> fits = EnemyEntities.forSale().stream().filter(e -> e.fromLayer() <= LAYER && has(marker(e))).toList();
-            List<Enemy<?>> strong = fits.stream().filter(e -> !e.has(Tag.FODDER) && e.cost() <= most && bought.getOrDefault(e, 0) < e.perWave()).toList();
+            List<Enemy<?>> fits = allowed.stream().filter(wave::suits).toList();
+            List<Enemy<?>> strong = fits.stream().filter(e -> !e.has(Tag.FODDER) && e.cost() <= most && wave.room(e)).toList();
             // Those that stand still are walls you fight around. Strong ones stay fewer than fodder.
             List<Enemy<?>> choice = roll < 0.3 ? strong.stream().filter(e -> e.has(Tag.FIXED)).toList() : List.of();
             if (choice.isEmpty() && roll < 0.65) choice = strong.stream().filter(e -> !e.has(Tag.FIXED)).toList();
-            if (choice.isEmpty()) choice = fits.stream().filter(e -> e.has(Tag.FODDER)).toList();
+            if (choice.isEmpty()) choice = fodder(wave, fits);
             // A room without a marker for fodder takes the cheapest that has one, whatever is left to spend.
-            if (choice.isEmpty()) choice = fits.stream().min(Comparator.comparingInt(Enemy::cost)).<List<Enemy<?>>>map(List::of).orElse(List.of(EnemyEntities.SPINNER));
+            if (choice.isEmpty()) choice = List.of((fits.isEmpty() ? allowed : fits).stream().min(Comparator.comparingInt(Enemy::cost)).orElseThrow());
             Enemy<?> enemy = one(choice);
-            bought.merge(enemy, 1, Integer::sum);
-            out.add(new Order(enemy, false));
+            wave.add(enemy);
             left -= enemy.cost();
         }
-        return out;
+    }
+
+    /** Something on the ground first, where there is ground: a wave that is all in the air is no fun with a sword. */
+    private List<Enemy<?>> fodder(Wave wave, List<Enemy<?>> fits) {
+        List<Enemy<?>> all = fits.stream().filter(e -> e.has(Tag.FODDER) && wave.room(e)).toList();
+        List<Enemy<?>> ground = all.stream().filter(e -> e.has(Tag.GROUND)).toList();
+        return ground.isEmpty() || wave.hasFodder() ? all : ground;
+    }
+
+    /** Slots with a number first. Those without one share what is left. */
+    private void fill(Wave wave, double budget, List<Asks.Slot> slots, double grown) {
+        double left = budget;
+        for (Asks.Slot slot : slots) {
+            if (slot.count() == 0) continue;
+            Enemy<?> enemy = matching(wave, slot.tags());
+            int count = Math.max(slot.count(), Math.min(enemy.perWave(), (int) Math.round(slot.count() * grown)));
+            for (int i = 0; i < count; i++) wave.add(enemy);
+            left -= count * enemy.cost();
+        }
+        long open = slots.stream().filter(s -> s.count() == 0).count();
+        for (Asks.Slot slot : slots) {
+            if (slot.count() > 0) continue;
+            Enemy<?> enemy = matching(wave, slot.tags());
+            double share = left / open;
+            do {
+                wave.add(enemy);
+                share -= enemy.cost();
+            } while (share >= enemy.cost() && wave.room(enemy) && wave.orders.size() < MOST_PER_WAVE);
+        }
+    }
+
+    /** Any enemy with these tags. If there is none, first the Extra tags are dropped, then Play, then Weight: the Place last. */
+    private Enemy<?> matching(Wave wave, Set<Tag> tags) {
+        for (Tag.Row keep : new Tag.Row[] {Tag.Row.EXTRA, Tag.Row.PLAY, Tag.Row.WEIGHT, Tag.Row.PLACE}) {
+            List<Tag> still = tags.stream().filter(t -> t.row().compareTo(keep) <= 0).toList();
+            List<Enemy<?>> fits = allowed.stream().filter(e -> e.hasAll(still)).toList();
+            if (fits.isEmpty()) continue;
+            List<Enemy<?>> better = fits.stream().filter(e -> wave.suits(e) && wave.room(e)).toList();
+            return one(better.isEmpty() ? fits : better);
+        }
+        return one(allowed);
+    }
+
+    /** From layer 2: a few of the wave get a modifier, paid for with fodder that stays away. */
+    private List<Order> dress(List<Order> orders) {
+        List<Modifier> modifiers = Modifiers.on(cast.layer());
+        for (int i = 1; i < cast.layer() && !modifiers.isEmpty(); i++) {
+            List<Order> can = orders.stream().filter(o -> o.modifier() == null && !o.enemy().has(Tag.NO_MODIFIER) && cast.hasMet(o.enemy())).toList();
+            if (can.isEmpty()) break;
+            Order chosen = can.get(random.nextInt(can.size()));
+            int price = Modifiers.cost(chosen.enemy().cost()) - chosen.enemy().cost();
+            List<Order> spare = new ArrayList<>(orders.stream().filter(o -> o != chosen && o.modifier() == null && o.enemy().has(Tag.FODDER)).toList());
+            if (spare.stream().mapToInt(o -> o.enemy().cost()).sum() < price) break;
+            while (price > 0) {
+                Order gone = spare.removeLast();
+                orders.removeIf(o -> o == gone);
+                price -= gone.enemy().cost();
+            }
+            orders.replaceAll(o -> o == chosen ? new Order(o.enemy(), false, modifiers.get(random.nextInt(modifiers.size()))) : o);
+        }
+        return orders;
     }
 
     /** Any one of them. Asks the dice only when there is a choice. */
@@ -161,7 +296,7 @@ public final class Battle implements Encounter {
 
     /** What each wave brings, in order: for tests. */
     public List<List<String>> plan() {
-        return waves.stream().map(wave -> wave.stream().map(o -> o.enemy().id().getPath() + (o.elite() ? "*" : "")).toList()).toList();
+        return waves.stream().map(wave -> wave.stream().map(o -> o.enemy().id().getPath() + (o.elite() ? "*" : o.modifier() != null ? "+" + o.modifier().id() : "")).toList()).toList();
     }
 
     @Override
@@ -293,27 +428,12 @@ public final class Battle implements Encounter {
             hp.setBaseValue(hp.getBaseValue() * health);
             living.setHealth(living.getMaxHealth());
         }
-        if (p.order().elite()) makeElite(living);
+        if (p.order().elite()) Modifiers.makeElite(living);
+        else if (p.order().modifier() != null && living instanceof KcEnemyEntity enemy) Modifiers.put(enemy, p.order().modifier());
         if (!level.addFreshEntity(entity)) return;
         alive.add(entity.getUUID());
         lastSeen.put(entity.getUUID(), entity.blockPosition());
-        level.playSound(null, BlockPos.containing(p.at()), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.HOSTILE, 0.7f, p.order().elite() ? 0.5f : 1.3f);
-    }
-
-    /** Bigger, tougher, hits harder, and says so. No new model needed. */
-    public static void makeElite(LivingEntity entity) {
-        var scale = entity.getAttribute(Attributes.SCALE);
-        if (scale != null) scale.setBaseValue(1.6);
-        var health = entity.getAttribute(Attributes.MAX_HEALTH);
-        if (health != null) health.setBaseValue(Math.max(60, health.getBaseValue() * 2.5));
-        var resist = entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-        if (resist != null) resist.setBaseValue(0.6);
-        entity.setHealth(entity.getMaxHealth());
-        Combat.api().stats(entity).setModifier(ELITE, Stat.DAMAGE, StatSheet.Op.MULTIPLY, 1.5);
-        entity.setCustomName(Component.translatable("killclaude.elite", entity.getType().getDescription()));
-        entity.setCustomNameVisible(true);
-        entity.setGlowingTag(true);
-        entity.addTag("kc_elite");
+        level.playSound(null, BlockPos.containing(p.at()), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.HOSTILE, 0.7f, p.order().elite() || p.order().modifier() != null ? 0.5f : 1.3f);
     }
 
     private boolean gone(UUID id, Collection<ServerPlayer> fighters) {

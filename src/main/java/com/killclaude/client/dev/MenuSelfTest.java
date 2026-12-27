@@ -11,6 +11,7 @@ import com.killclaude.client.menu.MenuMusic;
 import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Home;
@@ -130,6 +131,25 @@ public final class MenuSelfTest {
         step("the first hub", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
         });
+        step("a run to leave", MenuSelfTest::inWorld, 20, () -> mc.getSingleplayerServer().execute(() -> {
+            var server = mc.getSingleplayerServer();
+            check(RunManager.start(server, server.getPlayerList().getPlayers(), "plateau", 2L, StartingSet.BLADE) == null, "the run to leave did not start");
+        }));
+        step("in it", () -> inWorld() && RunManager.current() != null, 60, () -> mc.getSingleplayerServer().execute(() -> RunManager.current().hub().facts().mark("test", "been")));
+        // Not by the sign: out of the pause menu, with the game closing behind it.
+        step("been there", MenuSelfTest::inWorld, 10, () -> {});
+        quit("run");
+        step("continue", MenuSelfTest::atMenu, 40, () -> {
+            shot("menu_continue");
+            press("killclaude.menu.continue");
+        });
+        step("back in the run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> mc.getSingleplayerServer().execute(() -> {
+            Run run = RunManager.current();
+            check(run.seed() == 2 && run.hub().facts().has("test", "been"), "Continue led to another run");
+            check(!mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().getInventory().isEmpty(), "came back with nothing");
+            RunManager.quit();
+        }));
+        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 40, () -> {});
         winARun("in the game");
         step("the second hub", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB, 20, () -> check(
                 mc.level.getBlockState(Levels.get("hub").join().world(HubPlan.DEV_RETURN)).isAir(), "the game's hub has the way to the playground"));

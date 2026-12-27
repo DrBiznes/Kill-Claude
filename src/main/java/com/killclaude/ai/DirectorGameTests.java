@@ -140,9 +140,37 @@ public final class DirectorGameTests {
         helper.assertTrue(!purse.ready(tick), "more plays than there are");
         // Leaving a run and coming back gives him nothing new.
         com.google.gson.Gson gson = new com.google.gson.Gson();
-        purse = new Purse(gson.fromJson(gson.toJson(purse.saved()), Purse.Saved.class));
+        purse = new Purse(gson.fromJson(gson.toJson(purse.saved(false)), Purse.State.class));
         helper.assertTrue(purse.left() == 0 && purse.hand.equals(Card.deal(5)), "a saved run dealt him new cards");
         helper.assertTrue(purse.affords("P1", 7) && !purse.affords("P1", 8) && purse.affords("P2", 35) && !purse.affords("P2", 36), "the Token limit");
+        helper.succeed();
+    }
+
+    /** What he has seen, what he has left and a bet somebody took survive a saved run. A note nobody answered was never there. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void directorComesBackTheSame(GameTestHelper helper) {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        var ann = new java.util.UUID(1, 2);
+        var kills = new java.util.EnumMap<com.killclaude.combat.DamageEvent.Kind, Integer>(com.killclaude.combat.DamageEvent.Kind.class);
+        kills.put(com.killclaude.combat.DamageEvent.Kind.RANGED, 7);
+        Watcher.State seen = new Watcher.State(List.of(new Watcher.Person(ann, "P1", "Ann", kills, 3, 7, 1, 2, 1, true, false, Set.of("c7"))), Set.of("greenhouse"),
+                List.of(new Happening(5, Happening.Kind.ARRIVED, "P1", "", ""), new Happening(900, Happening.Kind.WOOL, "", "greenhouse", "")), 1, 0, false);
+        Watcher watcher = new Watcher(null);
+        watcher.load(gson.fromJson(gson.toJson(seen), Watcher.State.class));
+        helper.assertTrue(watcher.saved().equals(seen), "saw " + seen + " and remembers " + watcher.saved());
+        helper.assertTrue(watcher.count(Happening.Kind.WOOL) == 1 && watcher.name("P1").equals("Ann"), "forgot what happened");
+
+        Legal dare = new Legal(Card.DARE, "unhurt", "P1", true, 10, "");
+        Table table = new Table(null, null);
+        table.load(gson.fromJson(gson.toJson(new Table.State(dare, ann, 700)), Table.State.class));
+        helper.assertTrue(!table.open() && new Table.State(dare, ann, 700).equals(table.saved()), "the bet is " + table.saved());
+
+        Purse purse = new Purse(3);
+        Purse.State fresh = purse.saved(false);
+        purse.play(dare, 1000);
+        helper.assertTrue(new Purse(purse.saved(true)).ready(1000) && purse.saved(true).plays() == fresh.plays(), "an open note was counted");
+        Purse taken = new Purse(purse.saved(false));
+        helper.assertTrue(!taken.ready(1_000_000) && taken.left() == Card.PLAYS - 1 && !taken.affords("P1", 26), "a bet that is on was forgotten");
         helper.succeed();
     }
 

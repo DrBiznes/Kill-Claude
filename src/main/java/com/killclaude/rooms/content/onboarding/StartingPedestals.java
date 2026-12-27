@@ -41,7 +41,7 @@ final class StartingPedestals {
         s.wallSign(qx, y, qz - 1, Direction.NORTH, "killclaude.sign.leave", 3);
         site.interacts.add(new Site.Interact("leave", new BlockPos(qx, y + 1, qz), (live, player) -> {
             Object last = live.memory().put("leave", live.run.ticks());
-            if (last != null && live.run.ticks() - (int) last < 100) com.killclaude.run.RunManager.quit();
+            if (last != null && live.run.ticks() - (int) last < 100) com.killclaude.run.RunManager.leave();
             else player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.run.leave.sure"), true);
         }));
     }
