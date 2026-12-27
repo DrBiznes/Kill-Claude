@@ -1906,7 +1906,24 @@ public final class RunSelfTest {
             if (!down) holdAttack = false;
             Vec3 it = on(() -> deck.place(boss.position()).subtract(middle));
             Vec3 goal = down ? null : new Vec3(0, 0, it.z > 0 ? -7 : 7);
-            if (down) {
+            Vec3 anchor = on(() -> boss.anchor() == 1 ? boss.anchorAt() : null);
+            if (on(boss::wave) != 0) {
+                String wave = "r3_wave" + Math.abs(on(boss::wave)) + (on(boss::isLoose) ? "" : "_busy");
+                if (shots.add(wave)) {
+                    PlaygroundSelfTest.holdForward = false;
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                    waitTicks(wave.contains("1") ? 24 : 8);
+                    quick(wave);
+                }
+            }
+            if (anchor != null && (state == EnemyState.MOVE || state == EnemyState.RECOVER)) {
+                PlaygroundSelfTest.aimAt = () -> boss.anchorAt().add(0, 1, 0);
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.anchorAt()).horizontalDistance() > 2.6);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add("r" + round + "_anchor")) quick("r" + round + "_anchor");
+                    attack();
+                }
+            } else if (down) {
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
                 PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.2);
                 if (!PlaygroundSelfTest.holdForward) {

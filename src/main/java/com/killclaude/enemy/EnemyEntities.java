@@ -14,6 +14,7 @@ import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.SkipperAnchorEntity;
 import com.killclaude.enemy.boss.SkipperEntity;
 import com.killclaude.enemy.boss.SproutEntity;
 import com.killclaude.enemy.boss.StackerEntity;
@@ -246,6 +247,11 @@ public final class EnemyEntities {
             () -> EntityType.Builder.<MarkEntity>of(MarkEntity::new, MobCategory.MISC).sized(1.1f, 1.4f)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.ATK_TUTORIAL_MARK.toString()));
 
+    /** The Skipper's anchor while it sticks in the deck. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SkipperAnchorEntity>> SKIPPER_ANCHOR = ENTITY_TYPES.register("skipper_anchor",
+            () -> EntityType.Builder.<SkipperAnchorEntity>of(SkipperAnchorEntity::new, MobCategory.MISC).sized(2.2f, 2f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("skipper_anchor").toString()));
+
     /** A boss that was freed and helps against The Tutorial. */
     public static final DeferredHolder<EntityType<?>, EntityType<FriendEntity>> TUTORIAL_FRIEND = ENTITY_TYPES.register("tutorial_friend",
             () -> EntityType.Builder.<FriendEntity>of(FriendEntity::new, MobCategory.MISC).sized(2.6f, 3.2f)
@@ -272,6 +278,7 @@ public final class EnemyEntities {
     static void registerAttributes(EntityAttributeCreationEvent event) {
         for (Enemy<?> enemy : ALL.values()) event.put(enemy.get(), enemy.attributes());
         event.put(TUTORIAL_MARK.get(), Mob.createMobAttributes().build());
+        event.put(SKIPPER_ANCHOR.get(), Mob.createMobAttributes().build());
         event.put(TUTORIAL_FRIEND.get(), Mob.createMobAttributes().build());
     }
 }

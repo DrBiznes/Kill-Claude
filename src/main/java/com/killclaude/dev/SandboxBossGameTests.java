@@ -217,7 +217,7 @@ public final class SandboxBossGameTests {
         }
     }
 
-    /** Only the mast opens it, only by sliding, and from round 2 only with its anchor out. */
+    /** Only the mast opens it, only by sliding, and in round 2 only once its anchor is knocked out of the deck. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
     public static void skipperSlidesIntoTheMast(GameTestHelper helper) {
         Stage s = stage(helper, -20, 110);
@@ -227,6 +227,7 @@ public final class SandboxBossGameTests {
         int[] opened = new int[4];
         boolean[] was = {false}, loose = {false};
         double[] side = {1};
+        int[] knocked = {0}, waves = {0};
         helper.onEachTick(() -> {
             s.tick();
             s.player.setHealth(s.player.getMaxHealth());
@@ -234,6 +235,12 @@ public final class SandboxBossGameTests {
             Vec3 at = boss.position().subtract(deck.centre);
             // Across the mast from it: the deck tips there, and it comes.
             if (Math.abs(at.z) > 2.2) side[0] = -Math.signum(at.z);
+            if (boss.anchor() == 1 && state == EnemyState.MOVE) {
+                var anchor = s.level.getEntitiesOfClass(com.killclaude.enemy.boss.SkipperAnchorEntity.class, boss.getBoundingBox().inflate(40));
+                s.check(anchor.size() == 1, anchor.size() + " anchors in the deck");
+                if (!anchor.isEmpty() && s.level.getGameTime() % 50 == 0) knocked[0] += anchor.getFirst().hurt(s.level.damageSources().playerAttack(s.player), 1) ? 0 : 1;
+            }
+            if (boss.wave() != 0) waves[0]++;
             Vec3 stand = deck.onDeck(deck.centre.add(0, 0, side[0] * 7));
             s.player.teleportTo(stand.x, stand.y, stand.z);
             deck.tick(side[0] * 7);
@@ -245,6 +252,7 @@ public final class SandboxBossGameTests {
                     s.check(loose[0], "it crashed in round " + round + " while something held it");
                     s.check(Math.hypot(at.x, at.z) < 2.3, "it crashed away from the mast: " + at);
                     s.check(boss.anchor() == 0, "its anchor is still out");
+                    s.check(round != 2 || knocked[0] >= 3, "nobody knocked its anchor loose");
                 }
                 was[0] = true;
                 s.hit(boss, 1000);
@@ -252,7 +260,9 @@ public final class SandboxBossGameTests {
             }
             was[0] = false;
             loose[0] = boss.isLoose();
-            s.check(round == 1 || boss.anchor() != 0 || !boss.isLoose(), "loose in round " + round + " with its anchor");
+            s.check(boss.anchor() != 1 || !boss.isLoose(), "loose with its anchor in the deck");
+            s.check(round == 2 || boss.anchor() == 0, "an anchor in round " + round);
+            s.check(round == 3 || boss.wave() == 0, "a wave in round " + round);
             s.check(Math.abs(at.x) <= 12 && Math.abs(at.z) <= 9, "it left the deck: " + at);
             s.check(Math.hypot(at.x, at.z) > 1.7, "it stands in the mast: " + at);
         });

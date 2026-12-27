@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.FloorMarks;
@@ -30,7 +31,8 @@ import org.joml.Vector3f;
 
 /**
  * The Skipper, The Toy Boat's boss (docs/BOSSES.md §28): a roly-poly that slides whenever the deck tips. Slid into the mast, it is
- * down. From round 2 its anchor holds it in place, except while it has thrown it. In round 3 a swell rolls the deck as well.
+ * down. In round 2 its anchor sticks in the deck and holds it, until players knock that loose. In round 3 the anchor is gone and
+ * waves come: each one is seen coming, and tips the deck by itself.
  * It lives in the deck's own coordinates: {@code along} the ship (x) and {@code across} it (z), from the middle.
  */
 public class SkipperEntity extends BossEntity implements FloorMarks {
@@ -43,19 +45,25 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
     /** How close it comes to the middle of a mast, and how fast it must be to come off worse. */
     private static final double MAST = 1.9, CRASH = 0.22;
     private static final double RAIL = 1.7;
-    private static final double SWELL = 9;
-    private static final int SWELL_TICKS = 140;
+    /** How far it gets from its anchor. */
+    private static final double CHAIN = 6;
+    /** Degrees a wave tips the deck. Between two of them it is calm, then the next one is seen coming, and then it passes under. */
+    private static final double WAVE = 11;
+    private static final int WAVE_CALM = 110, WAVE_COMES = 45, WAVE_PASSES = 65;
+    /** How far into the calm it still begins an attack: they are all over when the wave comes. */
+    private static final int WAVE_LAST_ATTACK = 40;
 
     private static final float ROCK_DAMAGE = 5, ANCHOR_DAMAGE = 4, BALL_DAMAGE = 3, SLIDE_DAMAGE = 3;
-    private static final float ROCK_LENGTH = 6, ROCK_HALF = 1.6f, ANCHOR_RADIUS = 2.2f, DRAG_HALF = 0.9f;
-    private static final int ROCK_BEAT = 14, ANCHOR_LANDS = 8, ANCHOR_HOLDS = 110, DRAG_WARNS = 18, DRAG_TICKS = 14;
-    private static final int[] ROCKS = {2, 2, 3}, BALLS = {3, 4, 5};
+    private static final float ROCK_LENGTH = 6, ROCK_HALF = 1.6f, ANCHOR_RADIUS = 2.2f;
+    private static final int ROCK_BEAT = 14, ANCHOR_LANDS = 8, ANCHOR_COMES_BACK = 14, LOOSE_FOR = 160;
+    private static final int[] ROCKS = {2, 2, 3}, BALLS = {3, 4, 4};
+    private static final int WAVE_BALLS = 3;
 
     /** @param anim whose animations of the stand-in model it borrows */
     enum Attack {
         /** Slams down in front, and swings back to slam down behind. */
         ROCK("sweep", 18),
-        /** Throws its anchor. While that lies there nothing holds it; then it drags it back. */
+        /** Throws its anchor, which sticks in the deck and holds it. */
         ANCHOR("charge", 22),
         /** Cannonballs roll across the deck from the high side to the low one. */
         BALLS("whistle", 24);
@@ -71,10 +79,10 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
 
     /** What it wants players to know. Synced by its place in the list. */
     public enum Cue {
-        NONE, MAST, BAIT, TIP;
+        NONE, MAST, ANCHOR, TIP;
 
         public boolean isNow() {
-            return this == TIP;
+            return this == TIP || this == ANCHOR;
         }
 
         public Component text() {
@@ -107,23 +115,30 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_CUE = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BYTE);
-    /** 0 none, 1 on its way or lying there, 2 about to be dragged back, 3 being dragged. */
+    /** 0 none, 1 sticks in the deck and holds it, 2 knocked loose and on its way back to it. */
     private static final EntityDataAccessor<Byte> DATA_ANCHOR = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Vector3f> DATA_ANCHOR_AT = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.VECTOR3);
+    /** How often it was hit since it stuck. */
+    private static final EntityDataAccessor<Byte> DATA_ANCHOR_HITS = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BYTE);
+    /** 0 none, 1 coming, 2 passing under; below 0 when the north side goes down. */
+    private static final EntityDataAccessor<Byte> DATA_WAVE = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Vector3f> DATA_MAST_AT = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> DATA_SLOPE = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.FLOAT);
     /** The west end of the deck, halfway across: what the lanes are counted from. */
     private static final EntityDataAccessor<Vector3f> DATA_DECK = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.VECTOR3);
+    /** Half its length, and half its width in z. */
+    private static final EntityDataAccessor<Vector3f> DATA_SIZE = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.VECTOR3);
     /** Half blocks from the west end for each cannonball's lane, seven bits each and one more than it is, so that 0 is none. */
     private static final EntityDataAccessor<Long> DATA_LANES = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.LONG);
 
     private @Nullable Arena arena;
     private double along, across, sliding;
-    private int attackIn = 40, restFor, actions;
-    private double anchorAlong, anchorAcross, dragAlong, dragAcross;
-    private int anchorTicks, swellTicks;
-    private boolean swelling;
-    private int clientAnchor, clientAnchorTicks;
+    private int attackIn = 40, restFor;
+    private double anchorAlong, anchorAcross, backAlong, backAcross;
+    private int anchorTicks, waveTicks;
+    private int waveWay = 1;
+    private @Nullable SkipperAnchorEntity anchorBody;
+    private int clientWave, clientWaveTicks;
     private final List<Double> lanes = new ArrayList<>();
     private final Map<UUID, Integer> struck = new HashMap<>();
 
@@ -198,11 +213,11 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         };
     }
 
-    /** Nothing holds it: no attack that plants it, and no anchor. */
+    /** Nothing holds it: no attack that plants it, and no anchor in the deck. Works on both sides. */
     public boolean isLoose() {
         EnemyState state = getEnemyState();
         if (state != EnemyState.MOVE && state != EnemyState.RECOVER && state != EnemyState.IDLE) return false;
-        return round() == 1 || anchor() != 0;
+        return anchor() != 1;
     }
 
     /** One tick of sliding. @return true while it is on its way */
@@ -253,7 +268,7 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         playEnemySound(SoundEvents.BELL_BLOCK, 1.8f, 0.5f);
         playEnemySound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 1.4f, 0.7f);
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(0.6), getZ(), 2, 0.5, 0.5, 0.5, 0);
-        entityData.set(DATA_ANCHOR, (byte) 0);
+        noAnchor();
         sliding = 0;
         shove(0);
         enter(EnemyState.STUNNED);
@@ -266,10 +281,17 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
 
     // ---------------------------------------------------------------- the fight
 
+    /** What it shows should do. This is for somebody who has been stuck for a minute. */
+    @Override
+    public int firstHintAfter() {
+        return 1200;
+    }
+
     @Override
     protected void startRound(int round) {
-        actions = 0;
-        next(ROUND_PAUSE);
+        noAnchor();
+        // Without its anchor in the deck the second round would be the first one again.
+        next(round == 2 ? 20 : ROUND_PAUSE);
     }
 
     private void next(int in) {
@@ -286,12 +308,12 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            clientAnchorTicks = clientAnchor == anchor() ? clientAnchorTicks + 1 : 0;
-            clientAnchor = anchor();
+            clientWaveTicks = clientWave == wave() ? clientWaveTicks + 1 : 0;
+            clientWave = wave();
         }
         if (!(level() instanceof ServerLevel) || !isAlive()) return;
         arena();
-        tickSwell();
+        tickWave();
         if (isFreed()) return;
         if (isUp() && getEnemyState() != EnemyState.SPAWNING) {
             slide();
@@ -302,23 +324,41 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         lockTelegraph(aimYaw(), telegraphLength(), at.y);
         entityData.set(DATA_SLOPE, (float) -Math.tan(Math.toRadians(arena().tilt())));
         entityData.set(DATA_DECK, arena().centre().subtract(arena().halfLength(), 0, 0).toVector3f());
+        entityData.set(DATA_SIZE, new Vector3f((float) arena().halfLength(), 0, (float) arena().halfWidth()));
         Vec3 mast = nearestMast();
         entityData.set(DATA_MAST_AT, deck(mast.x, mast.z).toVector3f());
         if (anchor() != 0) entityData.set(DATA_ANCHOR_AT, deck(anchorAlong, anchorAcross).toVector3f());
         entityData.set(DATA_CUE, (byte) cue(mast).ordinal());
     }
 
-    /** Only while it is up: down, it lies on a deck that keeps still. */
-    private void tickSwell() {
-        boolean on = round() == ROUNDS && isUp() && getEnemyState() != EnemyState.SPAWNING;
-        if (!on) {
-            if (swelling) arena().swell(0);
-            swelling = false;
-            swellTicks = 0;
+    /** Only while it is up: down, it lies on a deck that keeps still. The waves come from one side and the other in turn. */
+    private void tickWave() {
+        if (round() < ROUNDS || !isUp() || getEnemyState() == EnemyState.SPAWNING) {
+            if (waveTicks > 0) arena().swell(0);
+            waveTicks = 0;
+            entityData.set(DATA_WAVE, (byte) 0);
             return;
         }
-        swelling = true;
-        arena().swell(SWELL * Math.sin(Math.PI * 2 * ++swellTicks / SWELL_TICKS));
+        int into = waveTicks++ % (WAVE_CALM + WAVE_COMES + WAVE_PASSES) - WAVE_CALM;
+        if (into == 0) {
+            waveWay = -waveWay;
+            entityData.set(DATA_WAVE, (byte) waveWay);
+            pickLanes(target == null ? 0 : spot(target).x, WAVE_BALLS);
+            playEnemySound(SoundEvents.SAND_FALL, 2f, 0.5f);
+            playEnemySound(SoundEvents.BELL_BLOCK, 1.2f, 1.4f);
+        } else if (into == WAVE_COMES) {
+            entityData.set(DATA_WAVE, (byte) (waveWay * 2));
+            fire(waveWay);
+            playEnemySound(SoundEvents.SAND_BREAK, 2f, 0.5f);
+        } else if (into < 0) {
+            entityData.set(DATA_WAVE, (byte) 0);
+        }
+        arena().swell(into < WAVE_COMES ? 0 : waveWay * WAVE * Math.sin(Math.PI * (into - WAVE_COMES) / WAVE_PASSES));
+    }
+
+    /** Into the calm, with time left for a whole attack. */
+    private boolean mayAttack() {
+        return round() < ROUNDS || waveTicks % (WAVE_CALM + WAVE_COMES + WAVE_PASSES) < WAVE_LAST_ATTACK;
     }
 
     private Vec3 nearestMast() {
@@ -331,8 +371,8 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         if (!isUp()) return Cue.NONE;
         boolean level = Math.abs(mast.x - along) < MAST - 0.3 && Math.abs(mast.z - across) > MAST + 0.6;
         if (isLoose() && level) return Cue.TIP;
-        if (sinceOpened() <= 160) return Cue.NONE;
-        return round() > 1 && anchor() == 0 ? Cue.BAIT : Cue.MAST;
+        if (anchor() == 1) return anchorTicks > 60 ? Cue.ANCHOR : Cue.NONE;
+        return sinceOpened() > 300 ? Cue.MAST : Cue.NONE;
     }
 
     @Override
@@ -344,8 +384,7 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
             case MOVE -> {
                 if (target == null) return;
                 walk(target);
-                // With its anchor out it has nothing to attack with.
-                if (ticks >= attackIn && anchor() == 0 && Math.abs(sliding) < 0.1) begin(choose(target), target);
+                if (ticks >= attackIn && anchor() != 2 && mayAttack() && Math.abs(sliding) < 0.1) begin(choose(target), target);
             }
             case TELEGRAPH -> {
                 if (ticks < telegraphDuration()) return;
@@ -357,7 +396,7 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
                     case ROCK -> rock(ticks);
                     case ANCHOR -> land(ticks);
                     case BALLS -> {
-                        if (ticks == 2) fire();
+                        if (ticks == 2) fire(aimYaw() == 0 ? 1 : -1);
                         if (ticks >= 12) rest(25);
                     }
                 }
@@ -378,7 +417,13 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         double u = to.x - along, v = to.z - across, left = Math.hypot(u, v);
         if (left < 0.01) return;
         turnTo(yawOf(u, v), 7);
-        if (left <= KEEP_AWAY || Math.abs(sliding) > 0.1) return;
+        if (Math.abs(sliding) > 0.1) return;
+        if (anchor() == 1 && Math.hypot(anchorAlong - along, anchorAcross - across) > CHAIN) {
+            u = anchorAlong - along;
+            v = anchorAcross - across;
+            left = Math.hypot(u, v);
+        }
+        if (left <= KEEP_AWAY) return;
         double step = Math.min(WALK, left - KEEP_AWAY) / left;
         along = Mth.clamp(along + u * step, RAIL - arena().halfLength(), arena().halfLength() - RAIL);
         across = Mth.clamp(across + v * step, RAIL - arena().halfWidth(), arena().halfWidth() - RAIL);
@@ -390,15 +435,14 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         }
     }
 
-    /** From round 2 every other one is the anchor: without it, nothing could move it. */
+    /** In round 2 the anchor first, whenever it has it. */
     private Attack choose(Player player) {
-        if (round() > 1 && actions % 2 == 0) return Attack.ANCHOR;
+        if (round() == 2 && anchor() == 0) return Attack.ANCHOR;
         Vec3 to = spot(player);
         return Math.hypot(to.x - along, to.z - across) < 5 ? Attack.ROCK : Attack.BALLS;
     }
 
     private void begin(Attack kind, Player player) {
-        actions++;
         sliding = 0;
         entityData.set(DATA_ATTACK, (byte) kind.ordinal());
         Vec3 to = spot(player);
@@ -413,7 +457,7 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
             // They roll downhill. On a level deck, away from it.
             double tilt = arena().tilt();
             yaw = Math.abs(tilt) > 1 ? tilt > 0 ? 0 : 180 : across < 0 ? 0 : 180;
-            pickLanes(to.x);
+            pickLanes(to.x, BALLS[round() - 1]);
         }
         lockTelegraph(yaw, kind == Attack.ROCK ? ROCK_LENGTH : (float) arena().halfWidth() * 2, getY());
         enter(EnemyState.TELEGRAPH);
@@ -457,54 +501,68 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         }
         playEnemySound(SoundEvents.ANVIL_LAND, 1.4f, 0.5f);
         entityData.set(DATA_ANCHOR, (byte) 1);
+        entityData.set(DATA_ANCHOR_HITS, (byte) 0);
         anchorTicks = 0;
-        next(0);
+        if (level() instanceof ServerLevel server) {
+            anchorBody = EnemyEntities.SKIPPER_ANCHOR.get().create(server);
+            anchorBody.stick(this, deck(anchorAlong, anchorAcross));
+            server.addFreshEntity(anchorBody);
+        }
+        next(50);
     }
 
     private void tickAnchor() {
         if (anchor() == 0) return;
         anchorTicks++;
-        switch (anchor()) {
-            case 1 -> {
-                if (anchorTicks < ANCHOR_HOLDS) return;
-                entityData.set(DATA_ANCHOR, (byte) 2);
-                anchorTicks = 0;
-                playEnemySound(SoundEvents.CHAIN_HIT, 1.6f, 0.6f);
+        if (anchor() == 1) {
+            if (anchorBody != null) anchorBody.setPos(deck(anchorAlong, anchorAcross));
+            // The deck wants it to slide, and the chain says no.
+            if (Math.abs(arena().tilt()) >= SLIDES_AT && anchorTicks % 16 == 0 && level() instanceof ServerLevel server) {
+                Vec3 at = deck(anchorAlong, anchorAcross);
+                level().playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_HIT, getSoundSource(), 1.4f, 0.6f);
+                server.sendParticles(ParticleTypes.CRIT, at.x, at.y + 0.2, at.z, 6, 0.4, 0.1, 0.4, 0.1);
             }
-            case 2 -> {
-                if (anchorTicks < DRAG_WARNS) return;
-                entityData.set(DATA_ANCHOR, (byte) 3);
-                anchorTicks = 0;
-                dragAlong = anchorAlong;
-                dragAcross = anchorAcross;
-            }
-            default -> {
-                double t = Math.min(1, anchorTicks / (double) DRAG_TICKS);
-                anchorAlong = Mth.lerp(t, dragAlong, along);
-                anchorAcross = Mth.lerp(t, dragAcross, across);
-                for (Player player : level().players()) {
-                    Vec3 to = spot(player);
-                    if (!isValidTarget(player) || struck.getOrDefault(player.getUUID(), 0) > tickCount) continue;
-                    // As far as it comes in a tick, so that nobody falls between two of them.
-                    double reach = DRAG_HALF + 0.3 + Math.hypot(along - dragAlong, across - dragAcross) / DRAG_TICKS / 2;
-                    if (Math.hypot(to.x - anchorAlong, to.z - anchorAcross) > reach || player.getY() - deck(anchorAlong, anchorAcross).y > 1) continue;
-                    struck.put(player.getUUID(), tickCount + 20);
-                    hit(player, "drag", ANCHOR_DAMAGE, new Vec3(0, 0.4, 0));
-                }
-                if (t < 1) return;
-                entityData.set(DATA_ANCHOR, (byte) 0);
-                playEnemySound(SoundEvents.CHAIN_PLACE, 1.6f, 0.6f);
-                if (getEnemyState() == EnemyState.MOVE) next(40);
-            }
+            return;
         }
+        double t = Math.min(1, anchorTicks / (double) ANCHOR_COMES_BACK);
+        anchorAlong = Mth.lerp(t, backAlong, along);
+        anchorAcross = Mth.lerp(t, backAcross, across);
+        if (t >= 1) entityData.set(DATA_ANCHOR, (byte) 0);
+    }
+
+    /** A player hit the anchor in the deck. */
+    void anchorHit(int hits) {
+        if (anchor() != 1) return;
+        entityData.set(DATA_ANCHOR_HITS, (byte) hits);
+        if (hits < SkipperAnchorEntity.HITS) return;
+        noAnchor();
+        entityData.set(DATA_ANCHOR, (byte) 2);
+        anchorTicks = 0;
+        backAlong = anchorAlong;
+        backAcross = anchorAcross;
+        playEnemySound(SoundEvents.CHAIN_BREAK, 2f, 0.6f);
+        // Whatever it was about to do, it goes down the deck now.
+        if (isUp()) next(LOOSE_FOR);
+    }
+
+    private void noAnchor() {
+        entityData.set(DATA_ANCHOR, (byte) 0);
+        if (anchorBody != null) anchorBody.discard();
+        anchorBody = null;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (anchorBody != null) anchorBody.discard();
+        super.remove(reason);
     }
 
     /** One at whoever it looks at, the others at least three and a half blocks from each other. */
-    private void pickLanes(double at) {
+    private void pickLanes(double at, int balls) {
         lanes.clear();
         double most = arena().halfLength() - 1.5;
         lanes.add(Mth.clamp(at, -most, most));
-        for (int tries = 0; tries < 60 && lanes.size() < BALLS[round() - 1]; tries++) {
+        for (int tries = 0; tries < 60 && lanes.size() < balls; tries++) {
             double lane = (random.nextDouble() * 2 - 1) * most;
             if (lanes.stream().allMatch(other -> Math.abs(other - lane) >= 3.5)) lanes.add(lane);
         }
@@ -517,9 +575,10 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         entityData.set(DATA_LANES, packed);
     }
 
-    private void fire() {
+    /** @param way 1 to the south, -1 to the north */
+    private void fire(int way) {
         if (!(level() instanceof ServerLevel server)) return;
-        double side = aimYaw() == 0 ? -1 : 1, wide = arena().halfWidth() - 0.5;
+        double side = -way, wide = arena().halfWidth() - 0.5;
         for (double lane : lanes) {
             Vec3 start = deck(lane, side * wide).add(0, 0.6, 0), end = deck(lane, -side * wide).add(0, 0.6, 0);
             EnemyProjectiles.spawn(server, this, start, end.subtract(start), 10, ProjectileColor.ORANGE, BALL_DAMAGE, KcIds.id("skipper_ball"), 60);
@@ -534,10 +593,9 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         List<Mark> out = new ArrayList<>();
         float slope = entityData.get(DATA_SLOPE);
         Vec3 here = position();
-        if (anchor() == 2) {
-            Vec3 at = anchorAt(), way = here.subtract(at);
-            float into = clientAnchorTicks + partialTick;
-            out.add(Mark.line(at, yawOf(way.x, way.z), (float) Math.hypot(way.x, way.z), DRAG_HALF, Math.min(1, into / DRAG_WARNS), FloorMarks.flashes(DRAG_WARNS - into), slope));
+        if (Math.abs(wave()) == 1) {
+            float into = clientWaveTicks + partialTick;
+            lanes(out, wave(), Math.min(1, into / WAVE_COMES), FloorMarks.flashes(WAVE_COMES - into));
         }
         EnemyState state = getEnemyState();
         boolean telling = state == EnemyState.TELEGRAPH;
@@ -559,16 +617,19 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
                 out.add(Mark.line(here, aimYaw() + beat * 180, ROCK_LENGTH, ROCK_HALF, progress, flash, slope));
             }
             case ANCHOR -> out.add(Mark.disc(anchorAt(), ANCHOR_RADIUS, progress, flash, slope));
-            case BALLS -> {
-                // Every lane starts at the rail they come from.
-                float wide = telegraphLength() / 2, side = aimYaw() == 0 ? -1 : 1;
-                for (double lane : shownLanes()) {
-                    double z = -(here.z - middleZ()) + side * wide;
-                    out.add(Mark.line(new Vec3(lane, here.y + slope * z, here.z + z), aimYaw(), telegraphLength(), 0.5f, progress, flash, slope));
-                }
-            }
+            case BALLS -> lanes(out, aimYaw() == 0 ? 1 : -1, progress, flash);
         }
         return out;
+    }
+
+    /** Every lane starts at the rail they come from. */
+    private void lanes(List<Mark> out, int way, float progress, boolean flash) {
+        Vec3 here = position();
+        float slope = slope(), wide = deckSize().z;
+        for (double lane : shownLanes()) {
+            double z = middleZ() - way * wide - here.z;
+            out.add(Mark.line(new Vec3(lane, here.y + slope * z, here.z + z), way > 0 ? 0 : 180, wide * 2, 0.5f, progress, flash, slope));
+        }
     }
 
     private double middleZ() {
@@ -586,9 +647,41 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         return new Vec3(entityData.get(DATA_ANCHOR_AT));
     }
 
-    /** 0 when it holds its anchor. */
+    /** 0 when it has its anchor or none at all, 1 while that sticks in the deck, 2 on its way back. */
     public int anchor() {
         return entityData.get(DATA_ANCHOR);
+    }
+
+    public int anchorHits() {
+        return entityData.get(DATA_ANCHOR_HITS);
+    }
+
+    /** 0 none, 1 coming, 2 passing under; below 0 when it comes from the south. */
+    public int wave() {
+        return entityData.get(DATA_WAVE);
+    }
+
+    /** 0 to 1 while the wave comes, and to 2 while it passes. */
+    public float waveProgress(float partialTick) {
+        float into = clientWaveTicks + partialTick;
+        return Math.abs(wave()) == 1 ? Math.min(1, into / WAVE_COMES) : 1 + Math.min(1, into / WAVE_PASSES);
+    }
+
+    /** Where it would slide now, or with the wave that is coming: 1 south, -1 north, 0 nowhere. */
+    public int slidesTo() {
+        if (!isLoose()) return 0;
+        if (Math.abs(wave()) == 1) return wave();
+        return Math.abs(slope()) < Math.tan(Math.toRadians(3)) ? 0 : slope() < 0 ? 1 : -1;
+    }
+
+    /** Middle of the west end of the level deck. */
+    public Vec3 deckEnd() {
+        return new Vec3(entityData.get(DATA_DECK));
+    }
+
+    /** Half its length in x and half its width in z. */
+    public Vector3f deckSize() {
+        return entityData.get(DATA_SIZE);
     }
 
     /** Foot of the mast it is closest to being level with. */
@@ -619,6 +712,9 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         builder.define(DATA_ATTACK, (byte) 0);
         builder.define(DATA_CUE, (byte) 0);
         builder.define(DATA_ANCHOR, (byte) 0);
+        builder.define(DATA_ANCHOR_HITS, (byte) 0);
+        builder.define(DATA_WAVE, (byte) 0);
+        builder.define(DATA_SIZE, new Vector3f());
         builder.define(DATA_ANCHOR_AT, new Vector3f());
         builder.define(DATA_MAST_AT, new Vector3f());
         builder.define(DATA_DECK, new Vector3f());
