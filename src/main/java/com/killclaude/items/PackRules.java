@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -62,7 +63,7 @@ public final class PackRules {
         return CombatZones.isCombatZone(player);
     }
 
-    /** @param slot as {@link Inventory} counts: hotbar 0 to 8, pack 9 to 35, armour 36 to 39, offhand 40 */
+    /** @param slot as {@link Inventory} counts: hotbar 0 to 8, pack 9 to 35, armour 36 to 39 (not shown), offhand 40 */
     public static boolean mayGo(Player player, int slot, ItemStack stack) {
         return stack.isEmpty() || !apply(player) || fits(player.getInventory(), slot, stack);
     }
@@ -95,11 +96,18 @@ public final class PackRules {
 
     /**
      * Moves what lies in a slot it may not be in to one where it may, if need be by changing places. With no such slot it
-     * stays where it is: nothing is ever dropped or lost.
+     * stays where it is: nothing is ever dropped or lost. Armour from before it left the game (§2.9) becomes a Checksum Ring a piece.
      */
     public static void tidy(ServerPlayer player) {
         if (!apply(player)) return;
         Inventory inventory = player.getInventory();
+        int rings = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (!(inventory.getItem(i).getItem() instanceof ArmorItem)) continue;
+            rings += inventory.getItem(i).getCount();
+            inventory.setItem(i, ItemStack.EMPTY);
+        }
+        if (rings > 0) inventory.placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.CHECKSUM_RING), rings));
         for (int i = 0; i < Inventory.getSelectionSize(); i++) tidy(inventory, i);
         tidy(inventory, Inventory.SLOT_OFFHAND);
     }
