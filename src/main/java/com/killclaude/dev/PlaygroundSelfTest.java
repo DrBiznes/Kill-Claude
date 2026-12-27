@@ -145,6 +145,8 @@ public final class PlaygroundSelfTest {
             Map.entry("weapons", ItemScripts::weapons),
             // Layouts of The Firework Shed played from door to wool, KC_LAYOUTS of them.
             Map.entry("sets", SetScripts::sets),
+            // The physics toys: pushes barrels, tips the stone, crosses it, rides the swing and lets go.
+            Map.entry("toys", ToyScript::toys),
             // The Play a run console, a starting pedestal and the way out.
             Map.entry("run", RunScripts::runs)));
 
@@ -319,6 +321,8 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
+    /** The movement keys a script holds down for the real client: any of w, a, s, d and j for jump. */
+    public static volatile String walk = "";
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */

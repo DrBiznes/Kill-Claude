@@ -1,0 +1,11 @@
+{
+  "entity.killclaude.catherine_wheel": "The Catherine Wheel",
+  "killclaude.boss.catherine_wheel.sub": "It only knows one way round",
+  "killclaude.boss.catherine_wheel.enter": "That's the Catherine Wheel. I let it off once, and it's still going. Nobody can get near it.",
+  "killclaude.boss.catherine_wheel.hint1": "Light a keg just before it comes past. It has to go off right beside it.",
+  "killclaude.boss.catherine_wheel.hint2": "It turns round now. Wait for the turn, then light the one ahead of it.",
+  "killclaude.boss.catherine_wheel.hint3": "It cuts through the middle now. It has to line up first, and then you know where it will be.",
+  "killclaude.boss.catherine_wheel.round1": "You stopped it! Oh. It's going again, and it's learned to turn round.",
+  "killclaude.boss.catherine_wheel.round2": "Nearly! Watch the middle, it's stopped keeping to its track.",
+  "killclaude.boss.catherine_wheel.free": "It stopped! It looks a bit dizzy. So am I."
+}
