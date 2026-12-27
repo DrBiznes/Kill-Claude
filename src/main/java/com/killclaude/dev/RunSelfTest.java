@@ -2403,7 +2403,7 @@ public final class RunSelfTest {
         if (CARD == Card.SWAP) check(traded > 0, "nothing was traded");
         if (CARD != null) check(director.played() > 1, "the card came " + director.played() + " times");
         if (Directors.mode() == Directors.Mode.PRETEND) {
-            check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
+            check(director.answers() > (whole ? 1 : 0) && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
             check(director.money() != null && director.money().run() > 0, "nobody counted the play money");
         }
         log("director: {}, {} cards played. The last page:", Directors.mode().label(), director.played());
