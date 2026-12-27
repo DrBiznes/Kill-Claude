@@ -2563,6 +2563,7 @@ public final class RunSelfTest {
 
     /** One run, left and opened again at every stage up to the win, and two whose save has to be gone. */
     private static void leaveAndReturn() {
+        List<ProgressCheck> progress = progressNow();
         Run run = startToLeave(SEED);
         check(!kept(), "a run is kept before anything happened");
         combatShrine(run, false);
@@ -2619,9 +2620,11 @@ public final class RunSelfTest {
         check(!kept(), "a won run is still there");
         until("the way home", 1000, () -> RunManager.current() == null);
         waitTicks(20);
+        remembered(progress, run, List.of(run.dealt().get(slots.get(0)), wing));
         log("left at every stage and won");
 
         for (boolean dies : new boolean[] {true, false}) {
+            progress = progressNow();
             run = startToLeave(SEED + 1);
             combatShrine(run, false);
             until("a moment to save", 600, run::saveNow);
@@ -2631,8 +2634,22 @@ public final class RunSelfTest {
             check(!kept(), "a run is still there after " + (dies ? "everyone died" : "giving up"));
             until("the way home", 1000, () -> RunManager.current() == null);
             waitTicks(20);
+            remembered(progress, run, List.of());
         }
         log("a lost run and one given up are gone");
+    }
+
+    /** What a player keeps between runs says what happened. */
+    private static void remembered(List<ProgressCheck> progress, Run run, List<String> branches) {
+        waitTicks(40);
+        for (ProgressCheck player : progress) {
+            String wrong = on(() -> player.after(server, run, branches));
+            check(wrong == null, wrong);
+        }
+    }
+
+    private static List<ProgressCheck> progressNow() {
+        return on(() -> party().stream().map(player -> ProgressCheck.of(player, MAP.isEmpty() ? Levels.MAPS.get(0) : MAP)).toList());
     }
 
     // ---- Hands -----------------------------------------------------------------------------------
