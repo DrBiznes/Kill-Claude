@@ -3,6 +3,7 @@ package com.killclaude.client.hud;
 import com.killclaude.KcIds;
 import com.killclaude.net.LocatorPayload;
 import com.killclaude.run.Locator;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -22,19 +23,23 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The locator bar (HUD_AND_UI §2a), in the vanilla XP bar's place: teammates' faces and up to two
- * objective icons, placed by direction relative to where you look. Off to the side → pinned to the
+ * The locator bar (HUD_AND_UI §2a), in the vanilla XP bar's place: teammates' faces and
+ * your next goals, placed by direction relative to where you look. A goal far off also has its sign standing over
+ * the place itself, seen through anything: icon, and near the crosshair its name and distance. Off to the side → pinned to the
  * bar's end with a pointer; well above or below → an arrow. The marker you look straight at puts
  * its distance where the XP level number would be. Hidden when there is nothing to show.
  * Client thread only.
  */
-final class LocatorBar {
+public final class LocatorBar {
     private LocatorBar() {}
 
     private static final ResourceLocation BAR = KcIds.id("hud/locator/bar");
     private static final ResourceLocation GUARDIAN = KcIds.id("hud/locator/guardian");
     private static final ResourceLocation CHEST = KcIds.id("hud/locator/chest");
     private static final ResourceLocation EXIT = KcIds.id("hud/locator/exit");
+    private static final ResourceLocation BRANCH = KcIds.id("hud/locator/branch");
+    private static final ResourceLocation MONUMENT = KcIds.id("hud/locator/monument");
+    private static final ResourceLocation BELL = KcIds.id("hud/locator/bell");
     private static final ResourceLocation ARROW_UP = KcIds.id("hud/locator/arrow_up");
     private static final ResourceLocation ARROW_DOWN = KcIds.id("hud/locator/arrow_down");
     private static final ResourceLocation EDGE_LEFT = KcIds.id("hud/locator/edge_left");
@@ -46,6 +51,15 @@ final class LocatorBar {
 
     static void accept(LocatorPayload payload) {
         entries = List.copyOf(payload.entries());
+    }
+
+    /** For the minimap, which marks the same things. */
+    public static List<LocatorPayload.Entry> entries() {
+        return entries;
+    }
+
+    public static Locator.Kind kind(LocatorPayload.Entry e) {
+        return e.kind() >= 0 && e.kind() < KINDS.length ? KINDS[e.kind()] : Locator.Kind.EXIT;
     }
 
     static void reset() {
@@ -65,7 +79,7 @@ final class LocatorBar {
         float yaw = player.getViewYRot(partialTick);
         List<Placed> placed = new ArrayList<>();
         for (LocatorPayload.Entry e : entries) {
-            Locator.Kind kind = e.kind() >= 0 && e.kind() < KINDS.length ? KINDS[e.kind()] : Locator.Kind.EXIT;
+            Locator.Kind kind = kind(e);
             Vec3 target = new Vec3(e.x(), e.y(), e.z());
             // A teammate the client can see: use its smooth position rather than the last update.
             if (kind == Locator.Kind.TEAMMATE && e.profile() != null && player.level().getPlayerByUUID(e.profile()) instanceof Player p) {
@@ -94,12 +108,63 @@ final class LocatorBar {
                     && (focus == null || Math.abs(p.x() - cx) < Math.abs(focus.x() - cx))) focus = p;
         }
         for (Placed p : placed) marker(g, mc, p, barY, now);
+        if (focus == null) {
+            // With one goal its distance always shows, whichever way you look.
+            List<Placed> goals = placed.stream().filter(p -> p.kind() != Locator.Kind.TEAMMATE).toList();
+            if (goals.size() == 1) focus = goals.get(0);
+        }
         if (focus != null) distance(g, mc.font, focus, cx, h);
+    }
+
+    /** The signs over far goals. Drawn before the rest of the HUD, so that nothing of it is covered. */
+    static void renderSigns(GuiGraphics g, LocalPlayer player, float partialTick) {
+        Font font = Minecraft.getInstance().font;
+        Vec3 eye = player.getEyePosition(partialTick);
+        LocatorPayload.Entry named = null;
+        float[] namedAt = null;
+        double nearest = HudTuning.SIGN_NAME_PX;
+        for (LocatorPayload.Entry e : entries) {
+            if (e.label() == null) continue;
+            Vec3 target = new Vec3(e.x(), e.y() + 1, e.z());
+            double distance = target.distanceTo(eye);
+            float alpha = Mth.clamp((float) (distance - HudTuning.SIGN_FROM_BLOCKS) / 6, 0, 1);
+            float[] at = alpha <= 0 ? null : ScreenPoint.of(g, target);
+            if (at == null) continue;
+            icon(g, KINDS[e.kind()], e.colour(), Math.round(at[0]) - 4, Math.round(at[1]) - 4, 1, alpha);
+            double off = Math.hypot(at[0] - g.guiWidth() / 2f, at[1] - g.guiHeight() / 2f);
+            if (off < nearest) {
+                nearest = off;
+                named = e;
+                namedAt = at;
+            }
+        }
+        if (named == null) return;
+        String text = named.label().getString() + "  " + Math.round(new Vec3(named.x(), named.y(), named.z()).distanceTo(eye));
+        int w = font.width(text) + 9, x = Math.round(namedAt[0]) - w / 2, y = Math.round(namedAt[1]) + 8;
+        Ui.panel(g, x, y, w, 15, 0xFF000000 | (named.colour() == 0xFFFFFF ? Ui.EDGE : named.colour()));
+        g.drawString(font, text, x + 5, y + 4, Ui.IVORY, false);
+    }
+
+    public static void icon(GuiGraphics g, Locator.Kind kind, int colour, int x, int y, float shade, float alpha) {
+        ResourceLocation icon = switch (kind) {
+            case GUARDIAN -> GUARDIAN;
+            case CHEST -> CHEST;
+            case BRANCH -> BRANCH;
+            case MONUMENT -> MONUMENT;
+            case BELL -> BELL;
+            default -> EXIT;
+        };
+        RenderSystem.enableBlend();
+        g.setColor((colour >> 16 & 255) / 255f * shade, (colour >> 8 & 255) / 255f * shade, (colour & 255) / 255f * shade, alpha);
+        g.blitSprite(icon, x, y, 9, 9);
+        g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
     }
 
     private static void marker(GuiGraphics g, Minecraft mc, Placed p, int barY, long now) {
         int x = p.x();
         int midY = barY + 2;
+        // Only teammates dim with distance. A goal is what you are looking for.
         float shade = p.distance() > HudTuning.LOCATOR_FAR_BLOCKS ? HudTuning.LOCATOR_FAR_SHADE : 1f;
         if (p.kind() == Locator.Kind.TEAMMATE) {
             boolean blink = p.entry().downed() && (now / HudTuning.LOCATOR_DOWNED_BLINK_MS) % 2 == 0;
@@ -109,14 +174,7 @@ final class LocatorBar {
             PlayerFaceRenderer.draw(g, skin(mc, p.entry().profile()), x - 4, midY - 4, 8);
             g.setColor(1f, 1f, 1f, 1f);
         } else {
-            ResourceLocation icon = switch (p.kind()) {
-                case GUARDIAN -> GUARDIAN;
-                case CHEST -> CHEST;
-                default -> EXIT;
-            };
-            g.setColor(shade, shade, shade, 1f);
-            g.blitSprite(icon, x - 4, midY - 4, 9, 9);
-            g.setColor(1f, 1f, 1f, 1f);
+            icon(g, p.kind(), p.entry().colour(), x - 4, midY - 4, 1, 1);
         }
         if (p.pinned()) {
             if (p.edge() < 0) g.blitSprite(EDGE_LEFT, x - 10, midY - 3, 4, 7);
@@ -138,7 +196,7 @@ final class LocatorBar {
         int colour = p.entry().downed() || p.kind() == Locator.Kind.GUARDIAN ? HudTuning.RED : p.kind() == Locator.Kind.TEAMMATE
                 ? HudTuning.TEAL : 0xFFFFFFFF;
         int x = cx - font.width(text) / 2;
-        int y = h - 35;
+        int y = h - 42; // clear of the icon it belongs to
         g.drawString(font, text, x + 1, y, 0xFF000000, false);
         g.drawString(font, text, x - 1, y, 0xFF000000, false);
         g.drawString(font, text, x, y + 1, 0xFF000000, false);

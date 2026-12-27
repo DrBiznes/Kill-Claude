@@ -4,68 +4,56 @@ How it should look and what exists. Code notes for the first version: [m1/hud.md
 
 ## 1. Direction
 
-**Decided** after the first playtest (2026-11-16): the HUD must feel like Minecraft. Flat custom bars next to the vanilla hotbar did not.
+**Decided** (user, 2026-12-26): our own UI, still pixel art at Minecraft's size, still clearly Minecraft underneath. It replaces
+the rule from the first playtest that everything must look vanilla.
 
-1. **Vanilla HUD, plus a few additions that look vanilla.**
-   - The vanilla **hearts, food, armour and air** stay, in their vanilla spots. Health is vanilla
-     20 HP that grows with heart containers ([COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) §2.10).
-   - The hotbar, item cooldown sweep, item bars, stack counts, selected-item name, chat, effects,
-     titles and boss bar all stay.
-   - We still hide XP in combat zones. It means nothing in a run, and we won't make it a mechanic:
-     heart containers are the only levelling and Tokens the only currency (COMBAT §2.10). Its slot
-     holds the **locator bar** (§2a).
-2. **Vanilla-native art for everything we add.** Use vanilla GUI sprites (or ones drawn in their style),
-   the vanilla pixel font with its shadow, and grey inventory-style panels with the bevelled
-   light/dark edge. No flat colour rectangles, no custom fonts. If a widget would look out of place
-   next to the hotbar, it's wrong.
-3. **Let items carry their own state on the hotbar.** There are no ability slots or extra
-   cooldown boxes: we have no combat keys, only items and input combos (COMBAT §2, §2.5).
-   - weapon cooldown (Blade rising slash) = vanilla item cooldown sweep;
-   - wand cooldown = vanilla item cooldown sweep, its big spell coming back = item bar;
-   - spellbook charges = item bar;
-   - scrolls (including Interrupts) = stack count;
-   - offhand shield charge = item bar;
-   - gun magazine = Iron's Arms' ammo HUD.
-4. **The centre belongs to the fight.** Only crosshair widgets go near it: Iron's Arms' reload and
-   spread crosshair, our charge bar and combo pips. They get redrawn as small vanilla-style
-   sprites in the manner of the attack indicator. **Movement does not go there** (decided
-   2026-11-30, user): it lives with the items, in the mobility strip beside the hotbar (§2b).
-5. **Colour language is reserved.** No orange, blue, purple or white floor-outline look for
-   decoration. Player things are teal; warnings are red.
-6. **Scales with GUI scale; positions configurable** client-side.
-7. **Combat zones only.** Outside a zone the vanilla HUD is untouched.
+1. **Vanilla shapes, our skin.** Hearts, food, armour, air, hotbar, cooldown sweeps, item bars and stack counts stay and
+   sit where they always do. Our skin replaces the pictures under `assets/minecraft`, which the game loads by itself like a
+   resource pack: every vanilla menu gets it without being rebuilt, and a player's own pack still goes on top.
+2. **Three surfaces.**
+   - **HUD:** a near-black, slightly see-through box, ivory text, an edge **one pixel** thick. Never thicker.
+   - **Pages** (inventory, party list, chests): ivory, dark text, oat slots and thin oat lines.
+   - **Buttons:** dark with a clay edge, solid clay under the mouse. Not ivory: vanilla writes on them in white.
+3. **Palette** (`client/hud/Ui`): slate `1F1E1D` `30302E` `4D4C48`, ivory `FAF9F5`, oat `E3DACC` `C9BFAE`, clay `D97757`
+   `F0A283` `A64F36`, health `8FC4B3`, danger `E5484D`. Items carry the colour of their tier: ivory, green, blue, gold.
+   The edge can take another colour in each layer; for now it is clay everywhere (`Ui.EDGE`).
+4. **The small star** (7x7, our own drawing) means "Claude": a round won, a goal, "wait" while it pulses. **No big logo**, and
+   none on the Token. It is a separate sprite, so it can be swapped.
+5. **Colour language in the world is reserved.** Orange belongs to enemy attacks, so clay stays in the UI and off the floor.
+6. **The centre belongs to the fight.** Only crosshair widgets go near it. Movement lives beside the hotbar (§2b).
+7. **Items carry their own state on the hotbar:** cooldown sweep, item bar, stack count. No extra ability slots; we have no
+   combat keys, only items and input combos (COMBAT §2, §2.5).
+8. **XP is hidden in combat zones.** Its slot holds the locator bar (§2a).
+9. **Combat zones only.** Elsewhere there is the skin and nothing else.
 
 ## 2. Screen layout
 
 ```
 +------------------------------------------------------------------------------+
-| [party frames]            [ boss / Guardian bar ]           [effects]  .----.|
-| (co-op only)              [ Engagement / Patience ]                    |map ||
-|                                                                        '----'|
-|                          [ pickup card, ~2 s ]                               |
-|                                                                              |
+| [party frames]             [ boss / wave bars ]            [ minimap, §3 ]  |
+| (co-op only)                                               [ difficulty   ]  |
+|                                                            [ effects      ]  |
 |                                   +                                         |
-|                                 pips                                        |
 |                                                                              |
-|                     [ Iron's Arms ammo ]                                    |
+|                       [ short messages ]                    [ item procs ]  |
 |               ♥♥♥♥♥♥♥♥♥♥  (rows grow)  24  ▒▒▒▒▒▒▒▒▒▒ food                 |
-|               armour                              air                       |
 |               [=====☻=========▣========]  locator bar (XP bar slot)        |
-|     tokens    [ vanilla hotbar ]  [^^][|↗][↓][⌒]  mobility strip          |
+|   [tokens]    [ hotbar ]  [^^][|↗][↓][⌒]  mobility strip                   |
 +------------------------------------------------------------------------------+
 ```
 
 | Addition | Shows | Where | Look |
 |---|---|---|---|
-| Hearts, food, armour, air | Vanilla | Vanilla | Vanilla |
 | Ammo | Iron's Arms `ammo_hud` | Its default. With more heart rows it may collide, so check at 3 rows | Iron's Arms |
-| Tokens | Currency | Left of the hotbar, where the offhand slot sits for right-handed players | Token item icon + count, drawn like a stack count. **Built 2026-12-25** (`items/client/ItemHud`), hidden outside combat zones |
+| Tokens | Currency | Left of the hotbar, past the offhand slot | Box with a letter block that hops when you gain some. **Tokens are bits of text**, so a Token is a printer's block with a letter on it; dropped ones show a, e, &, ? or ! |
 | Hookshot aim | Whether the hook would catch, and what | On the target itself, only while holding the Hookshot | Brackets: teal takes you there, orange with arrows brings it to you. Small teal dots mark other anchors in reach; a grey mark with a distance is too far ([m2b/items.md](m2b/items.md)) |
 | Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s | Toast-style panel (the advancement toast frame) |
-| Engagement / Patience (not built) | How far difficulty has risen (GAME_DESIGN §3) | Under the boss bar | Vanilla boss-bar sprite style, thin |
-| Party frames | Teammates' head, hearts, downed/ghost state | Top-left (co-op only) | Player head + mini heart row |
-| Guardian / boss bar | Name + HP | Vanilla boss-bar slot | Vanilla boss bar |
-| Minimap (not built) | §3 | Top-right corner, the difficulty face under it | One-pixel edge |
+| Difficulty | How hard the run has become | Top right | §2e |
+| Party frames | Teammates' head, name, health; "Down" | Top left, others only | §2d |
+| Boss and wave bars | Rounds, enemies left | Vanilla boss-bar slot | §2c |
+| Item procs | An item did something | Lower right, above the ammo | §2f |
+| Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
+| Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
 | Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
@@ -76,21 +64,27 @@ The XP bar's slot holds a locator bar, after the one vanilla added in 1.21.6. We
 it is ours (`client/hud/LocatorBar`, fed by `run/Locator`). The minimap answers "where am I"; the
 locator answers "which way do I turn".
 
-**What it shows.**
-- **Teammates:** every other player in the zone, as their face with a teal border. A downed
-  teammate's border blinks red and draws on top of everything else: in co-op, "where do I go to revive"
-  matters more than anything else on the bar.
-- **Objectives:** at most **2** at once, the nearest. Icons: Guardian door (red skull), big chest,
-  exit. The run or layout code adds them once the party knows about them (door seen, chest found);
-  the locator never reveals what the map hasn't.
-- Nothing to show → the bar is hidden. Solo with no objectives, the slot is empty.
+**What it shows** (user, 2026-12-26: only what is next, and useful from far away).
+- **Your next goals** (`Run.goals`), each player their own:
+  | You are | It points at |
+  |---|---|
+  | In a branch whose wool is taken | The nearest way back |
+  | In any other branch | Nothing: the branch leads you |
+  | In the main area while the party has a wool | The monument, and nothing else |
+  | In the main area otherwise | The bell once two wools are placed, the big chest while it can be opened, and every branch **not done yet** in its wool's colour |
+  | In the last fight | Nothing |
+- **Teammates** in the same part of the layer, as their face. A downed one's border blinks red and draws on top.
+- Nothing to show → the bar is hidden.
+
+**From far away.** A goal more than 14 blocks off also has a **sign over the place itself**, seen through hills: its icon, and
+for the one nearest the crosshair its name and distance. With a single goal the distance number shows whichever way you look.
 
 **How to read it.**
-- The bar spans **60° either side** of where you look; the centre notch is straight ahead.
+- The bar spans **90° either side** of where you look; the centre notch is straight ahead.
 - Further round than that, a marker **pins to the bar's end** with a pointer, so you know which way to
   turn. Behind you still reads as "turn left" or "turn right".
 - **Up/down arrow** when the target is more than 20° above or below and 3+ blocks off level.
-- Markers more than 48 blocks away are dimmed.
+- Teammates more than 48 blocks away are dimmed. Goals never are.
 - **Distance in the level number's place.** Look straight at a marker (within 6 px of the centre) and
   its distance in blocks shows where the XP level number goes, in the vanilla outlined number style:
   teal for a teammate, red for a downed one or the Guardian, white otherwise. It's only a number,
@@ -101,9 +95,8 @@ one empty update. Teammates the client has loaded are drawn at their smooth clie
 
 ## 2b. Mobility strip (decided 2026-11-30)
 
-Movement state sits beside the items, not at the crosshair (user call): a row of 22×22 slots drawn
-in the hotbar's style (black edge, grey bevel, dark see-through well), level with the hotbar and
-4 px to its right. For a left-handed player holding an offhand item, the strip
+Movement state sits beside the items, not at the crosshair (user call): a row of 22×22 slots level with the hotbar and
+4 px to its right, in our box. For a left-handed player holding an offhand item, the strip
 moves past the offhand slot.
 
 **Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap once
@@ -111,7 +104,7 @@ owned. Each slot has three looks:
 
 | Look | Meaning |
 |---|---|
-| **Ready**: bright icon, teal frame, a 160 ms pop as it turns ready | Your input would do it *right now* |
+| **Ready**: bright icon, ivory frame, a 160 ms pop as it turns ready | Your input would do it *right now* |
 | **Idle**: icon at 75% | Owned, not possible this instant |
 | **Spent**: icon at 30% | Used up (air jumps gone) or on cooldown |
 
@@ -126,28 +119,63 @@ The strip also teaches the input combos. We have no keybinds, so a slot lighting
 becomes possible is how players find the moves. The Iron's Arms ammo counter sits in the bottom-right
 corner; check at narrow GUI widths that it doesn't collide with a full strip.
 
-## 3. Minimap (not built)
+## 2c. Boss and wave bars (`client/hud/FightBars`)
 
-**Decided** (james, 2026-12-27): the mod **Diorama** as a minimap. No world map, and underground a view with the roof taken off. Being added now (ROADMAP §2).
-What follows was read from its code. **Nobody has run it with our mod yet.**
+- **Boss:** grey riveted renovation plates over a friendly teal line, in three parts, one for each round. Damage takes the plates off;
+  a star lights for each finished round. It says what the story says: you free them, you don't kill them.
+- **Waves:** "Wave 2 of 3", one lamp for each enemy, which goes out when it falls, and the number left.
+- Any other bar (building the layer) is a plain clay line.
 
-- **The mod:** MIT licence, 0.16.0 has a build for NeoForge 1.21.1, about 2 MB, client only.
-- **Where:** a square in the top right corner in our one-pixel edge, with the difficulty face right under it. The frame is a texture (`classic_square.png`), so it can be restyled without code.
-  The new HUD keeps that corner free until the map lands. Mockup: `/mnt/project-files/ui-direction/claudes-pick-2-hud.png`.
-- **Our own markers,** through its addon API: teammates, the exit, objectives. Only what the party has already found.
-- **Turned off:** full-screen map, waypoints, web map and their keys (M, B, U, = and -), coordinates, biome text, mob radar.
-- **The roof:** it can cut the world just above your head, and by itself does so when there is no sky and at least 8 blocks of cover. That guesses wrong under a glass dome or in a hall with a thin roof.
-  So **every level, or each part of one, says open or roofed,** and we set the view from that. Its API doesn't cover this yet: a mixin or a small fork.
+They are still vanilla boss bars. `run/HudFeed` only tells the client what each one means.
 
-| Step | What | Goes on if |
-|---|---|---|
-| 1 | Add it. Test speed and looks on The Terraces and in one branch with a roof | Both are good. Otherwise the fallback below |
-| 2 | The roof switch | |
-| 3 | Markers and frame | |
+## 2d. Party
 
-**Fallback:** a flat map drawn from the level's own data, which is in memory as a `Site`: one `MapColor` pixel per block, north up, the main area one picture and each sealed branch its own.
+- **Frames:** head, name, a thin health line, red under 30%. A downed friend's frame turns red. There is no
+  timer: they come back at the boss fight and when the branch is cleared (PLAYING_TOGETHER).
+- **Party list** (hold the player list key): everyone's health, Tokens, weapons and tools, and every passive with its count. Works alone too.
 
-On the hijacked layer the map lies. Until there is one, the locator bar (§2a) says which way to turn.
+## 2e. Difficulty
+
+Claude's face and one word: **Hi!**, **Helpful**, **Eager**, **Keen**, **Clingy**, **Help.** One mood for each 0.25 of
+difficulty from 1.0 (GAME_DESIGN §3). Six small segments; the one that is filling is the **time to the next mood**. While the clock stands still (nobody in
+the main area) he naps and the segments go grey. He blinks and looks about, jumps when his mood changes, and from
+Clingy on he can't keep still.
+
+## 2f. Item procs
+
+The item's icon hops up in a box with its tier's edge. Going off again makes it hop and count up in place; it leaves after 2.2 s. The
+first time ever an item goes off, its name stands above it. Sent by `PassiveTriggers.show`. Not shown: Retry, which works inside
+Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
+
+## 2g. Inventory (`client/hud/KcInventoryScreen`)
+
+Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
+Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
+
+## 3. Minimap (2026-12-27)
+
+[Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
+marks over it (`client/map/Minimap`). **Minimap only** (user): no world map, waypoints, mob radar, text, compass letters or keys, and no map
+outside combat zones.
+
+- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
+  When a boss bar needs the room, the map moves down and the rest follows.
+- **North is up.** You are the arrow in the middle.
+- **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as teal dots, a downed one blinks red. What is off the map is held at
+  its edge, in its direction. A goal you stand on is left out.
+- **Two views, and the level says which** (`Site.mapInside`):
+  | View | For | Shows |
+  |---|---|---|
+  | From the sky | Open levels | All the ground that is loaded, 72 blocks across |
+  | Inside | Sealed branches, big buildings, caves | The level cut off 2 to 5 blocks above your head, and only what you have seen, 48 blocks across |
+
+  The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
+  building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
+- **Every run starts blank.** Levels stand in the same place each run, so the map is kept in memory only and dropped when a new run starts (`run/MapFeed`).
+- **Yours alone:** what a teammate has seen inside a branch does not show on your map.
+- **Cost:** pictures and times from `scripts/cloud-client.sh roomShots -Proom=map:<level>[/<spot>+<spot>]` (`client/dev/MapProbe`).
+
+Not built: the whole layer while you hold a Layer Map item; a map that lies on the hijacked layer.
 
 ## 4. Iron's Arms HUD
 
@@ -159,13 +187,14 @@ so leave it alone unless it collides with three heart rows.
 
 | Built | Not yet |
 |---|---|
-| Vanilla hearts, food, armour, air; no XP | Map (§3) |
-| Locator bar, mobility strip | Pickup card, party frames |
-| Token count, Hookshot aim | Engagement / Patience bar |
-| Damage numbers, hit effects | Our crosshair widgets as vanilla-style sprites |
-| Main menu, join screen, pause menu, invite lobby screen ([LOBBY.md](LOBBY.md)) | Boss bar with rounds |
+| The skin (§1), everything in §2a to §2g | Minimap (§3) |
+| Token count, Hookshot aim | Pickup card |
+| Damage numbers, hit effects | Spell effects redrawn at 16 pixels a block, hard edges, few colours (they are too detailed next to this) |
+| Playground: the HUD console | Items redrawn where they look off beside it |
+| Main menu, join screen, pause menu, invite lobby screen ([LOBBY.md](LOBBY.md)) | An edge colour for each layer |
 
-HUD sprites are drawn by `art/gui/hud_sprites.py`. Edit the script, not the PNGs.
+`art/gui/ui_sprites.py` draws the skin, the faces and the Tokens; `art/gui/hud_sprites.py` the mobility and locator icons. Edit the scripts, not the PNGs.
+To see all of it: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hud`.
 
 ## 6. Menus (2026-12-27)
 
@@ -173,9 +202,8 @@ Minecraft's own menus are replaced (`client/menu`). What each button
 does is in GAME_DESIGN §2.1.
 
 - **Main menu** (`MainMenuScreen`). A column on the left; the Host Tower on the right, drifting slowly.
-  Vanilla buttons and font, by the same rule as the HUD (§1).
-- **To change** (**Decided**, STORY §2a): before the win the logo reads *ClaudeCraft* as AI slop and *Ward* plays; after it, *Kill Claude* and *Wait*. The table is what is built now.
-- **Two looks,** picked from the save by `Menus.claudeSaved()`:
+  Buttons and font as everywhere (§1).
+- **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
   | Logo | **ClaudeCraft**, as AI slop: a shiny purple fade, a crooked A, a mirrored E, a T with an extra bar, sparkles | **Kill Claude**, straight and warm |
@@ -201,8 +229,10 @@ does is in GAME_DESIGN §2.1.
 - **Art.** The logos come from `art/logo/make_logo.py`; edit the script, not the PNGs. The background is six
   faces taken in the real level and put in vanilla's own panorama files, so Settings and the other vanilla
   screens show it too:
-  `gradlew roomShots -Proom=level:campus/hero -Ppanorama`.
-- The window is titled Kill Claude (`mixin/client/WindowTitleMixin`).
+  `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
+- The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
+- **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open.
+  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots

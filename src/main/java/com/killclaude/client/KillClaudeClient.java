@@ -32,7 +32,10 @@ public final class KillClaudeClient {
         com.killclaude.items.client.ItemsClient.init(modBus);
         EnemyClient.init(modBus);
         HudClient.init(modBus);
+        com.killclaude.client.map.Minimap.init(modBus);
+        com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         RunSky.init(modBus);
+        com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init();
@@ -42,6 +45,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
         com.killclaude.client.dev.LobbySelfTest.init();
+        com.killclaude.client.dev.HubSelfTest.init();
         com.killclaude.client.dev.WornShots.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }

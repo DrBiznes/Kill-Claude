@@ -32,6 +32,7 @@ public final class LoadTest {
 
     public static Site build() {
         Site site = new Site("load_test", new BlockPos(1024, 112, 768), 0x10ADL);
+        site.mapInside = true;
         Sculpt s = site.sculpt;
         s.look = Looks.WAREHOUSE;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.load_test");

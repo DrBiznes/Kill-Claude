@@ -13,6 +13,7 @@ seed=100
 for arg in "$@"; do case "$arg" in -Pseed=*) seed="${arg#-Pseed=}" ;; esac; done
 dirs=(run)
 case " $* " in *runRunSelfTest*) dirs+=("build/selftest/$seed") ;; esac
+case " $* " in *runHubSelfTest*) dirs+=("build/selftest/hub"); rm -rf build/selftest/hub/saves ;; esac
 for dir in "${dirs[@]}"; do
     [ -f "$dir/options.txt" ] && continue
     mkdir -p "$dir"

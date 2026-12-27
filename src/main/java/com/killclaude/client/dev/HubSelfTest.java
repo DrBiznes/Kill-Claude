@@ -1,0 +1,262 @@
+package com.killclaude.client.dev;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubPlan;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.RunManager;
+import com.killclaude.run.kits.Loadouts;
+import com.killclaude.run.kits.StartingSet;
+import com.killclaude.world.Home;
+import com.killclaude.world.hub.ClaudeEntity;
+import com.killclaude.world.hub.PracticeDummy;
+import java.util.ArrayDeque;
+import java.util.Queue;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * {@code gradlew runHubSelfTest}: a robot lives through both hubs (docs/HUB.md). It presses Play in a new save, lands in the
+ * first hub, walks to the class hall and picks a class, walks to Claude, asks, goes through the gate and into a run, wins it
+ * (the exam is handed to it), and comes home to the second hub. On the way it photographs every camera of both, people included.
+ * Pictures go to {@code build/selftest/hub/screenshots}; look for {@code [hubTest] PASS}. Delete {@code build/selftest/hub/saves} first ({@code scripts/cloud-client.sh} does).
+ */
+public final class HubSelfTest {
+    private HubSelfTest() {}
+
+    private static final int TIMEOUT = 20 * 240;
+    private static final double EYE = 1.62;
+
+    private record Step(String name, BooleanSupplier until, int settle, Runnable then) {}
+
+    private static final Queue<Step> STEPS = new ArrayDeque<>();
+    private static int waited, settled, stuck;
+    private static boolean failed;
+    private static Vec3 last = Vec3.ZERO;
+
+    public static void init() {
+        if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
+        script();
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
+    }
+
+    private static void script() {
+        Minecraft mc = Minecraft.getInstance();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        step("the first hub", HubSelfTest::inWorld, 200, () -> {
+            check(mc.player.level().dimension() == KcIds.HUB_BEFORE, "a new save starts in " + mc.player.level().dimension().location());
+            people(7);
+        });
+        tour("hub_before");
+        server("back to the start", player -> check(Home.toHub(player), "could not go back to the arrival"));
+        StartingSet pick = StartingSet.values()[2];
+        walk(new Vec3(0.5, 0, 20));
+        walk(new Vec3(12, 0, 6));
+        walk(new Vec3(22, 0, 0.5));
+        walk(HubPlan.teacher(2).add(-2.5, 0, 0));
+        talk(pick.id());
+        server("the class is mine", player -> {
+            check(Loadouts.hasChosen(player) && Loadouts.get(player) == pick, "the teacher did not give me " + pick.id());
+            check(player.getInventory().contains(pick.startingItems().get(0)), "my hands are empty after picking " + pick.id());
+        });
+        step("picked", HubSelfTest::inWorld, 10, () -> shot("walk_class"));
+        walk(new Vec3(22, 0, 0.5));
+        walk(new Vec3(10, 0, -8));
+        walk(new Vec3(0.5, 0, -26));
+        walk(new Vec3(1.5, 0, -36));
+        for (int i = 0; i < 3; i++) talk("host");
+        step("the gate is open", HubSelfTest::inWorld, 40, () -> shot("walk_gate"));
+        walkUntil(HubPlan.GATE_CENTRE, () -> RunManager.busy());
+        step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
+        server("still that class", player -> {
+            check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
+            check(!Home.claudeSaved(player.server), "Claude was saved before the win");
+            // The way home after losing: the first hub again.
+            RunManager.quit();
+        });
+        step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == KcIds.HUB_BEFORE,
+                "leaving a run led to " + mc.player.level().dimension().location()));
+        server("another run", player -> check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the second run did not start"));
+        step("win it", () -> inWorld() && RunManager.current() != null, 60,
+                () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+        step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB, 45, () -> shot("welcome"));
+        step("everyone is home", HubSelfTest::inWorld, 160, () -> people(11));
+        tour("hub");
+    }
+
+    /** Every camera, and then everybody who stands there. */
+    private static void tour(String id) {
+        Minecraft mc = Minecraft.getInstance();
+        server("tour " + id, player -> player.setGameMode(GameType.SPECTATOR));
+        Site site = Levels.get(id).join();
+        step("hide the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = true);
+        for (Site.Camera camera : site.cameras) picture(id + "_" + camera.name(), site, camera.eye(), camera.look());
+        picture(id + "_dummies", site, new Vec3(35.5, HubPlan.G + 3, 26), new Vec3(35.5, HubPlan.G + 2, 33));
+        server("count the dummies", player -> {
+            int n = player.serverLevel().getEntitiesOfClass(PracticeDummy.class, player.getBoundingBox().inflate(24)).size();
+            check(n == HubPlan.DUMMIES.length, n + " practice dummies");
+        });
+        site.labels.forEach((role, at) -> {
+            if (id.equals("hub") || role.equals("host") || role.equals("gardener") || role.equals("baker")) {
+                Vec3 look = switch (role) {
+                    case "baker", "librarian" -> new Vec3(1.5, 1.8, -3.5);
+                    case "stargazer", "archivist" -> new Vec3(3.5, 1.8, 1.5);
+                    case "fisher" -> new Vec3(-2, 1.8, 3);
+                    default -> new Vec3(1, 1.8, 3.5);
+                };
+                portrait(id + "_who_" + role, role, look);
+            }
+        });
+        picture(id + "_who_teachers", site, HubPlan.teacher(1).add(-6, 2, 3), HubPlan.teacher(1).add(0, 1, 3));
+        step("show the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = false);
+        server("end of tour", player -> player.setGameMode(GameType.ADVENTURE));
+    }
+
+    /** Of somebody, wherever they have walked to. */
+    private static void portrait(String name, String role, Vec3 from) {
+        Minecraft mc = Minecraft.getInstance();
+        server("find " + role, player -> {
+            for (var entity : player.serverLevel().getAllEntities()) {
+                if (entity instanceof ClaudeEntity claude && claude.role().equals(role)) aim(player, claude.position().add(from), claude.position().add(0, 1.1, 0));
+            }
+        });
+        step(name, () -> inWorld() && mc.levelRenderer.hasRenderedAllSections(), 30, () -> shot(name));
+    }
+
+    private static void aim(ServerPlayer player, Vec3 from, Vec3 at) {
+        Vec3 d = at.subtract(from);
+        player.teleportTo(player.serverLevel(), from.x, from.y - EYE, from.z, Set.of(),
+                (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+    }
+
+    private static void picture(String name, Site site, Vec3 eye, Vec3 at) {
+        server("go to " + name, player -> aim(player, site.world(eye), site.world(at)));
+        step(name, () -> inWorld() && Minecraft.getInstance().levelRenderer.hasRenderedAllSections(), 50, () -> shot(name));
+    }
+
+    /** How many different people the client can see in the world, wherever it stands. The server knows all of them. */
+    private static void people(int expected) {
+        Minecraft mc = Minecraft.getInstance();
+        var dimension = mc.player.level().dimension();
+        mc.getSingleplayerServer().execute(() -> {
+            int n = 0;
+            for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity instanceof ClaudeEntity) n++;
+            check(n == expected, n + " people in " + dimension.location() + " instead of " + expected);
+        });
+    }
+
+    private static void talk(String role) {
+        Minecraft mc = Minecraft.getInstance();
+        step("talk to " + role, HubSelfTest::inWorld, 10, () -> {
+            for (var entity : mc.level.entitiesForRendering()) {
+                if (!(entity instanceof ClaudeEntity claude) || !claude.skin().equals(role)) continue;
+                check(mc.player.canInteractWithEntity(claude, 0), "too far from " + role + ": " + mc.player.position());
+                mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
+                return;
+            }
+            check(false, "nobody called " + role);
+        });
+    }
+
+    private static void walk(Vec3 to) {
+        walkUntil(to, () -> to.subtract(Minecraft.getInstance().player.position()).horizontalDistance() < 0.7);
+    }
+
+    /** With the real movement keys, jumping when something is in the way. */
+    private static void walkUntil(Vec3 to, BooleanSupplier there) {
+        Minecraft mc = Minecraft.getInstance();
+        step("walk to " + to, () -> {
+            if (there.getAsBoolean()) return true;
+            if (!inWorld()) return false;
+            LocalPlayer player = mc.player;
+            Vec3 d = to.subtract(player.position());
+            player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            player.setXRot(0);
+            mc.options.keyUp.setDown(true);
+            mc.options.keyJump.setDown(player.horizontalCollision);
+            stuck = player.position().distanceToSqr(last) < 1e-4 ? stuck + 1 : 0;
+            last = player.position();
+            if (stuck == 100) check(false, "stuck at " + last + " on the way to " + to);
+            return false;
+        }, 1, () -> {
+            mc.options.keyUp.setDown(false);
+            mc.options.keyJump.setDown(false);
+            stuck = 0;
+        });
+    }
+
+    private static void server(String name, Consumer<ServerPlayer> what) {
+        Minecraft mc = Minecraft.getInstance();
+        step(name, HubSelfTest::inWorld, 5, () -> mc.getSingleplayerServer().execute(() -> what.accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
+    }
+
+    private static void step(String name, BooleanSupplier until, int settle, Runnable then) {
+        STEPS.add(new Step(name, until, settle, then));
+    }
+
+    private static boolean inWorld() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.screen == null && mc.hasSingleplayerServer();
+    }
+
+    private static void tick() {
+        Step step = STEPS.peek();
+        if (step == null) return;
+        if (!step.until().getAsBoolean()) {
+            settled = 0;
+            if (++waited > TIMEOUT) {
+                check(false, "timed out at '" + step.name() + "', screen " + Minecraft.getInstance().screen);
+                finish();
+            }
+            return;
+        }
+        if (++settled < step.settle()) return;
+        waited = settled = 0;
+        STEPS.poll();
+        KillClaude.LOGGER.info("[hubTest] {}", step.name());
+        step.then().run();
+        if (STEPS.isEmpty()) finish();
+    }
+
+    private static void finish() {
+        STEPS.clear();
+        KillClaude.LOGGER.info("[hubTest] {}", failed ? "FAIL" : "PASS");
+        Minecraft.getInstance().stop();
+    }
+
+    private static void press(String key) {
+        for (GuiEventListener widget : Minecraft.getInstance().screen.children()) {
+            if (widget instanceof AbstractButton button && button.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key)) {
+                button.onPress();
+                return;
+            }
+        }
+        check(false, "no button " + key);
+    }
+
+    private static void check(boolean ok, String problem) {
+        if (ok) return;
+        failed = true;
+        KillClaude.LOGGER.error("[hubTest] FAIL {}", problem);
+    }
+
+    private static void shot(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), text -> {});
+    }
+}

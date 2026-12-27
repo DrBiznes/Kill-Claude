@@ -45,7 +45,6 @@ of the layer, fought in the main area; its fight is the **finale**.
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
-- **Not in the game yet** (ROADMAP §2). Until it is, Play lands in the playground.
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
 - One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
 - You leave by quitting. Nothing holds you there.
@@ -99,10 +98,21 @@ About 80 minutes for new players. No world comes up twice in a run.
 - At least four **branches**, of which **three are open** per run. Each teaches one idea over about four rooms, ends in its own boss, and is the main
   way to earn money.
 - You go out, come back richer, spend, and choose again. The main area is calm: enemies don't keep spawning there.
-- The party goes into a branch and into the finale together. A door says "Waiting for players 2/3".
+- The party goes into a branch and into the finale together: the host stands in the door, and a countdown everyone sees takes the whole party ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 
 **The worlds** (the pool, each one's look, terrain and idea) are in STORY §4. A world is chosen by who asked Claude for it, so a desert, a
 volcano and a town made of cake all belong in one game.
+
+### 2.4a Leaving a run and coming back
+
+**Decided** (james, 2026-12-27): be generous. A run can be left and picked up again, and someone who loses the connection can rejoin. When the whole party is dead, it is over for good.
+
+- **The main area saves as you go** (**Decided**). Quitting in a branch, a shrine fight or the finale goes back to just before it.
+- **One run at a time.** The save is deleted when everyone dies, and when the run is won or given up.
+- **The host quits:** the party can go on later. The menu offers **Continue** beside a new run, and friends join through the lobby as always.
+- **Only the story carries over to the next run** (**Proposed**): which hub and menu you see, and what Claude remembers of you. Never power. (Unlocks add things to the pool, §3.)
+
+Dropping out and coming back in the middle of a fight, doors, ghosts: [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md). What a builder does so that their part is saved: [dev/SAVING.md](dev/SAVING.md).
 
 ### 2.5 The story in a run
 
@@ -161,8 +171,8 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 - **Challenge of the Mountain** (**Decided**): an optional shrine that makes the layer's finale harder and pays extra items for it.
 - **Two directors.** The **Pacer** is code: it watches how the party is doing and decides waves, health, food, ammo and loot. **Claude** is the model on
   top: he holds a few cards and plays them face up, talks, and picks which branches open. [AI_DIRECTOR.md](AI_DIRECTOR.md).
-- **Death.** A downed player becomes a ghost who can fly and look, and comes back at half health when a room is cleared. Everyone down ends
-  the run. Alone, your first death is forgiven (**Second Draft**).
+- **Death.** A downed player becomes a ghost who can fly and look, and comes back at half health when the branch's boss fight starts or the branch is cleared,
+  not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
 - **Survival layer:** vanilla hunger is on, healing items replace potions, armour slots hold run armour, accessories and passive items work

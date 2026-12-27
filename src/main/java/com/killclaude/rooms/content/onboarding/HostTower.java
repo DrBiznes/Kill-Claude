@@ -214,6 +214,11 @@ final class HostTower {
     }
 
     private static void glance(LiveSite live) {
+        // With everyone in a branch the tower's chunks sleep, and reading a block there would load them again each time.
+        if (live.playersHere().isEmpty()) {
+            live.after(10, () -> glance(live));
+            return;
+        }
         Vec3 face = new Vec3(CX, SCREEN_LOW + 11, SCREEN + 1);
         Vec3 nearest = null;
         for (ServerPlayer player : live.playersHere()) {

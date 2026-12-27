@@ -15,6 +15,8 @@ import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.items.ItemServer.Hurt;
 import com.killclaude.items.ItemServer.State;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.ProcPayload;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Map;
@@ -46,6 +48,11 @@ final class PassiveTriggers {
         api.registerTrigger(TriggerType.ON_DAMAGE_TAKEN, PassiveTriggers::onDamageTaken);
     }
 
+    /** Tells the player's HUD that this item just did something. */
+    private static void show(ServerPlayer player, Passive passive) {
+        KcNetwork.sendToPlayer(player, new ProcPayload(passive.ordinal()));
+    }
+
     static void clear() {
         MARKS.clear();
     }
@@ -66,6 +73,7 @@ final class PassiveTriggers {
                 hit.amount *= Combat.api().stats(player).get(Stat.CRIT_MULTIPLIER);
             }
             hit.amount *= 1 + (Passive.ZERO_SHOT.strength(zeroShot) - 1) * ItemTuning.ZERO_SHOT_PER_COPY;
+            show(player, Passive.ZERO_SHOT);
         }
 
         // The rest counts the player's own hits, not burns, echoes or other items' damage.
@@ -80,6 +88,8 @@ final class PassiveTriggers {
             s.fineTarget = target.getId();
             s.fineTick = now;
             s.fineHits++;
+            // Once, when it is fully tuned: every hit would be noise.
+            if (s.fineHits == (int) Math.ceil(cap / ItemTuning.FINE_TUNE_PER_HIT)) show(player, Passive.FINE_TUNE);
         }
 
         int autocomplete = s.counts[Passive.AUTOCOMPLETE.ordinal()];
@@ -97,6 +107,7 @@ final class PassiveTriggers {
                         e -> KitTargeting.isValidTarget(player, e) && player.hasLineOfSight(e)).stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
         if (target == null) return;
+        show(player, Passive.AUTOCOMPLETE);
         Vec3 path = target.getBoundingBox().getCenter().subtract(from);
         int points = Math.max(2, (int) (path.length() * 2));
         for (int i = 1; i <= points; i++) KitFx.particles(level, KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
@@ -109,11 +120,17 @@ final class PassiveTriggers {
         if (ctx.other() == null || !(ctx.owner() instanceof ServerPlayer player)) return;
         Tokens.dropFrom(ctx.other());
         int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
-        if (warmCache > 0) coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS));
+        if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) {
+            show(player, Passive.WARM_CACHE);
+        }
     }
 
-    /** Takes {@code ticks} off every carried wand's cooldown, and off its big spell's recharge. */
-    static void coolWands(ServerPlayer player, int ticks) {
+    /**
+     * Takes {@code ticks} off every carried wand's cooldown, and off its big spell's recharge.
+     *
+     * @return whether there is a wand
+     */
+    static boolean coolWands(ServerPlayer player, int ticks) {
         ItemCooldowns cooldowns = player.getCooldowns();
         Set<Item> wands = new HashSet<>();
         for (ItemStack stack : player.getInventory().items) {
@@ -130,6 +147,7 @@ final class PassiveTriggers {
             if (remaining > 0) cooldowns.addCooldown(wand, remaining);
             else cooldowns.removeCooldown(wand);
         }
+        return !wands.isEmpty();
     }
 
     // ---- Being hit ---------------------------------------------------------------------------
@@ -151,6 +169,7 @@ final class PassiveTriggers {
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
         if (copies == 0) return;
         MARKS.put(enemy, new Mark(now + ItemTuning.STACK_TRACE_TICKS, live ? Math.max(copies, mark.copies()) : copies));
+        if (!live) show(player, Passive.STACK_TRACE);
         if (!live) KitFx.particles(player.serverLevel(), ParticleTypes.CRIT, enemy.getBoundingBox().getCenter(), 6, 0.3, 0.1);
     }
 
@@ -168,6 +187,7 @@ final class PassiveTriggers {
             double allowed = Math.max(0, ItemTuning.RATE_LIMIT_DAMAGE - before);
             double excess = Math.max(0, hit.amount - allowed);
             hit.amount -= excess * ItemTuning.RATE_LIMIT_CUT * Passive.RATE_LIMIT_BRACELET.strength(bracelets);
+            if (excess > 0) show(player, Passive.RATE_LIMIT_BRACELET);
             s.recentHurt.addLast(new Hurt(now, hit.amount));
         }
         s.lastHurt = now;
@@ -182,6 +202,7 @@ final class PassiveTriggers {
             if (++s.heartbeatTicks >= ItemTuning.HEARTBEAT_INTERVAL / Passive.HEARTBEAT_PENDANT.strength(pendants)) {
                 s.heartbeatTicks = 0;
                 Combat.api().heal(player, 1);
+                show(player, Passive.HEARTBEAT_PENDANT);
             }
         }
 
@@ -203,6 +224,7 @@ final class PassiveTriggers {
 
     private static void land(ServerPlayer player, double fall, int copies) {
         if (fall < ItemTuning.DESCENT_MIN_FALL) return;
+        show(player, Passive.GRADIENT_DESCENT);
         double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies);
         for (LivingEntity target : KitTargeting.cylinder(player, ItemTuning.DESCENT_RADIUS, 1, 1.5)) {
             Combat.api().damage(DamageEvent.of(player, target, Passive.GRADIENT_DESCENT.source, DamageEvent.Kind.AREA, damage)

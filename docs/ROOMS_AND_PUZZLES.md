@@ -39,6 +39,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Mountain shrine | One, in view of the finale arena |
 | Shop, Reroll Shrine | One of each, near the middle |
 | Food shop | Cheap, in every layer (**Decided**, james, 2026-12-27) |
+| A shopkeeper | **Every shop is staffed** by a small Claude (**Decided**, james, 2026-12-27), with set lines and no live calls. Leave them a place behind the counter: room to stand and turn, a clear view of the goods and of whoever comes in. What they do: AI_DIRECTOR, "The shopkeeper" |
 | Secrets | Spots only a move gets you to, with the high-level chests (§2d). Also a Heart Piece, a bonus objective, easter eggs |
 
 **Rules**
@@ -48,7 +49,8 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 - **It is quick to cross.** From the middle to an edge in about 25 seconds at a sprint, less with a zipline, a launch pad or a shuttle.
 - **Edges are nature:** cliffs, void, water. Never an invisible wall where another edge would do.
 - **Something big moves,** and it is a physics body (§5a).
-- Players may split up here. They come together for a branch and for the finale (§3a).
+- **One feature with a custom model that only this world has,** and that you use, like the chairlift (**Decided**, ROOM_KIT §4f).
+- Players may split up here. They come together for a branch and for the finale (§3a). The party is all here or all in one branch.
 
 ### 2b. Branches
 
@@ -146,9 +148,11 @@ power up items that people can unlock. so we rely on those and we can place some
 
 ### 3a. The party gate
 
-- A branch's entrance stays shut until every party member stands in it. Ghosts count. Everyone sees **"Waiting for players 2/3"**.
-- The finale starts the same way.
-- The way back out of a branch is open to anyone.
+The rules are in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), with a list of **what they mean for a branch**. In short:
+
+- **The host leads** (**Decided**, james, 2026-12-27). Standing in the door starts a countdown everyone sees, stepping away stops it, and at zero the whole party goes. Out of a branch the same way.
+- It counts for every branch, also those that stand on the map, and for the finale.
+- **The dead come back at the boss fight and when the branch is cleared** (**Decided**), not after each room. So a branch takes about five minutes and has a safe place before its boss.
 
 ### 3b. Entrances (Proposed)
 

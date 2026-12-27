@@ -161,6 +161,16 @@ public final class Battle implements Encounter {
     }
 
     @Override
+    public int left() {
+        return alive.size() + pending.size();
+    }
+
+    @Override
+    public int waveSize() {
+        return waveSize;
+    }
+
+    @Override
     public Vec3 centre() {
         return centre;
     }

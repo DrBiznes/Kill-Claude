@@ -1,132 +1,44 @@
-# M1 enemy models — Token, Cursor, Spinner
+# Token, Cursor, Spinner: the models
 
-Owner: models. Sources `art/models/<name>.bbmodel` (GeckoLib Animated Model, Entity, mod id
-`killclaude`, object id = name; each embeds `<name>.png` and `<name>_glowmask.png`).
-Runtime files under `assets/killclaude/`: `geo/entity/<name>.geo.json` (identifier `geometry.<name>`,
-format 1.12.0), `animations/entity/<name>.animation.json`, `textures/entity/<name>.png` and
-`<name>_glowmask.png` (64×64, box UV, 16 px per block). All three pass `geckolib_validate_model`
-with no warnings. Not yet seen in game — see "Unverified" at the bottom.
+Second look, 2026-12-27, **decided** by james from pictures: the UI's style on the same three enemies. Fights, hitboxes, telegraph times
+and animation names are those of M1. Pictures: `starting-enemies-designs.png` in the project files.
 
-Coordinates below are model space as authored in Blockbench: pixels, origin at feet centre, Y up,
-front = −Z (north). Offsets "in blocks" are px / 16, with "forward" meaning the entity's facing.
-The exported geo mirrors X (Bedrock convention), so bones named `*_left` sit at +X in the JSON;
-that is normal and only matters if code addresses a side by name.
+**Source:** `art/scripts/crew_models.py` writes `art/models/<name>.bbmodel` and the textures. Geometry and animations are exported from
+Blockbench (`geckolib_validate_model` first). Change the script, not its output.
 
-## Shared
+Coordinates are Blockbench's: 16 px a block, origin at the feet, front -Z, the model's own left -X. The exported geo mirrors X.
 
-Palette (all three):
+## The style, for the rest of the crew too
 
-| Role | Base | Top face | Edge / outline | Underside |
-|---|---|---|---|---|
-| Casing (off-white) | `#DDE1E6` | `#F1F3F5` | `#A9B0BB` | `#8A92A0` |
-| Steel (mid grey) | `#9AA1AD` | `#B2B8C2` | `#6F7785` | `#5B6270` |
-| Graphite | `#3A3F4A` | `#4B515E` | `#272B33` | `#1F2228` |
+- **Palette** of `docs/HUD_AND_UI.md` §1: ivory casing, slate poles and feet, oat undersides. One light and one dark edge a part, flat colour, no noise.
+- **A dark screen with a pixel face.** Two flat planes, `face` (calm) and `face_mad` (angry); on the Cursor `eye` and `eye_mad`. An animation shows one by
+  scaling the other to 0. So **every animation except `hurt` keys both**, or an enemy shows two faces at once.
+- **Orange is the attack.** It fills the face from early in the telegraph. At rest only the Cursor's eye and the shooting ends of brackets and arms have it. The Token
+  has none until its mouth opens.
+- **The mistake copied into all of them: one part from the wrong box,** light where it should be dark. A foot, a bracket, a piece of the wheel.
+- Glowmask: orange everywhere, ivory only on the face planes.
 
-Emissive: Token `#FFFFFF` with `#CFEFFF` ends; Cursor and Spinner `#FF8A1E`. Glowmask pixels are
-byte-identical to the same pixels in the main texture; everything else in the mask is transparent.
+## Token: hitbox 0.6 × 0.6
 
-Animation rules that hold for every enemy:
+A printer's letter block, 10 × 10 × 8 px, like the coins it drops. Bones: `root`, `rig`, `body` (with `teeth`, `face`, `face_mad`, `jaw`), four `leg_*`.
+The thick brown lower edge is the jaw, hinged at the back; teeth and an orange mouth are hidden until it opens.
 
-- `hurt` keys **only the `root` bone**, and no looping or attack animation keys `root`, so `hurt`
-  can run on its own controller on top of anything without fighting it. `spawn` and `death` do key
-  `root`.
-- `telegraph_*` ends on exactly the pose `attack_*` starts from. Play attack straight after telegraph.
-- `death` ends with `root` scale 0 (model gone) and holds. `spawn` starts at scale 0.
-- Easings are GeckoLib keyframe easings (`easeOutBack` etc.), keyframes are on bones only, no Molang.
-- Keyframes are on a 20 fps grid, so every key lands on a server tick.
+- **Five letters** (a, e, &, ?, !) on top, where a player looking down sees them: `token.png` and `token_<letter>.png`, chosen by entity id in `TokenRenderer`.
+- `telegraph_bite`: rears back 30°, jaw 45° open. The front feet stay down, so nothing covers the mouth.
+- `attack_bite`: the lunge is 7 px and the jaw shuts at 0.1 s, as before.
 
-## Token (`token`) — hitbox 0.6 × 0.6
+## Cursor: hitbox 0.6 × 1.6
 
-Size: 10 px wide (legs), 8 px body, 9 px tall, 8 px deep.
+A text cursor from y 4 to 26 px. Bones: `root`, `body` (pole and split serifs), `core` (head, with `eye`, `eye_mad`), `fragments` with `frag_left` and `frag_right`,
+the two brackets that circle it.
 
-| Bone | Parent | Pivot | Contents |
-|---|---|---|---|
-| `root` | — | 0, 0, 0 | — (hurt / spawn / death only) |
-| `rig` | `root` | 0, 0, 0 | — (hop and lunge translation) |
-| `body` | `rig` | 0, 3, 0 | upper shell 8×5×8 with eye slit and upper teeth |
-| `jaw` | `body` | 0, 4, 4 | lower jaw plate 8×2×8, hinged at the back |
-| `leg_front_left` / `leg_front_right` | `rig` | ∓4, 2, −3 | 2×2×2 leg |
-| `leg_back_left` / `leg_back_right` | `rig` | ∓4, 2, 3 | 2×2×2 leg |
+- `telegraph_beam`: the brackets drop level with the head by 0.3 s and close in on the eye, which opens to a ring. Aimed means: brackets level, eye wide.
+- `attack_beam`: kicks at 0.05, 0.20 and 0.35 s, one tick after each shot. Shots start where the code says, not at a bone.
 
-| Animation | Length | Loop | Bones keyed | What it does |
-|---|---|---|---|---|
-| `idle` | 2.0 s | loop | body, jaw | Breathing bob, jaw chatters twice near the end |
-| `move` | 0.4 s | loop | rig, body, jaw, legs | Hop: 2 px up, legs splay |
-| `telegraph_bite` | **0.5 s** | hold | body, jaw, front legs | Dips, rears back 30°, jaw drops 45°, front legs paw up, body swells 12 % |
-| `attack_bite` | 0.3 s | once | rig, body, jaw, front legs | Lunges 7 px (0.44 block) forward by 0.1 s, jaw snaps shut at 0.1 s, returns |
-| `hurt` | 0.25 s | once | root | Squash and shake |
-| `death` | 0.6 s | hold | root, body, jaw, legs | Flips on its back, jaw flops, shrinks to nothing |
-| `spawn` | 0.8 s | once | root, jaw | Spins and scales in with a hop, one jaw snap |
+## Spinner: hitbox 1.0 × 1.4
 
-Notes: the bite connects visually at 0.1 s into `attack_bite` (2 ticks). The lunge is animation
-only — the entity does not move — so melee reach should allow for about 0.45 block of visual travel.
-The white eye is 4×1 px on the front and a 2×2 px light on top.
+A loading wheel on a stand. Bones: `root`, `base`, `neck`, `head` with `face`, `face_mad`, six `seg_*` and `arm_left`, `arm_right`, which are the wheel's sides.
 
-## Cursor (`cursor`) — hitbox 0.6 × 1.6
-
-Size: 8 px wide at the serifs (12 px across the fragments), y from 4 to 26 px (floats 4 px off the
-floor at rest), 4 px deep.
-
-| Bone | Parent | Pivot | Contents |
-|---|---|---|---|
-| `root` | — | 0, 0, 0 | — (hurt / spawn / death only) |
-| `body` | `root` | 0, 15, 0 | graphite I-beam bar (two 2×7×2 halves), top and bottom serifs 8×2×4 |
-| `core` | `body` | 0, 15, 0 | 4×4×4 housing and the 2×2×2 emitter nozzle with an orange front face |
-| `fragments` | `body` | 0, 15, 0 | — (orbit ring) |
-| `frag_left` / `frag_right` | `fragments` | ∓5, 15, 0 | 2×4×2 fragment with orange front and back |
-
-| Animation | Length | Loop | Bones keyed | What it does |
-|---|---|---|---|---|
-| `idle` | 4.0 s | loop | body, core, fragments, frag_* | 1 px bob every 2 s, caret "blink" squash every 2 s, core looks ±14°, fragments orbit once per loop, one 5 px high and one 5 px low |
-| `move` | 1.0 s | loop | body, fragments, frag_* | Faster 1.5 px bob, 8° forward lean, fragments orbit once per second |
-| `telegraph_beam` | **0.8 s** | hold | body, core, fragments, frag_* | Fragments drop level with the core (0.3 s) then slide forward to flank the nozzle; body leans back then 10° forward and rises 1.5 px; core pulses up to 1.4× |
-| `attack_beam` | 0.5 s | once | body, core, fragments, frag_* | Recoil kicks peaking at 0.05, 0.20 and 0.35 s (one tick after shots at 0, 0.15, 0.30 s), then settles and fragments return |
-| `hurt` | 0.25 s | once | root | Squash, shake, small knock back |
-| `death` | 0.6 s | hold | root, body, core, frag_* | Topples sideways and drops, fragments fly off and vanish |
-| `spawn` | 0.8 s | once | root, body, core, fragments, frag_* | Bar grows upward, core pops, fragments swing in |
-
-Emitter: nozzle front face centre at rest is (0, 15, −4) px = **0.9375 blocks up, 0.25 blocks
-forward** of the feet origin. At the end of `telegraph_beam` and at each shot it sits at about
-(0, 15.8, −5.8) px, so spawn projectiles at roughly **1.0 block up, 0.35 blocks forward**.
-At rest the three orange lights are staggered; lined up in a row at core height means "aiming".
-
-## Spinner (`spinner`) — hitbox 1.0 × 1.4
-
-Size: 16×16 px base, 21 px tall at rest (23 px with the head raised), 12 px wide across folded
-arms, 22 px across extended arms.
-
-| Bone | Parent | Pivot | Contents |
-|---|---|---|---|
-| `root` | — | 0, 0, 0 | — (hurt / spawn / death only) |
-| `base` | `root` | 0, 0, 0 | steel plate 16×4×16 with corner bolts, casing tier 12×3×12 |
-| `neck` | `base` | 0, 7, 0 | graphite post 4×7×4 (2 px hidden in the tier so it can rise) |
-| `head` | `neck` | 0, 12, 0 | casing head 8×7×8 with orange eye, graphite cap with orange top light |
-| `arm_left` / `arm_right` | `head` | ∓4, 17, 0 | steel arm 2×5×4 and a 2×2×2 all-orange emitter tip |
-
-| Animation | Length | Loop | Bones keyed | What it does |
-|---|---|---|---|---|
-| `idle` | 4.0 s | loop | head | Dormant: arms folded down, head sweeps ±20° |
-| `move` | 4.0 s | loop | head | Identical to `idle` |
-| `telegraph_spiral` | **1.0 s** | hold | neck, head, arm_* | Head rises 2 px (0.3 s), arms swing out to horizontal (0.25–0.6 s), head spins up from 103°/s to 257°/s and ends at 180° |
-| `attack_spiral` | 1.4 s | loop | neck, head, arm_* | Head turns 360° per loop at constant speed (180° → 540°), head stays raised, arms pulse 4 times per turn |
-| `hurt` | 0.25 s | once | root | Squash and small shake |
-| `death` | 0.6 s | hold | root, neck, head, arm_* | Arms flail, head slumps forward and sinks, shrinks to nothing |
-| `spawn` | 0.8 s | once | root, neck, head, arm_* | Base scales up, head rises out of the tier while turning to face front |
-
-Emitters: with arms extended and the head raised (end of telegraph and all of `attack_spiral`) each
-tip centre is **10 px = 0.625 blocks from the vertical axis, 20 px = 1.25 blocks above the feet**.
-The two tips are 180° apart. At `attack_spiral` t = 0 the arms lie along the entity's local X axis
-(left/right of its facing), with the head's eye facing backwards (yaw 180°).
-Rotation rate is 360° / 1.4 s = 257.14°/s = 12.857° per tick. Folded (idle) tips are at
-(∓5, 11, 0) px and should not fire.
-
-## Unverified
-
-- Nothing has been loaded in the game. Checks so far are Blockbench preview screenshots, the
-  GeckoLib validator, and a script over the exported JSON and PNGs (names, lengths, loop modes,
-  bone references, texture sizes, glowmask alignment).
-- Spin direction of the Spinner head: in the Blockbench preview it turns counter-clockwise seen from
-  above. Confirm in game before matching the projectile spiral direction to it; if it is mirrored,
-  flip the sign in code rather than in the animation.
-- Whether `hurt` layers cleanly depends on the renderer using a separate controller for it.
-- `.bbmodel` files were written by the project codec, not reopened from disk.
+- `idle` and `move`: the pieces swell one after another, a lap in 2 s, while the head looks round.
+- `telegraph_spiral`: the head rises 2 px and starts to turn, the arms push out 3.5 px, the smile goes. The angry face is on the back as well, because the head turns.
+- `attack_spiral`: 360° in 1.4 s. The arms' middle is 16 px = 1.0 block up; shots fly at 0.9.

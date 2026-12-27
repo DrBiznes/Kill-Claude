@@ -76,7 +76,8 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **LOCATOR** | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
+| **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
 **The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A button stamps a baked room north of
@@ -261,14 +262,16 @@ $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 
 `dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
 what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
-second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
-layout. It takes about eight minutes in the cloud.
+second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run all of it only after
+changing the playground's own code: it takes about eight minutes in the cloud. For anything else, run one part (ORCHESTRATION §5a).
 
 In the platform yard it also plays a little: it stands the player on each platform for five seconds
 and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the player was carried,
 how far they slipped), counts the cargo crates still on the shuttle, stands on the shuttle with
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
+
+**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the Token, Cursor and Spinner side by side, then lets each attack and die, with close-up shots.
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 This is the one to run after adding a board. About two minutes.
@@ -285,6 +288,9 @@ each load it logs `[selftest] PASS rooms/<button>` if the right room is on the p
 skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
+
+**Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
+the button that leads to The Terraces.
 
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a
@@ -305,7 +311,7 @@ pedestal and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
-With three or more runs the last one is lost on purpose. About 45 seconds a run. Two can go side by side
+With three or more runs the last one is lost on purpose. A whole run takes about 4 minutes in the cloud, launch included. Two can go side by side
 with different seeds. `-Pwing=<id>` starts with that wing. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
 `-Pfinale=terraces` plays only that map's finale, every second time made harder as the Challenge of the Mountain does.
 

@@ -39,6 +39,7 @@ public final class Containment {
 
     public static Site build() {
         Site site = new Site("containment", new BlockPos(1024, 112, 384), 0x70C2E1L);
+        site.mapInside = true;
         Sculpt s = site.sculpt;
         s.look = Looks.PLAYGROUND;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.containment");

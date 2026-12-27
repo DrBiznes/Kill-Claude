@@ -17,7 +17,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|---|
 | The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | Built |
 | Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | Fixed |
-| The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | Being built, §2 |
+| The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | Built |
 | | The double jump may make the other moves pointless. **Split** into a simple one for everyone and the Rare item Tail Call (**Decided**) | Built, no person has played it (TIERS §7) |
 | | A branch is always at the same place on the map. More of that should be random | §5 |
 | | More kinds of enemies | §3 |
@@ -35,25 +35,20 @@ that the ai director actually does some cool stuff so consider that in the branc
 | The layer | The Terraces, six branches with a look and a boss of their own, The Tutorial in a lake that drains |
 | Fighting | Six guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
 | Money | Paid chests, shop, a canteen with cheap food, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
-| Around it | Menu in its two states, own save, invite lobby, items that show on your body, playground v2 |
+| Getting about | A chairlift of our own on both cliffs |
+| Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
-**No person has played** what came in after the playtest: The Tutorial, the canteen, tiers, items on the body, the split double jump, playground v2.
+**No person has played** what came in after the playtest: The Tutorial, the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI, the hub, the minimap, playground v2.
 
 **What runs now.** The big round waits for all of it (**Decided**, james, 2026-12-27: "when thats stuff all finished we can start a new round of orchestration"). It ends in PR 16.
 
 | Work | Thread |
 |---|---|
-| **Multiplayer:** the invite lobby, finished (PR 10) | Explore multiplayer invites with e4mc |
-| **Total conversion:** menu, save, everything that still shows Minecraft (PR 7) | Convert mod to total conversion |
-| **The hub worlds:** one place in two states (STORY §6). No longer paused | Build the two hub worlds |
-| **The minimap,** from the mod Diorama ([HUD_AND_UI.md](HUD_AND_UI.md) §3) | Add the Diorama minimap |
-| **The new UI:** HUD, token, buttons, inventory. The direction is approved and the rest is left to us (**Decided**) | Redesign the game's UI |
-| **A chairlift of our own,** a rope with a seat that moves along it | Build a custom chairlift |
-| **Stacking items:** carry as many as you find, and copies add up as in Risk of Rain 2, with falloff (**Decided**, james, 2026-12-27). Built in PR 29, not in PR 16 yet | Set item tiers and rarities |
-| **The finale's bell:** it says clearly that it has to be rung | Fixed, in the trunk |
-| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is being built: what he sees, a stand-in, tests that cost nothing. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
+| **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
+| **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are written and the save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
+| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is built, not in PR 16 yet: what he sees, what he may do, the check on his answers, a stand-in, a playground board. Playing a card only shows a preview so far. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 
-Menu, hub and lobby belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
+Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
 **Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
 
@@ -92,10 +87,16 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
    | **The live AI director on layer 1:** jobs D2 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
-   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances | COMBAT §2.7, ROOMS §2d and §3b |
+   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances, a normal Minecraft biome. A small Claude as shopkeeper in every shop (**Decided**, james, 2026-12-27) | COMBAT §2.7, ROOMS §2a, §2d and §3b, ROOM_KIT §2f |
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
+   | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+
+   **For every world:** at least one feature with a custom model that only it has and that you use, as The Terraces has its chairlift (**Decided**, james, 2026-12-27; ROOM_KIT §4f). Chosen before the
+   terrain, tried in the playground before the world is built.
+
+   **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world.
 3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
@@ -122,6 +123,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | Question | We assume meanwhile |
 |---|---|
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
+| **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes. It starts after The Sandbox stands |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
@@ -130,7 +132,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 - Do passives need a row of their own? Each different one takes an inventory slot, and more than 25 are planned. Settle it before the new items fill the pool.
 - Is each item's stacking curve right? (TIERS §5)
 - How long does a layer take? The targets are guesses.
-- Revive when a room is cleared (now), or only when a branch is?
+- Are the countdowns at doors right (10 seconds, 3 if everyone is there), and is waiting as a ghost until the boss too long? ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)) Needs two people.
 - Is Double Jump right as something everyone has from the start? Everything so far assumes it.
 - Dodge roll, as in Gungeon, or stay with position and jumps?
 - Is a slow Mecha Grok dull? (COMBAT §5)

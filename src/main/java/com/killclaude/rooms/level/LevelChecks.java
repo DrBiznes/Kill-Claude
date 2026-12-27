@@ -1,6 +1,7 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.lift.LiftChecks;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +37,7 @@ public final class LevelChecks {
         for (Site.Interact i : site.interacts) touch(out, reach, "interact " + i.id(), i.pos());
         for (Site.Zip z : site.zips) touch(out, reach, "zip", z.handle());
         for (Site.Zip z : site.zips) ride(out, site, z);
+        LiftChecks.run(out, site, reach);
         for (Site.Portal p : site.portals) if (!reach.touches(p.volume())) out.add("portal " + p.id() + " is out of reach");
         for (Site.Fight f : site.fights) if (f.trigger().minX > -900 && !reach.touches(f.trigger())) out.add("fight " + f.id() + " never starts");
         for (Site.Fight f : site.fights) f.spawns().forEach(s -> spawn(out, site, reach, "fight " + f.id(), s));

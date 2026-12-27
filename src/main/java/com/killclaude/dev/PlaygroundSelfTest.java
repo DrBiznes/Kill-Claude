@@ -129,9 +129,19 @@ public final class PlaygroundSelfTest {
             lab(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=chairlift: the lift plot, up and down once each, and that there is only ever one lift.
+        if ("chairlift".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            chairlift(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=hookshot: the Hookshot range, with the marks, the model and a full crossing.
         if ("hookshot".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             hookshot(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=enemies: the Token, Cursor and Spinner posed side by side, then each one attacking and dying, close-up shots.
+        if ("enemies".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            enemies(buttons);
             return;
         }
         // KC_SELFTEST_ONLY=spells: every spell in the pool, cast at living targets, close-up shots.
@@ -147,6 +157,11 @@ public final class PlaygroundSelfTest {
         // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
         if ("items".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             items(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=hud: every part of the HUD, the inventory and the party list, for the screenshots.
+        if ("hud".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            hud(buttons);
             return;
         }
         // KC_SELFTEST_ONLY=rooms: just the room shots, for looking at a kit change in a minute.
@@ -307,6 +322,29 @@ public final class PlaygroundSelfTest {
         }
     }
 
+    /** Lets the lift of the playground carry the player to the top and back, then goes to the ones on The Terraces. */
+    private static void chairlift(Map<String, PlacedButton> buttons) {
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("chairlift")).findFirst().orElseThrow();
+        BlockPos front = buttons.get("chairlift/ride").buttonPos().relative(board.facing(), 6);
+        view(80, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), -15, false);
+        BlockPos side = board.plot().at(-14, 8, 14);
+        view(80, side.getX(), side.getY(), side.getZ(), -70, 5, true);
+        double[] from = new double[1];
+        for (String ride : new String[] {"ride", "down"}) {
+            press(buttons, "chairlift/" + ride, 5);
+            then(320, player -> from[0] = player.getY());
+            then(5, player -> {
+                double rise = player.getY() - from[0];
+                boolean there = !player.isPassenger() && Math.abs(Math.abs(rise) - 10) < 1.5 && rise > 0 == ride.equals("ride");
+                int lifts = player.serverLevel().getEntities(com.killclaude.rooms.lift.LiftModule.CHAIRLIFT.get(), e -> true).size();
+                KillClaude.LOGGER.info("[selftest] {} chairlift {}: rose {}, {} lift(s)", there && lifts == 1 ? "ok" : "FAIL", ride, rise, lifts);
+            });
+        }
+        press(buttons, "chairlift/terraces", 400);
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} the button leads to {} {}", player.level().dimension() == KcIds.RUN ? "ok" : "FAIL",
+                player.level().dimension().location(), player.position()));
+    }
+
     /** Shoots at each arrangement of targets, and checks that they measure and survive it. */
     private static void range(Map<String, PlacedButton> buttons) {
         // A button only works where the world is awake, and not again while it is still in.
@@ -363,6 +401,54 @@ public final class PlaygroundSelfTest {
         press(buttons, "fight/safe", 5);
         press(buttons, "fight/elite", 5);
         press(buttons, "fight/group", 5);
+    }
+
+    /** The small enemies as a player sees them: standing still from the front, the back and 20 blocks away, then in a fight. */
+    private static void enemies(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "fight/safe", 5);
+        double floor = Playground.STAND_Y;
+        then(20, player -> {
+            for (int i = 0; i < 5; i++) pose(player, com.killclaude.enemy.EnemyEntities.TOKEN.get(), -1.9 + i * 1.2, 0, -17.2);
+            pose(player, com.killclaude.enemy.EnemyEntities.CURSOR.get(), 2.0, 0.5, -15.8);
+            pose(player, com.killclaude.enemy.EnemyEntities.SPINNER.get(), -1.0, 0, -15.8);
+        });
+        view(50, 0.5, floor, -20.5, 0, 16, false);
+        view(45, 0.5, floor, -12.5, 180, 22, false);
+        view(45, 0.5, floor, -36.5, 0, 3, false);
+        press(buttons, "fight/clear", 5);
+        for (String kind : new String[] {"token", "cursor", "spinner"}) {
+            KcEnemy[] one = {null};
+            then(5, player -> {
+                player.setGameMode(GameType.ADVENTURE);
+                player.teleportTo(player.serverLevel(), 0.5, floor, -20.5, 0f, 0f);
+                var e = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(KcIds.id(kind)).create(player.serverLevel());
+                e.moveTo(0.5, floor, kind.equals("token") ? -14.5 : -16.0, 180, 0);
+                player.serverLevel().addFreshEntity(e);
+                one[0] = (KcEnemy) e;
+                closeUp = true;
+            });
+            for (int i = 0; i < 50; i++) {
+                then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
+            }
+            then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
+                    KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 5000)));
+            then(20, player -> {
+                closeUp = false;
+                check("enemies: " + kind + " dies", !((Entity) one[0]).isAlive(), "");
+            });
+            press(buttons, "fight/clear", 5);
+        }
+        press(buttons, "fight/safe", 5);
+    }
+
+    private static void pose(ServerPlayer player, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, double x, double up, double z) {
+        var e = type.create(player.serverLevel());
+        e.moveTo(x, Playground.STAND_Y + up, z, 180, 0);
+        e.yHeadRot = e.yBodyRot = 180;
+        e.setNoAi(true);
+        player.serverLevel().addFreshEntity(e);
     }
 
     /** Casts the whole pool (docs/MAGIC.md) at a crowd, through the same input path a player uses, and checks that each one hurt it. */
@@ -638,6 +724,58 @@ public final class PlaygroundSelfTest {
         press(buttons, "player/clear_inv", 10);
         press(buttons, "player/heal", 5);
     }
+
+    private static void hud(Map<String, PlacedButton> buttons) {
+        view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
+        press(buttons, "player/fight", 5);
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "sets/blade", 10);
+        for (String id : new String[] {"passives", "passives", "accessories", "healing", "tokens"}) press(buttons, "items/" + id, 5);
+        press(buttons, "moves/all", 5);
+        press(buttons, "hud/clear", 5);
+        press(buttons, "hud/difficulty", 40);
+        for (String id : new String[] {"guardian", "chest", "exit"}) press(buttons, "locator/" + id, 5);
+        view(40, 0.0, Playground.STAND_Y, -46.0, 0, 5, false);
+        view(40, 0.0, Playground.STAND_Y, -46.0, -90, 5, false);
+        view(5, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
+        press(buttons, "locator/clear", 5);
+        press(buttons, "hud/party", 5);
+        press(buttons, "hud/boss", 5);
+        press(buttons, "hud/wave", 60);
+        press(buttons, "hud/procs", 6);
+        press(buttons, "hud/procs", 60);
+        press(buttons, "hud/down", 40);
+        for (int i = 0; i < 8; i++) press(buttons, "hud/difficulty", 25);
+        press(buttons, "hud/clock", 40);
+        press(buttons, "hud/boss", 5);
+        then(60, player -> holdList = true);
+        then(5, player -> holdList = false);
+        then(60, player -> openInventory = 1);
+        then(40, player -> openInventory = 2);
+        then(10, player -> openInventory = 0);
+        then(10, player -> {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 200));
+            com.killclaude.items.Tokens.add(player, 7);
+            net.minecraft.world.phys.Vec3 at = player.position().add(0, 1, 9);
+            for (int i = 0; i < 7; i++) {
+                var coin = new net.minecraft.world.entity.item.ItemEntity(player.level(), at.x - 3 + i, at.y, at.z,
+                        new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.TOKEN_COIN.get()), 0, 0, 0);
+                coin.setNeverPickUp();
+                player.level().addFreshEntity(coin);
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.finale.sure"), true);
+        });
+        then(60, player -> {});
+        press(buttons, "hud/clear", 10);
+        press(buttons, "items/reset", 5);
+        press(buttons, "moves/none", 5);
+        press(buttons, "player/clear_inv", 5);
+    }
+
+    /** The client holds the player list key. */
+    public static volatile boolean holdList;
+    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on the first passive. */
+    public static volatile int openInventory;
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;

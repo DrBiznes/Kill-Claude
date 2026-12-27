@@ -33,11 +33,15 @@ public final class KillClaude {
         PhysicsModule.init(modBus);
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
+        com.killclaude.world.hub.Hub.init(modBus);
         com.killclaude.lobby.Lobby.init();
         com.killclaude.rooms.RoomsModule.init(modBus);
         com.killclaude.rooms.block.RoomBlocks.init(modBus);
+        com.killclaude.rooms.lift.LiftModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
+        com.killclaude.run.MapFeed.init();
+        com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
         com.killclaude.ai.Directors.init();
         com.killclaude.dev.RunSelfTest.init();

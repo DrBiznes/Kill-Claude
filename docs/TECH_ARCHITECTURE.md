@@ -20,7 +20,9 @@
   - Every call goes through `physics/SableBridge`.
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
+- **Diorama** (client only) draws the minimap ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
+- **Sound Physics Remastered** (planned, client only): installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys are the allowed exception (COMBAT §2).
 - Mod id: `killclaude`.
@@ -84,8 +86,8 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   A door with no arrival falls back to the hub, and the hub to the playground, which stands in for it
   until the hub worlds are built. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
-  which is only written to a brand-new world. In any other world a release build turns players away at
-  login with a message. A dev build only logs a warning.
+  which is only written to a brand-new world. In any other world a release build turns players away a
+  second after login with a message. A dev build only logs a warning.
 - **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
   menu both follow it.
 - **No compatibility with other mods.** We don't plan for Curios, backpacks or outside gear. Iron's Arms' modifier screen is closed everywhere.
@@ -224,7 +226,14 @@ How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What hold
 | What Claude remembers about each player | Server saved data (world folder) |
 | Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
 | Hub inventory and state during a run | Player data attachment, flushed on write |
-| Active run state | Memory only; a server restart ends the run and returns players to the hub |
+| Active run state | Memory only, today; a server restart ends the run and returns players to the hub |
+
+### 8a. Saving a run
+
+**Facts, not the world:** the seed builds the same levels again, and the save adds what the party did in them. One file in the host's save folder, code in `run/save`. How it is stored and what a new chest, shrine
+or branch has to do: [dev/SAVING.md](dev/SAVING.md). What players get: GAME_DESIGN §2.4a.
+
+The director saves his choices, his plan, the cards he has played and what he has spent of the run's limit. On coming back he is not asked, or paid, again for what he already chose. Never the key.
 
 ## 9. Milestones
 
