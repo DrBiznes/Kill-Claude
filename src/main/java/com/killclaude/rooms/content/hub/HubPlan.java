@@ -613,11 +613,6 @@ public final class HubPlan {
         s.sign(-3, F, 42, Direction.SOUTH, key("sign.welcome"), 4);
         s.sign(4, F, 42, Direction.SOUTH, key("sign.map"), 4);
         site.arrival("in", 0.5, F, 48.5, 180);
-        if (com.killclaude.world.Playground.DEV_MODE) {
-            s.set(DEV_RETURN.getX(), F, DEV_RETURN.getZ(), Blocks.LIME_CONCRETE);
-            s.set(DEV_RETURN.getX(), F + 1, DEV_RETURN.getZ(), Blocks.STONE_BUTTON.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-            s.sign(DEV_RETURN.getX() + 1, F, DEV_RETURN.getZ(), Direction.WEST, "killclaude.hub.sign.playground", 2);
-        }
     }
 
     private void cottage(int x0, int z0, boolean alongX) {

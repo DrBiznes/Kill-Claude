@@ -74,8 +74,13 @@ public final class MainMenuScreen extends TitleScreen {
             host.setTooltip(Tooltip.create(Component.translatable("killclaude.menu.multiplayer.tip")));
             join.setTooltip(Tooltip.create(Component.translatable("killclaude.menu.join.tip")));
         }
-        addRenderableWidget(button("settings", y += ROW, b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
-        addRenderableWidget(button("quit", y += ROW, b -> minecraft.stop()));
+        addRenderableWidget(button("playground", y += ROW, b -> Menus.openPlayground()))
+                .setTooltip(Tooltip.create(Component.translatable("killclaude.menu.playground.tip")));
+        Button settings = addRenderableWidget(button("settings", y += ROW, b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
+        Button quit = addRenderableWidget(button("quit", y, b -> minecraft.stop()));
+        settings.setWidth(BUTTON_W / 2 - 2);
+        quit.setWidth(BUTTON_W / 2 - 1);
+        quit.setX(LEFT + BUTTON_W / 2 + 1);
 
         y += ROW;
         SpriteIconButton language = addRenderableWidget(CommonButtons.language(20,

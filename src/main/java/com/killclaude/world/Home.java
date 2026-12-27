@@ -103,7 +103,7 @@ public final class Home {
     }
 
     private static boolean ignores(MinecraftServer server) {
-        return Playground.DEV_MODE || server instanceof GameTestServer;
+        return Playground.owns(server) || server instanceof GameTestServer;
     }
 
     private static void onServerStarted(ServerStartedEvent event) {
@@ -138,8 +138,6 @@ public final class Home {
         Arrival arrival = ARRIVALS.get(to);
         if (arrival != null && arrival.arrive(player)) return true;
         if (to != Door.HUB) return send(player, Door.HUB);
-        // If the hub cannot be reached, the playground is better than an empty overworld.
-        if (Playground.enter(player)) return true;
         KillClaude.LOGGER.error("Nowhere to send {}", player.getGameProfile().getName());
         return false;
     }
