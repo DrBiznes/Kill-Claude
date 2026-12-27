@@ -381,6 +381,8 @@ public final class RunSelfTest {
     /** @return false if it was opened before */
     private static boolean buy(Run run, Site.ChestSpot chest, int price) {
         act(() -> stand(run.hub(), chest.pos().above()));
+        // Far chests: what comes out can only be counted once the ground there is awake.
+        until("the ground at chest " + chest.id(), 200, () -> run.hub().level.isPositionEntityTicking(BlockPos.containing(me().position())));
         waitTicks(6);
         return on(() -> {
             int had = com.killclaude.items.Tokens.balance(me());
