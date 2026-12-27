@@ -568,7 +568,7 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 Rules:
 - Duplicates stack with diminishing returns: each extra copy of the same accessory gives 70% of the one
   before. Total damage reduction is still capped by the pipeline.
-- Because inventory space is the only limit, carrying ten rings is a choice that costs ten slots.
+- Copies share one inventory slot, like every passive (playtest two; they used to take a slot each).
 - In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
 - The Rebalance (fake-out) can take an accessory, and the boss wears it.
 

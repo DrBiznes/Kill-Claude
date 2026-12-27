@@ -506,6 +506,9 @@ final class FinaleArena {
         site.examSpawns.add(turret(PIERS[0][0], BED + 6, PIERS[0][1]));
         site.examSpawns.add(turret(PIERS[2][0], BED + 6, PIERS[2][1]));
         site.examTrigger = box(-10, SHORE + 1, BELL_Z - 1, 9, SHORE + 5, 9);
+        var walk = Terraces.plot("keeper_walk");
+        // The middle is where four blocks meet.
+        site.examFloor = new Site.ExamFloor(new Vec3(0, BED + 1, 0), 20, 12.5, new Vec3(walk.x() + 0.5, walk.y() + 1, walk.z() + 0.5));
         site.examDelay = RIDE + LOOK_ROUND;
         site.onExamStart = FinaleArena::start;
         site.onExamWon = FinaleArena::won;

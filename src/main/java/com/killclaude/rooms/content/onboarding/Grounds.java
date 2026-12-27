@@ -7,6 +7,7 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.Canteen;
 import com.killclaude.rooms.style.Cottage;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Halls;
@@ -44,12 +45,18 @@ final class Grounds {
         mountain(s);
         reroll(site, s);
         shop(site, s);
+        Plot food = Terraces.plot("canteen");
+        Canteen.build(site, s, food.x(), food.y() + 1, food.z(), food.faces(), Canteen.GARDEN);
+        // Down to the road, so that nothing grows where the queue stands.
+        s.clear(food.x() - 3, food.y() + 1, food.z() + 3, food.x() + 3, food.y() + 2, food.z() + 5);
+        s.box(food.x() - 3, food.y(), food.z() + 3, food.x() + 3, food.y(), food.z() + 5, Cottage.PAVING);
+        Cottage.lawn(s, food.x(), food.z(), food.radius(), food.y(), Blocks.OXEYE_DAISY);
         keeperWalk(s);
         Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
         Cottage.lawn(s, free.x(), free.z(), free.radius(), free.y(), Blocks.CORNFLOWER);
         lifts(site, s);
         Traces.build(site, s);
-        site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("ring", 17, 53, 102, 32, 47, 88);
+        site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("canteen", -7, 48.7, 76, -9, 48.4, 69).camera("canteen_far", 2, 48.7, 90, -8, 48, 69).camera("ring", 17, 53, 102, 32, 47, 88);
     }
 
     // ---- The way in ----------------------------------------------------------------------------

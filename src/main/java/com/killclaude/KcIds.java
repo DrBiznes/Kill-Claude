@@ -52,6 +52,8 @@ public final class KcIds {
     public static final ResourceLocation DOCKHAND = id("dockhand");
     public static final ResourceLocation HIGH_STRIKER = id("high_striker");
     public static final ResourceLocation GARDENER = id("gardener");
+    public static final ResourceLocation TUTORIAL = id("tutorial");
+    public static final ResourceLocation KEEPER = id("keeper");
     public static final ResourceLocation ENEMY_PROJECTILE = id("enemy_projectile");
 
     // Attack ids (DamageEvent.sourceId)
@@ -76,4 +78,8 @@ public final class KcIds {
     public static final ResourceLocation ATK_GARDENER_LASH = id("gardener_lash");
     public static final ResourceLocation ATK_GARDENER_SEED = id("gardener_seed");
     public static final ResourceLocation ATK_GARDENER_ROOT = id("gardener_root");
+    public static final ResourceLocation ATK_TUTORIAL_STAMP = id("tutorial_stamp");
+    public static final ResourceLocation ATK_TUTORIAL_POINTER = id("tutorial_pointer");
+    public static final ResourceLocation ATK_TUTORIAL_QUESTION = id("tutorial_question");
+    public static final ResourceLocation ATK_TUTORIAL_CHARGE = id("tutorial_charge");
 }

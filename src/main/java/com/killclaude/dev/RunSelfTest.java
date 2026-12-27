@@ -4,7 +4,11 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.TutorialEntity;
+import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
@@ -159,6 +163,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("load_test")) dockhand();
                     else if (BOSS.equals("drop_tower")) highStriker();
                     else if (BOSS.equals("greenhouse")) gardener();
+                    else if (BOSS.startsWith("finale/")) tutorial();
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -278,6 +283,18 @@ public final class RunSelfTest {
     }
 
     /** Into the last fight, by walking in or by the bell, and through it. */
+    /** The bell that starts the last fight: once to ask, once more to start. */
+    private static void ring(LiveSite hub) {
+        BlockPos bell = hub.site.examBell;
+        act(() -> stand(hub, bell.offset(0, -2, 1)));
+        // After a fast run the client is some seconds behind.
+        waitTicks(60);
+        act(() -> click(hub, bell));
+        waitTicks(20);
+        check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
+        act(() -> click(hub, bell));
+    }
+
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
         BlockPos bell = hub.site.examBell;
@@ -287,13 +304,7 @@ public final class RunSelfTest {
         } else {
             // The client moves the player, and it can't keep up with a fast server.
             act(() -> server.tickRateManager().setTickRate(20));
-            act(() -> stand(hub, bell.offset(0, -2, 1)));
-            // After a fast run the client is some seconds behind.
-            waitTicks(60);
-            act(() -> click(hub, bell));
-            waitTicks(20);
-            check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
-            act(() -> click(hub, bell));
+            ring(hub);
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
             check(half > 48 && half < 56, "halfway down the island the player is at " + half);
@@ -595,9 +606,23 @@ public final class RunSelfTest {
             });
             waitTicks(60);
             check(on(() -> me().getInventory().items.stream().anyMatch(i -> i.is(offer.stack().getItem())) || me().getOffhandItem().is(offer.stack().getItem())), offer.stack() + " did not arrive");
+            if (offer.goods().meal() != null) {
+                act(() -> {
+                    int had = com.killclaude.items.Tokens.balance(me());
+                    click(run.hub(), pos);
+                    check(com.killclaude.items.Tokens.balance(me()) == had - offer.price(), "no second helping of " + offer.stack());
+                });
+            }
             log("  bought {} for {}", offer.stack().getHoverName().getString(), offer.price());
         });
         shopPhoto(run, "shop_sold");
+        run.hub().site.goods.stream().filter(g -> g.meal() == com.killclaude.director.Meal.STEAK).findFirst().ifPresent(g -> {
+            act(() -> {
+                me().setXRot(4);
+                run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(g.pos().offset(0, -1, 5))), 180);
+            });
+            shot("canteen");
+        });
     }
 
     private static void shopPhoto(Run run, String name) {
@@ -1234,6 +1259,210 @@ public final class RunSelfTest {
         PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** Every lesson as a player would do it: on real keys where it is a jump, a fall or a hook. */
+    private static void tutorial() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        waitTicks(60);
+        ring(site);
+        until("the ride down", site.site.examDelay + 100, () -> site.fighting(Run.EXAM));
+        Supplier<TutorialEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof TutorialEntity).map(e -> (TutorialEntity) e).findFirst().orElse(null);
+        until("The Tutorial", 400, () -> find.get() != null);
+        TutorialEntity boss = on(find);
+        Vec3 middle = on(() -> site.site.world(site.site.examFloor.centre()));
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(30);
+        quick("1_enters");
+        waitTicks(40);
+        int began = ticks, round = 0, attacks = 0, tries = 0;
+        EnemyState last = EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 9000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.lesson() + " " + boss.getEnemyState() + " at " + boss.position().subtract(middle) + ", me " + me().position().subtract(middle)));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks and {} tries, at {} s", round, attacks, tries, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+                tries = 0;
+            }
+            EnemyState state = on(boss::getEnemyState);
+            Lesson lesson = on(boss::lesson);
+            if (state != last && state == EnemyState.TELEGRAPH) attacks++;
+            boolean fresh = state != last;
+            last = state;
+            String shot = "r" + round + "_" + lesson.name().toLowerCase(java.util.Locale.ROOT) + "_" + state.name().toLowerCase(java.util.Locale.ROOT)
+                    + (state == EnemyState.OPEN || state == EnemyState.STUNNED ? "" : "_" + on(boss::attackShown));
+            if (state == EnemyState.STUNNED) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(5)).add(0, 0.1, 0), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                magic(boss, 14);
+                continue;
+            }
+            if (state == EnemyState.BREAKING || state == EnemyState.YANKED) {
+                waitTicks(4);
+                if (shots.add(shot)) quick(shot);
+                continue;
+            }
+            // It gets to show what it can do first.
+            boolean go = attacks >= 3;
+            boolean charging = shot.endsWith("telegraph_charge");
+            if (lesson == Lesson.SIGHT && state == EnemyState.OPEN && fresh) {
+                tries++;
+                act(RunSelfTest::holdHookshot);
+                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(-8)), 0));
+                PlaygroundSelfTest.aimAt = boss::aimPoint;
+                waitTicks(8);
+                PlaygroundSelfTest.holdUse = true;
+                waitTicks(8);
+                quick("r" + round + "_hooked");
+                waitTicks(20);
+                PlaygroundSelfTest.holdUse = false;
+                log("  hook: {}", on(boss::isDown) ? "down" : "missed");
+            } else if (lesson == Lesson.POSTS && state == EnemyState.MOVE) {
+                act(() -> {
+                    Vec3 from = boss.position();
+                    java.util.stream.IntStream.range(0, 4).mapToObj(i -> middle.add(i % 2 == 0 ? 12 : -12, 0, i < 2 ? 12 : -12)).filter(p -> p.distanceTo(from) > 8)
+                            .min(java.util.Comparator.comparingDouble(p -> p.distanceTo(from))).ifPresent(p -> run.teleport(me(), p.subtract(p.subtract(from).multiply(1, 0, 1).normalize().scale(2.8)), 0));
+                });
+                waitTicks(4);
+            } else if (shot.endsWith("attack_charge") && fresh) {
+                tries++;
+                act(() -> run.teleport(me(), me().position().add(KcEnemyEntity.dirOfYaw(boss.aimYaw() + 90).scale(3.6)), 0));
+                waitTicks(4);
+                if (shots.add(shot)) quick(shot);
+            } else if (lesson == Lesson.COUPLING && state == EnemyState.OPEN) {
+                // Stays where it is: the coupling comes by.
+                if (fresh) act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(4.2)), 0));
+                waitTicks(1);
+                if (on(() -> boss.isBehind(me(), 40))) {
+                    tries++;
+                    quick("r" + round + "_coupling");
+                    magic(boss, 4);
+                }
+            } else if (lesson == Lesson.CRATE && go && state != EnemyState.OPEN) {
+                act(() -> SableBridge.bodies(site.level).stream().filter(b -> !b.pinned() && b.mass() < 2 && b.box().getCenter().distanceTo(middle) < 20)
+                        .min(java.util.Comparator.comparingDouble(b -> b.box().getCenter().distanceTo(middle))).ifPresent(b -> SableBridge.steer(site.level, b.id(),
+                                middle.subtract(b.box().getCenter()).multiply(1, 0, 1).normalize().scale(4.5), 1, false, 0.5)));
+                waitTicks(2);
+                if (shots.add("r" + round + "_crate")) quick("r" + round + "_crate");
+            } else if (lesson == Lesson.FALL && go && !charging) {
+                tries++;
+                fallOn(run, boss, middle, shots, round);
+            } else if (lesson == Lesson.SPOUT && go && state != EnemyState.OPEN) {
+                for (int i = 0; i < 2; i++) {
+                    BlockPos at = com.killclaude.rooms.content.onboarding.TutorialArena.valve(site.site, i);
+                    act(() -> {
+                        run.teleport(me(), Vec3.atBottomCenterOf(at.below()).add(0, 0, 2), 0);
+                        site.use(me(), at);
+                    });
+                    waitTicks(6);
+                    if (shots.add("r" + round + "_valve" + i)) quick("r" + round + "_valve" + i);
+                }
+                tries++;
+                check(on(boss::getEnemyState) == EnemyState.OPEN, "two valves did nothing: " + on(boss::getEnemyState));
+            } else if (lesson == Lesson.SPOUT && state == EnemyState.OPEN) {
+                if (fresh) act(() -> run.teleport(me(), boss.spout().add(0, 0.1, 0), 0));
+                waitTicks(1);
+                if (on(() -> !me().onGround() && me().getY() > middle.y + 2.6)) {
+                    quick("r" + round + "_spout");
+                    log("  the water carried me {} up", String.format("%.1f", on(() -> me().getY() - middle.y)));
+                    magic(boss, 4);
+                }
+            } else if (round == 3 && go && state != EnemyState.OPEN) {
+                tries++;
+                lamp(run, boss, middle, shots);
+            } else {
+                waitTicks(state == EnemyState.TELEGRAPH && !shots.contains(shot) ? 11 : 3);
+                if (shots.add(shot)) quick(shot);
+            }
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, -1, 0);
+        act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 20).scale(8)), 0));
+        waitTicks(28);
+        quick("4_freed");
+        waitTicks(20);
+        quick("5_keeper_out");
+        waitTicks(62);
+        quick("6_hello");
+        check(on(() -> !site.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(10)).isEmpty()), "no Keeper");
+        until("the run to be won", 100, () -> run.outcome() == Run.Outcome.WON);
+        waitTicks(60);
+        quick("7_won");
+        Vec3 goal = site.site.examFloor.keeperGoes();
+        if (goal != null) {
+            Entity keeper = on(() -> site.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(60)).getFirst());
+            PlaygroundSelfTest.aimAt = () -> keeper.getBoundingBox().getCenter();
+            for (int i = 0; i < 9 && on(() -> RunManager.current() == run && keeper.isAlive()); i++) {
+                log("  the Keeper is {} blocks from where it is going, {} up", on(() -> (int) keeper.position().distanceTo(site.site.world(goal))), on(() -> (int) (keeper.getY() - middle.y)));
+                waitTicks(20);
+                if (i == 5) quick("8_keeper_walks");
+            }
+        }
+        PlaygroundSelfTest.aimAt = null;
+        until("the way home", 400, () -> RunManager.current() == null);
+        check(on(() -> SableBridge.count(site.level)) == 0, "bodies left in the levels");
+        act(() -> {
+            SiteStamper again = new SiteStamper(site.level, site.site);
+            again.work(Long.MAX_VALUE);
+            check(again.changed() == 0, again.changed() + " blocks were not put back, such as " + again.firstChange());
+        });
+    }
+
+    private static void magic(Entity target, double amount) {
+        act(() -> Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) target, KcIds.id("selftest"), DamageEvent.Kind.MELEE, amount).noCrit().hitStop(0)));
+    }
+
+    /** Up on the gust that is nearest to it, and forward onto its head. */
+    private static void fallOn(Run run, TutorialEntity boss, Vec3 middle, java.util.Set<String> shots, int round) {
+        PlaygroundSelfTest.aimAt = () -> boss.position().add(0, 5, 0);
+        act(() -> java.util.stream.IntStream.range(0, 4).mapToObj(i -> middle.add(i % 2 == 0 ? 9 : -9, 0, i < 2 ? 9 : -9))
+                .min(java.util.Comparator.comparingDouble(p -> Math.abs(p.distanceTo(boss.position()) - 4))).ifPresent(p -> run.teleport(me(), p, 0)));
+        waitTicks(12);
+        double top = 0, nearest = 99;
+        int start = ticks;
+        PlaygroundSelfTest.holdForward = true;
+        while (ticks - start < 60) {
+            Vec3 off = on(() -> me().position().subtract(boss.position()));
+            top = Math.max(top, off.y);
+            nearest = Math.min(nearest, Math.hypot(off.x, off.z));
+            if (Math.hypot(off.x, off.z) < 1) PlaygroundSelfTest.holdForward = false;
+            if (off.y < 6.5 && ticks - start > 12 && shots.add("r" + round + "_fall")) quick("r" + round + "_fall");
+            if (on(() -> boss.getEnemyState() == EnemyState.YANKED || me().onGround())) break;
+            nap();
+        }
+        PlaygroundSelfTest.holdForward = false;
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        log("  fall from {}: {}, nearest {}", String.format("%.1f", top), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "rang the bell" : "missed", String.format("%.1f", nearest));
+    }
+
+    /** Beside it, a jump and a second one, and a hit at the top. */
+    private static void lamp(Run run, TutorialEntity boss, Vec3 middle, java.util.Set<String> shots) {
+        int before = on(boss::lampsOut);
+        act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 70).scale(3)), 0));
+        waitTicks(6);
+        for (int i = 0; i < 2; i++) {
+            PlaygroundSelfTest.holdJump = true;
+            waitTicks(3);
+            PlaygroundSelfTest.holdJump = false;
+            waitTicks(4);
+        }
+        double up = on(() -> me().getY() - middle.y);
+        magic(boss, 4);
+        int now = on(boss::lampsOut);
+        log("  jump to {}: {} lamps out", String.format("%.1f", up), now);
+        if (shots.add("r3_lamps" + now)) quick("r3_lamps" + now);
+        // Keys pressed by a busy client come late: a jump that went nowhere is tried again, a good one has to count.
+        check(up < 2 || now > before || on(() -> boss.getEnemyState() == EnemyState.OPEN || boss.getEnemyState() == EnemyState.YANKED), "a double jump of " + up + " put out no lamp");
+        waitTicks(14);
     }
 
     /** In front of the post that is best placed: the line from it through me ends in the post. */
