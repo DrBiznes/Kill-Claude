@@ -33,7 +33,7 @@ public final class Economy {
     }
 
     // The canteen: food is a small tax and never the reason to skip a chest. A branch pays about 100.
-    public static final int BREAD_PRICE = 2, STEAK_PRICE = 4, CARROT_PRICE = 6;
+    public static final int BREAD_PRICE = 2, STEAK_PRICE = 4, PATCH_PRICE = 5;
 
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 16;

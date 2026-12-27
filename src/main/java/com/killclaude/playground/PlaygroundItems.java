@@ -2,6 +2,7 @@ package com.killclaude.playground;
 
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
@@ -32,7 +33,19 @@ final class PlaygroundItems {
                     all.forEach(stack -> stack.setCount(10));
                     return all;
                 }))
-                .then(give("healing", () -> List.of(new ItemStack(ItemModule.HOTFIX.get(), 4), new ItemStack(ItemModule.PATCH.get(), 4))))
+                .then(button("healing", player -> {
+                    // Two Hotfixes would become one, and keep the better version.
+                    player.getInventory().clearOrCountMatchingItems(stack -> stack.is(ItemModule.HOTFIX.get()), -1, player.inventoryMenu.getCraftSlots());
+                    return ArenaSession.give(player, List.of(new ItemStack(ItemModule.HOTFIX.get())));
+                }))
+                .then(give("patch", () -> List.of(new ItemStack(ItemModule.PATCH.get()))))
+                .then(give("update", () -> List.of(new ItemStack(ItemModule.UPDATE.get()))))
+                .then(give("better_healing", () -> List.of(new ItemStack(ItemModule.item(Passive.BACKPORT)), new ItemStack(ItemModule.item(Passive.HOT_RELOAD)),
+                        new ItemStack(ItemModule.item(Passive.ROLLBACK)))))
+                .then(button("hurt", player -> {
+                    player.setHealth(2);
+                    return 1;
+                }))
                 .then(give("container", () -> List.of(new ItemStack(ItemModule.HEART_CONTAINER.get()))))
                 .then(give("pieces", () -> List.of(new ItemStack(ItemModule.HEART_PIECE.get(), 4))))
                 .then(button("tokens", player -> {

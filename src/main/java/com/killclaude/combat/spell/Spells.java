@@ -572,16 +572,6 @@ public final class Spells {
         return shots.size();
     }
 
-    static void pulse(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        for (Entity e : enemyProjectiles(level, p.position(), SpellTuning.PULSE_RANGE)) {
-            if (e instanceof KcEnemyProjectile proj && proj.color() == ProjectileColor.ORANGE) e.discard();
-        }
-        push(p, SpellTuning.PULSE_RANGE, 1.2);
-        fx(level, Shape.RING, School.LIGHT, p, p.position().add(0, 0.15, 0), Vec3.ZERO, SpellTuning.PULSE_RANGE, 0);
-        KitFx.sound(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.0f, 1.0f);
-    }
-
     private static void push(ServerPlayer p, double range, double strength) {
         for (LivingEntity e : enemiesNear(p, p.position(), range)) {
             Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
@@ -589,50 +579,5 @@ public final class Spells {
             e.push(dir.x * strength, 0.35, dir.z * strength);
             e.hurtMarked = true;
         }
-    }
-
-    /** @return false if there was no room to blink into */
-    static boolean blink(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        Vec3 look = p.getLookAngle();
-        Vec3 eye = p.getEyePosition();
-        BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(SpellTuning.BLINK_RANGE)),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        Vec3 end = hit.getType() == HitResult.Type.MISS ? eye.add(look.scale(SpellTuning.BLINK_RANGE)) : hit.getLocation().subtract(look.scale(0.6));
-        // Step back toward the player until the body fits.
-        for (int i = 0; i < 16; i++) {
-            Vec3 feet = end.subtract(0, p.getEyeHeight(), 0);
-            AABB body = p.getBoundingBox().move(feet.subtract(p.position()));
-            if (level.noCollision(p, body)) {
-                Vec3 from = p.position();
-                p.teleportTo(feet.x, feet.y, feet.z);
-                p.resetFallDistance();
-                fx(level, Shape.STREAK, School.LIGHT, p, from.add(0, 1, 0), feet.add(0, 1, 0), 1, 0);
-                KitFx.sound(level, feet, SoundEvents.ENDERMAN_TELEPORT, 0.7f, 1.6f);
-                return true;
-            }
-            end = end.subtract(look.scale(0.5));
-            if (end.distanceTo(eye) < 1) break;
-        }
-        return false;
-    }
-
-    static void snapshot(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        Vec3 pos = p.position();
-        float yaw = p.getYRot(), pitch = p.getXRot();
-        float hp = p.getHealth();
-        KitFx.sound(p, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.0f, 1.4f);
-        DelayedHits.repeat(4, SpellTuning.SNAPSHOT_DELAY / 4, i -> {
-            if (!p.isAlive() || p.level() != level) return false;
-            KitFx.particles(level, KitFx.TEAL_SMALL, pos.add(0, 1, 0), 3, 0.25, 0.01);
-            if (i < SpellTuning.SNAPSHOT_DELAY / 4 - 1) return true;
-            KitFx.particles(level, KitFx.TEAL_BIG, p.position().add(0, 1, 0), 12, 0.3, 0.05);
-            p.teleportTo(level, pos.x, pos.y, pos.z, yaw, pitch);
-            p.resetFallDistance();
-            p.setHealth(Math.min(hp, p.getMaxHealth()));
-            KitFx.sound(level, pos, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 0.8f);
-            return false;
-        });
     }
 }

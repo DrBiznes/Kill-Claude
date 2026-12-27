@@ -33,16 +33,17 @@ public final class ThrownTuning {
     public static final int FRAG_FUSE = 30;
     public static final int FRAG_BOUNCES = 2;
     public static final double FRAG_BOUNCE_KEEP = 0.45;
-    public static final double FRAG_DAMAGE = 12.0;
-    public static final double FRAG_RADIUS = 3.5;
+    /** Four light swings of the Blade, to everything near. */
+    public static final double FRAG_DAMAGE = 45.0;
+    public static final double FRAG_RADIUS = 4.0;
     /** Damage at the edge of the radius, as a fraction. */
     public static final double FRAG_EDGE = 0.5;
 
     /** Stasis charge: arms when it sticks, lasts this long. */
-    public static final int STASIS_TICKS = 60;
-    public static final double STASIS_RADIUS = 4.0;
-    /** Slowness amplifier 2 = 45%; the closest vanilla step to "60% speed". */
-    public static final int STASIS_SLOW_AMPLIFIER = 2;
+    public static final int STASIS_TICKS = 100;
+    public static final double STASIS_RADIUS = 5.0;
+    /** Slowness amplifier 3 = 60%. */
+    public static final int STASIS_SLOW_AMPLIFIER = 3;
     /** Unarmed stasis charges give up after this (fell into the void). */
     public static final int STASIS_MAX_FLIGHT = 100;
 }

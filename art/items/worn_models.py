@@ -157,6 +157,15 @@ MODELS = {
     "ensemble": pixels(["....yyyyy....", "..yyYYYYYyy..", ".yyY.....Yyy.", ".yY.......Yy.", "yY.........Yy", "yY.........Yy", "yY.........Yy", "yY.........Yy",
                         "yY.........Yy", ".yY.......Yy.", ".yyY.....Yyy.", "..yyYYYYYyy..", "....yyyyy...."], 1.1, -0.35, 0.35)
         + [box(-0.5, 7.1, -0.5, 0.5, 9.2, 0.5, "Y"), box(6.9, 0, -0.5, 8.9, 1, 0.5, "Y"), box(-8.9, 0, -0.5, -6.9, 1, 0.5, "Y")],
+    # A first-aid pouch on the hip, with a small heart on it for the friend.
+    "backport": [
+        box(-1.9, -1.7, -1.5, 1.9, 1.5, 0, "w"), box(-2, 0.5, -1.7, 2, 1.7, 0, "W"), box(-0.3, 0.1, -1.9, 0.3, 0.7, -1.7, "y")]
+        + pixels(["rr.rr", "rRrrr", ".rrr.", "..r.."], 0.4, -1.75, -1.5, y=-1.6),
+    # A loading ring with a cross in it, on the chest.
+    "hot_reload": pixels(["..aaaa.a", ".aa..aaa", "aa....aa", "a..ww..a", "a..ww..a", "aa....aa", ".aa..aa.", "..aaaa.."], 0.5, -0.6, 0),
+    # A pocket watch on the belt.
+    "rollback": pixels(["..ggg..", ".gwwwg.", "gwwkwwg", "gwwkwwg", "gwwkkkg", ".gwwwg.", "..ggg.."], 0.55, -0.8, 0)
+        + [box(-0.4, 1.9, -0.6, 0.4, 2.8, 0, "y"), box(-0.2, 2.8, -0.4, 0.2, 4.2, 0, "y")],
     # Rings are worn round the whole hand: a finger is less than a pixel.
     "checksum_ring": band(2.3, 2.3, -0.4, 0.4, 0.35, "G") + [
         box(-0.9, -0.7, -3, 0.9, 0.7, -2.6, "g"), box(-0.65, -0.5, -3.5, 0.65, 0.5, -3, "c"), box(-0.35, 0, -3.6, 0.35, 0.4, -3.5, "C")],

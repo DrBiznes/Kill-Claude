@@ -1,6 +1,7 @@
 package com.killclaude.items;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookshotItem;
 import com.killclaude.items.tool.ToolServer;
@@ -11,6 +12,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -40,12 +42,20 @@ public final class ItemModule {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, KillClaude.MODID);
 
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, KillClaude.MODID);
+
+    /** Synced, for the count on its icon and its card. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<Hotfix.State>> HOTFIX_STATE = COMPONENTS.registerComponentType("hotfix",
+            b -> b.persistent(Hotfix.State.CODEC).networkSynchronized(Hotfix.State.STREAM_CODEC));
+
     public static final DeferredItem<HookshotItem> HOOKSHOT = ITEMS.register("hookshot",
             () -> new HookshotItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<HealItem> HOTFIX = ITEMS.register("hotfix",
-            () -> new HealItem(new Item.Properties(), HealItem.Kind.HOTFIX));
-    public static final DeferredItem<HealItem> PATCH = ITEMS.register("patch",
-            () -> new HealItem(new Item.Properties(), HealItem.Kind.PATCH));
+    public static final DeferredItem<HotfixItem> HOTFIX = ITEMS.register("hotfix", () -> new HotfixItem(new Item.Properties()));
+    /** A charge for the Hotfix, and its next version. Both are used up as they arrive ({@link Hotfix#takeIn}). */
+    public static final DeferredItem<DescribedItem> PATCH = ITEMS.register("patch",
+            () -> new DescribedItem(new Item.Properties().stacksTo(ItemTuning.SUPPLY_STACK)));
+    public static final DeferredItem<DescribedItem> UPDATE = ITEMS.register("update",
+            () -> new DescribedItem(new Item.Properties().stacksTo(ItemTuning.SUPPLY_STACK)));
     public static final DeferredItem<HeartContainerItem> HEART_CONTAINER = ITEMS.register("heart_container",
             () -> new HeartContainerItem(new Item.Properties().stacksTo(8)));
     public static final DeferredItem<DescribedItem> HEART_PIECE = ITEMS.register("heart_piece",
@@ -80,6 +90,7 @@ public final class ItemModule {
     }
 
     public static void init(IEventBus modBus) {
+        COMPONENTS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         Worn.register(ATTACHMENTS);
@@ -90,6 +101,7 @@ public final class ItemModule {
         modBus.addListener(ItemTiers::vanilla);
         ItemLoot.register();
         PassiveTriggers.register();
+        Hotfix.register(NeoForge.EVENT_BUS);
         com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
 
@@ -114,7 +126,7 @@ public final class ItemModule {
 
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() != CreativeModeTabs.COMBAT) return;
-        // The Hookshot is an ActionItem, which the arsenal module already lists.
-        ITEMS.getEntries().stream().map(DeferredHolder::get).filter(item -> !(item instanceof HookshotItem)).forEach(event::accept);
+        // The arsenal module already lists the ActionItems.
+        ITEMS.getEntries().stream().map(DeferredHolder::get).filter(item -> !(item instanceof ActionItem)).forEach(event::accept);
     }
 }
