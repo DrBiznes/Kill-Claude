@@ -10,6 +10,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
 
+**Some of these are paused to save usage:** [ROADMAP.md](../ROADMAP.md) §1 says which. That list wins over this table.
+
 | # | Send it to | Can start when |
 |---|---|---|
 | 0 | Review the mod's code structure | Running |

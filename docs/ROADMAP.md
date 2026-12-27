@@ -15,6 +15,14 @@ something, updates it in the same pull request.
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
+**Usage is nearly spent, so the round is narrower for now** (**Decided**, james, 2026-12-27: "just focus on finishing up the 2nd layer and cheaper changes", "and then prepare the handoff to gemini for the two new 2nd layers").
+
+| Goes on | Paused, until james says so |
+|---|---|
+| The Sandbox: land, briefs 9 to 12, its enemies and songs, the run that crosses layers (PR 80), the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
+| Small fixes from playtests, now the class screen and the maps | The hub's remaining buildings and people, the ranch and the other four pets |
+| The hand-over to Gemini for Cold Storage and The Cache | The rest of the sound work, splitting the robot that plays runs |
+
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
 **The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. The nine places a game needs stand; the rest are marked, empty plots. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is still in the playground (HUB §8).
