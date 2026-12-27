@@ -1,11 +1,16 @@
 package com.killclaude.client.dev;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.client.menu.MenuMusic;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.rooms.content.hub.HubPlan;
+import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Home;
+import com.killclaude.world.Playground;
+import com.killclaude.world.hub.HubStation;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
@@ -18,14 +23,21 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * {@code gradlew runMenuSelfTest}: goes through the main menu as a player would. Makes the save with Play,
- * wins a run in it (the exam is handed to us), quits from the pause menu, checks that the menu's look and music
+ * {@code gradlew runMenuSelfTest}: goes through the main menu as a player would. Opens the playground and wins a run there,
+ * which must change nothing in the game. Then makes the game's save with Play, lands in the hub, wins a run (the exam is handed to us), quits from the pause menu, checks that the menu's look and music
  * have changed, and opens the save again through Multiplayer. Screenshots go to {@code build/selftest/menu/screenshots}; look for {@code [menuTest] PASS}.
  * Delete {@code build/selftest/menu/saves} first: it tests a first launch.
  */
@@ -59,17 +71,42 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
             mc.screen.onClose();
         });
+        // The playground first: a win in there must not count in the game.
+        step("playground", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.playground"));
+        step("in the playground", MenuSelfTest::inWorld, 120, () -> {
+            check(Playground.owns(mc.getSingleplayerServer()), "Playground opened another save");
+            check(!Home.isHome(mc.getSingleplayerServer()), "the playground's save is marked as the game's");
+            in(KcIds.PLAYGROUND);
+            check(MenuMusic.track() == null, "the menu's music plays on in the playground");
+            shot("world_playground");
+        });
+        winARun("in the playground");
+        step("still the playground", MenuSelfTest::inWorld, 20, () -> in(KcIds.PLAYGROUND));
+        // The good hub, shown on purpose, and the button there that leads back.
+        step("look at the hub", MenuSelfTest::inWorld, 5, () -> mc.getSingleplayerServer().execute(() ->
+                new HubStation().buttons().getLast().action().accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
+        step("the way back", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB, 60, () -> {
+            shot("hub_way_back");
+            BlockPos button = Levels.get("hub").join().world(HubPlan.DEV_RETURN);
+            mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().teleportTo(button.getX() + 0.5, button.getY(), button.getZ() - 1.5));
+        });
+        step("press it", MenuSelfTest::inWorld, 20, () -> {
+            BlockPos button = Levels.get("hub").join().world(HubPlan.DEV_RETURN);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
+        });
+        step("back in the playground", MenuSelfTest::inWorld, 40, () -> in(KcIds.PLAYGROUND));
+        quit("playground");
+        step("menu untouched", MenuSelfTest::atMenu, 80, () -> {
+            check(!mc.getLevelSource().levelExists(Home.SAVE_ID), "the playground made the game's save");
+            playing(MenuMusic.BEFORE);
+        });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
-        step("start a run", MenuSelfTest::inWorld, 40, () -> mc.getSingleplayerServer().execute(() -> {
-            var server = mc.getSingleplayerServer();
-            var problem = RunManager.start(server, server.getPlayerList().getPlayers(), "plateau", 1L, StartingSet.BLADE);
-            check(problem == null, "the run did not start: " + problem);
-        }));
-        step("win it", () -> inWorld() && RunManager.current() != null, 40, () -> mc.getSingleplayerServer().execute(() -> {
+        step("the first hub", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
-            RunManager.current().examWon(RunManager.current().hub());
-        }));
-        step("back from the run", () -> inWorld() && !RunManager.busy(), 20, () -> {});
+        });
+        winARun("in the game");
+        step("the second hub", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB, 20, () -> check(
+                mc.level.getBlockState(Levels.get("hub").join().world(HubPlan.DEV_RETURN)).isAir(), "the game's hub has the way to the playground"));
         playing("play", Home.Door.HUB);
         step("menu after", MenuSelfTest::atMenu, 80, () -> {
             shot("menu_after");
@@ -88,6 +125,24 @@ public final class MenuSelfTest {
         step("play again, by multiplayer", MenuSelfTest::atMenu, 20, () -> press("killclaude.menu.multiplayer"));
         playing("multiplayer", Home.Door.LOBBY);
         step("back at the menu", MenuSelfTest::atMenu, 20, () -> {});
+    }
+
+    /** Starts a run and is handed the win. */
+    private static void winARun(String where) {
+        Minecraft mc = Minecraft.getInstance();
+        step("start a run " + where, MenuSelfTest::inWorld, 40, () -> mc.getSingleplayerServer().execute(() -> {
+            var server = mc.getSingleplayerServer();
+            var problem = RunManager.start(server, server.getPlayerList().getPlayers(), "plateau", 1L, StartingSet.BLADE);
+            check(problem == null, "the run did not start: " + problem);
+        }));
+        step("win it", () -> inWorld() && RunManager.current() != null, 40,
+                () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+        step("back from the run", () -> inWorld() && !RunManager.busy(), 20, () -> {});
+    }
+
+    private static void in(ResourceKey<Level> dimension) {
+        var here = Minecraft.getInstance().player.level().dimension();
+        check(here == dimension, "in " + here.location() + " instead of " + dimension.location());
     }
 
     /** Stands in for a song reaching its end. */
@@ -113,6 +168,11 @@ public final class MenuSelfTest {
             mc.setScreen(new AdvancementsScreen(mc.player.connection.getAdvancements()));
             check(!(mc.screen instanceof AdvancementsScreen), "Minecraft's advancements opened");
         });
+        quit(name);
+    }
+
+    private static void quit(String name) {
+        Minecraft mc = Minecraft.getInstance();
         step("pause", MenuSelfTest::inWorld, 5, () -> {
             // What Escape does, with and without a screen open.
             if (mc.screen != null) mc.screen.onClose();

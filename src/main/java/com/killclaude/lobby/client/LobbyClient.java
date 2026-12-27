@@ -146,7 +146,8 @@ public final class LobbyClient {
 
     /** For a host who came in by Play and wants company after all: the pause menu's top right corner. */
     private static void addInviteButton(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu() || !InviteLink.canHost() || Playground.DEV_MODE) return;
+        if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu() || !InviteLink.canHost()
+                || Playground.owns(Minecraft.getInstance().getSingleplayerServer())) return;
         boolean open = InviteLink.state() == InviteLink.State.OPEN;
         Button button = Button.builder(Component.translatable("killclaude.lobby.invite." + (open ? "copy" : "open")), pressed -> {
             if (InviteLink.state() == InviteLink.State.OPEN) {
