@@ -27,6 +27,7 @@ public final class KillClaude {
         KitModule.init(modBus);
         GunModule.init(modBus);
         com.killclaude.combat.keg.Kegs.init(modBus);
+        com.killclaude.rooms.sets.SetPlay.init();
         com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
         com.killclaude.items.ItemModule.init(modBus);
         com.killclaude.combat.loot.WeaponLootModule.init(modBus);

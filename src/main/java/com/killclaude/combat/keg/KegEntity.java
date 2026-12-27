@@ -1,5 +1,7 @@
 package com.killclaude.combat.keg;
 
+import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.enemy.KcEnemy;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -98,6 +100,7 @@ public class KegEntity extends LivingEntity {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level) || fuse < 0) return;
+        stopAtEnemy(level);
         if (fuse % 3 == 0) {
             level.sendParticles(ParticleTypes.FIREWORK, getX(), getY() + 1.1, getZ(), 2, 0.05, 0.05, 0.05, 0.04);
             // How far it will reach.
@@ -112,6 +115,15 @@ public class KegEntity extends LivingEntity {
         ServerPlayer lit = by != null && !by.isRemoved() ? by : null;
         if (onBurst != null) onBurst.accept(at, lit);
         Kegs.burst(level, at, lit);
+    }
+
+    /** Enemies don't hold up a thing that flies by, bosses least of all. A keg sent at one has to stay there. */
+    private void stopAtEnemy(ServerLevel level) {
+        Vec3 flight = getDeltaMovement();
+        if (flight.horizontalDistanceSqr() < 0.02) return;
+        if (level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.1), e -> e instanceof KcEnemy && KitTargeting.isValidTarget(this, e)).isEmpty()) return;
+        setDeltaMovement(0, Math.min(0, flight.y), 0);
+        hurtMarked = true;
     }
 
     // ---- A thing and not a creature ----------------------------------------------------------------
