@@ -14,6 +14,7 @@ import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
@@ -43,6 +44,8 @@ final class RunCommands {
                 return 1;
             }));
         }
+        LiteralArgumentBuilder<CommandSourceStack> temperatures = Commands.literal("temperature");
+        for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
         for (Wings.Wing wing : Wings.all()) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
@@ -55,6 +58,7 @@ final class RunCommands {
                 .then(start)
                 .then(trials)
                 .then(sets)
+                .then(temperatures)
                 .then(bosses)
                 .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
@@ -84,6 +88,24 @@ final class RunCommands {
 
     private static List<ServerPlayer> here(CommandSourceStack source) {
         return source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+    }
+
+    /** For the next run. Behind the hub's chat buttons too, so only for whoever's game it is. */
+    private static int temperature(CommandContext<CommandSourceStack> ctx, Temperature temperature) {
+        CommandSourceStack source = ctx.getSource();
+        MinecraftServer server = source.getServer();
+        ServerPlayer player = source.getPlayer();
+        if (player != null && !server.isDedicatedServer() && !server.isSingleplayerOwner(player.getGameProfile())) {
+            source.sendFailure(Component.translatable("killclaude.temperature.host"));
+            return 0;
+        }
+        Temperature.choose(server, temperature);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            p.sendSystemMessage(temperature.line());
+            p.sendSystemMessage(temperature.describe());
+        }
+        if (RunManager.current() != null) source.sendSuccess(() -> Component.translatable("killclaude.temperature.next"), false);
+        return 1;
     }
 
     private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {

@@ -7,6 +7,7 @@ import com.killclaude.ai.model.Address;
 import com.killclaude.ai.model.Keys;
 import com.killclaude.ai.model.Model.Problem;
 import com.killclaude.ai.model.Money;
+import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.PretendServer.Manner;
 import com.killclaude.ai.model.Setup;
@@ -30,6 +31,36 @@ public final class ModelGameTests {
 
     private static final String BATCH = "model";
     private static final Ask TALK = new Ask("P2", "claude help, says Alex");
+
+    /** In the playground the real wallet stays shut until the switch is pressed, and it is shut again next time. Play money still works. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void modelIsOffInThePlayground(GameTestHelper helper) {
+        // No prices and no cap in the way, and never a real server.
+        int[] sent = {0};
+        com.killclaude.ai.model.Model counts = request -> {
+            sent[0]++;
+            return CompletableFuture.completedFuture(new com.killclaude.ai.model.Model.Answer("{}", null, null, false, ""));
+        };
+        var request = new com.killclaude.ai.model.Model.Request("test", "", "", "", new JsonObject(), 1, true, java.time.Duration.ofSeconds(1));
+        var free = new com.killclaude.ai.model.Prices.Price(0, 0, 0, 0);
+        try {
+            Paid.world(true);
+            helper.assertTrue(Money.host().ask(counts, request, free, 1, 1).join().problem() == Problem.PLAYGROUND && sent[0] == 0, "a call got out of the playground");
+            helper.assertTrue(!Directors.real(), "a run would ask the real one");
+            Paid.inPlayground();
+            helper.assertTrue(Money.host().ask(counts, request, free, 1, 1).join().problem() == Problem.PLAYGROUND && sent[0] == 0, "coming in opened it");
+            Money.pretend().ask(counts, request, free, 1, 1).join();
+            helper.assertTrue(sent[0] == 1, "the pretend server is shut too");
+            Paid.allow(true);
+            helper.assertTrue(Paid.allowed(), "the switch does nothing");
+            Paid.world(true);
+            helper.assertTrue(!Paid.allowed(), "it was still on the next time");
+        } finally {
+            Paid.world(false);
+        }
+        helper.assertTrue(Paid.allowed(), "the game itself can't ask");
+        helper.succeed();
+    }
 
     /** @param problem null if an answer should come through */
     private static @Nullable Problem expected(Manner manner, Setup.Provider style) {

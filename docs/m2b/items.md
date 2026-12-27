@@ -13,8 +13,9 @@ COMBAT_AND_ITEMS §2.7, §2.9, §2.10, §3. Code: `items/**`. Numbers live in `I
 | `killclaude:grapple_anchor` (block tag `killclaude:grapple_anchors`) | Pulls you there, and you hang while you hold |
 | A light enemy (Token) | 2 damage, and it comes to you |
 | Any other enemy | 2 damage, and you go to it |
-| A loose physics body of mass 3 or less | It comes to you |
-| A heavier body, or a moving platform | You go to it, wherever it has moved to |
+| An anchor on a moving platform | The same as any anchor, wherever the platform has moved to |
+| A loose physics body of mass 3 or less | It comes to you, and the mark is orange |
+| Any other part of a platform, and heavy or hinged bodies | It slips off, and there is no mark. Only the anchor counts (**Decided**, james, 2026-12-27) |
 | A boss with a handle (`HookTarget`) | The boss decides: it slips, you go to it, or it comes to you. The mark sits on the handle and shows only while it would hold ([../BOSSES.md](../BOSSES.md) §3) |
 | Any other block | It slips off |
 
@@ -55,8 +56,9 @@ widens a little with speed, less with the FOV Effects setting turned down.
 
 It is a **tool**: granted by a wing, never dropped, given back within a second if lost. Kept for the run today; it is to stay in its branch (COMBAT §2.7).
 
-**Healing.** Stacks to 8. Hotfix: 0.5 s use, 5 HP. Patch: 1 s use, 1 HP a second for 8 s, stopped by
-an orange projectile.
+**Healing.** One item, the Hotfix, with charges and a version: COMBAT §2.9. `items/Hotfix` holds its state (`killclaude:hotfix` on the stack) and is the only
+place that changes it. `RefillItem` is a Patch or an Update; both go into the Hotfix as they are picked up. Every heal goes through `CombatApi.heal`.
+You see the effect of a heal at your feet and friends see hearts over your head: hearts at eye level hid the enemy.
 
 **Hearts.** Heart Container: +2 hearts for the run and a full heal. Four Heart Pieces in one
 inventory become a container.
@@ -68,7 +70,7 @@ inventory become a container.
   zone in full**, so nobody races a teammate.
 - A coin stack taken from a chest is banked for the player who took it.
 
-**Passives.** Carried anywhere in the inventory, stack to 64. The table is for one copy; what more of them add is in [TIERS](../TIERS.md) §5.
+**Passives.** Carried in the pack, never on the hotbar, stack to 64. The table is for one copy; what more of them add is in [TIERS](../TIERS.md) §5.
 
 | Item | Rarity | One copy |
 |---|---|---|
@@ -80,17 +82,25 @@ inventory become a container.
 | Lazy Loading | Common | Reload 30% faster |
 | Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40%. Forgets after 4 s |
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
+| Swap Space | Uncommon | Opens two more slots in the pack, at most six (COMBAT §2). Not offered once all are open |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
 | Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
 | Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
 | Attention Head | Rare | An orb over your right shoulder shoots the enemy you look at, twice a second, within 24 blocks. 3 damage, rising to 8 over six shots at the same enemy. Looking away for up to a second keeps it |
 | Backprop | Rare | Stores ten times the damage you take, at most 60. Your next hit sets it off, 3.5 blocks round the enemy you hit |
+| Backport | Common | After a Hotfix, you and every friend within 10 blocks get 2 more hearts over 4 s |
+| Hot Reload | Uncommon | A Hotfix fills your guns, readies your wands and gives +30% attack speed and fire rate for 5 s |
+| Rollback | Rare | A hit that would kill you uses up all your charges instead. You are back at 2 hearts for each, and safe for 1 s |
 | Ensemble | Legendary | The other guns and wands on your hotbar float behind you. When you shoot, cast, swing or throw, each fires along at 25% damage, no faster than it could in your hand. No ammo |
 
 **For the director,** one line each:
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
 - *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
+- *Swap Space:* for someone whose pack is nearly full. Nothing for a fight.
+- *Backport:* for whoever stays close to friends; little for someone alone who heals at full food.
+- *Hot Reload:* makes healing in the middle of a fight worth it. Best with a gun that is slow to reload.
+- *Rollback:* a second life, but only while charges are left. Someone who has just used it has no healing: a Patch means a lot then.
 - *Ensemble:* the reason to carry four weapons. Nothing with only one, so it is not offered then.
 
 What a run remembers of them is the item in the inventory. Backprop's store and the orb's focus are lost on leaving, on purpose.
@@ -115,8 +125,9 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Beside the head | Attention Head, floating on the right |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack, Tail Call as a tail |
+| Chest, belt, back | Heartbeat Pendant, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
+| Hips | Backport, Rollback |
 | Thighs | Stack Trace right, Lazy Loading left |
 | Feet | Low Latency on the outside of both, Gradient Descent on both toes |
 
@@ -175,6 +186,8 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
   Tokens; healing; hearts; loot.
 - **Real client**, `KC_SELFTEST_ONLY=items`: every button of the Items console, a Hookshot ride to an
   anchor, the rope, the Token count, reset.
+- **Real client**, `KC_SELFTEST_ONLY=healing`: the Hotfix held down with the real key until it is empty, then a Patch, an Update and Backport.
+  Its other rules are in `dev/HotfixGameTests`. **Not checked:** how it feels in a fight, its sounds, two players.
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
   Hookshot wing, and its two small landings a second time letting go at full speed.

@@ -2,6 +2,7 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.director.Battle;
 import com.killclaude.director.BossBattle;
+import com.killclaude.director.Economy;
 import com.killclaude.director.Encounter;
 import com.killclaude.enemy.Cast;
 import com.killclaude.run.Run;
@@ -95,12 +96,12 @@ final class LiveFights {
         Site.Boss boss = site.bosses.get(fight.id());
         if (boss != null) {
             run.reviveAll();
-            BossBattle battle = new BossBattle(live, boss, fight.spawns(), here.size(), run.seed() ^ fight.id().hashCode());
+            BossBattle battle = new BossBattle(live, boss, fight.spawns(), here.size(), Economy.bossHealth(run.difficulty()), run.seed() ^ fight.id().hashCode());
             fight(fight, battle, battle.title());
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode()),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
 

@@ -160,7 +160,7 @@ still playing in.
 
 ### The pool
 
-Eight worlds. Layer 1 is designed below; the others are starting points.
+Eight worlds. Layer 1 is designed below; the others are starting points. **Layer 2 has three to draw from** (**Decided**, james, 2026-12-27): The Sandbox and two more, which are being chosen.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|

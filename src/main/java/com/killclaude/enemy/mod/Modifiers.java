@@ -3,6 +3,7 @@ package com.killclaude.enemy.mod;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
+import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.enemy.KcEnemyEntity;
@@ -18,7 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
-/** Every {@link Modifier}, and how one gets onto an enemy. The list is empty so far: job E2 of docs/ENEMIES.md §6 fills it. */
+/** Every {@link Modifier}, and how one gets onto an enemy (docs/ENEMIES.md §5). */
 public final class Modifiers {
     private Modifiers() {}
 
@@ -31,8 +32,10 @@ public final class Modifiers {
     private static final Map<String, Modifier> ALL = new LinkedHashMap<>();
 
     public static void init() {
+        LayerTwoModifiers.addAll();
         Combat.api().registerTrigger(TriggerType.ON_DAMAGE_TAKEN, ctx -> {
-            if (ctx.other() instanceof KcEnemyEntity enemy && enemy.modifier() != null && ctx.owner() instanceof Player player && ctx.damage() != null && !ctx.damage().cancelled) {
+            if (ctx.other() instanceof KcEnemyEntity enemy && enemy.modifier() != null && ctx.owner() instanceof Player player && ctx.damage() != null && !ctx.damage().cancelled
+                    && ctx.damage().kind != DamageEvent.Kind.STATUS) {
                 enemy.modifier().onHitPlayer(enemy, player, ctx.damage());
             }
         });

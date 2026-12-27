@@ -20,12 +20,12 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 | When | Threads | james plays |
 |---|---|---|
-| **Running** | 0. Clean-up · 4. Live AI director · 17. The Tutorial's new attacks | **Playtest four:** The Tutorial again, the map in the hub |
+| **Running** | 0. Clean-up · 4. Live AI director · 17. The Tutorial's redesign | **Playtest five:** The Tutorial's three new attacks |
 | **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
 | **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 6. Chests, now that 15 is in · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
-| **Wave 3, when 0 is done.** 15 is in | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain | Layer 1 with what is new in it, recorded |
+| **Wave 3, when 0 is done.** 15 is in | **19. Playtest stats,** running already · 7. Layer 1 revisions · 8. The Sandbox, terrain | Layer 1 with what is new in it, recorded |
 | **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
-| **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
+| **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches, beside 27's two · 11. Its bosses · 12. Its places and secrets | |
 | **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers,** recorded by 19 |
 | **After that** | 18. The Sandbox's second buildings. Detail pass and review of The Sandbox | **Both layers whole, in multiplayer** |
 
@@ -54,22 +54,23 @@ Packages are under `src/main/java/com/killclaude/`.
 | 14 | **Physics and world features** | **First:** guns, spells, blasts and enemies' shots move loose bodies, and a few new pieces to throw, roll and tip (GAME_DESIGN §1b). Then one custom-modelled feature for each world (ROOM_KIT §4f): the sand yacht first, on a playground plot, then the bellows. Gives 8 its size and the line that places it | Nothing, for the pieces and the plot. The push from weapons touches `combat/`: after wave 2 starts, agreed with 1 | One package for each feature, its script in `art/`. Doc: ROOM_KIT §4 |
 | 15 | **Saving a run and playing together** ("Build run saving and rejoining") | The save, the countdown at doors, the dead and the disconnected ([SAVING.md](SAVING.md), [../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). The rules stand before anyone designs a branch | Under way. Into `Run`, `RunManager`, `LiveSite` and `SiteLoot` in step with 0, parts 4 and 5 | `run/save`, `run/together`. Docs: those two |
 | 16 | **Second buildings on The Terraces** | One more branch for the tower spot and one for the house spot, and the choice between them (ROOMS §3b) | 0, part 5. 7's biome, 5 | Its own classes in `rooms/content/onboarding`. Page: `layers/onboarding/LANDMARKS.md` |
-| 17 | **Final bosses** | The Tutorial, first so that it can be hurt with every weapon, then with attacks and one thing of its own. The shape every final boss shares, a second one for The Terraces, bosses for 16's two buildings, briefs for 3 (BOSSES §1a) | The Tutorial: running. The rest: 0, part 3, and the two buildings' ideas from 16 | `enemy/boss`, its arena classes in `onboarding`. Doc: BOSSES |
+| 17 | **Final bosses** | The Tutorial, redesigned so that no lesson needs a tool (**Decided**, playtest four); his three new attacks stay. The shape every final boss shares, a second one for The Terraces, bosses for 16's two buildings, briefs for 3 (BOSSES §1a) | The Tutorial: running. The rest: 0, part 3, and the two buildings' ideas from 16 | `enemy/boss`, its arena classes in `onboarding`. Doc: BOSSES |
 | 18 | **The Sandbox's second buildings** | One more branch for each of its two spots, with bosses | A robot crosses both layers, and james has played them | Its own classes in `rooms/content/sandbox` |
 | 19 | **Playtest stats** | Every run leaves a local file with what happened in it, and one command turns those files into a report for balancing (**Decided,** james, playtest three; how is in BRIEFS §19). Short, and before the round | 0 finished, and 15 connected to the run. **Not** the round being open | A package of its own, `stats/`, and its report script |
-| 20 | **Combat branch sets** | The generator for combat branches, from handmade rooms (**Decided**, ROOMS §3c). First one set in the playground with a button for a new layout. Into the run, and more sets, only once james finds it fun | Nothing, for the first set. Into the run: 0, part 5, and 15 | Packages of its own: `rooms/sets` for the picking and joining, `rooms/content/sets/<set>` for rooms, its boss classes in there too. Doc: ROOMS §3c |
+| 20 | **Combat branch sets** | The generator for combat branches, from handmade rooms (**Decided**, ROOMS §3c). The first set is fun (james, playtest five). Now into the run, then a second set | Into the run: 0, part 5, and 15 | Packages of its own: `rooms/sets` for the picking and joining, `rooms/content/sets/<set>` for rooms, its boss classes in there too. Doc: ROOMS §3c |
 | 21 | **Progress between runs** | One profile for each player that everything kept between runs goes into (TECH_ARCHITECTURE §8b). The jukebox, the miniature worlds, the subagents and later the unlocks all read it, so it is built once, small, and before them | Nothing, for the profile. Real numbers from runs: 15 connected | `meta/`. Doc: TECH_ARCHITECTURE §8b |
 | 22 | **Hotbar and item slots** | Only weapons, consumables, utility and tools on the hotbar; ammo and passives elsewhere (**Decided**, playtest four) | Running | Where things land in the inventory, and its rules. Docs: COMBAT §2.9, HUD_AND_UI |
 | 23 | **Healing and consumables** | Few, good kinds of healing, and grenades and utility with them, done again (**Decided**, playtest four; how is Claude's call) | Running | Consumables in `items/` and `combat/`. Docs: COMBAT, TIERS for their rows |
 | 24 | **Difficulty levels** | Levels to choose from, and a curve like Risk of Rain 2's but a little faster, for runs of 30 to 45 minutes (**Decided**, playtest four) | Running | The difficulty numbers in `run/` and `director/`. Docs: GAME_DESIGN §3, LOOT |
 | 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
 | 26 | **Movement as items** | Slam, Wall Kick and Leap become passive items, a branch can lend one, and the big chest gets something else (**Decided**, COMBAT §2.5) | Running | `combat/` for the moves, `Run`'s part about them. Doc: COMBAT §2.5 |
+| 27 | **Harder Hookshot branches** | Two hidden ones for The Sandbox, each with a boss (**Decided**, playtest four). First a bug: the Hookshot catches any part of a moving platform | Running, in the playground. Its place in the layer: 8 | The Hookshot in `items/tool`, its own classes in `rooms/content/sandbox` and `enemy/boss`. Docs: ROOMS §2c, BOSSES for its two |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
 - **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. What is running ends soon, but for 4 and 15. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
-- **The third world** (**Proposed: The Workshop**) is not in this round. What went wrong in The Sandbox goes into its brief.
+- **Layer 2's two other worlds are not in this round.** Another agent builds them afterwards (§6).
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
 
 ## 3. How james balances
@@ -110,7 +111,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11, 17 and 2 | Shared enemy classes belong to 2, what final bosses share to 17. 11 starts from 17's shape |
-| Combat branches | 20, and 9, 10, 16, 18 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
+| Combat branches | 20, and 9, 10, 16, 18, 27 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
 | `rooms/level/Levels`, the list of branches | 0 until it is done, then 8, 16, 20 | One line each. A generated branch goes in as one entry, not one per layout |
 | A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
 | Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
@@ -123,7 +124,8 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | Movement items | 26, and 1, 6, 7, every level | 26 owns the moves, their items and lending. 1 leaves movement passives to it. 6 puts them into chests by tier and fills two secrets for two different moves. Levels hold against all moves and need none |
 | Starting kits and drops | 6, 1 | 6 favours the kit's kind of weapon. 1 gives each weapon its kind |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
-| Blockbench | 2, 6, 11, 17, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
+| The Hookshot | 27, and 7, 14 | 27 owns how it aims and throws. 7 only makes sure it stays in its branch. 14 says which part of a body can be caught |
+| Blockbench | 2, 6, 11, 17, 27, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
 | The playground | All | Each its own board class |
 | Sounds | 13, and everyone | Name your sound and point it at a Minecraft one. 13 makes it good, in `sounds.json` (SOUND §6) |
 | Tiers and prices | 1, 6 | TIERS §3 and §4 and `director/Economy` belong to 6, the tier of an item to 1 |
@@ -136,3 +138,18 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 3. **A layer has its own integrator** (8 for The Sandbox). Threads 9 to 12 hand to it, and it hands the layer to the trunk keeper, first as terrain, then as a map that works.
 4. **Before handing over,** merge the trunk into your own branch and run the tests there.
 5. **Only james lets anything into `main`** (ROADMAP §4), and it is always a merge commit.
+
+## 6. After the round: layer 2 gets three worlds
+
+**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". Gemini, in Antigravity, builds the two others; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
+
+| | What | Who |
+|---|---|---|
+| 1 | **Layer 1 revisions, The Sandbox,** and the branches, enemies and items under way, with small playtest builds along the way | This round |
+| 2 | **One big playtest with The Sandbox finished** | james |
+| 3 | What james says about it, worked in | This round's threads |
+| 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
+| 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini builds, the trunk keeper merges |
+
+- **The documents can be written before step 2, but not frozen:** The Sandbox shows how a second layer plugs in, and james's words about it change what the next two should be.
+- **What the hand-over needs from this round:** a layer as one definition, a list of worlds for a layer that the seed draws from, The Sandbox's page and code clean enough to copy, and a playtest with the lessons noted (ORCHESTRATION §9).

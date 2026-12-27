@@ -46,8 +46,9 @@ public final class TutorialArena implements TutorialEntity.Arena {
     /**
      * @param branches  what the party finished, in that order
      * @param mountains mountain shrines used: each makes it half as tough again and hit a quarter harder
+     * @param health    its own is multiplied by this, for the difficulty
      */
-    public static BossBattle fight(LiveSite live, List<String> branches, int party, int mountains, long seed) {
+    public static BossBattle fight(LiveSite live, List<String> branches, int party, int mountains, double health, long seed) {
         TutorialArena arena = new TutorialArena(live);
         if (arena.floor.piers() == 0) arena.raisePiers();
         List<Friend> freed = branches.stream().map(Friend::of).filter(Objects::nonNull).toList();
@@ -55,7 +56,7 @@ public final class TutorialArena implements TutorialEntity.Arena {
             ((TutorialEntity) boss).setArena(arena, freed);
             if (mountains > 0) Combat.api().stats(boss).setModifier(KcIds.id("mountains"), Stat.DAMAGE, StatSheet.Op.MULTIPLY, 1 + 0.25 * mountains);
         }, (site, round) -> live.run.say(Component.translatable("killclaude.boss.tutorial.round" + round)), player -> {});
-        return new BossBattle(live, spec, live.site.examSpawns, party, 1 + 0.5 * mountains, seed);
+        return new BossBattle(live, spec, live.site.examSpawns, party, health * (1 + 0.5 * mountains), seed);
     }
 
     /** Whoever stands where one comes up is lifted onto it. */

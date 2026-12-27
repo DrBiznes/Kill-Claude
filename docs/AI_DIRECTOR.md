@@ -53,7 +53,7 @@ and the finale. Each runs like a room, with its own budget, waves and a room cle
 | Chest contents | Rolls what a paid chest gives (`LOOT.md` has the odds); leans toward kinds the player lacks (a second weapon before a fifth) |
 | Shop stock and Reroll Shrine rolls | Rolled here, so all loot comes from one place |
 
-**Inputs.** Difficulty sets the ceiling of the threat budget and the enemies' health. It goes up a step with each finished branch and layer, and slowly with time
+**Inputs.** Difficulty sets the ceiling of the threat budget, the enemies' health and how hard they hit. It goes up a step with each finished branch and layer, and slowly with time
 spent in the main area (GAME_DESIGN §3). Temperature, party size and layer scale it. The Pacer shapes *inside* the budget and never exceeds it.
 
 **Fairness floors.** Nothing can cross these, including Claude's cards and the taken-over layer:
@@ -98,8 +98,21 @@ At the start of a layer code deals him **four** from those that work in this lay
 | **The twist** | A branch or its boss in another version | One of the two or three its builder made | Settled before anyone goes in |
 | **Last bet** | At the bell or before a boss's last round: more risk, better pay | The offer | Never during the round. As the mountain shrine does today |
 
-**Built: dare, swap and delivery.** Until the others are (harness §8, D4) only these three are dealt, so his hand has no risky card yet. The first bets: win the next fight unhurt (10 Tokens), within 45 seconds (5), or with wands alone (15, only for
+**Built: all but the note on a chest and the twist.** Those two are not dealt yet. The first bets: win the next fight unhurt (10 Tokens), within 45 seconds (5), or with wands alone (15, only for
 someone who carries a wand and another weapon). A bet waits up to five minutes for a fight, skips bosses, and is called off without a loser if the fight is. No trade for a Cursed item yet.
+
+**What everybody has to say yes to** is one note for the whole party, offered only when they stand together. It counts the answers, and floats for 45 seconds. If one doesn't use it, nothing happens. Once agreed it waits for the next ordinary fight, up to five
+minutes, and never touches a boss or the finale, except for the last bet. First numbers, to be tuned from playtests:
+
+| | What happens | What it pays |
+|---|---|---|
+| Rival | One more elite in the last wave, of a kind this run has already met. Code picks the name, so that the note and the enemy agree | Its Tokens twice |
+| Payday | 1.4 times the enemies | All their Tokens twice |
+| Few and big | 0.65 times the enemies, 1.3 times the size, 1.7 times the health | 6 Tokens each |
+| Many and small | 1.6 times the enemies, 0.7 times the size, 0.6 times the health | 6 Tokens each |
+| Last bet | The same as the mountain shrine, and not on top of it | A second finale reward |
+
+Rules never make a fight bigger than four times its plain size. If party and difficulty already have, they add nobody. Low gravity waits until it can be undone for each player.
 
 Later worlds add one card of their own each.
 
@@ -199,6 +212,7 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 
 ### The page "Claude" in the options
 **Built** (told to james on 2026-12-27, without objection). A button in the options opens it, in the main menu and in the pause menu. Only the host has it. Changes count from the next run on.
+**In the playground nothing asks a real model** until the host presses **Real API calls** on the CLAUDE board (**Decided**, james, 2026-12-27). Every visit starts with it off, whatever the page says. That covers runs, chat, the page's Test button and the bell in the study: the check sits in `Money`, which every paid call passes.
 The same settings also stand in the hub as things you use, with his usage as graphs: Claude's study ([HUB.md](HUB.md) §10).
 
 | Part | What it does |

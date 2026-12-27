@@ -20,10 +20,16 @@ public final class ItemsStation extends BasicStation {
                 StationButton.asPlayer("passives", "Passives", "one of each", "killclaude playground items passives"),
                 StationButton.asPlayer("accessories", "Accessories", "one of each", "killclaude playground items accessories"),
                 StationButton.asPlayer("many", "10 of each", "every passive", "killclaude playground items many"),
-                StationButton.asPlayer("healing", "Healing", "Hotfix + Patch", "killclaude playground items healing"),
+                StationButton.asPlayer("healing", "Hotfix", "a new one", "killclaude playground items healing"),
+                StationButton.asPlayer("patch", "Patch", "one charge", "killclaude playground items patch"),
+                StationButton.asPlayer("update", "Update", "next version", "killclaude playground items update"),
+                StationButton.asPlayer("better_healing", "Healing", "its 3 passives", "killclaude playground items better_healing"),
+                StationButton.asPlayer("hurt", "Hurt me", "to one heart", "killclaude playground items hurt"),
                 StationButton.asPlayer("container", "Heart", "container", "killclaude playground items container"),
                 StationButton.asPlayer("pieces", "Heart Pieces", "x4", "killclaude playground items pieces"),
                 StationButton.asPlayer("tokens", "Tokens", "+25", "killclaude playground items tokens"),
+                StationButton.asPlayer("sorted", "Mixed kit", "who goes where", "killclaude playground items sorted"),
+                StationButton.asPlayer("full", "Full pack", "and one more", "killclaude playground items full"),
                 StationButton.asPlayer("reset", "Reset", "items + purse", "killclaude playground items reset"));
     }
 }

@@ -10,7 +10,16 @@
   "entity.killclaude.speculator": "Speculator",
   "entity.killclaude.daemon": "Daemon",
   "entity.killclaude.legacy": "Legacy",
+  "entity.killclaude.fork": "Fork",
+  "entity.killclaude.fork_half": "Half a Fork",
+  "entity.killclaude.crawler": "Crawler",
+  "entity.killclaude.patch": "Patch",
   "entity.killclaude.parcel": "Parcel",
   "entity.killclaude.enemy_projectile": "Projectile",
-  "killclaude.elite": "Big %s"
+  "killclaude.elite": "Big %s",
+  "killclaude.modifier.ignited": "Ignited %s",
+  "killclaude.modifier.shocking": "Shocking %s",
+  "killclaude.modifier.frozen": "Frozen %s",
+  "killclaude.modifier.echoing": "Echoing %s",
+  "killclaude.modifier.verbose": "Verbose %s"
 }
