@@ -21,9 +21,8 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 | When | Threads | james plays |
 |---|---|---|
 | **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial can be beaten, then his new attacks · maps and waypoints | The Tutorial again, the map in the hub |
-| **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub, once its land (PR 47) is in | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
-| **Next free place,** new files only | **21. Progress between runs,** short | Nothing by itself. Later hub pieces need it |
-| **Wave 2, can start:** 0's lists and split tests are in (PR 49) | **1. Weapons and items** · **2. New enemies** · 5. Building blocks · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
+| **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
+| **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · 5. Building blocks · **21. Progress between runs,** which later hub pieces need · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
 | **Wave 3, when 0 is done and 15 is connected** | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain · 6. Chests | Layer 1 with what is new in it, recorded |
 | **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
@@ -83,7 +82,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | # | Thread | Starts | With whom outside the hub |
 |---|---|---|---|
 | H1 | **The land,** then integrator ("Rebuild the hub world bigger") | Land done. Then it takes in every piece and moves the game over | The trunk keeper |
-| H2a | **The places a game needs** | **First,** in wave 1, once PR 47 is in. The game can move over once these stand | |
+| H2a | **The places a game needs** | **First,** in wave 1. The game can move over once these stand | |
 | H4 | **The mail tubes,** the paper plane later | Wave 1, in the playground first. Best before H2a builds the post office | 14: how one places something of our own making |
 | H3 | **People and physical menus** | When H2a has its rooms | "Explore multiplayer invites with e4mc" for the invitation |
 | H5 | **The subagents** | Its page goes to james first. Code only after their yes | 1, 2 and 15: how much they help, their code, what is saved. 3 for the models |

@@ -10,13 +10,13 @@ something, updates it in the same pull request.
 | | What | james plays |
 |---|---|---|
 | 1 | **Running:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Can start:** the clean-up's lists are in. Weapons and items, enemies, building blocks | Small lots in the playground, to balance |
+| 2 | **Running:** weapons and items, enemies, building blocks | Small lots in the playground, to balance |
 | 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). Its land and plan are built, bare, and can be walked from the playground once PR 47 is in; no person has yet. The game still uses the old hub.
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). Its land and plan are built, bare, and can be walked from the playground; no person has yet. The game still uses the old hub.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.

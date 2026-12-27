@@ -20,7 +20,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons once 17 has handed over `KitTargeting` and 1 has started |
 | **H2a** | Build the new hub's main places | Running |
 | **H4** | Build the hub's mail tubes | Running |
-| **1, 2, 5** | New threads | **Now:** the lists of enemies, bosses and branches and the split tests are in the trunk (PR 49) |
+| **1** | Add new weapons and items | Running |
+| **2** | Add new enemies for the next layers | Running |
+| **5** | Make new building blocks for layers | Running |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
 | **19** | A new thread | **0 is done and 15 is connected to the run** |
 | 6 | A new thread | The same, because it changes the files 15 is working in |
@@ -29,7 +31,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | A new thread | **Now,** when a place is free. Before H5, H7 and the jukebox |
+| **21** | Keep player progress between runs | Running. Before H5, H7 and the jukebox |
 | H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
