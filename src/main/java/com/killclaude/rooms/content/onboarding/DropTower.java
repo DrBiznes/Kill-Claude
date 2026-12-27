@@ -204,9 +204,7 @@ final class DropTower {
         // The plank, the wool and the way down.
         s.box(x - 1, top - 1, z + DECK, x + 1, top - 1, z + 16, s.look.deck);
         s.set(x, top - 1, z + 16, s.look.light);
-        s.set(x + 10, top, z, s.look.stand);
-        s.set(x + 10, top - 1, z, s.look.light);
-        site.wools.put("drop_tower", new BlockPos(x + 10, top + 1, z));
+        com.killclaude.rooms.style.WoolStand.build(site, s, "drop_tower", x + 9, top, z, Direction.WEST);
         site.supply("drop_top", x - 10, top, z + 6, Direction.EAST, SupplyKind.MONEY);
         s.sign(x + 3, top, z + 10, Direction.NORTH, "killclaude.sign.dive", 3);
         site.camera("rig", x - 34, f + 14, z + 34, x, f + 28, z).camera("rig_in", x - 6, f + 2, z + 6, x + 2, f + 14, z - 4).camera("rig_top", x - 14, top + 12, z + 14, x + 3, top + 3, z - 4)

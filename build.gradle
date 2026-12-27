@@ -101,6 +101,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'

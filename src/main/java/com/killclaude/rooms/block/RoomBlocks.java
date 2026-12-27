@@ -20,6 +20,14 @@ public final class RoomBlocks {
     public static final DeferredBlock<Block> GRAPPLE_ANCHOR = BLOCKS.registerSimpleBlock("grapple_anchor",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0f, 3600000.0f).sound(SoundType.COPPER).lightLevel(state -> 9));
 
+    /** Holds the place of a wool on its stand. Not seen itself: the wool floats in it, turning. */
+    public static final DeferredBlock<ClickBlock> WOOL_SPOT = BLOCKS.registerBlock("wool_spot", p -> new ClickBlock(p, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).sound(SoundType.WOOL).noOcclusion().lightLevel(state -> 12));
+
+    /** A cell of an empty socket on the monument. */
+    public static final DeferredBlock<ClickBlock> WOOL_SOCKET = BLOCKS.registerBlock("wool_socket", p -> new ClickBlock(p, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0f, 3600000.0f).sound(SoundType.WOOL).noOcclusion().lightLevel(state -> 6));
+
     // What a run's money goes into and comes out of (docs/LOOT.md).
     public static final DeferredBlock<LootBlock> SMALL_CHEST = loot("small_chest", MapColor.QUARTZ, 0, 2, 11);
     public static final DeferredBlock<LootBlock> LARGE_CHEST = loot("large_chest", MapColor.COLOR_CYAN, 4, 1, 14);

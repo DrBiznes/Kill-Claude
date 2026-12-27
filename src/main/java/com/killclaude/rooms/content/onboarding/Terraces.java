@@ -14,6 +14,7 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Garden;
+import com.killclaude.rooms.style.Monument;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -110,6 +111,7 @@ public final class Terraces {
         stacks(s);
         grotto(s);
         lake(site, s);
+        Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
         finds(site, s);
@@ -489,6 +491,6 @@ public final class Terraces {
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)
                 .camera("east", 40, 62, 10, 106, 78, -40).camera("harbour", -34, 66, 104, -78, 48, 74).camera("lookout", -36, 41, 112, -58, 46, 122).camera("greenhouse", 34, 56, 60, 90, 50, 74)
-                .camera("spill", -112, 40, 146, -80, 34, 108).camera("island", -190, 70, 190, 0, 60, -20);
+                .camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
     }
 }

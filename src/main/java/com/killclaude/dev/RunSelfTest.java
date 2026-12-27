@@ -54,6 +54,10 @@ public final class RunSelfTest {
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
     private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
+    /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
+    private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
+    /** Makes the client press the left mouse button once. */
+    public static volatile boolean clickAttack;
     private static final float TICK_RATE = 80;
 
     private static final class Failed extends RuntimeException {
@@ -152,7 +156,8 @@ public final class RunSelfTest {
                     KillClaude.LOGGER.error("[runtest]", e);
                 }
             }
-            for (int i = 0; LAPS == 0 && BOSS.isEmpty() && i < RUNS; i++) {
+            if (SHOW) wools();
+            for (int i = 0; LAPS == 0 && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
                 boolean building = i == 0 && Wings.buildings().contains(WING);
                 String map = building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
@@ -258,6 +263,76 @@ public final class RunSelfTest {
         if (number < 2) shot("exam_" + map);
         slay("the exam", run, run.hub(), () -> run.outcome() != null);
         after(map, seed, marker, before, Run.Outcome.WON, run);
+    }
+
+    private static void wools() {
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(4), "killclaude run trial wool plateau"));
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        act(() -> server.tickRateManager().setTickRate(20));
+        Run run = RunManager.current();
+        LiveSite site = on(() -> run.siteOf(me()));
+        String wing = site.site.id;
+        Site.Stand stand = site.site.stands.get(wing);
+        Vec3 wool = site.site.world(Vec3.atCenterOf(stand.wool()));
+        PlaygroundSelfTest.aimAt = () -> wool.add(0, 0.7, 0);
+        shot("wool_stand");
+        act(() -> run.teleport(me(), wool.add(stand.front().getStepX() * 2.6, -1.5, stand.front().getStepZ() * 2.6), 0));
+        PlaygroundSelfTest.aimAt = () -> wool;
+        shot("wool_near");
+        // Slow, so that the pictures come out when they should.
+        act(() -> server.tickRateManager().setTickRate(4));
+        clickAttack = true;
+        until("the left click to take the wool", 20, () -> site.level.getBlockState(site.site.world(stand.wool())).isAir());
+        act(() -> run.teleport(me(), wool.add(stand.front().getStepX() * 6.5, -1.5, stand.front().getStepZ() * 6.5), 0));
+        PlaygroundSelfTest.aimAt = () -> wool.add(0, 1.6, 0);
+        moments("take", 16, 40, 48, 60, 68);
+        waitTicks(12);
+        check(on(() -> me().getInventory().countItem(Wings.get(wing).wool().asItem())) == 1, "the wool did not reach the inventory");
+        LiveSite hub = run.hub();
+        act(() -> {
+            server.tickRateManager().setTickRate(20);
+            Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
+            run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0);
+        });
+        until("the lift back", 300, () -> run.siteOf(me()) == hub);
+        Site.Dial dial = hub.site.dial;
+        Vec3 centre = hub.site.world(dial.centre()), far = centre.add(-1, -4.4, 14);
+        for (int slot = 0; slot < 3; slot++) {
+            Vec3 socket = hub.site.world(dial.sockets().get(slot).middle());
+            act(() -> run.teleport(me(), far, 0));
+            PlaygroundSelfTest.aimAt = () -> centre.add(0, 1, 0);
+            waitTicks(slot == 0 ? 200 : 40);
+            picture("monument_" + slot);
+            act(() -> run.teleport(me(), socket.add(0, -2, 3.2), 0));
+            PlaygroundSelfTest.aimAt = () -> socket;
+            waitTicks(20);
+            act(() -> server.tickRateManager().setTickRate(4));
+            clickAttack = true;
+            int want = slot + 1;
+            until("the left click to place a wool", 20, () -> run.woolsPlaced() == want);
+            act(() -> run.teleport(me(), far, 0));
+            PlaygroundSelfTest.aimAt = () -> centre.add(0, 4, 0);
+            moments("place_" + slot, 10, 24, 50, 90);
+            act(() -> server.tickRateManager().setTickRate(20));
+            waitTicks(80);
+        }
+        act(() -> run.teleport(me(), hub.site.world(new Vec3(dial.centre().x + 1, dial.centre().y - 4.4, dial.centre().z + 11)), 0));
+        PlaygroundSelfTest.aimAt = () -> centre.add(0, -1.5, 0);
+        waitTicks(40);
+        picture("monument_done");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+        log("wool show over");
+    }
+
+    /** Pictures at these ticks from now. */
+    private static void moments(String name, int... at) {
+        int start = ticks;
+        for (int moment : at) {
+            while (ticks - start < moment) nap();
+            picture(name + "_" + moment);
+        }
     }
 
     private static Site.Shrine shrine(Run run, Site.ShrineKind kind) {
@@ -811,6 +886,10 @@ public final class RunSelfTest {
 
     private static void shot(String name) {
         waitTicks(300);
+        picture(name);
+    }
+
+    private static void picture(String name) {
         RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", name + ".png");
         int start = ticks;
         while (RoomShots.pendingShot != null && ticks - start < 400) nap();
