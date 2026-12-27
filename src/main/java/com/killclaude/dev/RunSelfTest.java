@@ -672,7 +672,7 @@ public final class RunSelfTest {
      */
     private static void stargazer() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -769,7 +769,7 @@ public final class RunSelfTest {
     /** Rides the decks, steps on beside where the steam goes, and hits the coupling once it has been carried behind it. */
     private static void stationmaster() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -854,7 +854,7 @@ public final class RunSelfTest {
     /** Shoves the nearest crates over the floor onto the lit plates, as a player's pushes would, and hits it while it is down. */
     private static void dockhand() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -931,7 +931,7 @@ public final class RunSelfTest {
     /** Off the lit stand and onto the pad on real keys, first from too low, and hits it while it is dizzy. */
     private static void highStriker() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "campus", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -1028,7 +1028,7 @@ public final class RunSelfTest {
     /** Clicks the valves, swims up on real keys while the bowl fills, and hits the bloom from the water. */
     private static void gardener() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "campus", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -1124,7 +1124,7 @@ public final class RunSelfTest {
     /** Stands so that a post is behind it, steps aside when the charge comes, and hits it while it is down. */
     private static void hallMonitor() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
