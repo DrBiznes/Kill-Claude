@@ -5,7 +5,7 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**Playtest three is going on** (2026-12-27, first build 3c4267a, an updated one is being put together): both hubs, our own UI, the minimap, the chairlift, stacking items, playground v2. The order after it is james's (**Decided**, 2026-12-27):
+**Playtest three is going on** (2026-12-27, builds 3c4267a and 8724249): both hubs, our own UI, the minimap, the chairlift, stacking items, playground v2. The order after it is james's (**Decided**, 2026-12-27):
 
 | | What | james plays |
 |---|---|---|
