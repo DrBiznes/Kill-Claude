@@ -5,6 +5,7 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import java.util.function.DoubleUnaryOperator;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -193,8 +194,13 @@ public final class Cottage {
         });
     }
 
-    /** Scaffolding, a full stack of it. */
+    /** Scaffolding, a full stack of it, on a block of its own where the ground would not hold it: a slab or leaves let it fall. */
     public static void scaffold(Sculpt s, int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                if (!s.v.at(x, y0 - 1, z).isFaceSturdy(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO, Direction.UP)) s.set(x, y0 - 1, z, Blocks.STRIPPED_SPRUCE_LOG);
+            }
+        }
         s.box(x0, y0, z0, x1, y1, z1, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
     }
 

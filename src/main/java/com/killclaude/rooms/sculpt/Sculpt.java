@@ -310,11 +310,12 @@ public class Sculpt {
                 if (state.hasProperty(BlockStateProperties.AGE_25)) states[i] = state.setValue(BlockStateProperties.AGE_25, 25);
                 else if (state.is(Blocks.GRASS_BLOCK)) {
                     BlockState over = v.at(sx + (i & 15), sy + (i >> 8) + 1, sz + (i >> 4 & 15));
-                    if (over.canOcclude() || !over.getFluidState().isEmpty()) states[i] = Blocks.ROOTED_DIRT.defaultBlockState();
+                    boolean dark = over.getLightBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO) >= 15;
+                    if (dark || over.canOcclude() || !over.getFluidState().isEmpty()) states[i] = Blocks.ROOTED_DIRT.defaultBlockState();
                 }
             }
         });
-        int[] b = v.bounds();
+        settleFalls();
         java.util.List<long[]> cells = new java.util.ArrayList<>();
         v.forEachSection((key, states) -> {
             for (int i = 0; i < 4096; i++) {
@@ -336,6 +337,24 @@ public class Sculpt {
                 state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(dir), joins);
             }
             v.set(x, y, z, state);
+        }
+    }
+
+    /** Water on its way down, as the game would leave it: a lip beside its source flows, and what hangs under nothing is gone. */
+    private void settleFalls() {
+        java.util.List<BlockPos> falls = new java.util.ArrayList<>();
+        BlockState falling = Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL, 8), source = Blocks.WATER.defaultBlockState();
+        v.forEachSection((key, states) -> {
+            BlockPos corner = net.minecraft.core.SectionPos.of(key).origin();
+            for (int i = 0; i < 4096; i++) if (states[i] == falling) falls.add(corner.offset(i & 15, i >> 8, i >> 4 & 15));
+        });
+        // From the top, so a column that lost its head goes with it.
+        falls.sort(java.util.Comparator.comparingInt(p -> -p.getY()));
+        for (BlockPos p : falls) {
+            if (!v.at(p.getX(), p.getY() + 1, p.getZ()).getFluidState().isEmpty()) continue;
+            boolean fed = false;
+            for (Direction dir : Direction.Plane.HORIZONTAL) fed |= v.at(p.getX() + dir.getStepX(), p.getY(), p.getZ() + dir.getStepZ()) == source;
+            v.set(p.getX(), p.getY(), p.getZ(), fed ? source.setValue(BlockStateProperties.LEVEL, 1) : AIR);
         }
     }
 }
