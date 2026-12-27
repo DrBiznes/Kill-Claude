@@ -113,7 +113,7 @@ owned. Each slot has three looks:
 
 | Look | Meaning |
 |---|---|
-| **Ready**: bright icon, ivory frame, a 160 ms pop as it turns ready | Your input would do it *right now* |
+| **Ready**: bright icon, ivory frame. **Nothing swells or moves** (james, playtest four: it did with every jump, "annoying") | Your input would do it *right now* |
 | **Idle**: icon at 75% | Owned, not possible this instant |
 | **Spent**: icon at 30% | Used up (air jumps gone) or on cooldown |
 

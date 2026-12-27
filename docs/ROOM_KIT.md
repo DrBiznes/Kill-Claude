@@ -173,7 +173,8 @@ it unchanged into a modpack with credit, and that is a question for the day we m
 | `s.terrain(...)` | Ground from a height function: surface on the flat, rock on the steep |
 | `s.paintTops` | Change the top layer: moss on ledges, paths |
 | `s.box`, `set`, `clear`, `top` | Block by block |
-| `s.flight`, `spiral`, `cable`, `ringRail`, `sign`, `wallSign` | Stairs, rails, signs from translation keys |
+| `s.flight`, `spiral`, `cable`, `ringRail` | Stairs, rails |
+| `s.text`, `note` | Text in the air (§4c). `sign`, `wallSign` only where the sign is the thing |
 | `Noise` | Smooth seeded noise for terrain and patches |
 
 `Sculpt.connect()` runs by itself at the end: it joins panes and fences and stops leaves, vines and fluids from changing later.
@@ -242,6 +243,17 @@ Every such line is a promise nobody checks, so try it in the game.
 ### 4c. Text
 
 **Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
+
+```java
+s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
+s.note(x, feet, z, "killclaude.sign.<level>.shop", 4);    // somebody who lives here wrote it: ivory paper
+live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during a run; live.hide("door") takes it away
+```
+
+- **Where:** `x, feet, z` is the spot you would stand on. The text hangs there at eye level, turns to whoever looks, and shows from 20 blocks. It is hidden behind walls, so keep it two blocks in front of one.
+- **It is a block** (`rooms/text`) that nobody sees, touches or bumps into. It fills the cell above `feet`: leave that one free. A level stamps it and puts it back like any other, in the hubs too.
+- **One at a time.** If two can be read from one spot, one of them is too many. Names of places are the tracker's and the map's.
+- `s.sign`, `wallSign` and `hangingSign` are for signs that are things: a work order at a renovation, an early Claude's house, the sign over a wool.
 
 Texts, signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
 

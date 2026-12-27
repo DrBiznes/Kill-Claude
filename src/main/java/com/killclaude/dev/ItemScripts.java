@@ -103,6 +103,10 @@ final class ItemScripts {
         view(40, 0.0, Playground.STAND_Y, -46.0, -90, 5, false);
         view(5, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "locator/clear", 5);
+        view(5, 0.0, Playground.STAND_Y, -46.0, 0, 5, false);
+        press(buttons, "hud/text", 40);
+        press(buttons, "hud/clear", 5);
+        view(5, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "hud/party", 5);
         press(buttons, "hud/boss", 5);
         press(buttons, "hud/wave", 60);

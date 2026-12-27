@@ -111,7 +111,7 @@ public final class LineOfSight {
         site.hook("gap_side", Site.mid(3, 1, 27), new BlockPos(10, -2, 36), new BlockPos(10, 6, 37));
         site.hook("gap_side_on", Site.mid(8, -2, 38), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
         site.supply("gap", 12, -2, 37, Direction.WEST, SupplyKind.MONEY);
-        s.sign(4, 1, 24, Direction.NORTH, "killclaude.sign.hook_gap", 4);
+        s.text(4, 1, 24, "killclaude.sign.hook_gap", 4);
         Props.telescope(s, -9, 1, 22, Direction.SOUTH);
         Props.renovation(s, -12, 1, 57, Direction.NORTH, "killclaude.sign.order_sight");
         Props.telescope(s, 9, 1, 54, Direction.EAST);
@@ -135,7 +135,7 @@ public final class LineOfSight {
         site.hook("island", Site.mid(-5, 1, 76), new BlockPos(-10, 5, 94), new BlockPos(-11, 11, 95));
         site.hook("island_on", Site.mid(-8, 5, 97), new BlockPos(0, 9, 108), new BlockPos(0, 16, 109));
         site.supply("swing", -14, 5, 96, Direction.EAST, SupplyKind.MONEY);
-        s.sign(4, 1, 73, Direction.NORTH, "killclaude.sign.hook_swing", 4);
+        s.text(4, 1, 73, "killclaude.sign.hook_swing", 4);
         MovingParts.column(s, 12, 86, -24, -3);
         MovingParts.column(s, -13, 104, -24, 7);
         Props.telescope(s, -10, 1, 72, Direction.SOUTH);
@@ -166,7 +166,7 @@ public final class LineOfSight {
         site.hook("mast", Site.mid(-4, 9, 137), new BlockPos(-10, 9, 148), new BlockPos(-10, 14, 150));
         site.hook("mast_on", Site.mid(-8, 9, 152), new BlockPos(0, 9, 166), new BlockPos(0, 16, 167));
         site.supply("moving", 15, 9, 170, Direction.WEST, SupplyKind.MONEY);
-        s.sign(4, 9, 133, Direction.NORTH, "killclaude.sign.hook_moving", 4);
+        s.text(4, 9, 133, "killclaude.sign.hook_moving", 4);
         site.fights.add(new Site.Fight("moving", box(-17, 9, 164, 17, 13, 176), List.of(), List.of(), List.of(ground(-11, 9, 172), ground(10, 9, 174), air(-9, 17, 152), air(10, 18, 156)), 9, 2,
                 false, null, null));
         Props.telescope(s, 12, 9, 132, Direction.EAST);
@@ -183,7 +183,7 @@ public final class LineOfSight {
         Halls.platform(s, hall, Sdf.box(-24, 22, 226, 24, 22, 238), 23);
         StargazerArena.build(site, s);
         site.supply("exam", 9, 23, 230, Direction.WEST);
-        s.sign(4, 9, 190, Direction.NORTH, "killclaude.sign.hook_exam", 4);
+        s.text(4, 9, 190, "killclaude.sign.hook_exam", 4);
         site.pits.add(box(-24, -20, 186, 24, 3, 238));
     }
 }
