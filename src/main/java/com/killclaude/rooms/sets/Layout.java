@@ -263,7 +263,7 @@ public final class Layout {
         for (Site.Door d : from.doors.values()) site.doors.put(d.id(), new Site.Door(d.id(), d.cells().stream().map(t::at).toList(), t.at(d.closed()), d.startsShut()));
         for (Site.Fight f : from.fights) {
             site.fights.add(new Site.Fight(f.id(), t.at(f.trigger()), f.locks(), f.opens(), f.spawns().stream().map(s -> new Site.Spawn(t.at(s.pos()), s.mode())).toList(), f.budget(), f.waves(),
-                    f.elite(), f.poi(), f.onClear()));
+                    f.elite(), f.poi(), f.onClear(), f.asks()));
         }
         from.bosses.forEach((id, b) -> site.bosses.put(id, new Site.Boss(b.entity(), t.at(b.at()), b.onEnter(), b.onRound(), b.ready())));
         for (Site.Supply s : from.supplies) site.supplies.add(new Site.Supply(s.id(), t.at(s.pos()), t.at(s.facing()), s.kind()));
