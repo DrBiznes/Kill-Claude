@@ -38,7 +38,8 @@ public final class BossGameTests {
     /** Shut it takes nothing, a round can't be skipped, and each round's hook works from the right place only. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stargazerIsHookedDownThreeTimes(GameTestHelper helper) {
-        Stage s = new Stage(helper, new BlockPos(-20, 78, -10));
+        // Away from the others: the floor of a test above it would come between its player and the boss in round 3.
+        Stage s = new Stage(helper, new BlockPos(-60, 78, -10));
         StargazerEntity boss = EnemyEntities.STARGAZER.get().create(s.level);
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.setArena(new StargazerEntity.Arena() {
@@ -549,6 +550,8 @@ public final class BossGameTests {
         helper.onEachTick(() -> {
             TutorialEntity.Order order = boss.orderNow();
             if (order != null && last[0] == null) {
+                // What was still in the air a moment ago doesn't count.
+                for (var player : List.of(s.player, wrong)) player.setHealth(player.getMaxHealth());
                 s.check(boss.says() != null && (boss.says() == order) == (round == 1), "it says " + boss.says() + " and means " + order + " in round " + round);
             }
             if (order == null) {
