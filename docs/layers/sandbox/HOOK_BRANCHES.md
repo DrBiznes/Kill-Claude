@@ -11,6 +11,7 @@ Two branches that need the Hookshot from the first gap to the boss. **Decided:**
 | **So you** | Swing on before it goes, and aim what falls | Make the way yourself, then hurry, because it slides back in |
 | **Kind** | Swinging, one fight, boss | Thinking and timing, one fight, boss |
 | **Boss** | The Sweeper ([BOSSES](../../BOSSES.md) §22) | The Stacker (§24) |
+| **Pictures** | [rooms and boss](pictures/garbage_collection.jpg) | [rooms and boss](pictures/pull_request.jpg) |
 | **Level, wool** | `garbage_collection`, brown | `pull_request`, red |
 
 A run opens at most one of them ([ROOMS](../../ROOMS_AND_PUZZLES.md) §2c). Neither has a front of its own: any of the four doors of The Sandbox may lead to it (README §4).
@@ -83,6 +84,8 @@ They are hidden branches, so walls, posts, ceiling and light are enough (ROOM_KI
 - **Checked by a robot with the real client:** both branches from the door to the wool, every pull aimed, fired and held. Both bosses in three rounds, opened only with weights and handles. The levels' own checks find nothing.
 - **Not checked:** no person has played either. Two players at once. How hard they are: a robot aims better than you do.
 - **Stand-ins:** the Sweeper wears the Hall Monitor's model, the Stacker the High Striker's, and the handle is a few boxes. Briefs: BOSSES §23 and §25.
+
+**Start two robots at least 40 seconds apart:** they read the same launch files, and started together one gets the other's branch.
 
 **In code:** `rooms/content/sandbox/GarbageCollection`, `PullRequest` and what they share, `HookBranch`. The parts any level can use are in `rooms/hook` (ROOM_KIT §4).
 Robot: `gradlew runRunSelfTest -Pruns=1 -Pwing=garbage_collection` and `-Pboss=garbage_collection`, the same for `pull_request`. Tests: `HookBranchGameTests`.

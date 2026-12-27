@@ -127,6 +127,9 @@ final class HookRobot {
         teleport(new Vec3(0.5, 1, 27.5));
         waitTicks(30);
         until("the bridge's handle", 100, () -> site.handles().entity("bridge") != null);
+        PlaygroundSelfTest.aimAt = () -> site.handles().entity("bridge").aimPoint();
+        waitTicks(10);
+        quick("pull_request_1_handle");
         pull(on(() -> site.handles().entity("bridge")));
         waitTicks(44);
         quick("pull_request_1_bridge");
@@ -140,6 +143,9 @@ final class HookRobot {
         teleport(new Vec3(0.5, 1, 73.5));
         waitTicks(30);
         until("the handles of the steps", 100, () -> site.handles().entity("west") != null && site.handles().entity("east") != null);
+        PlaygroundSelfTest.aimAt = () -> site.handles().entity("east").aimPoint();
+        waitTicks(10);
+        quick("pull_request_2_handle");
         pull(on(() -> site.handles().entity("west")));
         waitTicks(50);
         quick("pull_request_2_steps");
@@ -319,7 +325,9 @@ final class HookRobot {
             Vec3 out = handle.aimPoint().subtract(centre).multiply(1, 0, 1).normalize().scale(11);
             run.teleport(me(), centre.add(out), 0);
         });
+        PlaygroundSelfTest.aimAt = handle::aimPoint;
         waitTicks(6);
+        quick("pull_request_boss_r" + on(boss::round) + "_handle");
         pull(handle);
     }
 
