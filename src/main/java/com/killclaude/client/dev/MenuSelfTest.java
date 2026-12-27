@@ -8,7 +8,9 @@ import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.client.menu.MenuMusic;
+import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
@@ -42,6 +44,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * {@code gradlew runMenuSelfTest}: goes through the main menu as a player would. Opens the playground and wins a run there,
@@ -99,11 +102,13 @@ public final class MenuSelfTest {
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("claude")) return;
         // The playground first: a win in there must not count in the game.
         step("playground", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.playground"));
-        step("in the playground", MenuSelfTest::inWorld, 120, () -> {
+        step("in the playground", MenuSelfTest::inWorld, 260, () -> {
             check(Playground.owns(mc.getSingleplayerServer()), "Playground opened another save");
             check(!Home.isHome(mc.getSingleplayerServer()), "the playground's save is marked as the game's");
             in(KcIds.PLAYGROUND);
             check(MenuMusic.track() == null, "the menu's music plays on in the playground");
+            playing(MenuMusic.PLAYGROUND);
+            check(MusicCheck.playing().size() == 1, "songs in the playground: " + MusicCheck.playing());
             shot("world_playground");
         });
         winARun("in the playground");
@@ -127,8 +132,19 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
         });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
-        step("the first hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {
+        step("pick a class", () -> inWorld() && LobbyClient.waiting() && mc.screen != null, 80, () -> {
+            check(!mc.getSingleplayerServer().isPublished(), "singleplayer opened the world to others");
+            check(InviteLink.state() == InviteLink.State.CLOSED, "singleplayer asked for an address");
+            check(mc.screen.children().stream().noneMatch(w -> w instanceof AbstractButton b && b.visible
+                    && b.getMessage().getContents() instanceof TranslatableContents t && t.getKey().startsWith("killclaude.lobby.invite")), "singleplayer shows an invite button");
+            playing(MenuMusic.BEFORE);
+            shot("singleplayer");
+            PacketDistributor.sendToServer(new LobbyActionPayload(LobbyActionPayload.Action.CHOOSE, StartingSet.WAND.id()));
+        });
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 20, () -> press("killclaude.lobby.button.start"));
+        step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
+            check(mc.player.getInventory().contains(StartingSet.WAND.startingItems().get(0)), "the class I picked is not in my hands");
         });
         step("a run to leave", MenuSelfTest::inWorld, 20, () -> mc.getSingleplayerServer().execute(() -> {
             var server = mc.getSingleplayerServer();

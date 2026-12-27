@@ -128,6 +128,24 @@ final class LabScripts {
             view(12, 0.5, floor, -20.5, 0, 55, false);
         }
         press(buttons, "fight/clear", 5);
+        // One of each modifier, on enemies of different heights, and what they leave on the floor.
+        then(20, player -> {
+            var types = List.of(com.killclaude.enemy.EnemyEntities.TOKEN, com.killclaude.enemy.EnemyEntities.FORK, com.killclaude.enemy.EnemyEntities.SPECULATOR,
+                    com.killclaude.enemy.EnemyEntities.LINTER, com.killclaude.enemy.EnemyEntities.CURSOR);
+            List<com.killclaude.enemy.mod.Modifier> all = List.copyOf(com.killclaude.enemy.mod.Modifiers.all());
+            for (int i = 0; i < all.size(); i++) {
+                var e = (com.killclaude.enemy.KcEnemyEntity) types.get(i).get().create(player.serverLevel());
+                com.killclaude.enemy.mod.Modifiers.put(e, all.get(i));
+                e.moveTo(-3.5 + i * 2, floor + (i == 4 ? 0.5 : 0), -15.5, 180, 0);
+                e.setNoAi(true);
+                player.serverLevel().addFreshEntity(e);
+                var kind = com.killclaude.enemy.PatchEntity.Kind.values()[i];
+                com.killclaude.enemy.PatchEntity.place(kind, e, new net.minecraft.world.phys.Vec3(-3.5 + i * 2, floor, -18));
+            }
+        });
+        view(12, 0.5, floor, -21.5, 0, 12, false);
+        view(30, 0.5, floor, -21.5, 0, 12, false);
+        press(buttons, "fight/clear", 5);
         // KC_SELFTEST_ENEMIES=linter,legacy looks at those only: there is an end to how many pictures one run takes.
         String only = System.getenv("KC_SELFTEST_ENEMIES");
         List<String> kinds = only != null ? List.of(only.split(",")) : com.killclaude.enemy.EnemyEntities.forSale().stream().map(e -> e.id().getPath()).toList();
@@ -142,7 +160,7 @@ final class LabScripts {
                 one[0] = (KcEnemy) e;
                 closeUp = true;
             });
-            for (int i = 0; i < (only != null ? 110 : 50); i++) {
+            for (int i = 0; i < (kind.equals("crawler") ? 220 : only != null ? 110 : 50); i++) {
                 then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
             }
             then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],

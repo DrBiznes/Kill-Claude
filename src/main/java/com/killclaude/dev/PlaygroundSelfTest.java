@@ -137,6 +137,9 @@ public final class PlaygroundSelfTest {
             Map.entry("progress", ProfileScript::progress),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
+            Map.entry("pack", ItemScripts::pack),
+            // The Hotfix held down in a real client's hand, Patches, an Update and the healing passives.
+            Map.entry("healing", HotfixScript::healing),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
             // Just the room shots, for looking at a kit change in a minute.
@@ -151,6 +154,8 @@ public final class PlaygroundSelfTest {
             Map.entry("toys", ToyScript::toys),
             // Weapons used on the crates of the physics toys.
             Map.entry("pushes", PushScript::pushes),
+            // The sand yacht: a ride with each sail, a fall overboard, and the bell.
+            Map.entry("yacht", YachtScript::yacht),
             // The Play a run console, a starting pedestal and the way out.
             Map.entry("run", RunScripts::runs)));
 
@@ -325,7 +330,7 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d and j for jump. */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump and u for a right click. */
     public static volatile String walk = "";
     /** The walk-backwards key. */
     public static volatile boolean holdBack;

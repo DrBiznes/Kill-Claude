@@ -21,6 +21,7 @@ public final class FightStation extends BasicStation {
         return List.of(
                 StationButton.toggle("group", "How many", EnemyLab::groupLabel, EnemyLab::nextGroup),
                 StationButton.toggle("elite", "Elite", () -> EnemyLab.isElite() ? "on" : "off", EnemyLab::toggleElite),
+                StationButton.toggle("modifier", "Modifier", EnemyLab::modifierLabel, EnemyLab::nextModifier),
                 StationButton.toggle("freeze", "Freeze", () -> EnemyLab.isFrozen() ? "on" : "off", EnemyLab::toggleFrozen),
                 StationButton.toggle("safe", "Can't be hurt", () -> PlayerSwitches.isSafe() ? "on" : "off", PlayerSwitches::toggleSafe),
                 StationButton.action("clear", "Clear", "all enemies", EnemyLab::clear),

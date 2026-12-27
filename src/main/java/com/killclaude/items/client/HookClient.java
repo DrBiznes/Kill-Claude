@@ -241,7 +241,7 @@ final class HookClient {
             if (HookAim.see(player, eye, pos, HookMotion.RANGE) != null) {
                 if (!pos.equals(held) && (aimed == null || !aimed.pos().equals(pos))) inReach.add(pos);
             } else if (aimed == null && held == null) {
-                double angle = HookAim.angle(eye, player.getLookAngle(), Vec3.atCenterOf(pos));
+                double angle = HookAim.angle(eye, player.getLookAngle(), HookAim.centre(player.level(), pos));
                 if (angle < nearest && HookAim.see(player, eye, pos, SEEN_RANGE) != null) {
                     nearest = angle;
                     tooFar = pos;

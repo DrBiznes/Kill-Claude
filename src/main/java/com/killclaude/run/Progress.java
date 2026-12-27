@@ -59,6 +59,9 @@ final class Progress implements SavePart {
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
     @Saved("progress")
     int branches, clock;
+    /** How hard the run is. Picked before it starts and never changed in it. */
+    @Saved("progress")
+    Temperature temperature = Temperature.WARM;
     /** How often the last fight was made harder at a mountain shrine. */
     @Saved("progress")
     int mountains;
@@ -114,6 +117,7 @@ final class Progress implements SavePart {
         tag.putInt("Branches", branches);
         tag.putInt("Clock", clock);
         tag.putInt("Mountains", mountains);
+        tag.putString("Temperature", temperature.id());
         tag.putInt("Kills", kills);
         tag.putInt("Chests", chests);
         tag.putInt("Rooms", rooms);
@@ -146,6 +150,7 @@ final class Progress implements SavePart {
         branches = tag.getInt("Branches");
         clock = tag.getInt("Clock");
         mountains = tag.getInt("Mountains");
+        temperature = Temperature.byId(tag.getString("Temperature"));
         kills = tag.getInt("Kills");
         chests = tag.getInt("Chests");
         rooms = tag.getInt("Rooms");

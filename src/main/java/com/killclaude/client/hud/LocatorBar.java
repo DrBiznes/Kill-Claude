@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -70,10 +71,25 @@ public final class LocatorBar {
         entries = List.of();
     }
 
+    /** Pixels to the right for a face. Friends elsewhere all stand at the door, where the goal's icon is, so they go next to it and each other. */
+    public static int beside(LocatorPayload.Entry friend) {
+        if (!friend.away()) return 0;
+        int before = 0;
+        for (LocatorPayload.Entry e : entries) {
+            if (e == friend) break;
+            if (e.away() && e.x() == friend.x() && e.y() == friend.y() && e.z() == friend.z()) before++;
+        }
+        return 9 + 10 * before;
+    }
+
     /** Something on the bar: a goal or a teammate ({@code entry}), or one of the level's places. */
     private record Placed(LocatorPayload.@Nullable Entry entry, MapViewPayload.@Nullable Place place, Locator.@Nullable Kind kind, float x, boolean pinned, int edge, int vertical, double distance) {
         boolean downed() {
             return entry != null && entry.downed();
+        }
+
+        Placed moved(float by) {
+            return new Placed(entry, place, kind, x + by, pinned, edge, vertical, distance);
         }
     }
 
@@ -99,10 +115,13 @@ public final class LocatorBar {
             Locator.Kind kind = kind(e);
             Vec3 target = new Vec3(e.x(), e.y(), e.z());
             // A teammate the client can see: use its smooth position rather than the last update.
-            if (kind == Locator.Kind.TEAMMATE && e.profile() != null && player.level().getPlayerByUUID(e.profile()) instanceof Player p) {
+            if (kind == Locator.Kind.TEAMMATE && !e.away() && e.profile() != null && player.level().getPlayerByUUID(e.profile()) instanceof Player p) {
                 target = p.getPosition(partialTick);
             }
-            placed.add(put(e, null, kind, target.add(0, kind == Locator.Kind.TEAMMATE ? 1.5 : 0.5, 0), eye, yaw, cx));
+            Placed at = put(e, null, kind, target.add(0, kind == Locator.Kind.TEAMMATE ? 1.5 : 0.5, 0), eye, yaw, cx);
+            // At the right end there is only room towards the middle.
+            int beside = beside(e);
+            placed.add(beside == 0 ? at : at.moved(at.x() + beside > cx + HudTuning.LOCATOR_HALF_TRACK ? -beside : beside));
         }
         List<Placed> spots = new ArrayList<>();
         for (MapViewPayload.Place place : places) {
@@ -135,9 +154,10 @@ public final class LocatorBar {
         }
         if (focus == null) return;
         distance(g, mc.font, focus, cx, h);
-        if (focus.place() != null) {
-            // Nothing in the world says what it is, so the bar does.
-            String name = focus.place().name().getString();
+        // Nothing in the world says what it is, so the bar does. Of a teammate elsewhere, where that is.
+        Component named = focus.place() != null ? focus.place().name() : focus.entry().away() ? focus.entry().label() : null;
+        if (named != null) {
+            String name = named.getString();
             outlined(g, mc.font, name, cx - mc.font.width(name) / 2, h - 59, Ui.IVORY);
             naming = true;
         }
@@ -166,7 +186,7 @@ public final class LocatorBar {
         float[] namedAt = null;
         double nearest = HudTuning.SIGN_NAME_PX;
         for (LocatorPayload.Entry e : entries) {
-            if (e.label() == null) continue;
+            if (e.label() == null || kind(e) == Locator.Kind.TEAMMATE) continue;
             Vec3 target = new Vec3(e.x(), e.y() + 1, e.z());
             double distance = target.distanceTo(eye);
             float alpha = Mth.clamp((float) (distance - HudTuning.SIGN_FROM_BLOCKS) / 6, 0, 1);
@@ -218,7 +238,7 @@ public final class LocatorBar {
         g.pose().pushPose();
         g.pose().translate(Ui.snap(p.x()), barY + 2, depth);
         // Only teammates dim with distance. A goal is what you are looking for.
-        float shade = p.distance() > HudTuning.LOCATOR_FAR_BLOCKS ? HudTuning.LOCATOR_FAR_SHADE : 1f;
+        float shade = p.entry() != null && p.entry().away() || p.distance() > HudTuning.LOCATOR_FAR_BLOCKS ? HudTuning.LOCATOR_FAR_SHADE : 1f;
         if (p.place() != null) {
             Ui.place(g, new ItemStack(p.place().icon()), Ui.PLATE);
         } else if (p.kind() == Locator.Kind.TEAMMATE) {

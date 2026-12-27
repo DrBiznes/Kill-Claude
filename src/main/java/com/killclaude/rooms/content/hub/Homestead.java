@@ -191,7 +191,7 @@ public final class Homestead {
 
     private static void place(Site site, String id, Item icon) {
         Plot plot = plot(id);
-        site.place(id, plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5, icon);
+        site.place(id, Vec3.atBottomCenterOf(plot.feet()), icon, Vec3.atBottomCenterOf(plot.approach()));
     }
 
     // ---- Topography ----------------------------------------------------------------------------

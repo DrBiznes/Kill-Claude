@@ -34,6 +34,7 @@ public final class KillClaude {
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
         com.killclaude.physics.toys.ToysModule.init(modBus);
+        com.killclaude.physics.yacht.YachtModule.init();
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
@@ -45,6 +46,7 @@ public final class KillClaude {
         com.killclaude.rooms.RoomsModule.init(modBus);
         com.killclaude.rooms.block.RoomBlocks.init(modBus);
         com.killclaude.rooms.building.BuildingBlocks.init(modBus);
+        com.killclaude.rooms.text.TextModule.init(modBus);
         com.killclaude.rooms.lift.LiftModule.init(modBus);
         com.killclaude.world.tube.TubeModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
