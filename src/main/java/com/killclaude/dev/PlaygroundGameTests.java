@@ -49,7 +49,7 @@ public final class PlaygroundGameTests {
     @GameTest(template = "empty")
     public static void playgroundFillsItself(GameTestHelper helper) {
         Set<String> keys = BoardLayout.of(Stations.all()).buttons().stream().map(PlacedButton::key).collect(Collectors.toSet());
-        for (String enemy : List.of("token", "cursor", "spinner", "ping", "pop_up", "scraper")) if (!keys.contains("enemies/" + enemy)) helper.fail("No button for the enemy " + enemy);
+        for (String enemy : List.of("token", "cursor", "spinner", "ping", "pop_up", "scraper", "linter", "uploader", "speculator", "daemon", "legacy")) if (!keys.contains("enemies/" + enemy)) helper.fail("No button for the enemy " + enemy);
         if (EnemyTypes.all().stream().noneMatch(EnemyTypes.Entry::boss)) helper.fail("No bosses found for the line-up");
         for (WeaponLoot.Entry entry : WeaponLoot.all()) {
             if (List.of("guns", "magic", "melee").stream().noneMatch(board -> keys.contains(board + "/" + entry.id()))) helper.fail("No button for the weapon " + entry.id());

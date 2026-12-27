@@ -44,6 +44,8 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
     private static final EntityDataAccessor<Byte> DATA_COLOR = SynchedEntityData.defineId(EnemyProjectileEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_GROUND_WAVE = SynchedEntityData.defineId(EnemyProjectileEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Boolean> DATA_QUESTION = SynchedEntityData.defineId(EnemyProjectileEntity.class, EntityDataSerializers.BOOLEAN);
+
     private @Nullable UUID ownerId;
     private @Nullable LivingEntity owner;
     private float damage;
@@ -77,6 +79,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_COLOR, (byte) ProjectileColor.ORANGE.ordinal());
         builder.define(DATA_GROUND_WAVE, false);
+        builder.define(DATA_QUESTION, false);
     }
 
     @Override
@@ -84,6 +87,15 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
         ProjectileColor[] values = ProjectileColor.values();
         int id = this.entityData.get(DATA_COLOR);
         return id >= 0 && id < values.length ? values[id] : ProjectileColor.ORANGE;
+    }
+
+    /** Drawn as a question mark. It hits the same. */
+    public void asQuestion() {
+        this.entityData.set(DATA_QUESTION, true);
+    }
+
+    public boolean isQuestion() {
+        return this.entityData.get(DATA_QUESTION);
     }
 
     /** BLUE ground wave: hugs the floor and is dodged by jumping. */
