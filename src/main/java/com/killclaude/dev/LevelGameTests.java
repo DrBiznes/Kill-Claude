@@ -5,6 +5,7 @@ import com.killclaude.director.Economy;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.sets.Layouts;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
 import com.killclaude.run.save.Facts;
@@ -103,6 +104,8 @@ public final class LevelGameTests {
             for (long seed = 0; seed < 2000; seed++) {
                 Map<String, String> dealt = Wings.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
+                long made = dealt.values().stream().filter(w -> Wings.get(w).made()).count();
+                helper.assertTrue(made == (hub.slots.stream().anyMatch(Layouts::has) ? 1 : 0), map + " seed " + seed + " deals " + made + " branches made from sets");
                 seen.addAll(dealt.values());
             }
             for (String wing : seen) {

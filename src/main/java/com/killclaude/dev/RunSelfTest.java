@@ -1657,6 +1657,29 @@ public final class RunSelfTest {
                                 middle.subtract(b.box().getCenter()).multiply(1, 0, 1).normalize().scale(4.5), 1, false, 0.5)));
                 waitTicks(2);
                 if (shots.add("r" + round + "_crate")) quick("r" + round + "_crate");
+            } else if (lesson == Lesson.KEG && go && !charging) {
+                // Behind a keg, seen from it, so that it comes past. Then a blow that sends the keg its way.
+                Entity keg = on(() -> site.level.getEntitiesOfClass(com.killclaude.combat.keg.KegEntity.class, boss.getBoundingBox().inflate(24), k -> !k.isLit()).stream()
+                        .min(java.util.Comparator.comparingDouble(boss::distanceTo)).orElse(null));
+                if (keg == null) {
+                    waitTicks(3);
+                    continue;
+                }
+                act(() -> run.teleport(me(), keg.position().add(keg.position().subtract(boss.position()).multiply(1, 0, 1).normalize().scale(2.2)), 0));
+                if (on(() -> boss.distanceTo(keg)) < 5) {
+                    tries++;
+                    PlaygroundSelfTest.aimAt = () -> keg.getBoundingBox().getCenter();
+                    for (int i = 0; i < 12 && !on(((com.killclaude.combat.keg.KegEntity) keg)::isLit); i++) {
+                        attack();
+                        waitTicks(1);
+                    }
+                    holdAttack = false;
+                    if (shots.add("r" + round + "_keg")) quick("r" + round + "_keg");
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                    waitTicks(22);
+                } else {
+                    waitTicks(3);
+                }
             } else if (lesson == Lesson.FALL && go && !charging) {
                 tries++;
                 fallOn(run, boss, middle, shots, round);

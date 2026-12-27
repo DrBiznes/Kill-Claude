@@ -71,6 +71,7 @@ public final class Terraces {
             plot("moving_parts", Kind.BRANCH, 78, STATION, -98, 20, Direction.SOUTH, 72, 83, -76),
             plot("drop_tower", Kind.BRANCH, 107, SHOULDER, -26, 28, Direction.WEST, 77, 68, -30),
             plot("greenhouse", Kind.BRANCH, 86, LAWN, 68, 32, Direction.WEST, 40, 47, 68),
+            plot("firework_shed", Kind.BRANCH, 48, DOORSTEP, 126, 8, Direction.WEST, 31, 39, 126),
             plot("combat_shrine", Kind.SHRINE, 32, LAWN, 88, 11, Direction.WEST, 19, 47, 86),
             plot("mountain_shrine", Kind.SHRINE, -40, SHORE, -32, 5, Direction.EAST, -33, 57, -27),
             plot("reroll_shrine", Kind.SHRINE, 38, SHORE, 36, 4, Direction.WEST, 33, 57, 32),
@@ -194,6 +195,8 @@ public final class Terraces {
         land.road(path, 6, new double[][] {{78, -30, SHOULDER}, {66, -24, 64}, {54, -14, SHORE + 1}, {41, -8, SHORE}});
         land.road(path, 6, new double[][] {{112, 4, SHOULDER}, {104, 14, 65}, {90, 22, 58}, {72, 30, 51}, {52, 42, LAWN}, {42, 54, LAWN}, {39, 68, LAWN}});
         land.road(path, 5, new double[][] {{39, 68, LAWN}, {30, 74, LAWN}, {0, 80, LAWN}});
+        // To the shed at the edge.
+        land.road(path, 5, new double[][] {{14, 126, DOORSTEP}, {26, 124, DOORSTEP}, {40, 126, DOORSTEP}});
         // Side ways: the picnic lookout, the east meadow, the fishing spot, the tower's back garden.
         land.road(1.7, 4, new double[][] {{6, 112, DOORSTEP}, {-20, 112, DOORSTEP}, {-44, 122, DOORSTEP}});
         land.road(1.7, 4, new double[][] {{8, 114, DOORSTEP}, {34, 113, DOORSTEP}, {58, 116, DOORSTEP}});

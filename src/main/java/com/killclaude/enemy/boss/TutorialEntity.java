@@ -1,5 +1,6 @@
 package com.killclaude.enemy.boss;
 
+import com.killclaude.combat.keg.KegTarget;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
@@ -45,12 +46,12 @@ import software.bernie.geckolib.animation.RawAnimation;
  * The Tutorial, layer 1's finale (docs/BOSSES.md §15). Rounds 1 and 2 repeat the lesson of a branch the party finished;
  * round 3 is everybody's first one, double jump and hit. It tells players how to dodge, then lies about it, then says nothing.
  */
-public class TutorialEntity extends BossEntity implements HookTarget {
+public class TutorialEntity extends BossEntity implements HookTarget, KegTarget {
     public static final double HP_PER_ROUND = 160;
 
     /** What brings it down. Ordinals are synced. */
     public enum Lesson {
-        SIGHT("line_of_sight"), POSTS("containment"), COUPLING("moving_parts"), CRATE("load_test"), FALL("drop_tower"), SPOUT("greenhouse"),
+        SIGHT("line_of_sight"), POSTS("containment"), COUPLING("moving_parts"), CRATE("load_test"), FALL("drop_tower"), SPOUT("greenhouse"), KEG("firework_shed"),
         /** Round 3's own. */
         LAMPS("");
 
@@ -104,6 +105,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
         /** The crates that are there now, for {@link Lesson#CRATE}. */
         Map<String, Vec3> crates();
+
+        /** Where powder kegs stand, for {@link Lesson#KEG}. */
+        default List<Vec3> kegs() {
+            return List.of();
+        }
 
         /** Brings the crates back to where they start. */
         void dealCrates();
@@ -757,6 +763,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (lesson() == Lesson.CRATE && (out < 4.5 || arena().crates().values().stream().anyMatch(c -> Math.hypot(at.x - c.x, at.z - c.z) < 2.5))) return false;
         if (lesson() == Lesson.SPOUT && Math.abs(at.z - centre.z) < 2.5 && Math.abs(Math.abs(at.x - centre.x) - 9) < 2.5) return false;
         if (lesson() == Lesson.FALL && arena().gusts().stream().anyMatch(g -> Math.hypot(at.x - g.x, at.z - g.z) < 3)) return false;
+        if (lesson() == Lesson.KEG && arena().kegs().stream().anyMatch(k -> Math.hypot(at.x - k.x, at.z - k.z) < 2.5)) return false;
         return arena().piers().stream().allMatch(p -> Math.hypot(at.x - p.x, at.z - p.z) > 3.6)
                 && this.keys.stream().allMatch(k -> k.isRemoved() || Math.hypot(at.x - k.getX(), at.z - k.getZ()) > KeyCapEntity.SIZE + 0.9);
     }
@@ -987,6 +994,12 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     @Override
     public void forceDown() {
         if (upright(getEnemyState()) || getEnemyState() == EnemyState.OPEN) topple();
+    }
+
+    /** In another lesson it only takes the damage a keg does, which while it is shut is none. */
+    @Override
+    public void onKeg(Vec3 at, @Nullable ServerPlayer by) {
+        if (lesson() == Lesson.KEG) forceDown();
     }
 
     // ---------------------------------------------------------------- hit while it is shut

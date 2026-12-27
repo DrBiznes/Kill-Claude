@@ -5,6 +5,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.director.BossBattle;
+import com.killclaude.combat.keg.KegEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.killclaude.physics.SableBridge;
@@ -20,6 +21,7 @@ import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +35,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class TutorialArena implements TutorialEntity.Arena {
     private static final int[][] CORNERS = {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}};
-    private static final int PIER = 12, PIER_HEIGHT = 5, GUST = 9, VALVE = 9;
+    private static final int PIER = 12, PIER_HEIGHT = 5, GUST = 9, VALVE = 9, KEG = 9;
+    /** Ticks until a burst keg is replaced, and how close to anybody none is put down. */
+    private static final int KEG_BACK = 160;
+    private static final double ROOM_TO_STEP = 3;
     private static final int[][] CRATES = {{6, 3}, {-6, -3}};
 
     private final LiveSite live;
@@ -41,6 +46,9 @@ public final class TutorialArena implements TutorialEntity.Arena {
     /** The block the middle of the floor is the bottom of. */
     private final BlockPos middle;
     private TutorialEntity boss;
+    /** By spot, while kegs are what the lesson needs. */
+    private final Map<Vec3, KegEntity> rack = new LinkedHashMap<>();
+    private boolean racked;
 
     private TutorialArena(LiveSite live) {
         this.live = live;
@@ -158,8 +166,38 @@ public final class TutorialArena implements TutorialEntity.Arena {
                     for (BlockPos part : List.of(foot, foot.above())) live.onClick(part, there ? player -> boss.turnValve(valve) : null);
                 }
             }
+            case KEG -> {
+                racked = there;
+                for (Vec3 spot : kegs()) paint(BlockPos.containing(spot).subtract(live.site.world(BlockPos.ZERO)).below(), 0, there ? Blocks.CHISELED_SANDSTONE : null);
+                if (there) kegs().forEach(this::keg);
+                else {
+                    rack.values().forEach(Entity::discard);
+                    rack.clear();
+                }
+            }
             default -> {}
         }
+    }
+
+    @Override
+    public List<Vec3> kegs() {
+        return List.of(centre().add(KEG, 0, 0), centre().add(0, 0, KEG), centre().add(-KEG, 0, 0), centre().add(0, 0, -KEG));
+    }
+
+    /** Puts one out, or waits until nobody stands there. */
+    private void keg(Vec3 spot) {
+        if (!racked || rack.containsKey(spot)) return;
+        if (boss.position().closerThan(spot, ROOM_TO_STEP) || live.playersHere().stream().anyMatch(p -> p.position().closerThan(spot, ROOM_TO_STEP))) {
+            live.after(10, () -> keg(spot));
+            return;
+        }
+        KegEntity keg = KegEntity.drop(live.level, spot);
+        keg.addTag(Site.RUN_TAG);
+        keg.onBurst((at, by) -> {
+            rack.remove(spot);
+            live.after(KEG_BACK, () -> keg(spot));
+        });
+        rack.put(spot, keg);
     }
 
     private BlockPos valveAt(int valve) {

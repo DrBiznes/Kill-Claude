@@ -9,6 +9,7 @@ import com.killclaude.rooms.content.onboarding.MovingParts;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sets.Layouts;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -40,6 +41,11 @@ public final class Wings {
             return level == null;
         }
 
+        /** Laid out from a set's rooms by the run's seed, so it is another branch every time. */
+        public boolean made() {
+            return Layouts.has(id);
+        }
+
         public Component title() {
             return Component.translatable("killclaude.wing." + id);
         }
@@ -64,11 +70,9 @@ public final class Wings {
                 "A fairground ride. Climb it, then drop on things. Boss: the High Striker, beaten by falling on its pad.");
         wing("greenhouse", null, KcIds.GARDENER, Blocks.LIME_WOOL, 0x86D43A,
                 "A dome with a giant flower. Valves raise the water, and you swim up. Boss: the Gardener, hit while it drinks.");
+        // Made from a set's rooms, anew for every run (Layouts).
+        wing(FireworkShed.SET.id(), () -> Levels.get(FireworkShed.SET.id()).join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D, FireworkShed.SET.says());
     }
-
-    /** Made from a set's rooms, anew for every seed ({@link com.killclaude.rooms.sets.Layouts}). No run is dealt one yet: only the playground starts them. */
-    private static final Map<String, Wing> MADE = Map.of("firework_shed", new Wing("firework_shed", () -> Levels.get("firework_shed").join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D,
-            FireworkShed.SET.says()));
 
     public static List<Wing> all() {
         return List.copyOf(ALL.values());
@@ -80,13 +84,14 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
-        Wing wing = ALL.containsKey(id) ? ALL.get(id) : MADE.get(id);
+        Wing wing = ALL.get(id);
         if (wing == null) throw new IllegalArgumentException("No wing " + id);
         return wing;
     }
 
+    /** The handmade ones behind a front. */
     public static List<String> sealed() {
-        return ALL.values().stream().filter(w -> !w.building()).map(Wing::id).toList();
+        return ALL.values().stream().filter(w -> !w.building() && !w.made()).map(Wing::id).toList();
     }
 
     public static List<String> buildings() {
@@ -95,14 +100,19 @@ public final class Wings {
 
     /**
      * Deals wings to a hub's slots: three open. A slot named after a wing always holds that wing;
-     * the others take sealed wings that have no slot of their own.
+     * the others take sealed wings that have no slot of their own. Where a map has a door for a branch made from a set, one
+     * is always open, with two handmade ones beside it (docs/ROOMS_AND_PUZZLES.md §3c).
      *
      * @return slot to wing id; a slot that stays shut is missing
      */
     public static Map<String, String> deal(List<String> slots, long seed) {
         Random random = new Random(seed ^ 0x3A11);
+        List<String> made = slots.stream().filter(Layouts::has).toList();
         List<String> open = new ArrayList<>(slots);
-        while (open.size() > 3) open.remove(random.nextInt(open.size()));
+        open.removeAll(made);
+        while (open.size() > (made.isEmpty() ? 3 : 2)) open.remove(random.nextInt(open.size()));
+        // Drawn apart, so that one set more changes nothing about the others.
+        if (!made.isEmpty()) open.add(made.get(new Random(seed ^ 0x5E75).nextInt(made.size())));
         List<String> pool = new ArrayList<>(sealed());
         pool.removeAll(slots);
         Collections.shuffle(pool, random);

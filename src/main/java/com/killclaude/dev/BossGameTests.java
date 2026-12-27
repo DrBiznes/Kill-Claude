@@ -599,6 +599,12 @@ public final class BossGameTests {
         tutorial(helper, 206, List.of(Lesson.CRATE, Lesson.FALL));
     }
 
+    /** A keg that bursts beside it, and one too far off. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
+    public static void tutorialRepeatsKegs(GameTestHelper helper) {
+        tutorial(helper, 222, List.of(Lesson.KEG, Lesson.COUPLING));
+    }
+
     /** Each lesson first the wrong way, which must do nothing, then the right way; round 3 is three hits from the air. */
     private static void tutorial(GameTestHelper helper, int y, List<Lesson> lessons) {
         Stage s = new Stage(helper, new BlockPos(-20, y, -10));
@@ -701,6 +707,9 @@ public final class BossGameTests {
                 case CRATE -> {
                     if (step[0] == 80) crates.put("a", middle.add(1, 0.5, -1));
                     s.check(!open || step[0] >= 80, "it opened without a crate");
+                }
+                case KEG -> {
+                    if (step[0] == 30 || step[0] == 80) com.killclaude.combat.keg.Kegs.burst(s.level, boss.position().add(step[0] == 30 ? 7 : 2.5, 0.5, 0), s.player);
                 }
                 case FALL -> {
                     // Ten ticks of falling, first from a double jump's height, then from a pier's.

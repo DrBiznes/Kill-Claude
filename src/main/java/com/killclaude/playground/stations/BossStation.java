@@ -28,6 +28,7 @@ public final class BossStation extends BasicStation {
         out.add(StationButton.command("finale_a", "The Tutorial 1", "hook, charge", "killclaude run boss finale_a"));
         out.add(StationButton.command("finale_b", "The Tutorial 2", "coupling, crate", "killclaude run boss finale_b"));
         out.add(StationButton.command("finale_c", "The Tutorial 3", "fall, water", "killclaude run boss finale_c"));
+        out.add(StationButton.command("finale_d", "The Tutorial 4", "keg, charge", "killclaude run boss finale_d"));
         return out;
     }
 
