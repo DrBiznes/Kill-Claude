@@ -563,7 +563,7 @@ public final class Run {
                 player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.of(move))));
             }
         } else if (trial == Trial.LOOT) {
-            party().forEach(p -> Tokens.add(p, 200));
+            party().forEach(p -> Tokens.add(p, 400));
             hub.site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> {
                 Vec3 at = hub.site.world(shrine.spawns().stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos());
                 for (ServerPlayer player : party()) {
@@ -581,7 +581,7 @@ public final class Run {
         } else if (trial == Trial.WOOL) {
             skipToWool();
         } else if (trial == Trial.SHOP) {
-            party().forEach(p -> Tokens.add(p, 40));
+            party().forEach(p -> Tokens.add(p, 100));
             hub.site.clerks.stream().filter(c -> c.trade() == Site.Trade.SHOP).findFirst().ifPresent(clerk -> {
                 // Far enough off to be waved in.
                 Vec3 at = hub.site.world(Vec3.atBottomCenterOf(clerk.pos().relative(clerk.faces(), 13)));
@@ -817,7 +817,7 @@ public final class Run {
         }
         if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
         reviveAll();
-        pay(RunEvent.Pay.BRANCH, Economy.WOOL_PAY, Component.translatable("killclaude.wool", Wings.get(wing).title()));
+        pay(RunEvent.Pay.BRANCH, Economy.pay(Economy.WOOL_PAY, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
         if (stand != null) {
@@ -930,9 +930,10 @@ public final class Run {
 
     // ---- Rooms, deaths, the exam ----------------------------------------------------------------
 
-    public void roomCleared(LiveSite site, List<ServerPlayer> here) {
+    /** @param branch whether it was in one, also in one that stands on the map */
+    public void roomCleared(boolean branch, List<ServerPlayer> here) {
         progress.rooms++;
-        if (site != hub) pay(RunEvent.Pay.ROOM, Economy.ROOM_PAY, Component.translatable("killclaude.run.clear"));
+        if (branch) pay(RunEvent.Pay.ROOM, Economy.pay(Economy.ROOM_PAY, layer()), Component.translatable("killclaude.run.clear"));
         RoomClear.fire(here);
         here.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.clear"), true));
         here.forEach(p -> level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.3f));

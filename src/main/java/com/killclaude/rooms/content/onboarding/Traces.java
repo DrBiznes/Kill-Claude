@@ -34,11 +34,11 @@ import net.minecraft.world.phys.Vec3;
  * Traces of whoever lived here (docs/STORY.md §5d, docs/layers/onboarding/SITES.md §4): a lunch table for one, a fishing spot
  * over the clouds, the source, the first house Claude ever built, and five smiles that you find by looking at them.
  */
-final class Traces {
+public final class Traces {
     private Traces() {}
 
     /** Tokens for everyone: for one smile, for the fifth on top of that, and for the best catch. */
-    static final int SMILE_PAY = 2, ALL_SMILES_PAY = 20, CATCH_PAY = 5;
+    public static final int SMILE_PAY = 3, ALL_SMILES_PAY = 30, CATCH_PAY = 8;
     private static final int CATCHES = 7;
 
     /** On the far side of the playground, where no path goes. */

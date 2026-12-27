@@ -62,7 +62,7 @@ goes both ways, can't miss, and shows from the shore that there is something up 
 | `lookout` | Lunch table for one. Use the lunch box | Four hearts, once for each player |
 | `fishing_spot` | A line down into the clouds. Use the cauldron | Seven catches; the seventh is 5 Tokens for everyone |
 | `spring` | *The source. It's open.* | |
-| Everywhere | **Five smiles** | 2 Tokens each for everyone, 20 more for the fifth |
+| Everywhere | **Five smiles** | 3 Tokens each for everyone, 30 more for the fifth |
 
 **The smiles are found by looking at them** for half a second, so the ones nobody can walk to count too.
 

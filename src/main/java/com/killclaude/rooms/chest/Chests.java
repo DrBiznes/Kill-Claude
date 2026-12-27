@@ -55,6 +55,9 @@ public final class Chests implements SavePart {
 
         void setHad(Spot spot, ServerPlayer player);
 
+        /** What this one costs each player, in Tokens. */
+        int price(Spot spot);
+
         /** Takes the price. @return why it stays shut, or null */
         @Nullable Component pay(ServerPlayer player, Spot spot);
 
@@ -267,7 +270,7 @@ public final class Chests implements SavePart {
     }
 
     void asFriend(ServerPlayer friend, Spot spot, int tier) {
-        KcNetwork.sendToPlayer(friend, new ChestPayload(spot.pos(), ChestPayload.What.FRIEND, false, tier, List.of(), null));
+        KcNetwork.sendToPlayer(friend, new ChestPayload(spot.pos(), ChestPayload.What.FRIEND, false, tier, List.of(), null, host.price(spot)));
     }
 
     private static int best(Box box) {
@@ -343,7 +346,7 @@ public final class Chests implements SavePart {
     private void tell(ServerPlayer player, Spot spot, ChestPayload.What what) {
         Box box = box(spot, player.getUUID());
         List<ChestPayload.Item> items = box == null ? List.of() : box.entries.stream().map(e -> new ChestPayload.Item(e.id, e.one, e.count)).toList();
-        KcNetwork.sendToPlayer(player, new ChestPayload(spot.pos(), what, host.had(spot, player.getUUID()), box == null ? -1 : best(box), items, box == null ? null : box.note));
+        KcNetwork.sendToPlayer(player, new ChestPayload(spot.pos(), what, host.had(spot, player.getUUID()), box == null ? -1 : best(box), items, box == null ? null : box.note, host.price(spot)));
     }
 
     /** As if this player had never touched any of them. The host has to forget it too. */

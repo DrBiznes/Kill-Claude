@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.director.Economy;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.Saved;
 import java.util.HashMap;
@@ -11,8 +12,8 @@ import java.util.TreeMap;
 final class Purse {
     /** Between two cards. When someone tries out one card, there is no end of them. */
     static final int GAP = 150 * 20, REHEARSAL_GAP = 8 * 20;
-    /** Tokens he may put up for one player in a layer. */
-    static final int TOKENS = 35;
+    /** Tokens he may put up for one player in a layer, on the first ({@link Economy#pay}). */
+    static final int TOKENS = 70;
 
     @Saved(Director.PART)
     final List<Card> hand;
@@ -64,8 +65,8 @@ final class Purse {
         return rehearsal ? 1 : Card.PLAYS - plays;
     }
 
-    boolean affords(String who, int tokens) {
-        return rehearsal || promised.getOrDefault(who, 0) + tokens <= TOKENS;
+    boolean affords(String who, int tokens, int layer) {
+        return rehearsal || promised.getOrDefault(who, 0) + tokens <= Economy.pay(TOKENS, layer);
     }
 
     /** Whether a card may go on the table now, as far as he alone is concerned. */

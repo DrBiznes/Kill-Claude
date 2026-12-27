@@ -94,22 +94,22 @@ public final class SiteLoot implements SavePart {
     }
 
     /** What the shop sells if nobody but the seed has a say. */
-    public static Map<BlockPos, Offer> stock(Site site, long seed) {
-        return stock(site, seed, ShopPlan.bySeed(site, seed));
+    public static Map<BlockPos, Offer> stock(Site site, long seed, int layer) {
+        return stock(site, seed, ShopPlan.bySeed(site, seed), layer);
     }
 
     /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
-    public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan) {
+    public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan, int layer) {
         Map<BlockPos, Offer> out = new LinkedHashMap<>();
         for (Site.Goods goods : site.goods) {
             if (goods.meal() != null) {
-                out.put(goods.pos(), new Offer(goods, goods.meal().stack(), goods.meal().price));
+                out.put(goods.pos(), new Offer(goods, goods.meal().stack(), Economy.mealPrice(goods.meal(), layer)));
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
             ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
             if (stack.isEmpty()) continue;
-            int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack));
+            int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack), layer);
             out.put(goods.pos(), new Offer(goods, stack, price));
         }
         return out;
@@ -175,7 +175,7 @@ public final class SiteLoot implements SavePart {
             if (live.facts().has(SUPPLY, supply.id())) use(supply.pos());
         }
         if (plan == null) plan = ShopPlan.of(live.site, live.run.seed());
-        offers = stock(live.site, live.run.seed(), plan);
+        offers = stock(live.site, live.run.seed(), plan, live.run.layer());
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
@@ -373,7 +373,7 @@ public final class SiteLoot implements SavePart {
                 false, null, site -> {
                     // Only now: whoever leaves the run before it is won can pray again.
                     site.facts().mark(SHRINE, shrine.id());
-                    site.run.pay(RunEvent.Pay.SHRINE, Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat"));
+                    site.run.pay(RunEvent.Pay.SHRINE, Economy.pay(Economy.COMBAT_PAY, site.run.layer()), Component.translatable("killclaude.loot.combat"));
                 });
         live.begin(fight, live.playersHere());
         use(shrine.pos());
@@ -382,7 +382,7 @@ public final class SiteLoot implements SavePart {
     private void take(ServerPlayer player, Site.Supply supply) {
         if (!live.facts().mark(SUPPLY, supply.id())) return;
         use(supply.pos());
-        live.run.pay(RunEvent.Pay.STASH, Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
+        live.run.pay(RunEvent.Pay.STASH, Economy.pay(Economy.STASH_PAY, live.run.layer()), Component.translatable("killclaude.loot.stash"));
     }
 
     private void finishIfAllHad(String kind, String id, BlockPos pos) {
