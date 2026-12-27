@@ -76,6 +76,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
+| **MINIMAP** | View (from the sky or inside; go into a baked room to compare them), Forget (blank, as a new run starts). In a run the level chooses ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **LOCATOR** | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
 | **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
@@ -286,6 +287,9 @@ each load it logs `[selftest] PASS rooms/<button>` if the right room is on the p
 skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
+
+**Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
+the button that leads to The Terraces.
 
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a

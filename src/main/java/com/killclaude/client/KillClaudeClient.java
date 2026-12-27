@@ -33,6 +33,7 @@ public final class KillClaudeClient {
         EnemyClient.init(modBus);
         HudClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
+        com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         RunSky.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();

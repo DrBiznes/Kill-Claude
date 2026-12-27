@@ -282,8 +282,8 @@ final class Traces {
             if (player.isSpectator()) continue;
             Vec3 eye = player.getEyePosition().subtract(Vec3.atLowerCornerOf(live.site.origin)), look = player.getLookAngle();
             for (Smile smile : live.site.smiles) {
-                // Beyond what their game draws there is only sky.
-                if (smile.at().distanceTo(eye) > player.requestedViewDistance() * 16) continue;
+                // Beyond what their game draws there is only sky. The near edge is enough.
+                if (smile.at().distanceTo(eye) - smile.size() > player.requestedViewDistance() * 16) continue;
                 if (found.contains(smile.id()) || !smile.seen(live.site, eye, look)) continue;
                 String who = smile.id() + player.getUUID();
                 now.add(who);

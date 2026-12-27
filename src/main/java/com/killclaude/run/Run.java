@@ -11,6 +11,7 @@ import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.onboarding.TutorialArena;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.TakeShow;
 import com.killclaude.world.ArenaSession;
@@ -190,7 +191,7 @@ public final class Run {
     }
 
     /** Playtest shortcuts, from the playground's Loot run console. */
-    public enum Trial { NONE, LOOT, FINALE, WOOL }
+    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT }
 
     void trial(Trial trial) {
         if (trial == Trial.LOOT) {
@@ -211,6 +212,14 @@ public final class Run {
             toBell();
         } else if (trial == Trial.WOOL) {
             skipToWool();
+        } else if (trial == Trial.LIFT && !hub.site.lifts.isEmpty()) {
+            // Behind the lower wheel, looking up the line.
+            Lift lift = hub.site.lifts.get(0);
+            Vec3 at = hub.site.world(lift.low().subtract(lift.along().scale(4)).subtract(0, Lift.ROPE, 0));
+            for (ServerPlayer player : party()) {
+                hub.forgetGround(player, at);
+                teleport(player, at, (float) Math.toDegrees(Math.atan2(-lift.along().x, lift.along().z)));
+            }
         }
     }
 

@@ -53,7 +53,7 @@ the rule from the first playtest that everything must look vanilla.
 | Boss and wave bars | Rounds, enemies left | Vanilla boss-bar slot | §2c |
 | Item procs | An item did something | Lower right, above the ammo | §2f |
 | Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
-| Minimap (not built) | §3 | Top-right, **below the vanilla effect icons** | Map-item-style frame |
+| Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
 | Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
@@ -152,19 +152,30 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
-## 3. Map (not built, needs a new design)
+## 3. Minimap (2026-12-27)
 
-**Wanted:** a small map in the corner, and the whole layer when you hold a Layer Map item. No keybind.
+[Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
+marks over it (`client/map/Minimap`). **Minimap only** (user): no world map, waypoints, mob radar, text, compass letters or keys, and no map
+outside combat zones.
 
-The first plan stitched one baked picture per room. Levels are no longer baked rooms, so that is dropped. What still holds:
+- **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
+  When a boss bar needs the room, the map moves down and the rest follows.
+- **North is up.** You are the arrow in the middle.
+- **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as teal dots, a downed one blinks red. What is off the map is held at
+  its edge, in its direction. A goal you stand on is left out.
+- **Two views, and the level says which** (`Site.mapInside`):
+  | View | For | Shows |
+  |---|---|---|
+  | From the sky | Open levels | All the ground that is loaded, 72 blocks across |
+  | Inside | Sealed branches, big buildings, caves | The level cut off 2 to 5 blocks above your head, and only what you have seen, 48 blocks across |
 
-- Pixels in vanilla `MapColor`, one per block, drawn from the level itself, which exists in memory as a `Site`.
-- North is up. You are a teal arrow, teammates teal dots, a downed one blinks red.
-- Fog that lifts as the party explores. The map never shows what nobody has seen.
-- The main area is one picture. A sealed branch has its own, shown while you are in it. Several floors: show the one you stand on.
-- On the hijacked layer the map lies.
+  The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
+  building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
+- **Every run starts blank.** Levels stand in the same place each run, so the map is kept in memory only and dropped when a new run starts (`run/MapFeed`).
+- **Yours alone:** what a teammate has seen inside a branch does not show on your map.
+- **Cost:** pictures and times from `scripts/cloud-client.sh roomShots -Proom=map:<level>[/<spot>+<spot>]` (`client/dev/MapProbe`).
 
-Until then the locator bar (§2a) says which way to turn.
+Not built: the whole layer while you hold a Layer Map item; a map that lies on the hijacked layer.
 
 ## 4. Iron's Arms HUD
 
