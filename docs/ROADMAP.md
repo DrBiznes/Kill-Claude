@@ -46,7 +46,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are written and the save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
-| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is being built: what he sees, a stand-in, tests that cost nothing. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
+| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is built, not in PR 16 yet: what he sees, what he may do, the check on his answers, a stand-in, a playground board. Playing a card only shows a preview so far. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 
 Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
@@ -87,7 +87,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
    | **The live AI director on layer 1:** jobs D2 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
-   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances, a normal Minecraft biome | COMBAT §2.7, ROOMS §2d and §3b, ROOM_KIT §2f |
+   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances, a normal Minecraft biome. A small Claude as shopkeeper in every shop (**Decided**, james, 2026-12-27) | COMBAT §2.7, ROOMS §2a, §2d and §3b, ROOM_KIT §2f |
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |

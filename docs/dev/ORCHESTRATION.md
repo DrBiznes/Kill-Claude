@@ -183,6 +183,7 @@ Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>
 Party:       <door in and out, where four gather before the boss, where a pulled-in player lands, how one player does it (PLAYING_TOGETHER)>
 Saved:       <what a run must remember of it, by which id (dev/SAVING). Usually only that it is done>
+Shop:        <only for a layer: where the shopkeeper stands behind the counter of each shop (ROOMS §2a)>
 Director:    <what he sees, what he can change, never here, spots, moments, without him (§3a)>
 Not yours:   <what others do, and which thread>
 Agree with:  <threads>, about <what>
