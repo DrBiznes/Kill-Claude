@@ -6,6 +6,8 @@ import com.killclaude.rooms.content.onboarding.Containment;
 import com.killclaude.rooms.content.onboarding.LineOfSight;
 import com.killclaude.rooms.content.onboarding.LoadTest;
 import com.killclaude.rooms.content.onboarding.MovingParts;
+import com.killclaude.rooms.content.sandbox.GarbageCollection;
+import com.killclaude.rooms.content.sandbox.PullRequest;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -70,6 +72,20 @@ public final class Wings {
     private static final Map<String, Wing> MADE = Map.of("firework_shed", new Wing("firework_shed", () -> Levels.get("firework_shed").join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D,
             FireworkShed.SET.says()));
 
+    /** Hidden branches of The Sandbox. No run is dealt one until that layer has a main area to hide them in: only the playground starts them. */
+    private static final Map<String, Wing> HIDDEN = new LinkedHashMap<>();
+
+    static {
+        HIDDEN.put("garbage_collection", new Wing("garbage_collection", GarbageCollection::build, EnemyEntities.SWEEPER.id(), Blocks.BROWN_WOOL, 0xB07A4A,
+                "The inside of a sandcastle. Every anchor crumbles once somebody hangs on it and falls as a weight. Boss: the Sweeper, opened by dropping weights on it."));
+        HIDDEN.put("pull_request", new Wing("pull_request", PullRequest::build, EnemyEntities.STACKER.id(), Blocks.RED_WOOL, 0xE0574A,
+                "A wall of drawers. Pull them out by their orange handles with the Hookshot and walk on them. Boss: the Stacker, whose stack is pulled out from under it."));
+    }
+
+    public static List<Wing> hidden() {
+        return List.copyOf(HIDDEN.values());
+    }
+
     public static List<Wing> all() {
         return List.copyOf(ALL.values());
     }
@@ -80,7 +96,7 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
-        Wing wing = ALL.containsKey(id) ? ALL.get(id) : MADE.get(id);
+        Wing wing = ALL.containsKey(id) ? ALL.get(id) : HIDDEN.containsKey(id) ? HIDDEN.get(id) : MADE.get(id);
         if (wing == null) throw new IllegalArgumentException("No wing " + id);
         return wing;
     }

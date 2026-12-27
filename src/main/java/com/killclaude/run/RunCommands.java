@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.layout.Wings;
@@ -44,7 +45,7 @@ final class RunCommands {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (Wings.Wing wing : Wings.all()) {
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.hidden())) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.

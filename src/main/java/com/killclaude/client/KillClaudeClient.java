@@ -34,6 +34,7 @@ public final class KillClaudeClient {
         com.killclaude.combat.keg.client.KegClient.init(modBus);
         HudClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
+        com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         com.killclaude.physics.toys.client.ToysClient.init(modBus);
         com.killclaude.world.tube.client.TubeClient.init(modBus);

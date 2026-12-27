@@ -49,6 +49,7 @@ public final class Levels {
         // Layer 1's main area (docs/layers/onboarding/TERRAIN.md).
         ALL.put("terraces", Terraces::build);
         for (Wings.Wing wing : Wings.all()) if (!wing.building()) ALL.put(wing.id(), wing.level());
+        for (Wings.Wing wing : Wings.hidden()) ALL.put(wing.id(), wing.level());
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);
         // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.
