@@ -142,7 +142,7 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 - **Sources:** the wikis' pages on difficulty ([Fextralife](https://riskofrain2.wiki.fextralife.com/Difficulty), [Fandom](https://riskofrain2.fandom.com/wiki/Difficulty), [wiki.gg](https://riskofrain2.wiki.gg/wiki/Difficulty)) and
   [levels](https://riskofrain2.fandom.com/wiki/Level), read through a search, not opened. They are made by fans. How long a usual run takes there is james's figure; no source gave one.
 
-**Not known yet:** only layer 1 exists, so everything after it is arithmetic. A robot that can't die won on Hard and on Easy, which shows that nothing breaks, not that it is fair.
+**Not known yet:** only layer 1 exists, so everything after it is arithmetic. A robot that can't die won on all three levels, which shows that nothing breaks, not that it is fair.
 
 ## For levels
 
