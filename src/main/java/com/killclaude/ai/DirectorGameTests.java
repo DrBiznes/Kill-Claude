@@ -117,6 +117,11 @@ public final class DirectorGameTests {
         for (Card card : Card.values()) {
             for (Act.Voice voice : Act.Voice.values()) helper.assertTrue(StandIn.say(voice, "card." + card.id(), "Sam", new java.util.Random(1)) != null, "no line for " + card.id());
         }
+        // What a note says is written for every option there is.
+        List<String> texts = new ArrayList<>(List.of("note.rival", "note.last_bet", "note.how_all"));
+        for (House house : House.values()) texts.add("house." + house.id());
+        for (Card card : List.of(Card.RIVAL, Card.HOUSE_RULE, Card.LAST_BET)) texts.add("note." + card.id() + ".head");
+        for (String text : texts) helper.assertTrue(net.minecraft.locale.Language.getInstance().has("killclaude.director." + text), "no text for " + text);
         helper.succeed();
     }
 

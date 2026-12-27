@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,7 +51,11 @@ public final class Battle implements Encounter {
 
     private static final int MOST_PER_WAVE = 14;
 
-    private record Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier) {}
+    private record Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier, @Nullable Component name) {
+        Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier) {
+            this(enemy, elite, modifier, null);
+        }
+    }
 
     private record Pending(Order order, Vec3 at, int due) {}
 
@@ -66,6 +71,7 @@ public final class Battle implements Encounter {
     private final Random random;
     /** Every enemy's health is multiplied by this. */
     private final double health;
+    private final FightRules rules;
     private final List<Pending> pending = new ArrayList<>();
     private final List<UUID> alive = new ArrayList<>();
     private final java.util.Map<UUID, BlockPos> lastSeen = new java.util.HashMap<>();
@@ -83,7 +89,8 @@ public final class Battle implements Encounter {
     private int waveStarted;
     private final Vec3 centre;
 
-    private Battle(ServerLevel level, Site site, Site.Fight fight, double difficulty, Cast cast, long seed) {
+    private Battle(ServerLevel level, Site site, Site.Fight fight, double difficulty, Cast cast, long seed, FightRules rules) {
+        this.rules = rules;
         this.level = level;
         this.site = site;
         this.spawns = fight.spawns();
@@ -92,7 +99,7 @@ public final class Battle implements Encounter {
         this.allowed = allowed();
         this.canHaveFodder = allowed.stream().anyMatch(e -> e.has(Tag.FODDER));
         this.random = new Random(seed);
-        this.health = Economy.health(difficulty);
+        this.health = Economy.health(difficulty) * rules.health();
         Vec3 sum = Vec3.ZERO;
         for (Spawn spawn : spawns) sum = sum.add(spawn.pos());
         this.centre = site.world(sum.scale(1.0 / Math.max(1, spawns.size())));
@@ -104,14 +111,20 @@ public final class Battle implements Encounter {
      * @param cast       who is about on this layer of the run
      */
     public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, Cast cast, long seed) {
-        Battle battle = new Battle(level, site, fight, difficulty, cast, seed);
-        double grown = (1 + 0.6 * (party - 1)) * difficulty;
-        double budget = fight.budget() * (1 + 0.6 * (party - 1)) * difficulty;
+        return of(level, site, fight, party, difficulty, cast, seed, FightRules.NONE);
+    }
+
+    /** @param rules what the live director made of it, or {@link FightRules#NONE} */
+    public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, Cast cast, long seed, FightRules rules) {
+        Battle battle = new Battle(level, site, fight, difficulty, cast, seed, rules);
+        double grown = rules.grow((1 + 0.6 * (party - 1)) * difficulty);
+        double budget = fight.budget() * grown;
         double share = 0;
         for (int i = 1; i <= fight.waves(); i++) share += 1 + 0.35 * i;
         for (int i = 1; i <= fight.waves(); i++) {
             List<Order> orders = battle.buy(budget * (1 + 0.35 * i) / share, fight.asks().of(i - 1), grown);
             if (i == fight.waves() && fight.elite()) orders.add(battle.elite());
+            if (i == fight.waves() && rules.rival() != null) orders.add(battle.rival(rules.rival()));
             battle.waves.add(orders);
         }
         return battle;
@@ -197,6 +210,11 @@ public final class Battle implements Encounter {
         List<Enemy<?>> can = allowed.stream().filter(e -> !e.has(Tag.NO_MODIFIER) && cast.hasMet(e)).toList();
         List<Enemy<?>> there = can.stream().filter(e -> e.has(place)).toList();
         return new Order(one(there.isEmpty() ? can.isEmpty() ? allowed : can : there), true, null);
+    }
+
+    private Order rival(FightRules.Rival rival) {
+        Enemy<?> kind = allowed.stream().filter(e -> e.id().getPath().equals(rival.enemy()) && !e.has(Tag.NO_MODIFIER)).findFirst().orElseGet(() -> elite().enemy());
+        return new Order(kind, true, null, rival.name());
     }
 
     /** One wave: what the fight asks for, or a mix. */
@@ -432,6 +450,10 @@ public final class Battle implements Encounter {
         }
         if (p.order().elite()) Modifiers.makeElite(living);
         else if (p.order().modifier() != null && living instanceof KcEnemyEntity enemy) Modifiers.put(enemy, p.order().modifier());
+        var scale = living.getAttribute(Attributes.SCALE);
+        if (scale != null && rules.size() != 1) scale.setBaseValue(scale.getBaseValue() * rules.size());
+        if (p.order().name() != null) entity.setCustomName(p.order().name());
+        if (rules.payday() || p.order().name() != null) entity.addTag(FightRules.DOUBLE);
         if (!level.addFreshEntity(entity)) return;
         alive.add(entity.getUUID());
         lastSeen.put(entity.getUUID(), entity.blockPosition());
