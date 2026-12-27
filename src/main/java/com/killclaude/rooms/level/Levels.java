@@ -1,6 +1,7 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.Homestead;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.onboarding.Campus;
 import com.killclaude.rooms.content.onboarding.Containment;
@@ -49,6 +50,9 @@ public final class Levels {
         ALL.put("line_of_sight", LineOfSight::build);
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);
+        // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.
+        ALL.put("homestead", () -> Homestead.build(false));
+        ALL.put("homestead_before", () -> Homestead.build(true));
     }
 
     public static List<String> ids() {

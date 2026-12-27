@@ -476,6 +476,19 @@ public final class PlaygroundSelfTest {
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the hub to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
                     player.level().dimension().location()));
         }
+        // The land it moves to, in both versions: there, and home by its own button.
+        for (String key : new String[] {"land_before", "land_after"}) {
+            press(buttons, "hub/" + key, 600);
+            inHub(key.equals("land_before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
+            then(60, player -> {
+                KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", player.getX() > 700 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
+                BlockPos back = com.killclaude.rooms.content.hub.Homestead.ORIGIN.offset(4, com.killclaude.rooms.content.hub.Homestead.LANDING + 2, 86);
+                player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
+            });
+            then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the new land to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
+                    player.level().dimension().location()));
+        }
     }
 
     private static void inHub(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> which, String key) {

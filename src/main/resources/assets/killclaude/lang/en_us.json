@@ -875,6 +875,7 @@
   "entity.killclaude.claude": "Claude",
   "entity.killclaude.practice_dummy": "Practice dummy",
   "killclaude.hub.says": "[%s] %s",
+  "killclaude.hub.land.wait": "Loading chunks...",
   "killclaude.hub.fell": "The clouds put you back.",
   "killclaude.hub.class": "You carry the %s",
   "killclaude.hub.welcome": "Kill Claude",
