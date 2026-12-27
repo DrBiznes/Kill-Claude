@@ -20,6 +20,10 @@ public final class SubagentModule {
             () -> EntityType.Builder.<SubagentEntity>of(SubagentEntity::new, MobCategory.MISC).sized(0.6f, 0.7f).eyeHeight(0.5f)
                     .clientTrackingRange(8).fireImmune().noSave().noSummon().build("subagent"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<RocketEntity>> ROCKET = ENTITIES.register("subagent_rocket",
+            () -> EntityType.Builder.<RocketEntity>of(RocketEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(1)
+                    .fireImmune().noSave().noSummon().build("subagent_rocket"));
+
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(SUBAGENT.get(), SubagentEntity.attributes().build()));

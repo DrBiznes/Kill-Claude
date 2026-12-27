@@ -145,7 +145,10 @@ public final class ArenaSession {
     public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
         if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level()) && !com.killclaude.world.hub.Hub.isHub(player.level())) return false;
         player.containerMenu.setCarried(ItemStack.EMPTY);
-        player.closeContainer();
+        // Only a chest or the like. Closing closes whatever screen the client has open, the lobby's too, and that puts
+        // the mouse back in the middle.
+        if (player.containerMenu != player.inventoryMenu) player.closeContainer();
+        player.inventoryMenu.getCraftSlots().clearContent();
         player.getInventory().clearContent();
         giveKit(player, kit);
         return true;

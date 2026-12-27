@@ -3,7 +3,7 @@
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 **Decided** (james, 2026-12-27): the design as a whole, after one round of changes. **Every number is a first guess.** The code is `subagent`; its numbers are in `SubagentTuning` and the table below, change both together.
 
-**Built, awaiting playtest:** Fetch, Carry, Distract and the Scout, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
+**Built, awaiting playtest:** all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
 
 ## 1. What they are
 
@@ -28,10 +28,10 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 | Kind | What it does | Numbers |
 |---|---|---|
 | **Scout** | A machine gun: short bursts at one enemy, also from your shoulder. The whip's tag tells it whom | 5 damage a second at 16 blocks, as much as one wolf, a third of the Spark Wand |
-| **Torch** | A flamethrower | About 3 a second to every enemy within 4 blocks |
-| **Rocket** | One homing rocket at a time, with a small blast | 12 damage every 4 s |
-| **Wizard** | Turns between frost, which slows, and lightning, which jumps to three | A spell every 6 s, about 10 damage |
-| **Medic** | Heals the most hurt of the party below 60% | Half a heart every 10 s, only in fights. Two Medics don't add up |
+| **Torch** | A flamethrower | About 3 a second to every enemy in the cone, 4 blocks long. It walks up to enemies within 9 blocks, so it is the one that gets hurt most |
+| **Rocket** | One homing rocket at a time, with a small blast. The rocket is never hurtful to players | 12 damage every 4 s from 18 blocks, 5 to whatever else stands within 2 |
+| **Wizard** | Turns between frost, which slows, and lightning, which jumps to three | A spell every 6 s from 14 blocks: 10 damage to the first, 5 to the others. Frost slows by almost half for 3 s |
+| **Medic** | Heals the most hurt of the party below 60% | Half a heart every 10 s, only in fights, within 16 blocks. Two Medics share the wait |
 
 - **Its hits count as yours** (**Decided**, james): you are the attacker in the damage pipeline, so your passive items work on them. What needs a certain weapon in your hand doesn't.
 - **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it, and the Scout doesn't shoot at a boss that is shut.
@@ -71,8 +71,10 @@ In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who
 ## 7. How it gets built
 
 1. Fetch, Carry, Distract and the Scout. **Built.** For now one is called from the playground's board, goes along everywhere, also into a run, and is forgotten when the game closes.
-2. Torch, Rocket, Wizard and Medic. Their gear is already in the model.
-3. The ranch, the skins, and keeping them.
+2. Torch, Rocket, Wizard and Medic. **Built.**
+3. The ranch, the skins, and keeping them. **Paused half done** (2026-12-27, james: save usage). The code is a patch in the project's shared files, `subagents/ranch-wip/ranch.patch`, for `git am`. It compiles and has never been run.
+   - **In it:** the profile part (`Herd`), taking one along and painting it (`Ranch`), the place (`HubRanch`), and in the player's own game those at home, their toys, the album and the pots (`client/Ranch*`).
+   - **Missing:** every line of text (`killclaude.ranch.*`, `killclaude.subagent.line.home`), the rancher (a `Resident` at the label `rancher`, two skins, lines), a playground board that fills the copy of a profile, tests, `levelViews` of both hubs, a robot and pictures.
 4. Finding one in a run.
 5. Errands and clothes.
 

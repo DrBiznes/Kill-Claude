@@ -38,6 +38,7 @@ public final class KillClaude {
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
+        com.killclaude.meta.unlock.UnlockModule.init(modBus);
         com.killclaude.world.hub.Hub.init(modBus);
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
