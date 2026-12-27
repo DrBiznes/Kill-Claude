@@ -21,7 +21,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | H2a | Build the new hub's main places | Built, PR 51. The monument fills once 21 keeps finished branches |
 | **H4** | Build the hub's mail tubes | Running |
 | **1** | Add new weapons and items | Running. First lot handed over (PR 54). Next: weapon hits push loose things, with 14's call |
-| **2** | Add new enemies for the next layers | Running |
+| **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
 | **19** | A new thread | **0 is done and 15 is connected to the run** |
