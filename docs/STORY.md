@@ -247,7 +247,7 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 ## 6. The two hubs
 
-It is one place in two states, so each room is designed once.
+It is one place in two states, so each room is designed once. How it is built: [HUB.md](HUB.md).
 
 - **What it is.** Claude's house, where requests arrive. They hang as cards on a wall. Free a world's Keeper and its card
   shows that world put right.
