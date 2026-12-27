@@ -42,15 +42,18 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 ## 4. Inviting a friend at the post office
 
-1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope."
-2. You get a **letter** in your hand while they write the address. That is e4mc opening the world, a few seconds.
+1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope." Nothing has happened yet.
+2. **Taking the envelope from the counter is the yes.** Only then does the world open to friends, which can't be undone until it is closed, and the game no longer pauses in menus. You hold a **letter** while they write the address, a few seconds. If the world is open already, the address is there at once.
 3. The letter then has the address on it. **Use it, and the address is copied.** The letter goes up the pipe, and you paste the address to your friend.
 4. When the friend arrives, the postmaster calls their name.
 
 - **Only the host can invite,** because the friends join the host's game. A guest gets a joke instead of a letter.
 - **Four slots behind the counter** show the party: a head for everyone who is here, an empty slot for each place left.
 - **No answer from the relay:** the letter comes back blank. Ring again to try again.
-- **The address is a way into the host's game,** so it stays on the host's own screen. It is never sent to the server, a guest or the log, and the item in the hand carries none of it: the client draws it.
+- **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4mc itself writes it in the host's own chat.)
+- **The address can change** when the relay hangs up. So `InviteLink.state()` and `address()` are read when the letter is used and never kept, and nothing is copied unless the state is `OPEN`.
+- **Not in the playground's save** (`Playground.owns`), like the pause menu's button. Its buttons show the postmaster with a made-up address.
+- **Not testable by robots:** a real address. They test the wait, the failure and the guest.
 - The pause menu and the lobby keep their buttons. All of them use the one `InviteLink`.
 
 ## 5. Options in the workshop
