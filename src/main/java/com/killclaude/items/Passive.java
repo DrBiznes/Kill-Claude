@@ -7,6 +7,7 @@ import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.StatSheet.Op;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.spell.SpellItems;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,36 +21,39 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
  */
 public enum Passive {
     // Passives
-    HEADROOM("headroom", Tier.COMMON, false, Stacking.LINEAR),
-    LOW_LATENCY("low_latency", Tier.COMMON, false, Stacking.upTo(20)),
-    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, false, Stacking.LINEAR),
-    STACK_TRACE("stack_trace", Tier.COMMON, false, Stacking.LINEAR),
-    WARM_CACHE("warm_cache", Tier.COMMON, false, Stacking.upTo(6)),
-    LAZY_LOADING("lazy_loading", Tier.COMMON, false, Stacking.upTo(20)),
-    FINE_TUNE("fine_tune", Tier.UNCOMMON, false, Stacking.LINEAR),
-    AIR_GAP("air_gap", Tier.UNCOMMON, false, Stacking.LINEAR),
-    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false, Stacking.LINEAR),
-    RETRY("retry", Tier.COMMON, false, Stacking.upTo(5)),
-    ZERO_SHOT("zero_shot", Tier.RARE, false, Stacking.LINEAR),
+    HEADROOM("headroom", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY)),
+    LOW_LATENCY("low_latency", Tier.COMMON, false, Stacking.upTo(20), BuildTag.of(BuildTag.RAPID, BuildTag.GUN, BuildTag.MELEE)),
+    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
+    STACK_TRACE("stack_trace", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.AREA)),
+    WARM_CACHE("warm_cache", Tier.COMMON, false, Stacking.upTo(6), BuildTag.of(BuildTag.WAND, BuildTag.AREA)),
+    LAZY_LOADING("lazy_loading", Tier.COMMON, false, Stacking.upTo(20), BuildTag.of(BuildTag.GUN)),
+    FINE_TUNE("fine_tune", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
+    AIR_GAP("air_gap", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.TANKY)),
+    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
+    RETRY("retry", Tier.COMMON, false, Stacking.upTo(5), BuildTag.of(BuildTag.GUN, BuildTag.RAPID)),
+    ZERO_SHOT("zero_shot", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEAVY)),
     /** Works on the player's own client: {@code combat/Momentum}. */
-    TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2)),
+    TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2), BuildTag.of(BuildTag.SPEED, BuildTag.AIR)),
     // Accessories
-    CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4)),
-    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8)),
-    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5));
+    CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
+    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
+    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY));
 
     public final String id;
     public final Tier tier;
     public final boolean accessory;
     public final Stacking stacking;
+    /** Whom it suits. */
+    public final Set<BuildTag> tags;
     /** StatSheet and attribute modifier source, and the attack id of the item's own damage. */
     public final ResourceLocation source;
 
-    Passive(String id, Tier tier, boolean accessory, Stacking stacking) {
+    Passive(String id, Tier tier, boolean accessory, Stacking stacking, Set<BuildTag> tags) {
         this.id = id;
         this.tier = tier;
         this.accessory = accessory;
         this.stacking = stacking;
+        this.tags = tags;
         this.source = KcIds.id("item/" + id);
     }
 

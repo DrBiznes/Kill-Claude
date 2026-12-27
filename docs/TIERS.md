@@ -187,6 +187,28 @@ Slam, Wall Kick, Leap; **Hookshot** and every other branch tool. **Cursed:** Rat
 
 **Gaps** the next items should fill, in this order: Rare passives, then a first Legendary passive, a Rare melee weapon, a Rare accessory.
 
+## 6a. Whom an item suits
+
+Every weapon, passive and accessory has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
+Chests and shops don't use them. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
+
+| Tag | Means | Weapons | Passives and accessories |
+|---|---|---|---|
+| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry |
+| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache |
+| Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
+| Melee | Blades and thrown weapons | Blade, Chakram | Low Latency |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
+| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand | Zero-Shot |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent |
+| Crit | Better with crits | Full Stop | Zero-Shot |
+| Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
+| Speed | For moving fast |  | Tail Call |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
+| Healing | Gives health back |  | Heartbeat Pendant |
+
+A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
+
 ## 7. Movement (Decided)
 
 james, 2026-12-27, on their own worry that the bhop makes the other movement finds irrelevant: **split it.** Both halves are built, awaiting playtest.
@@ -213,9 +235,10 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 | The tiers, their colours and words | `items/Tier`. The three coloured ones extend Minecraft's `Rarity` (`META-INF/enumextensions.json`), so an item's `RARITY` component is the one place its tier is kept |
 | Which stacks have a tier | `items/ItemTiers.of`, null for things without one |
 | What more copies are worth (§5) | `items/Stacking`, named by each entry in `Passive` |
+| Whom an item suits (§6a) | `items/BuildTag`. `BuildTag.of(stack)` gives the tags of anything |
 | The odds of §3 | `director/LootOdds` |
-| Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line |
-| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier and its curve; if it needs a gun or a wand, one line in `Passive.useful` |
+| Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line, with its tags |
+| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
 | Fewer weapons from 4 on | `LootTuning`, `LootRolls.roll` |
 | Shop prices | `Economy.shopPrice` |
 | The word on the card | `items/client/TierTooltip` |
