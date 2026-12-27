@@ -2,6 +2,7 @@ package com.killclaude.world.hub;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -122,7 +123,9 @@ public final class Hub {
     private static final Map<UUID, Asked> ASKED = new HashMap<>();
     private static final Map<UUID, Map<String, Integer>> SAID = new HashMap<>();
     /** Looking at one version on purpose, from the playground. */
-    private static final Map<UUID, Boolean> VISITING = new HashMap<>();
+    private record Visit(HubLayout layout, boolean after) {}
+
+    private static final Map<UUID, Visit> VISITING = new HashMap<>();
     /** The playground's "first win": moved to the good hub at this tick. */
     private static final Map<UUID, Integer> WINNING = new HashMap<>();
     /** Versions compared with their code since the server started. */
@@ -140,6 +143,8 @@ public final class Hub {
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         LandWalk.init(bus);
+        HubShows.init(modBus);
+        TrainingGround.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
         // The hubs have real biomes, and real biomes come with sheep.
@@ -173,21 +178,21 @@ public final class Hub {
     /** Takes a player to the hub this save has earned, building it first if needed. @return true once they are there */
     public static boolean enter(ServerPlayer player) {
         VISITING.remove(player.getUUID());
-        return enter(player, Home.claudeSaved(player.server));
+        return enter(player, HubLayout.GAME, Home.claudeSaved(player.server));
     }
 
     /** One version on purpose, whatever the save says. */
-    static boolean visit(ServerPlayer player, boolean after) {
-        VISITING.put(player.getUUID(), after);
-        return enter(player, after);
+    static boolean visit(ServerPlayer player, HubLayout layout, boolean after) {
+        VISITING.put(player.getUUID(), new Visit(layout, after));
+        return enter(player, layout, after);
     }
 
-    private static boolean enter(ServerPlayer player, boolean after) {
+    private static boolean enter(ServerPlayer player, HubLayout layout, boolean after) {
         ServerLevel level = player.server.getLevel(after ? KcIds.HUB : KcIds.HUB_BEFORE);
         if (level == null || !player.isAlive()) return false;
         // A stash holds what they had outside a run: put it back before going anywhere.
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
-        Site site = stand(level, after);
+        Site site = stand(level, layout, after);
         place(player, level, site);
         if (player.level() != level) return false;
         player.setGameMode(GameType.ADVENTURE);
@@ -199,8 +204,18 @@ public final class Hub {
         return true;
     }
 
-    private static Site stand(ServerLevel level, boolean after) {
-        Site site = Levels.get(after ? "hub" : "hub_before").join();
+    /** Which of the two plans somebody at {@code x} is in. They share their dimensions while both exist. */
+    static HubLayout layoutAt(double x) {
+        return x > HubLayout.LAND.origin().getX() - 400 ? HubLayout.LAND : HubLayout.OLD;
+    }
+
+    private static boolean stands(HubLayout layout, boolean after) {
+        return layout == HubLayout.LAND ? LandWalk.stands(after) : STANDING.contains(layout.id(after));
+    }
+
+    private static Site stand(ServerLevel level, HubLayout layout, boolean after) {
+        if (layout == HubLayout.LAND) return LandWalk.finish(level, after);
+        Site site = Levels.get(layout.id(after)).join();
         if (STANDING.add(site.id)) {
             new SiteStamper(level, site).work(Long.MAX_VALUE);
             if (Playground.owns(level.getServer())) wayBack(level, site);
@@ -242,9 +257,12 @@ public final class Hub {
             if (level == null || level.players().isEmpty()) continue;
             boolean after = dimension == KcIds.HUB;
             for (ServerPlayer player : List.copyOf(level.players())) tick(player, level, after, now);
-            if (level.players().isEmpty() || !STANDING.contains(after ? "hub" : "hub_before")) continue;
-            if (now % 20 == 0) people(level, after);
-            if (now % 2 == 0 && gateOpen(server)) gate(level, now);
+            for (HubLayout layout : HubLayout.ALL) {
+                if (!stands(layout, after) || level.players().stream().noneMatch(p -> layoutAt(p.getX()) == layout)) continue;
+                if (now % 20 == 0) people(level, layout, after);
+                if (now % 20 == 0 && layout == HubLayout.LAND) TrainingGround.stock(level);
+                if (now % 2 == 0) gate(level, layout, now);
+            }
         }
         if (now % 5 == 0 && gateOpen(server) && !RunManager.busy()) depart(server);
     }
@@ -254,17 +272,18 @@ public final class Hub {
         Integer win = WINNING.get(id);
         if (win != null && now >= win) {
             WINNING.remove(id);
-            VISITING.put(id, true);
+            VISITING.put(id, new Visit(HubLayout.OLD, true));
         }
-        Boolean wants = VISITING.get(id);
-        boolean should = wants != null ? wants : Home.claudeSaved(player.server);
+        Visit wants = VISITING.get(id);
+        boolean should = wants != null ? wants.after() : Home.claudeSaved(player.server);
         // Somebody won while this player, or their way back, was still in the old one.
         if (should != after && !(wants == null && Playground.owns(player.server))) {
-            if (enter(player, should) && should) welcome(player);
+            if (enter(player, wants != null ? wants.layout() : HubLayout.GAME, should) && should) welcome(player);
             return;
         }
-        if (player.getY() < HubPlan.G - 34) {
-            place(player, level, stand(level, after));
+        // The new land catches its own (LandWalk).
+        if (layoutAt(player.getX()) == HubLayout.OLD && player.getY() < HubPlan.G - 34) {
+            place(player, level, stand(level, HubLayout.OLD, after));
             player.displayClientMessage(Component.translatable("killclaude.hub.fell"), true);
         }
         // Every tick, so that the bar never even flickers.
@@ -285,33 +304,34 @@ public final class Hub {
     }
 
     /** Whoever should be here and is not. Nobody here is saved with the world. */
-    private static void people(ServerLevel level, boolean after) {
-        Site site = Levels.get(after ? "hub" : "hub_before").join();
+    private static void people(ServerLevel level, HubLayout layout, boolean after) {
+        Site site = Levels.get(layout.id(after)).join();
         Map<String, ClaudeEntity> here = new HashMap<>();
         List<PracticeDummy> dummies = new ArrayList<>();
         List<Entity> extra = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
+            if (layoutAt(entity.getX()) != layout) continue;
             if (entity instanceof ClaudeEntity claude && claude.isAlive() && here.putIfAbsent(claude.role(), claude) != null) extra.add(claude);
             if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies.add(dummy);
         }
         extra.forEach(Entity::discard);
         for (Role role : after ? AFTER : BEFORE) {
-            if (here.containsKey(role.id())) continue;
+            if (here.containsKey(role.id()) || !site.labels.containsKey(role.id())) continue;
             // Claude himself is never the one who is wrong.
             boolean wrong = !after && role != HOST;
-            spawn(level, role.id(), role.id() + (wrong ? "_off" : ""), site.world(site.labels.get(role.id())), role.yaw(), role.roam(), wrong, role.holds().get());
+            spawn(level, role.id(), role.id() + (wrong ? "_off" : ""), site.world(site.labels.get(role.id())), layout.yaws().getOrDefault(role.id(), role.yaw()), role.roam(), wrong, role.holds().get());
         }
         StartingSet[] sets = StartingSet.values();
         for (int i = 0; i < sets.length; i++) {
-            if (!here.containsKey(sets[i].id())) spawn(level, sets[i].id(), sets[i].id(), site.world(HubPlan.teacher(i)), 90, 0, false, sets[i].startingItems().get(0));
+            if (!here.containsKey(sets[i].id())) spawn(level, sets[i].id(), sets[i].id(), site.world(layout.teachers().get(i).at()), layout.teachers().get(i).yaw(), 0, false, sets[i].startingItems().get(0));
         }
-        for (Vec3 at : HubPlan.DUMMIES) {
+        for (HubLayout.Dummy post : layout.dummies()) {
+            Vec3 at = layout.world(post.at()), to = layout.world(post.to());
             // Each on its own: the edge of what is loaded can run between them.
-            if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.distanceToSqr(at) < 4)) continue;
+            if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.standsFor(at))) continue;
             PracticeDummy dummy = DUMMY.get().create(level);
             if (dummy == null) return;
-            dummy.moveTo(at.x, at.y, at.z, 180, 0);
-            dummy.setYHeadRot(180);
+            dummy.post(at, to, post.seconds(), post.yaw());
             level.addFreshEntity(dummy);
         }
     }
@@ -423,20 +443,27 @@ public final class Hub {
     }
 
     /** A turning disc of light where the way through is. */
-    private static void gate(ServerLevel level, int now) {
-        Vec3 c = HubPlan.GATE_CENTRE;
+    private static void gate(ServerLevel level, HubLayout layout, int now) {
+        Vec3 c = layout.world(layout.gateMiddle());
+        if (layout == HubLayout.LAND) HubShows.light(level, layout, gateOpen(level.getServer()) ? now - gateUntil + GATE_OPEN : -1);
+        if (!gateOpen(level.getServer())) return;
         for (int arm = 0; arm < 5; arm++) {
             for (int i = 1; i <= 6; i++) {
-                double r = HubPlan.GATE_RADIUS * i / 6, a = now * 0.05 + arm * Math.PI * 2 / 5 + r * 0.35;
-                level.sendParticles(arm % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, c.z, 1, 0.05, 0.05, 0.05, 0);
+                double r = i / 6.0, a = now * 0.05 + arm * Math.PI * 2 / 5 + i * 0.38;
+                level.sendParticles(arm % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON, c.x + Math.cos(a) * r * layout.wide() / 2, c.y + Math.sin(a) * r * layout.tall() / 2, c.z, 1, 0.05, 0.05, 0.05, 0);
             }
         }
         if (now % 60 == 0) level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.2f, 1.2f);
     }
 
+    private static boolean inGate(ServerPlayer player) {
+        HubLayout layout = layoutAt(player.getX());
+        return layout.world(layout.gate()).contains(player.position().add(0, 0.1, 0));
+    }
+
     /** Everybody in the hub goes together, once everybody stands in the gate. */
     private static void depart(MinecraftServer server) {
-        List<ServerPlayer> all = guests(server), in = all.stream().filter(p -> HubPlan.GATE.contains(p.position().add(0, 0.1, 0))).toList();
+        List<ServerPlayer> all = guests(server), in = all.stream().filter(p -> inGate(p)).toList();
         if (in.isEmpty()) return;
         if (in.size() < all.size()) {
             in.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", in.size(), all.size()), true));
@@ -444,6 +471,7 @@ public final class Hub {
         }
         gateUntil = 0;
         in.forEach(Hub::takeCard);
+        in.forEach(TrainingGround::giveBack);
         Component problem = RunManager.start(server, in, null, null, null);
         if (problem != null) in.forEach(p -> p.sendSystemMessage(problem));
     }
@@ -454,7 +482,7 @@ public final class Hub {
         if (!(event.getEntity() instanceof ServerPlayer player) || !isHub(player.level())) return;
         event.setCanceled(true);
         player.setHealth(player.getMaxHealth());
-        place(player, player.serverLevel(), stand(player.serverLevel(), player.level().dimension() == KcIds.HUB));
+        place(player, player.serverLevel(), stand(player.serverLevel(), layoutAt(player.getX()), player.level().dimension() == KcIds.HUB));
     }
 
     static void toPlayground(ServerPlayer player) {
@@ -476,13 +504,18 @@ public final class Hub {
 
     // ---- For the playground ---------------------------------------------------------------------
 
+    /** For the robot: the new land, as the playground's buttons lead there. */
+    public static void toLand(ServerPlayer player, boolean after) {
+        LandWalk.enter(player, after);
+    }
+
     /** The hub before, and six seconds later the swap, as if a run had just been won. */
     static void showWin(ServerPlayer player) {
-        if (visit(player, false)) WINNING.put(player.getUUID(), player.server.getTickCount() + 120);
+        if (visit(player, HubLayout.OLD, false)) WINNING.put(player.getUUID(), player.server.getTickCount() + 120);
     }
 
     /** A run was won: someone who came from the playground to look at the old hub goes back to the new one too. */
     public static void won(ServerPlayer player) {
-        VISITING.computeIfPresent(player.getUUID(), (id, after) -> true);
+        VISITING.computeIfPresent(player.getUUID(), (id, visit) -> new Visit(visit.layout(), true));
     }
 }
