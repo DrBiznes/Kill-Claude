@@ -70,7 +70,8 @@ replaces the old one, so a crash leaves a whole save. No backup is kept, because
 
 ## Good to know
 
-- What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet.
+- What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet. What they put down themselves can still be taken by anyone.
+- Whoever comes back has all their hearts before their health is set (`RunItems.giveBack`), or things that heal would be used up on hearts that were never missing.
 - No save is written while a gun is in the Reroll Shrine or an item hangs on somebody's cursor: they are in nobody's pack.
 - A shop's `ShopPlan` is a save part and not drawn from the seed again, because the director may have changed it.
 - Whoever was in the run and isn't here can still join later, with what they had. A new friend comes in with their own starting set.
