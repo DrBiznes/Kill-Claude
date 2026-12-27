@@ -7,7 +7,7 @@ The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the 
 
 **In one sentence:** the canyon is where the sand for the castle came from.
 
-**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. No run goes there yet, and nothing lives there.
+**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. **Play it** from the same board: a whole run there, or straight to the bells. The layer itself is `SandboxLayer`, the four lift doors are `Doors`, the monument, the bells and the last fight are `Court`. A run that starts at the hub ends after The Terraces until this layer is on `Layers.ROUTE`.
 
 ## 1. Look
 
@@ -130,10 +130,14 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 ## 9. Order of work
 
-1. **james rides the yacht.** The shape is decided.
-2. The run can cross layers ("Review the mod's code structure"). Then the way in from The Terraces, and a plain Sandbox a robot can cross.
-3. The site list stands. 9 to 12 and 27 can start on their plots.
-4. Dunes, canyon walls, plants, sky. Then combining, detail pass, review.
+1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
+2. **Put it on the route:** one word in `Layers.ROUTE`, once james has been through it.
+3. **On loan until its own come:** the branches Containment and Load Test, the final boss (The Tutorial), its songs. `SandboxLayer` says what to take out.
+4. **Missing:** the shops in the bucket, enemies of its own, the hourglass and the boat as branches (they are scenery), an ambush after the first wool, breaking lids (their two secrets hold no chest), what the entry says.
+5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
+6. **Not begun:** noon. The run dimension has one early morning. `client/RunSky` can draw another sky and brighten the light where the player's position is on this map (`renderSky` and `adjustLightmapColors`), with `ViewportEvent.ComputeFogColor` for the haze.
+   Then canyon walls with overhangs and running sand, more plants, and the dunes once james has ridden the yacht.
+7. Combining, detail pass, review by somebody who built none of it.
 
 **Checked so far:** a robot walked from the way in over the bridge into the castle's hall, fell into the canyon unhurt, and was put back after leaving through the gap in the frame. The level's own checks find nothing wrong, and there is no spot without a
 way out. No person has walked it. No robot has tried the secrets with a real Leap, Wall Kick or Slam.
