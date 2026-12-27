@@ -592,7 +592,7 @@ Rules:
 - Every copy adds a little less than the one before, up to a limit of its own ([TIERS](TIERS.md) §5). Total damage reduction is still capped by the pipeline.
 - Copies share one inventory slot, like every passive (playtest two; they used to take a slot each).
 - In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
-- The Rebalance (fake-out) can take an accessory, and the boss wears it.
+- The Rebalance (GAME_DESIGN §2.6) can take an accessory, and the boss wears it.
 
 **Claude's call, veto at playtest:** all passive items in §3 follow the same rule: they're physical
 items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
@@ -701,13 +701,13 @@ The party starts the fight at the monument, once two wools are in (GAME_DESIGN �
 | Onboarding | **The Tutorial** | A cheerful greeter that announces each attack before doing it. Then stops announcing |
 | The Workshop | **The Compiler** | Arena of pistons; it rebuilds the floor between phases |
 | The Gallery | **The Curator** | Fights from inside paintings; reflect its purple shots through the right frame |
-| Any hijacked layer | **The Regression** | That world's own Guardian, with attacks from Guardians already beaten mixed in |
+| Any hijacked layer | **The Regression** | That world's own Guardian, with attacks from Guardians already beaten mixed in. Its Keeper is inside, as in every other |
 | Others | Designed with their world | |
 
 - **Finished branches feed the fight.** Each gives an opening taught there. It can always be won with two.
 - Until The Tutorial is built, layer 1 uses waves of ordinary enemies.
 
-## 5. The boss fight: Claude, then Mecha Grok (story decided 2026-11-30)
+## 5. The boss fight: Claude, then Mecha Grok
 
 Story: STORY §2. Parody rules: GAME_DESIGN §2.9. The arena is the boss layer's main area.
 
@@ -721,7 +721,7 @@ Story: STORY §2. Parody rules: GAME_DESIGN §2.9. The arena is the boss layer's
     This is the reveal.
   - The mech is slow and stays near the centre. The pressure comes from its weapon pods, which
     track fast, and from the arena: players fight from moving platforms around it (ROOMS §6a).
-  - **The Rebalance returns.** It uses the items and weapons it stole, translated into slow,
+  - **The Rebalance returns** (GAME_DESIGN §2.6). It uses the items and weapons it stole, translated into slow,
     telegraphed patterns. If it took your Chain of Thought, its shots chain between players. The
     Director picks 2–3 that counter the party.
 - **Phase 3 — The core.**
@@ -743,4 +743,4 @@ phase 3 (open question, ROADMAP §6).
 
 - Time to kill a Token: 1–2 hits. A Linter: ~5 s. A Guardian: 60–90 s. Claude: 6–8 min.
 - A player should be picking up an item every 60–90 s, and a new weapon or spell item every ~4 min.
-- By the fake-out a build should have ~12 items, 5–7 weapons/spell items and one clear identity.
+- When the last world starts a build should have ~12 items, 5–7 weapons/spell items and one clear identity.

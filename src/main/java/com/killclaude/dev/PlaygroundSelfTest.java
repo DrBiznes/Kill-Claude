@@ -318,7 +318,8 @@ public final class PlaygroundSelfTest {
         for (Board board : PlaygroundBuilder.layout().boards()) {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
-                if (b.command().contains("killclaude run ")) continue;
+                // These leave the playground.
+                if (b.command().contains("killclaude run ") || b.key().equals("claude/run")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);

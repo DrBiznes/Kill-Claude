@@ -478,6 +478,15 @@ public final class Run {
         return bigChestOpen;
     }
 
+    /** Whether this branch is done: its wool is in somebody's hands or on the monument. */
+    public boolean woolTaken(String wing) {
+        return held.contains(wing) || placed.containsValue(wing);
+    }
+
+    public boolean finaleStarted() {
+        return examStarted;
+    }
+
     public int woolsPlaced() {
         return placed.size();
     }

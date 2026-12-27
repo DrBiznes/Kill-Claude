@@ -9,7 +9,7 @@ How to write a level is in [../ROOM_KIT.md](../ROOM_KIT.md). What a layer must c
 
 | # | Step | Who | It ends with |
 |---|---|---|---|
-| 0 | **Brief** | Director | `docs/layers/<layer>/README.md`: the request, look, landmark, branches, what goes where, who does what |
+| 0 | **Brief** | Director | `docs/layers/<layer>/README.md`: the request, look, landmark, biome, **the feature of its own** (ROOM_KIT §4f), Claude's works in progress (ROOM_KIT §3c), branches, what goes where, who does what |
 | 1 | **Terrain** | One agent | Ground you can walk, with room kept free for every building, and the site list in code |
 | 2 | **Build** | Several agents, side by side | Each part finished on its own, checked and photographed |
 | 3 | **Combine** | Integrator | One branch where everything stands together and a run can be won |
@@ -20,7 +20,7 @@ How to write a level is in [../ROOM_KIT.md](../ROOM_KIT.md). What a layer must c
 ### Step 1: terrain, in this order
 
 1. **Topography.** Heights, water level, cliffs, the way through. In plain blocks.
-2. **Biome.** Ground, rock, colour, light, sky.
+2. **Biome.** The Minecraft biome it carries (ROOM_KIT §2f). Ground, rock, colour, light, sky.
 3. **Plants, water, small natural things.**
 
 The terrain agent **reserves, and does not build.** Open, level ground is left for every building, with the height and direction the builder needs. **Ask the
@@ -48,17 +48,20 @@ Prefer few agents with a whole thing each over many with a slice. Two agents who
 
 - **One integrator per layer.** It merges the builders' branches into its own, in small steps, and opens the one pull request to `main`. The terrain agent is the
   natural choice, since everything stands on its ground.
-- After each merge: build, game tests, one robot run. Then the next.
+- After each merge: build and game tests. One whole robot run for each batch of merges (§5a).
 - The integrator settles clashes and tells both sides. It doesn't redesign their work.
 - Old and new can stand side by side until the new one is complete. Then the old one is **deleted**, with its buttons.
 
 ### Step 4: the detail pass
 
 Every builder ends its own page with a section **"For the detail pass"**. One line each: where (site and coordinates), what is missing, and what must not be
-touched. For example: *"Station, north wall (76, 84, -110): bare. Clock or ivy. Keep the doorway clear."*
+touched. For example: *"Station front, north wall (76, 84, -110): bare. Clock or ivy. Keep the doorway clear."* A page about a hidden branch lists only what is hard to read.
 
 The detail agent reads all of them, walks the layer, and works on what the eye meets first: seams between two builders' work, bare walls, light, the ground
 around buildings, small signs of life. It changes no route, no fight floor and no numbers.
+
+**It works on the main area and the branches built into it.** Hidden branches get no detail pass (**Decided**, ROOM_KIT §3c): there it only repairs what a player can't read, such as a dark exit, a plate that looks like floor, or
+an attack warning lost against the wall.
 
 ## 2. Agree before you build
 
@@ -94,6 +97,29 @@ lake with the second wool would have made the third branch impossible. No single
 4. **Entities a run spawns** carry `Site.RUN_TAG`, are `noSave`, and survive their chunk unloading.
 5. **Repeating level code** (`live.after` loops) checks `live.playersHere()` first. Reading a block on a map nobody is on loads its chunks.
 
+### 3a. Made for the director
+
+The live AI director is the most important feature of the game (**Decided**, james, 2026-12-27). He can only be interesting in places that give him something to see and to do. So **whoever designs a part
+says what he sees and does there, in the design and not afterwards.** Six answers:
+
+| | Question | Good | Bad |
+|---|---|---|---|
+| **Sees** | What does he know about it, and what does he hear while it is played? | An id, one sentence written for him, tags, usual minutes. Events: entered, nearly died, finished, something funny. Code works out "stuck" from the usual minutes | Every hit and every step |
+| **Cards and choices** | Which of his cards work here (AI_DIRECTOR §4), and which one choice of its own does it have, with two or three versions? | Dare yes, low gravity no. A twist room in two versions, both built and tested, and you notice the difference | A number nobody feels, or free text that builds something |
+| **Never here** | What would break this place? | Low gravity over a pit | Nothing listed, and found out by a player |
+| **Spots** | Where can a note float, a delivery land, and he be seen? | Beside the way in, in view | On a jump, a hook route or a telegraph |
+| **Moments** | Where does he have something to react to, or a place to appear? | A window he looks through, a sign he can write, a bet before the boss | A line every ten seconds |
+| **Without him** | What happens with no key, no answer in time, or no money left? | The seed picks from the same list | A hole in the game |
+
+What a branch, boss, enemy, item, chest or world must bring, in one table: [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §7.
+
+- **Every option is fair and can be finished,** in every combination. The checks try them all, so keep the lists short.
+- **What he sees is written in code,** beside the definition of the thing, so that his list of what exists fills itself.
+- **He chooses, code does it.** What he chose goes through the same path as the seed's choice, and is undone on every way out of a run.
+- **The best test:** could a friend watching tell that he did it? If not, leave it out.
+
+Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
+
 ## 4. Git
 
 - Each thread pushes to its own branch and to no other. Build on another thread's work by merging its branch.
@@ -111,12 +137,36 @@ lake with the second wool would have made the third branch impossible. No single
 - `C:\hackerman\Kill-Claude` is **where james plays.** Never switch its branch, pull, build or stop a program there unless james asks. Use a separate
   worktree under `.claude/worktrees/`.
 
+### 5a. What to test
+
+**A thread tests what it changed; the merging thread tests everything.** james, 2026-12-27: "we def dont need to test every playghround button every time".
+
+| Changed | Run |
+|---|---|
+| Docs, art sources | Nothing |
+| Any code | `runGameTestServer`, once, before handing over |
+| A level | Also `levelViews -Plevel=<id>` |
+| One branch | Also `runRunSelfTest -Pruns=1 -Pwing=<id>` |
+| A boss, or the finale | Also `runRunSelfTest -Pboss=<branch>`, or `-Pfinale=terraces` |
+| Run flow, `LiveSite`, physics | Also one whole robot run: `runRunSelfTest -Pruns=1` |
+| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `weapons`, `spells`, `physics`, `jumps`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
+| The playground's own code | The full button test, about 8 minutes. The only time it is needed |
+
+- **The merging thread:** build and game tests after each merge, one whole robot run for each batch.
+- **Don't repeat a run that passed** when no code changed since. After a failure, run only what failed.
+- **Pull requests** get a build and the game tests by themselves, into any branch, unless they are drafts or only docs (comes with PR 31). Open unfinished work as a draft: a private repository has
+  limited Actions minutes.
+- **Keep `build/selftest/<seed>` and use the same seed again.** Building the maps takes about 18 seconds the first time, checking them about 1.
+
 ## 6. Done means
 
 | For | Done when |
 |---|---|
-| Any level | Game tests pass; you have looked at pictures of every space; a robot run through it is clean |
+| Any level | What §5a asks for has passed, with a robot through it; you have looked at pictures of every space |
 | Anything james should try | It has a playground button ([PLAYGROUND.md](PLAYGROUND.md)) |
+| A branch, enemy, boss, chest or world | The director sees it and can use it (§3a), and it plays well without him |
+| A branch or a boss | It meets the eight points in [PLAYING_TOGETHER](../PLAYING_TOGETHER.md), for one player and for four |
+| Anything a run must remember | It is noted as [SAVING.md](SAVING.md) says, and a test covers it |
 | A design decision | It is in the doc that owns it, with how sure it is |
 | A part of a layer | Its page is written and has its "For the detail pass" section |
 | The layer | Someone who built none of it has reviewed it from the pictures and the code, against STORY's look and ROOM_KIT §3b |
@@ -129,10 +179,16 @@ Copy this, fill it in, leave nothing implied.
 
 ```
 Build:       <the part, in one sentence>
-Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, <code to copy from>
+Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, PLAYING_TOGETHER, dev/SAVING, <code to copy from>
 It must:     <three to six things a player will notice>
+Detail:      <full (main area, building on the map) or plain (hidden branch): ROOM_KIT §3c>
+Biome:       <a normal Minecraft one, ROOM_KIT §2f>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>
+Party:       <door in and out, where four gather before the boss, where a pulled-in player lands, how one player does it (PLAYING_TOGETHER)>
+Saved:       <what a run must remember of it, by which id (dev/SAVING). Usually only that it is done>
+Shop:        <only for a layer: where the shopkeeper stands behind the counter of each shop (ROOMS §2a)>
+Director:    <what he sees, what he can change, never here, spots, moments, without him (§3a)>
 Not yours:   <what others do, and which thread>
 Agree with:  <threads>, about <what>
 Branch from: <branch>
@@ -145,5 +201,5 @@ Decide:      anything else. Write down why
 - Start from [../ROADMAP.md](../ROADMAP.md) §3, take the first thing nobody is on, and keep to its §4 on what needs asking.
 - **Always leave something playable.** Before starting the next big thing, `main` or the open pull request must run from a button.
 - Work that can't go on without an answer: pick the option that is easiest to undo, note it in ROADMAP §5, go on.
-- Don't build three layers at once on a method that hasn't survived one. The second world starts when playtest two's answers are in.
+- Don't build three layers at once on a method that hasn't survived one. The third starts when the second stands as one map (BIG_ROUND §2).
 - At the end of a stretch, update ROADMAP: what landed, what is next, what waits for james.
