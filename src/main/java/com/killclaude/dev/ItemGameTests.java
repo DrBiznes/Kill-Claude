@@ -10,11 +10,9 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.DamageResult;
 import com.killclaude.combat.DamageEvent;
-import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.director.LootRolls;
-import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.items.Hearts;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTuning;
@@ -254,36 +252,16 @@ public final class ItemGameTests {
         s.done();
     }
 
-    /** Hotfix heals at once; Patch ticks and is knocked off by orange only; the bracelet halves the excess. */
+    /** The bracelet halves what goes past three hearts in a second. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
-    public static void healingAndBracelet(GameTestHelper helper) {
+    public static void rateLimitBracelet(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(0, 102, -10));
-        s.player.getFoodData().setFoodLevel(10); // no natural regen in the numbers
-        s.tick();
-        s.player.setHealth(5);
-        ItemStack hotfix = new ItemStack(ItemModule.HOTFIX.get(), 2);
-        hotfix.finishUsingItem(s.level, s.player);
-        s.near(s.player.getHealth(), 10, "after a Hotfix");
-        s.check(hotfix.getCount() == 1, "the Hotfix was not used up");
-
         // A new player can't be hurt for its first 60 ticks.
         helper.runAtTickTime(70, () -> {
             s.give(Passive.RATE_LIMIT_BRACELET, 1);
             s.tick();
             s.near(s.hurt(7), 6.5, "a 7 damage hit with the bracelet");
-            s.player.setHealth(5);
-            new ItemStack(ItemModule.PATCH.get()).finishUsingItem(s.level, s.player);
-            for (int i = 0; i < 41; i++) s.tick();
-            s.near(s.player.getHealth(), 8, "after two seconds of Patch");
-            s.hurtBy(ProjectileColor.PURPLE);
-            float afterPurple = s.player.getHealth();
-            for (int i = 0; i < 20; i++) s.tick();
-            s.near(s.player.getHealth(), afterPurple + 1, "Patch after a purple hit");
-            s.hurtBy(ProjectileColor.ORANGE);
-            float afterOrange = s.player.getHealth();
-            for (int i = 0; i < 40; i++) s.tick();
-            s.near(s.player.getHealth(), afterOrange, "Patch after an orange hit");
             s.done();
         });
     }
@@ -428,12 +406,6 @@ public final class ItemGameTests {
 
         double hurt(double amount) {
             return Combat.api().damage(DamageEvent.of(null, player, KcIds.id("test"), DamageEvent.Kind.MELEE, amount).noCrit().hitStop(0)).amount();
-        }
-
-        void hurtBy(ProjectileColor color) {
-            var shot = EnemyProjectiles.spawn(level, null, player.position().add(0, 30, 0), new Vec3(0, 1, 0), 1, color, 1f, KcIds.id("test"), 200);
-            Combat.api().damage(DamageEvent.of(null, player, KcIds.id("test"), DamageEvent.Kind.RANGED, 1).direct(shot).noCrit().hitStop(0));
-            shot.discard();
         }
 
         double stat(Stat stat) {

@@ -133,6 +133,8 @@ public final class PlaygroundSelfTest {
             Map.entry("progress", ProfileScript::progress),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
+            // The Hotfix held down in a real client's hand, Patches, an Update and the healing passives.
+            Map.entry("healing", HotfixScript::healing),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
             // Just the room shots, for looking at a kit change in a minute.

@@ -21,7 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 
 /**
@@ -41,7 +40,6 @@ public final class Hotfix {
 
     static void register(IEventBus gameBus) {
         gameBus.addListener(Hotfix::onPickup);
-        gameBus.addListener(Hotfix::onToss);
         // A finished branch is a fresh start, and nobody should go into the last fight empty because they were thrifty with Tokens.
         RunEvents.listen((run, event) -> {
             if (event instanceof RunEvent.WoolTaken || event instanceof RunEvent.FinaleBegan) run.party().forEach(Hotfix::refill);
@@ -176,7 +174,7 @@ public final class Hotfix {
     }
 
     /**
-     * Uses up the Patches and Updates that have come into the inventory, by whatever way. What is left over lies down beside the
+     * Uses up the Patches and Updates that came into the inventory some other way than from the ground, such as out of a chest. What is left over lies down beside the
      * player for a friend, so nobody carries a store of them.
      */
     static void takeIn(ServerPlayer player) {
@@ -198,13 +196,19 @@ public final class Hotfix {
                 }
                 continue;
             }
-            boolean update = stack.is(ItemModule.UPDATE.get());
-            if (!update && !stack.is(ItemModule.PATCH.get())) continue;
-            int left = stack.getCount();
+            if (!(stack.getItem() instanceof RefillItem)) continue;
             inv.setItem(i, ItemStack.EMPTY);
-            while (left > 0 && (update ? update(player) : patch(player))) left--;
+            int left = spend(player, stack);
             if (left > 0) layDown(player, stack.copyWithCount(left));
         }
+    }
+
+    /** @return how many are left over */
+    private static int spend(ServerPlayer player, ItemStack refills) {
+        boolean update = refills.is(ItemModule.UPDATE.get());
+        int left = refills.getCount();
+        while (left > 0 && (update ? update(player) : patch(player))) left--;
+        return left;
     }
 
     private static void layDown(ServerPlayer player, ItemStack stack) {
@@ -216,22 +220,16 @@ public final class Hotfix {
         player.level().addFreshEntity(item);
     }
 
+    /** Straight from the ground, so that a full pack is no obstacle. What this player can't use stays there for a friend. */
     private static void onPickup(ItemEntityPickupEvent.Pre event) {
-        ItemStack stack = event.getItemEntity().getItem();
-        Player player = event.getPlayer();
-        if (!CombatZones.isCombatZone(player)) return;
-        boolean refuse = stack.is(ItemModule.PATCH.get()) ? !needsPatch(player)
-                : stack.is(ItemModule.UPDATE.get()) && version(player) >= ItemTuning.HOTFIX_VERSIONS && charges(player) >= capacity(player);
-        if (refuse) event.setCanPickup(TriState.FALSE);
-    }
-
-    /** It can't be thrown away. */
-    private static void onToss(ItemTossEvent event) {
-        ItemStack stack = event.getEntity().getItem();
-        if (!(event.getPlayer() instanceof ServerPlayer player) || !stack.is(ItemModule.HOTFIX.get()) || !CombatZones.isCombatZone(player)) return;
-        // With no room left it has to lie there; it is picked up again.
-        if (!player.getInventory().add(stack)) return;
-        event.setCanceled(true);
-        player.inventoryMenu.sendAllDataToRemote();
+        ItemEntity item = event.getItemEntity();
+        if (!(item.getItem().getItem() instanceof RefillItem) || !(event.getPlayer() instanceof ServerPlayer player) || !CombatZones.isCombatZone(player)) return;
+        event.setCanPickup(TriState.FALSE);
+        if (item.hasPickUpDelay() || item.getTarget() != null && !item.getTarget().equals(player.getUUID())) return;
+        int had = item.getItem().getCount(), left = spend(player, item.getItem());
+        if (left == had) return;
+        player.take(item, had - left);
+        if (left == 0) item.discard();
+        else item.setItem(item.getItem().copyWithCount(left));
     }
 }

@@ -52,10 +52,8 @@ public final class ItemModule {
             () -> new HookshotItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<HotfixItem> HOTFIX = ITEMS.register("hotfix", () -> new HotfixItem(new Item.Properties()));
     /** A charge for the Hotfix, and its next version. Both are used up as they arrive ({@link Hotfix#takeIn}). */
-    public static final DeferredItem<DescribedItem> PATCH = ITEMS.register("patch",
-            () -> new DescribedItem(new Item.Properties().stacksTo(ItemTuning.SUPPLY_STACK)));
-    public static final DeferredItem<DescribedItem> UPDATE = ITEMS.register("update",
-            () -> new DescribedItem(new Item.Properties().stacksTo(ItemTuning.SUPPLY_STACK)));
+    public static final DeferredItem<RefillItem> PATCH = ITEMS.register("patch", () -> new RefillItem(new Item.Properties()));
+    public static final DeferredItem<RefillItem> UPDATE = ITEMS.register("update", () -> new RefillItem(new Item.Properties()));
     public static final DeferredItem<HeartContainerItem> HEART_CONTAINER = ITEMS.register("heart_container",
             () -> new HeartContainerItem(new Item.Properties().stacksTo(8)));
     public static final DeferredItem<DescribedItem> HEART_PIECE = ITEMS.register("heart_piece",
@@ -104,6 +102,7 @@ public final class ItemModule {
         Hotfix.register(NeoForge.EVENT_BUS);
         com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
+        PackRules.init(NeoForge.EVENT_BUS);
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) ItemServer.tick(player);

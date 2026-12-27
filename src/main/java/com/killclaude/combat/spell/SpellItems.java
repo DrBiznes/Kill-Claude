@@ -6,6 +6,7 @@ import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.ItemKind;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
 import com.mojang.serialization.Codec;
@@ -235,6 +236,11 @@ public final class SpellItems {
             this.maxCharges = maxCharges;
         }
 
+        @Override
+        public ItemKind kind() {
+            return ItemKind.UTILITY;
+        }
+
         public int maxCharges() {
             return maxCharges;
         }
@@ -322,6 +328,11 @@ public final class SpellItems {
     public static class ScrollItem extends ActionItem {
         public ScrollItem(Properties properties) {
             super(properties);
+        }
+
+        @Override
+        public ItemKind kind() {
+            return ItemKind.CONSUMABLE;
         }
 
         @Override

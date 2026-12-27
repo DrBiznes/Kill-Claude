@@ -98,12 +98,13 @@ public final class ItemServer {
             Hearts.apply(player);
             Tokens.sync(player);
         }
+        PackRules.tidy(player);
         scan(player, s, fresh);
         if (!player.isAlive()) return;
 
         if (s.healToFullTicks > 0) {
             s.healToFullTicks--;
-            player.setHealth(player.getMaxHealth());
+            Combat.api().heal(player, player.getMaxHealth() - player.getHealth());
         }
         if (!player.isSpectator()) Hotfix.takeIn(player);
         HotfixPassives.tick(player, s);

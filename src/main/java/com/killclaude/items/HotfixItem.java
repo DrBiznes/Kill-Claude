@@ -15,9 +15,14 @@ import net.minecraft.world.item.TooltipFlag;
  * The one healing item (COMBAT §2.9): hold either button for a moment. It is an action item and not something you eat, so you
  * keep your full speed while it works. What it does is in {@link Hotfix}.
  */
-public final class HotfixItem extends ActionItem {
+public final class HotfixItem extends ActionItem implements ItemKind.Kinded, ItemKind.Bound {
     public HotfixItem(Properties properties) {
         super(properties.stacksTo(1));
+    }
+
+    @Override
+    public ItemKind kind() {
+        return ItemKind.CONSUMABLE;
     }
 
     @Override
