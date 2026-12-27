@@ -1,17 +1,17 @@
 # Roadmap
 
-The one place that says what is happening. Last rewritten 2026-12-27, after playtest three. The coordinator, or the thread that lands
+The one place that says what is happening. Last rewritten 2026-12-27, after playtest four. The coordinator, or the thread that lands
 something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan. **The build for playtest four is ready** (`5594acc`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, the clean-up is still running, so the round starts in waves:
+**The big round is open** (2026-12-27). Playtest four is done and its feedback is in the plan. **james plays playtest five** (`700ee92`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, the clean-up is still running, so the round starts in waves:
 
 | | What | james plays |
 |---|---|---|
 | 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first combat branch set, has a first version (PR 57) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
 | 2 | **Running:** weapons and items (first lot in the trunk: Force Push, Attention Head, Backprop, the Ensemble), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
-| 2b | **Running, from playtest four:** the Greenhouse and its boss, the hotbar and item slots, healing and consumables, difficulty levels, and movement as items instead of one unlock per layer | Each in the playground |
+| 2b | **Running, from playtest four:** the Greenhouse and its boss, The Tutorial's redesign, two harder Hookshot branches for The Sandbox, the hotbar and item slots, healing and consumables, difficulty levels, and movement as items instead of one unlock per layer | Each in the playground |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
@@ -50,7 +50,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
 | **The clean-up** (§3, step 1) | Review the mod's code structure |
-| **The Tutorial's new attacks:** the ideas are with james. The fix that lets you hurt him is in the build for playtest four | Build custom bosses for layer 1 |
+| **The Tutorial:** he can be hurt, and his three new attacks are in the build for playtest five. Next: a redesign without tools, whose plan goes to james first | Build custom bosses for layer 1 |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). All of it is in the game: a run can be left and continued at the hub's gate or from the main menu. Robots left and compared runs through all six branches alone, and through two of them as a pair. No person has tried it. The director goes on where he was, tested with a pretend Claude only | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first three cards, a bet, a trade and a crate (D3). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |

@@ -14,17 +14,29 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
-## Playtest four
+## Playtest five
 
-**Build:** `5594acc`, 2026-12-27. james is still playing it: on the second wool when the first feedback came. They take the next build after that, with The Tutorial's three new attacks.
+**Build:** `700ee92`, 2026-12-27. Opened right after playtest four. No feedback yet.
+**New to james in it:**
+- **The Tutorial's three attacks of his own,** and his Line of Sight lesson without the Hookshot (buttons The Tutorial 1, 2 and 3 on the Play a run console).
+- The base blade stands still when no movement key is held. Weapons, spells and kegs push loose things.
+- A run can be left and continued.
+- In the playground: the first lots of new weapons, items and enemies, the Firework Shed (the first set of generated combat rooms), the physics toys, and the new hub with its main places, mail tubes and Claude's study. The game itself still uses the old hub.
+
+**Not in it yet:** every row below that says **Open**. Movement still comes one move per layer, and the Greenhouse is the old one.
+
+## Playtest four, 2026-12-27
+
+**Build:** `5594acc`. **Feedback is complete:** "okay that run was pretty good", "im done with playtest four".
 **New to james in it:** every row below that says "for playtest four". Then the shopkeepers, the live director's first three cards, the new hub's bare land with the first mail tubes, and our own building blocks. The game itself still uses the old hub.
 
 **Liked. Keep it:** the idea of the Greenhouse, and how its boss looks. The Hookshot: "really fun now". The Stargazer, Line of Sight's boss: "very good".
 
 | james said | What was done | Now |
 |---|---|---|
-| The base blade: "if you are not holding a movement key it shouldnt leap anywhere" | | **Open:** "Add new weapons and items" |
+| The base blade: "if you are not holding a movement key it shouldnt leap anywhere" | It stands still then (`5e43824`) | **Built**, for playtest five |
 | **The Greenhouse "needs some major work".** The boss "up top in the tiny arena is no good and really constricts the fight", its mechanics "are also not clear you need to introduce them earlier", "I just didnt know how to do this boss at all". Idea: one space for boss, fight and puzzle, the boss "just spawns in on a big central platform", and only the wool stays up top | | **Open:** "Rework the greenhouse and its boss" |
+| Its "water valve system is unclear or at least needs block models not just the lights thats super unclear" | | **Open:** the same |
 | After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | | **Open:** the same |
 | Blocks round the wool stay waterlogged after the fight | | **Open:** the same |
 | "double jump interaction with water is weird" | | **Open:** the same |
@@ -44,6 +56,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | **The Stargazer:** "telegraphing for what you need to do with the hookshot to beat him could be better or just better chat hints idk" | | **Open:** "Build custom bosses for layer 1" |
 | In that fight, "just one more" hanging hook "in the middle of the room high up" | | **Open:** the same |
 | In that fight, "more enemy variety that should spawn not just tokens" | | **Open:** the same |
+| **The Tutorial:** "we are going to have to redesign the tutorial boss a lot again since we are getting rid of tool items outside of there rooms and we are redoing the greenhouse" | His three new attacks stay. The plan goes to james before the big rebuild, and takes in what they say about playtest five | **Open:** "Build custom bosses for layer 1" |
 | Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 
 ## Playtest three, 2026-12-27
@@ -74,7 +87,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | A sword reaches it from the decks (`343ad57`) | **Built**, for playtest four |
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, for playtest four |
 | "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, for playtest four |
-| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point (`bcb1677`). In playtest four: "if you are not holding a movement key it shouldnt leap anywhere". Now it doesn't | **Built**, for the build after playtest four |
+| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point (`bcb1677`). In playtest four: "if you are not holding a movement key it shouldnt leap anywhere". Now it doesn't | **Built**, for playtest five |
 | Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | A thread of its own, with a brief (dev/BRIEFS §19). It starts right after the clean-up and run saving, before the big round | **Open:** thread 19, "Playtest stats" |
 | The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | A starburst with free rays, everywhere the squished one was | **Built**, for playtest four |
 | Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | They are our own marks; Diorama's are off. They were rounded to coarse pixels, now they stay on their spot (HUD_AND_UI §2a) | **Built**, for playtest four |
@@ -82,7 +95,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | Maybe Diorama's world map as well, in the hub and in runs. You only see the zone you are in, and it resets between runs | M opens a map of the level you are in, in the hub and in runs (HUD_AND_UI §3) | **Built**, for playtest four |
 | Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | All of it drains (`56ae2bc`) | **Built**, for playtest four |
 | **The Tutorial can't be beaten.** While he spins, neither the sword nor the gun seemed to hit him, "idk if thats just broken" | It was broken: the body on screen turned up to 113 degrees behind the real one, so you hit where he no longer was. Fixed (`c53b307`) | **Built**, for playtest four |
-| The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | Ideas for his own attacks are with james. Nothing of them is built before the answer | **Open:** "Build custom bosses for layer 1" |
+| The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | Three attacks of his own with james's yes: "Do as I say", falling keys, and a spin whose mark you hit back (`bc55bf8`) | **Built**, for playtest five |
 | A generator for the basic combat branches, with its own rooms and bosses to mix, "that way each combat branch is different every time". Their worry: "not handcrafting each combat and boss fight branch ending together so its less cohesive". And "some special traditionally hand crafted combat branches too that deeply integrate combat with a different mechanic" | **Decided:** themed sets of handmade rooms, with handcrafted branches beside them (ROOMS §3c). "okay good add that to the big orchestration for the next round of playtesting" | **Open:** thread 20 of the big round |
 | "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Built**, in the second build |
 
