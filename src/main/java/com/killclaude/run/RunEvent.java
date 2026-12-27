@@ -96,6 +96,9 @@ public sealed interface RunEvent {
     /** There is no way back. The fight itself may start later. */
     record FinaleBegan() implements RunEvent {}
 
-    /** Always the last one. After {@link Run.Outcome#LEFT} the run can begin again, under the same id. */
+    /**
+     * Always the last one. A {@link Run} is one layer: after {@link Run.Outcome#NEXT} the same run begins its next one, under the
+     * same id and with a higher {@link Run#layer}. After {@link Run.Outcome#LEFT} it can go on later.
+     */
     record Over(Run.Outcome outcome) implements RunEvent {}
 }

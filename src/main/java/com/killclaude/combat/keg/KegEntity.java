@@ -92,8 +92,26 @@ public class KegEntity extends LivingEntity {
         Vec3 way = blow ? player.getLookAngle() : position().subtract(player.position());
         way = way.multiply(1, 0, 1);
         way = way.lengthSqr() < 1e-4 ? Vec3.ZERO : way.normalize();
-        light(player, blow ? way.scale(KegTuning.BAT).add(0, KegTuning.BAT_UP, 0) : way.scale(KegTuning.NUDGE));
+        Vec3 drawn = drawn(way, blow ? KegTuning.DRAW_BLOW : KegTuning.DRAW_SHOT);
+        light(player, drawn != null ? drawn : blow ? way.scale(KegTuning.BAT).add(0, KegTuning.BAT_UP, 0) : way.scale(KegTuning.NUDGE));
         return false;
+    }
+
+    /** The throw that lands beside an enemy that draws kegs, if one stands about that way and no further than that. */
+    private @Nullable Vec3 drawn(Vec3 way, double reach) {
+        LivingEntity to = null;
+        double nearest = reach;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach + 2, 4, reach + 2), e -> e instanceof KegTarget t && t.drawsKegs() && e.isAlive())) {
+            Vec3 there = e.position().subtract(position()).multiply(1, 0, 1);
+            double gap = there.length() - e.getBbWidth() / 2;
+            if (gap > nearest || there.length() > 0.1 && there.normalize().dot(way) < Math.cos(Math.toRadians(KegTuning.DRAW_ANGLE))) continue;
+            nearest = gap;
+            to = e;
+        }
+        if (to == null) return null;
+        // The further, the higher. In the air a thing keeps 0.91 of its speed every tick, and falls 0.08 faster.
+        double up = 0.28 + 0.02 * nearest, air = up * 2 / 0.08;
+        return to.position().subtract(position()).multiply(1, 0, 1).normalize().scale((nearest + 1) * 0.09 / (1 - Math.pow(0.91, air))).add(0, up, 0);
     }
 
     @Override

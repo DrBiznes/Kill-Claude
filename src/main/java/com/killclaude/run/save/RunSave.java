@@ -1,6 +1,7 @@
 package com.killclaude.run.save;
 
 import com.killclaude.KillClaude;
+import com.killclaude.run.RunChoices;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -9,20 +10,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A whole run at one moment: which run it is, what each {@link SavePart} gave, and what each player had. The party is saved
  * together, so an item handed over is in one pack or the other and never in both.
  *
- * @param layer   from 1 up
- * @param dealt   entrance to branch id, as dealt: the seed builds the branch again, and new branches in the pool don't change an old run
+ * @param choices as made when the layer began: the seed builds it again, and new branches in the pool don't change an old run
  * @param players each player's pack, also of those who are away
  */
-public record RunSave(String modVersion, int layer, String map, long seed, Map<String, String> dealt, Map<String, Part> parts, Map<UUID, CompoundTag> players) {
+public record RunSave(String modVersion, RunChoices choices, Map<String, Part> parts, Map<UUID, CompoundTag> players) {
     /** Of the file itself. Goes up only if a build can't read what an older one wrote. */
     public static final int FORMAT = 1;
 
@@ -30,12 +33,22 @@ public record RunSave(String modVersion, int layer, String map, long seed, Map<S
 
     /** Asks every part. One that throws is left out and logged; the rest is still worth having. */
     public static Map<String, Part> collect(Collection<? extends SavePart> parts, HolderLookup.Provider registries) {
+        return collect(parts, part -> part.save(registries));
+    }
+
+    /** What the parts give to the next layer. */
+    public static Map<String, Part> carry(Collection<? extends SavePart> parts, HolderLookup.Provider registries) {
+        return collect(parts, part -> part.carry(registries));
+    }
+
+    private static Map<String, Part> collect(Collection<? extends SavePart> parts, Function<SavePart, @Nullable CompoundTag> what) {
         Map<String, Part> out = new LinkedHashMap<>();
         Set<String> seen = new HashSet<>();
         for (SavePart part : parts) {
             if (!seen.add(part.id())) throw new IllegalArgumentException("Two parts of a save are called " + part.id());
             try {
-                out.put(part.id(), new Part(part.version(), part.save(registries)));
+                CompoundTag tag = what.apply(part);
+                if (tag != null) out.put(part.id(), new Part(part.version(), tag));
             } catch (RuntimeException e) {
                 KillClaude.LOGGER.error("[save] part {} could not be saved", part.id(), e);
             }
@@ -68,12 +81,16 @@ public record RunSave(String modVersion, int layer, String map, long seed, Map<S
         CompoundTag tag = new CompoundTag(), partTag = new CompoundTag(), playerTag = new CompoundTag();
         tag.putInt("Format", FORMAT);
         tag.putString("ModVersion", modVersion);
-        tag.putInt("Layer", layer);
-        tag.putString("Map", map);
-        tag.putLong("Seed", seed);
+        tag.putInt("Layer", choices.layer());
+        tag.putString("Map", choices.map());
+        tag.putLong("Seed", choices.runSeed());
+        tag.putString("FinalBoss", choices.finalBoss());
+        ListTag route = new ListTag();
+        choices.route().forEach(id -> route.add(StringTag.valueOf(id)));
+        tag.put("Route", route);
         // A list, because the order of the entrances counts and a compound has none.
         ListTag order = new ListTag();
-        dealt.forEach((slot, branch) -> {
+        choices.dealt().forEach((slot, branch) -> {
             CompoundTag one = new CompoundTag();
             one.putString("Slot", slot);
             one.putString("Branch", branch);
@@ -105,6 +122,11 @@ public record RunSave(String modVersion, int layer, String map, long seed, Map<S
         Map<UUID, CompoundTag> players = new LinkedHashMap<>();
         CompoundTag playerTag = tag.getCompound("Players");
         for (String id : playerTag.getAllKeys()) players.put(UUID.fromString(id), playerTag.getCompound(id));
-        return new RunSave(tag.getString("ModVersion"), tag.getInt("Layer"), tag.getString("Map"), tag.getLong("Seed"), dealt, parts, players);
+        List<String> route = new ArrayList<>();
+        for (Tag id : tag.getList("Route", Tag.TAG_STRING)) route.add(id.getAsString());
+        // From a build whose runs had one layer, called like its map.
+        if (route.isEmpty()) route.add(tag.getString("Map"));
+        RunChoices choices = new RunChoices(route, tag.getInt("Layer"), tag.getLong("Seed"), tag.getString("Map"), dealt, tag.getString("FinalBoss"));
+        return new RunSave(tag.getString("ModVersion"), choices, parts, players);
     }
 }

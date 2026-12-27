@@ -30,8 +30,8 @@ import net.minecraft.world.level.saveddata.SavedData;
  * A site that is already there in this exact version is only compared, which also heals whatever a
  * crash in the middle of a run left.
  *
- * <p>Writes go straight to the chunk: nobody is in the dimension while it is stamped, so there is
- * no one to send changes to and no neighbour to update.
+ * <p>Writes go straight to the chunk: nobody can see the site while it is stamped, so there is no one
+ * to send changes to and no neighbour to update. A party may be in another level of the same dimension.
  */
 public final class SiteStamper {
     private static final TicketType<ChunkPos> AHEAD = TicketType.create("killclaude_stamp", Comparator.comparingLong(ChunkPos::toLong), 100);
@@ -50,7 +50,7 @@ public final class SiteStamper {
         this.site = site;
         int[] b = site.volume.bounds();
         StampState state = level.getDataStorage().computeIfAbsent(StampState.FACTORY, "killclaude_sites");
-        int[] old = state.boxes.getIntArray(site.id);
+        int[] old = state.boxes.getIntArray(site.ground());
         BlockPos o = site.origin;
         box = new int[] {b[0] + o.getX(), b[1] + o.getY(), b[2] + o.getZ(), b[3] + o.getX(), b[4] + o.getY(), b[5] + o.getZ()};
         if (old.length == 6) {
@@ -61,7 +61,7 @@ public final class SiteStamper {
         }
         box[1] = Math.max(box[1], level.getMinBuildHeight());
         box[4] = Math.min(box[4], level.getMaxBuildHeight() - 1);
-        state.boxes.putIntArray(site.id, box);
+        state.boxes.putIntArray(site.ground(), box);
         state.setDirty();
         for (int cx = box[0] >> 4; cx <= box[3] >> 4; cx++) {
             for (int cz = box[2] >> 4; cz <= box[5] >> 4; cz++) todo.add(new ChunkPos(cx, cz));
