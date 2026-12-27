@@ -29,6 +29,8 @@ public final class Setup {
     /** Dollars per million tokens for a model we have no price for, or null. */
     public @Nullable Double priceIn, priceOut;
     public double capRun = 1, capMonth = 10;
+    /** Claude has offered to show the host his study (docs/HUB.md §10), and got an answer. He asks once. */
+    public boolean asked;
 
     private static @Nullable Setup now;
 

@@ -10,15 +10,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Swings the Blade with the real keys for {@link com.killclaude.dev.PlaygroundSelfTest}: stands still for
- * two swings, holds the given movement keys for the third, and checks which way that one leaps.
+ * two swings, holds the given movement keys for the third, and checks which way that one leaps: nowhere with no keys held.
  */
 final class BladeRobot {
     private BladeRobot() {}
 
     /** Flat distance covered in {@link #WATCH} ticks: walking alone stays under this, walking and leaping passes it. */
     private static final double LEAP_LEAST = 1.3;
-    /** With no keys there is only the leap. */
-    private static final double LEAP_LEAST_STANDING = 0.6;
+    private static final double STANDING_MOST = 0.05;
     private static final int WATCH = 6;
 
     private static String doing;
@@ -48,12 +47,12 @@ final class BladeRobot {
     private static void check(LocalPlayer player, String keys) {
         Vec3 moved = player.position().subtract(from).multiply(1, 0, 1);
         double left = (keys.contains("a") ? 1 : 0) - (keys.contains("d") ? 1 : 0);
-        double forward = keys.isEmpty() ? 1 : (keys.contains("w") ? 1 : 0) - (keys.contains("s") ? 1 : 0);
+        double forward = (keys.contains("w") ? 1 : 0) - (keys.contains("s") ? 1 : 0);
         Vec3 wanted = HookMotion.wish(player.getYRot(), left, forward).normalize();
         double along = moved.dot(wanted);
         double off = Math.toDegrees(Math.acos(Math.min(1, along / Math.max(1.0e-6, moved.length()))));
-        boolean good = off < 10 && along > (keys.isEmpty() ? LEAP_LEAST_STANDING : LEAP_LEAST);
-        String line = String.format(Locale.ROOT, "[selftest] %s blade leap, keys '%s': %.2f blocks, %.0f degrees off", good ? "PASS" : "FAIL", keys, along, off);
+        boolean good = keys.isEmpty() ? moved.length() < STANDING_MOST : off < 10 && along > LEAP_LEAST;
+        String line = String.format(Locale.ROOT, "[selftest] %s blade leap, keys '%s': %.2f blocks, %.0f degrees off", good ? "PASS" : "FAIL", keys, moved.length(), off);
         if (good) KillClaude.LOGGER.info(line);
         else KillClaude.LOGGER.error(line);
     }
