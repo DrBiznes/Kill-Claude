@@ -14,6 +14,7 @@ import com.killclaude.ai.Referee;
 import com.killclaude.ai.Situation;
 import com.killclaude.ai.StandIn;
 import com.killclaude.ai.model.Money;
+import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
@@ -38,6 +39,7 @@ public final class ClaudeStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
+                StationButton.toggle("paid", "Real API calls", () -> Paid.allowed() ? "ON, costs money" : "OFF, free", ClaudeStation::paid),
                 StationButton.toggle("brain", "Who thinks", () -> Directors.mode().label(), player -> {
                     Directors.Mode[] all = Directors.Mode.values();
                     Directors.mode(all[(Directors.mode().ordinal() + 1) % all.length]);
@@ -58,15 +60,31 @@ public final class ClaudeStation extends BasicStation {
                 StationButton.action("facts", "What he knows", "cards, items", player -> show(player, Facts.page())));
     }
 
+    /** Off at every start. Only the host, because it is their money. */
+    private static void paid(ServerPlayer player) {
+        if (!player.server.isSingleplayerOwner(player.getGameProfile())) {
+            player.sendSystemMessage(Component.translatable("killclaude.study.host_only"));
+            return;
+        }
+        Paid.allow(!Paid.allowed());
+        if (!Paid.allowed()) {
+            player.sendSystemMessage(Component.literal("Real API calls are off. Nothing in the playground costs money."));
+            return;
+        }
+        Directors.mode(Directors.Mode.PAGE);
+        player.sendSystemMessage(Component.literal(Directors.real() ? "Real API calls are ON until you switch them off or leave this world. He thinks for real from the next run on."
+                : "Real API calls are allowed until you leave this world, but he is still off or has no key: Options > Claude."));
+    }
+
     /** One question to whoever is chosen, with a real or a pretend connection. A real one costs a little. */
     private static void hello(ServerPlayer player) {
         ModelBrain brain = switch (Directors.mode()) {
             case PRETEND -> Pretend.brain();
-            case PAGE -> Setup.get().on && Setup.get().complete() ? ModelBrain.host() : null;
+            case PAGE -> Directors.real() ? ModelBrain.host() : null;
             default -> null;
         };
         if (brain == null) {
-            player.sendSystemMessage(Component.literal("Who thinks: choose the pretend Claude, or put in a key under Options > Claude and switch him on."));
+            player.sendSystemMessage(Component.literal("Who thinks: choose the pretend Claude, or switch on Real API calls here and the real one, with a key, under Options > Claude."));
             return;
         }
         long start = System.nanoTime();
@@ -78,7 +96,7 @@ public final class ClaudeStation extends BasicStation {
     }
 
     private static void run(ServerPlayer player) {
-        if (Directors.mode() == Directors.Mode.OFF || Directors.mode() == Directors.Mode.PAGE && !Setup.get().on) Directors.mode(Directors.Mode.STAND_IN);
+        if (Directors.mode() == Directors.Mode.OFF) Directors.mode(Directors.Mode.STAND_IN);
         Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), "terraces", null, null);
         if (problem != null) player.sendSystemMessage(problem);
     }

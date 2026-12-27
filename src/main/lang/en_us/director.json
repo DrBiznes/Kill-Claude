@@ -187,6 +187,7 @@
   "killclaude.claude.problem.key": "the key is missing or wrong.",
   "killclaude.claude.problem.bill": "the account has no money left, or its own limit is reached.",
   "killclaude.claude.problem.cap": "your cap in the Claude options is reached.",
+  "killclaude.claude.problem.playground": "real API calls are off in the playground. The CLAUDE board switches them on.",
   "killclaude.claude.problem.limit": "too many requests for this account right now.",
   "killclaude.claude.problem.overloaded": "the provider is overloaded or has trouble.",
   "killclaude.claude.problem.declined": "the model declined to answer.",
