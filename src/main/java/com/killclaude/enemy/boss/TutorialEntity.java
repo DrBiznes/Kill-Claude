@@ -119,6 +119,8 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     /** Crates that are stuck somewhere come back after this long. */
     private static final int CRATE_TICKS = 700;
     private static final double PLATE = 1.6, GUST = 1.2;
+    /** Speed for each block of the way: air drag leaves about ten times this before the way down, so 0.1 would be all of it. */
+    private static final double GUST_CARRY = 0.065;
     private static final int KEEPER_OUT = 100, HELLO = 110, DONE = 130;
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
@@ -296,12 +298,14 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             this.peaks.put(id, player.onGround() ? y : peak);
             for (Vec3 gust : arena().gusts()) {
                 if (Math.hypot(player.getX() - gust.x, player.getZ() - gust.z) > GUST || y > floor + 1 || y < floor - 1) continue;
-                player.setDeltaMovement(player.getDeltaMovement().multiply(0.4, 0, 0.4).add(0, 1.25, 0));
+                // Most of the way to it, wherever it stands. The rest is steering.
+                Vec3 way = position().subtract(player.position()).multiply(1, 0, 1);
+                player.setDeltaMovement(way.scale(Math.min(1, 12 / Math.max(way.length(), 0.01)) * GUST_CARRY).add(0, 1.25, 0));
                 player.hurtMarked = true;
                 player.resetFallDistance();
                 level().playSound(null, player.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1f, 0.8f);
             }
-            boolean over = Math.hypot(player.getX() - getX(), player.getZ() - getZ()) <= 2;
+            boolean over = Math.hypot(player.getX() - getX(), player.getZ() - getZ()) <= 2.4;
             if (over && y > floor + HEAD - 1) player.resetFallDistance();
             if (!over || y >= before - 0.05 || peak < floor + HEAD + 0.6 || y > floor + HEAD + 0.6 || before < floor + HEAD - 0.6) continue;
             this.peaks.put(id, y);
@@ -411,8 +415,9 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         double left = to.length();
         if (left < 0.01) return;
         turnTo(yawOf(to.x, to.z), 8);
-        if (left < 3.2) return;
         boolean above = player.getY() > arena().centre().y + 3;
+        // Somebody in the air over the floor: it stops and looks up, so they can aim at it.
+        if (left < 3.2 || above && !player.onGround()) return;
         if (above && left < PIER_STOP + 1.5) return;
         step(Posts.skirt(position(), to.scale(1 / left), arena().piers(), PIER_STOP).scale(Math.min(WALK[round() - 1], left - 3)));
     }
