@@ -26,6 +26,9 @@ How to write a level is in [../ROOM_KIT.md](../ROOM_KIT.md). What a layer must c
 The terrain agent **reserves, and does not build.** Open, level ground is left for every building, with the height and direction the builder needs. **Ask the
 builders for their sizes before shaping**, and push the site list early: others can start as soon as it exists, long before the trees do.
 
+**Lessons from the first one** are in `layers/onboarding/TERRAIN.md` §7 (arrives with PR 16): agree sizes first, overlapping terraces rather than noise hills, few rock colours in wide beds, and
+many quick views while shaping.
+
 **The site list lives in code,** not in prose. One entry per place: id, position of its middle, floor height, radius, which way it faces, how much is free
 above and below. For chests also how hard it is to reach. If a place moves, the entry changes and every builder follows.
 
