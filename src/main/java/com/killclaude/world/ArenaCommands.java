@@ -10,6 +10,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.director.LootRolls;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.run.kits.StartingSet;
@@ -122,13 +123,15 @@ final class ArenaCommands {
                                                 .createItemStack(IntegerArgumentType.getInteger(ctx, "count"), false)))))));
     }
 
-    /** The weapon half of a chest: one weapon (with bullets if it is a gun) and one supply. */
+    /** One roll of everything at a grade: a weapon (with bullets if it is a gun), a passive, an accessory and a supply. */
     private static List<ItemStack> weaponLoot(ServerPlayer player, int tier) {
         List<ItemStack> out = new ArrayList<>();
         ItemStack weapon = WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get();
         out.add(weapon);
         if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
-        out.add(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.SUPPLIES).stack().get());
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY, LootRolls.Kind.CONSUMABLE}) {
+            out.add(LootRolls.one(player, kind, tier, player.getRandom().nextLong()));
+        }
         return out;
     }
 
