@@ -13,6 +13,7 @@ import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.study.Study;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -145,6 +146,7 @@ public final class Hub {
         LandWalk.init(bus);
         HubShows.init(modBus);
         TrainingGround.init(bus);
+        Study.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
         // The hubs have real biomes, and real biomes come with sheep.
@@ -401,6 +403,10 @@ public final class Hub {
         }
         if (gateOpen(player.server)) {
             speak(player, claude, Component.translatable("killclaude.hub.gate.open"));
+            return;
+        }
+        if (step == 0 && Study.offer(player)) {
+            speak(player, claude, Component.translatable("killclaude.study.offer.said"));
             return;
         }
         if (step < 2) {

@@ -2,7 +2,7 @@
 
 For whoever adds something that outlives a run: unlocked music, subagents, unlocks, achievements, the bestiary, records. The code is `meta`. Why it is one profile, and not one store for each feature: [TECH_ARCHITECTURE](../TECH_ARCHITECTURE.md) §8b.
 
-**Status:** built, with two parts: worlds, and finished branches. **Real runs don't count yet:** that waits for run saving to be connected (see the end).
+**Status:** built, with two parts: worlds, and finished branches. Real runs count.
 
 ## Add your part
 
@@ -57,12 +57,16 @@ The ids of the branches a player has ever finished, for the hub's monument. `Bra
 
 - **Finished** means that its wool was taken, for everyone in the party then and those whose connection had dropped. It stays finished when the run is lost.
 
-## Still to do: real runs
+## Real runs
 
-Agreed with run saving (2026-12-27): a class in `meta` looks at `RunManager.current()` once a second and reads `run.id()`, `map()`, `party()`, `away()`, `outcome()` and `counts()`, which is false for practice. Outcome `LEFT` is neither won nor lost. A branch counts once `run.isDone(id)` says so.
+`meta/RunWatch` looks at `RunManager.current()` once a second. It reads and never changes the run. Practice doesn't count (`run.counts()`). A run that was left ends as `LEFT`, which is neither won nor lost, and going on with it has the same `run.id()`.
+
+- Time goes into the profile every ten seconds and at the end of a run. Closing the host's game in the middle loses up to ten seconds.
+- The profile remembers only the last run in each world. Whoever plays another one there in between, at a friend's, gets a second visit when they go on with the first.
 
 ## Trying it
 
 - **Playground:** the board YOUR PROGRESS in the street of new things. Alone: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=progress`.
 - **Two real games:** `scripts/cloud-client.sh runProfileHost` and `scripts/cloud-client.sh runProfileGuest`, side by side. The guest earns something at the host's, leaves, opens their own game and must still have it. Look for `[profiletest]` lines in both logs.
+- **Real runs:** `runRunSelfTest -Psave` leaves a run five times, wins it, loses one and gives one up, and checks the profile each time. With `-Pguest` and `runRunGuest`, for both players.
 - **Game tests:** `dev/ProfileGameTests`, about lost connections, damaged files, newer builds and nonsense from a guest.

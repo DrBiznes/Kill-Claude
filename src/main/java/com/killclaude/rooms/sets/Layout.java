@@ -19,10 +19,10 @@ import org.jetbrains.annotations.Nullable;
 /** One branch out of a {@link RoomSet}: which rooms, in which order, and how they stand. The same seed always gives the same. */
 public final class Layout {
     /** How far a layout may reach from its set's origin, to each side and up and down. */
-    static final int WIDE = 150, HIGH = 48;
+    static final int WIDE = 170, HIGH = 48;
     private static final Strength NONE = new Strength(0, 0);
     /** Rooms tried in a place before the whole layout starts over with other turns. */
-    private static final int PATIENCE = 400;
+    private static final int PATIENCE = 150, STARTS = 80;
 
     /** Which rooms a seed gives, without building any. */
     public record Plan(long seed, List<Room> fights, Room breather, Room boss) {
@@ -34,6 +34,11 @@ public final class Layout {
             }
             out.add(boss.id());
             return out;
+        }
+
+        /** The same way there, and another boss at its end. */
+        Plan with(Room boss) {
+            return new Plan(seed, fights, breather, boss);
         }
     }
 
@@ -90,7 +95,7 @@ public final class Layout {
             Random random = new Random(plan.seed ^ 0x5E7 ^ attempt * 7919L);
             tries = 0;
             if (place(rooms, 0, new Piece.Exit(new BlockPos(0, 1, 1), Direction.NORTH), random)) break;
-            if (attempt == 20) throw new IllegalStateException(set.id() + " seed " + plan.seed + " can't be laid out: " + plan.names());
+            if (attempt == STARTS) throw new IllegalStateException(set.id() + " seed " + plan.seed + " can't be laid out: " + plan.names() + ", never got past " + rooms.get(deepest).id);
         }
         placed.forEach(this::merge);
         Piece end = placed.getLast();
@@ -102,7 +107,7 @@ public final class Layout {
         });
     }
 
-    private int tries;
+    private int tries, deepest;
     private final List<Piece> placed = new ArrayList<>();
 
     private interface Writer {
@@ -122,8 +127,8 @@ public final class Layout {
 
     // ---- Joining ----------------------------------------------------------------------------------
 
-    /** What can stand between two rooms. */
-    private enum Joint { DIRECT, STRAIGHT, CORNER, UP, DOWN }
+    /** What can stand between two rooms. A bend is a corner that also gets past the side of a wide room. */
+    private enum Joint { DIRECT, STRAIGHT, CORNER, BEND, UP, DOWN }
 
     private Piece joint(Joint kind, int number) {
         Piece piece = piece("way_" + number, NONE, p -> {
@@ -138,6 +143,11 @@ public final class Layout {
                     Halls.corridor(s, 0, 0, 0, -8, 1);
                     Halls.corridor(s, -2, -6, 9, -6, 1);
                     p.end(9, 1, -6, Direction.EAST);
+                }
+                case BEND -> {
+                    Halls.corridor(s, 0, 0, 0, -8, 1);
+                    Halls.corridor(s, -2, -6, 20, -6, 1);
+                    p.end(20, 1, -6, Direction.EAST);
                 }
                 case UP -> {
                     Halls.passage(s, com.killclaude.rooms.sculpt.Sdf.box(-2, 1, -13, 2, 11, 0), 1);
@@ -164,14 +174,17 @@ public final class Layout {
     /** Finds a place for this room and all after it. Turns, mirrors and joints are tried in the seed's order until nothing overlaps. */
     private boolean place(List<Piece> rooms, int i, Piece.Exit from, Random random) {
         if (i == rooms.size()) return true;
+        deepest = Math.max(deepest, i);
         List<Joint> kinds = new ArrayList<>(i < 2 ? List.of(Joint.DIRECT) : List.of(Joint.values()));
         Collections.shuffle(kinds, random);
+        // Most rooms go straight through, so a branch would run off its plot without this.
+        if (i >= 2 && random.nextInt(3) == 0) Collections.swap(kinds, 0, kinds.indexOf(random.nextBoolean() ? Joint.CORNER : Joint.BEND));
         boolean flip = random.nextBoolean();
         for (Joint kind : kinds) {
             for (int m = 0; m < 4; m++) {
                 if (tries++ > PATIENCE) return false;
                 boolean mirror = flip ^ (m & 1) != 0, jointMirror = (m & 2) != 0 ^ flip;
-                if (kind != Joint.CORNER && m > 1) break;
+                if (kind != Joint.CORNER && kind != Joint.BEND && m > 1) break;
                 Piece.Exit at = from;
                 Piece between = null;
                 if (kind != Joint.DIRECT) {

@@ -118,6 +118,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return false;
     }
 
+    /** What the base controller loops while it isn't moving. */
+    protected RawAnimation restAnimation() {
+        return ANIM_IDLE;
+    }
+
     /** Server, once per executed AI tick, in every state except SPAWNING and DYING. */
     protected abstract void tickState(EnemyState state, int ticks);
 
@@ -478,7 +483,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     }
 
     private PlayState baseAnimation(AnimationState<KcEnemyEntity> state) {
-        return state.setAndContinue(usesMoveAnim() && state.isMoving() ? ANIM_MOVE : ANIM_IDLE);
+        return state.setAndContinue(usesMoveAnim() && state.isMoving() ? ANIM_MOVE : restAnimation());
     }
 
     private PlayState actionAnimation(AnimationState<KcEnemyEntity> state) {

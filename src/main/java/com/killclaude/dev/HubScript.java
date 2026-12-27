@@ -29,8 +29,17 @@ final class HubScript {
                     player.level().dimension().location()));
         }
         // The game's own hub, in both versions: there, and home by its own button.
-        for (String key : new String[] {"land_before", "land_after"}) {
+        for (String key : new String[] {"land_before", "land_after", "study", "study_example"}) {
             press(buttons, "hub/" + key, 600);
+            if (key.startsWith("study")) {
+                then(20, player -> {
+                    double off = player.position().distanceTo(HubLayout.LAND.world(com.killclaude.rooms.content.hub.HubStudy.ARRIVE));
+                    KillClaude.LOGGER.info("[selftest] {} {} leads to {} blocks from the foot of its stairs", off < 1 ? "ok" : "FAIL", key, Math.round(off));
+                    Playground.enter(player);
+                });
+                then(60, player -> KillClaude.LOGGER.info("[selftest] {} back from the study", Playground.isPlayground(player.level()) ? "ok" : "FAIL"));
+                continue;
+            }
             inHub(HubLayout.LAND.dimension(key.equals("land_after")), key);
             then(60, player -> {
                 KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", Math.abs(player.getZ() - 84.5) < 3 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));

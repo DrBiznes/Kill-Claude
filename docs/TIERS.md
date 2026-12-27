@@ -33,7 +33,7 @@ A tier says **how much an item changes the way you play**. It is not a damage mu
 - **Why not Minecraft's colours:** its yellow and light purple sit close to our orange and purple, and those mean danger (COMBAT §1).
 - **Starting weapons are Common,** all four. None is a better start than another.
 
-**Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, the moves (Slam, Wall Kick, Leap) and branch tools.
+**Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. **Slam, Wall Kick and Leap become passive items with a tier** (**Decided**, COMBAT §2.5); which tier is being settled.
 You use them up, or everybody gets them. Their names are white and they are drawn by weight (§3).
 
 **Cursed** is not a fifth tier. It is a mark in dark red for a strong effect with a price. Only Claude's deals give it, no chest ever does.
@@ -178,7 +178,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | Armour | **Chainmail** | **Iron**, Sandbox Set | Diamond, Overclocked Set, Legacy Set |
 
 **No tier:** **Scrolls of Pulse, Interrupt and Blink**, *Snapshot*; **Hard Reset**, *Rate Limiter*; **Hotfix**, **Patch**, Rollback, Hot Reload, **Golden Apple**; **Heart Piece**, **Heart Container**;
-Slam, Wall Kick, Leap; **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
+**Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
 
 **What moved, and why**
 - **Chakram to Common:** it is a starting weapon, like the Blade and the Spark Wand.
@@ -228,7 +228,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 - **Why:** the plain jump stays nice to use, the bhop becomes something to find, and Leap is the long jump again.
 - **It also helps levels.** Ordinary gaps can be built for the single jump. Secrets still have to hold against the bhop, so ROOMS §2d keeps its 17.
 - **The price:** a Rare passive turns up in few runs. So it also gets a playground button, and it is the first thing to put in an early challenge as an unlock.
-- **Leap, Wall Kick and Slam** stay moves from the big chest: no tier, for the whole party. Each got better: Leap holds its speed and steers (20 blocks with a double jump), jumping as a Slam
+- **Leap, Wall Kick and Slam** become passive items (COMBAT §2.5). Each got better: Leap holds its speed and steers (20 blocks with a double jump), jumping as a Slam
   lands turns its height into speed, and a Wall Kick keeps your speed and gives the double jump back.
 
 ## 8. In code

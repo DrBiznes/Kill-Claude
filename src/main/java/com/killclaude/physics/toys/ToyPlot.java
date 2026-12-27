@@ -70,6 +70,7 @@ public final class ToyPlot extends BasicStation {
                 StationButton.action("stone", "Tip the stone", "lean on it", p -> at(p, BANK_X + 4, BANK, 17.5)),
                 StationButton.action("swing", "Swing", "W, then jump", p -> at(p, SWING_X + 0.5, SWING_Y, 15.5)),
                 StationButton.action("bang", "Bang", "crates fly", this::bang),
+                StationButton.action("crates", "Crates", "hit them", this::crates),
                 StationButton.action("targets", "Tokens", "to hit", p -> targets(p.serverLevel())),
                 StationButton.action("tool", "Tool Use", "grab + throw", p -> p.getInventory().add(new ItemStack(PhysicsModule.TOOL_USE.get()))),
                 StationButton.action("reset", "Reset", "all back", p -> reset(p.serverLevel())));
@@ -170,6 +171,12 @@ public final class ToyPlot extends BasicStation {
         } else if (near < WAKE && (here.isEmpty() || here.size() < made) && ++readyFor >= 3) {
             reset(level);
         }
+    }
+
+    /** In front of fresh crates, to try a weapon on them. */
+    private void crates(ServerPlayer player) {
+        reset(player.serverLevel());
+        at(player, 15.5, 0, 3.5);
     }
 
     private void bang(ServerPlayer player) {

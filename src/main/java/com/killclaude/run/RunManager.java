@@ -341,6 +341,7 @@ public final class RunManager {
         session = "kc_run_" + UUID.randomUUID();
         Run run = new Run(level, p.map, p.seed, hub, sites, p.dealt, keeps(p) ? file(server) : null, p.from);
         current = run;
+        run.tell(new RunEvent.Began(p.from != null));
         List<ServerPlayer> players = p.players.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).toList();
         java.util.function.Function<ServerPlayer, List<ItemStack>> kit = player -> (p.set != null ? p.set : Loadouts.get(player)).startingItems();
         int joined = 0;

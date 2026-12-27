@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -53,8 +54,6 @@ final class LandWalk {
     private static final int LOST = Homestead.SEA - 24;
     private static final double GONE = Homestead.CURRENT + 10;
     private static final long SLICE = 40_000_000;
-    /** Shorter than any chunk takes, long enough to begin one. */
-    private static final long ONE_CHUNK = 1_000_000;
     /** Ticks between two chunks of the version nobody stands in yet: while somebody is in the hub, and during a run. */
     private static final int IDLE_PACE = 3, RUN_PACE = 10;
 
@@ -109,13 +108,13 @@ final class LandWalk {
         if (RunManager.busy() && RunManager.current() == null) return;
         if (server.getPlayerCount() == 0 || server.getTickCount() % (RunManager.busy() ? RUN_PACE : IDLE_PACE) != 0) return;
         ServerLevel level = server.getLevel(HubLayout.LAND.dimension(next));
-        if (level != null && Levels.get(id(next)).isDone()) work(level, next, ONE_CHUNK);
+        if (level != null && Levels.get(id(next)).isDone()) work(level, next, SiteStamper::workQuietly);
     }
 
-    /** @param nanos about how long. @return true when that version stands */
-    private static boolean work(ServerLevel level, boolean after, long nanos) {
+    /** @return true when that version stands */
+    private static boolean work(ServerLevel level, boolean after, Predicate<SiteStamper> piece) {
         if (stands(after)) return true;
-        if (!WORK.computeIfAbsent(after, k -> new SiteStamper(level, Levels.get(id(after)).join())).work(nanos)) return false;
+        if (!piece.test(WORK.computeIfAbsent(after, k -> new SiteStamper(level, Levels.get(id(after)).join())))) return false;
         WORK.put(after, null);
         if (Playground.owns(level.getServer())) wayBack(level);
         return true;
@@ -128,7 +127,7 @@ final class LandWalk {
 
     /** For the game's own way in, which can't wait: whatever is still missing, at once. */
     static Site finish(ServerLevel level, boolean after) {
-        work(level, after, Long.MAX_VALUE);
+        work(level, after, stamper -> stamper.work(Long.MAX_VALUE));
         return Levels.get(id(after)).join();
     }
 
@@ -165,7 +164,7 @@ final class LandWalk {
             CompletableFuture<Site> plan = Levels.get(id(after));
             ServerLevel level = server.getLevel(HubLayout.LAND.dimension(after));
             if (level == null || !plan.isDone()) continue;
-            if (!work(level, after, SLICE)) continue;
+            if (!work(level, after, stamper -> stamper.work(SLICE))) continue;
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                 if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, HubLayout.LAND, after);
             }
