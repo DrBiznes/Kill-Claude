@@ -150,7 +150,7 @@ def order_moves():
      'arm_left':{'rotation':bells(L,[(0,0,-40),(0,0,-65),(0,0,-95)])},'arm_right':{'rotation':bells(L,[(0,0,35),(0,0,60),(0,0,90)])},'pointer':{'rotation':bells(L,[(-30,0,0),(-50,0,0),(-60,0,0)])},**ding(L)}
     # STAND STILL: bent far forward, a hand over its eyes, the head going from side to side.
     look=[(0,(0,0,0)),(.4,(16,0,0),OUT),(.9,(16,24,0),S),(1.7,(16,-24,0),S),(2.5,(16,24,0),S),(3.1,(16,-14,0),S),(L,(16,-14,0))]
-    still={**to(L,.4,body=((-26,0,0),(0,-2,5)),arm_left=(136,0,-30),arm_right=(-48,0,-14)),'head':{'rotation':look},**ding(L)}
+    still={**to(L,.4,body=((-26,0,0),(0,-2,5)),arm_left=((140,0,-32),(4,13,-3)),arm_right=(-48,0,-14)),'head':{'rotation':look},**ding(L)}
     # GET BEHIND ME: the pointer goes back at the shoulder, further at every bell, and everything else aims forward.
     behind={'body':{'rotation':bells(L,[(-4,-16,0),(-7,-26,0),(-10,-36,0)]),'position':bells(L,[(0,0,1),(0,-1,3),(0,-2,5)])},'head':{'rotation':bells(L,[(2,16,0),(3,26,0),(4,36,0)])},
      'arm_right':{'rotation':bells(L,[(-60,42,10),(-78,58,12),(-98,72,14)])},'pointer':{'rotation':bells(L,[(7.9,-9.5,-27.6),(30.4,-1.9,-33.8),(52.1,8.4,-36.5)])},'arm_left':{'rotation':bells(L,[(58,0,4),(74,0,6),(92,0,8)])},
