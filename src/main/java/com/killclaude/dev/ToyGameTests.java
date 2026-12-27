@@ -2,6 +2,7 @@ package com.killclaude.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.keg.Kegs;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.Push;
@@ -88,6 +89,32 @@ public final class ToyGameTests {
             check(helper, a > 2, "the near crate moved only " + a);
             check(helper, b < 0.2 && c < 0.2 && d < 0.2, "something moved that shouldn't: " + b + " " + c + " " + d);
             check(helper, fastest[0] > 6 && fastest[0] < 22, "shot again and again, a crate reaches " + fastest[0]);
+            PhysicsRegistry.remove(level, owner);
+            load(level, at, false);
+            helper.succeed();
+        });
+    }
+
+    /** A powder keg throws a loose crate that stands beside it. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void kegMovesLooseThings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        String owner = "test/keg";
+        BlockPos at = PUSH.offset(0, 0, -64);
+        load(level, at, true);
+        // Whatever a failed run left behind is saved with the world.
+        SableBridge.removeInside(level, new net.minecraft.world.phys.AABB(at).inflate(30));
+        floor(level, at.offset(-8, -1, -8), at.offset(8, -1, 8), Blocks.STONE);
+        UUID crate = Toys.crate(level, at.offset(2, 0, 0), owner);
+        Vec3[] home = new Vec3[1];
+        helper.runAtTickTime(20, () -> {
+            home[0] = SableBridge.position(level, crate);
+            Kegs.burst(level, Vec3.atCenterOf(at), null);
+        });
+        helper.runAtTickTime(60, () -> {
+            double moved = home[0].distanceTo(SableBridge.position(level, crate));
+            KillClaude.LOGGER.info("[toys] a keg moved a crate {} blocks", moved);
+            check(helper, moved > 1, "a keg moved the crate only " + moved);
             PhysicsRegistry.remove(level, owner);
             load(level, at, false);
             helper.succeed();
