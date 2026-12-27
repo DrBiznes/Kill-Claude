@@ -53,6 +53,8 @@ public final class RunSelfTest {
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
     private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
+    /** Every run on this map instead of the usual ones in turn. */
+    private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
@@ -160,7 +162,7 @@ public final class RunSelfTest {
             if (SHOW) wools();
             for (int i = 0; LAPS == 0 && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
                 boolean building = i == 0 && Wings.buildings().contains(WING);
-                String map = building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
+                String map = !MAP.isEmpty() ? MAP : building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
                     if (building) {
