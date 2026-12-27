@@ -156,6 +156,13 @@ public final class MoveServer {
         KcNetwork.sendToPlayer(player, new MovesPayload(mask, jumps, tails));
     }
 
+    private static final java.util.List<java.util.function.Consumer<ServerPlayer>> SLAMS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Told whenever a Slam lands, with the player where they came down. Listen once, when the mod loads. */
+    public static void onSlam(java.util.function.Consumer<ServerPlayer> listener) {
+        SLAMS.add(listener);
+    }
+
     // ---- Input and landings -----------------------------------------------------------------
 
     static void onMove(MovePayload payload, ServerPlayer player) {
@@ -239,6 +246,7 @@ public final class MoveServer {
         ring(level, pos, radius);
         KitFx.particles(level, ParticleTypes.EXPLOSION, pos.add(0, 0.2, 0), 1, 0, 0);
         KitFx.sound(level, pos, h >= 6 ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, 1.0f, 1.0f);
+        SLAMS.forEach(listener -> listener.accept(player));
     }
 
     private static void leapLand(ServerPlayer player) {

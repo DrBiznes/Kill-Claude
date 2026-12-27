@@ -117,6 +117,9 @@ public final class Site {
         }
     }
 
+    /** A cracked lid in the ground: only a Slam breaks it, and it is whole again next run ({@link Lids}). */
+    public record Lid(String id, List<BlockPos> cells) {}
+
     public enum ShrineKind {
         /** Starts a fight that pays Tokens. Once. */
         COMBAT,
@@ -285,6 +288,7 @@ public final class Site {
     public final List<Chest> chests = new ArrayList<>();
     public final List<ChestSpot> chestSpots = new ArrayList<>();
     public final List<Secret> secrets = new ArrayList<>();
+    public final List<Lid> lids = new ArrayList<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     public final List<Goods> goods = new ArrayList<>();
@@ -452,6 +456,14 @@ public final class Site {
     /** Two or more for each move in every main area. The position is the empty block the chest stands in, with floor under it. */
     public Site secret(String id, int x, int y, int z, Direction facing, Move move) {
         secrets.add(new Secret(id, new BlockPos(x, y, z), facing, move));
+        return this;
+    }
+
+    /** What a Slam breaks, over a hollow. The blocks are the level's own; put them there first. */
+    public Site lid(String id, int x0, int y0, int z0, int x1, int y1, int z1) {
+        List<BlockPos> cells = new ArrayList<>();
+        BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1).forEach(p -> cells.add(p.immutable()));
+        lids.add(new Lid(id, List.copyOf(cells)));
         return this;
     }
 
