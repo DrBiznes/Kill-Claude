@@ -239,7 +239,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 
 | Weapon | Kind | Notes |
 |---|---|---|
-| **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving, rising slash. Blade set |
+| **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
 | **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
@@ -525,6 +525,25 @@ Items may scale it later ("Echo": the launch fires twice).
 **Hijacked-layer corruption.** Sometimes Tool Use hallucinates a call. The
 object you launch is swapped for another loose object in the room. That's rare, telegraphed with a
 glitch sound, and never used in a room where it could soft-lock the puzzle.
+
+### 2.7b Weapons on loose objects (Claude's call 2026-12-27, no person has tried it)
+
+Every weapon and spell a player uses pushes what is loose. It changes no damage. The numbers are in `combat/LooseHits`; a strength is mass times blocks per second, so
+a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs something big. What flies hurts by the rules above, in the name of whoever hit it.
+
+| What | Strength |
+|---|---|
+| A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
+| Blade: a swing, the spin, the rising slash | 4, 7, 5 |
+| Chakram | 3 a bounce |
+| Force Push | 14, more when charged |
+| Ember's splash, Full Stop's shockwave, Backprop, Pulse and Interrupt | 3, 8, 8, 8 |
+| Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
+| Ice wave | 2 a row; a crate in its way is thrown |
+| Black hole | Pulls light things in, then 12 |
+| Full Attention's beam | 2 a hit |
+
+A swing pushes the way you look, an explosion away from its middle and a little up. Walls protect. Moving platforms never budge.
 
 ### 2.8 Loot flow and synergies
 
