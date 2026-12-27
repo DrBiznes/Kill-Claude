@@ -2,7 +2,6 @@ package com.killclaude.world;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.combat.gun.GunKit;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -235,16 +234,10 @@ public final class ArenaSession {
         player.inventoryMenu.broadcastChanges();
     }
 
-    /** Hotbar items in order from slot 1; bullets and overflow go to the main inventory. Selects slot 1. */
+    /** Hotbar items in order from slot 1; ammo and passives go to the pack (PackRules), as does what doesn't fit. Selects slot 1. */
     public static void giveKit(ServerPlayer player, List<ItemStack> kit) {
         Inventory inv = player.getInventory();
-        int slot = 0, bag = Inventory.getSelectionSize();
-        for (ItemStack stack : kit) {
-            if (stack.isEmpty()) continue;
-            if (GunKit.isBullet(stack) && bag < inv.items.size()) inv.setItem(bag++, stack.copy());
-            else if (slot < Inventory.getSelectionSize()) inv.setItem(slot++, stack.copy());
-            else inv.placeItemBackInInventory(stack.copy());
-        }
+        for (ItemStack stack : kit) if (!stack.isEmpty()) inv.placeItemBackInInventory(stack.copy());
         inv.selected = 0;
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         player.inventoryMenu.broadcastChanges();

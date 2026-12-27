@@ -47,12 +47,15 @@ public final class HubClient {
 
     private static final Map<String, ResourceLocation> SKINS = new HashMap<>();
 
-    private static ResourceLocation skin(String name) {
+    /** How far down somebody goes who sits on the ground, in blocks. */
+    public static final double SEAT = 0.6;
+
+    public static ResourceLocation skin(String name) {
         return SKINS.computeIfAbsent(name, n -> KcIds.id("textures/entity/claude/" + n + ".png"));
     }
 
-    private abstract static class Person<T extends Mob> extends HumanoidMobRenderer<T, PlayerModel<T>> {
-        Person(EntityRendererProvider.Context ctx) {
+    public abstract static class Person<T extends Mob> extends HumanoidMobRenderer<T, PlayerModel<T>> {
+        protected Person(EntityRendererProvider.Context ctx) {
             super(ctx, new Body<>(ctx), 0.5f);
         }
 
@@ -66,6 +69,7 @@ public final class HubClient {
         protected void scale(T entity, PoseStack pose, float partialTick) {
             // A player's size.
             pose.scale(0.9375f, 0.9375f, 0.9375f);
+            if (entity instanceof ClaudeEntity claude && claude.sits()) pose.translate(0, SEAT / 0.9375, 0);
         }
     }
 
@@ -76,6 +80,7 @@ public final class HubClient {
 
         @Override
         public void setupAnim(T entity, float swing, float swingAmount, float age, float headYaw, float headPitch) {
+            if (entity instanceof ClaudeEntity claude && claude.sits()) riding = true;
             super.setupAnim(entity, swing, swingAmount, age, headYaw, headPitch);
             boolean straw = entity instanceof PracticeDummy;
             if (!straw && !(entity instanceof ClaudeEntity claude && claude.stuck())) return;

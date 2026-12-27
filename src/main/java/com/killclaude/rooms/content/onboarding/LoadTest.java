@@ -74,7 +74,7 @@ public final class LoadTest {
         Halls.crate(site, s, "p1_a", -6, 1, 29);
         Halls.crate(site, s, "p1_b", 7, 1, 27);
         Halls.reset(site, s, "p1_", -12, 2, 31, Direction.EAST);
-        s.sign(4, 1, 22, Direction.NORTH, "killclaude.sign.plate", 4);
+        s.text(4, 1, 22, "killclaude.sign.plate", 4);
         Onb.desk(s, 9, 1, 39, Direction.NORTH);
         Onb.planter(s, -11, 1, 37, -8, 40);
         Props.lampPost(s, -9, 1, 34, 4);
@@ -97,7 +97,7 @@ public final class LoadTest {
         Halls.crate(site, s, "p2_c", 0, 1, 57);
         Halls.reset(site, s, "p2_", -13, 2, 62, Direction.EAST);
         site.route(0, 1, 66, 0, 4, 70);
-        s.sign(4, 1, 55, Direction.NORTH, "killclaude.sign.step", 4);
+        s.text(4, 1, 55, "killclaude.sign.step", 4);
         site.supply("step", 10, 4, 77, Direction.WEST, SupplyKind.MONEY);
         Props.barrels(s, -11, 4, 78, Direction.EAST);
         Props.barrels(s, 6, 4, 78, Direction.EAST);
@@ -130,7 +130,7 @@ public final class LoadTest {
         Halls.crate(site, s, "p3_c", 8, 4, 98);
         Halls.reset(site, s, "p3_", -14, 5, 98, Direction.EAST);
         Halls.plate(site, s, "ferry_plate", 0, 4, 125, live -> live.openDoor("ferry_out"));
-        s.sign(4, 4, 94, Direction.NORTH, "killclaude.sign.ferry", 4);
+        s.text(4, 4, 94, "killclaude.sign.ferry", 4);
         site.supply("ferry", 11, 4, 127, Direction.WEST, SupplyKind.MONEY);
         site.pits.add(box(-20, -30, 88, 20, -1, 134));
         // Mooring posts along the quay, and a boat nobody has asked for in years.
@@ -180,7 +180,7 @@ public final class LoadTest {
         Halls.crate(site, s, "p4_d", -14, 4, 160);
         Halls.crate(site, s, "p4_e", 12, 4, 163);
         Halls.reset(site, s, "p4_", -20, 5, 156, Direction.EAST);
-        s.sign(4, 4, 144, Direction.NORTH, "killclaude.sign.exam_plates", 4);
+        s.text(4, 4, 144, "killclaude.sign.exam_plates", 4);
         List<Site.Spawn> spawns = List.of(ground(-16, 4, 166), ground(16, 4, 168), ground(-8, 4, 162), ground(9, 4, 164), ground(14, 9, 176), air(-10, 12, 165), air(12, 13, 160));
         site.fights.add(new Site.Fight("exam", box(-19, 2, 145, 19, 10, 170), List.of(), List.of(), spawns, 12, 3, false, null, null));
         site.supply("exam", 16, 9, 177, Direction.WEST, SupplyKind.MONEY);
