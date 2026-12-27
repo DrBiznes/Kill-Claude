@@ -128,7 +128,7 @@ corner; check at narrow GUI widths that it doesn't collide with a full strip.
 
 ## 3. Minimap (not built)
 
-**Decided** (james, 2026-12-27): the mod **Diorama** as a minimap. No world map, and underground a view with the roof taken off. After playtest two (ROADMAP §3).
+**Decided** (james, 2026-12-27): the mod **Diorama** as a minimap. No world map, and underground a view with the roof taken off. Being added now (ROADMAP §2).
 What follows was read from its code. **Nobody has run it with our mod yet.**
 
 - **The mod:** MIT licence, 0.16.0 has a build for NeoForge 1.21.1, about 2 MB, client only.

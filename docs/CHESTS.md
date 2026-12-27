@@ -132,7 +132,7 @@ Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textu
 1. The block entity, per-player state and packets, with stand-ins. Today's three sizes play as before.
 2. The presentation of §4, for one item, several, a stack. Sounds.
 3. Weapon and medical chests, dealing, prices, the 200-seed print-out.
-4. Secrets: `secret(...)` and dealing by move. The spots themselves come from the level thread of ROADMAP §3, so agree on that one call first.
+4. Secrets: `secret(...)` and dealing by move. The spots themselves come from the layer 1 thread (dev/BIG_ROUND §2), so agree on that one call first.
 5. Models as they arrive, supply chest and big chest last.
 
 **Playground:** a row with every kind, free to open and a button that refills it; buttons for "one item", "four items", "a stack", "a Legendary" and "full inventory"; a button that shows

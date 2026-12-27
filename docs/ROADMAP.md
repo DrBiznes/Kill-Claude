@@ -20,13 +20,13 @@ that the ai director actually does some cool stuff so consider that in the branc
 | The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | Being built, §2 |
 | | The double jump may make the other moves pointless. **Split** into a simple one for everyone and the Rare item Tail Call (**Decided**) | Built, no person has played it (TIERS §7) |
 | | A branch is always at the same place on the map. More of that should be random | §5 |
-| | More kinds of enemies | §3, step 4 |
+| | More kinds of enemies | §3 |
 
-**Leave weapon damage alone** (**Decided**): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test.
+**Leave weapon damage alone** (**Decided**): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test, or james says so while balancing in the playground (§3).
 
 **Playtest one** (2026-12-27) led to all of this build: one new map, prettier branches, a boss for each, paid chests, new magic, a better Hookshot, the faster double jump and the total conversion.
 
-## 2. Now: finishing what the playtest started
+## 2. Now: finish what is open
 
 **Everything is combined in PR 16,** branch `claude/project-thread-d92x34`. It is a whole run on The Terraces, from the starting sets to the finale ([the brief](layers/onboarding/README.md)).
 
@@ -39,17 +39,21 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **No person has played** what came in after the playtest: The Tutorial, the canteen, tiers, items on the body, the split double jump, playground v2.
 
-**Still running.** All but the director end in PR 16.
+**What runs now.** The big round waits for all of it (**Decided**, james, 2026-12-27: "when thats stuff all finished we can start a new round of orchestration"). It ends in PR 16.
 
 | Work | Thread |
 |---|---|
+| **Multiplayer:** the invite lobby, finished (PR 10) | Explore multiplayer invites with e4mc |
+| **Total conversion:** menu, save, everything that still shows Minecraft (PR 7) | Convert mod to total conversion |
+| **The hub worlds:** one place in two states (STORY §6). No longer paused | Build the two hub worlds |
+| **The minimap,** from the mod Diorama ([HUD_AND_UI.md](HUD_AND_UI.md) §3) | Add the Diorama minimap |
+| **The new UI:** HUD, token, buttons, inventory. The direction is approved and the rest is left to us (**Decided**) | Redesign the game's UI |
 | **A chairlift of our own,** a rope with a seat that moves along it | Build a custom chairlift |
-| **The new UI:** HUD, token, buttons, inventory. The direction is approved and the rest is left to us (**Decided**, james, 2026-12-27) | Redesign the game's UI |
 | **Item falloff:** how much each further copy of an item adds | Set item tiers and rarities |
 | **The finale's bell,** a fix | |
-| **The live AI director,** its design and harness | Design the live AI director |
+| **The live AI director:** his design, and the first part, what he knows about a run | Design the live AI director |
 
-**Paused by james** (2026-12-27): the hub worlds, on `claude/project-thread-t4zze3`. Only james resumes them. They come up again in §3, step 1.
+Menu, hub and lobby belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
 
 **Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
 
@@ -68,60 +72,34 @@ Nothing has touched `main` so far, so the parts can still be merged one at a tim
 
 ## 3. Next: the big round
 
-It starts when §2 is finished (james: "lets wait for that stuff to finish"). The order after step 1 is Claude's call.
+james's order (**Decided**, 2026-12-27): new weapons and items first, which they balance in the playground, while new layers, branches and layer 1 revisions are built the whole time. New enemies get a
+thread, and Blockbench one on their PC. **Who builds what, what it waits for and who merges: [dev/BIG_ROUND.md](dev/BIG_ROUND.md).**
 
-1. **Finish these three before any new world** (**Decided**, james, 2026-12-27: "don't forget about them"):
-
-   | Finish | Where it is |
-   |---|---|
-   | **Multiplayer:** the invite lobby | PR 10 |
-   | **Total conversion:** menu, save, everything that still shows Minecraft | PR 7 |
-   | **Hub worlds:** one place in two states (STORY §6) | Paused. Draft on `claude/project-thread-t4zze3`, no PR yet |
-
-   They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
-2. **The clean-up** (**Proposed**, from the code review): one thread, once §2 and PR 16 are merged. Nobody else changes these files meanwhile.
+1. **The clean-up,** between now and the round (**Claude's call**, from the code review; james has been told). One thread, and nobody else changes code meanwhile, so it is kept short.
 
    | # | What | Then can start |
    |---|---|---|
    | 1 | Checks run on every pull request, the robot reports tick time, the Plateau and the Campus are deleted | |
-   | 2 | The robot, the tests and the game's text split by feature | |
-   | 3 | An enemy, a boss and a branch are each one entry in a list | Enemies |
-   | 4 | `LiveSite` split up | |
+   | 2 | The robot, the tests and the game's text split by feature | Weapons and items, building blocks |
+   | 3 | An enemy, a boss and a branch are each one entry in a list (ENEMIES job E1) | New enemies |
+   | 4 | `LiveSite` split up | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, and a run crosses two of them | The Sandbox |
 
-3. **The live AI director, playable on layer 1.** Before the second world, so that the world is made for him and not fitted to him afterwards. The design is in [AI_DIRECTOR.md](AI_DIRECTOR.md).
+2. **The round itself,** side by side.
 
-   | # | What | When |
-   |---|---|---|
-   | 1 | **He knows what is going on:** one description of the run and the players, live, built from the code's own lists | Now, beside everything else |
-   | 2 | **He talks and chooses:** lines, which branches open, the Pacer's settings, with a stand-in when there is no key | After 1 |
-   | 3 | **He does things you notice** in places that exist: the six branches, the chests, the finale | After clean-up part 4, because it needs `LiveSite` |
+   | What | Brief |
+   |---|---|
+   | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
+   | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
+   | **The live AI director on layer 1:** he knows, he talks and chooses, he does things you notice. james plays with him before The Sandbox's branches are finished | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
+   | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances | COMBAT §2.7, ROOMS §2d and §3b |
+   | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
+   | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
+   | **The second world, The Sandbox (desert)** (**Decided**), four branches, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
-   Then james plays with him, before the second world's branches are designed in detail.
-4. **Enemies** (**Decided** that we do it, james, 2026-12-27): about fifteen new enemies, each its own design, with tags that let fights swap them freely, and modifiers that fit all of them.
-   The plan, the jobs and the Blockbench queue are in [ENEMIES.md](ENEMIES.md). It touches none of the files of step 1, so it may run **beside** it, but never holds it up. Its first job (E1) is part 3 of the clean-up. It comes before
-   the second world, which needs it.
-5. **Tools, secrets and chests** (**Decided**, james, 2026-12-27). Three jobs. They may start beside step 1, and are done before the second world, because it is built on them.
-
-   | Job | Brief | Who |
-   |---|---|---|
-   | **Tools stay in their branch** | COMBAT §2.7, "What the change takes" | Small. With whoever has the Line of Sight branch |
-   | **Secrets** reached with Slam, Wall Kick and Leap: the checks first, then six or more spots on The Terraces | ROOMS §2d | One level thread |
-   | **The chest system:** own models, opening, own loot for everyone, medical and weapon chests, dealing the secret ones | [CHESTS.md](CHESTS.md) | One thread for all of it |
-
-6. **Our own building blocks, and the minimap** (**Decided** that we do both, james, 2026-12-27).
-
-   | Job | Brief | When |
-   |---|---|---|
-   | **Building blocks:** a black and yellow stripe, and a family of border and trim blocks | ROOM_KIT §2e | Any time from now. **Done before the second world is built,** so its builders have them |
-   | **The minimap,** from the mod Diorama. A minimap only, no world map, and a view without the roof underground | HUD_AND_UI §3 | After clean-up part 4, because every level has to say whether it has a roof. The speed test can be done sooner |
-
-7. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
-   Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
-   build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
-8. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
-9. **Unlocks and the logbook, more items and weapons.** These touch few level files, so they can run
-   beside 4 to 8.
+   Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world.
+3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+4. **Unlocks and the logbook,** any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
@@ -144,6 +122,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | Question | We assume meanwhile |
 |---|---|
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
+| **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes. It starts after The Sandbox stands |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

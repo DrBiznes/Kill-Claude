@@ -168,7 +168,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 
 | Job | What | Owns | After | Done when |
 |---|---|---|---|---|
-| **E1. The frame** | §2 in code: the list, tags, fights that ask for tags. `Battle` buys from the list, with §3's layers, cast and limits. Stand-in models. An empty `Modifier` with its hooks | `enemy/`, `director/Battle` | Playtest two; PRs 13 and 14 on `main` | The old fights play the same. A new enemy is one class and one entry, and turns up in old fights by its tags |
+| **E1. The frame** | §2 in code: the list, tags, fights that ask for tags. `Battle` buys from the list, with §3's layers, cast and limits. Stand-in models. An empty `Modifier` with its hooks | `enemy/`, `director/Battle` | It is part 3 of the clean-up (ROADMAP §3) | The old fights play the same. A new enemy is one class and one entry, and turns up in old fights by its tags |
 | **E2. Modifiers and statuses** | §5. Burn, shock, slow and echo in the damage pipeline for players **and** enemies. Crowns, by script | `enemy/mod`, `combat/status` | E1 | Every modifier on every enemy in a game test, without errors |
 | **E3. The simple ones** | Ping, Pop-up, Fork, Hallucination, with scripted models (§7) | Their classes, entries and art scripts | E1 | Rule 3 in §1 tried for each |
 | **E4. The strong ones** | Behaviour of Scraper, Linter, Uploader, Speculator, Legacy, on stand-ins | Their classes and entries | E1 | The same |
@@ -202,12 +202,11 @@ Today that thread is "Build custom bosses for layer 1", through its own worktree
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
-1. What playtest two says about models that exist.
-2. The remaining layer 1 bosses, as briefed in `BOSSES.md`: Dockhand, High Striker, Gardener, The Tutorial with its Keeper.
-3. Whatever the hubs need: Claude, and the Keepers who live there.
-4. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
-5. Enemies, batch A, then B, then C.
-6. The Sandbox: its bosses, then batch D.
+1. Fixes to models that exist. All layer 1 bosses and The Tutorial are done.
+2. Whatever the hubs need: Claude, and the Keepers who live there.
+3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
+4. Enemies, batch A, then B, then C.
+5. The Sandbox: its bosses, then batch D.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

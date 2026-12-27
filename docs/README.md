@@ -23,6 +23,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+| The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |

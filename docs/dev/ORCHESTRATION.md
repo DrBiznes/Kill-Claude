@@ -173,5 +173,5 @@ Decide:      anything else. Write down why
 - Start from [../ROADMAP.md](../ROADMAP.md) §3, take the first thing nobody is on, and keep to its §4 on what needs asking.
 - **Always leave something playable.** Before starting the next big thing, `main` or the open pull request must run from a button.
 - Work that can't go on without an answer: pick the option that is easiest to undo, note it in ROADMAP §5, go on.
-- Don't build three layers at once on a method that hasn't survived one. The second world starts when the director can be played on layer 1 (ROADMAP §3).
+- Don't build three layers at once on a method that hasn't survived one. The third starts when the second stands as one map (BIG_ROUND §2).
 - At the end of a stretch, update ROADMAP: what landed, what is next, what waits for james.
