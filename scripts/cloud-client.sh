@@ -8,11 +8,17 @@ cd "$(dirname "$0")/.."
 
 # A fresh game dir stops at Minecraft's "Welcome" screen, which the playground auto-join never gets past.
 # The other settings keep the software renderer usable. An existing options.txt is left alone.
-if [ ! -f run/options.txt ]; then
-    mkdir -p run
+# runRunSelfTest plays in a folder of its own, named after the seed (build.gradle).
+seed=100
+for arg in "$@"; do case "$arg" in -Pseed=*) seed="${arg#-Pseed=}" ;; esac; done
+dirs=(run)
+case " $* " in *runRunSelfTest*) dirs+=("build/selftest/$seed") ;; esac
+for dir in "${dirs[@]}"; do
+    [ -f "$dir/options.txt" ] && continue
+    mkdir -p "$dir"
     printf '%s\n' version:3955 onboardAccessibility:false narrator:0 menuBackgroundBlurriness:0 \
-        renderDistance:8 graphicsMode:0 pauseOnLostFocus:false tutorialStep:none > run/options.txt
-fi
+        renderDistance:8 graphicsMode:0 pauseOnLostFocus:false tutorialStep:none > "$dir/options.txt"
+done
 
 export ALSOFT_DRIVERS=null  # no sound card
 exec xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew "${@:-runPlayground}" --console=plain

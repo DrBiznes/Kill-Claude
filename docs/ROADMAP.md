@@ -11,12 +11,12 @@ something, updates it in the same pull request.
 
 | Liked | To change | Where it goes |
 |---|---|---|
-| The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | §2, fixes |
-| Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | §2, fixes |
+| The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | Built, PR 16 |
+| Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | Fixed, PR 16 |
 | The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | §2, jobs |
 | | The double jump may make the other moves pointless | §5 |
 | | A branch is always at the same place on the map. More of that should be random | §5 |
-| | More kinds of enemies | §3, step 2 |
+| | More kinds of enemies | §3, step 3 |
 
 **Leave weapon damage alone** (**Decided**): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test.
 
@@ -32,23 +32,21 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 |---|---|
 | The Terraces: land, branch entrances, Host Tower, shop, easter eggs, finale arena | PRs 16, 18, 21, 22 |
 | The six branches' new look | PR 20 |
-| The bosses of all six branches | PR 14 |
+| The bosses of all six branches, and The Tutorial | PR 14 |
 | Chests, money, shrines, difficulty; six reworked guns and real ammo | PRs 13, 8 |
 | Magic: three wands, two books, three scrolls. Ours; Iron's Spells is not added | PR 15 |
 | Double jump, Hookshot | PRs 17, 11 |
 | Monument and wool stands | PR 19 |
 | Menu in its two states, own save, invite lobby, story, docs | PRs 7, 10, 9, 12 |
 
-**Not in it:** The Tutorial, the finale's boss. Three waves stand in for it.
+**Since james began to play** PR 16 also has The Tutorial in the finale, a canteen that sells cheap food, and accessories that stack. They see these only in a newer build.
 
 **Now, from the playtest.** Fixes go into PR 16's branch. The jobs may take longer than the playtest.
 
 | | Work | Notes |
 |---|---|---|
-| Fix | Items that don't stack | The same item has to be the same stack, wherever it came from |
-| Fix | A cheap food shop in the main area | Prices in LOOT.md. Every later layer gets one too (ROOMS §2a) |
 | Job | **A chairlift of our own:** a rope with a seat that moves along it | james suggests taking the rope from Create Aeronautics, as MIT. **Read that repository's licence before copying a line:** code and art may differ, and we haven't confirmed it. Write ours if it doesn't allow it. No dependency on Create (TECH §1) |
-| Job | **Is the code ready for many agents?** A review of how blocks, moving parts and other custom pieces are made, then the clean-up it calls for. Easy to maintain, fast, and one clear way to add a block | **Before** the big round of §3. The chairlift is a good test of it |
+| Job | **Is the code ready for many agents?** Reviewed. The rules for adding features are in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3 | The clean-up it calls for is **Proposed**, §3 step 2 |
 | Job | **Tiers and rarity:** one system for weapons, spells, items and chests | Designed: [TIERS.md](TIERS.md). Its code changes (§8) are still to do, with the thread that owns the loot code. **Before** the big round, and before the chest system |
 
 **Paused by james** (2026-12-27): the hub worlds, on `claude/project-thread-t4zze3`. Only james resumes them. They come up again after the playtest (§3).
@@ -82,10 +80,20 @@ james wants larger orchestration and independent development from here. The orde
    | **Hub worlds:** one place in two states (STORY §6) | Paused. Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
-2. **Enemies** (**Decided** that we do it, james, 2026-12-27): about fifteen new enemies, each its own design, with tags that let fights swap them freely, and modifiers that fit all of them.
-   The plan, the jobs and the Blockbench queue are in [ENEMIES.md](ENEMIES.md). It touches none of the files of step 1, so it may run **beside** it, but never holds it up. It comes before
+2. **The clean-up** (**Proposed**, from the code review): one thread, once the playtest's feedback, the open threads and PR 16 are merged. Nobody else changes these files meanwhile.
+
+   | # | What | Then can start |
+   |---|---|---|
+   | 1 | Checks run on every pull request, the robot reports tick time, the Plateau and the Campus are deleted | |
+   | 2 | The robot, the tests and the game's text split by feature | |
+   | 3 | An enemy, a boss and a branch are each one entry in a list | Enemies |
+   | 4 | `LiveSite` split up | |
+   | 5 | A layer is one definition, and a run crosses two of them | The Sandbox |
+
+3. **Enemies** (**Decided** that we do it, james, 2026-12-27): about fifteen new enemies, each its own design, with tags that let fights swap them freely, and modifiers that fit all of them.
+   The plan, the jobs and the Blockbench queue are in [ENEMIES.md](ENEMIES.md). It touches none of the files of step 1, so it may run **beside** it, but never holds it up. With step 2, its first job (E1) is part 3 of the clean-up. It comes before
    the second world, which needs it.
-3. **Tools, secrets and chests** (**Decided**, james, 2026-12-27). Three jobs. They may start beside step 1, and are done before the second world, because it is built on them.
+4. **Tools, secrets and chests** (**Decided**, james, 2026-12-27). Three jobs. They may start beside step 1, and are done before the second world, because it is built on them.
 
    | Job | Brief | Who |
    |---|---|---|
@@ -93,12 +101,12 @@ james wants larger orchestration and independent development from here. The orde
    | **Secrets** reached with Slam, Wall Kick and Leap: the checks first, then six or more spots on The Terraces | ROOMS §2d | One level thread |
    | **The chest system:** own models, opening, own loot for everyone, medical and weapon chests, dealing the secret ones | [CHESTS.md](CHESTS.md) | One thread for all of it |
 
-4. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
+5. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
    Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
-5. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
-6. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
-   beside 2 to 5.
+6. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+7. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
+   beside 3 to 6.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
