@@ -187,7 +187,7 @@ final class LocatorBar {
         int colour = p.entry().downed() || p.kind() == Locator.Kind.GUARDIAN ? HudTuning.RED : p.kind() == Locator.Kind.TEAMMATE
                 ? HudTuning.TEAL : 0xFFFFFFFF;
         int x = cx - font.width(text) / 2;
-        int y = h - 35;
+        int y = h - 42; // clear of the icon it belongs to
         g.drawString(font, text, x + 1, y, 0xFF000000, false);
         g.drawString(font, text, x - 1, y, 0xFF000000, false);
         g.drawString(font, text, x, y + 1, 0xFF000000, false);
