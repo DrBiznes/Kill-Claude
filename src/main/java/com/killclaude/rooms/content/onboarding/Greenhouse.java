@@ -1,9 +1,6 @@
 package com.killclaude.rooms.content.onboarding;
 
-import static com.killclaude.rooms.level.Site.air;
-
 import com.killclaude.rooms.kit.Mix;
-import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.SupplyKind;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -13,25 +10,25 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
+import com.killclaude.rooms.style.WoolStand;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Greenhouse, a wing that stands on the layer's own ground (FIRST_PLAYABLE §3). Under the dome is a basin with
- * islands at different heights. Three valves raise the water, and each time it carries you to the next. On the middle
- * island grows a flower the size of a house (STORY §5e).
+ * The Greenhouse, a wing that stands on the layer's own ground (docs/layers/onboarding/BRANCHES.md §5a). Under the dome is a pond with a round
+ * garden in it, 28 across, where everything happens: {@link GardenerArena}. Beside it a flower the size of a house (STORY §5e)
+ * grows out of the pond and leans over the garden. Its leaves are the stairs to the wool.
  */
 final class Greenhouse {
-    private static final double OUTER = 27, BASIN = 19.9;
+    private static final double OUTER = 27, BASIN = 19.9, GARDEN = 14;
 
     private final Site site;
     private final Sculpt s;
-    /** The middle, the floor block outside, feet on the rim, the basin's lowest block, and the water it starts with. */
-    private final int x, z, floor, rim, bottom, water;
+    /** The middle, the floor block outside, feet on the rim, feet in the garden, the pond's lowest water, and feet in the flower. */
+    private final int x, z, floor, rim, garden, bottom, crown;
 
     private Greenhouse(Site site, Sculpt s, int x, int z, int floor) {
         this.site = site;
@@ -40,11 +37,12 @@ final class Greenhouse {
         this.z = z;
         this.floor = floor;
         this.rim = floor + 11;
-        this.bottom = floor - 8;
-        this.water = floor - 5;
+        this.garden = rim - 6;
+        this.bottom = garden - 4;
+        this.crown = garden + 19;
     }
 
-    /** Takes 31 blocks round (x, z), stairs west to x - 43, 13 down and 40 up. The door faces west. */
+    /** Takes 31 blocks round (x, z), stairs west to x - 43, 3 down and 40 up. The door faces west. */
     static void build(Site site, Sculpt s, int x, int z, int floor) {
         Look before = s.look;
         float depth = s.depth;
@@ -52,9 +50,10 @@ final class Greenhouse {
         s.depth = 0.2f;
         Greenhouse house = new Greenhouse(site, s, x, z, floor);
         house.shell();
-        site.mapInsides.add(Site.box(x - 27, floor - 9, z - 27, x + 27, floor + 38, z + 27));
+        site.mapInsides.add(Site.box(x - 27, floor - 1, z - 27, x + 27, floor + 38, z + 27));
         house.entrance();
-        house.basin();
+        house.pond();
+        house.garden();
         house.flower();
         house.rim();
         s.look = before;
@@ -82,10 +81,10 @@ final class Greenhouse {
         s.fill(ring(BASIN + 1, BASIN, rim - 1), s.look.rim);
         s.fill(ring(BASIN + 2, BASIN + 1, rim - 1), s.look.border);
         s.fill(Sdf.cylinder(cx, cz, BASIN, bottom - 1, bottom - 1), Mix.patches(Blocks.MOSS_BLOCK, 4, Blocks.PACKED_MUD, 3, Blocks.CLAY, 2));
-        // The basin's wall: mud brick with birch hoops at the heights the water will come to.
+        // The pond's wall: mud brick with birch hoops at the heights the water stands at and comes to.
         s.fill(Sdf.cylinder(cx, cz, BASIN + 1, bottom, rim - 2).cut(Sdf.cylinder(cx, cz, BASIN, bottom, rim - 2)), (bx, y, bz, seed, depth) -> {
             int v = y - floor;
-            if (v != 0 && v != 6 && v != 9) return (v < -2 ? Mix.patches(Blocks.MOSS_BLOCK, 2, Blocks.MUD_BRICKS, 3) : Mix.of(Blocks.MUD_BRICKS)).at(bx, y, bz, seed, depth);
+            if (v != garden - 1 - floor && v != garden + 3 - floor) return (y < garden - 2 ? Mix.patches(Blocks.MOSS_BLOCK, 2, Blocks.MUD_BRICKS, 3) : Mix.of(Blocks.MUD_BRICKS)).at(bx, y, bz, seed, depth);
             return Mix.unit(Mix.hash(seed, bx, y, bz)) < 0.2 ? s.look.light : Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState();
         });
 
@@ -135,53 +134,102 @@ final class Greenhouse {
         site.buildings.put("greenhouse", new Site.Building("greenhouse", List.of(Site.box(x - 25, bottom - 2, z - 26, x + 26, rim + 45, z + 26)),
                 Site.box(x0 + 12, rim - 2, z - 2, x0 + 15, rim + 2, z + 2)));
         site.labels.put("gate_greenhouse", new Vec3(x0 + 14.5, rim + 6, z + 0.5));
-        s.sign(x0 + 20, rim, z + 3, Direction.WEST, "killclaude.sign.greenhouse", 4);
     }
 
-    private void basin() {
-        water(s, bottom, water);
-        island(-10, 7, 3.6, floor - 4);
-        island(9, 8, 3.4, floor + 1);
-        island(8, -10, 3.8, floor + 7);
-        island(0, 0, 5.4, rim - 1);
-        valve("valve1", -10, 7, floor - 3, floor);
-        valve("valve2", 9, 8, floor + 2, floor + 6);
-        valve("valve3", 8, -10, floor + 8, floor + 9);
-        site.onSetup.add(this::refill);
-        // What the water will do, for the reachability check.
-        site.route(x - 9, floor - 3, z + 7, x + 8, floor + 2, z + 7).route(x + 8, floor + 2, z + 8, x + 7, floor + 8, z - 9).route(x + 7, floor + 8, z - 10, x + 3, rim, z + 3);
-        site.link(x + 3, rim, z + 3, x - 21, rim, z);
-        site.supply("greenhouse_low", x + 14, bottom, z - 2, Direction.WEST, SupplyKind.MONEY);
-        s.box(x + 13, bottom - 1, z - 4, x + 17, bottom - 1, z, Blocks.PACKED_MUD);
-        // A ladder out, from the bottom to the rim.
-        for (int y = bottom; y < rim; y++) {
-            s.set(x, y, z + 19, Campus.ladder(Direction.NORTH).setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, y <= water));
+    private void pond() {
+        for (int y = bottom; y < garden; y++) {
+            for (int px = x - 20; px <= x + 20; px++) {
+                for (int pz = z - 20; pz <= z + 20; pz++) if (away(px, pz) <= BASIN) s.set(px, y, pz, Blocks.WATER);
+            }
         }
-        // Lily pads and reeds would stop the water rising: what grows here grows under it.
+        // Ladders out, from the bottom to the rim.
+        for (int side : new int[] {-1, 1}) {
+            for (int y = bottom; y < rim; y++) {
+                s.set(x, y, z + side * 19, Campus.ladder(side > 0 ? Direction.NORTH : Direction.SOUTH).setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, y < garden));
+            }
+        }
+        site.supply("greenhouse_low", x - 12, bottom, z - 12, Direction.SOUTH, SupplyKind.MONEY);
         for (int px = x - 19; px <= x + 19; px++) {
             for (int pz = z - 19; pz <= z + 19; pz++) {
-                if (s.v.at(px, bottom, pz).is(Blocks.WATER) && s.v.isFull(px, bottom - 1, pz) && s.roll(px, 0, pz, 64) < 0.14) s.set(px, bottom, pz, Blocks.SEAGRASS);
+                if (away(px, pz) > GARDEN + 1 && away(px, pz) < BASIN - 1 && s.roll(px, 0, pz, 64) < 0.2 && (px != x - 12 || pz != z - 12)) s.set(px, bottom, pz, Blocks.SEAGRASS);
             }
         }
     }
 
-    /** The flower on the middle island: leaves for steps, and a crown where the branch's boss grows (docs/BOSSES.md). */
-    private void flower() {
-        double cx = x + 0.5, cz = z + 0.5;
-        int crown = rim + 13;
-        Props.giantFlower(s, x, rim, z, crown, 9.5, Blocks.PINK_CONCRETE, Blocks.CHERRY_PLANKS);
-        // One petal has fallen: that is the way in, over the two highest leaves.
-        for (int px = x - 13; px <= x + 13; px++) {
-            for (int pz = z - 13; pz <= z + 13; pz++) {
-                double r = Math.hypot(px - x, pz - z), a = Math.toDegrees(Math.atan2(pz - z, px - x)) + 360;
-                if (r > 4.2 && Math.abs(a - 315) < 23) s.clear(px, crown - 2, pz, px, crown + 4, pz);
+    private double away(int px, int pz) {
+        return Math.hypot(px - x, pz - z);
+    }
+
+    /** The round garden in the pond: a bed in the middle where the boss grows, six paths, grass, and the way in from the rim. */
+    private void garden() {
+        s.fill(Sdf.cylinder(x + 0.5, z + 0.5, GARDEN, bottom, garden - 2), Mix.patches(Blocks.MUD_BRICKS, 4, Blocks.PACKED_MUD, 2, Blocks.MOSS_BLOCK, 2));
+        for (int px = x - 14; px <= x + 14; px++) {
+            for (int pz = z - 14; pz <= z + 14; pz++) {
+                double r = away(px, pz), a = (Math.toDegrees(Math.atan2(pz - z, px - x)) + 360) % 60;
+                if (r > GARDEN) continue;
+                boolean path = r * Math.sin(Math.toRadians(Math.min(a, 60 - a))) < 1.1 || r > 6.4 && r < 7.6;
+                int y = garden - 1;
+                if (r > GARDEN - 1) s.set(px, y, pz, Math.floorMod(px * 3 + pz * 5, 11) == 0 ? s.look.light : Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState());
+                else if (r > GARDEN - 2) s.set(px, y, pz, s.look.rim);
+                else if (r < 3.2) s.set(px, y, pz, Mix.uniform(Blocks.ROOTED_DIRT, 3, Blocks.PODZOL, 1));
+                else if (r < 4.2) s.set(px, y, pz, Blocks.STRIPPED_BIRCH_WOOD);
+                else if (path) s.set(px, y, pz, s.look.floor);
+                else s.set(px, y, pz, Blocks.MOSS_BLOCK);
             }
         }
-        double[][] leaves = {{20, 1}, {90, 3}, {160, 5}, {230, 7}, {300, 9}, {330, 11}};
-        for (double[] l : leaves) Props.leaf(s, cx, cz, l[0], 1.2, 5.6, rim + (int) l[1]);
-        // The crown stays shut until the last water comes: a fast player can jump to the leaves from the rim.
-        GardenerArena.build(site, s, x, crown, z);
-        site.supply("greenhouse", x - 3, rim, z - 3, Direction.SOUTH);
+        // Down from the rim, five wide.
+        for (int i = 0; i < 5; i++) {
+            int px = x - 15 - i;
+            for (int w = -3; w <= 3; w++) {
+                boolean cheek = Math.abs(w) == 3;
+                s.box(px, bottom, z + w, px, garden - 1 + i, z + w, Blocks.MUD_BRICKS);
+                s.set(px, garden + i, z + w, cheek ? Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState() : Sculpt.stairs(Blocks.MUD_BRICK_STAIRS, Direction.WEST, false));
+            }
+        }
+        s.box(x - 21, garden, z - 3, x - 20, rim - 2, z + 3, Blocks.MUD_BRICKS);
+        s.box(x - 21, rim - 1, z - 2, x - 20, rim - 1, z + 2, s.look.floor);
+        GardenerArena.build(site, s, x, garden, z, BASIN, GARDEN, Site.box(x - 25, floor, z - 26, x + 26, rim + 30, z + 26), crown);
+        site.labels.put("garden", new Vec3(x - 15.5, rim + 3, z + 0.5));
+    }
+
+    /** Where the flower's stem is at a height: straight up out of the pond, then over towards the garden's middle. */
+    private double stem(double y) {
+        double t = Math.max(0, Math.min(1, (y - rim) / (crown - rim)));
+        return x + 0.5 + 17 - 5 * t * t * (3 - 2 * t);
+    }
+
+    /** The flower: leaves for steps, from the garden past the rim to its crown, where the wool is shut in a bud until the Gardener is free. */
+    private void flower() {
+        double cz = z + 0.5;
+        for (int y = bottom; y < crown; y++) {
+            double t = (y - bottom) / (double) (crown - bottom), thick = 1.5 + 1.3 * Math.pow(1 - t, 4) + 1.2 * Math.pow(t, 8);
+            s.fill(Sdf.cylinder(stem(y), cz + Math.cos(t * 7) * 0.7 * (1 - t), thick, y, y), Mix.uniform(Blocks.MOSS_BLOCK, 3, Blocks.GREEN_TERRACOTTA, 2));
+        }
+        int cx = x + 12;
+        Props.flowerCrown(s, cx, z, crown, 8, Blocks.PINK_CONCRETE, Blocks.CHERRY_PLANKS);
+        // One petal has fallen: that is the way in, over the two highest leaves.
+        for (int px = cx - 11; px <= cx + 11; px++) {
+            for (int pz = z - 11; pz <= z + 11; pz++) {
+                double r = Math.hypot(px - cx, pz - z), a = Math.toDegrees(Math.atan2(pz - z, px - cx)) + 360;
+                if (r > 4.2 && Math.abs(a - 290) < 23) s.clear(px, crown - 2, pz, px, crown + 4, pz);
+            }
+        }
+        int[] angles = {220, 285, 350, 55, 120, 185, 240, 275, 305};
+        for (int i = 0; i < angles.length; i++) Props.leaf(s, stem(garden + 1 + i * 2), cz, angles[i], 1.2, 5.6, garden + 1 + i * 2);
+        // With the Gardener free they light the way up.
+        site.stage("leaves_lit", o -> {
+            for (int i = 0; i < angles.length; i++) Props.leafRib(o, stem(garden + 1 + i * 2), cz, angles[i], 1.2, 5.6, garden + 1 + i * 2, Blocks.VERDANT_FROGLIGHT);
+        });
+
+        WoolStand.build(site, s, "greenhouse", cx, crown, z + 2, Direction.NORTH);
+        BlockPos wool = site.wools.get("greenhouse");
+        List<BlockPos> bud = new java.util.ArrayList<>();
+        for (BlockPos at : BlockPos.betweenClosed(wool.offset(-1, -1, -1), wool.offset(1, 1, 1))) {
+            if (!at.equals(wool) && s.v.isAir(at.getX(), at.getY(), at.getZ())) bud.add(at.immutable());
+        }
+        site.doors.put("bud", new Site.Door("bud", bud, Blocks.MAGENTA_CONCRETE.defaultBlockState(), true));
+        for (BlockPos at : bud) s.set(at.getX(), at.getY(), at.getZ(), Blocks.MAGENTA_CONCRETE);
+        site.supply("greenhouse", x - 22, rim, z - 3, Direction.EAST);
     }
 
     private void rim() {
@@ -199,82 +247,8 @@ final class Greenhouse {
             }
         }
         Onb.drips(s, x - 24, rim + 6, z - 24, x + 24, rim + 26, z + 24, 0.035);
-        List<Site.Spawn> spawns = List.of(air(x - 14, rim + 5, z - 8), air(x + 14, rim + 6, z + 4), air(x - 4, rim + 7, z - 15), air(x - 12, rim + 5, z + 10));
-        site.fights.add(new Site.Fight("greenhouse", Campus.NEVER, List.of(), List.of(), spawns, 9, 2, false, null, null));
-        site.camera("dome", x - 52, floor + 16, z + 36, x, rim + 4, z).camera("dome_in", x - 23, rim + 4, z + 3, x + 6, rim + 4, z - 2).camera("dome_low", x - 12, floor, z + 12, x + 8, floor + 6, z - 8)
-                .camera("dome_crown", x - 9, rim + 20, z + 10, x, rim + 12, z).camera("dome_wool", x + 0.5, rim + 15.2, z + 2, x + 0.5, rim + 15, z + 6).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
-    }
-
-    /** A stem of packed mud and roots with a garden on top. */
-    private void island(int dx, int dz, double r, int top) {
-        s.fill(Sdf.lathe(x + dx + 0.5, z + dz + 0.5, r + 1, bottom, top, y -> {
-            double t = (y - bottom) / (top + 1 - bottom);
-            return r * (0.55 + 0.45 * Math.pow(t, 4)) + 0.5 * Math.pow(1 - t, 6);
-        }), (bx, y, bz, seed, depth) -> y == top ? Blocks.MOSS_BLOCK.defaultBlockState() : y == top - 1 ? Blocks.ROOTED_DIRT.defaultBlockState()
-                : Mix.patches(Blocks.PACKED_MUD, 5, Blocks.MUDDY_MANGROVE_ROOTS, 2, Blocks.MOSS_BLOCK, 1).at(bx, y, bz, seed, depth));
-    }
-
-    /** Fills whatever is empty in the basin between two heights. */
-    private void water(Sculpt out, int y0, int y1) {
-        for (int y = y0; y <= y1; y++) {
-            for (int px = x - 20; px <= x + 20; px++) {
-                for (int pz = z - 20; pz <= z + 20; pz++) {
-                    if (Math.hypot(px - x, pz - z) <= BASIN && site.volume.isAir(px, y, pz)) out.set(px, y, pz, Blocks.WATER);
-                }
-            }
-        }
-    }
-
-    private void valve(String id, int dx, int dz, int feet, int level) {
-        int px = x + dx, pz = z + dz;
-        s.set(px, feet, pz, s.look.stand);
-        s.set(px, feet + 1, pz, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.WEST).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE,
-                net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-        s.box(px + 1, feet, pz, px + 1, feet + 2, pz, Blocks.WAXED_COPPER_BLOCK);
-        s.set(px + 1, feet + 3, pz, s.look.light);
-        site.interacts.add(new Site.Interact(id, new BlockPos(px, feet + 1, pz), (live, player) -> turn(live, id, level)));
-    }
-
-    /** One layer every half second, so you see it come. */
-    private void turn(LiveSite live, String id, int level) {
-        // Nothing noted yet: as it was built.
-        int from = live.facts().has("progress", "water") ? live.facts().count("progress", "water") : water;
-        if (level <= from) return;
-        live.facts().set("progress", "water", level);
-        live.sound(new BlockPos(x, rim, z), SoundEvents.BUCKET_EMPTY, 2f, 0.6f);
-        for (int y = from + 1; y <= level; y++) {
-            int layer = y;
-            live.after((y - from) * 10, () -> {
-                flood(live, layer);
-                if (layer % 2 == 0) live.sound(new BlockPos(x, layer, z), SoundEvents.BUCKET_EMPTY, 1.5f, 0.7f);
-            });
-        }
-        if (id.equals("valve3")) {
-            live.openDoor("crown");
-            live.after(30, () -> live.start("greenhouse"));
-        }
-    }
-
-    private void flood(LiveSite live, int layer) {
-        for (int px = x - 20; px <= x + 20; px++) {
-            for (int pz = z - 20; pz <= z + 20; pz++) {
-                BlockPos at = new BlockPos(px, layer, pz);
-                if (Math.hypot(px - x, pz - z) > BASIN) continue;
-                var there = live.site.authored(at);
-                if (there.is(Blocks.LADDER)) live.set(at, there.setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, true));
-                else if (there.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) live.set(at, Blocks.WATER.defaultBlockState());
-            }
-        }
-    }
-
-    /** The water as high as it was when the run was left. */
-    private void refill(LiveSite live) {
-        int level = live.facts().count("progress", "water");
-        if (level == floor + 9) {
-            // The last valve also calls the fight. Left before that was won: it can be turned again.
-            if (live.isCleared("greenhouse")) live.openDoor("crown");
-            else live.facts().set("progress", "water", level = floor + 6);
-        }
-        for (int y = water + 1; y <= level; y++) flood(live, y);
+        site.camera("dome", x - 52, floor + 16, z + 36, x, rim + 4, z).camera("dome_in", x - 22, rim + 3, z + 1, x + 4, garden + 4, z).camera("dome_garden", x - 9, garden + 5, z + 12, x + 3, garden + 1, z - 3)
+                .camera("dome_flower", x - 14, rim + 3, z + 15, x + 13, rim + 7, z).camera("dome_leaves", x + 6, crown - 5, z - 18, x + 13, crown - 4, z).camera("dome_wool", x + 12.5, crown + 2.2, z - 5, x + 12.5, crown + 1.5, z + 3)
+                .camera("dome_down", x + 4, crown + 3, z - 10, x - 2, garden, z + 2).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
     }
 }

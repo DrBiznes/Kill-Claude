@@ -9,9 +9,7 @@ import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.ProjectilePatterns;
-import com.killclaude.items.tool.HookTarget;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -42,29 +40,11 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animation.RawAnimation;
 
 /**
- * The Tutorial, layer 1's finale (docs/BOSSES.md §15). Rounds 1 and 2 repeat the lesson of a branch the party finished;
- * round 3 is everybody's first one, double jump and hit. It tells players how to dodge, then lies about it, then says nothing.
+ * The Tutorial, layer 1's finale (docs/BOSSES.md §15). In rounds 1 and 2 a boss the party freed comes to help and players bring it
+ * down with them; round 3 is theirs alone, double jump and hit. It tells players how to dodge, then lies about it, then says nothing.
  */
-public class TutorialEntity extends BossEntity implements HookTarget {
+public class TutorialEntity extends BossEntity {
     public static final double HP_PER_ROUND = 160;
-
-    /** What brings it down. Ordinals are synced. */
-    public enum Lesson {
-        SIGHT("line_of_sight"), POSTS("containment"), COUPLING("moving_parts"), CRATE("load_test"), FALL("drop_tower"), SPOUT("greenhouse"),
-        /** Round 3's own. */
-        LAMPS("");
-
-        private final String wing;
-
-        Lesson(String wing) {
-            this.wing = wing;
-        }
-
-        public static @Nullable Lesson of(String wing) {
-            for (Lesson lesson : values()) if (lesson != LAMPS && lesson.wing.equals(wing)) return lesson;
-            return null;
-        }
-    }
 
     enum Attack { STAMP, POINTER, QUESTIONS, CHARGE, ORDER, KEYS, SPIN }
 
@@ -96,23 +76,8 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         /** Middles of the four piers, at foot height: three across and five high. */
         List<Vec3> piers();
 
-        /** Where gusts blow upwards, for {@link Lesson#FALL}. */
-        List<Vec3> gusts();
-
-        /** The middle of the plate, for {@link Lesson#CRATE}. */
-        Vec3 plate();
-
-        /** The crates that are there now, for {@link Lesson#CRATE}. */
-        Map<String, Vec3> crates();
-
-        /** Brings the crates back to where they start. */
-        void dealCrates();
-
-        /** Puts up what a lesson needs on the floor, or takes it away. */
-        void show(Lesson lesson, boolean there);
-
-        /** One of the two valves is turned, or no longer. */
-        void valve(int valve, boolean turned);
+        /** Puts what a friend needs on the floor, or takes it away: rails, or a plate at {@code at}. */
+        void show(Friend friend, Vec3 at, boolean there);
 
         /** To everybody. */
         void say(Component line);
@@ -129,20 +94,13 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private static final double[] WALK = {0.15, 0.18, 0.21};
     /** Centre to centre, when it stands against a pier, and how far off one it can pass and still hit it. */
     private static final double PIER_STOP = 3.3, PIER_CATCH = 2.3;
-    /** Above the floor: its handle, the lamps, and the top of its head. */
-    private static final double HANDLE = 3.55, HEAD = 5.2;
+    /** Above the floor: the top of its head. */
+    private static final double HEAD = 5.2;
     /** Feet this high and off the ground: a single jump doesn't get there. */
     private static final double AIRBORNE = 1.5;
     /** What was fired or thrown up there still counts when it lands this much later. */
     private static final int AIRBORNE_GRACE = 12;
-    /** To each side of straight behind it: from there the coupling can be seen, so from there it can be hit. */
-    private static final float COUPLING_ARC = 80;
-    private static final int SIGHT_TICKS = 90, SPIN_TICKS = 170, SPOUT_TICKS = 160;
-    /** The first valve closes again after this long. */
-    private static final int VALVE_TICKS = 240;
-    /** Crates that are stuck somewhere come back after this long. */
-    private static final int CRATE_TICKS = 700;
-    private static final double PLATE = 1.6, GUST = 1.2;
+    private static final double GUST = 1.2;
     /** Speed for each block of the way: air drag leaves about ten times this before the way down, so 0.1 would be all of it. */
     private static final double GUST_CARRY = 0.065;
     private static final int ORDER_TELEGRAPH = 66, BELL = 22, ORDER_JUDGED = 7, KEYS_TELEGRAPH = 14, SPIN_TELEGRAPH = 20, SPIN_ATTACK = 110;
@@ -155,12 +113,9 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private static final int[] SPRAY = {0, 50, -50, 100, -100};
     /** Its own mark back in its face: this long it stands there, seeing stars. */
     private static final int DIZZY_TICKS = 60;
-    /** From this far behind it somebody can reach the handle. */
-    private static final double GRAB = 4.8;
     private static final int KEEPER_OUT = 100, HELLO = 110, DONE = 130;
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Byte> DATA_LESSON = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_LAMPS_OUT = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
 
     /** What its screen says: 0 nothing, an {@link Order} and one, or -1 for a screen that stays blank. */
@@ -169,14 +124,17 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private static final EntityDataAccessor<Boolean> DATA_DIZZY = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final RawAnimation ANIM_DIZZY = RawAnimation.begin().thenLoop("dizzy");
-    private static final RawAnimation ANIM_SPIN = RawAnimation.begin().thenLoop("attack_spin");
 
     private @Nullable Arena arena;
-    /** For rounds 1 to 3. The last may be {@link Lesson#LAMPS}: nothing besides those. */
-    private List<Lesson> lessons = List.of(Lesson.POSTS, Lesson.COUPLING, Lesson.LAMPS);
-    private final Set<Lesson> shown = EnumSet.noneOf(Lesson.class);
+    /** For rounds 1 and 2. */
+    private List<Friend> friends = List.of(Friend.STATIONMASTER, Friend.HIGH_STRIKER);
+    private @Nullable FriendEntity friend;
+    /** The other one, who only comes to cheer. */
+    private @Nullable FriendEntity guest;
+    /** Whose things are on the floor, and where. */
+    private @Nullable Friend shown;
+    private Vec3 shownAt = Vec3.ZERO;
     private int attackIn = ROUND_PAUSE;
-    private int actions;
     private int explainAt;
     private final Set<UUID> struck = new HashSet<>();
     private int spin = 1;
@@ -191,9 +149,6 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private final Set<UUID> leapt = new HashSet<>();
     private final List<KeyCapEntity> keys = new ArrayList<>();
     private int lampAt;
-    private int cratesFor;
-    private final int[] valveFor = new int[2];
-    private Vec3 spout = Vec3.ZERO;
     private final Map<UUID, Double> peaks = new HashMap<>(), heights = new HashMap<>();
     /** When each player was last too high for a single jump. */
     private final Map<UUID, Integer> airborneAt = new HashMap<>();
@@ -203,18 +158,14 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         super(type, level);
     }
 
-    /** @param finished lessons of the branches the party finished, in that order. Too few, and it makes up the rest */
-    public void setArena(Arena arena, List<Lesson> finished) {
+    /** @param freed bosses the party freed, in that order. Of one, it has to do with that one twice */
+    public void setArena(Arena arena, List<Friend> freed) {
+        clearFloor();
         this.arena = arena;
-        List<Lesson> all = new ArrayList<>(finished);
-        for (Lesson lesson : List.of(Lesson.POSTS, Lesson.COUPLING)) if (all.size() < 2 && !all.contains(lesson)) all.add(lesson);
-        if (all.size() < ROUNDS) all.add(Lesson.LAMPS);
-        this.lessons = List.copyOf(all.subList(0, ROUNDS));
-        this.shown.clear();
-        this.entityData.set(DATA_LESSON, (byte) lessonNow().ordinal());
+        if (!freed.isEmpty()) this.friends = List.of(freed.getFirst(), freed.get(Math.min(1, freed.size() - 1)));
     }
 
-    private Arena arena() {
+    Arena arena() {
         if (this.arena == null) setArena(new Bare(new Vec3(getX(), floorBelow(), getZ())), List.of());
         return this.arena;
     }
@@ -232,28 +183,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         }
 
         @Override
-        public List<Vec3> gusts() {
-            return List.of();
-        }
-
-        @Override
-        public Vec3 plate() {
-            return centre;
-        }
-
-        @Override
-        public Map<String, Vec3> crates() {
-            return Map.of();
-        }
-
-        @Override
-        public void dealCrates() {}
-
-        @Override
-        public void show(Lesson lesson, boolean there) {}
-
-        @Override
-        public void valve(int valve, boolean turned) {}
+        public void show(Friend friend, Vec3 at, boolean there) {}
 
         @Override
         public void say(Component line) {}
@@ -264,15 +194,16 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         }
     }
 
-    // ---------------------------------------------------------------- lessons
+    // ---------------------------------------------------------------- its friends, who are ours
 
-    private Lesson lessonNow() {
-        return this.lessons.get(round() - 1);
+    /** Who helps in this round. Null in round 3. */
+    public @Nullable Friend helper() {
+        return round() >= ROUNDS ? null : this.friends.get(round() - 1);
     }
 
-    /** What brings it down in this round. In round 3 the lamps do too. Works on both sides. */
-    public Lesson lesson() {
-        return Lesson.values()[this.entityData.get(DATA_LESSON)];
+    /** The helper itself, once it is there. */
+    public @Nullable FriendEntity friend() {
+        return this.friend;
     }
 
     /** Works on both sides. */
@@ -282,69 +213,78 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     @Override
     public String hint() {
-        return "lesson." + (round() >= ROUNDS ? Lesson.LAMPS : lesson()).name().toLowerCase(Locale.ROOT);
+        Friend helper = helper();
+        return helper == null ? "lamps" : "friend." + helper.key();
     }
 
-    /** Keeps the props on the floor in step with the fight, whichever way it got where it is. */
-    private void tickProps() {
-        boolean on = switch (getEnemyState()) {
-            case SPAWNING, IDLE, BREAKING, FREED, DYING -> false;
-            default -> true;
+    /** Has the right one beside it, and its things on the floor, whichever way the fight got where it is. */
+    private void tickFriends() {
+        Friend want = switch (getEnemyState()) {
+            case SPAWNING, IDLE, BREAKING, FREED, DYING -> null;
+            default -> helper();
         };
-        for (Lesson lesson : Lesson.values()) {
-            boolean want = on && lesson == lesson();
-            if (want == this.shown.contains(lesson)) continue;
-            arena().show(lesson, want);
-            if (want) this.shown.add(lesson);
-            else this.shown.remove(lesson);
-            this.valveFor[0] = this.valveFor[1] = 0;
-            this.cratesFor = 0;
+        if (this.friend != null && (this.friend.isRemoved() || this.friend.who() != want)) {
+            if (isFreed()) return;
+            this.friend.leave();
+            this.friend = null;
         }
+        if (want == null) {
+            clearFloor();
+            return;
+        }
+        if (this.friend == null) this.friend = call(want, 0, false);
+        if (this.friend == null) return;
+        Vec3 at = this.friend.spot();
+        if (this.shown == want && (want != Friend.HIGH_STRIKER || at.equals(this.shownAt))) return;
+        clearFloor();
+        if (want != Friend.HIGH_STRIKER && want != Friend.STATIONMASTER) return;
+        arena().show(want, at, true);
+        this.shown = want;
+        this.shownAt = at;
     }
 
-    /** It can be brought down just now, by whatever doesn't need it to hold still. */
-    private boolean upright(EnemyState state) {
-        return switch (state) {
+    private void clearFloor() {
+        if (this.shown != null && this.arena != null) this.arena.show(this.shown, this.shownAt, false);
+        this.shown = null;
+    }
+
+    private @Nullable FriendEntity call(Friend who, int number, boolean cheers) {
+        if (!(level() instanceof ServerLevel server)) return null;
+        FriendEntity called = EnemyEntities.TUTORIAL_FRIEND.get().create(server);
+        if (called == null) return null;
+        called.come(this, who, number, cheers);
+        getTags().forEach(called::addTag);
+        server.addFreshEntity(called);
+        return called;
+    }
+
+    /** Something can knock it over just now: it is on its feet. */
+    boolean canFall() {
+        return switch (getEnemyState()) {
             case MOVE, TELEGRAPH, ATTACK, RECOVER -> true;
             default -> false;
         };
     }
 
-    /** @return true if that changed its state */
-    private boolean watch(EnemyState state) {
-        return switch (lesson()) {
-            case CRATE -> watchPlate();
-            case FALL -> watchHead();
-            case SPOUT -> watchValves();
-            default -> false;
-        };
+    /** A friend did it. */
+    void knockedDown() {
+        if (canFall()) topple();
     }
 
-    private boolean watchPlate() {
-        Vec3 plate = arena().plate();
-        boolean near = false;
-        for (Vec3 crate : arena().crates().values()) {
-            Vec3 way = crate.subtract(plate);
-            if (Math.abs(way.x) <= PLATE && Math.abs(way.z) <= PLATE && way.y < 1.5) {
-                playEnemySound(SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, 1.8f, 0.6f);
-                open();
-                return true;
-            }
-            near |= level().players().stream().anyMatch(p -> p.position().distanceTo(crate) < 4);
-        }
-        if (this.cratesFor++ > CRATE_TICKS && !near) {
-            this.cratesFor = 0;
-            arena().dealCrates();
-        }
-        return false;
+    /** What it walks round and runs into: the piers, and a friend who stands on the floor. */
+    private List<Vec3> obstacles() {
+        if (this.friend == null || !this.friend.blocks()) return arena().piers();
+        List<Vec3> all = new ArrayList<>(arena().piers());
+        all.add(this.friend.position());
+        return all;
     }
 
+    /** The High Striker's plate throws players up, most of the way to its bell. @return true if somebody rang that */
     private boolean watchHead() {
         double floor = arena().centre().y;
-        for (Vec3 gust : arena().gusts()) {
-            if (tickCount % 3 == 0 && level() instanceof ServerLevel server) {
-                server.sendParticles(ParticleTypes.CLOUD, gust.x + (this.random.nextDouble() - 0.5) * 1.6, gust.y + 0.2, gust.z + (this.random.nextDouble() - 0.5) * 1.6, 0, 0, 1, 0, 0.5);
-            }
+        Vec3 plate = this.friend != null && this.friend.isReady() ? this.friend.spot() : null;
+        if (plate != null && tickCount % 3 == 0 && level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.CLOUD, plate.x + (this.random.nextDouble() - 0.5) * 1.6, plate.y + 0.2, plate.z + (this.random.nextDouble() - 0.5) * 1.6, 0, 0, 1, 0, 0.5);
         }
         for (Player player : level().players()) {
             if (!isValidTarget(player) || distanceToSqr(player) > 50 * 50) continue;
@@ -352,8 +292,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             double y = player.getY(), before = this.heights.getOrDefault(id, y), peak = Math.max(y, this.peaks.getOrDefault(id, y));
             this.heights.put(id, y);
             this.peaks.put(id, player.onGround() ? y : peak);
-            for (Vec3 gust : arena().gusts()) {
-                if (Math.hypot(player.getX() - gust.x, player.getZ() - gust.z) > GUST || y > floor + 1 || y < floor - 1) continue;
+            if (plate != null && Math.hypot(player.getX() - plate.x, player.getZ() - plate.z) <= GUST && y <= floor + 1 && y >= floor - 1) {
                 // Most of the way to it, wherever it stands. The rest is steering.
                 Vec3 way = position().subtract(player.position()).multiply(1, 0, 1);
                 player.setDeltaMovement(way.scale(Math.min(1, 12 / Math.max(way.length(), 0.01)) * GUST_CARRY).add(0, 1.25, 0));
@@ -370,42 +309,19 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             player.hurtMarked = true;
             playEnemySound(SoundEvents.BELL_BLOCK, 2.5f, 1f);
             playEnemySound(SoundEvents.BELL_RESONATE, 1.6f, 1.2f);
+            if (this.friend != null) this.friend.thrown();
             topple();
             return true;
         }
         return false;
     }
 
-    private boolean watchValves() {
-        for (int i = 0; i < 2; i++) {
-            if (this.valveFor[i] == 0 || --this.valveFor[i] > 0) continue;
-            arena().valve(i, false);
-        }
-        if (this.valveFor[0] == 0 || this.valveFor[1] == 0) return false;
-        open();
-        return true;
-    }
-
-    /** A click on a valve. */
-    public void turnValve(int valve) {
-        if (lesson() != Lesson.SPOUT || !upright(getEnemyState()) || this.valveFor[valve] > 0) return;
-        this.valveFor[valve] = VALVE_TICKS;
-        arena().valve(valve, true);
-        playEnemySound(SoundEvents.IRON_TRAPDOOR_OPEN, 1.6f, 0.7f);
-    }
-
-    public boolean valveTurned(int valve) {
-        return this.valveFor[valve] > 0;
-    }
-
     // ---------------------------------------------------------------- the fight
 
     @Override
     protected void startRound(int round) {
-        this.actions = 0;
         this.turns = 0;
         this.shows = 0;
-        this.entityData.set(DATA_LESSON, (byte) lessonNow().ordinal());
         this.entityData.set(DATA_LAMPS_OUT, (byte) 0);
         this.explainAt = tickCount + 30;
         next(ROUND_PAUSE);
@@ -421,7 +337,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         super.tick();
         if (level().isClientSide || !isAlive()) return;
         arena();
-        tickProps();
+        tickFriends();
         this.entityData.set(DATA_DIZZY, this.dizzy > 0);
         trample();
         for (Player player : level().players()) if (isAirborne(player, AIRBORNE)) this.airborneAt.put(player.getUUID(), tickCount);
@@ -433,7 +349,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     @Override
     protected void tickFight(EnemyState state, int ticks) {
-        if (upright(state) && watch(state)) return;
+        if (canFall() && helper() == Friend.HIGH_STRIKER && watchHead()) return;
         switch (state) {
             case IDLE -> {
                 if (this.target != null) startRound(round());
@@ -460,15 +376,12 @@ public class TutorialEntity extends BossEntity implements HookTarget {
                 }
                 if (ticks >= (attackKind() == Attack.CHARGE ? SKID_TICKS : RECOVER_TICKS)) next(REST[round() - 1]);
             }
-            case OPEN -> tickOpen(ticks);
             case YANKED -> {
                 if (ticks >= TOPPLE_TICKS) crash();
             }
             case STUNNED -> {
                 if (ticks < STUN_TICKS) return;
-                this.actions = 0;
                 this.entityData.set(DATA_LAMPS_OUT, (byte) 0);
-                if (lesson() == Lesson.CRATE) arena().dealCrates();
                 next(REST[round() - 1]);
             }
             default -> enter(EnemyState.IDLE);
@@ -485,7 +398,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         // Somebody in the air over the floor: it stops and looks up, so they can aim at it.
         if (left < 3.2 || above && !player.onGround()) return;
         if (above && left < PIER_STOP + 1.5) return;
-        step(Posts.skirt(position(), to.scale(1 / left), arena().piers(), PIER_STOP).scale(Math.min(WALK[round() - 1], left - 3)));
+        step(Posts.skirt(position(), to.scale(1 / left), obstacles(), PIER_STOP).scale(Math.min(WALK[round() - 1], left - 3)));
     }
 
     /** One step on the floor, kept inside the room. */
@@ -496,20 +409,14 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     }
 
     private void choose(Player player) {
-        boolean holdsStill = lesson() == Lesson.SIGHT || lesson() == Lesson.COUPLING;
-        if (holdsStill && this.actions >= 2) {
-            this.actions = 0;
-            open();
-            return;
-        }
-        this.actions++;
         if (this.turns++ % 3 < 2) {
             begin(signature(this.shows++), player);
             return;
         }
         double away = Math.hypot(player.getX() - getX(), player.getZ() - getZ());
         boolean above = player.getY() > arena().centre().y + 3;
-        if (lesson() == Lesson.POSTS) begin(Attack.CHARGE, player);
+        // The Hall Monitor stands there with its sign up for a reason.
+        if (helper() == Friend.HALL_MONITOR) begin(Attack.CHARGE, player);
         else if (away < STAMP_REACH && !above && this.random.nextInt(4) > 0) begin(Attack.STAMP, player);
         else if (above || this.random.nextBoolean()) begin(Attack.QUESTIONS, player);
         else begin(Attack.POINTER, player);
@@ -517,8 +424,6 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     /** Every round starts with an order, because each has a rule of its own for them. Then the other two take turns, the other way round in round 2. */
     private Attack signature(int show) {
-        // Turning round is already what its lesson is about.
-        if (lesson() == Lesson.COUPLING) return show % 2 == 0 ? Attack.ORDER : Attack.KEYS;
         return switch ((show + (show % 3 > 0 && round() == 2 ? 3 - 2 * (show % 3) : 0)) % 3) {
             case 0 -> Attack.ORDER;
             case 1 -> Attack.KEYS;
@@ -557,7 +462,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     }
 
     private Posts.End ahead(Vec3 dir) {
-        return Posts.ahead(position(), dir, arena().centre(), arena().radius(), arena().piers(), PIER_STOP, PIER_CATCH);
+        return Posts.ahead(position(), dir, arena().centre(), arena().radius(), obstacles(), PIER_STOP, PIER_CATCH);
     }
 
     private void tickAttack(int ticks) {
@@ -749,14 +654,16 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         this.keys.add(key);
     }
 
-    /** Not on what a lesson needs, not in a pier, and not on another key. */
+    /** Not on what a friend needs, not in a pier, and not on another key. */
     private boolean roomForKey(Vec3 at) {
         Vec3 centre = arena().centre();
         double out = Math.hypot(at.x - centre.x, at.z - centre.z);
         if (out > arena().radius() - 1 || Math.hypot(at.x - getX(), at.z - getZ()) < 3) return false;
-        if (lesson() == Lesson.CRATE && (out < 4.5 || arena().crates().values().stream().anyMatch(c -> Math.hypot(at.x - c.x, at.z - c.z) < 2.5))) return false;
-        if (lesson() == Lesson.SPOUT && Math.abs(at.z - centre.z) < 2.5 && Math.abs(Math.abs(at.x - centre.x) - 9) < 2.5) return false;
-        if (lesson() == Lesson.FALL && arena().gusts().stream().anyMatch(g -> Math.hypot(at.x - g.x, at.z - g.z) < 3)) return false;
+        if (this.friend != null) {
+            Vec3 stands = this.friend.position(), spot = this.friend.spot();
+            if (Math.hypot(at.x - stands.x, at.z - stands.z) < 3.5 || Math.hypot(at.x - spot.x, at.z - spot.z) < 3.5) return false;
+            if (this.friend.who() == Friend.STATIONMASTER && Math.abs(at.z - centre.z) < 3) return false;
+        }
         return arena().piers().stream().allMatch(p -> Math.hypot(at.x - p.x, at.z - p.z) > 3.6)
                 && this.keys.stream().allMatch(k -> k.isRemoved() || Math.hypot(at.x - k.getX(), at.z - k.getZ()) > KeyCapEntity.SIZE + 0.9);
     }
@@ -787,13 +694,10 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     /** Its own mark came back. The spin is over, and its back is where it is. */
     void answered() {
         EnemyState state = getEnemyState();
-        if (state != EnemyState.OPEN && state != EnemyState.ATTACK || this.dizzy > 0) return;
+        if (state != EnemyState.ATTACK || this.dizzy > 0) return;
         playEnemySound(SoundEvents.ANVIL_LAND, 1.4f, 1.2f);
+        enter(EnemyState.RECOVER);
         this.dizzy = DIZZY_TICKS;
-        if (state == EnemyState.ATTACK) {
-            enter(EnemyState.RECOVER);
-            this.dizzy = DIZZY_TICKS;
-        }
     }
 
     /** One tick of seeing stars. */
@@ -833,14 +737,18 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         step(dir.scale(go));
         if (this.stateTicks % 4 == 0) playEnemySound(SoundEvents.RAVAGER_STEP, 1.2f, 1.1f);
         if (end.distance() > CHARGE_SPEED && this.stateTicks < 80) return;
-        if (end.post() == null && !arena().piers().isEmpty()) {
-            enter(EnemyState.RECOVER);
+        if (this.friend != null && this.friend.who() == Friend.HALL_MONITOR && end.post() != null && end.post().distanceTo(this.friend.position()) < 0.1) {
+            this.friend.hitBy();
+            crash();
             return;
         }
-        if (end.post() != null && level() instanceof ServerLevel server) {
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SMOOTH_SANDSTONE.defaultBlockState()), end.post().x, end.post().y + 2, end.post().z, 80, 1.3, 1.4, 1.3, 0.2);
+        // A pier only stops it: there is no sign on that.
+        enter(EnemyState.RECOVER);
+        if (end.post() == null) return;
+        playEnemySound(SoundEvents.SHIELD_BLOCK, 1.4f, 0.6f);
+        if (level() instanceof ServerLevel server) {
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SMOOTH_SANDSTONE.defaultBlockState()), end.post().x, end.post().y + 2, end.post().z, 40, 1.3, 1.4, 1.3, 0.2);
         }
-        crash();
     }
 
     private void strike(Player player, net.minecraft.resources.ResourceLocation attack, float damage, Vec3 knockback) {
@@ -854,56 +762,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         playEnemySound(SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 0.6f + this.random.nextFloat());
     }
 
-    // ---------------------------------------------------------------- open
-
-    /** Into the moment this round's lesson is about. */
-    private void open() {
-        this.spin = -this.spin;
-        enter(EnemyState.OPEN);
-        if (lesson() != Lesson.SPOUT) return;
-        // Towards the middle, where there is room for it.
-        Vec3 in = arena().centre().subtract(position()).multiply(1, 0, 1);
-        this.spout = position().add((in.length() < 1 ? dirOfYaw(getYRot()) : in.normalize()).scale(3));
-        playEnemySound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.8f, 0.6f);
-    }
-
-    private void tickOpen(int ticks) {
-        switch (lesson()) {
-            case SIGHT -> {
-                if (tickCount % 2 == 0) glow(grip());
-                if (ticks >= SIGHT_TICKS) enter(EnemyState.RECOVER);
-            }
-            case COUPLING -> {
-                if (tickCount % 3 == 0) glow(coupling());
-                if (this.dizzy > 0) {
-                    stars();
-                    if (this.dizzy == 0) enter(EnemyState.RECOVER);
-                    return;
-                }
-                faceYaw(getYRot() + this.spin * SPIN_SPEED);
-                if (ticks > 20 && ticks % SPRAY_EVERY == 0) spray();
-                if (ticks > 20 && ticks % MARK_EVERY == 0) mark();
-                if (ticks >= SPIN_TICKS) enter(EnemyState.RECOVER);
-            }
-            case CRATE -> {
-                Vec3 plate = arena().plate();
-                Vec3 out = position().subtract(plate).multiply(1, 0, 1);
-                Vec3 beside = plate.add((out.length() < 0.1 ? dirOfYaw(getYRot()).scale(-1) : out.normalize()).scale(3));
-                boolean there = rush(beside, 0.6);
-                turnTo(yawOf(plate.x - getX(), plate.z - getZ()), 14);
-                if (there && ticks >= 24 || ticks > 100) topple();
-            }
-            case SPOUT -> {
-                blowSpout();
-                if (ticks < SPOUT_TICKS) return;
-                arena().valve(0, false);
-                arena().valve(1, false);
-                this.valveFor[0] = this.valveFor[1] = 0;
-                enter(EnemyState.RECOVER);
-            }
-            default -> enter(EnemyState.RECOVER);
-        }
-    }
+    // ---------------------------------------------------------------- down
 
     private static void question(@Nullable EnemyProjectileEntity shot) {
         if (shot != null) shot.asQuestion();
@@ -919,38 +778,6 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         playEnemySound(SoundEvents.NOTE_BLOCK_BIT.value(), 1f, 1.4f);
     }
 
-    /** A column of water that carries whoever stands in it up to its head. */
-    private void blowSpout() {
-        if (level() instanceof ServerLevel server) {
-            for (int i = 0; i < 6; i++) server.sendParticles(ParticleTypes.SPLASH, this.spout.x, this.spout.y + i * 0.8, this.spout.z, 5, 0.45, 0.4, 0.45, 0.1);
-            server.sendParticles(ParticleTypes.CLOUD, this.spout.x, this.spout.y + 0.2, this.spout.z, 0, 0, 1, 0, 0.7);
-            if (tickCount % 12 == 0) playEnemySound(SoundEvents.GENERIC_SPLASH, 1f, 0.7f);
-            if (tickCount % 4 == 0) glow(position().add(0, 5, 0));
-        }
-        for (Player player : level().players()) {
-            if (!isValidTarget(player) || !inSpout(player)) continue;
-            Vec3 way = player.getDeltaMovement();
-            double up = player.getY() - this.spout.y;
-            player.setDeltaMovement(way.x, up < 3.4 ? 0.45 : 0.08, way.z);
-            player.hurtMarked = true;
-            player.resetFallDistance();
-        }
-    }
-
-    private boolean inSpout(Player player) {
-        double up = player.getY() - this.spout.y;
-        return Math.hypot(player.getX() - this.spout.x, player.getZ() - this.spout.z) < 1.3 && up > -1 && up < 4.4;
-    }
-
-    /** Where the water comes up, or null if there is none. */
-    public @Nullable Vec3 spout() {
-        return getEnemyState() == EnemyState.OPEN && lesson() == Lesson.SPOUT ? this.spout : null;
-    }
-
-    private void glow(Vec3 at) {
-        if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.WAX_ON, at.x, at.y, at.z, 2, 0.3, 0.3, 0.3, 0.02);
-    }
-
     /** Going over. */
     private void topple() {
         enter(EnemyState.YANKED);
@@ -961,19 +788,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private void crash() {
         this.peaks.clear();
         this.heights.clear();
-        if (lesson() == Lesson.CRATE) smashCrate();
         playEnemySound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, 0.8f);
         playEnemySound(SoundEvents.BELL_BLOCK, 1.4f, 0.6f);
         shove(0);
         enter(EnemyState.STUNNED);
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.3, getZ(), 30, 1.6, 0.3, 1.6, 0.05);
-    }
-
-    private void smashCrate() {
-        if (!(level() instanceof ServerLevel server)) return;
-        Vec3 plate = arena().plate();
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_PLANKS.defaultBlockState()), plate.x, plate.y + 0.5, plate.z, 40, 0.5, 0.4, 0.5, 0.1);
-        arena().dealCrates();
     }
 
     @Override
@@ -986,7 +805,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     @Override
     public void forceDown() {
-        if (upright(getEnemyState()) || getEnemyState() == EnemyState.OPEN) topple();
+        if (canFall()) topple();
     }
 
     // ---------------------------------------------------------------- hit while it is shut
@@ -994,23 +813,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     @Override
     protected boolean knockedOpen(DamageSource source) {
         if (!(source.getEntity() instanceof Player player)) return false;
-        EnemyState state = getEnemyState();
-        boolean open = state == EnemyState.OPEN;
-        if (open && lesson() == Lesson.COUPLING && isBehind(player, COUPLING_ARC)) {
-            playEnemySound(SoundEvents.CHAIN_BREAK, 1.8f, 0.6f);
-            topple();
-            return true;
-        }
-        if (open && lesson() == Lesson.SIGHT && isBehind(player, 70) && Math.hypot(player.getX() - getX(), player.getZ() - getZ()) <= GRAB) {
-            playEnemySound(SoundEvents.CHAIN_BREAK, 1.8f, 0.6f);
-            topple();
-            return true;
-        }
-        if (open && lesson() == Lesson.SPOUT && isAirborne(player, 2.2)) {
-            topple();
-            return true;
-        }
-        if (round() < ROUNDS || !open && !upright(state) || !wasAirborne(player)) return false;
+        if (round() < ROUNDS || !canFall() || !wasAirborne(player)) return false;
         if (tickCount < this.lampAt) return true;
         this.lampAt = tickCount + 12;
         int out = lampsOut() + 1;
@@ -1036,53 +839,6 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         return Mth.degreesDifferenceAbs(yawOf(dx, dz), getYRot() + 180) <= within;
     }
 
-    public Vec3 coupling() {
-        return position().add(dirOfYaw(getYRot()).scale(-1.4)).add(0, 2, 0);
-    }
-
-    // ---------------------------------------------------------------- the handle
-
-    private Vec3 grip() {
-        return position().add(dirOfYaw(getYRot()).scale(-1.1)).add(0, HANDLE, 0);
-    }
-
-    @Override
-    public boolean canHook(Player player) {
-        return isDown() || getEnemyState() == EnemyState.OPEN && lesson() == Lesson.SIGHT && isBehind(player, 70);
-    }
-
-    @Override
-    public boolean comesToYou() {
-        return !isDown();
-    }
-
-    @Override
-    public Vec3 aimPoint() {
-        return isDown() ? getBoundingBox().getCenter() : grip();
-    }
-
-    @Override
-    public Answer hooked(ServerPlayer player, boolean marked) {
-        if (isDown()) return Answer.REEL;
-        boolean offered = getEnemyState() == EnemyState.OPEN && lesson() == Lesson.SIGHT;
-        if (!offered || !marked && !canHook(player)) {
-            if (!isFreed() && getEnemyState() != EnemyState.YANKED) clink();
-            return Answer.SLIP;
-        }
-        topple();
-        return Answer.HOLD;
-    }
-
-    @Override
-    public Vec3 hookPoint() {
-        return aimPoint();
-    }
-
-    @Override
-    public boolean holdsHook() {
-        return getEnemyState() == EnemyState.YANKED || isDown();
-    }
-
     // ---------------------------------------------------------------- free
 
     /** Turns to where there is room, lets the Keeper out, and says hello. */
@@ -1091,6 +847,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (ticks < 18) {
             Vec3 in = arena().centre().subtract(position()).multiply(1, 0, 1);
             if (in.length() > 3) turnTo(yawOf(in.x, in.z), 12);
+        }
+        // Everybody who helped comes to see it.
+        if (ticks == 40 && this.guest == null) {
+            this.friend = call(this.friends.get(0), 0, true);
+            this.guest = this.friends.get(1) == this.friends.get(0) ? this.friend : call(this.friends.get(1), 2, true);
         }
         if (ticks == KEEPER_OUT && this.keeper == null && level() instanceof ServerLevel server) {
             KeeperEntity out = EnemyEntities.KEEPER.get().create(server);
@@ -1121,8 +882,9 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (!level().isClientSide && reason.shouldDestroy()) {
             if (this.keeper != null) this.keeper.discard();
             this.keys.forEach(Entity::discard);
-            if (this.arena != null) for (Lesson lesson : this.shown) this.arena.show(lesson, false);
-            this.shown.clear();
+            if (this.friend != null) this.friend.discard();
+            if (this.guest != null) this.guest.discard();
+            clearFloor();
         }
         super.remove(reason);
     }
@@ -1139,11 +901,10 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         return "order_" + (round() == 2 ? this.order.not() : this.order).name().toLowerCase(Locale.ROOT);
     }
 
-    /** Dizzy, or turning, whatever else it is at. */
+    /** Dizzy, whatever else it is at. */
     @Override
     protected @Nullable RawAnimation stateAnimation(EnemyState state) {
-        if (this.entityData.get(DATA_DIZZY)) return ANIM_DIZZY;
-        return state == EnemyState.OPEN && lesson() == Lesson.COUPLING ? ANIM_SPIN : super.stateAnimation(state);
+        return this.entityData.get(DATA_DIZZY) ? ANIM_DIZZY : super.stateAnimation(state);
     }
 
     /** For the robot's pictures. */
@@ -1155,7 +916,6 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ATTACK, (byte) 0);
-        builder.define(DATA_LESSON, (byte) Lesson.POSTS.ordinal());
         builder.define(DATA_LAMPS_OUT, (byte) 0);
         builder.define(DATA_SAYS, (byte) 0);
         builder.define(DATA_DIZZY, false);

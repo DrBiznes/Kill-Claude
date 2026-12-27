@@ -1,0 +1,11 @@
+{
+  "block.killclaude.world_table": "Worktable",
+  "killclaude.miniature.terraces": "New World (4)",
+  "killclaude.miniature.sandbox": "castle FINAL final",
+  "killclaude.miniature.unknown": "???",
+  "killclaude.miniature.played": "%s played",
+  "killclaude.miniature.last": "Last on %s",
+  "killclaude.miniature.hours": "%s h %s min",
+  "killclaude.miniature.minutes": "%s min",
+  "killclaude.miniature.seconds": "Less than a minute"
+}

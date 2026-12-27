@@ -247,7 +247,7 @@ final class PassiveTriggers {
         if (pendants > 0 && player.getHealth() < player.getMaxHealth() && ItemServer.now(player) - s.lastHurt >= ItemTuning.HEARTBEAT_DELAY) {
             if (++s.heartbeatTicks >= ItemTuning.HEARTBEAT_INTERVAL / Passive.HEARTBEAT_PENDANT.strength(pendants)) {
                 s.heartbeatTicks = 0;
-                Combat.api().heal(player, 1);
+                Combat.api().heal(player, 1, "heartbeat_pendant");
                 show(player, Passive.HEARTBEAT_PENDANT);
             }
         }

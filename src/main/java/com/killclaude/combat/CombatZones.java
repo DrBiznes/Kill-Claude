@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 /**
- * Where our combat rules replace vanilla's (custom max HP, armour as damage reduction, vanilla damage cancelled,
+ * Where our combat rules replace vanilla's (custom max HP, vanilla damage cancelled,
  * weapon inputs live, custom HUD): the run dimension, the hub (so you can try your class there), the test arena
  * and the dev playground. Safe on both sides.
  */

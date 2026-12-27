@@ -72,7 +72,7 @@ public final class ItemGameTests {
         });
     }
 
-    /** Two finds of the same thing share a slot, whatever they came from. Only weapons and armour take one each. */
+    /** Two finds of the same thing share a slot, whatever they came from. Only weapons take one each. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
     public static void lootStacks(GameTestHelper helper) {
@@ -84,7 +84,7 @@ public final class ItemGameTests {
             for (int tier = 1; tier <= 3; tier++) {
                 for (long seed = 0; seed < 150; seed++) {
                     ItemStack stack = LootRolls.one(null, kind, tier, seed * 7919 + tier);
-                    if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.ArmorItem) continue;
+                    if (stack.isEmpty()) continue;
                     ItemStack before = found.putIfAbsent(stack.getItem(), stack);
                     s.check(stack.getMaxStackSize() > 1, stack + " takes a slot each");
                     s.check(before == null || ItemStack.isSameItemSameComponents(before, stack), "two finds of " + stack + " differ");

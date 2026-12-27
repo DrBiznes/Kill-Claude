@@ -1,2 +1,2 @@
-/** The Sandbox, layer 2, as far as it is built: its two hidden Hookshot branches (docs/layers/sandbox/HOOK_BRANCHES.md). */
+/** Layer 2, The Sandbox: its main area and its branches (docs/layers/sandbox/README.md). */
 package com.killclaude.rooms.content.sandbox;

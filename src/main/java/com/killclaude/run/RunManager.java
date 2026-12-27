@@ -122,7 +122,7 @@ public final class RunManager {
             if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.dropped(player);
         });
         bus.addListener(com.killclaude.run.RunCommands::register);
-        // Whatever an enemy or a boss does to a player, in one place: before armour, so guard counts as much as ever.
+        // Whatever an enemy or a boss does to a player, in one place: before their guard, so that counts as much as ever.
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (current != null && ctx.owner() instanceof KcEnemy && ctx.other() instanceof ServerPlayer player && current.has(player) && ctx.damage() != null) {
                 ctx.damage().amount *= current.hits();
@@ -311,11 +311,12 @@ public final class RunManager {
         if (p.sites.size() == 1) {
             // The hub says which slots there are; now the wings behind them are known.
             p.dealt.putAll(p.from != null ? p.from.dealt() : Wings.deal(sites.get(p.map).slots, p.seed));
-            if (p.boss != null && !p.boss.startsWith(Run.FINALE) && !p.dealt.containsValue(p.boss)) {
+            String wanted = p.boss == null || p.boss.startsWith(Run.FINALE) ? null : p.boss.startsWith(Run.BRANCH) ? p.boss.substring(Run.BRANCH.length()) : p.boss;
+            if (wanted != null && !p.dealt.containsValue(wanted)) {
                 // In place of another, and behind its own door where it has one.
                 String first = p.dealt.keySet().iterator().next();
                 p.dealt.remove(first);
-                p.dealt.put(sites.get(p.map).slots.contains(p.boss) ? p.boss : first, p.boss);
+                p.dealt.put(sites.get(p.map).slots.contains(wanted) ? wanted : first, wanted);
             }
             boolean more = false;
             for (String wing : p.dealt.values()) {

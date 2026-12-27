@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -26,13 +27,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gardener, the Greenhouse's boss (docs/BOSSES.md §13): rooted in the middle of a bowl. Valves fill the bowl; once it
- * is full the Gardener bends down to drink, and a hit from the water swamps it.
+ * The Gardener, the Greenhouse's boss (docs/BOSSES.md §13): rooted in the middle of the garden. Valves fill the garden
+ * ({@link Waterworks}); once it is full the Gardener bends down to drink, and a hit from the water swamps it.
  */
 public class GardenerEntity extends BossEntity {
     public static final double HP_PER_ROUND = 130;
-    /** Layers of water in a full bowl. */
-    public static final int FULL = 4;
 
     private static final int LASH_TELEGRAPH = 18;      // 0.9 s
     private static final int SEEDS_TELEGRAPH = 18;     // 0.9 s
@@ -42,40 +41,25 @@ public class GardenerEntity extends BossEntity {
     private static final float LASH_HALF_ANGLE = 35;
     private static final int LASH_TICKS = 16, SEEDS_TICKS = 10, ROOTS_TICKS = 12;
     private static final int RECOVER_TICKS = 18, STUN_TICKS = 140, ROUND_PAUSE = 40;
-    private static final int FILL_TICKS = 6, DRAIN_TICKS = 30, EMPTY_TICKS = 4;
-    /** A valve after a turn, and how long the water stands after the last one in each round. */
-    private static final int VALVE_REST = 120;
-    private static final int[] STANDS = {220, 160, 160};
     /** Above the floor by this much, a player is up in the water. */
-    private static final double UP = 2;
+    static final double UP = 2;
 
     enum Attack { LASH, SEEDS, ROOTS }
 
-    public enum Valve { READY, RESTING, ROOTED }
-
-    /** The bowl it grows in, in world coordinates. */
-    public interface Arena {
+    /** The garden it grows in, in world coordinates. */
+    public interface Arena extends Waterworks.Pipes {
         /** On the floor. */
         Vec3 middle();
-
-        int valves();
-
-        void showValve(int valve, Valve look);
-
-        /** Puts one layer of water in or takes it out, counted from 0 at the floor. */
-        void water(int layer, boolean in);
     }
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(GardenerEntity.class, EntityDataSerializers.BYTE);
 
     private @Nullable Arena arena;
     private int restUntil;
+    private boolean shut;
     private int actions;
     private final List<Vec3> marks = new ArrayList<>();
-    /** Layers there are, layers there should be, and when it next changes or starts to drain. */
-    private int water, wanted, waterAt, drainAt;
-    private Valve[] valves = {};
-    private int[] readyAt = {};
+    private @Nullable Waterworks works;
 
     public GardenerEntity(EntityType<? extends GardenerEntity> type, Level level) {
         super(type, level);
@@ -83,10 +67,10 @@ public class GardenerEntity extends BossEntity {
 
     public void setArena(Arena arena) {
         this.arena = arena;
-        this.valves = new Valve[arena.valves()];
-        this.readyAt = new int[arena.valves()];
-        for (int layer = FULL - 1; layer >= 0; layer--) arena.water(layer, false);
-        for (int i = 0; i < this.valves.length; i++) show(i, Valve.READY);
+        this.works = new Waterworks(arena, this::playEnemySound);
+        // Whatever an earlier one of it left behind.
+        for (int layer = Waterworks.FULL - 1; layer >= 0; layer--) arena.water(layer, false);
+        this.works.open(round(), this.random);
     }
 
     /** Spawned without a room it has no water, and nothing to be brought down with. */
@@ -105,7 +89,7 @@ public class GardenerEntity extends BossEntity {
                 }
 
                 @Override
-                public void showValve(int valve, Valve look) {}
+                public void showValve(int valve, Waterworks.Valve look) {}
 
                 @Override
                 public void water(int layer, boolean in) {}
@@ -116,63 +100,22 @@ public class GardenerEntity extends BossEntity {
 
     // ---------------------------------------------------------------- the water
 
-    /** Layers of water in the bowl now. */
+    /** Layers of water in the garden now. */
     public int waterNow() {
-        return this.water;
+        return this.works == null ? 0 : this.works.water();
     }
 
-    public Valve valve(int i) {
-        return this.valves[i];
-    }
-
-    private void show(int valve, Valve look) {
-        this.valves[valve] = look;
-        arena().showValve(valve, look);
+    public Waterworks.Valve valve(int i) {
+        return this.works.valve(i);
     }
 
     /** A click on a valve. The first pulls the roots off, the next turns it. @return false if it did nothing */
     public boolean turn(int valve) {
-        EnemyState state = getEnemyState();
-        if (isFreed() || isDown() || state == EnemyState.BREAKING || state == EnemyState.SPAWNING || valve >= this.valves.length) return false;
-        switch (this.valves[valve]) {
-            case ROOTED -> {
-                show(valve, Valve.READY);
-                playEnemySound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.6f, 0.8f);
-            }
-            case READY -> {
-                show(valve, Valve.RESTING);
-                this.readyAt[valve] = tickCount + VALVE_REST;
-                this.wanted = Math.min(FULL, Math.max(this.wanted, this.water) + (round() == 1 ? FULL : FULL / 2));
-                this.drainAt = tickCount + STANDS[round() - 1];
-                playEnemySound(SoundEvents.BUCKET_EMPTY, 2f, 0.6f);
-            }
-            case RESTING -> {
-                return false;
-            }
-        }
-        return true;
+        return this.works != null && !emptying() && getEnemyState() != EnemyState.SPAWNING && this.works.turn(valve);
     }
 
-    private void tickWater() {
-        boolean emptying = isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING;
-        for (int i = 0; i < this.valves.length; i++) {
-            if (this.valves[i] == Valve.RESTING && tickCount >= this.readyAt[i] && !emptying) show(i, Valve.READY);
-        }
-        if (emptying) this.wanted = 0;
-        if (this.water == this.wanted) {
-            if (this.wanted > 0 && tickCount >= this.drainAt) {
-                this.wanted--;
-                this.waterAt = tickCount;
-                this.drainAt = tickCount + DRAIN_TICKS;
-            } else {
-                return;
-            }
-        }
-        if (tickCount < this.waterAt) return;
-        this.waterAt = tickCount + (emptying ? EMPTY_TICKS : FILL_TICKS);
-        if (this.water < this.wanted) arena().water(this.water++, true);
-        else arena().water(--this.water, false);
-        playEnemySound(this.water < this.wanted ? SoundEvents.BUCKET_EMPTY : SoundEvents.BUCKET_FILL, 1.2f, 0.7f);
+    private boolean emptying() {
+        return isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING;
     }
 
     // ---------------------------------------------------------------- the fight
@@ -182,15 +125,19 @@ public class GardenerEntity extends BossEntity {
         super.tick();
         if (!level().isClientSide && getEnemyState() != EnemyState.SPAWNING) {
             arena();
-            tickWater();
+            if (isFreed() && !this.shut) {
+                this.shut = true;
+                this.works.shut();
+            }
+            this.works.tick(emptying());
         }
     }
 
     @Override
     protected void startRound(int round) {
         this.actions = 0;
-        int free = this.random.nextInt(Math.max(1, this.valves.length));
-        for (int i = 0; i < this.valves.length; i++) show(i, round >= ROUNDS && i != free ? Valve.ROOTED : Valve.READY);
+        arena();
+        this.works.open(round, this.random);
         next(ROUND_PAUSE);
     }
 
@@ -204,7 +151,7 @@ public class GardenerEntity extends BossEntity {
         Vec3 middle = arena().middle();
         setPos(middle.x, middle.y, middle.z);
         // Between attacks it notices the water.
-        if (this.water >= FULL && (state == EnemyState.MOVE || state == EnemyState.RECOVER)) {
+        if (this.works.full() && (state == EnemyState.MOVE || state == EnemyState.RECOVER)) {
             enter(EnemyState.OPEN);
             playEnemySound(SoundEvents.CAMEL_EAT, 1.8f, 0.6f);
             return;
@@ -221,11 +168,9 @@ public class GardenerEntity extends BossEntity {
             case OPEN -> {
                 if (this.target != null) turnTo(yawOf(this.target.getX() - getX(), this.target.getZ() - getZ()), 3);
                 if (ticks % 4 == 0 && level() instanceof ServerLevel server) {
-                    Vec3 heart = heart();
-                    server.sendParticles(ParticleTypes.WAX_ON, heart.x, heart.y + 0.4, heart.z, 3, 0.4, 0.3, 0.4, 0.02);
-                    server.sendParticles(ParticleTypes.SPLASH, heart.x, middle.y + FULL, heart.z, 8, 0.6, 0.1, 0.6, 0.1);
+                    sparkle(server, heart(), middle.y);
                 }
-                if (this.water < FULL - 1) next(15);
+                if (this.works.water() < Waterworks.FULL - 1) next(15);
             }
             case TELEGRAPH -> {
                 if (attackKind() == Attack.ROOTS && ticks % 2 == 0) markSpots();
@@ -250,10 +195,21 @@ public class GardenerEntity extends BossEntity {
 
     /** Where the heart of its bloom is while it drinks. */
     public Vec3 heart() {
-        return position().add(dirOfYaw(getYRot()).scale(2.35)).add(0, 3.75, 0);
+        return heart(this);
     }
 
-    /** In the water, not on the floor of the bowl. */
+    /** The same for anything that bends down like it. */
+    static Vec3 heart(Entity who) {
+        return who.position().add(dirOfYaw(who.getYRot()).scale(2.35)).add(0, 3.75, 0);
+    }
+
+    /** It can be hit now, and where. */
+    static void sparkle(ServerLevel server, Vec3 heart, double floor) {
+        server.sendParticles(ParticleTypes.WAX_ON, heart.x, heart.y + 0.4, heart.z, 3, 0.4, 0.3, 0.4, 0.02);
+        server.sendParticles(ParticleTypes.SPLASH, heart.x, floor + Waterworks.FULL, heart.z, 8, 0.6, 0.1, 0.6, 0.1);
+    }
+
+    /** In the water, not on the floor. */
     public boolean wellPlaced(Player player) {
         return player.getY() >= arena().middle().y + UP;
     }
@@ -342,7 +298,7 @@ public class GardenerEntity extends BossEntity {
     /** At the height its target is at, so the water is no hiding place. */
     private void seeds(double turn) {
         if (!(level() instanceof ServerLevel server)) return;
-        double y = Mth.clamp(this.target == null ? getY() : this.target.getY(), getY(), getY() + FULL) + 0.9;
+        double y = Mth.clamp(this.target == null ? getY() : this.target.getY(), getY(), getY() + Waterworks.FULL) + 0.9;
         int count = 14;
         for (int i = 0; i < count; i++) {
             Vec3 way = dirOfYaw((float) ((i + turn) * 360 / count));
@@ -373,11 +329,7 @@ public class GardenerEntity extends BossEntity {
                 Combat.api().damage(DamageEvent.of(this, player, KcIds.ATK_GARDENER_ROOT, DamageEvent.Kind.MELEE, ROOT_DAMAGE).knockback(new Vec3(0, 0.5, 0)));
             }
         }
-        if (round() < ROUNDS) return;
-        List<Integer> free = new ArrayList<>();
-        for (int i = 0; i < this.valves.length; i++) if (this.valves[i] == Valve.READY) free.add(i);
-        // Never the last one, or there would be nothing left to see that it can be used.
-        if (free.size() > 1) show(free.get(this.random.nextInt(free.size())), Valve.ROOTED);
+        if (round() >= ROUNDS) this.works.root(this.random);
     }
 
     // ---------------------------------------------------------------- synced, animated
