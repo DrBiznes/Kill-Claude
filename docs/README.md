@@ -14,6 +14,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
 | The story, each world's look, Grok's look, both hubs | [STORY.md](STORY.md) |
 | Fighting, weapons, spells, movement, tools, items, enemies, the final boss | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
+| Ordinary enemies: spawn tags, when they appear, modifiers, the list, the model queue | [ENEMIES.md](ENEMIES.md) |
 | The boss of each branch and the finale of layer 1 | `BOSSES.md` (arrives with the boss work) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | `LOOT.md` (arrives with the loot work) |

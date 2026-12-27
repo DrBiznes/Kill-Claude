@@ -14,7 +14,8 @@ base package `com.killclaude`.
 | Any part of a level | `docs/STORY.md` (the look), `docs/layers/<layer>/README.md` (the brief), `docs/ROOM_KIT.md` (how) |
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md` |
 | Branch bosses and the finale | `docs/BOSSES.md` |
-| Weapons, spells, items, tools, enemies | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
+| Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | Waves, drops, difficulty, Claude as a director | `docs/AI_DIRECTOR.md`, `docs/GAME_DESIGN.md` §3 |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
