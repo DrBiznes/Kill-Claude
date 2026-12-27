@@ -84,7 +84,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 | Alive at once | 14 in a wave, and at most a quarter of the last one beside them. To be measured |
 | Later layers | More of them and more health, through the difficulty steps (GAME_DESIGN §3), never faster telegraphs |
 
-Everything today is layer 1. The playground's **Mixed fight** is shopped for like a level's. When the first enemies of layer 2 exist, it gets a **Pretend layer** switch beside it.
+Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn six.
 
 ## 4. The list
 
@@ -109,13 +109,13 @@ a Pop-up's burst moves crates and barrels, and a Scraper shoves what is on its l
 
 | Enemy | Tags | Cost | Health | What it does | Your answer | In a crowd | Model |
 |---|---|---|---|---|---|---|---|
-| **Linter** | `GROUND` `NORMAL` `BLOCKER` `SHIELDED` | 4 | 50 | Slow, with a shield in front that stops everything. Every 4 s a blue wave. 2.4 | Get behind it, or jump and hit from above | Friends shelter behind it | *Blockbench* |
-| **Uploader** | `GROUND` `NORMAL` `LOBBER` | 3 | 30 | Keeps far away and lobs a parcel onto a circle under you, 1.2 s. 3 | Keep moving, then hunt it down | Three make cover a bad place | *Blockbench* |
-| **Speculator** | `GROUND` `NORMAL` `SHOOTER` | 3 | 35 | Shoots at where you will be if you go on like this. 2.4 | Stop, or turn | Punishes running in circles | *Blockbench* |
+| **Linter** | `GROUND` `NORMAL` `BLOCKER` `SHIELDED` | 4 | 50 | Slow to walk and to turn, with a shield over its front that stops hits, shots and thrown things. Every 4 s it stabs the floor, 0.8 s, and a straight blue wave runs out, 4 wide. 2.4 | Run round it (it does not turn while it stabs), hit it from above, or use a blast: **an explosion goes round the shield**, and what burns goes on burning | Friends shelter behind it | *built* |
+| **Uploader** | `GROUND` `NORMAL` `LOBBER` | 3 | 30 | Keeps 8 to 16 away and lobs a parcel over cover. The circle appears where you stand when it leaves, and it lands 1.2 s later, 1.7 round. 3 | Keep moving, then hunt it down: up close it only backs off | Three make cover a bad place | *built* |
+| **Speculator** | `GROUND` `NORMAL` `SHOOTER` | 3 | 35 | Shows a line for 0.7 s to where you will be if you go on like this, then three quick shots along your way. The guess is not corrected after the line shows. 2.4 each | Stop, or turn | Punishes running in circles | *built* |
 | **Crawler** | `WALL` `NORMAL` `AMBUSHER` | 2 | 20 | Walks on walls, drops a web that slows you by 40% for 2 s. No damage by itself | Look up, or leave the web | A web makes everyone else dangerous | *Blockbench* |
 | **Fork** | `GROUND` `NORMAL` `SWARMER` `SPLITS` | 3 | 36 | Hops up to you and snaps twice, left jaw then right, 0.6 s before the first. 2.4. Dying, it becomes two of 14 health, and those become nothing | Step back past both, keep some area for later | Killing one makes the crowd bigger for a moment | *script* |
-| **Daemon** | `FLYING` `NORMAL` `SUPPORT` | 4 | 30 | Hides at the back and ties a line to up to three friends: they take half damage | Follow the line, kill it first | The best target in the room | *Blockbench* |
-| **Legacy** | `GROUND` `HEAVY` `BLOCKER` | 10 | 170 | A huge old machine nobody dares to switch off. Raises both arms for 1.2 s, slams a 4-wide ring, and a blue wave runs out. 5 | Jump, then hit while it pulls its fists out, 1.5 s | One alone, in a sea of Tokens. Its slam flattens them too | *Blockbench* |
+| **Daemon** | `FLYING` `NORMAL` `SUPPORT` | 4 | 30 | Hides behind the others and plugs a cable into up to three friends within 11 blocks, the strong ones first: they take half damage. A new cable every 3 s. Nothing it does hurts you | Follow a cable, kill it first | The best target in the room | *built* |
+| **Legacy** | `GROUND` `HEAVY` `BLOCKER` | 10 | 170 | A huge old machine nobody dares to switch off. Raises both arms for 1.2 s, slams the floor 4 round it, 5, and a blue wave runs out, 2.4 | One jump clears both. Then hit while its fists are stuck, 1.5 s | One alone, in a sea of Tokens. Its slam flattens them too | *built* |
 
 ### From layer 3
 
@@ -180,8 +180,8 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 | **E1. The frame** | §2 in code: the list, tags, fights that ask for tags. `Battle` buys from the list, with §3's layers, cast and limits. Stand-in models. An empty `Modifier` with its hooks | `enemy/`, `director/Battle` | **Done** | The old fights play the same. A new enemy is one class and one entry, and turns up in old fights by its tags |
 | **E2. Modifiers and statuses** | §5. Burn, shock, slow and echo in the damage pipeline for players **and** enemies. Crowns, by script | `enemy/mod`, `combat/status` | E1 | Every modifier on every enemy in a game test, without errors |
 | **E3. The simple ones** | Ping and Pop-up (**built**), Fork, Hallucination, with scripted models (§7) | Their classes, entries and art scripts | E1 | Rule 3 in §1 tried for each |
-| **E4. The strong ones** | Behaviour of Scraper (**built**), Linter, Uploader, Speculator, Legacy, on stand-ins | Their classes and entries | E1 | The same |
-| **E5. The odd ones** | Behaviour of Crawler, Daemon, Race Condition, Broadcaster, Captcha, Guardrail, on stand-ins | The same | E1 | The same |
+| **E4. The strong ones** | Scraper, Linter, Uploader, Speculator, Legacy (all **built**) | Their classes and entries | E1 | The same |
+| **E5. The odd ones** | Daemon (**built**), Crawler, Race Condition, Broadcaster, Captcha, Guardrail. Their models are ready | The same | E1 | The same |
 | **M. The models** | §8, in order, one after another | Blockbench, `art/models` | Can start any time | Each model is in the game and looked at |
 | **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | Someone who built none of it has reviewed it |
 
@@ -220,6 +220,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `next_crew.py` | Legacy, Linter, Uploader |
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
 | `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
+| `sandbox_crew.py` | Kite, Digger, Bucket |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §6) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
@@ -236,11 +237,14 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
   Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
 - **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).
+- **Kite:** `attack_dive` is a loop of 0.4 s for as long as it dives, nose slightly down; code turns the whole model along the line. `stuck` (2.0 s, loop) puts its nose 3 px into the floor.
+- **Digger:** `move` and `telegraph_rise` show only the grip and a bump of sand (bone `bump`, part of the model), `idle` stands on the sand. It breaks through at 0.1 s of `attack_rise` (0.6 s) and lands at 0.35 s.
+- **Bucket:** open from 0.3 s of `telegraph_throw` until 0.35 s of `attack_throw` (0.5 s); the ball leaves the claw at 0.1 s and the model hides its own from 0.15 s. Launched off: code hides the bone `bucket`, there is a whole crab under it.
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
-1. Fixes to models that exist. The six branch bosses of layer 1 and The Tutorial are done.
+1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.

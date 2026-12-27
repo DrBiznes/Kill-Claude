@@ -10,6 +10,7 @@ import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
@@ -25,6 +26,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,18 +51,20 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class SiteLoot implements SavePart {
     public enum Size {
-        SMALL(Economy.SMALL_PRICE, LootRolls.Source.SMALL_CHEST, RoomBlocks.SMALL_CHEST, 0xE8EEF2),
-        LARGE(Economy.LARGE_PRICE, LootRolls.Source.LARGE_CHEST, RoomBlocks.LARGE_CHEST, 0x1FE0CC),
-        GOLDEN(Economy.GOLDEN_PRICE, LootRolls.Source.GOLDEN_CHEST, RoomBlocks.GOLDEN_CHEST, 0xF4C83E);
+        SMALL(Economy.SMALL_PRICE, LootRolls.Source.SMALL_CHEST, RunEvent.Source.SMALL_CHEST, RoomBlocks.SMALL_CHEST, 0xE8EEF2),
+        LARGE(Economy.LARGE_PRICE, LootRolls.Source.LARGE_CHEST, RunEvent.Source.LARGE_CHEST, RoomBlocks.LARGE_CHEST, 0x1FE0CC),
+        GOLDEN(Economy.GOLDEN_PRICE, LootRolls.Source.GOLDEN_CHEST, RunEvent.Source.GOLDEN_CHEST, RoomBlocks.GOLDEN_CHEST, 0xF4C83E);
 
         public final int price;
         final LootRolls.Source source;
+        final RunEvent.Source told;
         final Supplier<LootBlock> block;
         final int color;
 
-        Size(int price, LootRolls.Source source, Supplier<LootBlock> block, int color) {
+        Size(int price, LootRolls.Source source, RunEvent.Source told, Supplier<LootBlock> block, int color) {
             this.price = price;
             this.source = source;
+            this.told = told;
             this.block = block;
             this.color = color;
         }
@@ -321,6 +325,7 @@ public final class SiteLoot implements SavePart {
         List<ItemStack> loot = LootRolls.roll(player, first ? LootRolls.Source.FIRST_CHEST : size.source, 1, seed(chest.id(), player));
         loot.forEach(stack -> toss(player, chest.pos(), stack));
         live.run.countChest(loot);
+        live.run.tellGot(player, size.told, chest.id(), size.price, loot);
         Vec3 at = live.site.world(Vec3.atCenterOf(chest.pos()));
         live.level.sendParticles(size == Size.GOLDEN ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.END_ROD, at.x, at.y + 0.5, at.z, 12 + 12 * size.ordinal(), 0.3, 0.3, 0.3, 0.08);
         live.sound(chest.pos(), SoundEvents.ENDER_CHEST_OPEN, 0.8f, 1.2f - 0.2f * size.ordinal());
@@ -348,12 +353,14 @@ public final class SiteLoot implements SavePart {
         }
         if (keeper != null) keeper.bought();
         toss(player, pos, offer.stack());
+        List<ItemStack> ammo = !meal && GunKit.isGun(offer.stack()) ? WeaponLoot.ammoFor(offer.stack()) : List.of();
+        live.run.tellGot(player, meal ? RunEvent.Source.MEAL : RunEvent.Source.SHOP, offer.goods().id(), offer.price(), Stream.concat(Stream.of(offer.stack()), ammo.stream()).toList());
         if (meal) {
             live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);
             return;
         }
         live.facts().mark(GOODS, offer.goods().id(), player);
-        if (GunKit.isGun(offer.stack())) WeaponLoot.ammoFor(offer.stack()).forEach(stack -> toss(player, pos, stack));
+        ammo.forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
         finishIfAllHad(GOODS, offer.goods().id(), pos);
     }
@@ -393,7 +400,7 @@ public final class SiteLoot implements SavePart {
         }
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
-                false, null, site -> site.run.pay(Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
+                false, null, site -> site.run.pay(RunEvent.Pay.SHRINE, Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
         // Begins first: that saves the run as it was before.
         live.begin(fight, live.playersHere());
         live.facts().mark(SHRINE, shrine.id());
@@ -404,7 +411,7 @@ public final class SiteLoot implements SavePart {
         if (supply.kind() == Site.SupplyKind.MONEY) {
             if (!live.facts().mark(SUPPLY, supply.id())) return;
             use(supply.pos());
-            live.run.pay(Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
+            live.run.pay(RunEvent.Pay.STASH, Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
             return;
         }
         if (!live.facts().mark(SUPPLY, supply.id(), player)) {
@@ -412,11 +419,15 @@ public final class SiteLoot implements SavePart {
             return;
         }
         long seed = seed(supply.id(), player);
+        List<ItemStack> given = new ArrayList<>();
         boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
         for (LootRolls.Kind kind : gun ? List.of(LootRolls.Kind.HEALING, LootRolls.Kind.AMMO) : List.of(LootRolls.Kind.HEALING, LootRolls.Kind.FOOD)) {
             ItemStack stack = LootRolls.one(player, kind, 1, seed);
-            if (!stack.isEmpty()) toss(player, supply.pos(), stack);
+            if (stack.isEmpty()) continue;
+            toss(player, supply.pos(), stack);
+            given.add(stack);
         }
+        live.run.tellGot(player, RunEvent.Source.SUPPLY, supply.id(), 0, given);
         live.sound(supply.pos(), SoundEvents.BARREL_OPEN, 0.8f, 1.2f);
         finishIfAllHad(SUPPLY, supply.id(), supply.pos());
     }

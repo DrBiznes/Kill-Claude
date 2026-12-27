@@ -94,7 +94,7 @@ A class is a **starting item set** and nothing more: a weapon, sometimes one sma
 1 Scroll of Interrupt and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
 - It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
-- Everyone has Double Jump; the other movement upgrades are found during the run (§2.5).
+- Everyone has Double Jump; the other moves are items found during the run (§2.5).
 - Code: `run/kits/StartingSet`, `/killclaude arena blade|revolver|wand|chakram` (renamed 2026-11-30).
 
 | Set | Contents | Plays like |
@@ -334,31 +334,30 @@ Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input comb
 never swap items to dodge. Extra mobility can be an item, though, such as a Blink scroll or the
 Glider, because that's traversal or a panic button rather than your dodge.
 
-### 2.5 Movement: input combos and Zelda-style upgrades (decided 2026-11-16)
+### 2.5 Movement: input combos and movement items
 
-No movement key and no Armory pick. Everyone always has **Double Jump**. The other moves are
-**dungeon items found during the run**, Zelda style: once found, they're yours for the rest of the run,
-and later rooms are built around them.
+**Decided** (james, 2026-12-27, after playtest four): movement comes from **passive items,** as in Risk of Rain 2, not from one unlock per layer. Everyone always has **Double Jump**. Slam, Wall Kick and Leap are items you
+find, buy and choose like any other. No movement key. **Being built** by "Turn movement unlocks into items"; until it is in, the game still hands out one move per layer.
 
 | Move | Input | Effect | How you get it |
 |---|---|---|---|
 | **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with a small push | Always |
-| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors. Jump as you land and you shoot off | Upgrade |
-| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Keeps your speed along the wall and gives the double jump back | Upgrade |
-| **Leap** | Jump while sprinting, on the ground | Forward lunge that you can steer; damages on landing. Clears long gaps | Upgrade |
+| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors. Jump as you land and you shoot off | Item |
+| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Keeps your speed along the wall and gives the double jump back | Item |
+| **Leap** | Jump while sprinting, on the ground | Forward lunge that you can steer; damages on landing. Clears long gaps | Item |
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
-**Upgrades (Slam, Wall Kick, Leap).**
-- Each of layers 1–3 has one **big chest** in its main area holding that layer's upgrade. It is free, and
-  opens when the first wool is placed on the monument, so no party can miss it. The order is random
-  per run, so 3 layers give all 3.
-- An upgrade is **party-wide**: when one player opens the big chest, everyone gets it, with a title
-  card naming the move and its input. This keeps rooms gated on it fair in co-op.
-- Not an inventory item, so it can't be dropped, lost or stolen by the Rebalance. It's run state
-  (`run` module), undone on exit like everything else.
-- On layer 1 only shortcuts and secrets may need it. Later layers may ask for the moves the party has. Same rules as
-  tools (ROOMS §4a).
-- Layer 4 and the boss layer assume all three.
+**What james agreed to:**
+- **What it gives:** every run moves differently, a movement item competes with damage when you choose, copies can stack, friends split roles, and chests hold more to be excited about.
+- **Every main path works with basic movement.** Movement items open shortcuts, secrets and faster routes.
+- **A branch built round one move lends it at the door,** and you hand it back when you leave, as with a tool (§2.7).
+
+**Claude's call:**
+- **An item belongs to one player.** Whoever has none still gets everywhere that matters, and a friend with one can fetch what is behind a secret.
+- **More copies never reach further.** They make a move stronger, quicker to use again or add something to it. If two Leaps went further than one, no gap in any level would hold.
+- **Anyone may have any move from the first chest on.** So a branch or a puzzle must hold against all of them, on layer 1 too: a door or a ceiling, not a wide gap.
+- Lent and owned are kept apart: a lent move never counts as a copy, and leaving, dying or quitting takes back only the lent one.
+- Tiers, stacking curves and what the big chest gives instead are worked out in the thread that builds it.
 
 **Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
 teleport in the look direction). They're never required, and no secret counts on them.
@@ -383,7 +382,7 @@ damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first 
   speed and bends to the keys; holding back brakes. **1.5 s cooldown**
   (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
   damage in a 2-block radius.
-- Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
+- Moves are gone when the run ends, as every item is. They survive a death inside it.
 
 **Double Jump, and Tail Call** (**Decided**, james, 2026-12-27: "Split it"). The bhop of playtest two was good but made the other moves pointless. So everyone keeps a double jump
 that turns your speed with a small push, and keeping speed through landings is a Rare passive, **Tail Call**. Numbers in blocks a tick (`combat/Momentum`), awaiting playtest:

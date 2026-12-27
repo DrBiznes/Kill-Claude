@@ -13,6 +13,8 @@ public final class KegTuning {
     public static final double DAMAGE = 34;
     public static final double EDGE = 0.55;
     public static final double PLAYER_DAMAGE = 3;
+    /** To loose bodies, mass times blocks a second ({@link com.killclaude.physics.Push}). */
+    public static final double PUSH = 6;
     /** How hard a blade knocks one away, along and up. It flies about six blocks. */
     public static final double BAT = 0.95, BAT_UP = 0.36;
     /** What a shot does to it. */
