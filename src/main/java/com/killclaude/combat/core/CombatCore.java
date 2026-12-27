@@ -6,6 +6,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.CombatApi;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.net.HitFeedbackPayload;
@@ -70,7 +71,7 @@ public final class CombatCore implements CombatApi {
         if (!event.canCrit) {
             event.crit = false;
         } else if (!event.crit && attackerStats != null) {
-            double chance = attackerStats.get(Stat.CRIT_CHANCE);
+            double chance = Luck.chance(attackerStats.get(Stat.CRIT_CHANCE), attackerStats.get(Stat.LUCK));
             event.crit = chance > 0.0 && attacker.getRandom().nextDouble() < chance;
         }
         if (event.crit) event.amount *= attackerStats != null ? attackerStats.get(Stat.CRIT_MULTIPLIER) : Stat.CRIT_MULTIPLIER.base;

@@ -1,5 +1,6 @@
 package com.killclaude.combat.loot;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunKit;
@@ -150,12 +151,12 @@ public final class WeaponLoot {
             supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
-                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));
+                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, WEAPONS).stack().get(), false));
     }
 
     private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {
         LootRolls.register(new LootRolls.Entry("weapons/" + id + grade, LootRolls.Kind.WEAPON, grade, grade, 1.0, sources,
-                (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), random)), random, kinds).stack().get(), false));
+                (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), Luck.of(player), random)), random, kinds).stack().get(), false));
     }
 
     private static void supply(String id, int grade, double weight, Supplier<? extends Item> item, int count) {
@@ -175,7 +176,7 @@ public final class WeaponLoot {
      * @param grade  1 to 3
      */
     public static Entry pick(@Nullable Player player, int grade, RandomSource random, Set<Kind> kinds) {
-        return pick(player, LootOdds.WEAPON.roll(grade, held(), random), random, kinds);
+        return pick(player, LootOdds.WEAPON.roll(grade, held(), Luck.of(player), random), random, kinds);
     }
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {

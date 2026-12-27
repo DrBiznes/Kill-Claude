@@ -142,6 +142,7 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The accessories that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
+            Map.entry("builds", FirstLotScript::builds),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
             // A robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).

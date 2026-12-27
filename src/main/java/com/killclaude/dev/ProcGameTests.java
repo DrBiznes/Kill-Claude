@@ -1,0 +1,226 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.TestKit.check;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.Luck;
+import com.killclaude.combat.Stat;
+import com.killclaude.combat.StatSheet;
+import com.killclaude.combat.status.Statuses;
+import com.killclaude.dev.ItemGameTests.Stage;
+import com.killclaude.director.LootOdds;
+import com.killclaude.items.ItemTuning;
+import com.killclaude.items.Passive;
+import com.killclaude.items.Tier;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Luck, bleeding and the items that set things off ({@code items/Procs}). */
+@GameTestHolder(KillClaude.MODID)
+public final class ProcGameTests {
+    private ProcGameTests() {}
+
+    private static final BlockPos AT = new BlockPos(16, 102, -50);
+
+    /** So lucky that every chance happens. */
+    private static void sure(Stage s) {
+        Combat.api().stats(s.player).setModifier(KcIds.id("test_luck"), Stat.LUCK, StatSheet.Op.ADD, 1000);
+    }
+
+    private static double lost(LivingEntity e) {
+        return e.getMaxHealth() - e.getHealth();
+    }
+
+    private static void crit(Stage s, LivingEntity target, double amount) {
+        DamageEvent event = DamageEvent.of(s.player, target, KcIds.id("test"), DamageEvent.Kind.MELEE, amount).hitStop(0);
+        event.crit = true;
+        Combat.api().damage(event);
+    }
+
+    /** What a point is worth, that a seeded roll never gets worse with luck, and that the seed gives it. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_luck", timeoutTicks = 100)
+    public static void luckHelps(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        s.near(Luck.chance(0.1, 0), 0.1, "no luck");
+        s.near(Luck.chance(0.1, 2), 0.19, "two points are a second try");
+        s.check(Luck.chance(0, 50) == 0 && Luck.chance(1, -1) == 1, "never and always stay so");
+        int[] held = {9, 9, 9, 9};
+        int better = 0, rolls = 4000;
+        for (int seed = 0; seed < rolls; seed++) {
+            Tier plain = LootOdds.CARRIED.roll(1, held, 0, RandomSource.create(seed * 7919L)), lucky = LootOdds.CARRIED.roll(1, held, 2, RandomSource.create(seed * 7919L));
+            s.check(lucky.compareTo(plain) >= 0, "seed " + seed + " got worse with luck: " + plain + " to " + lucky);
+            if (lucky != Tier.COMMON) better++;
+        }
+        // One in five without luck, 36% with two tries.
+        s.check(Math.abs(better / (double) rolls - 0.36) < 0.03, "better than Common with luck: " + better + " of " + rolls);
+        s.near(Luck.of(s.player), 0, "luck to begin with");
+        s.give(Passive.LUCKY_SEED, 1);
+        s.give(Passive.RETRY, 1);
+        s.tick();
+        s.near(Luck.of(s.player), 1, "one seed");
+        s.near(Luck.party(List.of(s.player)), 1, "a party of one");
+        s.near(s.gun("ammo_consume_chance"), -Luck.chance(ItemTuning.RETRY_CHANCE, 1), "Retry with luck");
+        s.player.getInventory().clearContent();
+        s.tick();
+        s.near(Luck.of(s.player), 0, "luck without the seed");
+        s.done();
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_bleed", timeoutTicks = 200)
+    public static void bleedsAddUp(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity[] e = new LivingEntity[1];
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.MEMORY_LEAK, 1);
+            s.tick();
+            s.sheetNoCrit();
+            sure(s);
+            e[0] = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 4));
+            s.hit(e[0], 1);
+            s.hit(e[0], 1);
+            s.near(Statuses.bleeds(e[0]), 2, "two hits, two bleeds");
+            s.near(lost(e[0]), 2, "nothing yet but the hits");
+        });
+        helper.runAtTickTime(5 + ItemTuning.BLEED_SECONDS * 20 + 15, () -> {
+            s.near(lost(e[0]), 2 + 2 * ItemTuning.BLEED_PER_SECOND * ItemTuning.BLEED_SECONDS, "both bled out");
+            s.near(Statuses.bleeds(e[0]), 0, "no bleed left");
+            s.done();
+        });
+    }
+
+    /** Crits: the chance, faster and faster and back again, and bleeding that is passed on. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_crit", timeoutTicks = 200)
+    public static void critsPay(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity[] e = new LivingEntity[3];
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.HIGH_CONFIDENCE, 1);
+            s.give(Passive.POSITIVE_FEEDBACK, 1);
+            s.give(Passive.SEGFAULT, 1);
+            s.tick();
+            s.near(s.stat(Stat.CRIT_CHANCE), Stat.CRIT_CHANCE.base + ItemTuning.CONFIDENCE_CRIT, "crit chance");
+            e[0] = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 4));
+            e[1] = s.enemy(KcIds.id("spinner"), new Vec3(2, 1, 4));
+            e[2] = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 14));
+            for (int i = 1; i <= 5; i++) {
+                crit(s, e[0], 1);
+                s.near(s.stat(Stat.ATTACK_SPEED), 1 + Math.min(i, ItemTuning.FEEDBACK_MOST) * ItemTuning.FEEDBACK_SPEED, "attack speed after crit " + i);
+            }
+            s.near(Statuses.bleeds(e[0]), 5, "every crit a bleed");
+            s.near(Statuses.bleeds(e[1]), 0, "nobody else");
+            s.sheetNoCrit();
+            s.hit(e[0], 500);
+            s.near(Statuses.bleeds(e[1]), 5, "passed on");
+            s.near(Statuses.bleeds(e[2]), 0, "but not that far");
+        });
+        helper.runAtTickTime(5 + ItemTuning.FEEDBACK_TICKS + 5, () -> {
+            s.near(s.stat(Stat.ATTACK_SPEED), 1, "attack speed after a rest");
+            s.done();
+        });
+    }
+
+    /** One hit, with everything certain: it jumps on, a bolt comes, and it ends. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_hit", timeoutTicks = 260)
+    public static void hitsGoOn(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity[] e = new LivingEntity[5];
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.CHAIN_OF_THOUGHT, 1);
+            s.tick();
+            s.sheetNoCrit();
+            sure(s);
+            for (int i = 0; i < 5; i++) e[i] = s.enemy(KcIds.id("spinner"), new Vec3(-5 + 2.5 * i, 1, 6));
+            s.hit(e[0], 5);
+        });
+        helper.runAtTickTime(25, () -> {
+            for (int i = 1; i <= 3; i++) s.near(lost(e[i]), 5 * ItemTuning.THOUGHT_SHARE, "jump " + i);
+            s.near(lost(e[4]), 0, "past the last jump");
+            s.near(lost(e[0]), 5, "the first one only once");
+            for (LivingEntity one : e) one.setHealth(one.getMaxHealth());
+            s.player.getInventory().clearContent();
+            s.give(Passive.WEBHOOK, 1);
+            s.tick();
+            Combat.api().stats(s.player).setModifier(KcIds.id("test_damage"), Stat.DAMAGE, StatSheet.Op.ADD, 1);
+            s.hit(e[2], 4);
+        });
+        helper.runAtTickTime(100, () -> {
+            // Twice the damage, on the hit and not a second time on the bolt.
+            s.near(lost(e[2]), 8 + 8 * ItemTuning.WEBHOOK_SHARE, "the hit and its bolt");
+            for (LivingEntity one : e) one.setHealth(one.getMaxHealth());
+            s.give(Passive.CHAIN_OF_THOUGHT, 1);
+            s.tick();
+            s.hit(e[2], 1);
+        });
+        helper.runAtTickTime(250, () -> {
+            double all = 0;
+            for (LivingEntity one : e) all += lost(one);
+            // They start each other, and still come to an end.
+            s.check(all > 2 + 6 + 3 * 1.2 && all < 200, "both together did " + all);
+            s.done();
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_kill", timeoutTicks = 260)
+    public static void killsGoOn(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity[] e = new LivingEntity[2];
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.BURN_RATE, 1);
+            s.tick();
+            s.sheetNoCrit();
+            LivingEntity token = s.enemy(KcIds.TOKEN, new Vec3(0, 1, 5));
+            e[0] = s.enemy(KcIds.id("spinner"), new Vec3(2, 1, 5));
+            e[1] = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 15));
+            s.hit(token, 500);
+            s.check(Statuses.burns(e[0]) && !Statuses.burns(e[1]), "who burns: near " + Statuses.burns(e[0]) + ", far " + Statuses.burns(e[1]));
+        });
+        helper.runAtTickTime(100, () -> {
+            s.near(lost(e[0]), ItemTuning.BURN_RATE_PER_SECOND * ItemTuning.BURN_RATE_SECONDS, "burned");
+            e[0].setHealth(e[0].getMaxHealth());
+            s.player.getInventory().clearContent();
+            s.give(Passive.ORPHAN_PROCESS, 1);
+            s.tick();
+            s.hit(s.enemy(KcIds.TOKEN, new Vec3(0, 1, 5)), 500);
+        });
+        helper.runAtTickTime(200, () -> {
+            s.near(lost(e[0]) + lost(e[1]), ItemTuning.ORPHANS * ItemTuning.ORPHAN_DAMAGE, "three bolts");
+            s.done();
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_report", timeoutTicks = 60)
+    public static void bugReportNeedsTwo(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        s.give(Passive.BUG_REPORT, 1);
+        s.tick();
+        s.sheetNoCrit();
+        LivingEntity e = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 4));
+        s.near(s.hit(e, 4).amount(), 4, "a clean enemy");
+        Statuses.bleed(null, e, KcIds.id("test"), 1, 5, 3);
+        s.near(s.hit(e, 4).amount(), 4, "one kind of effect, three times");
+        Statuses.slow(e, 0.3, 100);
+        s.near(s.hit(e, 4).amount(), 4 * (1 + ItemTuning.REPORT_BONUS), "bleeding and slowed");
+        check(helper, Statuses.bleeds(e) == 3, "bleeds " + Statuses.bleeds(e));
+        s.done();
+    }
+}

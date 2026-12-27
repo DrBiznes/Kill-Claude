@@ -640,6 +640,8 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
+| **Rounding Ring** | Earring | Common | Every hit does a quarter of a heart less, but never less than that |
+| **Grace Period** | Pin | Common | After 8 s without a hit, the next one does 30% less |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Enemy shots deal 15% less |
 | **Backoff Anklet** | Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over |
@@ -685,8 +687,9 @@ Passive items are physical inventory items: carry it and it works (§2.9). It al
 Triggers: on-hit, on-crit, on-kill, on-shot, on-reload, on-empty, on-cast, on-jump/land, on-damage-taken,
 on-room-clear. Items reach guns through Iron's Arms gun attributes and shot events (§2.2), so every
 item works with every gun.
-Four status families that items push you into:
+Five status families that items push you into:
 
+- **Bleed** — damage over time that adds up with every wound. For many hits, or many crits.
 - **Ignite** — damage over time, spreads on kill. Wide and slow.
 - **Shock** — chains between nearby enemies. Great with fast weapons.
 - **Frost** — slows; frozen enemies shatter for % max HP. Great with heavy hits.
@@ -697,7 +700,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
 Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
-Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet, and the three movement items of §2.5. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet, Rounding Ring, Grace Period, Cascading Failure, the three movement items of §2.5, and the ten items builds are made of (§3a). Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 
@@ -707,13 +710,22 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 |---|---|---|
 | Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
+| Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
+| Common | High Confidence | **Built.** +10% crit chance |
+| Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
+| Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
+| Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
+| Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
+| Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
+| Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
+| Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
 | Uncommon | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
 | Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
-| Uncommon | Chain of Thought | Shock chains to +1 extra enemy |
+| Uncommon | Chain of Thought | **Built.** 20% chance that a hit jumps on to three more enemies for 60% of its damage |
 | Uncommon | Drop Table, Bounce Buffer, Skip Connection | **Built.** Slam, Wall Kick and Leap (§2.5) |
 | Uncommon | Swap Space | **Built.** Two more pack slots a copy, six in all (§2) |
 | Uncommon | Fine-Tune | Repeated hits on one enemy ramp damage up to +40% |
@@ -729,6 +741,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
 | Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
 | Rare | Backprop | **Built.** Stores the damage you take ten times over. Your next hit, with anything, blasts it back |
+| Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
@@ -738,6 +751,34 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Cursed | Temperature 2.0 | Every hit rolls 0–300% damage |
 
 Cursed items only come from Claude's deals. Target for v1: ~60 items, a good part of them there from the start, the rest unlocked ([UNLOCKS.md](UNLOCKS.md)).
+
+### 3a. Builds
+
+james, 2026-12-27: "we need a bleed item too those cool proc items from ror2 that form the foundations of builds. we need to start thinking of build crafting." Everything below is **Claude's call**, awaiting playtest.
+
+**What makes a build:** a *starter* that makes something happen, a *multiplier* that makes it happen more, and a *payoff* that turns it into more than damage. One item of a build is useful by itself, two are noticeably better
+together, and four are a way to play. So every new item has to answer "what does it do for something I already carry?"
+
+| Build | Starters | Multipliers | Payoff | Weapons that suit it | Still missing |
+|---|---|---|---|---|---|
+| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
+| **Crit** | High Confidence | Lucky Seed, Positive Feedback | Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A Rare that makes crits themselves bigger |
+| **Chain** (hits that go on) | Chain of Thought, Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | They start each other | Long Context and Breaking Change for big jumps, anything fast for many | |
+| **Burnout** (kills that go on) | Burn Rate | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, Warm Cache | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
+| **Sniper** (few, big hits) | Zero-Shot, Attention Head | Fine-Tune, Webhook | Overfit, Last Token (not built) | Full Stop, Long Context | Both payoffs |
+| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace | Blade, Force Push | A blow when you are low |
+| **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
+| **Orchestra** | Ensemble | Low Latency, every weapon you find | All procs, from every weapon at once | Four guns and wands | |
+
+**Rules for how they set each other off** (code: `items/Procs`)
+- **A hit an item makes can start other items,** at half their chance, and never the same item again. After three steps a chain ends. So a lucky hit runs on for a moment and never for ever.
+- **Bleeding and fire never start anything,** as they tick too often. What falls to them still counts as your kill.
+- **A share of a hit is a share of the whole hit,** crit and bonuses included, and doesn't get them twice.
+- **Every chance goes through luck,** so the Lucky Seed fits every build with a chance in it, and none without.
+
+**What luck and bleed are worth.** With a gun that hits for 4, one Memory Leak adds 1.2 damage a hit (30%), a Webhook 1.2 (30%), Chain of Thought 0.5 for each of up to three others. A Lucky Seed lifts each of these by nearly half.
+Fixed bleeds favour fast weapons, shares favour heavy ones; that is on purpose.
 
 ## 4. Enemies
 
