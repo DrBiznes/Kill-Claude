@@ -1,0 +1,20 @@
+{
+  "killclaude.wing.finders_keepers": "Finders Keepers",
+  "killclaude.wing.finders_keepers.sub": "Mind the gold",
+  "killclaude.text.finders_keepers.lobby": "Lost property.\nEverything is labelled. Please don't touch.",
+  "killclaude.text.finders_keepers.counter": "They want the gold, not you.\nHit a thief to drop it. Walk over it to put it back.",
+  "killclaude.text.finders_keepers.shelves": "Two holes.\nTip a shelf beside one to shut it.",
+  "killclaude.finders_keepers.treasure.spoon": "spoon. nice one",
+  "killclaude.finders_keepers.treasure.duck": "golden duck",
+  "killclaude.finders_keepers.treasure.crown": "crown (slightly bent)",
+  "killclaude.finders_keepers.treasure.trophy": "best assistant trophy",
+  "killclaude.finders_keepers.treasure.teapot": "shiny teapot",
+  "killclaude.finders_keepers.tip_shelf": "Use lever to tip shelf",
+  "killclaude.finders_keepers.stolen": "A thief grabbed the %s!",
+  "killclaude.finders_keepers.dropped": "The %s dropped — walk over it to return it!",
+  "killclaude.finders_keepers.returned": "Returned the %s to the plinth.",
+  "killclaude.finders_keepers.lost": "A thief got away with the %s!",
+  "killclaude.finders_keepers.shelf_tipped": "Shelf tipped! That wall hole is blocked.",
+  "killclaude.finders_keepers.saved_reason": "%s of %s treasures saved",
+  "killclaude.finders_keepers.all_lost": "All five treasures were stolen — no bonus Tokens this room."
+}
