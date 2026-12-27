@@ -184,17 +184,19 @@ grid("locator/branch", [
     "kkkkkkkkk",
 ])
 
-# The star on its stand: bring the wool here.
+# The starburst: bring the wool here. Two wider than the others, so that its rays stay apart.
 grid("locator/monument", [
-    "...kck...",
-    ".kckckck.",
-    ".kkcccckk",
-    "kcccccccc",
-    ".kkcccckk",
-    ".kckckck.",
-    "..kkckk..",
-    ".kiiiiik.",
-    ".kkkkkkk.",
+    ".....k.....",
+    "..k.kck.k..",
+    ".kckkckkck.",
+    "..kckckck..",
+    ".kkkccckkk.",
+    "kccccccccck",
+    ".kkkccckkk.",
+    "..kckckck..",
+    ".kckkckkck.",
+    "..k.kck.k..",
+    ".....k.....",
 ])
 
 grid("locator/bell", [

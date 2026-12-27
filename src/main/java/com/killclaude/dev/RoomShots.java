@@ -143,22 +143,28 @@ public final class RoomShots {
     /** What the map probe should measure now, or null. Named after the spot. */
     public static volatile @Nullable String measuring;
 
+    /** Whether the big map should be open now. {@code client/dev/MapProbe} presses its key. */
+    public static volatile boolean bigMap;
+
     /**
      * {@code map:<id>[/<spot>+<spot>][,<id>]}: with the HUD on, a picture at each arrival and in each fight's room, saved under {@code map/<id>/},
-     * then a flight at sprinting speed between them. The client logs what both cost.
+     * then a flight at sprinting speed between them, and last the big map ({@code big.png}). The client logs what each costs.
      */
     private static void mapScript(MinecraftServer server, String target) {
         // terraces/gate_greenhouse+in,moving_parts: only some of the spots.
         var only = new java.util.LinkedHashMap<String, List<String>>();
         for (String part : target.split(",")) only.put(part.split("/")[0], part.contains("/") ? List.of(part.split("/")[1].split("\\+")) : List.of());
         List<String> ids = List.copyOf(only.keySet());
-        ServerLevel level = server.getLevel(KcIds.RUN);
         STEPS.add(new Step(5, player -> {
             player.setGameMode(GameType.SPECTATOR);
-            ids.forEach(id -> new SiteStamper(level, Levels.get(id).join()).work(Long.MAX_VALUE));
+            for (String id : ids) {
+                Site site = Levels.get(id).join();
+                new SiteStamper(server.getLevel(site.dimension), site).work(Long.MAX_VALUE);
+            }
         }));
         for (String id : ids) {
             Site site = Levels.get(id).join();
+            ServerLevel level = server.getLevel(site.dimension);
             var spots = new java.util.LinkedHashMap<String, Vec3>();
             site.arrivals.forEach((name, arrival) -> spots.put(name, arrival.pos()));
             for (Site.Fight fight : site.fights) {
@@ -203,6 +209,14 @@ public final class RoomShots {
                 before = at;
                 first = false;
             }
+            STEPS.add(new Step(60, player -> bigMap = true));
+            STEPS.add(new Step(40, player -> measuring = id + "/big"));
+            STEPS.add(new Step(4, player -> {
+                measuring = null;
+                shots++;
+                pendingShot = Path.of(REVIEW_DIR, "map", id, "big.png");
+            }));
+            STEPS.add(new Step(5, player -> bigMap = false));
         }
     }
 

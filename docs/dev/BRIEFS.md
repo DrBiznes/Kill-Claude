@@ -20,7 +20,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons once 17 has handed over `KitTargeting` and 1 has started |
 | **H2a** | Build the new hub's main places | Running |
 | **H4** | Build the hub's mail tubes | Running |
-| **1, 2, 5** | New threads | PR 49 is in the trunk: the lists of enemies, bosses and branches, and the split tests and texts |
+| **1** | Add new weapons and items | Running |
+| **2** | Add new enemies for the next layers | Running |
+| 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
 | **19** | A new thread | **0 is done and 15 is connected to the run** |
 | 6 | A new thread | The same, because it changes the files 15 is working in |
@@ -29,7 +31,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | A new thread | **Now,** when a place is free. Before H5, H7 and the jukebox |
+| **21** | Keep player progress between runs | Running. Before H5, H7 and the jukebox |
 | H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
@@ -142,7 +144,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings.
   4. **The way from layer 1 into it,** with everything the party carries. A plain Sandbox a robot can cross is worth more than a pretty one.
   5. **Combine** what 9 to 12 bring, in small steps.
-- **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. 11, the arena. 13, its music.
+- **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. The blocks of our own are in ROOM_KIT §2e, The Sandbox's trim included. 11, the arena. 13, its music.
 - **Done when:** a robot goes from The Terraces' entry through The Sandbox's final boss, and a party can. Then the detail pass and a review by somebody who built none of it.
 
 ## 9. The Sandbox: the first building at each landmark spot
@@ -262,7 +264,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **With run saving** (15's answer; check it in the code, it wasn't pushed yet on 2026-12-27):
   - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
-  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet.
+  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet. Practice runs have an id too: `run.kept()` tells a real one.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
 - **With the live director** (4's answer):
   - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.

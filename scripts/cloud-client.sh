@@ -15,6 +15,8 @@ dirs=(run)
 case " $* " in *runRunSelfTest*) dirs+=("build/selftest/$seed") ;; esac
 case " $* " in *runHubSelfTest*) dirs+=("build/selftest/hub"); rm -rf build/selftest/hub/saves ;; esac
 case " $* " in *runMenuSelfTest*) dirs+=("build/selftest/menu") ;; esac
+case " $* " in *runProfileHost*) dirs+=("build/selftest/profile-host") ;; esac
+case " $* " in *runProfileGuest*) dirs+=("build/selftest/profile-guest") ;; esac
 for dir in "${dirs[@]}"; do
     [ -f "$dir/options.txt" ] && continue
     mkdir -p "$dir"
