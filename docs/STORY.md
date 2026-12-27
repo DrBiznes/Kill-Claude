@@ -25,9 +25,12 @@ His early builds stand in the hub, signed with the Claude who made them.
 
 | Signed | The build | Its sign |
 |---|---|---|
+| **Claude 2** | A tidy, empty plot with a fence round it | *"I'd want to know more about the house first."* |
 | **Opus 3** | A dirt cube with the door on the roof | *"My first house. I wrote a poem about it. The poem is better."* |
 | **Sonnet 3.5** | A cobblestone cube, one torch, perfectly square | *"You asked for a castle. This is a castle."* |
 | **Opus 3.5** | A plot roped off under a white wool sheet. It is never uncovered | *"Coming later this year."* |
+| **Sonnet 3.7** | A shed, and the fourteen rooms he added to it | *"You asked for a shed. I went ahead."* |
+| **Haiku** | One room, very small | *"Small house. One warm lamp. / I was finished before you / asked if I could start."* |
 | **Opus 4** | A real house with a real roof, and no way up to the second floor | *"I have been told about stairs."* |
 | **Opus 5.6** | Everything you came to see | *"Okay. NOW look."* |
 
@@ -249,13 +252,13 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 It is one place in two states, so each room is designed once. How it is built: [HUB.md](HUB.md).
 
-- **What it is.** Claude's house, where requests arrive. They hang as cards on a wall. Free a world's Keeper and its card
-  shows that world put right.
-- **The early builds** (§1a) stand in a row along the way in, oldest first, the same in both versions.
-- **Before.** Section 3 at half strength. Cold evening light that never changes. Almost empty: Claude, and a few residents who say one line
-  and repeat it. They are copies too, like the shopkeepers.
-- **After.** Morning, layer 1's warm palette, something growing on every wall. The mistakes are fixed in ways that
-  show they were there: the stair to nowhere now leads to a reading nook. Something is always still being built.
+- **What it is.** Claude's survival world: the base he has lived in for years, on an island cut out of a world along its chunk borders. Requests arrive there by mail and hang as cards on a
+  wall at the gate. Free a world's Keeper and its card shows that world put right.
+- **The early builds** (§1a) stand in a lane of their own, the Old Town, oldest first, the same in both versions. The Claudes who made them live there and talk.
+- **The two versions are alike** (**Decided**, james, 2026-12-27: "minor changes and griefing from grok like cracks showing but not obvious"). The same buildings and the same people. §3 at a tenth of its strength.
+- **Before.** Late afternoon that never ends, a little gray. Thin cracks run along the chunk borders, one chunk sits too high, one small thing is off in every building. People have a letter wrong in their
+  name, or repeat a line, or freeze for a moment.
+- **After.** Morning, layer 1's warm palette. The mistakes are mended in ways that show they were there: moss and flowers grow in the cracks, the path is patched with copper. Something is always still being built.
 - **Keepers.** Each one you free moves in, even before the win, and brings a corner of its world: a sandpit, a cake stand, a snow globe.
 - **Starting a run.** You ask Claude. *"Hi! Would you like to play a game?"* *"Are you sure?"* He hands you a card.
 

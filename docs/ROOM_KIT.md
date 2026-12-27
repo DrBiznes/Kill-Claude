@@ -266,6 +266,7 @@ mod is unknown until someone has looked. We depend on neither.
 | **The Terraces** | The chairlift | Built, §4e |
 | **The Sandbox** | **The sand yacht** (**Proposed**). A wide wooden sledge with a mast and a sail for the whole party. It runs in a rut through the dunes, between three or four landings. You set the sail: more is faster, in a gust it lifts off a crest. Jump off wherever you like | The deck can be a Sable body, moved along the rut by us, so it can't get stuck or lost. Steering freely over open sand is the bigger version; try that only if the first is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
+| **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
 Later worlds choose theirs in their brief.
 
