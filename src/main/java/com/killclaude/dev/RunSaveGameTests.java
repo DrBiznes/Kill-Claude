@@ -196,8 +196,9 @@ public final class RunSaveGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH)
     public static void runStateIsDecidedAbout(GameTestHelper helper) throws ClassNotFoundException {
-        for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.level.SiteChests")) {
-            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests"));
+        for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.level.SiteChests",
+                "ai.Director", "ai.Purse", "ai.Table", "ai.Watcher", "ai.Watcher$Seen")) {
+            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "director"));
             helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         }
         helper.succeed();

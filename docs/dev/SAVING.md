@@ -46,6 +46,7 @@ A new kind goes on this list. A game test checks that every spot has an id of it
 4. **`load` reads everything first and changes itself last.** If it throws, that part is left out and the run still opens.
 5. **Never the API key,** in any part.
 6. **The director's part** holds his plan, the cards he played and what he has spent. On coming back he is not asked, or paid for, again for what he already chose.
+   **Built** (`ai/Director`): also what he has seen, so nothing is announced twice, and a bet somebody took. A note nobody has answered, and a plan still on its way, count as never made.
 
 ## How it is stored
 

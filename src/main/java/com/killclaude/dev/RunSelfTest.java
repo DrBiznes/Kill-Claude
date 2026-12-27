@@ -2426,6 +2426,9 @@ public final class RunSelfTest {
             net.minecraft.nbt.ListTag ground = tag.getCompound("Parts").getCompound("ground").getCompound("Data").getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
             for (net.minecraft.nbt.Tag one : ground) count(things, java.util.Arrays.toString(((net.minecraft.nbt.CompoundTag) one).getIntArray("Owner")), ((net.minecraft.nbt.CompoundTag) one).getCompound("Item"));
             tag.getCompound("Parts").remove("ground");
+            // The director may say the line he had on his tongue between the two looks.
+            net.minecraft.nbt.CompoundTag director = tag.getCompound("Parts").getCompound("director").getCompound("Data");
+            if (director.contains("State")) director.putString("State", director.getString("State").replaceAll("\"(lastLine|hiccup)\":-?\\d+,", ""));
             net.minecraft.nbt.CompoundTag players = tag.getCompound("Players");
             for (String who : players.getAllKeys()) {
                 net.minecraft.nbt.CompoundTag pack = players.getCompound(who);
