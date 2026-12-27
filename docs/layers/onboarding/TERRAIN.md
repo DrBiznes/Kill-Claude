@@ -127,6 +127,8 @@ Until it is rung, the bell calls every 3 seconds: it swings, it can be heard ove
 right-click it. Claude's line for the second wool says so too (`killclaude.run.wool2.bell`): in the second playtest james stood on the island, read "the exam
 is open, right under you", and saw a full lake. It can be rung from either side.
 
+The robot checks after the ride that no water is left between the walls and that nothing hangs where the island was.
+
 **For the boss:** `Site.examDelay` is the time from bell to fight. `Site.examBell` makes a finale start by hand; without it, walking into `examTrigger` does.
 
 Stages: `lake_drained` (also dams the two streams; one layer at a time as `drain_<y>`), `island_bare` (what stands on it), `island_gone`, `walks_gone`
