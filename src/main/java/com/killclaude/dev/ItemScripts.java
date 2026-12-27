@@ -68,6 +68,27 @@ final class ItemScripts {
         press(buttons, "player/heal", 5);
     }
 
+    /** The inventory with everything sorted by kind, closed slots, Swap Space, and a full pack. */
+    static void pack(Map<String, PlacedButton> buttons) {
+        view(30, 0.0, Playground.STAND_Y, -46.0, 0, 5, false);
+        press(buttons, "items/sorted", 10);
+        then(5, player -> openInventory = 1);
+        then(40, player -> openInventory = 3);
+        then(40, player -> {
+            openInventory = 1;
+            player.getInventory().add(new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.SWAP_SPACE)));
+        });
+        then(40, player -> openInventory = 0);
+        press(buttons, "player/clear_inv", 10);
+        press(buttons, "sets/wand", 10);
+        press(buttons, "items/full", 60);
+        then(5, player -> check("full pack: the pendant stays on the ground", player.getInventory().countItem(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.HEARTBEAT_PENDANT)) == 0, "picked up"));
+        press(buttons, "items/reset", 40);
+        then(5, player -> check("with room it is picked up, to the pack", player.getInventory().countItem(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.HEARTBEAT_PENDANT)) == 1
+                && !player.getInventory().getItem(0).isEmpty(), "still on the ground"));
+        press(buttons, "player/clear_inv", 10);
+    }
+
     static void hud(Map<String, PlacedButton> buttons) {
         view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "player/fight", 5);

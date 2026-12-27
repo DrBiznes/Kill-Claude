@@ -92,6 +92,7 @@ public final class ItemModule {
         PassiveTriggers.register();
         com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
+        PackRules.init(NeoForge.EVENT_BUS);
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) ItemServer.tick(player);

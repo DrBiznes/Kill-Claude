@@ -24,6 +24,7 @@ public final class ItemsClient {
 
     public static void init(IEventBus modBus) {
         WornClient.init(modBus);
+        PackSlots.init();
         TokensPayload.onReceive = ItemHud::set;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));

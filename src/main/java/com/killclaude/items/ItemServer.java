@@ -104,6 +104,7 @@ public final class ItemServer {
             Hearts.apply(player);
             Tokens.sync(player);
         }
+        PackRules.tidy(player);
         scan(player, s, fresh);
         if (!player.isAlive()) return;
 

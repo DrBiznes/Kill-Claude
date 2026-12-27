@@ -1,7 +1,10 @@
 package com.killclaude.playground;
 
+import com.killclaude.combat.gun.GunKit;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.PackRules;
+import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
@@ -15,8 +18,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** {@code /killclaude playground items ...}: the wiring behind the items console. */
 final class PlaygroundItems {
@@ -51,12 +56,31 @@ final class PlaygroundItems {
                     say(player, Component.translatable("killclaude.playground.items.chest", tier));
                     return given;
                 }))
+                .then(button("sorted", player -> {
+                    List<ItemStack> mixed = new java.util.ArrayList<>(com.killclaude.run.kits.StartingSet.WAND.startingItems());
+                    for (ItemStack passive : ItemModule.passives(false)) if (!passive.is(ItemModule.item(Passive.SWAP_SPACE))) mixed.add(passive);
+                    mixed.addAll(GunKit.bullets(150));
+                    mixed.add(new ItemStack(ItemModule.HOOKSHOT.get()));
+                    ArenaSession.rekit(player, mixed);
+                    say(player, Component.translatable("killclaude.playground.items.sorted"));
+                    return mixed.size();
+                }))
+                .then(button("full", player -> {
+                    ItemStack filler = new ItemStack(Items.STICK, 64);
+                    while (PackRules.freeSlot(player.getInventory(), filler) >= 0) player.getInventory().add(filler.copy());
+                    ItemEntity lying = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), new ItemStack(ItemModule.item(Passive.HEARTBEAT_PENDANT)), 0, 0, 0);
+                    lying.setNoPickUpDelay();
+                    player.level().addFreshEntity(lying);
+                    player.inventoryMenu.broadcastChanges();
+                    say(player, Component.translatable("killclaude.playground.items.full"));
+                    return 1;
+                }))
                 .then(button("reset", player -> {
                     RunItems.reset(player);
                     Inventory inv = player.getInventory();
                     for (int i = 0; i < inv.getContainerSize(); i++) {
                         ItemStack stack = inv.getItem(i);
-                        if (stack.getItem() instanceof PassiveItem || stack.is(ItemModule.HOOKSHOT.get())) inv.setItem(i, ItemStack.EMPTY);
+                        if (stack.getItem() instanceof PassiveItem || stack.is(ItemModule.HOOKSHOT.get()) || stack.is(Items.STICK)) inv.setItem(i, ItemStack.EMPTY);
                     }
                     player.inventoryMenu.broadcastChanges();
                     say(player, Component.translatable("killclaude.playground.items.reset"));

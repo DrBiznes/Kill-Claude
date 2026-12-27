@@ -94,6 +94,7 @@ public final class ItemGameTests {
             }
         }
         for (ItemStack stack : found.values()) {
+            if (stack.is(ItemModule.item(Passive.SWAP_SPACE))) continue; // suits everyone alike
             boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
             s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
         }

@@ -60,11 +60,31 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 **Carrying (vanilla rules).**
-- In a run you have the full vanilla inventory: hotbar, 27 main slots, armour slots and offhand. It is
+- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack; some start closed, below), armour slots and offhand. It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
-- Organise it however you like. The hotbar is just what's in reach. No carry limit beyond inventory space.
-- Scrolls stack to 16. Iron's Arms bullet items are ordinary stacks in the inventory, which is exactly
-  how Iron's Arms reloads, so no special ammo slot is needed.
+- **What an item is decides where it goes** (**Decided**, james, 2026-12-27). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
+  the only place with slot rules:
+
+  | Kind | What | Hotbar and offhand | Pack |
+  |---|---|---|---|
+  | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes, first | yes |
+  | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes, first | yes |
+  | Utility | Stays, with charges or a long recharge: spellbooks | yes, first | yes |
+  | Tool | Opens the way: Hookshot, Tool Use | yes, first | yes |
+  | Ammo | Bullets | **no** | yes |
+  | Passive | Works by being carried: passives, accessories, Heart Pieces, gun modifiers | **no** | yes |
+  | Other | Wool, the hub's cards | yes | yes |
+
+  It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
+  ground. A pack saved before the rule is put right by itself, and nothing is dropped for it.
+- **The pack's 27 slots** (**Claude's call**, james left it open, 2026-12-27; awaiting playtest): **18 open**, **3 only for ammo** (192 rounds, more goes into open slots) and
+  **6 closed**. The passive **Swap Space** (Uncommon) opens two of them a copy, so three copies open all, and then it is no longer offered. So a run
+  has room for about as many different passives as one layer gives, and later you choose. No pouch: Swap Space already makes room for more ammo.
+  A closed slot takes nothing in, but gives back what is in it. The slots are Minecraft's own, so saves, Iron's Arms and everything that reads the inventory need nothing.
+  Numbers: `ItemTuning.PACK_OPEN`, `PACK_AMMO`, `SWAP_SPACE_SLOTS`.
+- **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
+  `Inventory.add` or `placeItemBackInInventory`, never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
+- Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
 - Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
@@ -674,6 +694,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
 | Uncommon | Chain of Thought | Shock chains to +1 extra enemy |
+| Uncommon | Swap Space | **Built.** Two more pack slots a copy, six in all (§2) |
 | Uncommon | Fine-Tune | Repeated hits on one enemy ramp damage up to +40% |
 | Uncommon | Overfit | +50% damage to the last enemy type you killed, −10% to others |
 | Uncommon | Air Gap | +20% damage and 15% damage reduction while airborne |

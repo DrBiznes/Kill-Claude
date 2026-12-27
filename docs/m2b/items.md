@@ -68,7 +68,7 @@ inventory become a container.
   zone in full**, so nobody races a teammate.
 - A coin stack taken from a chest is banked for the player who took it.
 
-**Passives.** Carried anywhere in the inventory, stack to 64. The table is for one copy; what more of them add is in [TIERS](../TIERS.md) §5.
+**Passives.** Carried in the pack, never on the hotbar, stack to 64. The table is for one copy; what more of them add is in [TIERS](../TIERS.md) §5.
 
 | Item | Rarity | One copy |
 |---|---|---|
@@ -80,6 +80,7 @@ inventory become a container.
 | Lazy Loading | Common | Reload 30% faster |
 | Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40%. Forgets after 4 s |
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
+| Swap Space | Uncommon | Opens two more slots in the pack, at most six (COMBAT §2). Not offered once all are open |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
 | Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
@@ -91,6 +92,7 @@ inventory become a container.
 **For the director,** one line each:
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
 - *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
+- *Swap Space:* for someone whose pack is nearly full. Nothing for a fight.
 - *Ensemble:* the reason to carry four weapons. Nothing with only one, so it is not offered then.
 
 What a run remembers of them is the item in the inventory. Backprop's store and the orb's focus are lost on leaving, on purpose.
@@ -115,7 +117,7 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Beside the head | Attention Head, floating on the right |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack, Tail Call as a tail |
+| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
 | Thighs | Stack Trace right, Lazy Loading left |
 | Feet | Low Latency on the outside of both, Gradient Descent on both toes |

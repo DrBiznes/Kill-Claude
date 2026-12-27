@@ -135,6 +135,7 @@ public final class PlaygroundSelfTest {
             Map.entry("progress", ProfileScript::progress),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
+            Map.entry("pack", ItemScripts::pack),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
             // Just the room shots, for looking at a kit change in a minute.
