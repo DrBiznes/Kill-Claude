@@ -590,7 +590,7 @@ public final class RunSelfTest {
     }
 
     private static void shopPhoto(Run run, String name) {
-        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping", s.site.id));
+        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping: {}", s.site.id, s.describeFights()));
         act(() -> {
             me().setXRot(4);
             run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(run.hub().site.goods.get(1).pos().offset(-6, -1, 0))), -90);
@@ -1714,6 +1714,8 @@ public final class RunSelfTest {
             });
         }
         for (Site.Supply supply : site.site.supplies) {
+            // Standing there would start the fights of a branch nobody has been to.
+            if (supply.id().startsWith("drop") || supply.id().startsWith("greenhouse")) continue;
             BlockPos at = site.site.world(supply.pos());
             act(() -> stand(site, supply.pos().above()));
             waitTicks(6);

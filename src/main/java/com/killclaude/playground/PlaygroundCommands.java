@@ -1,4 +1,4 @@
-package com.killclaude.world;
+package com.killclaude.playground;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
@@ -12,6 +12,9 @@ import com.killclaude.physics.PhysicsProps;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PlatformProps;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.world.ArenaSpawner;
+import com.killclaude.world.Playground;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -35,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 public final class PlaygroundCommands {
     private PlaygroundCommands() {}
 
-    static LiteralArgumentBuilder<CommandSourceStack> branch() {
+    public static LiteralArgumentBuilder<CommandSourceStack> branch() {
         LiteralArgumentBuilder<CommandSourceStack> prop = Commands.literal("prop");
         for (PhysicsProps props : PhysicsProps.values()) {
             prop.then(Commands.literal(props.id()).executes(ctx -> prop(ctx, props)));
@@ -51,6 +54,8 @@ public final class PlaygroundCommands {
         return Commands.literal("playground")
                 .executes(PlaygroundCommands::enter)
                 .then(Commands.literal("rebuild").executes(ctx -> rebuild(ctx.getSource())))
+                .then(Commands.literal("press").then(Commands.argument("station", StringArgumentType.word())
+                        .then(Commands.argument("button", StringArgumentType.word()).executes(PlaygroundCommands::press))))
                 .then(prop)
                 .then(platform)
                 .then(Commands.literal("kick").executes(PlaygroundCommands::kick))
@@ -61,6 +66,21 @@ public final class PlaygroundCommands {
                 .then(moves())
                 .then(PlaygroundItems.branch())
                 .then(locator());
+    }
+
+    /** What a board's button runs when it has an action of its own instead of a command. */
+    private static int press(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        String key = StringArgumentType.getString(ctx, "station") + "/" + StringArgumentType.getString(ctx, "button");
+        for (BoardLayout.PlacedButton placed : PlaygroundBuilder.placedButtons()) {
+            if (!placed.key().equals(key) || placed.button().action() == null) continue;
+            placed.button().action().accept(player);
+            PlaygroundBuilder.refresh(player.serverLevel());
+            return 1;
+        }
+        ctx.getSource().sendFailure(Component.translatable("killclaude.playground.error.no_button", key));
+        return 0;
     }
 
     // ---- Moves console: grant movement upgrades (in a run, the layer's big chest does) -------
@@ -98,7 +118,7 @@ public final class PlaygroundCommands {
     private static int jumpCourse(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
-        BlockPos at = PlaygroundBuilder.JUMP_START;
+        BlockPos at = Yards.JUMP_START;
         player.teleportTo(player.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 10);
         ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.course"), true);
         return 1;
@@ -207,7 +227,7 @@ public final class PlaygroundCommands {
         return 1;
     }
 
-    static int rebuild(CommandSourceStack source) {
+    public static int rebuild(CommandSourceStack source) {
         ServerLevel level = playground(source);
         if (level == null) return 0;
         PlaygroundBuilder.rebuild(level);
@@ -219,8 +239,8 @@ public final class PlaygroundCommands {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = playground(source);
         if (level == null) return 0;
-        int made = props.spawn(level, PlaygroundBuilder.PROP_DROP,
-                props == PhysicsProps.SEESAW ? PlaygroundBuilder.SEESAW_SPOT : PlaygroundBuilder.WALL_SPOT, PlaygroundBuilder.OWNER_PROPS);
+        int made = props.spawn(level, Yards.PROP_DROP,
+                props == PhysicsProps.SEESAW ? Yards.SEESAW_SPOT : Yards.WALL_SPOT, PlaygroundBuilder.OWNER_PROPS);
         if (made == 0) {
             source.sendFailure(Component.translatable("killclaude.playground.error.prop_failed", props.id()));
             return 0;
@@ -258,8 +278,8 @@ public final class PlaygroundCommands {
         if (level == null) return 0;
         int spawned = 0;
         for (int i = -1; i <= 1; i++) {
-            Vec3 at = Vec3.atBottomCenterOf(PlaygroundBuilder.PROP_DROP.offset(-6, -3, i * 4));
-            if (com.killclaude.world.ArenaSpawner.spawnAt(level, com.killclaude.KcIds.TOKEN, at)) spawned++;
+            Vec3 at = Vec3.atBottomCenterOf(Yards.PROP_DROP.offset(-6, -3, i * 4));
+            if (ArenaSpawner.spawnAt(level, com.killclaude.KcIds.TOKEN, at)) spawned++;
         }
         int count = spawned;
         source.sendSuccess(() -> Component.translatable("killclaude.playground.targets", count), true);
@@ -292,9 +312,9 @@ public final class PlaygroundCommands {
 
     private static BlockPos spot(PlatformProps props) {
         return switch (props) {
-            case SHUTTLE -> PlaygroundBuilder.SHUTTLE_MIN;
-            case LIFT -> PlaygroundBuilder.LIFT_MIN;
-            case TURNTABLE -> PlaygroundBuilder.TURNTABLE_MIN;
+            case SHUTTLE -> Yards.SHUTTLE_MIN;
+            case LIFT -> Yards.LIFT_MIN;
+            case TURNTABLE -> Yards.TURNTABLE_MIN;
         };
     }
 
@@ -351,7 +371,7 @@ public final class PlaygroundCommands {
         if (level == null) return 0;
         String owner = PlaygroundBuilder.OWNER_PLATFORMS + "/float";
         PhysicsRegistry.remove(level, owner);
-        BlockPos above = PlaygroundBuilder.TANK_MIN.above(PlaygroundBuilder.TANK_DEPTH + 2);
+        BlockPos above = Yards.TANK_MIN.above(Yards.TANK_DEPTH + 2);
         int made = 0;
         BlockPos crate = above.offset(1, 0, 1);
         level.setBlock(crate, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);

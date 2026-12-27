@@ -2,7 +2,7 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.client.ClientCombatState;
-import com.killclaude.world.PlaygroundBuilder;
+import com.killclaude.playground.Yards;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -97,27 +97,27 @@ final class JumpRobot {
             // Off a rope at speed: a double jump on the way, then on into a chain.
             case "rope" -> jump = ClientCombatState.airJumpsLeft > 0 ? !ground && ++offRope == 2 : ground || player.getDeltaMovement().y < -0.3;
             case "course" -> {
-                if (at.y < PlaygroundBuilder.JUMP_START.getY() - 0.5) {
+                if (at.y < Yards.JUMP_START.getY() - 0.5) {
                     if (!fell) KillClaude.LOGGER.error("[selftest] FAIL jump course: fell short of pad {} at {}", pad, at);
                     fell = true;
                     forward = false;
-                } else if (pad >= PlaygroundBuilder.JUMP_PADS.size()) {
+                } else if (pad >= Yards.JUMP_PADS.size()) {
                     forward = false;
                 } else {
-                    int[] p = PlaygroundBuilder.JUMP_PADS.get(pad);
+                    int[] p = Yards.JUMP_PADS.get(pad);
                     if (ground && at.x > p[0] - 0.3 && at.x < p[2] + 1.3 && at.z > p[1] - 0.3 && at.z < p[3] + 1.3) {
                         pad++;
                         break;
                     }
                     // Over a pad already: look where it goes next, as a player would.
                     boolean over = at.x > p[0] - 1 && at.x < p[2] + 2 && at.z > p[1] - 1 && at.z < p[3] + 2;
-                    if (over && pad + 1 < PlaygroundBuilder.JUMP_PADS.size()) p = PlaygroundBuilder.JUMP_PADS.get(pad + 1);
+                    if (over && pad + 1 < Yards.JUMP_PADS.size()) p = Yards.JUMP_PADS.get(pad + 1);
                     double x = (p[0] + p[2] + 1) / 2.0 - at.x, z = (p[1] + p[3] + 1) / 2.0 - at.z;
                     player.setYRot(Mth.approachDegrees(player.getYRot(), (float) (Mth.atan2(-x, z) * Mth.RAD_TO_DEG), 25));
-                    int[] q = PlaygroundBuilder.JUMP_PADS.get(pad - 1);
+                    int[] q = Yards.JUMP_PADS.get(pad - 1);
                     Vec3 next = at.add(player.getDeltaMovement().multiply(2.2, 0, 2.2));
                     boolean edge = next.x < q[0] - 0.2 || next.x > q[2] + 1.2 || next.z < q[1] - 0.2 || next.z > q[3] + 1.2;
-                    boolean last = pad == PlaygroundBuilder.JUMP_PADS.size() - 1;
+                    boolean last = pad == Yards.JUMP_PADS.size() - 1;
                     jump = ground ? edge || pad > 1 && ClientCombatState.tailCalls > 0 : doubleNow(player) || airTicks > 20 && !last && ClientCombatState.tailCalls > 0;
                 }
             }

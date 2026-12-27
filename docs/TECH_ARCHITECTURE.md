@@ -29,7 +29,8 @@
 
 | Package | Responsibility |
 |---|---|
-| `world` | The game's own save and its doors (`Home`), the run stash, the test arena, the playground |
+| `world` | The game's own save and its doors (`Home`), the run stash, the test arena |
+| `playground` | The dev test world: boards that fill themselves, weapon range, enemy lab ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)) |
 | `lobby` | The invite lobby ([LOBBY.md](LOBBY.md)) |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
 | `layout` | Which branches a run gets (`Wings`) |

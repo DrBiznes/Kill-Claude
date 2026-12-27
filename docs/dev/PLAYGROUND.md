@@ -14,8 +14,9 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
 
 - The first run creates a save called `kc_playground` (creative, cheats on, no mob spawning, fixed
   noon) and opens it. Later runs open it directly; there is no menu to click through.
-- You land on the hub pad in adventure mode, facing the arena.
-- The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**.
+- You land on the plaza in adventure mode, looking at the enemy lab with the arena behind it.
+- The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**. It also builds itself
+  again at login whenever a board or a plot was added or changed.
 - `gradlew runClient` opens the game itself, on its main menu. Quitting the playground to the title shows
   the same menu.
 
@@ -27,35 +28,59 @@ Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-com
 Dimension `killclaude:playground`: flat grass at Y 64, void biome (no mobs, no weather), permanent
 noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the HUD all work.
 
-| Place | Where | What |
+Since 2026-12-27 it is laid out in **districts**, with a road between them. Each has a few boards: a wall with a big title over it, a glowing sign for
+each button and the button in front of it. The **GO TO** board on the plaza takes you to any district, so nobody has to walk.
+
+| District | Where | What is there |
 |---|---|---|
-| Hub pad | spawn `(0, 65, -36)`, facing south | Stone pad with the consoles around it |
-| Arena | centre `(0, 0)`, south of the hub | The M1 arena floor, cover and spawn ring at the same coordinates as `killclaude:arena`, with **no walls** |
-| Physics yard | west of the hub, `x -46..-17`, `z -52..-23` | Andesite pad with a yellow curb. Props drop on the lantern mark |
-| Platform yard | east of the hub, `x 16..56`, `z -56..-20` | Diorite pad with an orange curb: a shuttle lane with a dock at each end, a lift with a tower, a turntable, and a glass water tank. Orange terracotta floor marks where a platform sweeps |
+| **Plaza** | spawn `(0, 65, -46)`, facing south | PLAY A RUN, GO TO, BOSS FIGHTS, PLAYER |
+| **Rooms** | north edge of the plaza | BAKED ROOMS, LOCATOR. The rooms are stamped north of it |
+| **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
+| **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, MAGIC, START SETS, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
+| **Items and loot** | between plaza and range | ITEMS, CHEST ROLLS, ONE ITEM, and a working **Reroll Shrine** |
+| **Moves** | east of the arena | MOVES, the moves course and the jump course |
+| **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
+| **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
+| **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first |
 
-### Consoles
+### Testing weapons
 
-A console is a row of floor buttons with a sign behind each. Colours: red enemies, blue kits, green
-player, purple physics, orange platforms, pink items.
+Stand on the range between the boards and the yellow line. Take a weapon from a board behind you, turn round and shoot east.
+- **GUNS, MAGIC, BLADES + THROWN** hold every weapon a chest can drop, one button each. They read the loot list (`WeaponLoot`), so a new weapon
+  shows up by itself. **START SETS** replace your inventory; the others add to it.
+- **TARGETS** puts up targets that can't die: **Row** (one each at 5, 10, 20, 30 and 40 blocks), **Crowd** (nine together at 10) or **Moving** (three speeds).
+  **Target is a** goes through every enemy, because their sizes differ.
+- The number over a target is damage per second. When you stop for a moment, chat says what the burst did: damage, hits, seconds.
+- **Endless ammo** is a switch. **Refill** fills magazines and spellbook charges. **Old guns** gives the benched builds.
 
-| Console | Buttons |
+### Testing enemies
+
+- **ENEMIES** has one button for every enemy the mod registers, bosses aside. A new enemy shows up by itself.
+- **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Freeze** (they stand
+  still, to look at them) and **Can't be hurt**. Also Wave 1 to 4 and Clear.
+- When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.
+- **LINE-UP** (New things) shows all enemies and bosses side by side, from 4 or from 20 blocks away.
+
+### The other boards
+
+| Board | Buttons |
 |---|---|
-| **Play a run** (right beside the spawn, on your right; white) | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Stargazer**, **Hall Monitor**, **Stationmaster**, **Dockhand**, **High Striker** and **Gardener**: straight to that boss, with what it needs; Again repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling). **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
-| **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
-| **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
-| **Loot** (ahead, right, after Start set) | The guns (all six that can drop + ammo), Spells (the three wands, two books and three scrolls of [../MAGIC.md](../MAGIC.md)), Blade & disc (Blade, Chakram, Hard Reset), Refill (spellbook charges + ammo). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
-| **Weapon loot** (on the grass between the hub and the arena, purple) | Loot grade 1, 2 and 3 ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The block at its end is a working **Reroll Shrine**: use it holding a gun that isn't a starting weapon. It costs Tokens: press **Tokens** on the Items console first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
-| **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Clear inventory, Rebuild playground |
-| **Physics** (right of spawn, at the yard) | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
-| **Items** (ahead, left, one row past Enemies; pink) | Passives (one of each), Accessories (one of each), 10 of each (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. Healing, Heart container, Heart pieces (4), Tokens (+25), Hookshot (and takes you to its range), Chest loot (one tier-3 roll), Reset (hearts, Tokens and items) |
-| **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1 → 2 → 3), Tail Call (none → 1 → 3), Jump course (takes you there) |
-| **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
-| **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
+| **PLAY A RUN** | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
+| **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling) |
+| **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
+| **ITEMS** | Passives (one of each), Accessories (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. Healing, Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
+| **ONE ITEM** | Every passive and accessory on a button of its own. Fills itself |
+| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **MOVES** | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
+| **HOOKSHOT** | Take the Hookshot, go to the start pad |
+| **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
+| **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
+| **LOCATOR** | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
-**The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A Rooms button stamps a baked room north of
-the moves course, replacing the last one, and puts you two blocks inside its `in` door.
+**The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A button stamps a baked room north of
+the plaza, replacing the last one, and puts you two blocks inside its `in` door.
 - The **specimen room** is a catalogue of the layer kit, not a room to play. North wall, left to
   right: alcove, window, light, observation window, planter. South wall: every prop. It has a
   pit, a split level with two steps, a coffered ceiling and a skylight.
@@ -84,15 +109,15 @@ the moves course, replacing the last one, and puts you two blocks inside its `in
   dressing on.
 - The **arena room** is the M1 arena rebuilt with the kit: the spawn ring, four tall pillars, low
   cover on the axes, glass-topped blocks further out, under a skylight. It is 47 wide since
-  2026-11-30 (53 was too big in the playtest; the open arena south of the hub is 48), and its
+  2026-11-30 (53 was too big in the playtest; the open arena south of the plaza is 48), and its
   two doors sit three blocks off centre.
 - **Room wave** spawns 6 Tokens on ground markers, 2 Cursors on air markers and a Spinner on a
-  turret marker, never within six blocks of you. It stands in for the Pacer. The Enemies console's
+  turret marker, never within six blocks of you. It stands in for the Pacer. The FIGHT board's
   **Clear** removes them; its other buttons still spawn in the open arena.
 - **Markers** shows every marker and socket of the loaded room as a floating label; press again to
   hide them.
 - Loading a room clears the enemies and the labels of the last one.
-- Walk out of either door to get back to the hub: the south door faces it.
+- Walk out of either door to get back to the plaza: the south door faces it.
 - The buttons load what is baked. After changing a kit or a room, run `gradlew roomBake` and
   restart the playground.
 
@@ -103,7 +128,7 @@ then walk into the yard.
 - **Left click while holding** throws it. **Left click with nothing held** shoves what is in front
   of you, crates and Tokens alike.
 - **Targets** spawns three Tokens in the yard. A thrown crate hurts them (damage numbers show);
-  aim at head height, a low throw skids along the floor. The Enemies console's Clear removes them.
+  aim at head height, a low throw skids along the floor. **Clear** on the FIGHT board removes them.
 - **Iron block** is too heavy for one player to grab. **Big crate** (mass 4) too; the Beam (2.5)
   only drags along the floor.
 - **Walking into a crate** slides it ahead of you.
@@ -112,13 +137,13 @@ then walk into the yard.
 
 **Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
 the button and go and fight; throw them out of your inventory to lose the effect. The Token count
-is left of the hotbar. The **Hookshot range** is west of the arena: orange floor, three anchors in a line
+is left of the hotbar. The **Hookshot range** has an orange floor, three anchors in a line
 overhead, a tower with a ladder. Hold right mouse on an anchor, let go at speed just before it, and catch the next in
 the air. Hold back to brake.
 - What to judge: is the pull too fast or slow, does letting go keep enough speed, do the marks on
   the anchors tell you what it will catch, does it catch when you expect, do coins feel good to collect.
 
-**The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
+**The moves course** is behind the jump course, east of the arena. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
 
 | Piece | Where | Try |
@@ -127,7 +152,7 @@ watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
 | Slam tower | Middle: stone bricks, 10 high, ladder on the south face | Climb, jump off, sneak in the air, and jump as you land to shoot off. Watch the height bar fill; spawn enemies in the arena to feel the shockwave |
 | Leap gap | Right: two raised pads with a 6-block gap (terracotta floor) | Sprint along the near pad and jump. The Leap slot shows the cooldown veil afterwards |
 
-**The jump course** is east of the arena; the Moves console's **Jump course** button takes you there. A loop of stone pads two blocks up, with
+**The jump course** is east of the arena; the MOVES board's **Jump course** button takes you there. A loop of stone pads two blocks up, with
 gaps of 8. Everyone can get round, one sprint and late double jump at a time. With a **Tail Call**, hold or press jump as you land and you go round without a stop.
 The lantern lane beside it is flat, for building speed.
 - What to judge: is the plain double jump still fun, does the Tail Call feel worth a Rare item, does the speed build too fast or too slowly, can you steer it, does a landing ever kill your speed when you
@@ -148,13 +173,13 @@ it from the beginning of its path.
 | Lift | A 4x4 deck that rises 10 blocks beside the tower and comes back: 4 s each way, 3 s at each end | From the low dock on its west side. At the top, step north onto the tower. A ladder on the tower's west face is the other way down |
 | Turntable | A round deck 7 across, just above the floor, one turn every 12.5 s. A row of copper bulbs runs from its centre to one edge | Jump on anywhere |
 | Cargo | Three loose crates dropped onto the shuttle (it starts the shuttle if needed) | |
-| Tokens | Three Tokens dropped onto the shuttle. Stand on it first. The enemy console's buttons still spawn on the arena's rings | |
+| Tokens | Three Tokens dropped onto the shuttle. Stand on it first. The enemy lab's buttons still spawn on the arena's rings | |
 | Float test | A wooden crate and an iron block dropped into the tank | |
 | Stop | Removes the platforms and everything these buttons dropped. The docks stay | |
 
-**Clear bodies** on the physics console removes every body in the playground, platforms included.
+**Clear bodies** on the PHYSICS board removes every body in the playground, platforms included.
 
-- Dying resets you to the hub and clears the enemies, as in the arena.
+- Dying puts you back on the plaza and clears the enemies, as in the arena.
 - In Build mode you can break and place blocks; in Fight mode the playground is protected like a room.
 - Feedback for each press shows in chat as grey `[@: ...]` lines.
 
@@ -163,18 +188,24 @@ it from the beginning of its path.
 | Class | Job |
 |---|---|
 | `world/Playground` | Ids, spawn, `enter`, dev-mode flag (`-Dkillclaude.dev.playground=true`) |
-| `world/PlaygroundBuilder` | Stamps hub, arena (`ArenaBuilder.stampOpen`), yard and consoles. `BUILD_VERSION` bump = rebuild on next login |
-| `world/PlaygroundCommands` | `/killclaude playground [rebuild\|prop <id>\|platform <id>\|kick\|clear\|bodies\|moves <id>\|locator <id>]` |
-| `world/PlaygroundMarkers` | Locator test marks: stand-in teammates and objective lodestones, all under the `playground/` mark prefix |
 | `world/PlaygroundEvents` | Dev mode: send players to the playground on login; mark the experimental-settings warning as answered |
+| `playground/Station`, `BasicStation`, `StationButton`, `Plot` | One board: its title, its buttons, and its own ground if it wants any |
+| `playground/stations/` | The boards themselves, one class each |
+| `playground/Stations` | Finds every class marked `@PlaygroundStation`, in any package |
+| `playground/District`, `BoardLayout`, `Boards` | Where boards may stand; which board goes where, so that none overlap; building them |
+| `playground/Yards` | The ground that stays: plaza, roads, arena, range, yards and courses |
+| `playground/PlaygroundBuilder` | Puts it all together, and builds again when a board, a plot or the ground changed |
+| `playground/lab/` | The enemy lab, the targets and their damage meter, the two player switches |
+| `playground/PlaygroundCommands` | `/killclaude playground [rebuild\|press <station> <button>\|prop <id>\|platform <id>\|kick\|clear\|bodies\|moves <id>\|locator <id>]` |
+| `playground/PlaygroundMarkers` | Locator test marks: stand-in teammates and objective lodestones, all under the `playground/` mark prefix |
 | `client/dev/PlaygroundAutoJoin` | Dev mode: create or open the save from the title screen |
 | `physics/PhysicsProps` | The test props (blocks stamped, then handed to `SableBridge`) |
 | `physics/PlatformProps` | The test platforms: a deck, its mass, and its `KinematicMover` path. The yard's docks are built around its constants |
 | `physics/PhysicsRegistry` | Who made which body. The playground's bodies sit under `playground/props` and `playground/platforms/...`, so Stop and Rebuild remove exactly those |
 
 - **A button is a real command block.** Each button stands on a coloured ground block with a command
-  block directly underneath, holding one plain command (`killclaude arena wave 2`,
-  `execute as @p run killclaude arena gunslinger`, `killclaude playground prop crate`, ...). In Build
+  block directly underneath, holding one plain command (`killclaude run start`,
+  `execute as @p run killclaude playground press guns <id>`, ...). In Build
   mode you can dig one up and edit it; Rebuild puts the originals back.
 - **Why the command block is under the ground block:** a button strongly powers the block it sits
   on, and a command block next to a strongly powered block fires too. With the buttons directly on
@@ -188,11 +219,39 @@ it from the beginning of its path.
 - **Outside dev mode** the dimension exists but is empty, and `/killclaude playground` refuses to
   take a player there, so nobody wanders in from the game.
 
-### Adding a button
+### Adding a button or a board
 
-Add a `button(...)` or `buttonSub(...)` line to the console in `PlaygroundBuilder.layout()`, add
-`killclaude.playground.btn.<id>` (and `.sub`) to `en_us.json`, and bump `BUILD_VERSION`. Sign lines
-fit about 14 characters. A new area gets its own console, base colour and floor pad.
+**A new weapon, enemy or passive needs nothing.** Its button appears by itself.
+
+**One more button on a board that exists:** add a `StationButton` line to that board's class in `playground/stations/`.
+
+**Something new: write a board of your own, in your own package.** Nothing else has to be changed, so two threads never meet in a file. There is no list
+to add it to, no coordinate to pick, no version to raise and no lang key.
+
+```java
+@PlaygroundStation
+public final class LiftStation extends BasicStation {
+    public LiftStation() {
+        super("chairlift", "CHAIRLIFT", District.PLOTS, 10, Blocks.CYAN_CONCRETE);
+    }
+
+    @Override
+    public List<StationButton> buttons() {
+        return List.of(
+                StationButton.command("ride", "Ride it", "on The Terraces", "killclaude run trial lift terraces"),
+                StationButton.action("stop", "Stop", "the lift", player -> Lift.stop(player.serverLevel())));
+    }
+}
+```
+
+- **Buttons:** `command` runs as the server, `asPlayer` as whoever pressed, `action` calls your code, `toggle` is a switch whose sign shows its state.
+  A sign line holds 15 characters: two lines of label and one below.
+- **Which district:** the one it belongs to, or `District.PLOTS`. A board that doesn't fit any more fails the game test, which says so.
+- **Ground of its own** (only in `PLOTS`): `ground()` gives width, height and depth, `build(level, plot)` builds on it with `plot.at(x, y, z)`, and
+  `keep(level, plot)` runs once a second for what isn't saved with the world. Raise `version()` when `build` changes. `LineUpStation` is the example.
+  The plot is given a free place on the street; the board stands at its north end.
+- Labels are plain text on purpose: this is a test tool, not something a player of the game sees.
+- `runGameTestServer` checks the layout (`playgroundLayout`: no overlaps, everything fits, ids unique) and that boards fill themselves (`playgroundFillsItself`).
 
 ## Self-test
 
@@ -203,13 +262,16 @@ $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 `dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
 what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
 second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
-layout. Add new buttons to its script. It takes about four minutes.
+layout. It takes about eight minutes in the cloud.
 
 In the platform yard it also plays a little: it stands the player on each platform for five seconds
 and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the player was carried,
 how far they slipped), counts the cargo crates still on the shuttle, stands on the shuttle with
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
+
+**Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
+This is the one to run after adding a board. About two minutes.
 
 **Rooms only.** To look at a kit or room change without the whole four minutes:
 
@@ -228,14 +290,14 @@ each body marker. About five minutes. Bake first (`gradlew roomBake`).
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
 
-**Items only.** `KC_SELFTEST_ONLY='items'` presses the Items console, checks the results and rides the
+**Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
 at speed and takes five screenshots a second, for looking at the marks and the model.
 
 **Jumps only.** `KC_SELFTEST_ONLY='jumps'` has a robot press the real movement keys: single, double and chained jumps down the lane with 0, 1, 3 and 64
 Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and without a Tail Call. It logs how far and how fast each one went. About two minutes.
 
-**Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
+**Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the weapon rolls, a real click on the
 Reroll Shrine, Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
 
 **Runs only.** `KC_SELFTEST_ONLY='run'` presses the four Play a run buttons, takes the revolver from its
@@ -255,6 +317,6 @@ room's own cameras, saved next to the bake's report.
 - Crates and the heavy cube are oak planks and an iron block: stand-ins until we have blocks of
   our own. No barrels yet.
 - The puzzle rooms have no door logic: nothing locks or opens, the ledge and its door are the goal.
-- No target dummy or DPS readout.
+- The line-up shows only what counts as an enemy, so the Keeper from the last fight isn't in it.
 - The old `killclaude:arena` dimension and its stash still exist for the smoke test. The playground
   replaces it for everyday playtests.
