@@ -131,7 +131,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Museum | **Bestiary:** every enemy you have met, the rest covered |
   | Lighthouse | **Stats:** a log of every run, with an epitaph for those that ended badly |
   | Hub monument | One slot per branch in the game, filled the first time you finish it (§2.3a) |
-  | Ranch | The **subagents,** pets you find in runs, keep, and take along one at a time (**Decided**, james, 2026-12-27; HUB §4) |
+  | Ranch | The **subagents,** pets you find in runs, keep, and take along one at a time (**Decided**, james, 2026-12-27; SUBAGENTS) |
   | Mail tubes | The hub's own feature (**Decided**, james; HUB §3): ride with the mail from place to place |
   | Rules sign | Claude's "rules of the game". Later edited in another hand |
 

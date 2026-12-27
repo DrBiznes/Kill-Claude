@@ -268,7 +268,7 @@ public final class Props {
         }
     }
 
-    // ---- The buildings on the Campus ----------------------------------------------------------------
+    // ---- Buildings ----------------------------------------------------------------
 
     /** A striped awning sloping out from a wall. {@code width} to each side of (x, y, z), {@code out} blocks deep. */
     public static void awning(Sculpt s, int x, int y, int z, Direction faces, int width, int out, Block stripe) {
@@ -283,13 +283,9 @@ public final class Props {
         }
     }
 
-    /** A flower the size of a house: a twisted stem and a crown of petals you can stand in. {@code top} is where you stand. */
-    public static void giantFlower(Sculpt s, int x, int y, int z, int top, double r, Block petal, Block inner) {
+    /** The crown of a flower the size of a house: petals you can stand in. {@code top} is where you stand. */
+    public static void flowerCrown(Sculpt s, int x, int z, int top, double r, Block petal, Block inner) {
         double cx = x + 0.5, cz = z + 0.5;
-        for (int h = y; h < top; h++) {
-            double t = (h - y) / (double) (top - y), thick = 1.5 + 1.6 * Math.pow(1 - t, 4) + 1.2 * Math.pow(t, 8);
-            s.fill(Sdf.cylinder(cx + Math.sin(t * 7) * 0.9 * (1 - t), cz + Math.cos(t * 5) * 0.9 * (1 - t), thick, h, h), Mix.uniform(Blocks.STRIPPED_WARPED_HYPHAE, 0, Blocks.MOSS_BLOCK, 3, Blocks.GREEN_TERRACOTTA, 2));
-        }
         // Eight petals: narrow at the heart, wide at the middle, curling up at the tips.
         for (int px = (int) (x - r - 2); px <= x + r + 2; px++) {
             for (int pz = (int) (z - r - 2); pz <= z + r + 2; pz++) {
@@ -306,12 +302,23 @@ public final class Props {
 
     /** A leaf to stand on, growing out from a stem at an angle. */
     public static void leaf(Sculpt s, double cx, double cz, double degrees, double from, double length, int feet) {
+        leaf(s, cx, cz, degrees, from, length, feet, 1.9, Blocks.MOSS_BLOCK);
+        leafRib(s, cx, cz, degrees, from, length, feet, Blocks.LIME_TERRACOTTA);
+    }
+
+    /** Only the line down its middle. */
+    public static void leafRib(Sculpt s, double cx, double cz, double degrees, double from, double length, int feet, Block block) {
+        leaf(s, cx, cz, degrees, from, length, feet, 0.6, block);
+    }
+
+    private static void leaf(Sculpt s, double cx, double cz, double degrees, double from, double length, int feet, double wide, Block block) {
         double a = Math.toRadians(degrees), ux = Math.cos(a), uz = Math.sin(a);
         for (int x = (int) (cx - from - length - 1); x <= cx + from + length + 1; x++) {
             for (int z = (int) (cz - from - length - 1); z <= cz + from + length + 1; z++) {
                 double dx = x + 0.5 - cx, dz = z + 0.5 - cz, along = dx * ux + dz * uz - from, side = Math.abs(dz * ux - dx * uz);
-                if (along < 0 || along > length || side > 1.9 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, (along + 0.6) / (length + 0.6)))))) continue;
-                s.set(x, feet - 1, z, side < 0.6 ? Blocks.LIME_TERRACOTTA : Blocks.MOSS_BLOCK);
+                double edge = 1.9 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, (along + 0.6) / (length + 0.6)))));
+                if (along < 0 || along > length || side > edge || side >= wide) continue;
+                s.set(x, feet - 1, z, block);
             }
         }
     }

@@ -398,6 +398,7 @@ that turns your speed with a small push, and keeping speed through landings is a
 - **A double jump turns all your speed** to where the keys point. Turning back the way you came keeps half. The height is 2 blocks, whatever you carry.
 - **For 20 ticks after it the speed holds up** while you hold a direction, and the keys bend the flight 5° a tick at no cost. Holding back brakes.
 - **A press just before the ground waits for the ground** (2 ticks, or 4 with no double jump left), so a slightly early tap doesn't waste the double jump.
+- **Water is like ground** (after playtest four): being in it gives the double jump back, and a press at the surface jumps off it, high enough for a bank one block up, with the double jump still to come. Half a block or more under, Space swims up as always.
 - **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it. Running on into hops needs a Tail Call.
 - The view widens a little with speed, and the jump sounds higher the faster you go.
 
@@ -630,9 +631,11 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
-| **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
+| **Firewall Bracelet** | Bracelet | Uncommon | Enemy shots deal 15% less |
+| **Backoff Anklet** | Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over |
+| **Circuit Breaker** | Bracelet | Rare | A hit throws back everything within 5 blocks and wipes out enemy shots there. 10 s |
 | **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP (half a heart) every 10 s |
-| **Failover Necklace** | Necklace | Rare | Once per room, a lethal hit leaves you at 1 HP instead |
+| **Failover Necklace** | Necklace | Rare | A hit that would leave you with 3 hearts or less brings 4 golden hearts first, for 10 s. Again after a minute, or when a room is cleared. (It was a second life; Rollback does that now) |
 | **Warm Standby Locket** | Necklace | Uncommon | The room-clear heal tick is doubled |
 
 Rules:
@@ -684,7 +687,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
 Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
-Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 

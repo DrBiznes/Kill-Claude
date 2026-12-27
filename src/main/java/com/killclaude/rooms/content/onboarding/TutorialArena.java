@@ -5,42 +5,37 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.director.BossBattle;
+import com.killclaude.enemy.boss.Friend;
 import com.killclaude.enemy.boss.TutorialEntity;
-import com.killclaude.enemy.boss.TutorialEntity.Lesson;
-import com.killclaude.physics.SableBridge;
-import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
-import com.killclaude.rooms.style.Halls;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Tutorial's fight on any level's {@link Site.ExamFloor} (docs/BOSSES.md §15). What its lessons need stands on the
- * floor only while they last, so a level has nothing to build for it.
+ * The Tutorial's fight on any level's {@link Site.ExamFloor} (docs/BOSSES.md §15). What its helpers need lies on the
+ * floor only while they are there, so a level has nothing to build for it.
  */
 public final class TutorialArena implements TutorialEntity.Arena {
     private static final int[][] CORNERS = {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}};
-    private static final int PIER = 12, PIER_HEIGHT = 5, GUST = 9, VALVE = 9;
-    private static final int[][] CRATES = {{6, 3}, {-6, -3}};
+    private static final int PIER = 12, PIER_HEIGHT = 5, RAILS = 13;
 
     private final LiveSite live;
     private final Site.ExamFloor floor;
     /** The block the middle of the floor is the bottom of. */
     private final BlockPos middle;
-    private TutorialEntity boss;
 
     private TutorialArena(LiveSite live) {
         this.live = live;
@@ -56,10 +51,9 @@ public final class TutorialArena implements TutorialEntity.Arena {
     public static BossBattle fight(LiveSite live, List<String> branches, int party, int mountains, double health, long seed) {
         TutorialArena arena = new TutorialArena(live);
         if (arena.floor.piers() == 0) arena.raisePiers();
-        List<Lesson> lessons = branches.stream().map(Lesson::of).filter(Objects::nonNull).toList();
+        List<Friend> freed = branches.stream().map(Friend::of).filter(Objects::nonNull).toList();
         Site.Boss spec = new Site.Boss(KcIds.TUTORIAL, arena.floor.centre(), (site, boss) -> {
-            arena.boss = (TutorialEntity) boss;
-            arena.boss.setArena(arena, lessons);
+            ((TutorialEntity) boss).setArena(arena, freed);
             if (mountains > 0) Combat.api().stats(boss).setModifier(KcIds.id("mountains"), Stat.DAMAGE, StatSheet.Op.MULTIPLY, 1 + 0.25 * mountains);
         }, (site, round) -> live.run.say(Component.translatable("killclaude.boss.tutorial.round" + round)), player -> {});
         return new BossBattle(live, spec, live.site.examSpawns, party, health * (1 + 0.5 * mountains), seed);
@@ -105,76 +99,19 @@ public final class TutorialArena implements TutorialEntity.Arena {
     }
 
     @Override
-    public List<Vec3> gusts() {
-        return corners(GUST);
-    }
-
-    @Override
-    public Vec3 plate() {
-        return centre();
-    }
-
-    @Override
-    public Map<String, Vec3> crates() {
-        Map<String, Vec3> out = new LinkedHashMap<>();
-        for (int i = 0; i < CRATES.length; i++) {
-            SableBridge.Body body = SableBridge.info(live.level, live.bodyId(crate(i)));
-            // A new one has no place of its own until the physics have run once.
-            if (body != null && body.box().getCenter().distanceTo(centre()) < 200) out.put(crate(i), body.box().getCenter());
-        }
-        return out;
-    }
-
-    private static String crate(int i) {
-        return "tutorial_crate_" + i;
-    }
-
-    @Override
-    public void dealCrates() {
-        for (int i = 0; i < CRATES.length; i++) {
-            BlockPos at = live.site.world(middle.offset(CRATES[i][0], 0, CRATES[i][1]));
-            live.dropBody(crate(i));
-            live.putBody(crate(i), at, RoomBlocks.PUSH_CRATE.get().defaultBlockState(), Halls.CRATE_MASS);
-        }
-    }
-
-    @Override
-    public void show(Lesson lesson, boolean there) {
-        switch (lesson) {
-            case CRATE -> {
-                paint(middle.below(), 2, there ? Blocks.CUT_COPPER : null);
-                paint(middle.below(), 1, there ? Blocks.OCHRE_FROGLIGHT : null);
-                if (there) dealCrates();
-                else for (int i = 0; i < CRATES.length; i++) live.dropBody(crate(i));
+    public void show(Friend friend, Vec3 at, boolean there) {
+        if (friend == Friend.STATIONMASTER) {
+            int far = Math.min(RAILS, (int) floor.radius());
+            for (int x = -far; x <= far; x++) {
+                set(middle.offset(x, -1, 0), there ? Blocks.STRIPPED_SPRUCE_WOOD : null);
+                BlockPos rail = middle.offset(x, 0, 0);
+                live.set(rail, there ? Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST) : live.site.authored(rail));
             }
-            case FALL -> {
-                for (int[] corner : CORNERS) paint(middle.offset(corner[0] * GUST, -1, corner[1] * GUST), 1, there ? Blocks.CHISELED_TUFF : null);
-            }
-            case SPOUT -> {
-                for (int i = 0; i < 2; i++) {
-                    BlockPos foot = valveAt(i);
-                    set(foot, there ? Blocks.CUT_SANDSTONE : null);
-                    set(foot.above(), there ? Blocks.OCHRE_FROGLIGHT : null);
-                    int valve = i;
-                    for (BlockPos part : List.of(foot, foot.above())) live.onClick(part, there ? player -> boss.turnValve(valve) : null);
-                }
-            }
-            default -> {}
+        } else if (friend == Friend.HIGH_STRIKER) {
+            BlockPos plate = BlockPos.containing(at).subtract(live.site.origin).below();
+            paint(plate, 1, there ? Blocks.CUT_COPPER : null);
+            set(plate, there ? Blocks.SEA_LANTERN : null);
         }
-    }
-
-    private BlockPos valveAt(int valve) {
-        return middle.offset(valve == 0 ? VALVE : -VALVE, 0, 0);
-    }
-
-    /** Where to click for a valve, in the world. */
-    public static BlockPos valve(Site site, int valve) {
-        return site.world(BlockPos.containing(Objects.requireNonNull(site.examFloor).centre()).offset(valve == 0 ? VALVE : -VALVE, 1, 0));
-    }
-
-    @Override
-    public void valve(int valve, boolean turned) {
-        set(valveAt(valve).above(), turned ? Blocks.WAXED_COPPER_BLOCK : Blocks.OCHRE_FROGLIGHT);
     }
 
     private void paint(BlockPos at, int out, @Nullable Block block) {

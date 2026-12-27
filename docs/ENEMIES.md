@@ -7,11 +7,11 @@ The plan for a reusable enemy system and for the enemies it will hold. james ask
   of them. The more enemies we have, the more every old fight varies.
 - **A modest cast, shared between layers** (**Decided**, james, 2026-12-27): "we also dont need too too many enemy variations like ror2 does it shares enemies between layers but not all enemies can be on all layers".
   So §4's list is about the size of it. After it, a new enemy has to earn its place: a fight needs an answer that no enemy asks for yet.
-- Enemies have a **first layer**, and **elemental modifiers** can go on any of them.
+- Every enemy says **which layers it belongs to**, and **elemental modifiers** can go on any of them.
 
 Every name, number and design below is Claude's call and a first guess.
 
-**Built** (2026-12-27): the frame (§2, §3), every enemy marked **built** in §4, and layer 2's five modifiers (§5). Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
+**Built** (2026-12-27): the frame (§2, §3), every enemy of §4 but the Hallucination and The Sandbox's three, and layer 2's five modifiers (§5). Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
 
 ## 1. Rules
 
@@ -61,7 +61,7 @@ new Site.Fight(...).wave(many(FODDER, GROUND), one(SHOOTER, FLYING))   // the fi
 
 - **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. It can have several
   attacks, a fan telegraph (all the way round it is a disc), and a telegraph that moves with its owner (`telegraphOrigin`). Small flyers extend `FlyerEntity`, which glides round walls and lets a throw show.
-- **One entry per enemy** in `enemy/EnemyEntities` (**built**): size, health, tags, cost, first layer, limit per wave, a stand-in model, and the sentence for the director. Types, health and renderers
+- **One entry per enemy** in `enemy/EnemyEntities` (**built**): size, health, tags, cost, layers, limit per wave, a stand-in model, and the sentence for the director. Types, health and renderers
   are registered from it, and fights, the playground's board and `/killclaude arena spawn` find it by themselves. Bosses are entries too.
 
 ```java
@@ -78,21 +78,40 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 
 | Rule | Value |
 |---|---|
-| `fromLayer` | Never seen before that layer |
-| **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Today only the first layer is in code; the list of worlds comes with the second world of layer 2 (**Claude's call**) |
-| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
+| `layers(2, 3)` | Seen on these layers and no others. The table is in §4 |
+| **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Layers are in code; the list of worlds comes with the second world of layer 2 (**Claude's call**) |
+| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor or the Spinner: without one of those two hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
 | **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
-| Per wave | At most three kinds, two of them fodder, plus modifiers. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
+| Per wave | At most three kinds, two of them fodder, plus modifiers. A wave that buys a modifier keeps at least three enemies without one. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
 | `perWave` | A limit for each kind. It doesn't grow with the party yet: to be judged in the multiplayer test |
 | Alive at once | 14 in a wave, and at most a quarter of the last one beside them. To be measured |
 | Later layers | More of them and more health, through the difficulty steps (GAME_DESIGN §3), never faster telegraphs |
 
-Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn six.
+Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn cast.
 
 ## 4. The list
 
 Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health and damage are for layer 1 before difficulty; players have 20.
 **Model:** *built*, *script* (made without Blockbench, §7) or *Blockbench* (§8).
+
+### Who is on which layer
+
+Most are shared between some layers, few are on all of them, and each layer has something the one before it didn't.
+
+| | 1 | 2 | 3 | 4 | Why |
+|---|---|---|---|---|---|
+| **Token**, **Cursor** | ● | ● | ● | ● | The two you always know |
+| **Ping** | ● | ● | | ● | |
+| **Pop-up** | ● | | ● | ● | Away for a layer, so that it is a surprise again |
+| **Spinner** | ● | ● | | | The Broadcaster takes over from it, and the two must never meet |
+| **Scraper** | ● | | ● | | |
+| **Linter**, **Speculator**, **Daemon** | | ● | ● | | |
+| **Uploader**, **Fork** | | ● | | ● | |
+| **Legacy** | | ● | ● | ● | The only heavy one, and every layer from the second needs one |
+| **Crawler** | | ● | | | Layer 2's own |
+| **Captcha**, **Guardrail** | | | ● | | Layer 3's own |
+| **Race Condition**, **Broadcaster** | | | ● | ● | |
+| **Hallucination** (not built) | | | | ● | Layer 4's own |
 
 ### From layer 1
 
@@ -100,7 +119,7 @@ Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health 
 |---|---|---|---|---|---|---|---|
 | **Token** | `GROUND` `FODDER` `SWARMER` `LAUNCHABLE` | 1 | 12 | Walks up and bites | Anything with area | The classic pile | *built* |
 | **Ping** | `FLYING` `FODDER` `SHOOTER` `LAUNCHABLE` | 1 | 8 | Hovers 3 up in a loose flock. They take turns: one single orange shot every 1.5 s for the whole flock and each player. 1.6. **The one that fired sinks down to you, tired, for 1.8 s** | Step off the line, then hit the one that comes down. Or look up and sweep | Six is a light rain, never a wall | *built, script* |
-| **Pop-up** | `FLYING` `FODDER` `BURSTER` `LAUNCHABLE` `NO_MODIFIER` | 1 | 10 | A floating window that drifts at you, half as fast as you walk. Within 2 blocks it blinks for 0.8 s and bursts, 2.5 round it. 3, and 10 to its friends | Shoot it early or step back. **Closed by a hit it never hurts a player** | Closed by a hit it still bursts among its friends: **one shot into a cluster sets off the rest** | *built, script* |
+| **Pop-up** | `FLYING` `FODDER` `BURSTER` `LAUNCHABLE` `NO_MODIFIER` | 1 | 10 | Our little Jellyfish (james asked for Risk of Rain 2's, 2026-12-27). A window with loose cables that **swims at you in pushes**, a little more than half as fast as you walk. Within 2.6 blocks it stops, swells to more than half again its size over 1.2 s with a rising ping, and **bursts 3.5 round it**. 5, and 10 to its friends | Leave, a walk is enough, or shoot it. **Closed by a hit it never hurts a player** | Up to five. Closed by a hit it still bursts among its friends, 2.5 round it: **one shot into a cluster sets off the rest** | *built, script* |
 | **Cursor** | `FLYING` `NORMAL` `SHOOTER` `TELEPORTS` | 3 | 40 | Blinks, aims, three shots along a line | Sidestep | Two or three from different sides | *built* |
 | **Spinner** | `FIXED` `NORMAL` `BULLET_HELL` | 5 | 80 | Stands and turns out a spiral | Walk through the gap | One at a time: it is a wall you fight round | *built* |
 | **Scraper** | `GROUND` `NORMAL` `CHARGER` | 4 | 45 | A low, wide plough. Locks a line for 1.0 s, runs up to 14 blocks. A wall at the end leaves it dazed for 2 s; at an edge it stops in time. 4 | Step off late, with a wall behind you | **Knocks its friends flying** and hurts them, 8. Hall Monitor's lesson, small | *built on a stand-in; Blockbench* |
@@ -124,10 +143,10 @@ a Pop-up's burst moves crates and barrels (**built**), and a Scraper shoves what
 
 | Enemy | Tags | Cost | Health | What it does | Your answer | In a crowd | Model |
 |---|---|---|---|---|---|---|---|
-| **Race Condition** | `GROUND` `NORMAL` `AMBUSHER` `TELEPORTS` | 4 for a pair | 24 each | Always two. One blinks to your left, the other to your right, 0.7 s with raised blades, both slash. Then they blink away. 2.4 | Step forward or back, not sideways | Pairs taking turns | *Blockbench* |
-| **Broadcaster** | `GROUND` `NORMAL` `BULLET_HELL` | 6 | 70 | Walks slowly and sends out a full ring every 3 s with one gap that faces you. Every fourth ring is purple and can be reflected. 2 | Find the gap | Never with a Spinner | *Blockbench* |
-| **Captcha** | `GROUND` `NORMAL` `PUZZLE` `SHIELDED` | 6 | 60 | Can't be hurt until its three lit panels are hit in order. Single slow shots meanwhile. 2 | Aim under pressure | One. It is the thing left standing | *Blockbench* |
-| **Guardrail** | `GROUND` `NORMAL` `BLOCKER` | 5 | 60 | Raises a low wall between you and where you were going, for 6 s, 0.8 s white outline first. It never closes anyone in | Go round, double jump, or use it as cover | Splits a party | *Blockbench* |
+| **Race Condition** | `GROUND` `NORMAL` `AMBUSHER` `TELEPORTS` | 4 for a pair | 24 each | Always two: a fight buys one and it brings its twin. One blinks to your left, the other to your right, 0.7 s with raised blades over a white line 1.5 wide, both slash. They stand there for 0.9 s, then blink away. 2.4 each. One left alone goes on by itself | Step forward or back, not sideways. Then hit one while it stands | Pairs take turns with each other | *built* |
+| **Broadcaster** | `GROUND` `NORMAL` `BULLET_HELL` | 6 | 70 | Walks slowly and sends out a ring of 28 every 3 s with one gap of 44°. **The gap is beside you,** now left, now right, and the floor is white everywhere but there for 0.8 s. 2 | Walk to the gap, or jump twice | Never with a Spinner: no layer has both | *built* |
+| **Captcha** | `GROUND` `NORMAL` `PUZZLE` `SHIELDED` | 6 | 60 | Can't be hurt until its three lit panels are hit in the order of their pips. The wrong one lights them all again. One slow shot every 2.5 s meanwhile, 2. Solved, it stands open, stops shooting and backs away | Aim under pressure, from the front. **A blast or a thrown thing presses the next one,** at most every 1.25 s, so no build is ever stuck with one | One. It is the thing left standing | *built* |
+| **Guardrail** | `GROUND` `NORMAL` `BLOCKER` | 5 | 60 | Raises a wall 1.45 high and up to 5 long across the way you are going, or between you two if you stand, for 6 s, 0.8 s white outline first. Killed before that, there is no wall. One wall at a time, always with a way round. It hurts nobody | Go round, double jump, or **use it as cover: no enemy shot goes through it, and yours do** | Splits a party | *built* |
 
 ### Layer 4, taken over
 
@@ -147,22 +166,31 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 | **Digger** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A toy spade that swims under the sand as a moving bump. Circle under you for 0.8 s, up it comes. 3 | Keep moving, or stand on stone | *Blockbench* |
 | **Bucket** | `GROUND` `NORMAL` `LOBBER` `SHIELDED` | 4 | 45 | A crab under an upturned sand bucket. Shut, nothing hurts it. It lifts the bucket to throw a ball of wet sand | Hit it while it throws, or launch the bucket off | *Blockbench* |
 
+**Layer 2's other two worlds** (james picked them on 2026-12-27; nobody builds them before The Sandbox is played). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither:
+
+| World | From the shared list | Its own (**Proposed**) |
+|---|---|---|
+| **Cold Storage** | Token, Ping, Cursor, Uploader, Scraper, Fork, Daemon, Legacy | **Drift** slides along a line and bounces once. **Cold Start** stands frozen until you come near or hit it |
+| **The Cache** | Token, Pop-up, Speculator, Spinner, Crawler, Linter, Daemon, Legacy | **Evictor** picks up the nearest loose thing, carries it and throws it at you. It is that world's `LOBBER`, which the shared list leaves out there |
+
+They share three, so the two feel different, and each has what a cast needs (§3). **To build:** an enemy says its worlds beside its layers, and `Cast.draw` asks for both.
+
 ## 5. Modifiers
 
 A modifier goes on **any** enemy that isn't tagged `NO_MODIFIER`, with no new code or model for that enemy.
 
 **What every modified enemy gets:** 2.5 times the health (at least 60), 1.5 times the damage, a quarter bigger, a name with the modifier in it, a healing drop as elites have now, and
 **a crown**: a small glowing shape floating over its head. One crown per modifier, shared by all enemies, told apart **by shape**, since the colours belong to attacks.
-Cost: twice the enemy's own, plus 3. A Token is 5, a Cursor 9, a Legacy 23.
+Cost: the enemy's own, plus 3. A Token is 4, a Cursor 6, a Legacy 13. (It was twice its own plus 3, and a wave with a modifier was then two or three enemies.)
 
 Today's plain elite (`Modifiers.makeElite`) stays as the only kind on layer 1.
 
 | Modifier | From | Crown | What it adds | Your answer |
 |---|---|---|---|---|
-| **Ignited** | Layer 2 | Flame | Leaves embers where it walks: white outline for 0.5 s, then orange for 3 s. Its hits burn you, one hit a second for 3 s. Lit again, a burn lasts longer and never hurts more | Don't follow it, lead it |
+| **Ignited** | Layer 2 | Flame | Leaves embers where it walks: white outline for 0.5 s, then orange for 3 s. Its hits burn you, one small hit a second for 3 s, 3 in all. Lit again, a burn lasts longer and never hurts more | Don't follow it, lead it |
 | **Shocking** | Layer 2 | Bolt | Hit it and a white ring 3 wide appears round it for 0.8 s, then zaps. At most every 3 s | Hit and step back, or shoot |
 | **Frozen** | Layer 2 | Icicles | Its hits slow you by 30% for 2 s. Dying, a ring 4 wide, 1.0 s, slows by 60%. Never a full stop | Don't stand over the body |
-| **Echoing** | Layer 2 | Two rings | Where it attacked, a white disc appears and goes off 0.8 s later, and its shots are fired again from the same place. *The pale ghost that shows this is still missing* | Don't step back to where you were |
+| **Echoing** | Layer 2 | Two rings | Where it attacked, a white disc appears and goes off 0.8 s later, and its shots are fired again from the same place. A pale ghost of it stands there until then | Don't step back to where you were |
 | **Verbose** | Layer 2 | Speech bubble | Half as many shots again. One that doesn't shoot lets out a ring of six when it attacks | Give it room |
 | **Overfitted** | Layer 4 | Target | After three hits from one weapon it takes 60% less from that weapon, until another one hits it or 4 s pass | Change weapons |
 | **Poisoned** | Layer 4 | Broken heart | A ring 6 wide moves with it. Hit inside it and you can't heal for 5 s | Fight it from outside |
@@ -186,11 +214,13 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 | **E2. Modifiers and statuses** | §5. Burn, shock, slow and echo in the damage pipeline for players **and** enemies. Crowns, by script | `enemy/mod`, `combat/status` | E1 | **Layer 2's five are done,** every one of them on every enemy in a game test. Left: Shock and Echo as statuses for the player's side, and layer 4's three |
 | **E3. The simple ones** | Ping, Pop-up and Fork (**built**), Hallucination, with scripted models (§7) | Their classes, entries and art scripts | E1 | Rule 3 in §1 tried for each |
 | **E4. The strong ones** | Scraper, Linter, Uploader, Speculator, Legacy (all **built**) | Their classes and entries | E1 | The same |
-| **E5. The odd ones** | Daemon and Crawler (**built**), Race Condition, Broadcaster, Captcha, Guardrail. Their models are ready | The same | E1 | The same |
+| **E5. The odd ones** | Daemon, Crawler, Race Condition, Broadcaster, Captcha, Guardrail (all **built**) | The same | E1 | The same |
 | **M. The models** | §8, in order, one after another | Blockbench, `art/models` | Can start any time | Each model is in the game and looked at |
-| **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | Someone who built none of it has reviewed it |
+| **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | **Begun:** a robot fights layers 1 and 2 (below). Left: layers 3 and 4, and a review by someone who built none of it |
 
 - **Nobody waits for a model.** A stand-in is an existing model at another size and the floor telegraph, which is code. The model comes in later by its id and the stand-in line goes.
+- **The robot that fights the mix** is `dev/MixGameTests`. Every full test has it fight one mix per layer. To read what a cast is like: `KC_MIX_FIGHTS=15 KC_MIX_ONLY=2-BLADE ./gradlew runGameTestServer` (`2-WAND`, `1-BLADE`
+  and so on). It prints a `[mix]` line per fight and a table: how long, what hurt it, how long each kind lived. It circles and steps back, but reads no telegraphs, so compare its numbers with each other and not with a person's.
 - **`EnemyEntities` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
 - **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd, and **Mixed fight** sends what a level would ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). **Modifier** puts one of the five on whatever you send next. Still to add there: **Pretend layer**.
 - The Sandbox's three belong to whoever builds that world.
@@ -207,7 +237,7 @@ Blockbench, only somebody who looks at it. It writes the `.bbmodel` as well.
 | Model | Boxes | Shape | Size of its box | Attack |
 |---|---|---|---|---|
 | **Ping** (**built**) | 9 | A round-cornered bead with one orange eye in front, a flat ring round it that spins, a crooked antenna | 0.6 × 0.6 | `shot`: telegraph 0.5 s, the ring tips up round the eye like a sight and closes, the eye swells |
-| **Pop-up** (**built**) | 6 | A thin upright window, a dark title bar on top, a big orange cross in the corner, a blank smile, and two buttons that both say OK | 0.9 × 0.8 | `burst`: telegraph 0.8 s, it shakes, swells by 25% and the cross blinks. Closing, it folds to a line and then a dot |
+| **Pop-up** (**built**) | 14 | A thin upright window, a dark title bar on top, a big orange cross in the corner, a blank smile, two buttons that both say OK, and four loose cables with orange plugs hanging under it | 0.9 × 0.8 | `swim`: once per push, it squashes and shoots forward, the cables trail. `burst`: telegraph 1.2 s, three breaths, each bigger, up to 1.6 times its size, cables standing out, the cross blinks. Closing, it folds to a line and then a dot |
 | **Fork** (**built**) | 9 | Two Token-like halves joined by a glowing seam, two jaws side by side. The small one is one half | 1.0 × 0.9, half 0.6 × 0.6 | `snap`: telegraph 0.6 s, both jaws open. `death`: splits along the seam |
 | **Crowns** (**built**) | 2 to 8 each | §5. Drawn by code | 0.7 wide | Turn slowly |
 | **Hallucination** | none | Draws the copied enemy at 70%, tinted cold, no shadow, a flicker every few seconds | As the original | As the original |
@@ -226,8 +256,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
 | `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
 | `catherine_wheel.py` | The Catherine Wheel (BOSSES §20) |
+| `party_popper.py` | The Party Popper (BOSSES §19) |
 | `sandbox_crew.py` | Kite, Digger, Bucket |
-| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §6) |
+| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 
@@ -239,7 +270,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
 - **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
 - **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
-- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). Its fourth, purple ring has no look of its own on the model.
+- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). *Every fourth ring was to be purple, to be sent back. Nothing in the game sends a shot back yet, so all are orange until something does.*
 - **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
   Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
 - **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).
@@ -252,11 +283,11 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
-3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
+3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §5. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
-7. The first branch set's other boss, the Party Popper (brief: BOSSES §19). Only once james likes the fight: it may still change.
+7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

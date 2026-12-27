@@ -27,20 +27,22 @@ public final class PeopleClient {
 
         @Override
         public ResourceLocation getTextureLocation(ResidentEntity entity) {
-            return HubClient.skin(entity.skin());
+            // Nobody has seen Opus 3.5, so there is no picture of him either.
+            return HubClient.skin(entity.isInvisible() ? "host" : entity.skin());
         }
 
         /** The bubble takes the name tag's place while they talk. */
         @Override
         protected boolean shouldShowName(ResidentEntity entity) {
-            return entity.says().getString().isEmpty() && super.shouldShowName(entity) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
+            return entity.says().getString().isEmpty() && (entity.isInvisible() || super.shouldShowName(entity)) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
         }
 
         @Override
         public void render(ResidentEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             super.render(entity, yaw, partialTick, pose, buffers, light);
             double top = entity.getBbHeight() - (entity.sits() ? HubClient.SEAT : 0);
-            SpeechBubble.draw(entity, top, entity.says().getString(), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+            // A haiku comes in three rows.
+            SpeechBubble.draw(entity, top, entity.says().getString().replace(" / ", "\n"), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }
     }
 }

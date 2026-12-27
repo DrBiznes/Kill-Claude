@@ -38,26 +38,29 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
     public static final int CRACKED_TICKS = 160;
 
     private static final int STUN_TICKS = 140, ROUND_PAUSE = 60;
-    private static final float STOMP_DAMAGE = 4f, RING_DAMAGE = 3f, SHELL_DAMAGE = 4f;
+    private static final float STOMP_DAMAGE = 6f, RING_DAMAGE = 4f, SHELL_DAMAGE = 6f;
     private static final double STOMP_REACH = 4.6, STOMP_NEAR = 3.6;
     private static final float STOMP_HALF_ANGLE = 80;
     private static final int CONTACT = 3;
     /** From the shot to the ground: time to see the circle and leave it. */
     private static final int SHELL_FLIGHT = 28;
     private static final double SHELL_RADIUS = 2.3;
+    /** Of the shells at each player in the last round. Never the one at their feet. */
+    private static final int DUDS = 2;
     private static final double[] WALK = {0.11, 0.13, 0.15};
     private static final DustParticleOptions CIRCLE = new DustParticleOptions(new Vector3f(1f, 0.95f, 0.85f), 1.2f), DUD = new DustParticleOptions(new Vector3f(0.55f, 0.85f, 0.25f), 1.4f);
 
-    /** @param anim whose animations of the stand-in model it borrows */
     private enum Attack {
-        STOMP("sweep", 14), RING("whistle", 18), MORTAR("charge", 22);
+        STOMP(14), RING(18), MORTAR(22);
 
-        final String anim;
         final int telegraph;
 
-        Attack(String anim, int telegraph) {
-            this.anim = anim;
+        Attack(int telegraph) {
             this.telegraph = telegraph;
+        }
+
+        String anim() {
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -130,6 +133,11 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
     }
 
     @Override
+    public boolean drawsKegs() {
+        return true;
+    }
+
+    @Override
     public void onKeg(Vec3 at, @Nullable ServerPlayer by) {
         switch (getEnemyState()) {
             case IDLE, MOVE, TELEGRAPH, ATTACK, RECOVER -> {
@@ -192,8 +200,7 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
             case TELEGRAPH -> {
                 if (ticks < telegraphDuration()) return;
                 setEnemyState(EnemyState.ATTACK);
-                // The mortar's own is a run on the stand-in, so it blows its whistle instead.
-                triggerAction("attack_" + (attackKind() == Attack.MORTAR ? Attack.RING : attackKind()).anim);
+                triggerAction("attack_" + attackKind().anim());
             }
             case ATTACK -> {
                 if (ticks == CONTACT) {
@@ -203,7 +210,7 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
                         case MORTAR -> mortar();
                     }
                 }
-                if (ticks >= 12) next(attackKind() == Attack.MORTAR ? 45 : 25);
+                if (ticks >= 12) next(attackKind() == Attack.MORTAR ? 34 : 18);
             }
             case STUNNED -> {
                 if (ticks >= STUN_TICKS) next(20);
@@ -243,7 +250,7 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
         lockTelegraph(yaw, kind == Attack.STOMP ? (float) STOMP_REACH : 0, arena().centre().y);
         faceYaw(yaw);
         enter(EnemyState.TELEGRAPH);
-        triggerAction("telegraph_" + kind.anim);
+        triggerAction("telegraph_" + kind.anim());
         playEnemySound(switch (kind) {
             case STOMP -> SoundEvents.ARMOR_EQUIP_IRON.value();
             case RING -> SoundEvents.NOTE_BLOCK_FLUTE.value();
@@ -273,24 +280,25 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
         playEnemySound(SoundEvents.FIREWORK_ROCKET_BLAST, 1.6f, 1.2f);
     }
 
-    /** One at every player's feet, and more beside them in later rounds. In the last round one of them is a dud. */
+    /** One at every player's feet, and more beside them, each round another. In the last round two for each player are duds. */
     private void mortar() {
         List<Vec3> spots = new ArrayList<>();
         for (Player player : level().players()) {
             if (!isValidTarget(player) || player.distanceToSqr(this) > 60 * 60) continue;
             spots.add(player.position());
-            for (int i = 1; i < round(); i++) {
-                double a = random.nextDouble() * Math.PI * 2, r = 3.5 + random.nextDouble() * 2.5;
+            // Spread round them, so that there is always a way out.
+            double turn = random.nextDouble() * Math.PI * 2;
+            for (int i = 0; i <= round(); i++) {
+                double a = turn + i * Math.PI * 2 / (round() + 1), r = 3.8 + random.nextDouble() * 2.2;
                 spots.add(player.position().add(Math.cos(a) * r, 0, Math.sin(a) * r));
             }
         }
-        // The last of them, which never comes down on anybody.
-        int dud = round() == ROUNDS ? spots.size() - 1 : -1;
+        int each = round() + 2;
         Vec3 centre = arena().centre();
         for (int i = 0; i < spots.size(); i++) {
             Vec3 at = spots.get(i).subtract(centre);
             double keep = Math.min(1, arena().radius() / Math.max(Math.hypot(at.x, at.z), 0.01));
-            shells.add(new Shell(new Vec3(centre.x + at.x * keep, centre.y, centre.z + at.z * keep), tickCount + SHELL_FLIGHT + i * 3, i == dud));
+            shells.add(new Shell(new Vec3(centre.x + at.x * keep, centre.y, centre.z + at.z * keep), tickCount + SHELL_FLIGHT + i % each * 3, round() == ROUNDS && i % each >= each - DUDS));
         }
         playEnemySound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 2f, 0.6f);
     }
@@ -339,7 +347,7 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
 
     /** For the robot's log. */
     public String attackShown() {
-        return attackKind().name().toLowerCase(Locale.ROOT);
+        return attackKind().anim();
     }
 
     @Override
@@ -350,12 +358,12 @@ public class PartyPopperEntity extends BossEntity implements KegTarget {
 
     @Override
     protected String attackName() {
-        return "sweep";
+        return "stomp";
     }
 
     @Override
     protected List<String> attackNames() {
-        return List.of("charge", "sweep", "whistle");
+        return List.of("stomp", "ring", "mortar");
     }
 
     @Override

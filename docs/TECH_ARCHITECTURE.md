@@ -72,8 +72,8 @@
 - `killclaude:lobby` — the invite lobby.
 - `killclaude:run` — void world the levels are stamped into, a slice per tick, before the party arrives (ROOM_KIT §1). One active run per server.
 - `killclaude:playground` and `killclaude:arena` — for testing.
-- `killclaude:hub_before` and `killclaude:hub` — the hub before and after the first win ([HUB.md](HUB.md)).
-- `killclaude:homestead_before` and `killclaude:homestead` — the new hub in its two versions, an island in an endless sea. It replaces the two above when it is ready (HUB §8).
+- `killclaude:homestead_before` and `killclaude:homestead` — the hub before and after the first win, an island in an endless sea ([HUB.md](HUB.md)).
+- `killclaude:hub_before` and `killclaude:hub` — the old hub, only for the playground until it is removed (HUB §8).
 
 Adventure mode everywhere, no mob spawns of vanilla's own.
 
@@ -199,7 +199,9 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 | `rooms/level/SiteStamper` | Puts a site into `killclaude:run`, a slice per tick |
 | `rooms/level/LiveSite` | One site during one run, and what a level's code may do with it. Remembers every change and puts it back. The work is in its parts: `SiteSetup`, `LiveFights`, `LiveBodies`, `LiveGround`, `LivePortals`, `ZipRides`, `SiteChests`, `SiteLoot` |
 | `rooms/level/LevelChecks`, `Reachable` | What must hold before anyone plays it. Runs as game tests |
-| `layout/Wings` | The pool of branches and the pick |
+| `layout/Layers`, `Layer` | Every layer as one definition: its map, landmark spots, branches and final bosses, and how the seed picks from them. `Layers.ROUTE` is what a run crosses |
+| `layout/Wings` | The branches, one entry each |
+| `run/RunChoices` | Everything settled before a layer begins. Whoever wants to choose instead of the seed, replaces it here |
 | `run/Run` | The run: wools, finale, revive, win and wipe |
 
 - **Levels are not baked.** There is no `.nbt` and no metadata file for them: the code is the level, and it is seeded and pure, so it comes out the same every time.
@@ -208,8 +210,8 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 - **Playtests use the playground** ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Commands are only wiring: `/killclaude run start|again|quit|moves|set`,
   `/killclaude arena ...`, `/killclaude room load|markers|reset|wave`.
 
-**What a second world will hit** (none of this is built): `Levels.MAPS` and `Wings` know one layer; `Run` ends after one finale; `RunSky` paints one sky; and plots
-for the next layer have to be found close to the origin (§5b).
+**A new world** is one `Layer` in its own package, named in `Layers`, and put on `ROUTE` once runs should go there. Until then "Start" by its map name plays it alone. **What it will still hit:** `RunSky` paints one sky,
+and plots for the next layer have to be found close to the origin (§5b).
 
 ## 7. AI integration (not built, except the Pacer)
 

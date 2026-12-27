@@ -42,7 +42,12 @@ public interface CombatApi {
 
     DamageResult damage(DamageEvent event);
 
-    void heal(LivingEntity target, double amount);
+    /** @param source what heals, as an id: the stats of a run add it up */
+    void heal(LivingEntity target, double amount, String source);
+
+    default void heal(LivingEntity target, double amount) {
+        heal(target, amount, "other");
+    }
 
     /** Handlers are global; each filters on {@code ctx.owner()} itself. */
     void registerTrigger(TriggerType type, TriggerHandler handler);

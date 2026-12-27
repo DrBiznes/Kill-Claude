@@ -1,0 +1,86 @@
+package com.killclaude.rooms.level;
+
+import com.killclaude.combat.Move;
+import com.killclaude.director.Economy;
+import com.killclaude.rooms.chest.ChestKind;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import org.jetbrains.annotations.Nullable;
+
+/** Which spots of a level hold a chest in one run, and which kind (docs/LOOT.md). The seed alone decides. */
+public final class ChestDeal {
+    private ChestDeal() {}
+
+    /**
+     * Most are small. The open spots nearest the combat shrine always are, so its pay can be spent right there, and one near the
+     * final fight is medical. The best two are in secrets that take two different moves, whatever the party can do so far: moves are
+     * found on the way. On a map without those, the golden one is at a hidden spot.
+     */
+    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed) {
+        // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
+        Random random = new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L));
+        List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
+        Collections.shuffle(rest, random);
+        List<Site.Secret> secrets = new ArrayList<>(site.secrets);
+        Collections.shuffle(secrets, random);
+        Set<Move> taken = EnumSet.noneOf(Move.class);
+        secrets.removeIf(s -> !taken.add(s.move()));
+        boolean secret = secrets.size() >= 2;
+        int count = (int) Math.ceil(rest.size() * Economy.SPOTS_FILLED);
+        Map<Site.ChestSpot, ChestKind> out = new LinkedHashMap<>();
+
+        site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> rest.stream()
+                .filter(c -> c.reach() == Site.Reach.PLAIN).sorted(near(shrine.pos())).limit(Economy.STARTERS).toList().forEach(c -> put(out, rest, c, ChestKind.SMALL)));
+        if (!secret) rest.stream().filter(c -> c.reach() == Site.Reach.HIDDEN).findFirst().ifPresent(c -> put(out, rest, c, ChestKind.GOLDEN));
+        int medical = Math.max(1, (int) Math.round(count * Economy.MEDICAL_SHARE));
+        BlockPos finale = finale(site);
+        if (finale != null) {
+            // One of the three nearest, not always the same.
+            List<Site.ChestSpot> close = rest.stream().filter(c -> c.reach() != Site.Reach.HIDDEN).sorted(near(finale)).limit(3).toList();
+            if (!close.isEmpty()) {
+                put(out, rest, close.get(random.nextInt(close.size())), ChestKind.MEDICAL);
+                medical--;
+            }
+        }
+
+        List<ChestKind> kinds = new ArrayList<>();
+        for (int i = (int) Math.round(count * Economy.LARGE_SHARE); i > 0; i--) kinds.add(ChestKind.LARGE);
+        for (int i = (int) Math.round(count * Economy.WEAPON_SHARE); i > 0; i--) kinds.add(ChestKind.WEAPON);
+        for (; medical > 0; medical--) kinds.add(ChestKind.MEDICAL);
+        // Once the secrets have the golden chest, one out in the open is an event.
+        if (secret && !kinds.isEmpty() && random.nextDouble() < Economy.GOLDEN_IN_THE_OPEN) kinds.set(0, ChestKind.GOLDEN);
+        List<Site.ChestSpot> more = new ArrayList<>(rest.subList(0, Math.max(0, Math.min(rest.size(), count - out.size()))));
+        // Hardest first, for the best. The sort keeps the shuffled order among equals.
+        more.sort(Comparator.comparing(Site.ChestSpot::reach).reversed());
+        for (int i = 0; i < more.size(); i++) out.put(more.get(i), i < kinds.size() ? kinds.get(i) : ChestKind.SMALL);
+
+        if (secret) {
+            out.put(secrets.get(0).spot(), ChestKind.GOLDEN);
+            out.put(secrets.get(1).spot(), ChestKind.LARGE);
+        }
+        return out;
+    }
+
+    private static void put(Map<Site.ChestSpot, ChestKind> out, List<Site.ChestSpot> rest, Site.ChestSpot spot, ChestKind kind) {
+        out.put(spot, kind);
+        rest.remove(spot);
+    }
+
+    private static Comparator<Site.ChestSpot> near(BlockPos pos) {
+        return Comparator.comparingDouble(c -> c.pos().distSqr(pos));
+    }
+
+    private static @Nullable BlockPos finale(Site site) {
+        if (site.examFloor != null) return BlockPos.containing(site.examFloor.centre());
+        return site.examTrigger == null ? null : BlockPos.containing(site.examTrigger.getCenter());
+    }
+}

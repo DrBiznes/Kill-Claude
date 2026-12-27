@@ -112,6 +112,18 @@ What a run remembers of them is the item in the inventory. Backprop's store and 
 | Checksum Ring | Common | 6% less damage taken |
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
+| Firewall Bracelet | Uncommon | Enemy shots (`KcEnemyProjectile`) do 15% less |
+| Backoff Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over: the fifth in a row does 28% less |
+| Circuit Breaker | Rare | A hit trips it: 4 damage and a throw to everything within 5 blocks, loose objects too, and enemy shots there vanish. 10 s. Heavy enemies are only nudged. It clicks when it is ready |
+| Failover Necklace | Rare | A hit that would leave you with 6 HP or less brings 8 golden HP first, for 10 s. Ready after 60 s or a cleared room, with a hum |
+
+**For the director:**
+- *Firewall Bracelet:* against many who shoot; nothing against Tokens.
+- *Backoff Anklet:* for someone in the thick of it. The first hit always lands in full, so one big hit is still a threat.
+- *Circuit Breaker:* room to breathe in a swarm. For ten seconds after it trips, a swarm is dangerous again.
+- *Failover Necklace:* saves someone from a string of hits, not from one enormous hit. Rollback is what saves from that.
+
+A run remembers nothing of their cooldowns: after a break they are ready. Code: `items/Defences`, tests `dev/DefenceGameTests`, and `KC_SELFTEST_ONLY=defence` in a real client.
 
 ## Worn on the body
 
@@ -125,14 +137,13 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Beside the head | Attention Head, floating on the right |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
-| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
+| Chest, belt, back | Heartbeat Pendant, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
+| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
 | Thighs | Stack Trace right, Lazy Loading left |
-| Feet | Low Latency on the outside of both, Gradient Descent on both toes |
+| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
-- **Armour doesn't hide them:** each place says where the item moves to while that armour slot is filled.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.
 
@@ -140,8 +151,8 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 1. Draw its model in `art/items/worn_models.py` and run it. It writes `models/worn/<id>.json`.
 2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
    `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
-   `copies` (shows from that many on) and `armor` (`slot`, `at`, `scale`). `name_lift` moves the player's name up for something tall on the head.
-3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, over armour, and each alone.
+   `copies` (shows from that many on). `name_lift` moves the player's name up for something tall on the head.
+3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, and each alone.
 
 The game test `everyPassiveIsWorn` fails while a passive has no file. In the game a missing one just isn't drawn.
 
@@ -156,7 +167,18 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for
   magazine size.
 - **Low Latency speeds guns up too.** Otherwise it would do nothing for a gun player.
-- **Vanilla armour drops with the accessories**: chainmail is Common, iron Uncommon ([../TIERS.md](../TIERS.md) §3).
+- **No armour** (**Decided**, james, 2026-12-27; COMBAT §2.9). A run saved with some opens as usual, and each piece becomes a Checksum Ring (`PackRules.tidy`).
+- **Enemy damage stays as it was.** Armour stopped less than it seemed: it was one accessory find in four, and those finds are now mostly rings. Simulated from the loot tables, with a small
+  chest at 40% for an accessory and a large one at 50%:
+
+  | Damage stopped on average | With armour | Without | A hit does |
+  |---|---|---|---|
+  | Layer 1, 7 small and 1 large chest | 9.5% | 7.2% | 3% more |
+  | Layer 1, every chest and one accessory from the shop | 14% | 10% | 5% more |
+  | Three layers of the first | 23% | 14% | 11% more |
+  | Three layers of the second | 31% | 17% | 20% more |
+
+  So layer 1 needs nothing. Later layers need more defensive items or a smaller `Economy.HIT_SHARE`; decide once a run crosses two layers.
 - **No vanilla shield in loot.** Our damage type goes past it, so it would be a trap.
 - **Heart Pieces come from any chest, whole containers only from the exam**, which stands in for the
   Guardian.
@@ -191,8 +213,8 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
   Hookshot wing, and its two small landings a second time letting go at full speed.
-- **Worn items:** `dev/WornGameTests` (2). In a real client: all 18 from six sides, wide and slim, over iron armour, and alone. With two clients
-  connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes, elytra, and other armour than iron.
+- **Worn items:** `dev/WornGameTests` (2). In a real client: all 18 from six sides, wide and slim, and alone. With two clients
+  connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes.
 - **Attention Head, Backprop, Ensemble:** `dev/FirstLotGameTests`, and in a real client with `KC_SELFTEST_ONLY=firstlot`. No person has played with them.
 - **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.

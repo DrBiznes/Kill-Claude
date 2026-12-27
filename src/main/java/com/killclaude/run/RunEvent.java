@@ -55,10 +55,10 @@ public sealed interface RunEvent {
     record Up(UUID player, String place) implements RunEvent {}
 
     /** Where a player gets things from. */
-    enum Source { SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST, LEVEL_CHEST, BIG_CHEST, SHOP, MEAL, SUPPLY, FINALE }
+    enum Source { SMALL_CHEST, WEAPON_CHEST, MEDICAL_CHEST, LARGE_CHEST, GOLDEN_CHEST, LEVEL_CHEST, BIG_CHEST, SHOP, MEAL, SUPPLY, FINALE }
 
     /**
-     * A player was given something. It may still lie at their feet.
+     * A player was given something. It may still be in the chest that was opened for it, or lie at their feet.
      *
      * @param spot  the chest's, shelf's or supply spot's id in the level, or empty
      * @param price in Tokens, 0 if it was free
@@ -96,6 +96,9 @@ public sealed interface RunEvent {
     /** There is no way back. The fight itself may start later. */
     record FinaleBegan() implements RunEvent {}
 
-    /** Always the last one. After {@link Run.Outcome#LEFT} the run can begin again, under the same id. */
+    /**
+     * Always the last one. A {@link Run} is one layer: after {@link Run.Outcome#NEXT} the same run begins its next one, under the
+     * same id and with a higher {@link Run#layer}. After {@link Run.Outcome#LEFT} it can go on later.
+     */
     record Over(Run.Outcome outcome) implements RunEvent {}
 }

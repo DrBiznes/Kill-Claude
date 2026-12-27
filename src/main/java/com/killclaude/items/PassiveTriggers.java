@@ -47,6 +47,9 @@ final class PassiveTriggers {
         api.registerTrigger(TriggerType.ON_HIT, PassiveTriggers::onHit);
         api.registerTrigger(TriggerType.ON_KILL, PassiveTriggers::onKill);
         api.registerTrigger(TriggerType.ON_DAMAGE_TAKEN, PassiveTriggers::onDamageTaken);
+        api.registerTrigger(TriggerType.ON_ROOM_CLEAR, ctx -> {
+            if (ctx.owner() instanceof ServerPlayer player) Defences.roomCleared(player);
+        });
         for (TriggerType attack : new TriggerType[] {TriggerType.ON_SHOT, TriggerType.ON_CAST, TriggerType.ON_SWING}) api.registerTrigger(attack, Ensemble::attacked);
     }
 
@@ -208,6 +211,7 @@ final class PassiveTriggers {
         State s = ItemServer.state(player);
         if (s == null) return;
         int now = ItemServer.now(player);
+        Defences.soften(player, s, hit);
 
         int bracelets = s.counts[Passive.RATE_LIMIT_BRACELET.ordinal()];
         if (bracelets > 0) {
@@ -229,6 +233,7 @@ final class PassiveTriggers {
         }
         s.lastHurt = now;
         s.heartbeatTicks = 0;
+        Defences.answer(player, s, hit);
         HotfixPassives.beforeDeath(player, s, hit);
     }
 
@@ -236,6 +241,7 @@ final class PassiveTriggers {
 
     static void tick(ServerPlayer player, State s) {
         AttentionHead.tick(player, s, s.counts[Passive.ATTENTION_HEAD.ordinal()]);
+        Defences.tick(player, s);
         Ensemble.tick(player, s.counts[Passive.ENSEMBLE.ordinal()]);
         if (s.counts[Passive.BACKPROP.ordinal()] == 0) s.stored = 0;
         // What is stored shows round the hands: a trickle, or a lot of it.
@@ -247,7 +253,7 @@ final class PassiveTriggers {
         if (pendants > 0 && player.getHealth() < player.getMaxHealth() && ItemServer.now(player) - s.lastHurt >= ItemTuning.HEARTBEAT_DELAY) {
             if (++s.heartbeatTicks >= ItemTuning.HEARTBEAT_INTERVAL / Passive.HEARTBEAT_PENDANT.strength(pendants)) {
                 s.heartbeatTicks = 0;
-                Combat.api().heal(player, 1);
+                Combat.api().heal(player, 1, "heartbeat_pendant");
                 show(player, Passive.HEARTBEAT_PENDANT);
             }
         }

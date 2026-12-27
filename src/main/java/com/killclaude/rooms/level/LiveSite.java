@@ -189,7 +189,7 @@ public final class LiveSite {
     }
 
     /** Whether a fight is going on in one of these boxes. Level coordinates. */
-    boolean fightingIn(List<AABB> boxes) {
+    public boolean fightingIn(List<AABB> boxes) {
         return fights.inside(boxes);
     }
 
@@ -448,7 +448,6 @@ public final class LiveSite {
         if (site.dial != null) {
             for (int i = 0; i < site.dial.sockets().size(); i++) if (site.dial.sockets().get(i).cells().contains(local)) return run.placeWool(this, i, player);
         }
-        if (local.equals(site.bigChest)) return run.openBigChest(this, player);
         for (Site.Zip zip : site.zips) {
             if (zip.handle().equals(local)) {
                 zips.start(player, zip);

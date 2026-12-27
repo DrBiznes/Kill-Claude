@@ -18,14 +18,14 @@ ride on. None has item or weapon chests: supply spots only (§4).
 | **Load Test** | `WAREHOUSE`, a quay warehouse | Mud brick and birch, high windows, racks of barrels | Timber, a few turns of rope, brick feet | Pitched, with trusses | One plate, step, ferry with a boat below, three plates, **yard** |
 | **Line of Sight** | `OBSERVATORY`, cut into a cliff | Pale stone, a different star chart in every bay | White, slim, brass caps | Night sky | Gap, swing, moving mast, **round hall** with the falling floor |
 | **The Drop Tower** | `FAIRGROUND`, a ride | Boards, yellow and white awnings | Four timber legs, braced | None: flags and bunting | Booth, climb round the striped mast, swing boats outside, **deck** |
-| **The Greenhouse** | `GLASSHOUSE`, birch and glass | Mud brick drum with birch hoops at the water heights | Birch ribs | The dome | Entrance stairs, basin with three valves, **the giant flower** |
+| **The Greenhouse** | `GLASSHOUSE`, birch and glass | Mud brick drum | Birch ribs | The dome | Entrance stairs, rim, **the garden in its pond**, the giant flower with the wool |
 
 **Bold** is where the branch's boss is fought (docs/BOSSES.md). The engine shed and the yard are new rooms. In both, an
 ordinary fight stands in until the boss does.
 
 Layout changes besides those: Line of Sight's side pad is three blocks lower, so the first gap cannot be jumped by way
-of it. The Drop Tower's deck is 25 across instead of 19 and has three stands above it. The Greenhouse's tree is a
-flower: six leaves are the stairs, and the fallen petal is the way in.
+of it. The Drop Tower's deck is 25 across instead of 19 and has three stands above it. The Greenhouse has
+one room for everything (§5a).
 
 **Renovations** (STORY §3): one stands in each sealed branch, a gray slab over the wall with a cold lamp and a work order. They stay, and none are added. The scaffolding beside them is Claude's own (STORY §3a).
 
@@ -38,7 +38,7 @@ player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old
 
 `rooms/style/Look` is a set of materials and two or three rules. `rooms/style/Looks` holds the six. An author sets
 `s.look = Looks.RAILWAY` on the `Sculpt` and everything built after that uses it: rooms, passages, gates, lift cars,
-decks, plates, pillars, planters, lamps. `Look.LAB` is the default and is the old lab, which the Plateau and Campus still use.
+decks, plates, pillars, planters, lamps. `Look.LAB` is the default and is the old lab of the deleted maps.
 
 - **To recolour a branch**, change the block names in its constructor in `Looks`. Nothing else.
 - `wall(cell)` decides one block of wall. It gets the height above the floor, how far along the bay it is, and whether it
@@ -77,8 +77,31 @@ for detours, supplies are for the main way and before a boss. What they give is 
 | | Ground it needs | Below | Above |
 |---|---|---|---|
 | Drop Tower | 15 each way, 33 to the south for the pool | 8 | 68 |
-| Greenhouse | 31 each way, stairs west to 43 | 13 | 40 |
+| Greenhouse | 31 each way, stairs west to 43 | 3 | 40 |
+
+Whatever shares the Greenhouse's spot may still use 13 below (ROOMS_AND_PUZZLES §3b).
+
+## 5a. The Greenhouse's garden
+
+Built anew after playtest four. **No person has played it yet,** only robots, alone. How the lessons and the boss work: BOSSES §13.
+
+- **One space.** You come in on the rim and see all of it: the garden six blocks below, the pond round it, the valves, the flowers in pots, and the giant pink flower leaning over it with the wool in a bud.
+- **In order:** flower 1, fight, flower 2, bigger fight, flower 3, the Gardener, then up nine leaves to the wool, 19 above the garden. The leaves can be climbed before that, but the bud is shut.
+- **No signs inside.** Text floats over the flower whose turn it is, and over the wheels as long as they are new.
+- **Nobody is stuck in the pond.** Stairs lead from it, and enemies that walk are put back on the grass.
+- **What a run remembers** is one number, the flowers watered (`progress/garden`), and the fights won. `GardenLessons` works out the rest.
+
+| The director | |
+|---|---|
+| **Sees** | Its sentence in `Wings`. Entered, a fight won, the boss's rounds, the branch finished, as in every branch. The flowers are not reported to him |
+| **Cards and choices** | The cards for fights and for the boss. **Proposed**, not built: which flower is thirsty first |
+| **Never here** | Low gravity, or anything that slows swimming: the water stands for a fixed time |
+| **Spots** | On the rim beside the way in, in view of the whole garden |
+| **Moments** | The bush in the middle growing, and the party walking past the way up to the wool |
+| **Without him** | Everything here works from the seed and written lines |
 
 ## 6. For the detail pass
+
+**The Greenhouse:** the yellow marks on a valve's wheel are meant as arrows and look like diamonds from the front. The label over a flower is small from the far side of the garden.
 
 Nothing for the sealed branches: they are plain on purpose now (**Decided**, james, 2026-12-27; ROOM_KIT §3c). Report only what a player can't read.

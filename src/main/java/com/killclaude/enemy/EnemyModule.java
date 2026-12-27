@@ -11,6 +11,7 @@ public final class EnemyModule {
         modBus.addListener(EnemyEntities::registerAttributes);
         com.killclaude.enemy.mod.Modifiers.init();
         LinterEntity.init();
+        CaptchaEntity.init();
         DaemonEntity.init();
     }
 }

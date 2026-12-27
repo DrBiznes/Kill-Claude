@@ -2,11 +2,16 @@ package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.director.Economy;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.sets.Layouts;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.level.ChestDeal;
 import com.killclaude.rooms.level.SiteLoot;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.save.Facts;
@@ -40,9 +45,6 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
-    /** The Greenhouse's middle island is 14 blocks from the rim, just inside a perfect chained jump, which skips its valves. Until its new layout. */
-    private static final Set<String> SKIPS_WE_KNOW = Set.of("wool greenhouse");
-
     /** Speed alone never gets anyone to a wool that is meant to need rides or the Hookshot. Smaller skips are only logged. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void speedSkipsNoWing(GameTestHelper helper) {
@@ -50,7 +52,7 @@ public final class LevelGameTests {
         for (String id : Levels.ids()) {
             List<String> skips = LevelChecks.skips(Levels.get(id).join());
             if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", id, skips);
-            skips.stream().filter(s -> s.startsWith("wool") && SKIPS_WE_KNOW.stream().noneMatch(s::startsWith)).forEach(s -> whole.add(id + ": " + s));
+            skips.stream().filter(s -> s.startsWith("wool")).forEach(s -> whole.add(id + ": " + s));
         }
         helper.assertTrue(whole.isEmpty(), "speed alone reaches " + whole);
         helper.succeed();
@@ -59,7 +61,7 @@ public final class LevelGameTests {
     /** The minimap can't tell a glass roof from the sky: every level with a roof has to say so (HUD_AND_UI §3). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void minimapLooksInside(GameTestHelper helper) {
-        for (String wing : Wings.sealed()) helper.assertTrue(Levels.get(wing).join().mapInside, wing + " would show its roof on the minimap: set mapInside");
+        for (Wings.Wing wing : Wings.all()) helper.assertTrue(wing.building() || Levels.get(wing.id()).join().mapInside, wing.id() + " would show its roof on the minimap: set mapInside");
         Site hub = Levels.get("terraces").join();
         helper.assertTrue(hub.mapInside(hub.arrivals.get("boss_greenhouse").pos()), "the map shows the Greenhouse's roof");
         helper.assertTrue(!hub.mapInside(hub.arrivals.get("gate_greenhouse").pos()) && !hub.mapInside(hub.arrivals.get("in").pos()), "the map looks inside out on The Terraces");
@@ -105,18 +107,21 @@ public final class LevelGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsThreeWings(GameTestHelper helper) {
         for (String map : Levels.mainAreas()) {
+            Layer layer = Layers.ofMap(map);
             Site hub = Levels.get(map).join();
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 2000; seed++) {
-                Map<String, String> dealt = Wings.deal(hub.slots, seed);
+                Map<String, String> dealt = layer.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
+                long made = dealt.values().stream().filter(w -> Wings.get(w).made()).count();
+                helper.assertTrue(made == (hub.slots.stream().anyMatch(Layouts::has) ? 1 : 0), map + " seed " + seed + " deals " + made + " branches made from sets");
                 seen.addAll(dealt.values());
             }
             for (String wing : seen) {
                 Site home = Wings.get(wing).building() ? hub : Levels.get(wing).join();
                 helper.assertTrue(home.wools.containsKey(wing), wing + " has no wool");
             }
-            helper.assertTrue(seen.containsAll(Wings.sealed()), map + " never deals some sealed wing: " + seen);
+            helper.assertTrue(seen.containsAll(layer.sealed()), map + " never deals some sealed wing: " + seen);
         }
         helper.succeed();
     }
@@ -188,7 +193,7 @@ public final class LevelGameTests {
         if (!fine) problems.add(otherwise);
     }
 
-    /** Whatever the seed: money can be spent right by the combat shrine, and there is one golden chest where a spot is hidden. */
+    /** Whatever the seed: money can be spent right by the combat shrine, there is one golden chest where a spot is hidden, and each other kind at least once. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsChests(GameTestHelper helper) {
         for (String map : Levels.mainAreas()) {
@@ -196,11 +201,11 @@ public final class LevelGameTests {
             helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
             Set<String> used = new HashSet<>();
             for (long seed = 0; seed < 500; seed++) {
-                Map<Site.ChestSpot, SiteLoot.Size> dealt = SiteLoot.deal(hub, seed);
-                long small = dealt.values().stream().filter(s -> s == SiteLoot.Size.SMALL).count(), golden = dealt.values().stream().filter(s -> s == SiteLoot.Size.GOLDEN).count();
+                Map<Site.ChestSpot, ChestKind> dealt = ChestDeal.deal(hub, seed);
+                long small = dealt.values().stream().filter(s -> s == ChestKind.SMALL).count(), golden = dealt.values().stream().filter(s -> s == ChestKind.GOLDEN).count();
                 helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED), map + " seed " + seed + " fills " + dealt.size());
-                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.containsValue(SiteLoot.Size.LARGE), map + " seed " + seed + " deals " + dealt.values());
-                helper.assertTrue(dealt.equals(SiteLoot.deal(hub, seed)), map + " seed " + seed + " deals two ways");
+                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
+                helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed)), map + " seed " + seed + " deals two ways");
                 dealt.keySet().forEach(c -> used.add(c.id()));
             }
             helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
@@ -245,8 +250,8 @@ public final class LevelGameTests {
     /** Water takes what is not solid, and some loot stands under water. */
     @GameTest(template = "empty", batch = BATCH)
     public static void waterLeavesLootAlone(GameTestHelper helper) {
-        for (var block : List.of(com.killclaude.rooms.block.RoomBlocks.TOKEN_STASH, com.killclaude.rooms.block.RoomBlocks.SUPPLY_CRATE, com.killclaude.rooms.block.RoomBlocks.SMALL_CHEST)) {
-            helper.assertTrue(block.get().defaultBlockState().isSolid(), block.getId() + " would be washed away");
+        for (var block : List.of(com.killclaude.rooms.block.RoomBlocks.TOKEN_STASH.get(), com.killclaude.rooms.chest.ChestModule.block(ChestKind.SUPPLY), com.killclaude.rooms.chest.ChestModule.block(ChestKind.SMALL))) {
+            helper.assertTrue(block.defaultBlockState().isSolid(), block + " would be washed away");
         }
         helper.succeed();
     }
@@ -296,7 +301,7 @@ public final class LevelGameTests {
     /** Hunger is on, so every layer sells food. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everyMapSellsFood(GameTestHelper helper) {
-        for (String map : Levels.MAPS) {
+        for (String map : Levels.mainAreas()) {
             Set<com.killclaude.director.Meal> menu = new HashSet<>();
             Levels.get(map).join().goods.forEach(g -> menu.add(g.meal()));
             helper.assertTrue(menu.containsAll(List.of(com.killclaude.director.Meal.values())), map + " has no canteen (rooms/style/Canteen)");

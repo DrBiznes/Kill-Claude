@@ -3,11 +3,9 @@ package com.killclaude.items.worn;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.EquipmentSlot;
 import org.joml.Vector3f;
 
 /**
@@ -44,24 +42,14 @@ public record WornSpec(ResourceLocation model, List<Place> places, float nameLif
      *
      * @param turn   degrees about x, then y, then z
      * @param copies how many copies it takes before this one shows, so a second ring can go on the other hand
-     * @param armor  where it goes instead while that armour slot is filled, so armour doesn't swallow it
      */
-    public record Place(Bone bone, Vector3f at, Vector3f turn, Vector3f scale, int copies, Optional<OverArmor> armor) {
+    public record Place(Bone bone, Vector3f at, Vector3f turn, Vector3f scale, int copies) {
         static final Codec<Place> CODEC = RecordCodecBuilder.create(i -> i.group(
                 StringRepresentable.fromEnum(Bone::values).fieldOf("bone").forGetter(Place::bone),
                 ExtraCodecs.VECTOR3F.fieldOf("at").forGetter(Place::at),
                 ExtraCodecs.VECTOR3F.optionalFieldOf("turn", new Vector3f()).forGetter(Place::turn),
                 ExtraCodecs.VECTOR3F.optionalFieldOf("scale", new Vector3f(1)).forGetter(Place::scale),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("copies", 1).forGetter(Place::copies),
-                OverArmor.CODEC.optionalFieldOf("armor").forGetter(Place::armor)
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("copies", 1).forGetter(Place::copies)
         ).apply(i, Place::new));
-    }
-
-    public record OverArmor(EquipmentSlot slot, Vector3f at, Vector3f scale) {
-        static final Codec<OverArmor> CODEC = RecordCodecBuilder.create(i -> i.group(
-                EquipmentSlot.CODEC.fieldOf("slot").forGetter(OverArmor::slot),
-                ExtraCodecs.VECTOR3F.fieldOf("at").forGetter(OverArmor::at),
-                ExtraCodecs.VECTOR3F.optionalFieldOf("scale", new Vector3f(1)).forGetter(OverArmor::scale)
-        ).apply(i, OverArmor::new));
     }
 }

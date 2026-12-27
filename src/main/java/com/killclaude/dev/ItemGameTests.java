@@ -72,7 +72,7 @@ public final class ItemGameTests {
         });
     }
 
-    /** Two finds of the same thing share a slot, whatever they came from. Only weapons and armour take one each. */
+    /** Two finds of the same thing share a slot, whatever they came from. Only weapons take one each. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
     public static void lootStacks(GameTestHelper helper) {
@@ -84,7 +84,7 @@ public final class ItemGameTests {
             for (int tier = 1; tier <= 3; tier++) {
                 for (long seed = 0; seed < 150; seed++) {
                     ItemStack stack = LootRolls.one(null, kind, tier, seed * 7919 + tier);
-                    if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.ArmorItem) continue;
+                    if (stack.isEmpty()) continue;
                     ItemStack before = found.putIfAbsent(stack.getItem(), stack);
                     s.check(stack.getMaxStackSize() > 1, stack + " takes a slot each");
                     s.check(before == null || ItemStack.isSameItemSameComponents(before, stack), "two finds of " + stack + " differ");
@@ -352,6 +352,7 @@ public final class ItemGameTests {
                     level.setChunkForced(x, z, true);
                 }
             }
+            awaitEntityTicking();
             for (int x = -7; x <= 7; x++) {
                 for (int z = -6; z <= 18; z++) {
                     level.setBlock(base.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
@@ -363,6 +364,26 @@ public final class ItemGameTests {
             player.hasChangedDimension();
             player.setGameMode(GameType.ADVENTURE);
             tick();
+        }
+
+        /**
+         * In a new world the chunks around the stage are still being made, and until they are, an entity that moves
+         * into one of the stage's own chunks stands still there.
+         */
+        private void awaitEntityTicking() {
+            long giveUp = System.nanoTime() + 30_000_000_000L;
+            for (int x = (base.getX() - 7) >> 4; x <= (base.getX() + 7) >> 4; x++) {
+                for (int z = (base.getZ() - 6) >> 4; z <= (base.getZ() + 18) >> 4; z++) {
+                    BlockPos in = new BlockPos((x << 4) + 8, base.getY(), (z << 4) + 8);
+                    while (!level.isPositionEntityTicking(in)) {
+                        if (System.nanoTime() > giveUp) {
+                            check(false, "chunk " + x + ", " + z + " never woke up");
+                            return;
+                        }
+                        if (!level.getChunkSource().pollTask()) Thread.onSpinWait();
+                    }
+                }
+            }
         }
 
         /** One player tick as the server runs it (a fake player's connection never does), so the items module sees it. */

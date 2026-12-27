@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,look=ready": {
+      "model": "killclaude:block/valve_ready"
+    },
+    "facing=north,look=resting": {
+      "model": "killclaude:block/valve_resting"
+    },
+    "facing=north,look=rooted": {
+      "model": "killclaude:block/valve_rooted"
+    },
+    "facing=east,look=ready": {
+      "model": "killclaude:block/valve_ready",
+      "y": 90
+    },
+    "facing=east,look=resting": {
+      "model": "killclaude:block/valve_resting",
+      "y": 90
+    },
+    "facing=east,look=rooted": {
+      "model": "killclaude:block/valve_rooted",
+      "y": 90
+    },
+    "facing=south,look=ready": {
+      "model": "killclaude:block/valve_ready",
+      "y": 180
+    },
+    "facing=south,look=resting": {
+      "model": "killclaude:block/valve_resting",
+      "y": 180
+    },
+    "facing=south,look=rooted": {
+      "model": "killclaude:block/valve_rooted",
+      "y": 180
+    },
+    "facing=west,look=ready": {
+      "model": "killclaude:block/valve_ready",
+      "y": 270
+    },
+    "facing=west,look=resting": {
+      "model": "killclaude:block/valve_resting",
+      "y": 270
+    },
+    "facing=west,look=rooted": {
+      "model": "killclaude:block/valve_rooted",
+      "y": 270
+    }
+  }
+}

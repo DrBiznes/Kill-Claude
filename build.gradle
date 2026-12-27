@@ -102,6 +102,8 @@ neoForge {
         runSelfTest {
             client()
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
+            // -Players=2: each run goes on into a second layer. While there is only one, it is the same again.
+            systemProperty 'killclaude.dev.runSelfTest.layers', (project.findProperty('layers') ?: '1').toString()
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
@@ -181,7 +183,7 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/hub')
             systemProperty 'killclaude.dev.hubSelfTest', 'true'
-            // -Pland=before or after: only the new land (docs/HUB.md §9). -Pland=study: only Claude's study.
+            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study.
             systemProperty 'killclaude.dev.hubLand', (project.findProperty('land') ?: '').toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
             systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()
@@ -317,6 +319,23 @@ var gameText = tasks.register('gameText') {
     }
 }
 sourceSets.main.resources.srcDir gameText
+
+// Which build a run was played on, for its stats (docs/dev/PLAYTEST_STATS.md). "-edited": it had uncommitted changes.
+var buildName = tasks.register('buildName') {
+    var commit = providers.exec {
+        commandLine 'git', 'describe', '--always', '--dirty=-edited', '--exclude=*'
+        ignoreExitValue = true
+    }.standardOutput.asText.map { it.trim() }
+    var version = mod_version
+    var out = layout.buildDirectory.dir('generated/sources/buildName')
+    inputs.property('commit', commit)
+    outputs.dir(out)
+    doLast {
+        out.get().file('killclaude_build.txt').asFile.text = "${version}-${commit.get() ?: 'unknown'}"
+    }
+}
+sourceSets.main.resources.srcDir buildName
+neoForge.ideSyncTask buildName
 neoForge.ideSyncTask gameText
 
 // The room kit's harness (docs/ROOM_KIT.md §11). Bakes every room, or one with -Proom=<id>, or one skin with -Player=<layer>; fails if a check fails.
@@ -342,6 +361,16 @@ tasks.register('roomSim') {
     group = 'kill claude'
     description = 'Runs baked physics rooms for 30 seconds (all, or -Proom=<id>) and writes sim.txt into build/room-review. Runs with the other game tests.'
     dependsOn 'runGameTestServer'
+}
+
+// The page made from the files of played runs (docs/dev/PLAYTEST_STATS.md). It doesn't start the game.
+tasks.register('playtestReport', JavaExec) {
+    group = 'kill claude'
+    description = 'What was plentiful, what ran out and what killed people, from run/logs/runs -> build/playtest-report.html. -Pfrom=<folder> (more with commas), -Pwith=playground,practice,robot,made_up or all.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.killclaude.stats.report.PlaytestReport'
+    args layout.buildDirectory.file('playtest-report.html').get().asFile.path, (project.findProperty('with') ?: '').toString()
+    args((project.findProperty('from') ?: file('run/logs/runs').path).toString().split(',').collect { file(it.trim()).path })
 }
 
 apply from: 'gradle/playtest-pack.gradle'  // gradlew playtestPack

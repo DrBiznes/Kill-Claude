@@ -1,0 +1,224 @@
+package com.killclaude.rooms.chest.client;
+
+import com.killclaude.KcIds;
+import com.killclaude.client.hud.Ui;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
+import com.killclaude.items.client.ItemHud;
+import com.killclaude.rooms.chest.ChestBlockEntity;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.ChestPayload;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
+
+/** The chest, and over it what is in it for us, its price, and a friend's glow. All of it from {@link ChestViews}. */
+final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
+    /** Ticks from the chest to our hands. */
+    static final int FLIGHT = 6;
+    private static final int BEAM = 130;
+    private static final double PRICE_FROM = 14, NOTE_FROM = 9;
+    private static final ResourceLocation GLOW = KcIds.id("textures/entity/chest_glow.png");
+
+    ChestRenderer(BlockEntityRendererProvider.Context context) {
+        super(new Model());
+        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+    }
+
+    private static final class Model extends GeoModel<ChestBlockEntity> {
+        private static ResourceLocation file(ChestBlockEntity chest, String folder, String end) {
+            return KcIds.id(folder + "/block/" + chest.kind().id + end);
+        }
+
+        @Override
+        public ResourceLocation getModelResource(ChestBlockEntity chest) {
+            return file(chest, "geo", ".geo.json");
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(ChestBlockEntity chest) {
+            return file(chest, "textures", ".png");
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(ChestBlockEntity chest) {
+            return file(chest, "animations", ".animation.json");
+        }
+    }
+
+    // ---- The chest -------------------------------------------------------------------------------
+
+    @Override
+    public void preRender(PoseStack pose, ChestBlockEntity chest, BakedGeoModel model, MultiBufferSource buffers, @Nullable VertexConsumer buffer, boolean again, float partial, int light,
+            int overlay, int colour) {
+        ChestView view = ChestViews.at(chest.getBlockPos());
+        model.getBone("note").ifPresent(bone -> bone.setHidden(view == null || view.note == null || view.open));
+        super.preRender(pose, chest, model, buffers, buffer, again, partial, light, overlay, colour);
+    }
+
+    /** The light in it takes the colour of the best thing inside, before that comes up. */
+    @Override
+    public void renderRecursively(PoseStack pose, ChestBlockEntity chest, GeoBone bone, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, boolean again, float partial, int light,
+            int overlay, int colour) {
+        super.renderRecursively(pose, chest, bone, type, buffers, buffer, again, partial, light, overlay, bone.getName().equals("light") ? glow(chest) : colour);
+    }
+
+    private static int glow(ChestBlockEntity chest) {
+        ChestView view = ChestViews.at(chest.getBlockPos());
+        if (view == null) return -1;
+        return view.open ? colour(view.tier) : view.friendOpens(ChestViews.now()) ? colour(view.friendTier) : -1;
+    }
+
+    private static int colour(int tier) {
+        return tier < 0 ? -1 : 0xFF000000 | Tier.values()[tier].color;
+    }
+
+    // ---- Over it ---------------------------------------------------------------------------------
+
+    @Override
+    public void render(ChestBlockEntity chest, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        super.render(chest, partial, pose, buffers, light, overlay);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || chest.getLevel() == null) return;
+        ChestView view = ChestViews.at(chest.getBlockPos());
+        double now = ChestViews.now(), far = Math.sqrt(chest.getBlockPos().distToCenterSqr(mc.gameRenderer.getMainCamera().getPosition()));
+        pose.pushPose();
+        pose.translate(0.5, 0, 0.5);
+        if (view == null || !view.open) {
+            int price = chest.kind().price;
+            double y = chest.kind().top() + 0.45;
+            if (price > 0 && far < PRICE_FROM) {
+                int colour = ItemHud.tokens() < price ? Ui.RED : 0xFF000000 | Tier.LEGENDARY.color;
+                text(pose, buffers, Component.translatable("killclaude.loot.price", price), new Vec3(0, y, 0), 0.022f, colour);
+            }
+            if (view != null && view.note != null && far < NOTE_FROM) {
+                text(pose, buffers, view.note, new Vec3(0, y + 0.3, 0), 0.018f, Ui.IVORY);
+                for (int i = 0; i < view.items.size(); i++) {
+                    ChestPayload.Item item = view.items.get(i);
+                    Vec3 side = Vec3.atLowerCornerOf(view.facing.getClockWise().getNormal()).scale((i - (view.items.size() - 1) / 2.0) * 0.36);
+                    item(mc, pose, buffers, item.stack(), side.add(0, y + 0.62, 0), 0.28f, (float) now * 2, light);
+                }
+            }
+        }
+        if (view != null) {
+            if (view.open) for (ChestPayload.Item item : view.items) shown(mc, pose, buffers, view, item, now);
+            for (ChestView.Flying f : view.flying) {
+                float p = (float) Mth.clamp((now - f.since()) / FLIGHT, 0, 1);
+                Vec3 from = f.from().subtract(Vec3.atBottomCenterOf(view.pos)), to = mc.player.getPosition(partial).add(0, 0.9, 0).subtract(Vec3.atBottomCenterOf(view.pos));
+                item(mc, pose, buffers, f.stack(), from.lerp(to, p * p), 0.5f * (1 - 0.6f * p), (float) now * 20, LightTexture.FULL_BRIGHT);
+            }
+            beam(chest, view, pose, buffers, partial, now);
+        }
+        pose.popPose();
+    }
+
+    private static void shown(Minecraft mc, PoseStack pose, MultiBufferSource buffers, ChestView view, ChestPayload.Item item, double now) {
+        float up = view.up(item, now);
+        if (up <= 0) return;
+        Vec3 at = view.offset(item, now);
+        boolean looked = ChestHand.pointsAt(view, item);
+        float size = view.size(item) * Mth.lerp(up, 0.3f, 1) * (looked ? 1.2f : 1), turn = (float) (now * 2.2 + view.slot(item) * 40);
+        Tier tier = ItemTiers.of(item.stack());
+        if (tier != null && (tier != Tier.COMMON || looked)) shine(pose, buffers, at, size * 1.9f, 0xFF000000 | tier.color);
+        // It grows as the pieces jump into it, and the number counts them.
+        double landed = now - view.openedAt - view.starts(item) - ChestView.RISE;
+        float counted = (float) Mth.clamp(landed / 8, 0, 1);
+        int number = Math.max(1, Math.round(item.count() * counted)), pieces = number == 1 ? 1 : number < 8 ? 2 : number < 32 ? 3 : 4;
+        for (int i = 0; i < pieces; i++) {
+            double hop = i == 0 ? 0 : 0.25 * Math.max(0, 1 - Math.abs(landed - i * 2.5) / 2);
+            item(mc, pose, buffers, item.stack(), at.add(0.09 * ((i + 1) / 2) * (i % 2 == 0 ? -1 : 1), hop - 0.03 * i, 0.05 * i), size, turn + i * 25, LightTexture.FULL_BRIGHT);
+        }
+        if (item.count() > 1 && landed > 0) text(pose, buffers, Component.literal("×" + number), at.add(0, -size * 0.55 - 0.08, 0), 0.016f, Ui.IVORY);
+    }
+
+    private static void item(Minecraft mc, PoseStack pose, MultiBufferSource buffers, ItemStack stack, Vec3 at, float size, float turn, int light) {
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(turn));
+        pose.scale(size, size, size);
+        mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
+        pose.popPose();
+    }
+
+    /** A pixel star behind it, towards us. */
+    private static void shine(PoseStack pose, MultiBufferSource buffers, Vec3 at, float size, int colour) {
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        pose.translate(0, 0, -0.3);
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW));
+        float h = size / 2;
+        float[][] corners = {{-h, -h, 0, 1}, {h, -h, 1, 1}, {h, h, 1, 0}, {-h, h, 0, 0}};
+        for (float[] c : corners) out.addVertex(pose.last(), c[0], c[1], 0).setColor(colour).setUv(c[2], c[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, 1, 0);
+        pose.popPose();
+    }
+
+    private static void text(PoseStack pose, MultiBufferSource buffers, Component text, Vec3 at, float pixel, int colour) {
+        Minecraft mc = Minecraft.getInstance();
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+        pose.scale(pixel, -pixel, pixel);
+        mc.font.drawInBatch(text, -mc.font.width(text) / 2f, 0, colour, true, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        pose.popPose();
+    }
+
+    /** A Legendary, ours or a friend's, is seen from anywhere. */
+    private static void beam(ChestBlockEntity chest, ChestView view, PoseStack pose, MultiBufferSource buffers, float partial, double now) {
+        boolean ours = view.open;
+        if ((ours ? view.tier : view.friendTier) != Tier.LEGENDARY.ordinal()) return;
+        // With ours it stands over the items and comes with the one it is for, or it would give that away.
+        double age = now - (ours ? view.openedAt + view.bestStarts() : view.friendAt + view.kind.reveal);
+        if (age < 0 || age > BEAM) return;
+        float wide = (float) (0.14 * Math.min(1, Math.min(age / 6, (BEAM - age) / 20)));
+        pose.pushPose();
+        // It puts itself in the middle of the block.
+        pose.translate(-0.5, 0, -0.5);
+        BeaconRenderer.renderBeaconBeam(pose, buffers, BeaconRenderer.BEAM_LOCATION, partial, 1, chest.getLevel().getGameTime(), ours ? view.kind == ChestKind.BIG ? 4 : 3 : 1, 200, FastColor.ARGB32.opaque(Tier.LEGENDARY.color), wide,
+                wide * 1.6f);
+        pose.popPose();
+    }
+
+    // ---- Seen from where -------------------------------------------------------------------------
+
+    @Override
+    public int getViewDistance() {
+        return 256;
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(ChestBlockEntity chest) {
+        return true;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(ChestBlockEntity chest) {
+        ChestView view = ChestViews.at(chest.getBlockPos());
+        double now = ChestViews.now();
+        boolean beam = view != null && (now - view.openedAt < 200 || now - view.friendAt < 200);
+        AABB box = new AABB(chest.getBlockPos()).inflate(2.5);
+        return beam ? box.setMaxY(box.maxY + 200) : box;
+    }
+}
