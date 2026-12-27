@@ -1,6 +1,6 @@
 # Layer 2: Cold Storage
 
-**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in [NEW_WORLD](../NEW_WORLD.md) §3 and here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**The land is built** (step 2, PR 109) and waits for james to walk it. What to change in it first: §12a. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"snow day. forever."* Claude took it at its word: it is always the evening of a snow day, nothing ever thaws, and a ship that only came to have a look got stuck.
@@ -106,7 +106,7 @@ The three plans are stages. Players inside a drift that rises are lifted onto it
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The foot** | The works of a music box. Safe. A small globe on a table with a key: turn it, and the door you couldn't reach has a drift in front of it |
+| 1 | **The foot** | The works of a music box. Safe. A small globe with a key on a table, and its three ground plans are the room's own. In one the drift leads up to a crank, in another to the door, and the crank opens the door only for as long as it unwinds: shake, crank, shake, run |
 | 2 | **Front garden** | First fight, in the south half. The key is in reach all the time |
 | 3 | **The house** | Breather: warm, a fire, supplies. The furniture shakes too, and a shelf that comes down is the ladder to the attic |
 | 4 | **Whiteout** | The whole globe, two waves. Shooters sit on the drifts: shake them down |
@@ -128,7 +128,7 @@ The three plans are stages. Players inside a drift that rises are lifted onto it
 |---|---|
 | 1 | One jump at a time. Flat pond |
 | 2 | After a shake the pond has drifts. It uses them as ramps, so the jumps go further |
-| 3 | Two jumps in a row. The first is only a hop with no music. Shake at the second |
+| 3 | Two jumps in a row. The first is a low hop: no crouch, no music, no ring on the floor. Shake at the second |
 
 Freed, it dances once round the pond on both feet, and the wool falls out of the last spin.
 
@@ -141,7 +141,7 @@ You drop 8 blocks onto a snow pile and aren't hurt.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **Top floor, the corridor** | No enemies. A dead end, a chandelier, a rope at the wall. There is only one thing to do |
+| 1 | **Top floor, the corridor** | A dead end, two chandeliers, two winches, and a handful of Tokens that come up behind you. Only one hangs over thin floor, and you can see which. The other is for the Tokens |
 | 2 | **The breakfast room** | A fight with one chandelier. Nobody has to use it on enemies, but they gather under it |
 | 3 | **The ballroom** | Three chandeliers. Only one hangs over thin floor. The other two are for enemies. A Legacy comes in the second wave |
 | 4 | **The sauna** | Breather. Warm, supplies, two stairs down. A look through a window into the lobby |
@@ -175,7 +175,7 @@ An ice hall behind a shed door: boards round the ice, benches, a scoreboard. Pla
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **Skate hire** | One stone, one lane, one gate with a round plate. Hit the stone onto it. Safe, and a new stone comes each time |
+| 1 | **Skate hire** | Safe. Two gates, two round plates. The first lies at the end of the lane. The second lies round a corner, so the stone has to come off a board. A new stone comes each time. *Built with the first plate only* |
 | 2 | **Practice ice** | First fight. Snow round the edge, ice in the middle. Tokens in rows, like pins |
 | 3 | **Bumpers** | Posts in the ice that send everything on. Two waves |
 | 4 | **The changing room** | Breather, supplies. Through a window you see the goal |
@@ -218,8 +218,8 @@ The pump station of the lake. In every room stands the same big lever with two p
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **First lever** | A pool between you and the door. Freeze it. Walk |
-| 2 | **The key in the ice** | You see it in the ice. Thaw, it sinks onto a plate, and the plate opens the gate. But the pool is in the way again |
+| 1 | **The key in the ice** | A pool between you and the gate, and a heavy key in its ice. Thaw, it sinks onto a plate, and the plate opens the gate. But the pool is in the way again |
+| 2 | **The barrel** | A plate high on the wall, a barrel in the pool, and a water level that climbs slowly while it is thawed. Freeze it at the right moment, and the barrel is a step, or a weight. It has to be both, one after the other |
 | 3 | **The wheel** | The falling water turns a wheel that lifts a bridge. Freeze it when the bridge is level |
 | 4 | **Breather with a small fight** | A few Tokens on the ice. Thaw it, and they swim badly |
 | 5 | **Two pools** | One lever for both, the opposite way round: when one is ice, the other is water |
@@ -239,7 +239,7 @@ The pump station of the lake. In every room stands the same big lever with two p
 |---|---|
 | 1 | The floor beside the pool breaks behind it, so it takes the water |
 | 2 | Two levers, and one is always hot from its steam for 5 s |
-| 3 | It thaws the pool itself. Freeze it the moment it steps in |
+| 3 | It thaws the pool itself: it blows on the lever, and you see the lever go over. Freeze it when it steps in |
 
 Freed, it makes everybody warm (a full heal) and coughs up the wool, a little sooty.
 
@@ -341,6 +341,22 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from layer 1.
+
+### 12a. The land, looked at (Claude, 2026-12-27, PR 109)
+
+**Good. Keep it:** size, places and paths are the plan's. The ship, the globe and the frozen fountain read from the entry. Merged into the trunk it builds, all 288 game tests pass and `levelViews` finds 0 problems. No person has walked it.
+
+**Change first,** in this order, as one small pull request:
+
+1. **The lake is part glass, and glass has grip.** A good part of it is `LIGHT_BLUE_STAINED_GLASS`: stones and enemies stop there, and it looks slippery. That breaks rule 1 of §1. Make everything outside the snow paths `PACKED_ICE`, also in the arena's outer ring. Glass stays only as the window over the shape under the ice, inside the snow floor.
+2. **The glacier is a zebra.** Even stripes of blue and white all round hide the steps and pull the eye from the ship. Snow on every flat, one calm pale ice on the walls, blue only in cracks and hollows. The four steps should be countable from the entry.
+3. **The Ice Hotel is a box.** Set each floor back or give it a tower, a stepped roof, a big door. The outline matters now, the inside comes later.
+4. **The doors are lost in the wall.** From a path you should see each from 40 blocks: a bank of snow round it, a lamp on both sides, the red door taller.
+5. **The ship hardly tilts.** 7 degrees is about 5 blocks from one side of the deck to the other.
+
+**Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: yes, Claude builds it.
+
+**Then,** once james has walked the land: step 3. Don't start it before.
 
 ## 13. What has to happen before this is final
 
