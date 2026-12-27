@@ -19,7 +19,9 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -83,35 +85,45 @@ public final class PlaygroundCommands {
         return 0;
     }
 
-    // ---- Moves console: grant movement upgrades (in a run, the layer's big chest does) -------
+    // ---- Moves console: the items that give a move, and lending one -------
 
     private static LiteralArgumentBuilder<CommandSourceStack> moves() {
         LiteralArgumentBuilder<CommandSourceStack> moves = Commands.literal("moves");
-        for (Move move : Move.values()) moves.then(Commands.literal(move.id()).executes(ctx -> toggleMove(ctx, move)));
+        for (Move move : Move.values()) moves.then(Commands.literal(move.id()).executes(ctx -> cycle(ctx, Passive.of(move))));
         return moves
                 .then(Commands.literal("all").executes(ctx -> allMoves(ctx, true)))
                 .then(Commands.literal("none").executes(ctx -> allMoves(ctx, false)))
                 .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps))
-                .then(Commands.literal("tail_call").executes(PlaygroundCommands::cycleTailCalls))
+                .then(Commands.literal("tail_call").executes(ctx -> cycle(ctx, Passive.TAIL_CALL)))
+                .then(Commands.literal("lend").executes(PlaygroundCommands::toggleLent))
                 .then(Commands.literal("course").executes(PlaygroundCommands::jumpCourse));
     }
 
-    /** Tail Calls carried: none, one, three, then none again. */
-    private static int cycleTailCalls(CommandContext<CommandSourceStack> ctx) {
+    /** Copies carried: none, one, three, then none again. */
+    private static int cycle(CommandContext<CommandSourceStack> ctx, Passive passive) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
-        int had = player.getInventory().countItem(ItemModule.item(Passive.TAIL_CALL)), now = had == 0 ? 1 : had < 3 ? 3 : 0;
-        setTailCalls(player, now);
-        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.tail_calls", now), true);
+        int had = player.getInventory().countItem(ItemModule.item(passive)), now = had == 0 ? 1 : had < 3 ? 3 : 0;
+        carry(player, passive, now);
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.copies", ItemModule.item(passive).getDescription(), now), true);
         return 1;
     }
 
-    /** Public for the self-test. */
-    public static void setTailCalls(ServerPlayer player, int count) {
-        Item item = ItemModule.item(Passive.TAIL_CALL);
+    /** Exactly this many copies. Public for the self-test. */
+    public static void carry(ServerPlayer player, Passive passive, int count) {
+        Item item = ItemModule.item(passive);
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), -1, player.inventoryMenu.getCraftSlots());
         if (count > 0) player.getInventory().add(new ItemStack(item, count));
         player.inventoryMenu.broadcastChanges();
+    }
+
+    /** All three moves as a branch would lend them, or back again. */
+    private static int toggleLent(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        boolean had = MoveServer.isLent(player, Move.LEAP);
+        MoveServer.lend(player, had ? Set.of() : EnumSet.allOf(Move.class));
+        return 1;
     }
 
     /** To the start of the jump course. */
@@ -131,27 +143,14 @@ public final class PlaygroundCommands {
         return player;
     }
 
-    private static int toggleMove(CommandContext<CommandSourceStack> ctx, Move move) {
-        ServerPlayer player = playgroundPlayer(ctx.getSource());
-        if (player == null) return 0;
-        boolean had = MoveServer.has(player, move);
-        if (had) MoveServer.revoke(player, move);
-        else MoveServer.grant(player, move);
-        ctx.getSource().sendSuccess(() -> Component.translatable(had ? "killclaude.playground.moves.off" : "killclaude.playground.moves.on",
-                Component.translatable("killclaude.move." + move.id())), true);
-        return 1;
-    }
-
     private static int allMoves(CommandContext<CommandSourceStack> ctx, boolean on) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
-        for (Move move : Move.values()) {
-            if (on) MoveServer.grant(player, move);
-            else MoveServer.revoke(player, move);
-        }
+        for (Move move : Move.values()) carry(player, Passive.of(move), on ? 1 : 0);
         if (!on) {
+            MoveServer.lend(player, Set.of());
             MoveServer.setExtraAirJumps(player, 0);
-            setTailCalls(player, 0);
+            carry(player, Passive.TAIL_CALL, 0);
         }
         ctx.getSource().sendSuccess(() -> Component.translatable(on ? "killclaude.playground.moves.all" : "killclaude.playground.moves.none"), true);
         return 1;

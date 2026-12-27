@@ -1,8 +1,8 @@
-package com.killclaude.client.menu;
+package com.killclaude.sound.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.menu.Menus;
 import com.killclaude.world.Home;
-import com.killclaude.world.Playground;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -33,15 +33,13 @@ public final class MenuMusic {
     /** Minecraft has Taswell only as one of the creative-mode tracks, so sounds.json gives it a name of its own. */
     public static final Music LOOP = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(KcIds.id("music.taswell"))), 0, 0, true);
 
-    /** Aria Math, with a minute or two of quiet before it comes round again: people test here for hours. */
-    public static final Music PLAYGROUND = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(KcIds.id("music.aria_math"))), 20 * 60, 20 * 120, true);
-
     /** A world starts in the empty overworld, for as long as the hub takes to build, and then you stand with your party. */
     private static final int BUILDING_TICKS = 20 * 60, ARRIVING_TICKS = 40;
 
     /** The first song has been heard to start; once nothing plays after that, it is over. */
     private static boolean started, over;
     private static int inWorld;
+    private static boolean on = true;
     private static long lastFed;
     private static @Nullable SoundInstance track;
 
@@ -65,11 +63,16 @@ public final class MenuMusic {
     }
 
     /** Back to the first song. */
-    static void restart() {
+    public static void restart() {
         started = over = false;
     }
 
-    /** The song of ours that is playing right now. */
+    /** Whether the menu's music has the word; otherwise {@link GameMusic}. */
+    static boolean on() {
+        return on;
+    }
+
+    /** The menu's song that is playing right now. */
     public static @Nullable SoundInstance track() {
         return track != null && Minecraft.getInstance().getSoundManager().isActive(track) ? track : null;
     }
@@ -87,12 +90,13 @@ public final class MenuMusic {
         Minecraft mc = Minecraft.getInstance();
         SoundInstance playing = event.getPlayingMusic();
         track = playing != null && (is(playing, BEFORE) || is(playing, AFTER) || is(playing, LOOP)) ? playing : null;
-        if (!belongs(mc)) {
-            // The game has begun. Its own music does not cut ours off, so we do.
+        on = belongs(mc);
+        if (!on) {
+            // The game has begun, and GameMusic takes over.
             if (track != null) mc.getMusicManager().stopPlaying();
             track = null;
             restart();
-            if (Playground.isPlayground(mc.level)) event.setMusic(PLAYGROUND);
+            event.setMusic(null);
             return;
         }
         Music first = Menus.saved() ? AFTER : BEFORE;

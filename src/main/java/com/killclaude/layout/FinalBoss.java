@@ -1,22 +1,24 @@
 package com.killclaude.layout;
 
-import com.killclaude.director.BossBattle;
-import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.enemy.boss.FinalBossEntity;
+import com.killclaude.rooms.finale.FinaleFloor;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** One that can wait at the end of a layer (docs/BOSSES.md §1a). It fights on the {@code examFloor} of any map and brings along what else it needs. */
-public record FinalBoss(ResourceLocation entity, Battle battle) {
+/**
+ * One that can wait at the end of a layer (docs/BOSSES.md §1a). It fights on the {@link FinaleFloor} of any map and brings along
+ * what else it needs. {@link com.killclaude.rooms.finale.FinalBosses} starts the fight.
+ *
+ * @param entity also its name in the texts: {@code killclaude.boss.<path>.enter}, {@code .round1} and {@code .round2}
+ * @param piers  it needs the four piers
+ */
+public record FinalBoss(ResourceLocation entity, boolean piers, Entrance entrance) {
+    /** Tells the entity about the room and the run, before it is added to the world and again if its chunk was reloaded. */
     @FunctionalInterface
-    public interface Battle {
-        /**
-         * @param branches  what the party finished, in that order
-         * @param party     how many are standing
-         * @param mountains mountain shrines used
-         * @param health    what the difficulty makes of its health, 1 at the start of a run
-         */
-        BossBattle begin(LiveSite live, List<String> branches, int party, int mountains, double health, long seed);
+    public interface Entrance {
+        /** @param branches what the party finished, in that order */
+        void enter(FinalBossEntity boss, FinaleFloor floor, List<String> branches);
     }
 
     public String id() {

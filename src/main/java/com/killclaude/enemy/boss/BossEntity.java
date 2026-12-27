@@ -221,6 +221,16 @@ public abstract class BossEntity extends KcEnemyEntity {
         return isAlive() && (isDown() || getEnemyState() == EnemyState.BREAKING);
     }
 
+    /** For the parts of a boss that hit by themselves. */
+    final boolean canHit(Player player) {
+        return isValidTarget(player);
+    }
+
+    /** Everybody it may throw things at. */
+    final java.util.List<net.minecraft.server.level.ServerPlayer> foes() {
+        return ((ServerLevel) level()).players().stream().filter(p -> isValidTarget(p) && p.distanceToSqr(this) < 60 * 60).toList();
+    }
+
     /** Pushes players off who are touching it or stand within this much of it. */
     protected void shove(double margin) {
         for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(margin), p -> !p.isSpectator())) {

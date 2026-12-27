@@ -157,6 +157,18 @@ MODELS = {
     "swap_space": [
         box(-1, -1.5, -1.3, 1, 1.1, 0, "b"), box(-1.15, 0.4, -1.5, 1.15, 1.4, 0, "B"), box(-0.3, -0.1, -1.6, 0.3, 0.6, -1.4, "y"),
         box(-0.7, -0.75, -1.4, 0.7, -0.45, -1.3, "t"), box(-0.7, -1.2, -1.4, 0.7, -0.9, -1.3, "a")],
+    # A little table strapped to the thigh, with an arrow under it: this is going down.
+    "drop_table": band(2.15, 2.15, -0.4, 0.3, 0.3, "k", z=2.3) + [
+        box(-1.9, 0.6, -2.3, 1.9, 1.3, 0, "o"), box(-1.9, 1.3, -2.3, 1.9, 1.5, 0, "b"), box(-1.8, -1.9, -2.2, -1.2, 0.6, -1.6, "B"), box(1.2, -1.9, -2.2, 1.8, 0.6, -1.6, "B"),
+        box(-1.8, -1.9, -0.6, -1.2, 0.6, 0, "B"), box(1.2, -1.9, -0.6, 1.8, 0.6, 0, "B")] + pixels([".tt.", ".tt.", "tttt", ".tt."], 0.5, -1.4, -0.9, y=-0.5),
+    # A spring on each knee, with a pad to push off with.
+    "bounce_buffer": band(2.15, 2.15, -0.5, 0.5, 0.25, "k", z=2.3) + [
+        box(-1.3, -1.3, -0.4, 1.3, 1.3, 0, "s"), box(-0.8, -0.8, -0.8, 0.8, 0.8, -0.4, "y"), box(-1, -1, -1.2, 1, 1, -0.8, "o"), box(-0.8, -0.8, -1.6, 0.8, 0.8, -1.2, "y"),
+        box(-1.5, -1.5, -2.1, 1.5, 1.5, -1.6, "g"), box(-0.7, -0.7, -2.25, 0.7, 0.7, -2.1, "t")],
+    # Wings on the heels. They stand out behind, so the back is z = 0 and they grow towards +z.
+    "skip_connection": band(2.15, 2.15, -0.5, 0.4, 0.25, "a", z=-2.3) + [
+        box(s * 1 - 0.25, y, 0.2, s * 1 + 0.25, y + 0.75, 0.2 + deep, m) for s in (-1, 1)
+        for y, deep, m in ((-0.4, 1.6, "a"), (0.35, 2.6, "A"), (1.1, 3.6, "w"), (1.85, 2.4, "w"))],
     # A golden ring behind the head: the weapons that float there are its choir.
     "ensemble": pixels(["....yyyyy....", "..yyYYYYYyy..", ".yyY.....Yyy.", ".yY.......Yy.", "yY.........Yy", "yY.........Yy", "yY.........Yy", "yY.........Yy",
                         "yY.........Yy", ".yY.......Yy.", ".yyY.....Yyy.", "..yyYYYYYyy..", "....yyyyy...."], 1.1, -0.35, 0.35)

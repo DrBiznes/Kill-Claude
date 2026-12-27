@@ -228,6 +228,8 @@ public final class Hotfix {
         ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY() + 0.3, player.getZ(), stack, 0, 0.1, 0);
         item.setPickUpDelay(20);
         item.setUnlimitedLifetime();
+        // Anyone may take it, and the save of a run knows whose it was.
+        item.setThrower(player);
         item.setGlowingTag(true);
         item.addTag(Site.RUN_TAG);
         player.level().addFreshEntity(item);

@@ -1,15 +1,12 @@
 package com.killclaude.run;
 
-import com.killclaude.combat.Move;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -21,7 +18,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * What the party has done in a run as a whole, and all of it that a run has to remember beyond its levels. What happened at
@@ -33,12 +29,6 @@ final class Progress implements SavePart {
     /** Of this run and no other. It stays the same when the run is left and opened again. */
     @Saved("progress")
     UUID run = UUID.randomUUID();
-    /** What the big chest teaches. Null only until {@link Run} has drawn it. */
-    @Saved("progress")
-    @Nullable Move prize;
-    /** What the big chests of earlier layers taught. */
-    @Saved("progress")
-    final Set<Move> taught = EnumSet.noneOf(Move.class);
     /** Branches whose wool was taken and not placed yet, in the order they were taken. */
     @Saved("progress")
     final Set<String> held = new LinkedHashSet<>();
@@ -79,10 +69,6 @@ final class Progress implements SavePart {
     @Saved("progress")
     final List<Component> finds = new ArrayList<>();
 
-    Progress(Move prize) {
-        this.prize = prize;
-    }
-
     /** Whether this branch is done: its wool is in somebody's hands or on the monument. */
     boolean isDone(String wing) {
         return held.contains(wing) || placed.containsValue(wing);
@@ -104,10 +90,6 @@ final class Progress implements SavePart {
     public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Run", run);
-        if (prize != null) tag.putString("Prize", prize.name().toLowerCase(Locale.ROOT));
-        ListTag taughtTag = new ListTag();
-        taught.forEach(move -> taughtTag.add(StringTag.valueOf(move.name().toLowerCase(Locale.ROOT))));
-        tag.put("Taught", taughtTag);
         tag.putInt("WoolsBefore", woolsBefore);
         ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
         held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
@@ -141,8 +123,7 @@ final class Progress implements SavePart {
     @Override
     public CompoundTag carry(HolderLookup.Provider registries) {
         CompoundTag tag = save(registries);
-        if (bigChestOpen) tag.getList("Taught", Tag.TAG_STRING).add(StringTag.valueOf(prize.name().toLowerCase(Locale.ROOT)));
-        for (String key : List.of("Prize", "Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
+        for (String key : List.of("Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
         tag.putInt("WoolsBefore", woolsBefore + placed.size());
         return tag;
     }
@@ -159,12 +140,6 @@ final class Progress implements SavePart {
             if (text != null) findsRead.add(text);
         }
         Set<UUID> hadRead = ids(tag, "HadBigChest"), boughtRead = ids(tag, "Bought");
-        ListTag taughtRead = tag.getList("Taught", Tag.TAG_STRING);
-        prize = null;
-        for (Move move : Move.values()) {
-            if (move.name().equalsIgnoreCase(tag.getString("Prize"))) prize = move;
-            if (taughtRead.contains(StringTag.valueOf(move.name().toLowerCase(Locale.ROOT)))) taught.add(move);
-        }
         woolsBefore = tag.getInt("WoolsBefore");
         run = tag.getUUID("Run");
         held.addAll(heldRead);

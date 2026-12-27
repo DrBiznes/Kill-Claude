@@ -136,7 +136,6 @@ public final class HubLanding {
         Lodge.clutter(s, CX + 4, G + 1, END - 2, Direction.WEST);
         s.set(CX + 4, G + 1, END - 4, Blocks.CARTOGRAPHY_TABLE);
         Lodge.bench(s, CX, G + 1, END - 3, Direction.SOUTH);
-        site.labels.put("fisher", new Vec3(CX - 3.5, G + 1, END - 0.5));
     }
 
     /** The ship he came with: small, round, one sail. The hull is a lathe along its keel, cut off flat at the deck. */

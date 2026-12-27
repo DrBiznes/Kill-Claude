@@ -9,12 +9,17 @@ import com.killclaude.ai.Happening.Kind;
 import com.killclaude.ai.Watcher;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.Move;
+import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.Friend;
 import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.PackRules;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
@@ -45,6 +50,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -79,11 +85,13 @@ public final class RunSelfTest {
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     /** What the robot starts The Tutorial with. */
     private static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
-    private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
+    static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
     /** Instead of whole runs: one that is left and opened again at every stage. */
     private static final Temperature TEMPERATURE = Temperature.byId(System.getProperty("killclaude.dev.runSelfTest.temperature", ""));
+    /** Which moves the robot has: {@code found} as it goes, {@code none}, {@code all}, or {@code lend} for one lent by each branch and no other. */
+    private static final String MOVES = System.getProperty("killclaude.dev.runSelfTest.moves", "found");
     private static final boolean SAVE = Boolean.getBoolean("killclaude.dev.runSelfTest.save");
     /**
      * Two players: waits for a second client ({@code gradlew runRunGuest}) and takes it along. The friend stands wherever the
@@ -108,16 +116,16 @@ public final class RunSelfTest {
     public static volatile boolean clickUse;
     private static final float TICK_RATE = 80;
 
-    private static final class Failed extends RuntimeException {
+    static final class Failed extends RuntimeException {
         Failed(String message) {
             super(message);
         }
     }
 
     private static boolean started;
-    private static volatile int ticks;
+    static volatile int ticks;
     private static volatile boolean immortal = true;
-    private static MinecraftServer server;
+    static MinecraftServer server;
     private static UUID id;
     private static int problems;
 
@@ -158,15 +166,15 @@ public final class RunSelfTest {
 
     // ---- Talking to the server thread ------------------------------------------------------------
 
-    private static <T> T on(Supplier<T> work) {
+    static <T> T on(Supplier<T> work) {
         return server.submit(work).join();
     }
 
-    private static void act(Runnable work) {
+    static void act(Runnable work) {
         server.submit(work).join();
     }
 
-    private static void waitTicks(int n) {
+    static void waitTicks(int n) {
         int until = ticks + n;
         while (ticks < until) nap();
     }
@@ -179,7 +187,7 @@ public final class RunSelfTest {
         }
     }
 
-    private static void until(String what, int limit, BooleanSupplier done) {
+    static void until(String what, int limit, BooleanSupplier done) {
         int start = ticks;
         while (!on(done::getAsBoolean)) {
             if (ticks - start > limit) throw new Failed("waited " + limit + " ticks for " + what);
@@ -187,7 +195,7 @@ public final class RunSelfTest {
         }
     }
 
-    private static ServerPlayer me() {
+    static ServerPlayer me() {
         return server.getPlayerList().getPlayer(id);
     }
 
@@ -200,7 +208,7 @@ public final class RunSelfTest {
         return GUEST ? List.of(me(), friend()) : List.of(me());
     }
 
-    private static void log(String text, Object... args) {
+    static void log(String text, Object... args) {
         KillClaude.LOGGER.info("[runtest] " + text, args);
     }
 
@@ -209,7 +217,7 @@ public final class RunSelfTest {
         KillClaude.LOGGER.error("[runtest] PROBLEM {}", text);
     }
 
-    private static void check(boolean fine, String otherwise) {
+    static void check(boolean fine, String otherwise) {
         if (!fine) problem(otherwise);
     }
 
@@ -223,7 +231,8 @@ public final class RunSelfTest {
             if (LAPS > 0) laps();
             if (!BOSS.isEmpty()) {
                 try {
-                    if (BOSS.equals("containment")) hallMonitor();
+                    if (Wings.hidden().stream().anyMatch(w -> w.id().equals(BOSS))) HookRobot.boss(BOSS);
+                    else if (BOSS.equals("containment")) hallMonitor();
                     else if (BOSS.equals("moving_parts")) stationmaster();
                     else if (BOSS.equals("load_test")) dockhand();
                     else if (BOSS.equals("drop_tower")) highStriker();
@@ -247,6 +256,17 @@ public final class RunSelfTest {
             }
             if (SHOW) wools();
             for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
+                // No run is dealt a hidden branch: it goes through that one alone.
+                if (Wings.hidden().stream().anyMatch(w -> w.id().equals(WING))) {
+                    try {
+                        HookRobot.branch(WING);
+                    } catch (RuntimeException e) {
+                        problem(WING + ": " + e);
+                        KillClaude.LOGGER.error("[runtest]", e);
+                        act(RunManager::quit);
+                    }
+                    continue;
+                }
                 String map = !MAP.isEmpty() ? MAP : Levels.mainAreas().get(i % Levels.mainAreas().size());
                 try {
                     long seed = SEED + i;
@@ -331,6 +351,7 @@ public final class RunSelfTest {
             check(on(() -> !friend().getInventory().getItem(0).isEmpty()), "the friend has no starting set");
         }
         hits(run);
+        moves(run);
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
         Run now = run;
@@ -469,6 +490,7 @@ public final class RunSelfTest {
             });
             check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
         }
+        moves(run);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
         return true;
     }
@@ -835,11 +857,12 @@ public final class RunSelfTest {
         var in = chests.left(spot, who.getUUID());
         check(paid == 0 || in.size() >= 2, "chest " + chest.id() + " gave " + in);
         // One for one press, then the rest. A full pack leaves some of it.
-        if (paid > 0 && in.stream().noneMatch(stack -> noRoom(who, List.of(stack)))) {
+        if (paid > 0 && PackRules.hasRoom(who.getInventory(), in.get(0))) {
             chests.take(who, spot, 0);
             check(chests.left(spot, who.getUUID()).size() == in.size() - 1, "one thing from chest " + chest.id() + " left " + chests.left(spot, who.getUUID()) + " of " + in);
         }
-        chests.take(who, spot, com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        // Of the big one's three things they take the first, and the others go.
+        chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
         check(noRoom(who, chests.left(spot, who.getUUID())), "chest " + chest.id() + " keeps " + chests.left(spot, who.getUUID()));
         run.hub().use(who, at);
         check(com.killclaude.items.Tokens.balance(who) == had - paid, "chest " + chest.id() + " was paid for twice");
@@ -848,7 +871,7 @@ public final class RunSelfTest {
 
     /** Whether none of these fits into their pack any more. */
     private static boolean noRoom(ServerPlayer who, List<ItemStack> things) {
-        return things.stream().noneMatch(stack -> com.killclaude.items.PackRules.hasRoom(who.getInventory(), stack));
+        return things.stream().noneMatch(stack -> PackRules.hasRoom(who.getInventory(), stack));
     }
 
     /** Buys one of each, and tries to buy it again. */
@@ -856,9 +879,9 @@ public final class RunSelfTest {
         if (run.hub().site.goods.isEmpty()) return;
         check(run.hub().loot().offers().size() == run.hub().site.goods.size(), "the shop has empty stands");
         shopPhoto(run, "shop");
-        // The chests may have filled the pack, and what finds no room lies on the ground.
+        // The chests may have filled the pack, and what finds no room lies on the ground. Slots 27 on may be closed or only for ammo.
         act(() -> party().forEach(p -> {
-            for (int i = 24; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
+            for (int i = 18; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
         }));
         run.hub().loot().offers().forEach((pos, offer) -> {
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
@@ -890,6 +913,8 @@ public final class RunSelfTest {
             }
             log("  bought {} for {}", offer.stack().getHoverName().getString(), offer.price());
         });
+        // The last second helping is still in the air, and a Patch goes into the Hotfix a tick after it is picked up.
+        waitTicks(60);
         shopPhoto(run, "shop_sold");
         run.hub().site.goods.stream().filter(g -> g.meal() == com.killclaude.director.Meal.STEAK).findFirst().ifPresent(g -> {
             act(() -> {
@@ -996,7 +1021,47 @@ public final class RunSelfTest {
         waitTicks(40);
     }
 
+    /** Gives and takes what {@code -Pmoves} says. Again before every branch and the finale: a chest may have held one. */
+    private static void moves(Run run) {
+        if (MOVES.equals("found")) return;
+        act(() -> {
+            for (ServerPlayer player : party()) for (Move move : Move.values()) {
+                Item item = ItemModule.item(Passive.of(move));
+                if (!MOVES.equals("all")) player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), -1, player.inventoryMenu.getCraftSlots());
+                else if (player.getInventory().countItem(item) == 0) player.getInventory().add(new ItemStack(item));
+            }
+        });
+        waitTicks(5);
+        for (Move move : Move.values()) check(on(() -> MoveServer.has(me(), move)) == MOVES.equals("all"), "with moves " + MOVES + ", " + move + " is " + on(() -> MoveServer.has(me(), move)));
+        if (MOVES.equals("lend")) lending(run, true);
+    }
+
+    /** No level lends one yet, so the robot has every branch lend a move of its own. */
+    private static void lending(Run run, boolean on) {
+        act(() -> run.dealt().values().forEach(wing -> {
+            Site site = run.sites().stream().map(s -> s.site).filter(s -> s.id.equals(wing)).findFirst().orElse(run.hub().site);
+            site.lends.remove(wing);
+            if (on) site.lend(wing, lent(wing));
+        }));
+    }
+
+    private static Move lent(String wing) {
+        return Move.values()[Math.floorMod(wing.hashCode(), Move.values().length)];
+    }
+
+    /** A lent move is there inside, and gone outside. */
+    private static void lentNow(String wing, boolean inside) {
+        if (!MOVES.equals("lend")) return;
+        waitTicks(3);
+        for (ServerPlayer player : party()) for (Move move : Move.values()) {
+            boolean has = on(() -> MoveServer.has(player, move)), should = inside && move == lent(wing);
+            check(has == should, (inside ? "in " : "out of ") + wing + " " + player.getScoreboardName() + (has ? " has " : " lacks ") + move);
+        }
+        if (inside) log("  {} lends {}", wing, lent(wing));
+    }
+
     private static void wing(Run run, String slot) {
+        moves(run);
         String wing = run.dealt().get(slot);
         LiveSite hub = run.hub();
         boolean building = Wings.get(wing).building();
@@ -1012,6 +1077,7 @@ public final class RunSelfTest {
             enterBuilding(run, wing);
             ghostInside(run);
         }
+        lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
@@ -1046,10 +1112,11 @@ public final class RunSelfTest {
             until("the lift back from " + wing, 300, () -> run.siteOf(me()) == hub);
         }
         check(on(run::building) == null, "still in " + wing + " with its wool taken");
+        lentNow(wing, false);
         log("  {} done", wing);
     }
 
-    private static void holdHookshot() {
+    static void holdHookshot() {
         ItemStack tool = new ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get());
         int slot = me().getInventory().findSlotMatchingItem(tool);
         check(slot >= 0, "no Hookshot in the inventory");
@@ -1063,7 +1130,7 @@ public final class RunSelfTest {
 
     // ---- The Stargazer ---------------------------------------------------------------------------
 
-    private static void quick(String name) {
+    static void quick(String name) {
         RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "boss", name + ".png");
         int start = ticks;
         while (RoomShots.pendingShot != null && ticks - start < 200) nap();
@@ -2220,7 +2287,7 @@ public final class RunSelfTest {
         }
     }
 
-    private static void fights(Run run, LiveSite site, java.util.function.Predicate<Site.Fight> which) {
+    static void fights(Run run, LiveSite site, java.util.function.Predicate<Site.Fight> which) {
         for (Site.Fight fight : site.site.fights) {
             if (!which.test(fight) || site.isCleared(fight.id())) continue;
             if (CARD != Card.LAST_BET) card();
@@ -2300,7 +2367,7 @@ public final class RunSelfTest {
     }
 
     /** Kills whatever comes until {@code done}, a few hits a second. */
-    private static void slay(String what, Run run, LiveSite site, BooleanSupplier done) {
+    static void slay(String what, Run run, LiveSite site, BooleanSupplier done) {
         int start = ticks;
         int[] seen = {0};
         while (!on(done::getAsBoolean)) {
@@ -2322,7 +2389,7 @@ public final class RunSelfTest {
         check(seen[0] > 0, what + " had no enemies");
     }
 
-    private static List<Entity> enemies(ServerLevel level) {
+    static List<Entity> enemies(ServerLevel level) {
         List<Entity> out = new ArrayList<>();
         for (Entity e : level.getAllEntities()) if (e instanceof KcEnemy enemy && e.isAlive() && !enemy.isSpent()) out.add(e);
         return out;
@@ -2376,7 +2443,8 @@ public final class RunSelfTest {
         var chests = site.loot().chests();
         var spot = chests.spot(id);
         check(!chests.left(spot, who.getUUID()).isEmpty(), site.site.id + ": " + id + " has nothing for " + who.getScoreboardName());
-        chests.take(who, spot, com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        // Of the big one's three things they take the first, and the others go.
+        chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
         check(noRoom(who, chests.left(spot, who.getUUID())), site.site.id + ": " + id + " keeps " + chests.left(spot, who.getUUID()));
     }
 
@@ -2499,7 +2567,7 @@ public final class RunSelfTest {
     private static void dropOut(Run run) {
         act(() -> {
             com.killclaude.items.Hearts.addContainer(friend());
-            com.killclaude.combat.weapon.MoveServer.grant(friend(), com.killclaude.combat.Move.values()[0]);
+            friend().getInventory().add(new ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.SKIP_CONNECTION)));
         });
         waitTicks(5);
         Belongings had = on(() -> Belongings.of(friend()));
@@ -2708,6 +2776,8 @@ public final class RunSelfTest {
         waitTicks(10);
         check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
         director(want);
+        if (MOVES.equals("lend")) lending(run, false);
+        for (Move move : Move.values()) check(!on(() -> MoveServer.has(me(), move)), "still has " + move + " after the run");
         ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
         StatsCheck.problems(run, breaks, 0).forEach(RunSelfTest::problem);
         act(() -> {
@@ -2820,6 +2890,18 @@ public final class RunSelfTest {
 
     private static void count(java.util.Map<String, Integer> things, String owner, net.minecraft.nbt.CompoundTag item) {
         net.minecraft.nbt.CompoundTag kind = item.copy();
+        // A Patch at somebody's feet goes into their Hotfix, so only the sum of the two stays the same.
+        ItemStack stack = ItemStack.parseOptional(server.registryAccess(), item);
+        if (stack.is(com.killclaude.items.ItemModule.PATCH.get())) {
+            things.merge(owner + " charges and Patches", stack.getCount(), Integer::sum);
+            return;
+        }
+        if (stack.is(com.killclaude.items.ItemModule.HOTFIX.get())) {
+            var state = com.killclaude.items.Hotfix.of(stack);
+            things.merge(owner + " charges and Patches", state.charges(), Integer::sum);
+            things.merge(owner + " Hotfix version", state.version(), Integer::sum);
+            return;
+        }
         kind.remove("Slot");
         kind.remove("count");
         // A Patch from the ground goes into the Hotfix as a charge.
@@ -2942,7 +3024,7 @@ public final class RunSelfTest {
         shop(run);
         act(() -> {
             com.killclaude.items.Hearts.addContainer(me());
-            com.killclaude.combat.weapon.MoveServer.grant(me(), com.killclaude.combat.Move.values()[0]);
+            me().getInventory().add(new ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.SKIP_CONNECTION)));
         });
         waitTicks(40);
         run = again(run, "after shopping");
@@ -3029,11 +3111,11 @@ public final class RunSelfTest {
 
     // ---- Hands -----------------------------------------------------------------------------------
 
-    private static void stand(LiveSite site, BlockPos local) {
+    static void stand(LiveSite site, BlockPos local) {
         site.run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(local)), 0);
     }
 
-    private static void click(LiveSite site, BlockPos local) {
+    static void click(LiveSite site, BlockPos local) {
         site.use(me(), site.site.world(local));
     }
 

@@ -3,6 +3,7 @@ package com.killclaude.client.menu;
 import com.killclaude.KillClaude;
 import com.killclaude.client.hud.KcInventoryScreen;
 import com.killclaude.run.save.SaveFile;
+import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import java.io.IOException;
@@ -36,14 +37,13 @@ public final class Menus {
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(Menus::onOpening);
         NeoForge.EVENT_BUS.addListener(ClaudeScreen::onOptions);
-        MenuMusic.init(modBus);
         Leftovers.init();
     }
 
     /** Which look the menus have. Null until first asked. */
     private static @Nullable Boolean saved;
 
-    static boolean saved() {
+    public static boolean saved() {
         if (saved == null) refresh();
         return saved;
     }
