@@ -9,6 +9,7 @@ import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.sound.Jukebox;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -167,7 +168,8 @@ public final class HubClaudeHouse {
         for (int x : new int[] {CX - 8, CX + 5}) Lodge.hang(s, x, x < CX - 5 ? LOFT - 1 : EAVE + 2, CZ + (x < CX ? 1 : 0), x < CX ? 0 : 2);
         for (int x = CX + 5; x <= CX + 5; x++) for (int z = Z0 + 1; z < Z1; z++) s.set(x, EAVE + 3, z, s.v.isAir(x, EAVE + 3, z) ? Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z) : s.v.at(x, EAVE + 3, z));
         s.clear(JUKEBOX.getX(), JUKEBOX.getY(), JUKEBOX.getZ(), JUKEBOX.getX(), JUKEBOX.getY() + 1, JUKEBOX.getZ() + 2);
-        site.labels.put("jukebox", Site.mid(JUKEBOX.getX(), JUKEBOX.getY(), JUKEBOX.getZ()));
+        Jukebox.build(JUKEBOX, Direction.SOUTH, (at, state) -> s.set(at.getX(), at.getY(), at.getZ(), state));
+        site.labels.put("jukebox", Site.mid(JUKEBOX.getX(), JUKEBOX.getY(), JUKEBOX.getZ() + 1));
     }
 
     private void kitchen() {

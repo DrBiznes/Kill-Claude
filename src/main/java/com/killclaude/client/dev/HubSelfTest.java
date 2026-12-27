@@ -75,6 +75,7 @@ public final class HubSelfTest {
 
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
+        MusicCheck.init();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             // Not while the game loads: the levels it asks for use our own blocks.
             if (!written) write();

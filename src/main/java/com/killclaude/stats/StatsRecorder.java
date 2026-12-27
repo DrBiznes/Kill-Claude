@@ -93,7 +93,7 @@ public final class StatsRecorder {
 
         /** Ticks since the run began, over all layers. */
         int ticks() {
-            return stats.before + run.ticks();
+            return run.ticks();
         }
 
         String place(String id) {
@@ -250,7 +250,7 @@ public final class StatsRecorder {
         layer.addProperty("layer", run.layer());
         layer.addProperty("map", run.map());
         // As text: a page reads numbers less exactly.
-        layer.addProperty("seed", String.valueOf(run.seed()));
+        layer.addProperty("seed", String.valueOf(run.runSeed()));
         run.dealt().forEach(branches::addProperty);
         layer.add("branches", branches);
         line.add("layer", layer);
@@ -613,7 +613,6 @@ public final class StatsRecorder {
         line.addProperty("difficulty", Math.round(now.run.difficulty() * 100) / 100.0);
         line.addProperty("hits", Math.round(now.run.hits() * 100) / 100.0);
         now.file.write(line);
-        if (!ended && outcome != Run.Outcome.LEFT) now.stats.before += now.run.ticks();
         now.closed = true;
         KillClaude.LOGGER.info("[stats] {} is in {}", how, now.file.path);
     }

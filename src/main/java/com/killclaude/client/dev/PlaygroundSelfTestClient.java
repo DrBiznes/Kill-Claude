@@ -79,6 +79,7 @@ public final class PlaygroundSelfTestClient {
     }
 
     public static void init() {
+        if (PlaygroundSelfTest.ENABLED || Integer.getInteger("killclaude.dev.runSelfTest", 0) > 0) MusicCheck.init();
         if (!PlaygroundSelfTest.ENABLED) return;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
