@@ -120,6 +120,8 @@ wool can't be placed afterwards. It also refuses while somebody still carries on
 drains, 7 seconds. The windows turn cold, the gates open, and the waves begin. Whoever climbs into the seats during the fight is blown
 back in. Winning brings the steps back and warms every window.
 
+Fights left running elsewhere on the map (the Drop Tower, the Greenhouse) are called off, unpaid, when the ride starts.
+
 **For the boss:** `Site.examDelay` is the time from bell to fight. `Site.examBell` makes a finale start by hand; without it, walking into `examTrigger` does.
 
 Stages: `lake_drained` (also dams the two streams; one layer at a time as `drain_<y>`), `island_bare` (what stands on it), `island_gone`, `walks_gone`
