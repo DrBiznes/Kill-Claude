@@ -32,6 +32,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **24** | Add difficulty levels like Risk of Rain 2 | In the trunk, names included. No person has played it |
 | **25** | Rework the greenhouse and its boss | Running |
 | **26** | Turn movement unlocks into items | Running |
+| **28** | Remove armor from the game | Running |
 | **27** | Build harder Hookshot branches | Running. The bug is fixed (PR 71). Now Garbage Collection and Pull Request, in the playground first |
 | 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
 | **8** | Build The Sandbox, layer 2 | Running. james said yes to its shape and to the castle falling for the finale. The dunes wait until they have ridden the yacht, the way in from layer 1 for 0's pull request |

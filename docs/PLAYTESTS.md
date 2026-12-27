@@ -33,6 +33,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | The Catherine Wheel "just needs some animation and model detail work pass again" | | **Open:** "Make the new models in Blockbench" |
 | **The Party Popper** is "a little too difficult to get tnt over to him maybe the tnt should move a bit more when you hit it or more tnt in the room idk" | | **Open:** "Build the combat branch generator" |
 | In that fight, "maybe more enemies or more damange it was a bit too easy damage wise" | | **Open:** the same |
+| "im feeling like we should remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items" | **Decided** (COMBAT §2.9) | **Open:** "Remove armor from the game" |
 | "for the difficulty names we should use cool names like ror2" | They have names of their own (`fcdc29da`) | **Waiting** |
 | "food is a hotbar item too right in our items change?" | Yes. All food goes on the hotbar first, like other consumables (`c235e20`) | **Waiting** |
 

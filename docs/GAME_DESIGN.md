@@ -247,7 +247,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
-- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, armour slots hold run armour, accessories and passive items work
+- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, accessories and passive items work
   from anywhere in the inventory (COMBAT §2.9).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).

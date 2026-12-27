@@ -65,6 +65,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
 | 26 | **Movement as items** | Slam, Wall Kick and Leap become passive items, a branch can lend one, and the big chest gets something else (**Decided**, COMBAT §2.5) | Running | `combat/` for the moves, `Run`'s part about them. Doc: COMBAT §2.5 |
 | 27 | **Harder Hookshot branches** | Two hidden ones for The Sandbox, each with a boss (**Decided**, playtest four). First a bug: the Hookshot catches any part of a moving platform | Running, in the playground. Its place in the layer: 8 | The Hookshot in `items/tool`, its own classes in `rooms/content/sandbox` and `enemy/boss`. Docs: ROOMS §2c, BOSSES for its two |
+| 28 | **No armour** | Armour leaves the game, and what it did for a tanky build moves to items (**Decided**, COMBAT §2.9) | Running | The armour rows in `items/ItemTiers`, `ItemLoot`, `combat/core/ZoneRules`. Docs: TIERS for its rows |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
@@ -122,6 +123,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | Difficulty | 24, 4, 6, H3, 19 | 24 owns level, curve and clock. 4's cap is on the product, 6's prices follow it, the dial in the hub and the party screen only show and set it, 19 writes the level into each file |
 | The Greenhouse | 25, and 7, 17, 16 | 25 alone until it is done. It stays inside its footprint, because 16's Playhouse shares the spot. The Tutorial's Greenhouse lesson follows it, with 17 |
 | Movement items | 26, and 1, 6, 7, every level | 26 owns the moves, their items and lending. 1 leaves movement passives to it. 6 puts them into chests by tier and fills two secrets for two different moves. Levels hold against all moves and need none |
+| Less damage taken | "Remove armor from the game", and 1, 6, 24, 19 | No armour anywhere (COMBAT §2.9). That thread takes it out of loot, shops, slots, HUD and tiers, and checks the damage numbers without it. 1 fills the gap with passives, 6 leaves armour out of its chests |
 | Starting kits and drops | 6, 1 | 6 favours the kit's kind of weapon. 1 gives each weapon its kind |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
 | The Hookshot | 27, and 7, 14 | 27 owns how it aims and throws. 7 only makes sure it stays in its branch. 14 says which part of a body can be caught |

@@ -9,7 +9,7 @@ The games james named for it: GAME_DESIGN §1a. What we made of them, and what n
 **Decided** (user, 2026-12-26): our own UI, still pixel art at Minecraft's size, still clearly Minecraft underneath. It replaces
 the rule from the first playtest that everything must look vanilla.
 
-1. **Vanilla shapes, our skin.** Hearts, food, armour, air, hotbar, cooldown sweeps, item bars and stack counts stay and
+1. **Vanilla shapes, our skin.** Hearts, food, air, hotbar, cooldown sweeps, item bars and stack counts stay and
    sit where they always do. Our skin replaces the pictures under `assets/minecraft`, which the game loads by itself like a
    resource pack: every vanilla menu gets it without being rebuilt, and a player's own pack still goes on top.
 2. **Three surfaces.**
