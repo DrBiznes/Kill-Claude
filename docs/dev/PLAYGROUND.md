@@ -81,6 +81,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
 | **HUB PEOPLE** (New things) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
+| **SUBAGENTS** (New things) | Calls Fetch, Carry, Distract or the Scout, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **MOVES** | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
@@ -314,6 +315,8 @@ the button that leads to The Terraces.
 **Weapons on crates only.** `KC_SELFTEST_ONLY='pushes'` has a real client use a blade, Force Push, a gun and two wands on the crates of the physics toys. About 40 seconds.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
+
+**Subagents only.** `KC_SELFTEST_ONLY='subagents'` has each do its work beside a real client, sit on the shoulder, be knocked out and get up, and Carry take a blade by right click. About a minute.
 
 **Physics toys only.** `KC_SELFTEST_ONLY='toys'` has a real client push a barrel, tip the stone, cross it, ride the swing and let go. About 80 seconds.
 
