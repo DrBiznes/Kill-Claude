@@ -26,26 +26,46 @@ something, updates it in the same pull request.
 
 Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/onboarding/README.md).
 
-| Work | Branch | State on 2026-12-27 |
-|---|---|---|
-| Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
-| The menu's two states: *ClaudeCraft* as slop with *Ward*, then *Kill Claude* with *Wait* (STORY §2a) | The total conversion thread | Being built now |
-| Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review; merge after PRs 12 and 13 |
-| Story and design language | `claude/project-thread-v2867z`, PR 9 | **Approved by james.** Ready for review |
-| These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7, 9, 10 and 11, and the ammo part of PR 8. Merge order: 7, 10, 9, 11, 12, 13, 8 |
-| Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
-| The six branches' new look | `claude/project-thread-c9g4ns`, PR 20, contains 11 and 13 | Ready for review. Robots have played each |
-| Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | Stargazer, Hall Monitor and Stationmaster are in it |
-| Chests, money, shrines, difficulty | `claude/project-thread-od1gk0`, PR 13 | Ready for review. Not yet placed on the new map |
-| Hookshot | `claude/project-thread-wt9h55`, PR 11 | Ready for review |
-| Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
-| Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review, contains PR 12. Three wands, two books, three scrolls ([MAGIC.md](MAGIC.md)). We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
-| Double jump and momentum | `claude/project-thread-11z374`, PR 17 | Ready for review |
-| Monument and wool pickups | `claude/project-thread-aguh2x`, PR 19 | Ready for review. Playground button **Wool show** |
-| Host Tower, arch, entry, shop, shrine sites, easter eggs | `claude/project-thread-6rg8o2`, PR 21 | Ready for review, goes into PR 16. Every site and what the detail pass should do: [SITES.md](layers/onboarding/SITES.md) |
-| Finale arena | Not pushed yet | Started ([brief §4](layers/onboarding/README.md)) |
-| **Combining it all on The Terraces** | `claude/project-thread-d92x34` | The terrain thread. Then a detail pass and an independent review |
-| Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
+**Everything is combined in PR 16,** branch `claude/project-thread-d92x34`, "Playtest two". It is a whole run on The Terraces, from the starting sets to the finale. Robots have
+played it, no person has.
+
+| In the build | From |
+|---|---|
+| The Terraces: land, branch entrances, Host Tower, shop, easter eggs, finale arena | PRs 16, 18, 21, 22 |
+| The six branches' new look | PR 20 |
+| Stargazer, Hall Monitor, Stationmaster | PR 14, without its newest part |
+| Chests, money, shrines, difficulty; six reworked guns and real ammo | PRs 13, 8 |
+| Magic: three wands, two books, three scrolls. Ours; Iron's Spells is not added | PR 15 |
+| Double jump, Hookshot | PRs 17, 11 |
+| Monument and wool stands | PR 19 |
+| Menu in its two states, own save, invite lobby, story, docs | PRs 7, 10, 9, 12 |
+
+**Left before the playtest**
+
+| Work | Who |
+|---|---|
+| The detail pass | Do the layer 1 detail pass, just started |
+| A Moving Parts fight that once didn't end | Being looked for. The self-test now logs what a fight that doesn't end is waiting for |
+
+**Not in it, and not needed for it:** the Dockhand (built, in PR 14), the High Striker, the Gardener and The Tutorial, whose fights have stand-ins. The hubs are paused until the
+feedback is in (§3).
+
+**Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
+
+### Getting it into `main`
+
+Only after the playtest, and only on james's word.
+
+1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12, and the Dockhand from 14 if it is ready.
+   PR 14 clashes with it in a few files (`RunSelfTest`, `RunCommands`, `PlaygroundBuilder`), so its thread merges PR 16 into its own branch first.
+2. **Point PR 17 at `main`.** It is aimed at the docs branch.
+3. Build, game tests and one robot run on PR 16.
+4. **Merge PR 16 alone, with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every other branch would then clash with `main`.
+5. The PRs it fully contains should then show as merged by themselves. **Check, don't assume:** one that stays open still holds something. Look at what, then merge it or close it.
+   Don't merge the others one by one first; it is the same work fourteen times over.
+6. New branches start from `main` again.
+
+If the playtest goes badly, nothing has touched `main`, and the parts can still be merged one at a time.
 
 **Ready for playtest two when** all of it plays together in one build. james agreed to the list on 2026-12-27: new main area, prettier branches, the first new
 boss, chests, magic and movement. The details are Claude's call.
@@ -58,7 +78,7 @@ boss, chests, magic and movement. The details are Claude's call.
 6. The game tests pass, robot runs finish clean, and someone has looked at screenshots of every space.
 7. The new magic is in, and Double Jump carries momentum and rewards chaining jumps.
 8. A run gives an exciting weapon early.
-9. The Plateau and the Campus are gone from the menu of buttons, so nobody plays the wrong one.
+9. **Start** always opens The Terraces. The Plateau and the Campus keep a button each, only to compare, and go after the playtest.
 
 ## 3. Next: after playtest two
 
@@ -69,7 +89,7 @@ james wants larger orchestration and independent development from here. The orde
    | Finish | Where it is |
    |---|---|
    | **Multiplayer:** the invite lobby | PR 10 |
-   | **Total conversion:** menu, save, everything that still shows Minecraft. | PR 7 |
+   | **Total conversion:** menu, save, everything that still shows Minecraft | PR 7 |
    | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.

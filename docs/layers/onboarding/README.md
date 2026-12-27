@@ -67,7 +67,7 @@ Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arriv
 | Monument and wool | Improve the monument and wool pickups | `style/Monument`, `style/WoolStand`, `level/show` | `MONUMENT.md` |
 | The finale arena on the lake bed | Build the layer 1 finale arena | Its own classes | |
 | Host Tower (landmark, and the finale's backdrop), WELCOM arch, entry, shop building; easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | Add layer 1 landmarks and easter eggs | `HostTower`, `Grounds`, `Traces`, `style/Cottage` | `SITES.md` |
-| Detail pass | Assigned by the coordinator once the parts stand together | | |
+| Detail pass | Do the layer 1 detail pass | | |
 | Review | The same, after that. Someone who built none of it | | |
 
 ## 5. What to watch in playtest two
