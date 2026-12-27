@@ -351,7 +351,7 @@ public final class PlaygroundSelfTest {
         press(buttons, "enemies/cursor", 40);
         then(20, player -> check("lab: 3 + 10 Tokens", enemies.applyAsLong(player) == 13, enemies.applyAsLong(player) + " enemies, " + EnemyLab.groupLabel()));
         press(buttons, "fight/freeze", 60);
-        then(80, player -> player.serverLevel().getAllEntities().forEach(e -> {
+        then(80, player -> com.google.common.collect.Lists.newArrayList(player.serverLevel().getAllEntities()).forEach(e -> {
             if (e instanceof KcEnemy && !com.killclaude.playground.PlaygroundEntities.isFixture(e)) {
                 com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"),
                         com.killclaude.combat.DamageEvent.Kind.AREA, 5000));
