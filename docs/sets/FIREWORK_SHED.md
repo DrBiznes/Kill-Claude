@@ -1,7 +1,7 @@
 # The Firework Shed
 
-The first themed set of combat rooms (ROOMS §3c). A branch from it is laid out anew from a seed. **Playground only** until james has said whether it is fun; robots have played it, no person has.
-Everything here is **Claude's call**.
+The first themed set of combat rooms (ROOMS §3c). A branch from it is laid out anew from a seed. **In every run on The Terraces.** james: "pretty fun" (2026-12-27).
+Everything here is **Claude's call**. What every set has to follow: [README.md](README.md).
 
 ## 1. What it is
 
@@ -36,8 +36,12 @@ another joint where two would touch. A fight's strength comes from its place in 
 - **Building runs off the server thread.** The blocks replace the last layout's when the run is made.
 - **New layout** never starts or ends its fights with the same room as the last one, and never has the same boss.
 
-**What a run must remember:** the set's id, the seed and the boss. The same three give the same branch, unless a room was added to the set since. Kegs and paper walls are not saved: they are set up again.
-Not wired into saving yet; that comes with its door on The Terraces.
+**In a run** the layout follows from the run's seed alone (`Layouts.ofRun`), so a save needs nothing more, unless a room was added to the set since. A new run without a seed of its own takes one whose layout starts and ends with other fights and
+has another boss than the last (`Layouts.seedForRun`). Kegs are not saved: they are set up again. Torn paper walls are a fact and stay open.
+
+**Its door** is on the doorstep, on the edge of the clouds to the right of where you arrive (`ShedFront`): a paper-windowed shed with one oversized rocket through its roof, and the lift under the rocket. It is always open, with two of the handmade branches.
+
+**In the finale** The Tutorial has a keg lesson for a party that finished the shed (BOSSES §15).
 
 **In a party:** the same door and fight rules as every branch (PLAYING_TOGETHER). A keg hurts whoever stands in its ring, for little.
 
