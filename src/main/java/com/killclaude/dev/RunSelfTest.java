@@ -121,6 +121,7 @@ public final class RunSelfTest {
     public static void init() {
         if (RUNS <= 0) return;
         ToldCheck.init();
+        StatsCheck.init();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
             if (turnAway && event.getEntity() instanceof ServerPlayer player) player.connection.disconnect(Component.literal("not now"));
         });
@@ -333,6 +334,7 @@ public final class RunSelfTest {
         if (number == 0) sights(run);
         if (GUEST && number == 0) apart(run);
 
+        act(() -> StatsCheck.tryOut(me()));
         combatShrine(run, photos);
 
         // The last run ends in the middle, on its last legs.
@@ -2614,6 +2616,7 @@ public final class RunSelfTest {
         check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
         director(want);
         ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
+        StatsCheck.problems(run, 0, 0).forEach(RunSelfTest::problem);
         act(() -> {
             check(Playground.isPlayground(me().level()), "not back in the playground");
             check(me().position().distanceTo(before) < 1.5, "back in the wrong place: " + me().position());
@@ -2681,6 +2684,8 @@ public final class RunSelfTest {
             progress.remove("Ticks");
             progress.remove("Clock");
             java.util.Map<String, String> world = new java.util.TreeMap<>();
+            // They count on while the robot waits. StatsCheck looks at them when the run is over.
+            tag.getCompound("Parts").remove("stats");
             // What lay on the ground is given back into the owner's pack, so only the sum of the two stays the same.
             java.util.Map<String, Integer> things = new java.util.TreeMap<>();
             net.minecraft.nbt.ListTag ground = tag.getCompound("Parts").getCompound("ground").getCompound("Data").getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
@@ -2887,6 +2892,7 @@ public final class RunSelfTest {
         until("the way home", 1000, () -> RunManager.current() == null);
         waitTicks(20);
         remembered(progress, run, List.of(run.dealt().get(slots.get(0)), wing));
+        StatsCheck.problems(run, 5, 1).forEach(RunSelfTest::problem);
         log("left at every stage and won");
 
         for (boolean dies : new boolean[] {true, false}) {
@@ -2901,6 +2907,7 @@ public final class RunSelfTest {
             until("the way home", 1000, () -> RunManager.current() == null);
             waitTicks(20);
             remembered(progress, run, List.of());
+            StatsCheck.problems(run, 0, 0).forEach(RunSelfTest::problem);
         }
         log("a lost run and one given up are gone");
     }

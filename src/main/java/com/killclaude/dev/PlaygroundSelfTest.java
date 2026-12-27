@@ -117,6 +117,8 @@ public final class PlaygroundSelfTest {
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
             Map.entry("shop", ShopScripts::shop),
+            // The playtest stats board: a made-up run, both report pages, the last run.
+            Map.entry("stats", StatsCheck::buttons),
             // The buttons that lead to both hubs, and the one that leads back.
             Map.entry("hub", HubScript::hub),
             // The worktables on the hub's path, as a player finds them at each point, and the sheet coming off.
