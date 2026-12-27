@@ -38,7 +38,7 @@ def tub(o,sz,mat,inside,wall=1,down=False,**paint):
         Cube((x,y0,z+t),(t,k-t,d-2*t),mat,{**side('west'),'east':inn}),Cube((x+w-t,y0,z+t),(t,k-t,d-2*t),mat,{**side('east'),'west':inn})]
 def sheet_of_light(x,y,z,w,d): return [Cube((x,y,z),(w,0,d),'white',None,['up'])]
 def paper(im):   # the director's note: code shows it when there is one
-    W,H=im.size; im.paste(IV,(0,0,W,H)); im.paste(CL,(0,0,W,1))
+    W,H=im.size; im.paste(h('F5DF8E'),(0,0,W,H)); im.paste(CL,(0,0,W,1))
     for y in range(2,H,2): im.putpixel((1,y),S3); im.putpixel((2,y),S3)
 def note(parent,at,face_):
     sz=(4,0,5) if face_=='up' else (4,5,0)
@@ -180,13 +180,13 @@ def weapon():
      note('lid',(-2,7.06,-2.5),'up')]
 def weapon_anims():
     o=(-185,0,0); up=(0,3,0)
-    r=Rig(shut={'lid':Z,'rack':(None,Z),**LIGHT_OFF},ajar={'lid':(-7,0,0),**LIGHT_ON},open={'lid':o,'rack':(None,up),**LIGHT_ON},empty={'lid':(-60,0,0),'rack':(None,Z),**LIGHT_OFF})
+    r=Rig(shut={'lid':Z,'rack':(None,Z),**LIGHT_OFF},ajar={'lid':(-7,0,0),**LIGHT_ON},open={'lid':o,'rack':(None,up),**LIGHT_ON},empty={'lid':(-160,0,0),'rack':(None,Z),**LIGHT_OFF})
     return {'idle':r.anim(3,'loop','shut','shut'),
      'near':r.anim(.4,'hold','shut','ajar',{**tr(lid=[(0,Z),(.2,(-10,0,0),Q),(.4,(-7,0,0),S)]),**light(.4)}),
      'refuse':r.anim(.4,'once','ajar','ajar',{**RATTLE,**tr(lid=[(0,(-7,0,0)),(.05,Z),(.1,(-5,0,0)),(.15,Z),(.4,(-7,0,0),S)])}),
      'open':r.anim(.6,'once','ajar','open',tr(lid=[(0,(-7,0,0)),(.05,Z),(.15,(-90,0,0),IN),(.3,o,IN),(.35,(-174,0,0),Q),(.45,o,IN),(.6,o)],rack=(None,[(0,Z),(.2,Z),(.4,(0,3.8,0),Q),(.6,up,S)]))),
      'opened':r.anim(2,'loop','open','open',tr(rack=(None,wag(2,up,(0,3.4,0))))),
-     'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.4,(-55,0,0),S),(.5,(-60,0,0),S)],rack=(None,[(0,up),(.2,Z,IN),(.5,Z)])),'light':{'scale':[(0,ON),(.2,OFF),(.5,OFF)]}})},.3
+     'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.4,(-155,0,0),S),(.5,(-160,0,0),S)],rack=(None,[(0,up),(.2,Z,IN),(.5,Z)])),'light':{'scale':[(0,ON),(.2,OFF),(.5,OFF)]}})},.3
 
 HEART=["..gg..gg..",".gllgggggg","glgggggggg","gggggggggg",".gggggggg.","..gggggg..","...gggg...","....gg...."]
 def medical():
@@ -270,7 +270,7 @@ def big():
     B={f:blocks for f in SIDES}
     return [Bone('root',None,Z),
      Bone('body','root',Z,[Cube((-22,0,-11),(44,4,26),'clay',{f:tiles for f in SIDES})]+tub((-20,4,-9),(40,16,22),'stone','4B3A30',2,**B)+
-        [Cube((x,4,z),(4,16,4),'clay') for x in(-21,17) for z in(-10,10)]),
+        [Cube((x,3.9,z),(4,16,4),'clay') for x in(-21,17) for z in(-10,10)]),
      Bone('light','body',(0,17,2),sheet_of_light(-18,17,-7,36,18)),Bone('items','body',(0,20,2)),
      Bone('lid','root',(0,20,15),[Cube((-22,20,-11),(44,5,26),'stone',{**B,'down':fill('4B3A30')}),Cube((-18,25,-7),(36,5,18),'clay',{f:tiles for f in SIDES}),Cube((-12,30,-3),(24,4,10),'stone',B)]),
      chain('chain_left',-15),chain('chain_right',12),
@@ -278,7 +278,7 @@ def big():
      note('lid',(-2,34.06,-1),'up')]
 def big_anims():
     # The lock lies on the ground in front, the chains are two heaps, the lid leans on the back edge.
-    down=((-90,0,90),(0,-13,-9)); heap=(None,None,(1.6,.12,1.6)); lean=lambda a,z:((a,0,0),(0,round(-(z+1)*math.tan(math.radians(a)),2),z)); back=lean(24,13)
+    down=((0,-90,90),(0,-15,-9)); heap=(None,None,(1.6,.12,1.6)); lean=lambda a,z:((a,0,0),(0,round(-(z+1)*math.tan(math.radians(a)),2),z)); back=lean(24,13)
     L={'lock':(Z,Z),'chain_left':(None,None,ON),'chain_right':(None,None,ON)}; G={'lock':down,'chain_left':heap,'chain_right':heap}
     r=Rig(shut={**L,'lid':(Z,Z),**LIGHT_OFF},ajar={**L,'lid':(Z,Z),**LIGHT_OFF},open={**G,'lid':back,**LIGHT_ON},empty={**G,'lid':lean(8,8),**LIGHT_OFF})
     TIP=((3,11.4),(8,12),(16,12.6),(24,13),(21,13),(24,13))   # over the edge, down, one bounce
@@ -286,11 +286,11 @@ def big_anims():
     return {'idle':r.anim(3,'loop','shut','shut',tr(lock=[(0,Z),(1.5,Z),(1.6,(0,0,3),S),(1.7,(0,0,-3),S),(1.8,Z,S),(3,Z)])),
      'near':r.anim(.4,'hold','shut','ajar',tr(lock=([(0,Z),(.1,(0,0,8),S),(.25,(0,0,-6),S),(.4,Z,S)],hold(Z,0,.4)))),
      'refuse':r.anim(.4,'once','ajar','ajar',tr(lock=([(0,Z),(.05,(0,0,10)),(.15,(0,0,-10)),(.25,(0,0,7)),(.4,Z,S)],hold(Z,0,.4)))),
-     'open':r.anim(2.5,'once','ajar','open',{**tr(lock=([(0,Z),(.1,(0,0,-8),S),(.45,(0,0,90),'easeInOutCubic'),(.6,(0,0,90)),(.9,(-90,0,90),IN),(2.5,(-90,0,90))],[(0,Z),(.45,Z),(.6,(0,0,-3),Q),(.9,(0,-13,-9),IN),(1,(0,-12,-9),Q),(1.1,(0,-13,-9),IN),(2.5,(0,-13,-9))]),
+     'open':r.anim(2.5,'once','ajar','open',{**tr(lock=([(0,Z),(.1,(0,0,-8),S),(.45,(0,0,90),'easeInOutCubic'),(.6,(0,0,90)),(.9,(0,-90,90),IN),(2.5,(0,-90,90))],[(0,Z),(.45,Z),(.6,(0,0,-3),Q),(.9,(0,-15,-9),IN),(1,(0,-14,-9),Q),(1.1,(0,-15,-9),IN),(2.5,(0,-15,-9))]),
           chain_left=drop(.8),chain_right=drop(.95),lid=([(0,Z),(1.85,Z),*[(round(1.85+.05*i,2),lean(a,z)[0]) for i,(a,z) in enumerate(TIP,1)],(2.5,back[0])],[(0,Z),(1.15,Z),(1.85,(0,0,11),S),*[(round(1.85+.05*i,2),lean(a,z)[1]) for i,(a,z) in enumerate(TIP,1)],(2.5,back[1])]),
           root=([(0,Z),(.9,Z),(.95,(0,0,.6)),(1.05,Z),(2.5,Z)],None)),'light':{'scale':[(0,OFF),(1.1,OFF),(1.15,ON),(2.5,ON)]}}),
      'opened':r.anim(2,'loop','open','open'),
-     'empty':r.anim(.5,'hold','open','empty',{'light':{'scale':[(0,ON),(.3,OFF),(.5,OFF)]}})},1.9
+     'empty':r.anim(.5,'hold','open','empty',{'light':{'scale':[(0,ON),(.3,OFF),(.5,OFF)]},'lid':{c:[(round(.05*i,2),lean(24-1.6*i,13-.5*i)[j]) for i in range(11)] for j,c in enumerate(CH[:2])}})},1.9
 
 MODELS={'chest_small':(small,small_anims,[2,2,.5],(64,64)),'chest_large':(large,large_anims,[2.5,2.5,.75],(128,128)),'chest_golden':(golden,golden_anims,[3,2.5,.75],(128,128)),
  'chest_weapon':(weapon,weapon_anims,[2.5,1.5,.5],(128,64)),'chest_medical':(medical,medical_anims,[2.5,2,.75],(64,128)),'chest_supply':(supply,supply_anims,[3,2,.75],(128,64)),'chest_big':(big,big_anims,[6,5,1.5],(256,256))}
