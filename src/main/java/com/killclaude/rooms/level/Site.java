@@ -169,6 +169,10 @@ public final class Site {
     /** Where the final exam's enemies appear and where it is fought. */
     public final List<Spawn> examSpawns = new ArrayList<>();
     public @Nullable AABB examTrigger;
+    /** What the party rings to start the exam, from inside the trigger. Null: walking into the trigger starts it. */
+    public @Nullable BlockPos examBell;
+    /** Ticks between the start and the first wave, for what the level does in between. */
+    public int examDelay;
     /** Called when a wool is placed, with how many are in now. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
