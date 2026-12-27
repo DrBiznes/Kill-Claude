@@ -113,6 +113,9 @@ public final class Director implements SavePart {
     /** What this run had cost when it was left. Only kept in case the model is off for a while. */
     @Saved(PART)
     private double spentBefore;
+    /** The run goes on from a save. */
+    @NotSaved("true again as soon as he is loaded")
+    private boolean loaded;
     @NotSaved(BRIEF)
     private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
     @NotSaved(BRIEF)
@@ -148,8 +151,9 @@ public final class Director implements SavePart {
             start.addProperty("brain", brain.name());
             log.write(start);
         }
-        if (brain instanceof ModelBrain model) model.money.newRun(run.seed());
         run.keep(this);
+        // After that: a new count would wipe out what a run that goes on has already cost.
+        if (money() != null && !loaded) money().newRun(run.seed());
     }
 
     // ---- Leaving a run and coming back -----------------------------------------------------------
@@ -233,6 +237,7 @@ public final class Director implements SavePart {
         prepared.addAll(newPrepared);
         spentBefore = state.spent;
         if (money() != null) money().goOn(run.seed(), state.spent);
+        loaded = true;
         write("goes on", "from a save");
     }
 
