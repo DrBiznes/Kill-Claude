@@ -3,6 +3,7 @@ package com.killclaude.combat.shove;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -35,6 +36,7 @@ public final class Shove {
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, force ? 0.6f : 0.8f);
 
         List<LivingEntity> targets = KitTargeting.cone(player, range, arc);
+        LooseHits.swing(player, range, arc, LooseHits.FORCE_PUSH * power);
         // One set for the whole shove, so that a tight group doesn't hit itself over and over.
         Set<UUID> crashed = new HashSet<>();
         Vec3 look = KitTargeting.horizontalLook(player);

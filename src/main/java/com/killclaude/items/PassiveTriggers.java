@@ -5,6 +5,7 @@ import com.killclaude.combat.CombatApi;
 import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
@@ -17,6 +18,7 @@ import com.killclaude.items.ItemServer.Hurt;
 import com.killclaude.items.ItemServer.State;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.ProcPayload;
+import com.killclaude.physics.Push;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Map;
@@ -119,6 +121,7 @@ final class PassiveTriggers {
             }
             KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1 + (int) (3 * full), 0.6 * full, 0);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * (float) full, 1.5f - 0.5f * (float) full);
+            Push.blast(level, at, ItemTuning.BACKPROP_RADIUS, LooseHits.BACKPROP * full, player);
             for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.BACKPROP_RADIUS),
                     e -> KitTargeting.isValidTarget(player, e))) {
                 Vec3 away = near.getBoundingBox().getCenter().subtract(at);
