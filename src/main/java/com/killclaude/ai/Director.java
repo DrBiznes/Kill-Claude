@@ -68,6 +68,8 @@ public final class Director implements SavePart {
     /** The one card this run is for, or null. */
     @NotSaved("a run for trying out one card goes on as an ordinary one that only has that card")
     private final @Nullable Card rehearsal;
+    @NotSaved("found out again")
+    private final @Nullable String why;
     @NotSaved("the run itself")
     private final Run run;
     @NotSaved("given when the run is opened")
@@ -132,8 +134,10 @@ public final class Director implements SavePart {
      * @param brain null to only watch
      * @param layer whose act he plays
      * @param rehearsal to play this card and no other, as often as possible
+     * @param why       what the host hears about why the stand-in directs ({@link Directors#why}), or null
      */
-    Director(Run run, @Nullable Brain brain, int layer, @Nullable Card rehearsal) {
+    Director(Run run, @Nullable Brain brain, int layer, @Nullable Card rehearsal, @Nullable String why) {
+        this.why = why;
         this.run = run;
         this.layer = layer;
         this.act = Act.of(layer);
@@ -241,8 +245,9 @@ public final class Director implements SavePart {
         write("goes on", "from a save");
     }
 
-    /** Everybody hears once where their words go. */
+    /** Everybody hears once where their words go, and the host why it isn't the real one they set up. */
     private void notice() {
+        if (why != null) tellHost(Component.translatable("killclaude.director.stand_in." + why));
         if (!(brain instanceof ModelBrain model)) return;
         Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
         run.party().forEach(p -> p.sendSystemMessage(text));
