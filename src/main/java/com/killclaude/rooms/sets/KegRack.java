@@ -90,7 +90,7 @@ final class KegRack {
     private void pits() {
         for (AABB pit : live.site.pits) {
             for (KcEnemyEntity enemy : live.level.getEntitiesOfClass(KcEnemyEntity.class, live.site.world(pit), e -> e.isAlive() && !(e instanceof BossEntity))) {
-                Combat.api().damage(DamageEvent.of(null, enemy, KcIds.id("pit"), DamageEvent.Kind.STATUS, 1000).noCrit().hitStop(0));
+                Combat.api().damage(DamageEvent.of(BeltRack.of(live).turner(), enemy, KcIds.id("pit"), DamageEvent.Kind.STATUS, 1000).noCrit().hitStop(0));
             }
         }
     }

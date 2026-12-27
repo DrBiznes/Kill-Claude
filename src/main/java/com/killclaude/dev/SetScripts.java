@@ -10,20 +10,26 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.belt.BeltBlock;
+import com.killclaude.combat.belt.BeltSwitchEntity;
+import com.killclaude.combat.belt.Belts;
 import com.killclaude.combat.keg.KegEntity;
 import com.killclaude.combat.keg.KegTuning;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
+import com.killclaude.enemy.boss.CoreDumperEntity;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
+import com.killclaude.rooms.content.sets.sand.SandWorks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sets.Layout;
 import com.killclaude.rooms.sets.Layouts;
+import com.killclaude.rooms.sets.RoomSet;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
 import java.util.Comparator;
@@ -37,25 +43,37 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A robot plays layouts of The Firework Shed one after the other, from the board and from the signs in them, for {@link PlaygroundSelfTest}. */
+/** A robot plays layouts of a set one after the other, from the board and from the signs in them, for {@link PlaygroundSelfTest}. */
 final class SetScripts {
     private SetScripts() {}
 
     /** How many layouts, from {@code KC_LAYOUTS}. */
     private static final int COUNT = Integer.parseInt(System.getenv().getOrDefault("KC_LAYOUTS", "3"));
-    private static final String ID = FireworkShed.SET.id();
+    /** The set being played. */
+    private static RoomSet set;
 
-    static void sets(Map<String, PlacedButton> buttons) {
-        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("room_sets")).findFirst().orElseThrow();
+    static void shed(Map<String, PlacedButton> buttons) {
+        play(buttons, FireworkShed.SET, "room_sets", "round_yard");
+    }
+
+    static void sand(Map<String, PlacedButton> buttons) {
+        play(buttons, SandWorks.SET, "sand_works", "unloading_bay");
+    }
+
+    private static void play(Map<String, PlacedButton> buttons, RoomSet which, String station, String lastBoss) {
+        set = which;
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals(station)).findFirst().orElseThrow();
         Vec3 at = Vec3.atCenterOf(board.first()).add(Vec3.atLowerCornerOf(board.along().getNormal()).scale(board.columns())).add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(5));
         view(60, at.x, Playground.STAND_Y, at.z, board.facing().getOpposite().toYRot(), -8, false);
         Layout.Plan[] last = {null};
-        press(buttons, "room_sets/new", 5);
+        // Again when it is played: the steps are written down before any of them runs.
+        then(1, player -> set = which);
+        press(buttons, station + "/new", 5);
         for (int i = 0; i < COUNT; i++) {
             int number = i;
             inside("layout " + i);
             then(40, player -> {
-                Layout.Plan plan = Layouts.held(FireworkShed.SET);
+                Layout.Plan plan = Layouts.held(set);
                 KillClaude.LOGGER.info("[selftest] layout {}: {}", plan.seed(), plan.names());
                 check("another layout", last[0] == null || !last[0].names().equals(plan.names()), "number " + plan.seed());
                 last[0] = plan;
@@ -64,20 +82,21 @@ final class SetScripts {
                 Vec3 door = live().site.world(live().site.arrivals.get("in").pos());
                 check("it starts at the door", player.position().closerThan(door, 3), player.position().toString());
             });
-            plug("fuse_room_paper");
-            for (int f = 0; f < FireworkShed.SET.strengths().size(); f++) fight(f);
-            plug("_store");
+            if (set == FireworkShed.SET) plug("fuse_room_paper");
+            else belts("first_belt");
+            for (int f = 0; f < set.strengths().size(); f++) fight(f);
+            if (set == FireworkShed.SET) plug("_store");
             boss();
             then(20, SetScripts::toWool);
-            then(40, player -> click(player, live().site.world(live().site.wools.get(ID))));
+            then(40, player -> click(player, live().site.world(live().site.wools.get(set.id()))));
             // It floats for a while before it is handed over.
             then(100, player -> {});
-            then(5, player -> check("the wool can be taken", player.getInventory().countItem(net.minecraft.world.item.Items.ORANGE_WOOL) == 1, "layout " + Layouts.held(FireworkShed.SET).seed()));
+            then(5, player -> check("the wool can be taken", player.getInventory().countItem(net.minecraft.world.item.Items.ORANGE_WOOL) + player.getInventory().countItem(net.minecraft.world.item.Items.BROWN_WOOL) == 1, "layout " + Layouts.held(set).seed()));
             then(5, player -> sign(player, number == COUNT - 1 ? "Playground" : "New layout"));
         }
         until("the way back", 400, player -> Playground.isPlayground(player.level()) && !RunManager.busy());
         then(40, player -> player.server.tickRateManager().setTickRate(20));
-        press(buttons, "room_sets/round_yard", 5);
+        press(buttons, station + "/" + lastBoss, 5);
         inside("its boss");
         then(60, player -> {
             Vec3 shelf = live().site.world(live().site.arrivals.get("boss").pos());
@@ -88,11 +107,11 @@ final class SetScripts {
     }
 
     private static LiveSite live() {
-        return RunManager.current().sites().stream().filter(s -> s.site.id.equals(ID)).findFirst().orElseThrow();
+        return RunManager.current().sites().stream().filter(s -> s.site.id.equals(set.id())).findFirst().orElseThrow();
     }
 
     private static void inside(String what) {
-        until(what, 1200, player -> player.level().dimension() == KcIds.RUN && RunManager.current() != null && RunManager.current().siteOf(player) != null && RunManager.current().siteOf(player).site.id.equals(ID));
+        until(what, 1200, player -> player.level().dimension() == KcIds.RUN && RunManager.current() != null && RunManager.current().siteOf(player) != null && RunManager.current().siteOf(player).site.id.equals(set.id()));
     }
 
     private static void fight(int index) {
@@ -107,12 +126,19 @@ final class SetScripts {
             }
             if (ticks[0] == 100) {
                 check(fight.id() + " runs", live.fighting(fight.id()), "after five seconds");
-                List<KegEntity> kegs = kegs(live, live.site.world(fight.trigger()).inflate(3));
-                check(fight.id() + " has its kegs", kegs.size() >= 5, kegs.size() + " kegs");
-                kegs.getFirst().light(player, Vec3.ZERO);
+                if (set == FireworkShed.SET) {
+                    List<KegEntity> kegs = kegs(live, live.site.world(fight.trigger()).inflate(3));
+                    check(fight.id() + " has its kegs", kegs.size() >= 5, kegs.size() + " kegs");
+                    kegs.getFirst().light(player, Vec3.ZERO);
+                }
+            }
+            if (set == SandWorks.SET && (ticks[0] == 60 || ticks[0] == 120)) turn(player, fight.id(), live.site.world(fight.trigger()));
+            // Ten seconds of belts by themselves: how many enemies they end is worth knowing.
+            if (set == SandWorks.SET && ticks[0] == 200) {
+                KillClaude.LOGGER.info("[selftest] {}: {} enemies left after ten seconds of belts", fight.id(), live.level.getEntitiesOfClass(KcEnemyEntity.class, live.site.world(fight.trigger()).inflate(12)).size());
             }
             // Long enough to see the fight in the pictures.
-            if (ticks[0] > 160 && ticks[0] % 10 == 0) {
+            if (ticks[0] > (set == SandWorks.SET ? 220 : 160) && ticks[0] % 10 == 0) {
                 for (KcEnemyEntity enemy : live.level.getEntitiesOfClass(KcEnemyEntity.class, live.site.world(fight.trigger()).inflate(12))) hit(player, enemy, 1000);
             }
             if (!live.isCleared(fight.id())) return false;
@@ -166,7 +192,7 @@ final class SetScripts {
             player.setHealth(player.getMaxHealth());
             if (ticks[0]++ == 0) live.run.teleport(player, live.site.world(fight.spawns().getFirst().pos()), 0);
             if (live.isCleared(fight.id())) {
-                check("the boss is beaten", true, "in " + ticks[0] + " ticks, kegs by round " + used[1] + ", " + used[2] + ", " + used[3]);
+                check("the boss is beaten", true, "in " + ticks[0] + " ticks, turns by round " + used[1] + ", " + used[2] + ", " + used[3]);
                 return true;
             }
             BossEntity boss = live.level.getEntitiesOfClass(BossEntity.class, live.site.world(fight.trigger()).inflate(8)).stream().findFirst().orElse(null);
@@ -174,6 +200,10 @@ final class SetScripts {
             PlaygroundSelfTest.look(player, boss.getBoundingBox().getCenter());
             if (boss.isDown()) {
                 if (ticks[0] % 5 == 0) hit(player, boss, 14);
+                return false;
+            }
+            if (boss instanceof CoreDumperEntity) {
+                park(player, live, fight, boss, used);
                 return false;
             }
             // Time to see what it does.
@@ -195,6 +225,59 @@ final class SetScripts {
         });
     }
 
+    /** Stands on a belt until the truck has parked there, steps off, and hits the target, as a player would. */
+    private static void park(ServerPlayer player, LiveSite live, Site.Fight fight, BossEntity boss, int[] used) {
+        AABB room = live.site.world(fight.trigger());
+        if (boss.getEnemyState() != EnemyState.RECOVER) {
+            // The middle of a belt, some way from its press.
+            Vec3 press = presses(live).stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(boss.position()))).orElseThrow();
+            BlockPos start = BlockPos.containing(press.x, press.y - 1.5, press.z);
+            Direction away = live.level.getBlockState(start).getValue(BeltBlock.FACING);
+            Vec3 way = Vec3.atLowerCornerOf(away.getNormal());
+            // Only the way it was built leads off from the press.
+            if (!live.level.getBlockState(BlockPos.containing(Vec3.atCenterOf(start).add(way.scale(10)))).is(Belts.BELT.get())) way = way.scale(-1);
+            Vec3 stand = new Vec3(press.x, press.y - 1, press.z).add(way.scale(11));
+            if (player.position().distanceTo(stand) > 2.5) live.run.teleport(player, stand, player.getYRot());
+            return;
+        }
+        if (BeltBlock.carries(live.level, boss.position()) == Vec3.ZERO) return;
+        Vec3 press = presses(live).stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(boss.position()))).orElseThrow();
+        Vec3 to = press.subtract(boss.position()).multiply(1, 0, 1);
+        if (BeltBlock.carries(live.level, boss.position()).dot(to) < 0) {
+            turn(player, fight.id(), room);
+            used[boss.round()]++;
+            Vec3 side = live.site.world(fight.spawns().getFirst().pos());
+            live.run.teleport(player, side, player.getYRot());
+        }
+    }
+
+    /** The middles of what is under this layout's presses. */
+    private static List<Vec3> presses(LiveSite live) {
+        return ((Layout) live.memory().get("layout")).pressed().stream().map(live.site::world).toList();
+    }
+
+    private static void turn(ServerPlayer player, String room, AABB where) {
+        List<BeltSwitchEntity> targets = player.serverLevel().getEntitiesOfClass(BeltSwitchEntity.class, where.inflate(4));
+        check(room + " has its switches", targets.size() == 2, targets.size() + " of them");
+        if (!targets.isEmpty()) hit(player, targets.getFirst(), 5);
+    }
+
+    /** The first room: the belt runs against you, and after a hit with you. */
+    private static void belts(String room) {
+        int[] ticks = {0};
+        until(room, 400, player -> {
+            LiveSite live = live();
+            player.setHealth(player.getMaxHealth());
+            BeltSwitchEntity target = live.level.getEntitiesOfClass(BeltSwitchEntity.class, player.getBoundingBox().inflate(40)).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+            if (target == null) return false;
+            if (ticks[0]++ == 0) live.run.teleport(player, target.position().add(0, 0.2, 1.5), 0);
+            if (ticks[0] == 30) hit(player, target, 5);
+            if (ticks[0] < 60) return false;
+            check(room + " turns", target.turns() == 1, target.turns() + " turns");
+            return true;
+        });
+    }
+
     /** Where the wheel will be when a keg lit now goes off. */
     private static Vec3 wheelIn(BossEntity wheel, Vec3 centre) {
         Vec3 out = wheel.position().subtract(centre).multiply(1, 0, 1), facing = Vec3.directionFromRotation(0, wheel.getYRot());
@@ -204,8 +287,8 @@ final class SetScripts {
 
     private static void toWool(ServerPlayer player) {
         LiveSite live = live();
-        Site.Stand stand = live.site.stands.get(ID);
-        Vec3 front = Vec3.atBottomCenterOf(live.site.world(live.site.wools.get(ID))).add(Vec3.atLowerCornerOf(stand.front().getNormal()).scale(3));
+        Site.Stand stand = live.site.stands.get(set.id());
+        Vec3 front = Vec3.atBottomCenterOf(live.site.world(live.site.wools.get(set.id()))).add(Vec3.atLowerCornerOf(stand.front().getNormal()).scale(3));
         live.run.teleport(player, front, stand.front().getOpposite().toYRot());
     }
 

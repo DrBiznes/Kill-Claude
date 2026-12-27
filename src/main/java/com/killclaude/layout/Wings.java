@@ -7,6 +7,7 @@ import com.killclaude.rooms.content.onboarding.LineOfSight;
 import com.killclaude.rooms.content.onboarding.LoadTest;
 import com.killclaude.rooms.content.onboarding.MovingParts;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
+import com.killclaude.rooms.content.sets.sand.SandWorks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sets.Layouts;
@@ -52,6 +53,9 @@ public final class Wings {
     }
 
     private static final Map<String, Wing> ALL = new LinkedHashMap<>();
+    /** Started from the playground only, until james has played them and their world has runs. */
+    private static final Map<String, Wing> TRIAL = Map.of(SandWorks.SET.id(), new Wing(SandWorks.SET.id(), () -> Levels.get(SandWorks.SET.id()).join(), EnemyEntities.CORE_DUMPER.id(), Blocks.BROWN_WOOL, 0xB07A4A,
+            SandWorks.SET.says()));
 
     private static void wing(String id, @Nullable Supplier<Site> level, ResourceLocation boss, Block wool, int color, String says) {
         ALL.put(id, new Wing(id, level, boss, wool, color, says));
@@ -80,11 +84,11 @@ public final class Wings {
 
     /** Whether this build still has it: a saved run may be older. */
     public static boolean exists(String id) {
-        return ALL.containsKey(id);
+        return ALL.containsKey(id) || TRIAL.containsKey(id);
     }
 
     public static Wing get(String id) {
-        Wing wing = ALL.get(id);
+        Wing wing = ALL.containsKey(id) ? ALL.get(id) : TRIAL.get(id);
         if (wing == null) throw new IllegalArgumentException("No wing " + id);
         return wing;
     }
