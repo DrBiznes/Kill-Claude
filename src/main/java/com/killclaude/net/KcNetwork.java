@@ -30,7 +30,8 @@ public final class KcNetwork {
     public static volatile BiConsumer<LobbyActionPayload, ServerPlayer> onLobbyAction = (payload, player) -> {};
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
-
+    /** Wired by world.hub.Hub. */
+    public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
     /** Wired by world.hub.study.Study. */
     public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
 
@@ -98,6 +99,9 @@ public final class KcNetwork {
         registrar.playToClient(LobbyPayload.TYPE, LobbyPayload.CODEC, (payload, ctx) -> onLobby.accept(payload));
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);
+        });
+        registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onTravel.accept(payload, player);
         });
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));

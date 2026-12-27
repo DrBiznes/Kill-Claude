@@ -6,6 +6,7 @@ import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.ItemKind;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
 import com.mojang.serialization.Codec;
@@ -235,6 +236,11 @@ public final class SpellItems {
             this.maxCharges = maxCharges;
         }
 
+        @Override
+        public ItemKind kind() {
+            return ItemKind.UTILITY;
+        }
+
         public int maxCharges() {
             return maxCharges;
         }
@@ -318,31 +324,21 @@ public final class SpellItems {
 
     // --- Scrolls --------------------------------------------------------------------------------
 
-    public enum Scroll { INTERRUPT, PULSE, BLINK, SNAPSHOT }
-
-    /** Single use, stacks to 16. */
+    /** The Scroll of Interrupt, the only one there is (COMBAT §2.6). Single use, stacks to 16. */
     public static class ScrollItem extends ActionItem {
-        private final Scroll scroll;
-
-        public ScrollItem(Properties properties, Scroll scroll) {
+        public ScrollItem(Properties properties) {
             super(properties);
-            this.scroll = scroll;
+        }
+
+        @Override
+        public ItemKind kind() {
+            return ItemKind.CONSUMABLE;
         }
 
         @Override
         public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
             if (secondary || !ready(player) || stack.isEmpty()) return;
-            switch (scroll) {
-                case INTERRUPT -> Spells.interrupt(player);
-                case PULSE -> Spells.pulse(player);
-                case BLINK -> {
-                    if (!Spells.blink(player)) {
-                        KitFx.sound(player, SoundEvents.DISPENSER_FAIL, 0.6f, 1.4f);
-                        return; // no room: the scroll isn't used up
-                    }
-                }
-                case SNAPSHOT -> Spells.snapshot(player);
-            }
+            Spells.interrupt(player);
             player.getCooldowns().addCooldown(this, SpellTuning.SCROLL_COOLDOWN);
             player.swing(InteractionHand.MAIN_HAND, true);
             KitFx.sound(player, SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.2f);

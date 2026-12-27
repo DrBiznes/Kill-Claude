@@ -197,6 +197,11 @@ public abstract class BossEntity extends KcEnemyEntity {
         return "hint" + round();
     }
 
+    /** Ticks into a round before that is said for the first time. */
+    public int firstHintAfter() {
+        return 500;
+    }
+
     private void burst() {
         this.entityData.set(DATA_LOST, this.round);
         if (!(level() instanceof ServerLevel server)) return;

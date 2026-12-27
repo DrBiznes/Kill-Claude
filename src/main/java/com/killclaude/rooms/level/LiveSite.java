@@ -329,9 +329,15 @@ public final class LiveSite {
     public void label(String id, Component text, int color, Vec3 at) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:text_display");
-        tag.putString("text", Component.Serializer.toJson(text.copy().withStyle(s -> s.withColor(color).withBold(true)), level.registryAccess()));
+        tag.putString("text", Component.Serializer.toJson(text.copy().withStyle(s -> s.withColor(color)), level.registryAccess()));
         tag.putString("billboard", "center");
         tag.putString("alignment", "center");
+        // The box of our own floating text (rooms/text): slate, a little see-through, and readable in the dark.
+        tag.putInt("background", 0xEB1F1E1D);
+        CompoundTag light = new CompoundTag();
+        light.putInt("sky", 15);
+        light.putInt("block", 15);
+        tag.put("brightness", light);
         tag.putFloat("view_range", 3f);
         spawnDisplay(tag, "kc_label_" + id, at);
     }

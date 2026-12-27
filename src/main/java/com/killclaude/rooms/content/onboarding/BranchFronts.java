@@ -94,21 +94,11 @@ final class BranchFronts {
         site.labels.put("gate_" + id, new Vec3(x + 0.5 + faces.getStepX() * 1.6, f + 5.6, z + 0.5 + faces.getStepZ() * 1.6));
     }
 
-    /** Claude's own cheerful sign on a board by the path, with a work order nailed over the end of it. */
+    /** Claude's own cheerful words by the path. What was done to the place since is on the work order at the renovation. */
     private void notice(int x, int f, int z, Direction faces, String id) {
+        s.note(x, f, z, "killclaude.sign.front_" + id, 4);
         Direction right = faces.getCounterClockWise();
-        int rx = right.getStepX(), rz = right.getStepZ();
-        for (int w = -2; w <= 2; w++) {
-            int px = x + rx * w, pz = z + rz * w;
-            boolean post = Math.abs(w) == 2;
-            s.set(px, f, pz, post ? s.look.foot : Sculpt.AIR);
-            for (int h = 1; h <= 3; h++) s.set(px, f + h, pz, post ? s.look.shaft : w == 1 ? Blocks.GRAY_CONCRETE.defaultBlockState() : Blocks.BIRCH_PLANKS.defaultBlockState());
-            s.set(px, f + 4, pz, slab(s.look.slab, false));
-        }
-        int fx = faces.getStepX(), fz = faces.getStepZ();
-        s.wallSign(x + fx, f + 2, z + fz, faces, "killclaude.sign.front_" + id, 4);
-        s.wallSign(x + rx + fx, f + 2, z + rz + fz, faces, "killclaude.sign.order_front_" + id, 4);
-        s.set(x - rx * 3, f, z - rz * 3, Blocks.OXEYE_DAISY);
+        s.set(x - right.getStepX() * 3, f, z - right.getStepZ() * 3, Blocks.OXEYE_DAISY);
     }
 
     /** Paving on the ground that is there, a little uneven at the edges. */
@@ -778,6 +768,8 @@ final class BranchFronts {
         booth(84, f, z + 8);
         carousel(91, f, -12);
         Props.renovation(s, 83, f, z + 12, Direction.WEST, "killclaude.sign.order_drop");
+        // Its scaffold stands free here, with nothing to lean on, and comes down during a run.
+        s.box(83, f, z + 15, 83, f + 3, z + 15, Blocks.AIR);
         notice(ax + 1, f, z - 15 + 24 + 6, Direction.WEST, "drop_tower");
     }
 

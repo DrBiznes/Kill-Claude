@@ -84,8 +84,14 @@ public final class Site {
      * @param onEnter before it is added to the world: what it needs to know of the room
      * @param onRound a round was lost, from 1. The last one is the fight's {@code onClear}
      * @param ready   what a player must hold to fight it, for practice
+     * @param crowd   who joins it, round by round, for one player. A round without a list gets Tokens, or Cursors where there is no floor
      */
-    public record Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready) {}
+    public record Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready,
+            List<List<ResourceLocation>> crowd) {
+        public Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready) {
+            this(entity, at, onEnter, onRound, ready, List.of());
+        }
+    }
 
     /** Cells that fill with {@code closed} when shut and empty when open. */
     public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
@@ -360,8 +366,9 @@ public final class Site {
      *
      * @param id   its name is {@code killclaude.hub.place.<id>}
      * @param icon stands for it on the bar and the map
+     * @param way  about where you arrive when you click it on the map
      */
-    public record Place(String id, Vec3 pos, net.minecraft.world.item.Item icon) {}
+    public record Place(String id, Vec3 pos, net.minecraft.world.item.Item icon, Vec3 way) {}
 
     /** The first one is always on the bar, the others while they are among the nearest. */
     public final List<Place> places = new ArrayList<>();
@@ -410,8 +417,24 @@ public final class Site {
 
     /** @param y feet, in level coordinates */
     public Site place(String id, double x, double y, double z, net.minecraft.world.item.Item icon) {
-        places.add(new Place(id, new Vec3(x, y, z), icon));
+        return place(id, new Vec3(x, y, z), icon, new Vec3(x, y, z));
+    }
+
+    /** With somewhere else to arrive: in front of the door, not in the middle of the house. */
+    public Site place(String id, Vec3 pos, net.minecraft.world.item.Item icon, Vec3 way) {
+        places.add(new Place(id, pos, icon, way));
         return this;
+    }
+
+    /** The nearest feet position with solid ground and room for a body, or null. Level coordinates, and as the level was built. */
+    public @Nullable BlockPos standNear(Vec3 at) {
+        BlockPos from = BlockPos.containing(at), best = null;
+        for (BlockPos pos : BlockPos.betweenClosed(from.offset(-5, -3, -5), from.offset(5, 3, 5))) {
+            int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+            if (!volume.isFull(x, y - 1, z) || !volume.isAir(x, y, z) || !volume.isAir(x, y + 1, z)) continue;
+            if (best == null || pos.distToCenterSqr(at) < best.distToCenterSqr(at)) best = pos.immutable();
+        }
+        return best;
     }
 
     /** All of it, in world coordinates. */

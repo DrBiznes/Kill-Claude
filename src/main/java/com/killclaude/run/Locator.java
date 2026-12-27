@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Feeds the locator bar (HUD_AND_UI §2a). In a run it shows each player their own next goals ({@link Run#goals})
- * and the teammates in the same part of the layer. The playground puts marks here by hand. Sent to each player in a combat zone every
+ * and the teammates, or the way to them when they are in another part of the layer. The playground puts marks here by hand. Sent to each player in a combat zone every
  * {@link #INTERVAL} ticks while there is something to show. Server thread only.
  */
 public final class Locator {
@@ -111,15 +111,20 @@ public final class Locator {
         }
     }
 
-    private static List<LocatorPayload.Entry> entriesFor(ServerPlayer viewer) {
+    /** What a player's bar and maps show now. */
+    public static List<LocatorPayload.Entry> entriesFor(ServerPlayer viewer) {
         ServerLevel level = viewer.serverLevel();
         List<LocatorPayload.Entry> out = new ArrayList<>();
         Run run = RunManager.current();
         if (run != null && !run.has(viewer)) run = null;
         for (ServerPlayer other : level.players()) {
             if (other == viewer || other.isSpectator()) continue;
-            // In another branch: that is another place, not a direction.
-            if (run != null && run.siteOf(other) != run.siteOf(viewer)) continue;
+            if (run != null && run.siteOf(other) != run.siteOf(viewer)) {
+                // In another branch: that is another place, so it is the way there that is shown.
+                Vec3 way = run.wayTo(viewer, other);
+                if (way != null) out.add(new LocatorPayload.Entry(Kind.TEAMMATE.ordinal(), LocatorPayload.FLAG_AWAY, way.x, way.y, way.z, other.getUUID(), run.whereabouts(other), 0xFFFFFF));
+                continue;
+            }
             out.add(new LocatorPayload.Entry(Kind.TEAMMATE.ordinal(), 0, other.getX(), other.getY(), other.getZ(), other.getUUID(), null, 0xFFFFFF));
         }
         List<LocatorPayload.Entry> objectives = new ArrayList<>();
