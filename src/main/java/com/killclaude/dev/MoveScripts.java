@@ -10,7 +10,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.KitRegistry;
-import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.items.Passive;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundCommands;
 import com.killclaude.playground.Yards;
@@ -45,7 +45,7 @@ final class MoveScripts {
         press(buttons, "player/clear_inv", 5);
         // {what the robot does, Tail Calls, moves}
         String[][] tries = {{"single", "0", ""}, {"double", "0", ""}, {"chain", "0", ""}, {"chain", "1", ""}, {"chain", "3", ""}, {"chain", "64", ""}, {"early", "1", ""}, {"back", "0", ""},
-                {"single", "0", "leap"}, {"double", "0", "leap"}, {"late", "0", "leap"}, {"late", "1", "leap"}, {"double", "64", "leap"},
+                {"single", "0", "leap"}, {"double", "0", "leap"}, {"late", "0", "leap"}, {"late", "1", "leap"}, {"double", "64", "leap"}, {"double", "0", "leap*64"}, {"late", "0", "leap*64"},
                 {"slamfar", "0", "slam"}, {"slamfar", "64", "slam"}};
         for (String[] t : tries) {
             then(15, player -> {
@@ -98,11 +98,10 @@ final class MoveScripts {
     static void setUp(ServerPlayer player, String[] how) {
         player.setGameMode(GameType.ADVENTURE);
         player.getFoodData().setFoodLevel(20); // a hungry robot cannot sprint
-        PlaygroundCommands.setTailCalls(player, Integer.parseInt(how[1]));
-        for (Move move : Move.values()) {
-            if (how[2].equals(move.id())) MoveServer.grant(player, move);
-            else MoveServer.revoke(player, move);
-        }
+        PlaygroundCommands.carry(player, Passive.TAIL_CALL, Integer.parseInt(how[1]));
+        // "leap" is one copy of what gives it, "leap*64" a stack.
+        String[] move = how[2].split("\\*");
+        for (Move m : Move.values()) PlaygroundCommands.carry(player, Passive.of(m), !move[0].equals(m.id()) ? 0 : move.length > 1 ? Integer.parseInt(move[1]) : 1);
         KillClaude.LOGGER.info("[selftest] -- {} with {} Tail Calls {}", how[0], how[1], how[2]);
     }
 }

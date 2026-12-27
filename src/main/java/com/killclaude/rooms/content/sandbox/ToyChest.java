@@ -101,8 +101,9 @@ public final class ToyChest {
             live.show("tool", new ItemStack(PhysicsModule.TOOL_USE.get()), new Vec3(-3.5, 3.1, 6.5));
         });
         site.interacts.add(new Site.Interact("tool", BUTTON, (live, player) -> take(live)));
-        // Someone who joined late.
+        // Someone who joined late, and whoever starts at the last room.
         site.sensors.add(new Site.Sensor("tool_again", box(-6, 1, 20, 6, 5, 25), true, 1e9, ToyChest::take, null));
+        site.sensors.add(new Site.Sensor("tool_porch", box(-8, HIGH, 218, 8, HIGH + 5, 230), true, 1e9, ToyChest::take, null));
     }
 
     private static void take(LiveSite live) {

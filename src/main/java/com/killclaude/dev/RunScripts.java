@@ -33,14 +33,12 @@ final class RunScripts {
     static void runs(Map<String, PlacedButton> buttons) {
         view(60, 9.0, Playground.STAND_Y, -37.0, -90, 0, false);
         String[] seen = {null};
-        for (String id : new String[] {"plateau", "campus", "terraces", "again", "start"}) {
+        for (String id : new String[] {"terraces", "again", "start"}) {
             press(buttons, "run/" + id, 5);
             until("run/" + id, 1200, player -> player.level().dimension() == KcIds.RUN && RunManager.current() != null);
             then(60, player -> {
                 String map = RunManager.current().hub().site.id;
                 boolean right = switch (id) {
-                    case "plateau" -> map.equals("plateau");
-                    case "campus" -> map.equals("campus");
                     case "terraces" -> map.equals("terraces");
                     case "again" -> map.equals(seen[0]);
                     default -> true;

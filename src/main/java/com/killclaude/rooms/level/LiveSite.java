@@ -203,7 +203,7 @@ public final class LiveSite {
     }
 
     /** Whether a fight is going on in one of these boxes. Level coordinates. */
-    boolean fightingIn(List<AABB> boxes) {
+    public boolean fightingIn(List<AABB> boxes) {
         return fights.inside(boxes);
     }
 

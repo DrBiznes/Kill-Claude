@@ -125,6 +125,8 @@ public final class PlaygroundSelfTest {
             Map.entry("miniatures", MiniatureScript::miniatures),
             // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
             Map.entry("people", HubPeopleScript::people),
+            // The music board: every moment's song, a boss's rounds, a small fight, and the jukebox by hand.
+            Map.entry("music", MusicScript::music),
             // Who lives in the Old Town, the stall, the bridge, the mine and on the jetty.
             Map.entry("old_town", HubPeopleScript::oldTown),
             // The board OLD TOWN: each button leads to its own place in the hub.
@@ -268,7 +270,7 @@ public final class PlaygroundSelfTest {
 
         // Moves console and course, then the locator console, from the hub's north edge looking north.
         view(30, 0.0, Playground.STAND_Y, -49.0, 180, 15, false);
-        for (String id : new String[] {"wall_kick", "slam", "leap", "none", "all", "air_jump", "tail_call", "course"}) {
+        for (String id : new String[] {"wall_kick", "slam", "leap", "lend", "none", "all", "air_jump", "tail_call", "course"}) {
             press(buttons, "moves/" + id, 15);
         }
         then(5, player -> {
