@@ -1,7 +1,7 @@
 {
   "killclaude.temperature": "Temperature %s, %s",
   "killclaude.temperature.button": "%s %s",
-  "killclaude.temperature.pick": "Temperature: how hard the run gets",
+  "killclaude.temperature.pick": "Temperature",
   "killclaude.temperature.cool": "Easy",
   "killclaude.temperature.warm": "Normal",
   "killclaude.temperature.hot": "Hard",

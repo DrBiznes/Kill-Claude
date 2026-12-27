@@ -26,7 +26,8 @@ Decisions:
   their friends arrive.
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
 - **Chat stays usable** (T), and Escape opens the pause menu.
-- **Someone who came in by Play** can still invite: the pause menu has **Invite friends** in the top right corner.
+- **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Start, but nothing opens to others and no address shows (`Home.Door.SOLO`).
+- **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends** in the top right corner.
 
 ### Losing the connection in the middle of a run
 

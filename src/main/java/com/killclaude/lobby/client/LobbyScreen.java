@@ -46,8 +46,8 @@ final class LobbyScreen extends Screen {
         int y = itemsY();
         for (int i = 0; i < all.length; i++) addRenderableWidget(new ItemsButton(all[i], left + i * (each + GAP), y, each));
         Temperature[] levels = Temperature.values();
-        int row = (width - (levels.length * (LEVEL_WIDTH + GAP) - GAP)) / 2;
-        for (int i = 0; i < levels.length; i++) addRenderableWidget(new LevelButton(levels[i], row + i * (LEVEL_WIDTH + GAP), levelsY()));
+        // The corner, because the cards under the players' feet need the middle.
+        for (int i = 0; i < levels.length; i++) addRenderableWidget(new LevelButton(levels[i], MARGIN, MARGIN + HEADING + i * (ROW + GAP)));
         go = addRenderableWidget(Button.builder(Component.empty(), b -> pressGo()).bounds((width - GO_WIDTH) / 2, y + ROW + GAP, GO_WIDTH, ROW).build());
         invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(width - MARGIN - INVITE_WIDTH, MARGIN + 20, INVITE_WIDTH, ROW).build());
         refresh();
@@ -55,10 +55,6 @@ final class LobbyScreen extends Screen {
 
     private int itemsY() {
         return height - MARGIN - 2 * ROW - GAP;
-    }
-
-    private int levelsY() {
-        return itemsY() - HEADING - ROW - GAP;
     }
 
     @Override
@@ -78,7 +74,7 @@ final class LobbyScreen extends Screen {
         } else {
             go.setMessage(Component.translatable(me.ready() ? "killclaude.lobby.button.not_ready" : "killclaude.lobby.button.ready"));
         }
-        invite.visible = InviteLink.canHost() && InviteLink.state() != InviteLink.State.OPENING;
+        invite.visible = LobbyClient.inviting() && InviteLink.state() != InviteLink.State.OPENING;
         invite.setMessage(Component.translatable("killclaude.lobby.invite." + switch (InviteLink.state()) {
             case OPEN -> copied > 0 ? "copied" : "copy";
             case FAILED -> "retry";
@@ -116,17 +112,17 @@ final class LobbyScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         List<LobbyPayload.Member> members = LobbyClient.members();
         for (int i = 0; i < members.size(); i++) card(graphics, members.get(i), LobbyStage.spot(i, members.size()));
-        heading(graphics, "killclaude.lobby.pick", itemsY());
-        heading(graphics, "killclaude.temperature.pick", levelsY());
-        if (InviteLink.canHost()) address(graphics);
+        heading(graphics, "killclaude.lobby.pick", width / 2, itemsY());
+        heading(graphics, "killclaude.temperature.pick", MARGIN + LEVEL_WIDTH / 2, MARGIN + HEADING);
+        if (LobbyClient.inviting()) address(graphics);
     }
 
-    /** What the row of buttons under it is for. */
-    private void heading(GuiGraphics graphics, String key, int row) {
+    /** What the buttons under it are for. */
+    private void heading(GuiGraphics graphics, String key, int middle, int below) {
         Component text = Component.translatable(key);
         int w = font.width(text) + 12;
-        Ui.panel(graphics, (width - w) / 2, row - HEADING, w, 14, Ui.SLATE_3);
-        graphics.drawCenteredString(font, text, width / 2, row - HEADING + 3, Ui.IVORY);
+        Ui.panel(graphics, middle - w / 2, below - HEADING, w, 14, Ui.SLATE_3);
+        graphics.drawCenteredString(font, text, middle, below - HEADING + 3, Ui.IVORY);
     }
 
     private void address(GuiGraphics graphics) {

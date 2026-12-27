@@ -163,6 +163,7 @@ Point at an item, and the part of a stat it gives turns clay. The recipe book an
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
 Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
+The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, across from the invite address: under the players there is only room for the cards and the starting items.
 - **Card** under each player: face, name, starting items. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
 - **Starting items:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
@@ -252,7 +253,7 @@ does is in GAME_DESIGN §2.1.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
-- **Continue** stands beside Play when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
+- **Continue** stands beside Singleplayer when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
   statistics or Open to LAN.
 - Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from
