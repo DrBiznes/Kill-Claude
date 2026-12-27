@@ -1,5 +1,6 @@
 package com.killclaude.playground.stations;
 
+import com.killclaude.ai.Act;
 import com.killclaude.ai.Ask;
 import com.killclaude.ai.Brain;
 import com.killclaude.ai.Chaos;
@@ -36,6 +37,7 @@ public final class ClaudeStation extends BasicStation {
                     Directors.Mode[] all = Directors.Mode.values();
                     Directors.mode(all[(Directors.mode().ordinal() + 1) % all.length]);
                 }),
+                StationButton.toggle("layer", "How hacked", () -> "as on layer " + Directors.layer(), player -> Directors.nextLayer()),
                 StationButton.action("run", "Run with him", "cards: preview", ClaudeStation::run),
                 StationButton.action("page", "What he saw", "last run", ClaudeStation::lastPage),
                 StationButton.action("sample", "Ask him", "a made-up run", player -> sample(player, new StandIn())),
@@ -57,7 +59,10 @@ public final class ClaudeStation extends BasicStation {
     }
 
     private static void sample(ServerPlayer player, Brain brain) {
-        Situation example = Directors.example(new Random().nextInt(1_000_000));
+        Random random = new Random();
+        Act.Voice voice = Act.of(Directors.layer()).voice(random.nextInt(2));
+        Situation example = Directors.example(random.nextInt(1_000_000), Directors.layer(), voice);
+        show(player, List.of("WHO " + Act.of(Directors.layer()).persona(voice)));
         show(player, example.lines(Ask.PLAN));
         // Asked for its words only: chaos may also throw or never answer, and that is for the tests.
         var raw = brain instanceof Chaos chaos ? chaos.nonsense(example, Ask.PLAN) : brain.decide(example, Ask.PLAN).join();

@@ -236,7 +236,7 @@ public final class Watcher {
         return out;
     }
 
-    Situation situation(Purse purse, List<Legal> legal, String note) {
+    Situation situation(int layer, Act.Voice voice, Purse purse, List<Legal> legal, String note) {
         List<Situation.Person> people = new ArrayList<>();
         for (ServerPlayer player : run.party()) {
             Seen seen = players.get(player.getUUID());
@@ -245,7 +245,7 @@ public final class Watcher {
         List<String> open = new ArrayList<>(), done = new ArrayList<>();
         for (String wing : run.dealt().values()) (run.woolTaken(wing) ? done : open).add(wing);
         List<String> lately = lately();
-        return new Situation(1, run.map(), run.seed(), run.ticks() / 20, run.difficulty(), run.woolsPlaced(), bellReady(), List.copyOf(open), List.copyOf(done),
+        return new Situation(layer, voice, run.map(), run.seed(), run.ticks() / 20, run.difficulty(), run.woolsPlaced(), bellReady(), List.copyOf(open), List.copyOf(done),
                 List.copyOf(people), lately, purse.hand, purse.left(), purse.inPlay(), List.copyOf(legal), note);
     }
 

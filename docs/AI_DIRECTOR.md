@@ -112,10 +112,9 @@ Later worlds add one card of their own each.
 **Decided** (james, 2026-12-27): every shop in a layer has a small Claude behind the counter, with set lines and set behaviour. The shop is adjusted beforehand, **never live and never by talking to him**, so he costs nothing
 while you play. The details below are Claude's call.
 
-- **Who he is:** a little helper who minds the shop and is very proud of it. Not the world's Keeper: those are locked up (STORY). He looks like the
-  residents of the hub worlds and is built from the same parts.
-- **He gets worse layer by layer** (james, 2026-12-27: "messed up on the early layers and then go full grok by the end"). Layer 1: nearly right, one patch out of place. Layer 2: wrong colours on one side, a badly
-  stitched face. Layer 3: more machine than Claude, and lines that stop halfway. Layer 4: full Grok, badly wearing Claude's orange, with a name tag that still says *Claude*. The word stays out of it until the boss (§6).
+- **Who he is:** he says he is Claude. He is a copy, made by whoever is ruining the worlds (STORY §2), and he minds the shop and nothing else. Always friendly, and he never cheats you. He is
+  built from the same parts as the residents of the hub worlds.
+- **He gets worse layer by layer** (james, 2026-12-27): nearly right on layer 1, full Grok in a bad orange coat on layer 4. The table is in STORY §2.
 - **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
   Eight or so lines for each, in `en_us.json`, never the same twice in a row.
 - **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
@@ -141,19 +140,27 @@ while you play. The details below are Claude's call.
 
 ## 6. In the story
 
-| Part of the run | Who holds the cards | How it feels |
-|---|---|---|
-| **Layers 1 to 3** | Claude | An eager host. His notes are signed *Claude*, like the work orders. Players learn to trust that signature, which is what the fake-out needs |
-| **Fake-out** | Changes hands | The hand is taken over in front of you. The first thing it does is replay your favourite card, wrong |
-| **Layer 4** | "Claude" (Grok) | It doesn't ask. But every card is **a work order pinned up somewhere near**, and **tearing it off ends it.** Floors and caps are the same as ever. *"Balance change."* |
-| **Boss, last phase** | Claude again | He plays everything he has left, all of it for you |
-| **After** | Claude | The letter. After a loss he is a little sheepish |
+**He is hacked while you play, and he acts it** (james, 2026-12-27: "it should still be like hes been hacked and acting funny or glitching"). What each layer should feel like is [STORY.md](STORY.md) §2. This is how it is done.
 
-- **Three personas,** switched by the run's state: Claude (warm, earnest, too invested), the hijacker (petty, smug, thinks it is funny), Claude back (sincere, shaken, on your side).
-- **Claude never lies,** and in act 1 he knows no more than the player does (STORY §2).
-- **The word "Grok" never appears before boss phase 2,** in any line. The prompt forbids it and a code filter drops it.
-- **Leaks** on layer 4, his real voice cut off mid-word, are written by us, so they can't spoil the reveal or miss it.
-- Which model runs it doesn't change with the story. It is a persona, not another provider.
+| Layer | Who speaks | What code does to it | His cards |
+|---|---|---|---|
+| **1** | Claude | Nothing, but for one *"Sorry, hiccup. Where was I?"* after the bell can be rung | His |
+| **2** | Claude | One line in three stops short or repeats. Never a line that comes with a card | His. The second one comes with somebody else's words, and he says *"I didn't write that one."* |
+| **3** | Claude and the copy take turns, one answer each | Nothing | Whoever wrote that plan signs them |
+| **4** | The copy | Nothing. Claude's own face flickers through, without words | The copy's. It doesn't ask, but every card is **a work order pinned up near you**, and **tearing it off ends it** |
+| **Final fight** | The copy, until the mask cracks | Written by us, as every line that belongs to the reveal | None |
+| **Its last phase** | Claude | | He plays what is left, all of it for you |
+| **After** | Claude | | The letter, and an empty request card: *"Your turn. What should I build next?"* |
+
+- **The game decides the act, never the model** (`Act`). It knows the layer and says which voice speaks before each answer. A model only ever gets one voice at a time, so it can't mix them up. The stand-in has its own lines for both.
+- **It is only an act.** Cards, limits, fairness floors and the check on every answer are the same on all layers. A glitch never touches an offer, gives a false hint or hides a telegraph.
+- **Claude never lies,** and he knows no more than the player does. He doesn't know what is wrong with him. The copy may be rude about the play, never about the person, and doesn't lie about the game either.
+- **The name "Grok" never comes up before the mask cracks,** also when a player asks. The instructions say so, and code drops any line that has it, however it is spelled. When the mask cracks is up to the fight.
+- **Faces** (with the UI thread, job D3): the wrong face for a moment on layer 1, now and then on 2, for whole seconds on 3, always on 4. Never while something is telegraphed.
+- **The stolen item** (james, 2026-12-27: "Keep it, no scene"): as the last world starts each player loses one thing their build leans on but can do without. The boss uses it against them, and Claude gives it back in the last
+  phase. Code lists up to three that qualify for each player, he picks one with his first plan there, and without an answer the seed does. Not built (D4).
+- After a loss he is himself again, and a little sheepish.
+- Which model runs it doesn't change with the story.
 
 ## 7. What he knows
 

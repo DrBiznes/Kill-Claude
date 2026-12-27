@@ -32,6 +32,8 @@ public final class Directors {
     }
 
     private static Mode mode = start(System.getProperty("killclaude.dev.director", ""));
+    /** Whose act he plays, while there is only one layer to play it on. */
+    private static int layer = Math.clamp(Integer.getInteger("killclaude.dev.director.layer", 1), 1, Act.values().length);
     private static @Nullable Run run;
     private static @Nullable Director director;
 
@@ -63,7 +65,7 @@ public final class Directors {
                     case OFF -> null;
                     case STAND_IN -> new StandIn();
                     case CHAOS -> new Chaos(now.seed());
-                });
+                }, layer);
             }
         }
         if (run != null && director != null) director.tick();
@@ -86,13 +88,22 @@ public final class Directors {
         mode = next;
     }
 
+    /** Counts from the next run on. */
+    public static void nextLayer() {
+        layer = layer % Act.values().length + 1;
+    }
+
+    public static int layer() {
+        return layer;
+    }
+
     /** The director of this run or the last one, or null. */
     public static @Nullable Director last() {
         return director;
     }
 
     /** A made-up moment, to try a brain on without playing. */
-    public static Situation example(long seed) {
+    public static Situation example(long seed, int layer, Act.Voice voice) {
         Situation.Person one = new Situation.Person("P1", "Alex", 14, 20, 38, List.of("Hot Path", "Blade"), List.of("Air Gap x2", "Headroom"), "70% shots, mostly in the air",
                 List.of(), 0, false, Watcher.MAIN_AREA);
         Situation.Person two = new Situation.Person("P2", "Sam", 6, 20, 12, List.of("Spark Wand", "Frost Wand"), List.of("Warm Cache"), "", List.of("health"), 1, false, Watcher.MAIN_AREA);
@@ -103,7 +114,7 @@ public final class Directors {
                 new Legal(Card.DELIVERY, "health", "P2", true, 0, "Something that heals."),
                 new Legal(Card.RIVAL, "token", Legal.ALL, true, 0, "An elite token with a name joins the next fight and pays double."),
                 new Legal(Card.SWAP, "warm_cache_for_stack_trace", "P2", true, 0, "One Warm Cache for Stack Trace, both common."));
-        return new Situation(1, "terraces", seed, 700, 1.3, 1, false, List.of("drop_tower", "load_test"), List.of("greenhouse"), List.of(one, two),
+        return new Situation(layer, voice, "terraces", seed, 700, 1.3, 1, false, List.of("drop_tower", "load_test"), List.of("greenhouse"), List.of(one, two),
                 List.of("P2 went down in greenhouse", "the fight was won (the boss) in greenhouse", "the wool was taken in greenhouse"),
                 List.of(Card.DARE, Card.SWAP, Card.DELIVERY, Card.RIVAL), 3, "", legal, "");
     }

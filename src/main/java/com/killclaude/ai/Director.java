@@ -34,12 +34,16 @@ public final class Director {
     private static final int REPLAN = 4 * 60 * 20, QUIET = 40 * 20;
     /** An event is an opening for this long: they may still be in the air when it happens. */
     private static final int FRESH = 10 * 20;
+    private static final int HICCUP = 6 * 20;
     private static final double NEAR = 8;
 
     private record Pending(Ask ask, Situation situation, CompletableFuture<Decision> answer, long started, boolean fallback) {}
 
     public final Watcher watcher;
     private final Run run;
+    private final int layer;
+    private final Act act;
+    private final java.util.Random slips;
     private final Brain brain;
     private final Brain standIn = new StandIn();
     private final Purse purse;
@@ -48,16 +52,22 @@ public final class Director {
     private Decision plan = Decision.NOTHING;
     private String note = "";
     private @Nullable Pending planning, talking;
-    private int plannedAt, lastLine = -LINE_GAP, talks, failures, played;
+    private int plannedAt, lastLine = -LINE_GAP, talks, failures, played, asked, hiccup;
     private long restUntil;
     private boolean resting;
     private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
     private final Map<String, Integer> spoke = new HashMap<>();
     private List<String> lastPage = List.of();
 
-    /** @param brain null to only watch */
-    Director(Run run, @Nullable Brain brain) {
+    /**
+     * @param brain null to only watch
+     * @param layer whose act he plays
+     */
+    Director(Run run, @Nullable Brain brain, int layer) {
         this.run = run;
+        this.layer = layer;
+        this.act = Act.of(layer);
+        this.slips = new java.util.Random(run.seed() ^ 0x511B5L);
         this.watcher = new Watcher(run);
         this.brain = brain;
         this.purse = new Purse(run.seed());
@@ -73,7 +83,7 @@ public final class Director {
 
     /** What he would read now. */
     public Situation situation() {
-        return watcher.situation(purse, Moves.find(watcher, purse), note);
+        return watcher.situation(layer, act.voice(asked), purse, Moves.find(watcher, purse), note);
     }
 
     /** The last page he was asked with and what came of it, or empty. */
@@ -104,8 +114,14 @@ public final class Director {
             }
             ask |= happening.kind() == Happening.Kind.WOOL || happening.kind() == Happening.Kind.BELL;
             react(happening);
+            // Layer 1: the only sign that anything is wrong with him.
+            if (happening.kind() == Happening.Kind.BELL && act == Act.HIMSELF) hiccup = now + HICCUP;
         }
         if (run.outcome() != null) return;
+        if (hiccup > 0 && now >= hiccup) {
+            hiccup = 0;
+            if (!run.finaleStarted()) written(Act.Voice.CLAUDE, "hiccup");
+        }
         ask |= now - plannedAt >= REPLAN && !watcher.fighting() && everyoneOutside();
         if (ask && !run.finaleStarted()) {
             plannedAt = Math.max(1, now);
@@ -149,6 +165,8 @@ public final class Director {
 
     private Pending ask(Ask ask, Brain who) {
         Situation situation = situation();
+        // The stand-in jumping in for a failed answer is still the same turn.
+        if (who != standIn || resting) asked++;
         CompletableFuture<Decision> answer;
         try {
             answer = who.decide(situation, ask);
@@ -238,7 +256,7 @@ public final class Director {
             if (other.decision().reply() != null) say(other.decision().reply().text());
             return;
         }
-        if (d.reply() != null) say(d.reply().text());
+        if (d.reply() != null) say(act.slip(d.reply().text(), slips));
     }
 
     /** The line he prepared for this, if it is time for one. Each is used once. */
@@ -250,7 +268,13 @@ public final class Director {
         List<Decision.Line> rest = new ArrayList<>(plan.lines());
         rest.remove(line);
         plan = new Decision(plan.note(), plan.plays(), List.copyOf(rest), null);
-        say(line.text());
+        say(act.slip(line.text(), slips));
+    }
+
+    /** One of our own lines. */
+    private void written(Act.Voice voice, String key) {
+        String line = StandIn.say(voice, key, "", slips);
+        if (line != null) say(line);
     }
 
     private void say(String text) {
@@ -312,13 +336,16 @@ public final class Director {
         Legal legal = Referee.still(play, Moves.find(watcher, purse));
         if (legal == null) return false;
         purse.play(legal, run.ticks());
-        played++;
+        boolean strange = act.strange(played++);
         List<Decision.Play> rest = new ArrayList<>(plan.plays());
         rest.remove(play);
         plan = new Decision(plan.note(), List.copyOf(rest), plan.lines(), null);
         write("played", legal.card().id() + " " + legal.option() + " " + legal.who());
-        say(play.line());
-        String who = legal.who().equals(Legal.ALL) ? "" : watcher.name(legal.who()) + ": ";
+        String name = legal.who().equals(Legal.ALL) ? "" : watcher.name(legal.who());
+        String other = strange ? StandIn.say(Act.Voice.COPY, "card." + legal.card().id(), name.isEmpty() ? "everybody" : name, slips) : null;
+        say(other == null ? play.line() : other);
+        if (other != null) written(Act.Voice.CLAUDE, "not_mine");
+        String who = name.isEmpty() ? "" : name + ": ";
         Component preview = Component.translatable("killclaude.director.preview", Component.translatable("killclaude.director.card." + legal.card().id()), who + legal.says())
                 .withStyle(ChatFormatting.GRAY);
         run.party().forEach(p -> p.sendSystemMessage(preview));

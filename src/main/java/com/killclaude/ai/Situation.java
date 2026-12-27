@@ -8,12 +8,13 @@ import java.util.Locale;
 /**
  * One moment of a run, as he sees it. Holds nothing that can change or that belongs to the server thread.
  *
+ * @param voice who speaks in the answer. Code says so; it is not up to the model
  * @param done   branches whose wool was taken; the others on offer are {@code open}
  * @param lately the last happenings, newest last
  * @param inPlay the card on the table, or empty
  * @param note   what he wrote to himself last time
  */
-public record Situation(int layer, String map, long seed, int seconds, double difficulty, int wools, boolean bell, List<String> open, List<String> done,
+public record Situation(int layer, Act.Voice voice, String map, long seed, int seconds, double difficulty, int wools, boolean bell, List<String> open, List<String> done,
         List<Person> people, List<String> lately, List<Card> hand, int playsLeft, String inPlay, List<Legal> legal, String note) {
 
     /**
