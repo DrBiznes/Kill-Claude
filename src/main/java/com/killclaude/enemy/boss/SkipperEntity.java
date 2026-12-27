@@ -290,8 +290,8 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
     @Override
     protected void startRound(int round) {
         noAnchor();
-        // Without its anchor in the deck the second round would be the first one again.
-        next(round == 2 ? 20 : ROUND_PAUSE);
+        // Without its anchor in the deck the second round would be the first one again, and in the third a wave is on its way.
+        next(round > 1 ? 20 : ROUND_PAUSE);
     }
 
     private void next(int in) {
@@ -405,7 +405,7 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
                 if (ticks >= restFor) next(round() == 1 ? 80 : 35);
             }
             case STUNNED -> {
-                if (ticks >= STUN_TICKS) next(40);
+                if (ticks >= STUN_TICKS) next(round() == ROUNDS ? 20 : 40); // in time before the next wave
             }
             default -> enter(EnemyState.IDLE);
         }

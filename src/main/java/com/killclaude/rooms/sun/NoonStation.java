@@ -18,8 +18,8 @@ public final class NoonStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(StationButton.action("high_noon", "High Noon", "from the door", player -> HookPlay.fromDoor("high_noon")),
-                StationButton.command("high_noon_end", "Brain Freeze", "High Noon's boss", "killclaude run boss high_noon"),
+                StationButton.command("high_noon_end", "Brain Freeze", "the boss", "killclaude run boss high_noon"),
                 StationButton.action("toy_chest", "Toy Chest", "from the door", player -> HookPlay.fromDoor("toy_chest")),
-                StationButton.command("toy_chest_end", "Jack", "Toy Chest's boss", "killclaude run boss toy_chest"));
+                StationButton.command("toy_chest_end", "Jack", "the boss", "killclaude run boss toy_chest"));
     }
 }

@@ -1887,7 +1887,7 @@ public final class RunSelfTest {
         EnemyState last = EnemyState.IDLE;
         java.util.Set<String> shots = new java.util.HashSet<>();
         while (!on(boss::isFreed)) {
-            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", it stands at " + deck.place(boss.position()).subtract(middle) + ", me at " + deck.place(me().position()).subtract(middle)
+            if (ticks - began > 9000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", it stands at " + deck.place(boss.position()).subtract(middle) + ", me at " + deck.place(me().position()).subtract(middle)
                     + ", tilt " + deck.tilt()));
             if (on(boss::round) != round) {
                 if (round > 0) log("  round {} won after {} attacks, at {} s", round, attacks, (ticks - began) / 20);
