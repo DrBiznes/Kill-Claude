@@ -28,7 +28,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **The goal of the round** (james): two whole layers, The Terraces and The Sandbox, with branches, two buildings for each landmark spot, enemies, bosses and final bosses, played together in multiplayer.
 
-1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything.
+1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
 2. **Before you build,** send your numbers to the threads your section names (ORCHESTRATION §2). Then go on without waiting for a yes.
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
@@ -103,10 +103,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 ## 7. Layer 1 revisions
 
 - **Goal:** The Terraces after three playtests: what james asked for, and nothing that makes it busier.
-- **Read:** `docs/layers/onboarding/`, ROOM_KIT §2f and §3c, ROOMS §2a, §2d and §3a, COMBAT §2.7. **What james said in playtest three:** ROADMAP §1.
+- **Read:** `docs/layers/onboarding/`, ROOM_KIT §2f and §3c, ROOMS §2a, §2d and §3a, COMBAT §2.7. **All of [PLAYTESTS.md](../PLAYTESTS.md).**
 - **Do,** in this order:
   1. The normal biome, with the switches for spawning, weather and freezing that every later level needs. Compare pictures: it must look as good as now.
-  2. What playtest three showed.
+  2. What playtest three showed (PLAYTESTS).
   3. Tools stay in their branch.
   4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves.
   5. The director's twists for the six branches, with 4.

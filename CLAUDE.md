@@ -12,6 +12,7 @@ base package `com.killclaude`.
 | Task | Read |
 |---|---|
 | Any part of a level | `docs/STORY.md` (the look), `docs/layers/<layer>/README.md` (the brief), `docs/ROOM_KIT.md` (how) |
+| **Changing anything james has played** | `docs/PLAYTESTS.md` |
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
 | Anything a run must remember | `docs/dev/SAVING.md` |
 | Branch bosses and the finale | `docs/BOSSES.md` |
