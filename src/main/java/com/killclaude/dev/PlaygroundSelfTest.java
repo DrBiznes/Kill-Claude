@@ -117,6 +117,8 @@ public final class PlaygroundSelfTest {
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
             Map.entry("shop", ShopScripts::shop),
+            // The playtest stats board: a made-up run, both report pages, the last run.
+            Map.entry("stats", StatsCheck::buttons),
             // The buttons that lead to both hubs, and the one that leads back.
             Map.entry("hub", HubScript::hub),
             // The worktables on the hub's path, as a player finds them at each point, and the sheet coming off.
@@ -162,6 +164,8 @@ public final class PlaygroundSelfTest {
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
             Map.entry("yacht", YachtScript::yacht),
+            // From the board into The Sandbox, on foot from the way in to the castle, and back.
+            Map.entry("sandbox", SandboxScript::walk),
             // The Play a run console, a starting pedestal and the way out.
             Map.entry("run", RunScripts::runs)));
 

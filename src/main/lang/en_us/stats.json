@@ -1,0 +1,12 @@
+{
+  "killclaude.stats.dealt": "You dealt %s damage, most of it with %s",
+  "killclaude.stats.taken": "You lost %s health, most of it to %s",
+  "killclaude.stats.tokens": "Tokens: %s earned, %s spent",
+  "killclaude.stats.best": "Most enemies: %s, with %s",
+  "killclaude.stats.by.pit": "falling",
+  "killclaude.stats.by.keg": "a keg",
+  "killclaude.stats.by.starve": "hunger",
+  "killclaude.stats.by.drown": "the water",
+  "killclaude.stats.by.slam": "Slam",
+  "killclaude.stats.by.leap": "Leap"
+}

@@ -1,12 +1,17 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.Stat;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.weapon.KitRegistry;
+import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemKind;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemServer;
+import com.killclaude.items.ItemTuning;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.run.RunPack;
@@ -26,6 +31,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -215,6 +221,41 @@ public final class PackGameTests {
             PackRules.tidy(player);
             check(helper, inv.getItem(4).is(ring.getItem()) && inv.getItem(4).getCount() == 2, "an item with no slot left must stay where it is");
         });
+    }
+
+    /** Minecraft's armour is not in the game (COMBAT §2.9): nothing gives it, and an old save's turns into rings. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack", timeoutTicks = 100)
+    public static void noArmour(GameTestHelper helper) {
+        with(helper, player -> {
+            for (LootRolls.Source source : LootRolls.Source.values()) {
+                for (int i = 0; i < 600; i++) for (ItemStack stack : LootRolls.roll(player, source, 1 + i % 3, i)) check(helper, !isArmour(stack), source + " gave " + stack);
+            }
+            for (LootRolls.Kind kind : LootRolls.Kind.values()) {
+                for (int i = 0; i < 600; i++) check(helper, !isArmour(LootRolls.one(null, kind, 1 + i % 3, i)), kind + " gave armour");
+            }
+            for (StartingSet set : StartingSet.values()) for (ItemStack stack : set.startingItems()) check(helper, !isArmour(stack), set.id() + " starts with " + stack);
+
+            Inventory inv = player.getInventory();
+
+            // A run saved while there was armour: two pieces worn, one in the pack, one ring already there.
+            inv.clearContent();
+            inv.setItem(36, new ItemStack(Items.CHAINMAIL_BOOTS));
+            inv.setItem(39, new ItemStack(Items.IRON_HELMET));
+            inv.setItem(12, new ItemStack(Items.IRON_CHESTPLATE));
+            inv.setItem(13, passive(Passive.CHECKSUM_RING, 1));
+            RunPack old = RunPack.of(player);
+            inv.clearContent();
+            old.giveTo(player);
+            ItemServer.tick(player);
+            check(helper, inv.armor.stream().allMatch(ItemStack::isEmpty) && inv.getItem(12).isEmpty(), "armour is still there: " + inv.armor);
+            check(helper, inv.getItem(13).getCount() == 4 && count(inv, passive(Passive.CHECKSUM_RING, 1)) == 4, "three pieces did not become three rings: " + inv.items);
+            check(helper, Math.abs(Combat.api().stats(player).get(Stat.DAMAGE_REDUCTION) - Passive.CHECKSUM_RING.strength(4) * ItemTuning.CHECKSUM_REDUCTION) < 1e-6, "only the rings may stop damage");
+        });
+    }
+
+    private static boolean isArmour(ItemStack stack) {
+        return stack.getItem() instanceof ArmorItem;
     }
 
     /** The three ammo slots, the closed ones, and Swap Space opening them two at a time. */
