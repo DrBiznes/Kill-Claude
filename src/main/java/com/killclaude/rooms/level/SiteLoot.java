@@ -154,16 +154,12 @@ public final class SiteLoot implements SavePart {
 
     void setup() {
         dealt = ChestDeal.deal(live.site, live.run.seed(), luck());
-        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing()));
+        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null) {
             BlockState authored = live.site.authored(big);
             Direction facing = authored.hasProperty(ChestBlock.FACING) ? authored.getValue(ChestBlock.FACING) : Direction.NORTH;
-            chest(RunChests.BIG, ChestKind.BIG, big, facing);
-            ChestModule.PART.get().around(facing).forEach((by, part) -> {
-                // Where the level has something of its own, that stays.
-                if (live.level.getBlockState(live.site.world(big.offset(by))).isAir()) live.set(big.offset(by), part);
-            });
+            chest(RunChests.BIG, ChestKind.BIG, big, facing, false);
         }
         for (Site.Shrine shrine : live.site.shrines) {
             boolean combat = shrine.kind() == Site.ShrineKind.COMBAT;
@@ -174,7 +170,7 @@ public final class SiteLoot implements SavePart {
         }
         for (Site.Supply supply : live.site.supplies) {
             if (supply.kind() == Site.SupplyKind.SUPPLY) {
-                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing());
+                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing(), false);
                 continue;
             }
             place(supply.pos(), RoomBlocks.TOKEN_STASH.get(), supply.facing());
@@ -271,9 +267,13 @@ public final class SiteLoot implements SavePart {
         return staff.all();
     }
 
-    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing) {
+    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {
         live.set(pos, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, facing));
-        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing));
+        ChestModule.PART.get().around(kind, facing).forEach((by, part) -> {
+            // Where the level has something of its own, that stays.
+            if (live.level.getBlockState(live.site.world(pos.offset(by))).isAir()) live.set(pos.offset(by), part);
+        });
+        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing, shines));
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {

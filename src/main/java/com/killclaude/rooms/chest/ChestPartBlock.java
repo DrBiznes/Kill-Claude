@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -22,8 +23,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A cell of the big chest beside the one its model stands in: seen by nobody, but solid, and a click on it is a click on the chest. */
+/** A cell of a chest that is bigger than a block, beside the one its model stands in: seen by nobody, but solid, and a click on it is a click on the chest. */
 public class ChestPartBlock extends Block {
+    private static final EnumProperty<ChestKind> KIND = EnumProperty.create("kind", ChestKind.class);
     /** Where this cell is, seen from the chest's own: 0 to 2 for -1 to 1 along x and z. */
     private static final IntegerProperty X = IntegerProperty.create("x", 0, 2), Y = IntegerProperty.create("y", 0, 2), Z = IntegerProperty.create("z", 0, 2);
 
@@ -33,18 +35,18 @@ public class ChestPartBlock extends Block {
         super(properties);
         for (BlockState state : getStateDefinition().getPossibleStates()) {
             Direction facing = state.getValue(ChestBlock.FACING);
-            VoxelShape whole = ChestKind.BIG.shape(facing).move(1 - state.getValue(X), -state.getValue(Y), 1 - state.getValue(Z));
+            VoxelShape whole = state.getValue(KIND).shape(facing).move(1 - state.getValue(X), -state.getValue(Y), 1 - state.getValue(Z));
             shapes.put(state, Shapes.join(whole, Shapes.block(), BooleanOp.AND));
         }
     }
 
-    /** The cells round a big chest that faces this way, by where they are from it. */
-    public Map<BlockPos, BlockState> around(Direction facing) {
+    /** The cells round such a chest that faces this way, by where they are from it. None if it fits its block. */
+    public Map<BlockPos, BlockState> around(ChestKind kind, Direction facing) {
         Map<BlockPos, BlockState> out = new HashMap<>();
         for (int x = 0; x < 3; x++) {
             for (int y = 0; y < 3; y++) {
                 for (int z = 0; z < 3; z++) {
-                    BlockState state = defaultBlockState().setValue(ChestBlock.FACING, facing).setValue(X, x).setValue(Y, y).setValue(Z, z);
+                    BlockState state = defaultBlockState().setValue(KIND, kind).setValue(ChestBlock.FACING, facing).setValue(X, x).setValue(Y, y).setValue(Z, z);
                     BlockPos at = new BlockPos(x - 1, y, z - 1);
                     if (!at.equals(BlockPos.ZERO) && !shapes.get(state).isEmpty()) out.put(at, state);
                 }
@@ -60,7 +62,7 @@ public class ChestPartBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ChestBlock.FACING, X, Y, Z);
+        builder.add(KIND, ChestBlock.FACING, X, Y, Z);
     }
 
     @Override

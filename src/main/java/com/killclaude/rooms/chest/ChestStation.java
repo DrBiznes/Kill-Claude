@@ -114,7 +114,7 @@ public final class ChestStation extends BasicStation {
         for (ChestKind kind : ChestKind.values()) {
             BlockPos at = plot.at(AT[kind.ordinal()], 0, ROW);
             level.setBlockAndUpdate(at, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-            if (kind == ChestKind.BIG) ChestModule.PART.get().around(Direction.NORTH).forEach((by, part) -> level.setBlockAndUpdate(at.offset(by), part));
+            ChestModule.PART.get().around(kind, Direction.NORTH).forEach((by, part) -> level.setBlockAndUpdate(at.offset(by), part));
         }
     }
 
@@ -146,7 +146,7 @@ public final class ChestStation extends BasicStation {
             this.plot = plot;
             for (ChestKind kind : ChestKind.values()) {
                 had.put(kind, new HashSet<>());
-                chests.add(new Chests.Spot(kind.id, kind, plot.at(AT[kind.ordinal()], 0, ROW), Direction.NORTH));
+                chests.add(new Chests.Spot(kind.id, kind, plot.at(AT[kind.ordinal()], 0, ROW), Direction.NORTH, kind.source != null && kind != ChestKind.BIG));
             }
         }
 

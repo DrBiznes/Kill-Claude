@@ -15,6 +15,7 @@
   "client": [
     "client.ActionLineMixin",
     "client.ChatComponentMixin",
+    "client.ItemDisplayLightMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
     "client.SongChannelAccess",

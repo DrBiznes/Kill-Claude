@@ -31,7 +31,7 @@ public final class Finds {
 
     /** On open ground. Nothing grows near them. */
     private static final List<Spot> SPOTS = List.of(
-            new Spot("shrine", 50, 122, Direction.WEST, Site.Reach.PLAIN),
+            new Spot("shrine", 48, 122, Direction.WEST, Site.Reach.PLAIN),
             new Spot("shore", 28, 130, Direction.NORTH, Site.Reach.PLAIN),
             new Spot("stand", -26, 118, Direction.EAST, Site.Reach.PLAIN),
             new Spot("pegs", 76, 128, Direction.WEST, Site.Reach.PLAIN),
@@ -41,11 +41,11 @@ public final class Finds {
             new Spot("under_bridge", 10, 72, Direction.WEST, Site.Reach.PLAIN),
             new Spot("south_west", -124, 112, Direction.EAST, Site.Reach.DETOUR),
             new Spot("south_east", 124, 112, Direction.WEST, Site.Reach.DETOUR),
-            new Spot("canyon_west", -104, -2, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_west", -103, -2, Direction.SOUTH, Site.Reach.DETOUR),
             new Spot("canyon_east", 122, 0, Direction.SOUTH, Site.Reach.DETOUR),
-            new Spot("dunes_west", -118, -128, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("dunes_west", -122, -134, Direction.EAST, Site.Reach.DETOUR),
             new Spot("dunes_north", -50, -136, Direction.SOUTH, Site.Reach.DETOUR),
-            new Spot("dunes_east", 66, -138, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("dunes_east", 69, -140, Direction.SOUTH, Site.Reach.DETOUR),
             new Spot("rim_east", 144, 32, Direction.WEST, Site.Reach.DETOUR),
             new Spot("canyon_far_east", 144, -68, Direction.WEST, Site.Reach.DETOUR),
             new Spot("canyon_far_west", -142, -74, Direction.EAST, Site.Reach.DETOUR),

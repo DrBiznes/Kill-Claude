@@ -67,7 +67,7 @@ public final class ChestGameTests {
         Pretend(GameTestHelper helper, ServerPlayer... players) {
             level = helper.getLevel();
             party.addAll(List.of(players));
-            spot = new Chests.Spot("one", ChestKind.SMALL, helper.absolutePos(new BlockPos(0, 1, 0)), Direction.NORTH);
+            spot = new Chests.Spot("one", ChestKind.SMALL, helper.absolutePos(new BlockPos(0, 1, 0)), Direction.NORTH, true);
             chests.add(spot);
         }
 

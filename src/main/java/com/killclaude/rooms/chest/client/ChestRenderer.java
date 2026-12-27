@@ -40,7 +40,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
     static final int FLIGHT = 6;
     private static final int BEAM = 130;
     private static final double PRICE_FROM = 14, NOTE_FROM = 9;
-    private static final ResourceLocation GLOW = KcIds.id("textures/entity/chest_glow.png");
+    private static final ResourceLocation GLOW = KcIds.id("textures/entity/chest_glow.png"), COIN = KcIds.id("textures/item/token_coin.png");
 
     ChestRenderer(BlockEntityRendererProvider.Context context) {
         super(new Model());
@@ -74,6 +74,8 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
     public void preRender(PoseStack pose, ChestBlockEntity chest, BakedGeoModel model, MultiBufferSource buffers, @Nullable VertexConsumer buffer, boolean again, float partial, int light,
             int overlay, int colour) {
         ChestView view = ChestViews.at(chest.getBlockPos());
+        // Inside a crack it is a sheet, over an open chest it is real light (see broken). The medical chest's stands upright behind its doors.
+        model.getBone("light").ifPresent(bone -> bone.setHidden(view != null && chest.kind() != ChestKind.MEDICAL && lit(view, ChestViews.now()) > 0));
         model.getBone("note").ifPresent(bone -> bone.setHidden(view == null || view.note == null || view.open));
         super.preRender(pose, chest, model, buffers, buffer, again, partial, light, overlay, colour);
     }
@@ -99,11 +101,18 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     @Override
     public void render(ChestBlockEntity chest, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        super.render(chest, partial, pose, buffers, light, overlay);
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || chest.getLevel() == null) return;
         ChestView view = ChestViews.at(chest.getBlockPos());
-        double now = ChestViews.now(), far = Math.sqrt(chest.getBlockPos().distToCenterSqr(mc.gameRenderer.getMainCamera().getPosition()));
+        double now = ChestViews.now();
+        pose.pushPose();
+        pose.translate(0.5, 0, 0.5);
+        if (view != null) strain(pose, view, now);
+        pose.scale(chest.kind().scale, chest.kind().scale, chest.kind().scale);
+        pose.translate(-0.5, 0, -0.5);
+        super.render(chest, partial, pose, buffers, light, overlay);
+        pose.popPose();
+        if (mc.player == null || chest.getLevel() == null) return;
+        double far = Math.sqrt(chest.getBlockPos().distToCenterSqr(mc.gameRenderer.getMainCamera().getPosition()));
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         if (view == null || !view.open) {
@@ -123,6 +132,9 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             }
         }
         if (view != null) {
+            if (view.calls() && !view.friendOpens(now)) ChestLight.shaft(pose, buffers, chest.kind().glow, far, now);
+            broken(pose, buffers, view, now);
+            coins(mc, pose, buffers, view, partial, now);
             if (view.open) for (ChestPayload.Item item : view.items) shown(mc, pose, buffers, view, item, now);
             for (ChestView.Flying f : view.flying) {
                 float p = (float) Mth.clamp((now - f.since()) / FLIGHT, 0, 1);
@@ -132,6 +144,62 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             beam(chest, view, pose, buffers, partial, now);
         }
         pose.popPose();
+    }
+
+    /** It can't hold what is in it: it shakes harder and harder and sinks, then jumps as the lid flies open. */
+    private static void strain(PoseStack pose, ChestView view, double now) {
+        double age = now - view.openedAt, wind = view.wind();
+        if (!view.open || wind == 0 || age > wind + 10) return;
+        if (age < wind) {
+            float p = (float) (age / wind);
+            pose.mulPose(Axis.ZP.rotationDegrees(4 * p * (float) Math.sin(age * 2.6)));
+            pose.mulPose(Axis.XP.rotationDegrees(2 * p * (float) Math.sin(age * 3.7)));
+            float low = 0.14f * p * p;
+            pose.scale(1 + low * 0.6f, 1 - low, 1 + low * 0.6f);
+        } else {
+            double since = age - wind;
+            float jump = (float) (0.22 * Math.exp(-since * 0.4) * Math.cos(since * 1.1));
+            pose.scale(1 - jump * 0.5f, 1 + jump, 1 - jump * 0.5f);
+        }
+    }
+
+    /** 0 to 1: how much light comes out of it. For us as long as something is in it, for a friend's chest as long as we see it open. */
+    private static float lit(ChestView view, double now) {
+        if (view.open && !view.items.isEmpty()) return (float) Mth.clamp((now - view.openedAt - view.wind() - 1) / 4, 0, 1);
+        return view.friendOpens(now) ? (float) Mth.clamp((now - view.friendAt - 2) / 4, 0, 1) : 0;
+    }
+
+    /** The light that breaks out: a glow that stays while something is inside, and rays until the best one is up. */
+    private static void broken(PoseStack pose, MultiBufferSource buffers, ChestView view, double now) {
+        float lit = lit(view, now);
+        ChestKind kind = view.kind;
+        int tier = view.open ? view.tier : view.friendTier, colour = tier < 0 ? kind.glow : colour(tier);
+        if (lit > 0 && kind != ChestKind.MEDICAL) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(-view.facing.toYRot()));
+            float x = kind.width / 32 * 0.78f, z = kind.depth / 32 * 0.72f, breath = 0.92f + 0.08f * (float) Math.sin(now * 0.15);
+            ChestLight.column(pose, buffers, colour, 0.75f * lit * breath, kind.from * 0.8f, 1.1f * lit, x, z, x * 1.25f);
+            pose.popPose();
+        }
+        if (!view.open) return;
+        double age = now - view.openedAt, burst = view.wind(), last = view.bestStarts() + 26;
+        if (age > last) return;
+        // Thin ones through the cracks while it shakes, then all at once.
+        float out = age < burst ? 0.35f * (float) (age / burst) : (float) Math.min(1, 0.35 + (age - burst) / 5), fades = (float) Mth.clamp((last - age) / 14, 0, 1);
+        float most = tier >= Tier.RARE.ordinal() ? 2.9f : tier >= 0 ? 2.1f : 1.5f;
+        ChestLight.rays(pose, buffers, colour, new Vec3(0, kind.from, 0), most * out, (age < burst ? 0.8f : 0.55f) * fades, now);
+    }
+
+    /** What we pay flies from us into the lid. */
+    private static void coins(Minecraft mc, PoseStack pose, MultiBufferSource buffers, ChestView view, float partial, double now) {
+        if (!view.winding(now) || view.price == 0) return;
+        Vec3 from = mc.player.getPosition(partial).add(mc.player.getViewVector(partial).scale(0.8)).add(0, 1, 0).subtract(Vec3.atBottomCenterOf(view.pos)), to = new Vec3(0, view.kind.top() * 0.8, 0);
+        for (int i = 0; i < ChestView.COINS; i++) {
+            double p = (now - view.openedAt - i) / ChestView.COIN;
+            if (p < 0 || p > 1) continue;
+            Vec3 at = from.lerp(to, p).add(0.35 * Math.sin(i * 2.4) * Math.sin(Math.PI * p), 0.7 * Math.sin(Math.PI * p), 0.35 * Math.cos(i * 2.4) * Math.sin(Math.PI * p));
+            sprite(pose, buffers, COIN, at, 0.2f, -1);
+        }
     }
 
     private static void shown(Minecraft mc, PoseStack pose, MultiBufferSource buffers, ChestView view, ChestPayload.Item item, double now) {
@@ -164,11 +232,15 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
 
     /** A pixel star behind it, towards us. */
     private static void shine(PoseStack pose, MultiBufferSource buffers, Vec3 at, float size, int colour) {
+        Vec3 away = at.add(new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector()).scale(0.3));
+        sprite(pose, buffers, GLOW, away, size, colour);
+    }
+
+    private static void sprite(PoseStack pose, MultiBufferSource buffers, ResourceLocation picture, Vec3 at, float size, int colour) {
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-        pose.translate(0, 0, -0.3);
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(GLOW));
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(picture));
         float h = size / 2;
         float[][] corners = {{-h, -h, 0, 1}, {h, -h, 1, 1}, {h, h, 1, 0}, {-h, h, 0, 0}};
         for (float[] c : corners) out.addVertex(pose.last(), c[0], c[1], 0).setColor(colour).setUv(c[2], c[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, 1, 0);
@@ -219,6 +291,6 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         double now = ChestViews.now();
         boolean beam = view != null && (now - view.openedAt < 200 || now - view.friendAt < 200);
         AABB box = new AABB(chest.getBlockPos()).inflate(2.5);
-        return beam ? box.setMaxY(box.maxY + 200) : box;
+        return beam ? box.setMaxY(box.maxY + 200) : view != null && view.calls() ? box.setMaxY(box.maxY + 18) : box;
     }
 }
