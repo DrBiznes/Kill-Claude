@@ -170,7 +170,12 @@ public final class Hub {
     }
 
     public static boolean isHub(@Nullable Level level) {
-        return level != null && (level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE);
+        return HubLayout.of(level) != null;
+    }
+
+    /** Whether this is a hub as it is after the first win. */
+    private static boolean isAfter(Level level) {
+        return level.dimension() == KcIds.HUB || level.dimension() == KcIds.HOMESTEAD;
     }
 
     // ---- Arriving -------------------------------------------------------------------------------
@@ -188,7 +193,7 @@ public final class Hub {
     }
 
     private static boolean enter(ServerPlayer player, HubLayout layout, boolean after) {
-        ServerLevel level = player.server.getLevel(after ? KcIds.HUB : KcIds.HUB_BEFORE);
+        ServerLevel level = player.server.getLevel(layout.dimension(after));
         if (level == null || !player.isAlive()) return false;
         // A stash holds what they had outside a run: put it back before going anywhere.
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
@@ -202,11 +207,6 @@ public final class Hub {
         // So that the first run does not wait for the map to be worked out.
         Levels.MAPS.forEach(Levels::get);
         return true;
-    }
-
-    /** Which of the two plans somebody at {@code x} is in. They share their dimensions while both exist. */
-    static HubLayout layoutAt(double x) {
-        return x > HubLayout.LAND.origin().getX() - 400 ? HubLayout.LAND : HubLayout.OLD;
     }
 
     private static boolean stands(HubLayout layout, boolean after) {
@@ -252,13 +252,12 @@ public final class Hub {
 
     private static void tick(MinecraftServer server) {
         int now = server.getTickCount();
-        for (var dimension : List.of(KcIds.HUB, KcIds.HUB_BEFORE)) {
-            ServerLevel level = server.getLevel(dimension);
-            if (level == null || level.players().isEmpty()) continue;
-            boolean after = dimension == KcIds.HUB;
-            for (ServerPlayer player : List.copyOf(level.players())) tick(player, level, after, now);
-            for (HubLayout layout : HubLayout.ALL) {
-                if (!stands(layout, after) || level.players().stream().noneMatch(p -> layoutAt(p.getX()) == layout)) continue;
+        for (HubLayout layout : HubLayout.ALL) {
+            for (boolean after : new boolean[] {false, true}) {
+                ServerLevel level = server.getLevel(layout.dimension(after));
+                if (level == null || level.players().isEmpty()) continue;
+                for (ServerPlayer player : List.copyOf(level.players())) tick(player, level, after, now);
+                if (level.players().isEmpty() || !stands(layout, after)) continue;
                 if (now % 20 == 0) people(level, layout, after);
                 if (now % 20 == 0 && layout == HubLayout.LAND) TrainingGround.stock(level);
                 if (now % 2 == 0) gate(level, layout, now);
@@ -282,7 +281,7 @@ public final class Hub {
             return;
         }
         // The new land catches its own (LandWalk).
-        if (layoutAt(player.getX()) == HubLayout.OLD && player.getY() < HubPlan.G - 34) {
+        if (HubLayout.of(level) == HubLayout.OLD && player.getY() < HubPlan.G - 34) {
             place(player, level, stand(level, HubLayout.OLD, after));
             player.displayClientMessage(Component.translatable("killclaude.hub.fell"), true);
         }
@@ -310,7 +309,6 @@ public final class Hub {
         List<PracticeDummy> dummies = new ArrayList<>();
         List<Entity> extra = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
-            if (layoutAt(entity.getX()) != layout) continue;
             if (entity instanceof ClaudeEntity claude && claude.isAlive() && here.putIfAbsent(claude.role(), claude) != null) extra.add(claude);
             if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies.add(dummy);
         }
@@ -353,7 +351,7 @@ public final class Hub {
         String role = claude.role();
         claude.getLookControl().setLookAt(player);
         claude.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, claude.skin().endsWith("_off") ? 0.6f : 1.2f);
-        String base = "killclaude.hub." + (player.level().dimension() == KcIds.HUB ? "after." : "before.") + role + ".";
+        String base = "killclaude.hub." + (isAfter(player.level()) ? "after." : "before.") + role + ".";
         StartingSet set = StartingSet.byId(role);
         if (set != null) {
             teach(player, claude, set);
@@ -363,7 +361,7 @@ public final class Hub {
             ask(player, claude, base);
             return;
         }
-        Role who = (player.level().dimension() == KcIds.HUB ? AFTER : BEFORE).stream().filter(r -> r.id().equals(role)).findFirst().orElse(null);
+        Role who = (isAfter(player.level()) ? AFTER : BEFORE).stream().filter(r -> r.id().equals(role)).findFirst().orElse(null);
         if (who == null) return;
         int n = SAID.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).merge(base, 1, Integer::sum);
         speak(player, claude, Component.translatable(base + ((n - 1) % who.lines() + 1)));
@@ -497,7 +495,7 @@ public final class Hub {
     }
 
     private static boolean inGate(ServerPlayer player) {
-        HubLayout layout = layoutAt(player.getX());
+        HubLayout layout = HubLayout.of(player.level());
         return layout.world(layout.gate()).contains(player.position().add(0, 0.1, 0));
     }
 
@@ -522,7 +520,7 @@ public final class Hub {
         if (!(event.getEntity() instanceof ServerPlayer player) || !isHub(player.level())) return;
         event.setCanceled(true);
         player.setHealth(player.getMaxHealth());
-        place(player, player.serverLevel(), stand(player.serverLevel(), layoutAt(player.getX()), player.level().dimension() == KcIds.HUB));
+        place(player, player.serverLevel(), stand(player.serverLevel(), HubLayout.of(player.level()), isAfter(player.level())));
     }
 
     static void toPlayground(ServerPlayer player) {

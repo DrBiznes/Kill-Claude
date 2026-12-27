@@ -30,6 +30,18 @@ public final class PlaygroundSelfTestClient {
     private static int afterTicks;
     private static Boolean pauseOnLostFocus;
 
+    private static String walking = "";
+
+    private static void walk(Minecraft mc, String keys) {
+        if (keys.isEmpty() && walking.isEmpty()) return;
+        walking = keys;
+        mc.options.keyUp.setDown(keys.contains("w"));
+        mc.options.keyLeft.setDown(keys.contains("a"));
+        mc.options.keyDown.setDown(keys.contains("s"));
+        mc.options.keyRight.setDown(keys.contains("d"));
+        mc.options.keyJump.setDown(keys.contains("j"));
+    }
+
     private static void inventory(Minecraft mc) {
         if (PlaygroundSelfTest.openInventory == 0) {
             if (mc.screen instanceof InventoryScreen) mc.setScreen(null);
@@ -67,6 +79,7 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
+            walk(mc, PlaygroundSelfTest.walk);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
             if (mc.options.getCameraType() != camera) mc.options.setCameraType(camera);
