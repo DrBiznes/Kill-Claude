@@ -10,6 +10,7 @@ import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.run.save.SavePart;
 import com.killclaude.world.shop.ShopkeeperEntity;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -24,7 +26,12 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  * The money side of a {@link LiveSite} (docs/LOOT.md): chests that cost Tokens, combat and mountain shrines, and
  * supply spots. Chests and supplies are per player: each opens them for themselves. Server thread only.
  */
-public final class SiteLoot {
+public final class SiteLoot implements SavePart {
     public enum Size {
         SMALL(Economy.SMALL_PRICE, LootRolls.Source.SMALL_CHEST, RoomBlocks.SMALL_CHEST, 0xE8EEF2),
         LARGE(Economy.LARGE_PRICE, LootRolls.Source.LARGE_CHEST, RoomBlocks.LARGE_CHEST, 0x1FE0CC),
@@ -70,7 +77,8 @@ public final class SiteLoot {
     private Map<Site.ChestSpot, Size> dealt = Map.of();
     private Map<BlockPos, Offer> offers = Map.of();
     private final ShopStaff staff;
-    private ShopPlan plan = new ShopPlan(ShopPlan.Theme.ANYTHING, null, null, List.of());
+    /** Null until setup, or from the save. */
+    private ShopPlan plan;
     /** Who something was put aside for, once the party is here. */
     private UUID asideFor;
     // Kinds of facts here: who has opened a chest spot, bought at a shelf or emptied a supply spot, and the shrines used up.
@@ -81,6 +89,7 @@ public final class SiteLoot {
     SiteLoot(LiveSite live) {
         this.live = live;
         this.staff = new ShopStaff(live);
+        live.run.keep(this);
     }
 
     /**
@@ -159,18 +168,56 @@ public final class SiteLoot {
             place(shrine.pos(), combat ? RoomBlocks.COMBAT_SHRINE.get() : RoomBlocks.MOUNTAIN_SHRINE.get(), shrine.facing());
             shrines.put(shrine.pos(), shrine);
             sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain"), combat ? 0xFF6A5C : 0x7FC8FF);
+            if (live.facts().has(SHRINE, shrine.id())) use(shrine.pos());
         }
         for (Site.Supply supply : live.site.supplies) {
             place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
             supplies.put(supply.pos(), supply);
+            if (supply.kind() == Site.SupplyKind.MONEY && live.facts().has(SUPPLY, supply.id())) use(supply.pos());
         }
-        plan = ShopPlan.of(live.site, live.run.seed());
+        if (plan == null) plan = ShopPlan.of(live.site, live.run.seed());
         offers = stock(live.site, live.run.seed(), plan);
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
             price(pos, offer, null);
         });
+    }
+
+    /** What everyone here already had looks used: for a party that has just come back. */
+    public void partyIsBack() {
+        dealt.keySet().forEach(spot -> finishIfAllHad(CHEST, spot.id(), spot.pos()));
+        supplies.values().stream().filter(supply -> supply.kind() != Site.SupplyKind.MONEY).forEach(supply -> finishIfAllHad(SUPPLY, supply.id(), supply.pos()));
+        offers.values().stream().filter(offer -> offer.goods().meal() == null).forEach(offer -> finishIfAllHad(GOODS, offer.goods().id(), offer.goods().pos()));
+    }
+
+    @Override
+    public String id() {
+        return "shop." + live.site.id;
+    }
+
+    /** The plan and whom something is put aside for. What was bought is in the facts. */
+    @Override
+    public CompoundTag save(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("Theme", plan.theme().name().toLowerCase(Locale.ROOT));
+        if (plan.aside() != null) tag.putString("Aside", plan.aside());
+        if (plan.asideFor() != null) tag.putUUID("PlannedFor", plan.asideFor());
+        if (asideFor != null) tag.putUUID("AsideFor", asideFor);
+        ListTag lines = new ListTag();
+        plan.lines().forEach(line -> lines.add(StringTag.valueOf(line)));
+        tag.put("Lines", lines);
+        return tag;
+    }
+
+    @Override
+    public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
+        ShopPlan.Theme theme = ShopPlan.Theme.valueOf(tag.getString("Theme").toUpperCase(Locale.ROOT));
+        List<String> lines = new ArrayList<>();
+        for (Tag line : tag.getList("Lines", Tag.TAG_STRING)) lines.add(line.getAsString());
+        // Whom it really went to counts, also if the party is another one now.
+        UUID whose = tag.hasUUID("AsideFor") ? tag.getUUID("AsideFor") : tag.hasUUID("PlannedFor") ? tag.getUUID("PlannedFor") : null;
+        plan = new ShopPlan(theme, tag.contains("Aside") ? tag.getString("Aside") : null, whose, lines);
     }
 
     /** @param whose the player it was put aside for, or null */
@@ -332,12 +379,13 @@ public final class SiteLoot {
             refuse(player, Component.translatable("killclaude.loot.busy"));
             return;
         }
-        live.facts().mark(SHRINE, shrine.id());
-        use(shrine.pos());
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
                 false, null, site -> site.run.pay(Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
+        // Begins first: that saves the run as it was before.
         live.begin(fight, live.playersHere());
+        live.facts().mark(SHRINE, shrine.id());
+        use(shrine.pos());
     }
 
     private void take(ServerPlayer player, Site.Supply supply) {

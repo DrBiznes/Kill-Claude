@@ -45,8 +45,8 @@ public final class Home {
     /** Empty overworld, no Nether or End. */
     public static final ResourceKey<WorldPreset> PRESET = ResourceKey.create(Registries.WORLD_PRESET, KcIds.id("home"));
 
-    /** Where a login leads. */
-    public enum Door { HUB, LOBBY }
+    /** Where a login leads. Continue is for the host alone: it opens the run that was left. */
+    public enum Door { HUB, LOBBY, CONTINUE }
 
     /** Puts a player in their place behind a door, building it first if needed. Server thread. */
     @FunctionalInterface
