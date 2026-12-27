@@ -125,7 +125,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Claude, at the gate | Ask him, and he **starts the run** (§2.1) |
   | Class hall | Switch **class** (Blade, Revolver, Wand, Chakram). A class is only the items you start with (COMBAT §2.1) |
   | Training ground | Borrow any weapon you have unlocked and try it on dummies (**Decided**, james, 2026-12-27). What you borrow stays there |
-  | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 easy, 0.7 normal, 1.0 hard |
+  | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown |
   | Storage hall | **Unlocks:** every item in a frame, the ones you don't have yet empty |
   | Trophy house | **Achievements** and the challenges that unlock items, weapons, classes, branches |
   | Museum | **Bestiary:** every enemy you have met, the rest covered |
@@ -230,7 +230,7 @@ real legal check comes before any public release. Until then:
 
 Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 
-- **Difficulty is chosen before a run** (**Decided**, james, playtest four): Claude's temperature, 0.2 easy, 0.7 normal or 1.0 hard. It sets how fast a run gets harder and how hard enemies hit.
+- **Difficulty is chosen before a run** (**Decided**, james, playtest four): Claude's temperature, 0.2 Chilled, 0.7 Toasty or 1.0 Meltdown. It sets how fast a run gets harder and how hard enemies hit.
 - **Difficulty rises in steps** (**Decided**, james, 2026-12-27). Each finished branch and each finished layer makes enemies tougher. On top of that a slow clock
   runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come,
   how much health they have and how hard they hit. Reviving costs nothing.

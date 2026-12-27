@@ -23,7 +23,7 @@ final class StartingPedestals {
             s.set(x, y, pz, Blocks.CHISELED_QUARTZ_BLOCK);
             s.set(x, y + 1, pz, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, in).setValue(
                     net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-            s.wallSign(x + in.getStepX(), y, pz, in, "killclaude.sign.set." + set.id(), 3);
+            s.text(x + in.getStepX(), y, pz, "killclaude.sign.set." + set.id(), 3);
             site.interacts.add(new Site.Interact("set_" + set.id(), new BlockPos(x, y + 1, pz), (live, player) -> {
                 if (live.run.underWay()) {
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.run.set.late"), true);
@@ -38,7 +38,7 @@ final class StartingPedestals {
         s.set(qx, y, qz, Blocks.GRAY_CONCRETE);
         s.set(qx, y + 1, qz, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.NORTH).setValue(
                 net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-        s.wallSign(qx, y, qz - 1, Direction.NORTH, "killclaude.sign.leave", 3);
+        s.text(qx, y, qz - 1, "killclaude.sign.leave", 3);
         site.interacts.add(new Site.Interact("leave", new BlockPos(qx, y + 1, qz), (live, player) -> {
             Object last = live.memory().put("leave", live.run.ticks());
             if (last != null && live.run.ticks() - (int) last < 100) com.killclaude.run.RunManager.leave();

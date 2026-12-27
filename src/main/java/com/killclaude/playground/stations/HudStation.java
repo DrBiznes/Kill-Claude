@@ -11,12 +11,17 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.rooms.text.FloatingTextEntity;
+import com.killclaude.rooms.text.TextModule;
 import com.killclaude.run.HudFeed;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.Item;
@@ -40,6 +45,8 @@ public final class HudStation extends BasicStation {
     private static final UUID[] FRIENDS = {new UUID(7, 1), new UUID(7, 2), new UUID(7, 3)};
 
     private static @Nullable ServerBossEvent boss, wave;
+    private static final List<BlockPos> TEXTS = new ArrayList<>();
+    private static @Nullable ServerLevel textLevel;
     private static int bossAge, waveAge, partyAge;
 
     public static void init() {
@@ -74,7 +81,32 @@ public final class HudStation extends BasicStation {
                     for (Passive passive : List.of(Passive.AUTOCOMPLETE, Passive.GRADIENT_DESCENT, Passive.ZERO_SHOT)) proc(player, passive);
                     proc(player, Passive.AUTOCOMPLETE);
                 }),
+                StationButton.action("text", "Text in the air", "both kinds", HudStation::text),
                 StationButton.action("clear", "Clear", "all of it", player -> clear()));
+    }
+
+    /** One of each kind a few steps ahead: what the game explains, and what somebody wrote. */
+    private static void text(ServerPlayer player) {
+        clearTexts();
+        Direction ahead = player.getDirection(), right = ahead.getClockWise();
+        for (int side = -1; side <= 1; side += 2) {
+            BlockPos at = player.blockPosition().relative(ahead, 5).relative(right, side * 2).above();
+            if (!player.serverLevel().getBlockState(at).isAir()) continue;
+            player.serverLevel().setBlockAndUpdate(at, TextModule.BLOCK.get().defaultBlockState());
+            if (player.serverLevel().getBlockEntity(at) instanceof FloatingTextEntity entity) {
+                entity.loadWithComponents(FloatingTextEntity.data(side < 0 ? "killclaude.sign.plate" : "killclaude.sign.plateau", 4, side > 0), player.registryAccess());
+                entity.setChanged();
+                player.serverLevel().sendBlockUpdated(at, entity.getBlockState(), entity.getBlockState(), 3);
+            }
+            TEXTS.add(at);
+        }
+        textLevel = player.serverLevel();
+    }
+
+    private static void clearTexts() {
+        for (BlockPos at : TEXTS) if (textLevel.getBlockState(at).is(TextModule.BLOCK.get())) textLevel.removeBlock(at, false);
+        TEXTS.clear();
+        textLevel = null;
     }
 
     private static void proc(ServerPlayer player, Passive passive) {
@@ -123,6 +155,7 @@ public final class HudStation extends BasicStation {
     }
 
     private static void clear() {
+        clearTexts();
         drop(boss);
         drop(wave);
         boss = wave = null;

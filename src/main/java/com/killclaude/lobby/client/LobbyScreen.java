@@ -26,7 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * invite address. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
-    private static final int ITEMS_WIDTH = 96, GO_WIDTH = 196, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8, HEADING = 17, LEVEL_WIDTH = 82;
+    private static final int ITEMS_WIDTH = 96, GO_WIDTH = 196, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8, HEADING = 17, LEVEL_WIDTH = 96;
     private static final int CARD_WIDTH = 92, CARD_HEIGHT = 26;
     private static final int COPIED_TICKS = 30;
     static final int CHAT_LIFT = 26;
