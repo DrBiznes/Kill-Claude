@@ -20,9 +20,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Snapshot of a player's survival state taken when they enter the arena (CONTRACT design call 5).
+ * Snapshot of a player's state in the hub, taken when they enter the arena (CONTRACT design call 5).
  * Kept as plain NBT in a player attachment, so it is written in the same player file as the
- * cleared inventory: a save contains either both or neither. Stand-in for the M0 isolation module.
+ * cleared inventory: a save contains either both or neither.
  */
 public record ArenaStash(CompoundTag data) {
     public static final Codec<ArenaStash> CODEC = CompoundTag.CODEC.xmap(ArenaStash::new, ArenaStash::data);
@@ -127,7 +127,7 @@ public record ArenaStash(CompoundTag data) {
         return id.equals(KcIds.BLADE);
     }
 
-    /** Kit items only exist inside the arena; remove any that reached a survival inventory. */
+    /** Kit items only exist inside the arena; remove any that reached another inventory. */
     public static void stripKit(ServerPlayer player) {
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {

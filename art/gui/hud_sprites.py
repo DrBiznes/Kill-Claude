@@ -16,20 +16,25 @@ OUT = Path("src/main/resources/assets/killclaude/textures/gui/sprites/hud")
 # Palette. Teal is the player colour, red the warning colour (HUD_AND_UI §1.5).
 P = {
     ".": None,
-    "k": (24, 24, 24, 255),        # outline
-    "t": (31, 224, 204, 255),      # teal
-    "T": (150, 255, 240, 255),     # teal highlight
-    "d": (16, 128, 116, 255),      # teal shadow
+    "k": (31, 30, 29, 255),        # outline
+    "t": (143, 196, 179, 255),     # our teal
+    "T": (214, 240, 230, 255),     # teal highlight
+    "d": (79, 140, 124, 255),      # teal shadow
     "s": (140, 140, 140, 255),     # stone
     "S": (98, 98, 98, 255),        # stone mortar
     "g": (110, 86, 60, 255),       # dirt line
-    "r": (220, 48, 48, 255),       # red
+    "r": (229, 72, 77, 255),       # red
     "R": (255, 130, 120, 255),     # red highlight
     "b": (168, 112, 42, 255),      # chest wood
     "y": (240, 208, 64, 255),      # latch gold
     "w": (225, 225, 225, 255),     # white-ish
     "W": (255, 255, 255, 255),
     "e": (190, 190, 190, 255),     # door grey
+    "i": (250, 249, 245, 255),     # ivory
+    "o": (227, 218, 204, 255),     # oat
+    "c": (217, 119, 87, 255),      # clay
+    "C": (240, 162, 131, 255),     # clay highlight
+    "D": (166, 79, 54, 255),       # clay shadow
 }
 
 
@@ -125,58 +130,9 @@ grid("move/leap", [
     "kkkkk...........",
 ])
 
-# A 22x22 slot in the vanilla hotbar's manner (our own drawing): black edge, grey bevel lit from
-# the top-left, a dark see-through well for the 16x16 icon at (3, 3).
-def slot_sprite():
-    n = 22
-    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    for y in range(n):
-        for x in range(n):
-            ring = min(x, y, n - 1 - x, n - 1 - y)
-            # On the ring's top or left edge (not the bottom/right ones).
-            top_left = (y == ring or x == ring) and x < n - 1 - ring and y < n - 1 - ring
-            if ring == 0:
-                c = (0, 0, 0, 255)
-            elif ring == 1:
-                c = (196, 196, 196, 255) if top_left else (140, 140, 140, 255)
-            elif ring == 2:
-                c = (110, 110, 110, 255) if top_left else (126, 126, 126, 255)
-            else:
-                c = (8, 8, 5, 186)
-            img.putpixel((x, y), c)
-    path = OUT / "move/slot.png"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path)
+# The strip's slot, its lit edge and the locator bar itself are drawn by ui_sprites.py.
 
-
-slot_sprite()
-
-# Teal ring drawn over the slot's bevel when the move can be done right now.
-frame = (["." * 22]
-         + [".T" + "t" * 18 + "T."]
-         + [".t" + "." * 18 + "t." for _ in range(18)]
-         + [".T" + "t" * 18 + "T."]
-         + ["." * 22])
-grid("move/frame_ready", frame)
-
-# ---- Locator bar: sits in the vanilla XP bar's place, 182x5 ----
-
-bar_rows = []
-for y in range(5):
-    row = []
-    for x in range(182):
-        if y in (0, 4) or x in (0, 181):
-            ch = "k"
-        elif x in (90, 91):
-            ch = "e"  # centre notch: straight ahead
-        elif y == 1:
-            ch = "S"
-        else:
-            ch = "k"
-        row.append(ch)
-    bar_rows.append("".join(row))
-P["k"] = (24, 24, 24, 255)
-grid("locator/bar", bar_rows)
+# ---- Locator bar markers ----
 
 grid("locator/guardian", [
     "..kkkkk..",
@@ -191,27 +147,66 @@ grid("locator/guardian", [
 ])
 
 grid("locator/chest", [
-    ".........",
     ".kkkkkkk.",
-    "kbbbbbbbk",
-    "kbbbbbbbk",
+    "kCCCCCCCk",
+    "kccccccck",
+    "kcckykcck",
     "kkkkykkkk",
-    "kbbbybbbk",
-    "kbbbbbbbk",
-    "kbbbbbbbk",
+    "kcckkkcck",
+    "kccccccck",
+    "kDDDDDDDk",
     ".kkkkkkk.",
 ])
 
+# The way back: a door with an arrow out of it.
 grid("locator/exit", [
     ".kkkkkkk.",
-    ".kwwwwwk.",
-    ".keeeeek.",
-    ".keeeeek.",
-    ".keeeekk.",
-    ".keeeeek.",
-    ".keeeeek.",
-    ".keeeeek.",
+    "kiiiiiiik",
+    "kikkkkkik",
+    "kikkckkik",
+    "kikcckkkk",
+    "kicccccck",
+    "kikcckkkk",
+    "kikkckkik",
     ".kkkkkkk.",
+])
+
+# White, tinted with the colour of the branch's wool.
+grid("locator/branch", [
+    "..kkkkk..",
+    ".kWWWWWk.",
+    "kWWkkkWWk",
+    "kWkkkkkWk",
+    "kWkkkkkWk",
+    "kWkkkkkWk",
+    "kWkkkkkWk",
+    "kWkkkkkWk",
+    "kkkkkkkkk",
+])
+
+# The star on its stand: bring the wool here.
+grid("locator/monument", [
+    "...kck...",
+    ".kckckck.",
+    ".kkcccckk",
+    "kcccccccc",
+    ".kkcccckk",
+    ".kckckck.",
+    "..kkckk..",
+    ".kiiiiik.",
+    ".kkkkkkk.",
+])
+
+grid("locator/bell", [
+    "...kkk...",
+    "..kyyyk..",
+    ".kyWyyyk.",
+    ".kyWyyyk.",
+    ".kyyyyyk.",
+    "kyyyyyyyk",
+    "kkkkkkkkk",
+    "...kyk...",
+    "...kkk...",
 ])
 
 grid("locator/arrow_up", [

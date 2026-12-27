@@ -85,8 +85,8 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   A door with no arrival falls back to the hub, and the hub to the playground, which stands in for it
   until the hub worlds are built. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
-  which is only written to a brand-new world. In any other world a release build turns players away at
-  login with a message. A dev build only logs a warning.
+  which is only written to a brand-new world. In any other world a release build turns players away a
+  second after login with a message. A dev build only logs a warning.
 - **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
   menu both follow it.
 - **No compatibility with other mods.** We don't plan for Curios, backpacks or outside gear. Iron's Arms' modifier screen is closed everywhere.
@@ -103,7 +103,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   the same way.
 - **Inventory passives** (accessories and passive items) are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
-  with diminishing returns per duplicate.
+  with the item's own curve for more copies (`items/Stacking`, TIERS §5).
 - **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
   `can_break` / `can_place_on` item components with our block tags. Room reset tracks placed blocks.
 

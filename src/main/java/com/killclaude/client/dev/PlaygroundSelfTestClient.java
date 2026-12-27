@@ -1,13 +1,18 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.dev.PlaygroundSelfTest;
+import com.killclaude.items.Passive;
+import com.killclaude.items.PassiveItem;
 import com.killclaude.world.Playground;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Client half of {@link PlaygroundSelfTest}: a screenshot every second while the script runs, saved
@@ -24,6 +29,20 @@ public final class PlaygroundSelfTestClient {
     private static int shots;
     private static int afterTicks;
     private static Boolean pauseOnLostFocus;
+
+    private static void inventory(Minecraft mc) {
+        if (PlaygroundSelfTest.openInventory == 0) {
+            if (mc.screen instanceof InventoryScreen) mc.setScreen(null);
+            return;
+        }
+        if (mc.screen == null) mc.setScreen(new InventoryScreen(mc.player));
+        if (PlaygroundSelfTest.openInventory != 2 || !(mc.screen instanceof InventoryScreen screen)) return;
+        for (Slot slot : screen.getMenu().slots) {
+            if (!(slot.getItem().getItem() instanceof PassiveItem item) || item.passive() != Passive.LOW_LATENCY) continue;
+            double scale = mc.getWindow().getGuiScale();
+            GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), (screen.getGuiLeft() + slot.x + 8) * scale, (screen.getGuiTop() + slot.y + 8) * scale);
+        }
+    }
 
     public static void init() {
         if (!PlaygroundSelfTest.ENABLED) return;
@@ -43,6 +62,8 @@ public final class PlaygroundSelfTestClient {
                 return;
             }
             JumpRobot.tick(mc, PlaygroundSelfTest.jumping);
+            mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
+            inventory(mc);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             if (PlaygroundSelfTest.frontCamera() != (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT)) {
