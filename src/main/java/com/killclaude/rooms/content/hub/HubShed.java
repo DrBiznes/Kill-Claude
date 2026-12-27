@@ -185,7 +185,7 @@ public final class HubShed {
                 for (int i = -1; i <= 1; i += 2) s.set(x + side.getStepX() + along.getStepX() * i, f, z + side.getStepZ() + along.getStepZ() * i,
                         Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL).setValue(BlockStateProperties.HORIZONTAL_FACING, side.getOpposite()).setValue(BlockStateProperties.POWERED, true));
             }
-            case 6 -> s.box(x - 1, f, z - 1, x + 1, f, z + 1, Blocks.WHITE_CARPET);
+            case 6 -> s.box(x - 1, f, z, x - 1, f, z + 1, Blocks.WHITE_CARPET);
             case 7 -> s.set(cx, f, cz, Blocks.CRAFTING_TABLE);
             case 8 -> {
                 s.set(cx, f, cz, Blocks.CRAFTING_TABLE);

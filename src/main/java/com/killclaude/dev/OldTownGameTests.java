@@ -8,6 +8,7 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Site;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -42,18 +43,23 @@ public final class OldTownGameTests {
     /** Everybody can be met but the one under the sheet, all of the shed's rooms can be walked, and there is a way to the floor without stairs. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
     public static void theOldTownCanBeVisited(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
         for (String level : List.of("homestead_before", "homestead")) {
             Site site = Levels.get(level).join();
             Reachable reach = new Reachable(site).flood(BlockPos.containing(site.arrivals.get("in").pos()));
             for (List<String> ids : List.of(HOUSES, OTHERS)) for (String id : ids) {
-                helper.assertTrue(site.labels.containsKey(id), level + ": nobody can live at " + id);
-                boolean met = reach.reached(BlockPos.containing(site.labels.get(id)));
-                helper.assertTrue(met != id.equals("opus_35"), level + ": " + id + (met ? " can be reached" : " is out of reach"));
+                if (!site.labels.containsKey(id)) problems.add(level + ": nobody can live at " + id);
+                else if (reach.reached(BlockPos.containing(site.labels.get(id))) == id.equals("opus_35")) problems.add(level + ": " + id + (id.equals("opus_35") ? " can be reached" : " is out of reach"));
             }
-            List<BlockPos> rooms = HubShed.feet();
-            for (int n = 0; n < rooms.size(); n++) helper.assertTrue(reach.reached(rooms.get(n)), level + ": room " + n + " of the shed is out of reach at " + rooms.get(n).toShortString());
-            helper.assertTrue(reach.reached(HubOldTown.upstairs()), level + ": nobody gets to Opus 4's second floor at " + HubOldTown.upstairs().toShortString());
+            List<BlockPos> inside = new ArrayList<>(HubShed.feet());
+            // Down in the dirt cube, before the throne, and up where Opus 4 has never been.
+            inside.add(Homestead.plot("opus_3").feet());
+            inside.add(Homestead.plot("sonnet_35").feet());
+            inside.add(HubOldTown.upstairs());
+            // One higher where there is a carpet.
+            for (int n = 0; n < inside.size(); n++) if (!reach.reached(inside.get(n)) && !reach.reached(inside.get(n).above())) problems.add(level + ": room " + n + " is out of reach at " + inside.get(n).toShortString());
         }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         helper.succeed();
     }
 }
