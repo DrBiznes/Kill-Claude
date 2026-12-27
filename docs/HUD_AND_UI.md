@@ -152,6 +152,15 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
+## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
+
+Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
+- **Card** under each player: face, name, starting items. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
+- **Starting items:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
+  means "you can't press this", and it isn't solid clay, because that is the mouse.
+- **Ready up / Start** is the one main action, so it is the widest button.
+- **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+
 ## 3. Minimap (2026-12-27)
 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and

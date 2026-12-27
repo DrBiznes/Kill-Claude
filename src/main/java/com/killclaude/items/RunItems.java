@@ -1,6 +1,9 @@
 package com.killclaude.items;
 
+import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
+import java.util.EnumSet;
+import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Everything the items module remembers about a player's run, in one place to undo. */
@@ -17,6 +20,26 @@ public final class RunItems {
         Hearts.clear(player);
         Tokens.clear(player);
         ItemServer.forget(player);
+    }
+
+    /** What {@link #reset} takes away, for a player who may come back into the same run. */
+    public record Kept(int tokens, int containers, Set<Tool> tools) {
+        public Kept paid(int more) {
+            return new Kept(tokens + more, containers, tools);
+        }
+    }
+
+    public static Kept keep(ServerPlayer player) {
+        Set<Tool> tools = EnumSet.noneOf(Tool.class);
+        for (Tool tool : Tool.values()) if (ToolServer.owns(player, tool)) tools.add(tool);
+        return new Kept(Tokens.balance(player), Hearts.containers(player), tools);
+    }
+
+    /** After {@link #reset} and once the inventory is back, or they get their tools twice. */
+    public static void giveBack(ServerPlayer player, Kept kept) {
+        Tokens.add(player, kept.tokens());
+        Hearts.restore(player, kept.containers());
+        for (Tool tool : kept.tools()) ToolServer.grant(player, tool);
     }
 
     static boolean hasAny(ServerPlayer player) {

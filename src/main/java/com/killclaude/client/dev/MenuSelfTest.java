@@ -161,7 +161,7 @@ public final class MenuSelfTest {
             check(Home.door() == door, "came in by the wrong door: " + Home.door());
             check(mc.player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD, "left standing in the empty overworld");
             KillClaude.LOGGER.info("[menuTest] by {}: in {}", name, mc.player.level().dimension().location());
-            boolean lobby = mc.player.level().dimension().location().equals(KcIds.id("lobby"));
+            boolean lobby = LobbyClient.waiting();
             if (lobby) check(MenuMusic.track() != null && MenuMusic.track() == carried, "the menu's song did not carry on into the lobby");
             else check(MenuMusic.track() == null, "the menu's music plays on in the game");
             shot("world_" + name);

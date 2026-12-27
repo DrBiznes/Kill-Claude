@@ -11,6 +11,7 @@ import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -29,8 +30,8 @@ public final class MenuMusic {
     /** Minecraft has Taswell only as one of the creative-mode tracks, so sounds.json gives it a name of its own. */
     public static final Music LOOP = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(KcIds.id("music.taswell"))), 0, 0, true);
 
-    /** A world starts in some other dimension and moves you to the lobby a moment later. */
-    private static final int ARRIVING_TICKS = 100;
+    /** A world starts in the empty overworld, for as long as the hub takes to build, and then you stand with your party. */
+    private static final int BUILDING_TICKS = 20 * 60, ARRIVING_TICKS = 40;
 
     /** The first song has been heard to start; once nothing plays after that, it is over. */
     private static boolean started, over;
@@ -97,12 +98,14 @@ public final class MenuMusic {
             inWorld = 0;
             return true;
         }
-        if (mc.level.dimension().location().equals(KcIds.id("lobby"))) {
-            inWorld = ARRIVING_TICKS;
+        if (com.killclaude.lobby.client.LobbyClient.waiting()) {
+            inWorld = BUILDING_TICKS;
             return true;
         }
-        boolean maybeLobby = !mc.isLocalServer() || Home.door() == Home.Door.LOBBY;
-        return track != null && maybeLobby && inWorld++ < ARRIVING_TICKS;
+        if (track == null || mc.isLocalServer() && Home.door() != Home.Door.LOBBY) return false;
+        if (mc.level.dimension() == Level.OVERWORLD) return inWorld++ < BUILDING_TICKS;
+        inWorld = Math.max(inWorld, BUILDING_TICKS - ARRIVING_TICKS);
+        return inWorld++ < BUILDING_TICKS;
     }
 
     private static boolean is(SoundInstance sound, Music music) {

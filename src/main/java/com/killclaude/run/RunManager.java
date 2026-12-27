@@ -99,7 +99,7 @@ public final class RunManager {
         bus.addListener(RunManager::onJoinLevel);
         // Before the stash restore, which moves the player out.
         bus.addListener(EventPriority.HIGH, (PlayerEvent.PlayerLoggedOutEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.leave(player);
+            if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.dropped(player);
         });
         bus.addListener(com.killclaude.run.RunCommands::register);
         Combat.api().registerTrigger(TriggerType.ON_DAMAGE_TAKEN, ctx -> {
@@ -195,6 +195,7 @@ public final class RunManager {
 
     private static void tick(MinecraftServer server) {
         if (preparing != null) prepare(server, preparing);
+        if (current != null) current.comeBack();
         if (current != null && current.tick()) close(server);
     }
 

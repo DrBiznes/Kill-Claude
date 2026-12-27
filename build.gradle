@@ -116,7 +116,17 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
+            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection.
+            systemProperty 'killclaude.dev.runSelfTest.guest', (project.hasProperty('guest') ? project.property('guest') ?: 'all' : '').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
+        }
+
+        // The second player of runRunSelfTest -Pguest (client/dev/PartyRobot). Start it once the first one's world is open.
+        runGuest {
+            client()
+            gameDirectory = project.file('build/selftest/guest')
+            systemProperty 'killclaude.dev.runGuest', 'true'
+            programArguments.addAll '--username', 'Guest'
         }
 
         // Two robots go through the invite lobby together (docs/LOBBY.md §5): start both, the guest once the host is in.

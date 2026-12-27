@@ -34,7 +34,7 @@
 | `world` | The game's own save and its doors (`Home`), the run stash, the test arena |
 | `playground` | The dev test world: boards that fill themselves, weapon range, enemy lab ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)) |
 | `lobby` | The invite lobby ([LOBBY.md](LOBBY.md)) |
-| `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
+| `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Which branches a run gets (`Wings`) |
 | `rooms` | Sculpting toolkit, layer styles, levels and their life in a run, and the older baked test rooms (§6) |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |

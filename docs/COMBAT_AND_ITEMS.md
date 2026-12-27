@@ -399,7 +399,7 @@ The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy
 room (all colours) and pushes nearby enemies back. It deals no damage.
 - It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
   items under pressure, so there's no dedicated key.
-- Every starting set includes 1. Claude hands each player 1 more at the start of every layer ("in case you
+- All starting items include 1. Claude hands each player 1 more at the start of every layer ("in case you
   need a break"). Shops sell more, and they are an uncommon chest roll.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
 - An Interrupt also resets timed puzzle hazards.
