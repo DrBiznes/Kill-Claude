@@ -101,7 +101,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   list, server list and Realms are gone.
   | Button | Does |
   |---|---|
-  | Play | Opens the game's one save and puts you in the hub |
+  | Singleplayer | Opens the game's one save where you pick your starting items, closed to others (**Decided**, james, 2026-12-27); Start walks you into the hub |
   | Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
@@ -114,7 +114,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 ### 2.2 The hub
 - The plan of the place, what stands so far and how it is built: [HUB.md](HUB.md).
-- Play lands here, and so does leaving a run or a lobby.
+- Singleplayer leads here, and so does leaving a run or a lobby.
 - **Claude's survival world,** a big island you walk around on in adventure mode, a little faster than in a run because he has built a beacon (**Decided**, james, 2026-12-27). Other Claudes live there too, the early ones with their bad early builds (STORY §1a).
 - One place in two states that are nearly alike: small cracks until you first save Claude, mended afterwards (STORY §6).
 - You leave by quitting. Nothing holds you there.
@@ -230,9 +230,10 @@ real legal check comes before any public release. Until then:
 
 Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 
+- **Difficulty is chosen before a run** (**Decided**, james, playtest four): Claude's temperature, 0.2 easy, 0.7 normal or 1.0 hard. It sets how fast a run gets harder and how hard enemies hit.
 - **Difficulty rises in steps** (**Decided**, james, 2026-12-27). Each finished branch and each finished layer makes enemies tougher. On top of that a slow clock
-  runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come
-  and how much health they have. Reviving costs nothing.
+  runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come,
+  how much health they have and how hard they hit. Reviving costs nothing.
 - **Items come from the main area** (**Decided**). Chests there cost **Tokens** and give weapons, spells and items; dearer ones give more
   and better. Branches hold no item or weapon chests, only ammo and health.
 - **Money comes from branches** (**Decided**): every cleared room and the wool pay the whole party. Side routes hold a little more, and
@@ -245,7 +246,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
-- **Survival layer:** vanilla hunger is on, healing items replace potions, armour slots hold run armour, accessories and passive items work
+- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, armour slots hold run armour, accessories and passive items work
   from anywhere in the inventory (COMBAT §2.9).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).

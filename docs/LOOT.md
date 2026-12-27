@@ -18,7 +18,7 @@ can pick it up. A chest stays shut until everyone in the party has opened it.
 
 | Chest | Price | Gives |
 |---|---|---|
-| Small | 10 | A weapon (45%, or 15% once you carry four) or a passive item, and an accessory, a consumable or healing |
+| Small | 10 | A weapon (45%, or 15% once you carry four) or a passive item, and an accessory, a consumable or healing (an Update or three Patches, COMBAT §2.9) |
 | Large | 25 | A weapon (from four carried on, half the time a second passive), a passive and an accessory or consumable, at grade 2 |
 | Golden | 60 | A Rare or Legendary weapon, two passives and a Heart Piece, at grade 3. Nothing Common |
 
@@ -57,7 +57,9 @@ buy as often as they like.
 |---|---|
 | Bread x4 | 2 |
 | Steak x3 | 4 |
-| Golden Carrot x3 | 6 |
+| Patch: one charge for your Hotfix | 5 |
+
+It won't sell you a Patch you can't use.
 
 A branch pays about 100, so food should never cost you a chest. **A new layer** calls `rooms/style/Canteen.build` with
 its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
@@ -88,20 +90,61 @@ matters once there is a second layer.
 
 A branch should come to about 100. Everyone in the party is paid in full.
 
-**Supply crates** in a branch give each player healing, plus ammo if they carry a gun or food if they don't.
+**Supply crates** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
 
 ## Difficulty
 
-Chosen by the user 2026-12-27 over a full Risk of Rain 2 clock, which would punish care in puzzles and jumps.
+**Decided** (james, playtest four): levels to choose from, and Risk of Rain 2's curve "but a little faster", for a run of 30 to 45 minutes.
+Kept from before (james, 2026-12-27): the clock runs only in the main area, so care in puzzles and jumps costs nothing.
 
-- Starts at 1.0. **Each finished branch adds 0.15.** A branch is finished when its wool is taken.
-- **A clock adds 0.025 a minute, only while someone alive is in the main area.** In a branch it stands still.
-- It stops at 2.5. Reviving costs nothing.
-- Fights get that many times the enemies, and half of the rise also goes into enemy health: at 1.5, 50% more
-  enemies with 25% more health. The final exam's waves are fixed, so only their health rises.
-- Two branches and eight minutes of looting give 1.5.
+**The levels** (`run/Temperature`). The host picks one before a run. A run keeps its own, also when it is left and continued.
 
-There is no meter on screen yet.
+| Temperature | How fast it gets harder | An enemy's hit |
+|---|---|---|
+| **0.2, Easy** | Half | x0.65 |
+| **0.7, Normal** | x1 | x1 |
+| **1.0, Hard** | One and a half | x1.25 |
+
+The world remembers the choice for the next run. Set on the class and party screen, in the chat when the host asks Claude for a run in the hub, and with
+**Temperature** on the playground's PLAY A RUN board. The dial in the workshop, when it is built, calls `Temperature.choose` too.
+
+**The number** (`Economy.difficulty`): `(1 + pace x (0.08 x branches + 0.025 x minutes in the main area)) x 1.15 ^ layers behind you`, from 1 to 2.5.
+Branches and minutes count over the whole run. A branch is finished when its wool is taken. Reviving costs nothing.
+
+**What it does:**
+- Fights get that many times the enemies.
+- 80% of the rise goes into enemy health, 40% into boss health, so that a boss stays about as long as it is fun.
+- 40% goes into how hard enemies and bosses hit, times the level's own factor. It is applied in one place (`RunManager`, `ON_HIT`).
+- Attack warnings never get faster.
+
+**A run of 40 minutes,** worked out, not played: ten minutes a layer, four of them in the main area, two branches in each. Health and hits are what one enemy's are multiplied by.
+
+| At the end of | Easy: number, health, hits | Normal | Hard |
+|---|---|---|---|
+| The start | 1.00, 1.00, 0.65 | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.25 |
+| Layer 1, 10 min | 1.13, 1.10, 0.68 | 1.26, 1.21, 1.10 | 1.39, 1.31, 1.45 |
+| Layer 2, 20 min | 1.45, 1.36, 0.77 | 1.75, 1.60, 1.30 | 2.05, 1.84, 1.77 |
+| Layer 3, 30 min | 1.84, 1.67, 0.87 | 2.35, 2.08, 1.54 | **2.50,** 2.20, 2.00 |
+| Layer 4, 40 min | 2.31, 2.05, 0.99 | **2.50,** 2.20, 1.60 | 2.50, 2.20, 2.00 |
+
+**Risk of Rain 2, for comparison.** Alone: `(1 + 0.0506 x level x minutes) x 1.15 ^ stages`, with the level 1, 2 or 3 for Drizzle, Rainstorm and Monsoon. An enemy's level is
+`1 + (that - 1) / 0.33`, and each level adds 30% health and 20% damage. Worked out for an hour with a stage every 12 minutes:
+
+| Minute | Drizzle: health, damage | Rainstorm | Monsoon |
+|---|---|---|---|
+| 15 | 1.9, 1.6 | 2.7, 2.1 | 3.5, 2.7 |
+| 30 | 3.1, 2.4 | 4.9, 3.6 | 6.8, 4.8 |
+| 45 | 4.6, 3.4 | 7.8, 5.5 | 10.9, 7.6 |
+| 60 | 7.5, 5.3 | 13.0, 9.0 | 18.6, 12.7 |
+
+- **The same:** the form of the formula, the 1.15 for each layer, the paces of the three levels (half, one, one and a half), and that they all start alike.
+- **Faster:** of the way to the top, Rainstorm has gone 14%, 33% and 56% after a quarter, half and three quarters of its hour. Our Normal has gone 17%, 50% and 90% of its forty minutes.
+- **Much flatter at the top, on purpose:** their players gain levels too, with more health and damage each time, and pile up far more items. Ours have 20 health and no levels.
+- **Different:** Drizzle also heals faster and takes 38% less damage, Monsoon heals 40% slower. Ours changes only how hard enemies hit, because healing is being redone.
+- **Sources:** the wikis' pages on difficulty ([Fextralife](https://riskofrain2.wiki.fextralife.com/Difficulty), [Fandom](https://riskofrain2.fandom.com/wiki/Difficulty), [wiki.gg](https://riskofrain2.wiki.gg/wiki/Difficulty)) and
+  [levels](https://riskofrain2.fandom.com/wiki/Level), read through a search, not opened. They are made by fans. How long a usual run takes there is james's figure; no source gave one.
+
+**Not known yet:** only layer 1 exists, so everything after it is arithmetic. A robot that can't die won on all three levels, which shows that nothing breaks, not that it is fair.
 
 ## For levels
 

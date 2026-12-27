@@ -355,7 +355,9 @@ public final class Battle implements Encounter {
             if (at != null) spawn(new Pending(p.order(), at, p.due()));
         }
         waited = waiting && !fighters.isEmpty() ? waited + 1 : 0;
-        alive.removeIf(id -> gone(id, fighters));
+        List<UUID> heirs = new ArrayList<>();
+        alive.removeIf(id -> gone(id, fighters, heirs));
+        alive.addAll(heirs);
         for (UUID id : writtenOff) if (level.getEntity(id) instanceof Entity back) back.discard();
         if (ticks % 100 == 0) unstick(fighters);
         boolean last = wave >= waves.size();
@@ -436,7 +438,8 @@ public final class Battle implements Encounter {
         level.playSound(null, BlockPos.containing(p.at()), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.HOSTILE, 0.7f, p.order().elite() || p.order().modifier() != null ? 0.5f : 1.3f);
     }
 
-    private boolean gone(UUID id, Collection<ServerPlayer> fighters) {
+    /** @param heirs gets whoever goes on for it */
+    private boolean gone(UUID id, Collection<ServerPlayer> fighters, List<UUID> heirs) {
         Entity entity = level.getEntity(id);
         if (entity == null) {
             // Not found because its chunk went to sleep is not dead. But a chunk asleep right beside a player is
@@ -458,6 +461,7 @@ public final class Battle implements Encounter {
         if (entity.isAlive()) return false;
         killed++;
         lastSeen.remove(id);
+        if (entity instanceof KcEnemyEntity enemy) enemy.heirs().forEach(e -> heirs.add(e.getUUID()));
         return true;
     }
 

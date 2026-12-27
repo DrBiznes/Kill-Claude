@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,sets=volume": {
+      "model": "killclaude:block/dial",
+      "y": 0
+    },
+    "facing=east,sets=volume": {
+      "model": "killclaude:block/dial",
+      "y": 90
+    },
+    "facing=south,sets=volume": {
+      "model": "killclaude:block/dial",
+      "y": 180
+    },
+    "facing=west,sets=volume": {
+      "model": "killclaude:block/dial",
+      "y": 270
+    },
+    "facing=north,sets=music": {
+      "model": "killclaude:block/dial",
+      "y": 0
+    },
+    "facing=east,sets=music": {
+      "model": "killclaude:block/dial",
+      "y": 90
+    },
+    "facing=south,sets=music": {
+      "model": "killclaude:block/dial",
+      "y": 180
+    },
+    "facing=west,sets=music": {
+      "model": "killclaude:block/dial",
+      "y": 270
+    },
+    "facing=north,sets=view": {
+      "model": "killclaude:block/dial",
+      "y": 0
+    },
+    "facing=east,sets=view": {
+      "model": "killclaude:block/dial",
+      "y": 90
+    },
+    "facing=south,sets=view": {
+      "model": "killclaude:block/dial",
+      "y": 180
+    },
+    "facing=west,sets=view": {
+      "model": "killclaude:block/dial",
+      "y": 270
+    },
+    "facing=north,sets=mouse": {
+      "model": "killclaude:block/dial",
+      "y": 0
+    },
+    "facing=east,sets=mouse": {
+      "model": "killclaude:block/dial",
+      "y": 90
+    },
+    "facing=south,sets=mouse": {
+      "model": "killclaude:block/dial",
+      "y": 180
+    },
+    "facing=west,sets=mouse": {
+      "model": "killclaude:block/dial",
+      "y": 270
+    },
+    "facing=north,sets=distance": {
+      "model": "killclaude:block/dial",
+      "y": 0
+    },
+    "facing=east,sets=distance": {
+      "model": "killclaude:block/dial",
+      "y": 90
+    },
+    "facing=south,sets=distance": {
+      "model": "killclaude:block/dial",
+      "y": 180
+    },
+    "facing=west,sets=distance": {
+      "model": "killclaude:block/dial",
+      "y": 270
+    },
+    "facing=north,sets=bobbing": {
+      "model": "killclaude:block/dial_lever",
+      "y": 0
+    },
+    "facing=east,sets=bobbing": {
+      "model": "killclaude:block/dial_lever",
+      "y": 90
+    },
+    "facing=south,sets=bobbing": {
+      "model": "killclaude:block/dial_lever",
+      "y": 180
+    },
+    "facing=west,sets=bobbing": {
+      "model": "killclaude:block/dial_lever",
+      "y": 270
+    },
+    "facing=north,sets=subtitles": {
+      "model": "killclaude:block/dial_lever",
+      "y": 0
+    },
+    "facing=east,sets=subtitles": {
+      "model": "killclaude:block/dial_lever",
+      "y": 90
+    },
+    "facing=south,sets=subtitles": {
+      "model": "killclaude:block/dial_lever",
+      "y": 180
+    },
+    "facing=west,sets=subtitles": {
+      "model": "killclaude:block/dial_lever",
+      "y": 270
+    },
+    "facing=north,sets=fullscreen": {
+      "model": "killclaude:block/dial_lever",
+      "y": 0
+    },
+    "facing=east,sets=fullscreen": {
+      "model": "killclaude:block/dial_lever",
+      "y": 90
+    },
+    "facing=south,sets=fullscreen": {
+      "model": "killclaude:block/dial_lever",
+      "y": 180
+    },
+    "facing=west,sets=fullscreen": {
+      "model": "killclaude:block/dial_lever",
+      "y": 270
+    }
+  }
+}

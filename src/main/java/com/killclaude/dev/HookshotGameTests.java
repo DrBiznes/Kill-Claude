@@ -9,6 +9,7 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.items.Tokens;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookMotion;
+import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.block.RoomBlocks;
 import java.util.UUID;
@@ -138,6 +139,46 @@ public final class HookshotGameTests {
             SableBridge.removeNamed(s.level, "kc_test_hook_crate");
             s.check(!strayed[0], "the hook went to the body's plot");
             s.check(nearest[0] < 5, "the crate only came within " + nearest[0]);
+            s.done();
+        });
+    }
+
+    /** A platform is caught by its anchor only: its deck gives no hold, and a near miss finds the anchor where the platform is now. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void hookshotNeedsAnchorOnPlatform(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 78, -10));
+        BlockPos from = s.base.offset(-2, 2, 10), to = s.base.offset(2, 6, 12), anchor = s.base.offset(0, 6, 11);
+        for (BlockPos pos : BlockPos.betweenClosed(from, new BlockPos(to.getX(), from.getY(), to.getZ()))) s.level.setBlock(pos, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        for (int y = 3; y <= 5; y++) s.level.setBlock(s.base.offset(0, y, 11), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        s.level.setBlock(anchor, RoomBlocks.GRAPPLE_ANCHOR.get().defaultBlockState(), 3);
+        UUID deck = SableBridge.assemble(s.level, from, to, from, "kc_test_hook_deck");
+        s.check(deck != null, "no deck");
+        // Three to the side by the time the hook is fired, so an aim at where it was built finds nothing.
+        KinematicMover.start(s.level, deck, KinematicMover.shuttle(Vec3.ZERO, new Vec3(-3, 0, 0), 6, 60));
+        boolean[] held = {false};
+        helper.onEachTick(() -> {
+            s.ride();
+            HookEntity hook = HookEntity.live(s.player);
+            if (hook != null && (hook.mode() == HookEntity.Mode.REEL_PLAYER || hook.mode() == HookEntity.Mode.PULL_TARGET)) held[0] = true;
+        });
+        Vec3[] shift = {Vec3.ZERO};
+        Vec3 built = SableBridge.position(s.level, deck);
+        helper.runAtTickTime(20, () -> {
+            shift[0] = SableBridge.position(s.level, deck).subtract(built);
+            s.fire(Vec3.atCenterOf(from).add(shift[0]));
+        });
+        helper.runAtTickTime(45, () -> {
+            s.check(!held[0], "the hook held on to the deck");
+            shift[0] = SableBridge.position(s.level, deck).subtract(built);
+            s.fire(Vec3.atCenterOf(anchor).add(shift[0]).add(0.9, 0, 0));
+        });
+        helper.runAtTickTime(75, () -> {
+            HookEntity hook = HookEntity.live(s.player);
+            Vec3 at = Vec3.atCenterOf(anchor).add(SableBridge.position(s.level, deck).subtract(built));
+            boolean reeled = hook != null && hook.mode() == HookEntity.Mode.REEL_PLAYER && hook.position().distanceTo(at) < 1.5;
+            SableBridge.removeNamed(s.level, "kc_test_hook_deck");
+            s.check(reeled, "a near miss of the anchor on the deck did not hold");
             s.done();
         });
     }

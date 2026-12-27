@@ -82,6 +82,10 @@ public final class ArtificeBridge {
 
     // --- Items ----------------------------------------------------------------------------------------
 
+    public static boolean isModifier(ItemStack stack) {
+        return stack.getItem() instanceof ModifierItem;
+    }
+
     public static boolean isGun(ItemStack stack) {
         return stack.getItem() instanceof GunItem;
     }
@@ -311,6 +315,10 @@ public final class ArtificeBridge {
         ItemStack out = gun.copy();
         GunItem.setMagazine(out, GunItem.getMagazine(out).with(rounds));
         return out;
+    }
+
+    static void fill(ItemStack gun) {
+        if (gun.getItem() instanceof GunItem item) GunItem.setMagazine(gun, GunItem.getMagazine(gun).with(item.magazineCapacity()));
     }
 
     public static int magazineCapacity(ItemStack gun) {

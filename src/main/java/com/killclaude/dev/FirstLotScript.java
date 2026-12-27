@@ -91,7 +91,7 @@ final class FirstLotScript {
         check(what, dealt > 0, "dealt " + dealt + " to " + CROWD.size() + ", " + CROWD.stream().filter(e -> !e.isAlive()).count() + " beaten");
     }
 
-    /** A fresh crowd in front, and these in the hotbar, the first in hand. */
+    /** A fresh crowd in front, and these in the inventory, the first in hand. */
     private static void stage(ServerPlayer player, EntityType<? extends Mob> type, int count, boolean still, ItemStack... hotbar) {
         ServerLevel level = player.serverLevel();
         level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(60), e -> e instanceof KcEnemy).forEach(Entity::discard);
@@ -101,7 +101,7 @@ final class FirstLotScript {
         player.setHealth(player.getMaxHealth());
         player.teleportTo(level, 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
         player.getInventory().clearContent();
-        for (int i = 0; i < hotbar.length; i++) player.getInventory().setItem(i, hotbar[i]);
+        for (ItemStack stack : hotbar) player.getInventory().placeItemBackInInventory(stack);
         player.getInventory().selected = 0;
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         for (int i = 0; i < count; i++) {

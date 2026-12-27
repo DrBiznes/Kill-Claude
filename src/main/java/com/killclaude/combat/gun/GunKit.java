@@ -43,6 +43,11 @@ public final class GunKit {
         return !stack.isEmpty() && stack.is(item(GunTuning.BULLET));
     }
 
+    /** An item of Iron's Arms' modifier screen, theirs or ours. */
+    public static boolean isModifier(ItemStack stack) {
+        return !stack.isEmpty() && ArtificeBridge.isModifier(stack);
+    }
+
     /** Every round this player could still fire: bullets carried, and what is loaded in each gun. */
     public static int rounds(Player player) {
         int rounds = 0;
@@ -71,6 +76,11 @@ public final class GunKit {
     /** Rounds a full magazine holds; 0 for anything that isn't a gun. */
     public static int magazineCapacity(ItemStack stack) {
         return ArtificeBridge.magazineCapacity(stack);
+    }
+
+    /** A full magazine, for nothing. */
+    public static void fill(ItemStack gun) {
+        ArtificeBridge.fill(gun);
     }
 
     /** Iron's Arms bullet items, split into full stacks. */
