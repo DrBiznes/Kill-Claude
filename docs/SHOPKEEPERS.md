@@ -10,7 +10,7 @@ skin that starts a little messed up and ends as a full Grok look. Who he is in t
 | **1** | A square of cheek is on his apron, a square of shirt on his cheek | Hands on the counter, a proper wave | Warm, very proud of his shop |
 | **2** | Left half in other colours, face sewn on, eyes and mouth don't meet | Head tilted. The other arm waves too, late | Cheerful sentences that mean nothing |
 | **3** | Plates and bolts, half a mask, a lit eye | In steps | CAPITALS that stop half |
-| **4** | Flat concrete gray with one lit eye (james is choosing between this and black), an orange coat that doesn't close, orange paint running down | Arms crossed, one lazy hand | small letters, can't be bothered |
+| **4** | Black (james chose it over gray), an orange coat that doesn't close, orange paint running down | Arms crossed, one lazy hand | small letters, can't be bothered |
 
 - The cook at the food stand wears a paper hat; the shopkeeper an eyeshade. The name tag always says *Claude*.
 - **Only layer 1 can be met in a run so far.** `Run.layer()` picks the stage. Until there are more layers, the others stand in the playground.
