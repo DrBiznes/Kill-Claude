@@ -36,9 +36,6 @@ public final class KcIds {
     /** The same place before he is saved: something has been "renovating". */
     public static final ResourceKey<Level> HUB_BEFORE = ResourceKey.create(Registries.DIMENSION, id("hub_before"));
 
-    /** The invite lobby's stage (docs/LOBBY.md). */
-    public static final ResourceKey<Level> LOBBY = ResourceKey.create(Registries.DIMENSION, id("lobby"));
-
     /** The dev playground: a flat test world with button consoles (docs/dev/PLAYGROUND.md). */
     public static final ResourceKey<Level> PLAYGROUND = ResourceKey.create(Registries.DIMENSION, id("playground"));
 

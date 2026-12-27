@@ -34,7 +34,7 @@
 | `world` | The game's own save and its doors (`Home`), the run stash, the test arena |
 | `playground` | The dev test world: boards that fill themselves, weapon range, enemy lab ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)) |
 | `lobby` | The invite lobby ([LOBBY.md](LOBBY.md)) |
-| `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
+| `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Which branches a run gets (`Wings`) |
 | `rooms` | Sculpting toolkit, layer styles, levels and their life in a run, and the older baked test rooms (§6) |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
@@ -89,6 +89,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   second after login with a message. A dev build only logs a warning.
 - **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
   menu both follow it.
+- **Quitting a world could freeze for good at "Saving world"**, when some chunk was still being generated: a fault in Minecraft's own shutdown. `mixin/UnloadQueueMixin` fixes it.
 - **No compatibility with other mods.** We don't plan for Curios, backpacks or outside gear. Iron's Arms' modifier screen is closed everywhere.
 - **The playground has its own save,** `saves/kc_playground`, and skips all of this. The menu's Playground button and `runPlayground` open the same one.
   Ask `Playground.owns(server)` which of the two a world is, never `Playground.DEV_MODE`: that only says the client was started with `runPlayground`.

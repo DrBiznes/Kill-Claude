@@ -70,6 +70,19 @@ public final class RunSelfTest {
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
+    /**
+     * Two players: waits for a second client ({@code gradlew runRunGuest}) and takes it along. The friend stands wherever the
+     * robot stands, except on the ride to the finale, and buys, opens, dies and drops out for itself.
+     */
+    public static final boolean GUEST = !System.getProperty("killclaude.dev.runSelfTest.guest", "").isEmpty();
+    /** Instead of whole runs: only the friend's bad connection, in every place it can fail. */
+    private static final boolean DROPS = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("drops");
+    /** What the host's own screen shows the player with this id wearing: copies by passive. Set by the client. */
+    public static volatile java.util.function.Function<UUID, List<Integer>> wornOnScreen = id -> List.of();
+    private static volatile boolean follow = true;
+    private static volatile boolean turnAway;
+    private static UUID friend;
+    private static Vec3 friendBefore;
     /** Makes the client press the left mouse button once. */
     public static volatile boolean clickAttack;
     private static final float TICK_RATE = 80;
@@ -89,22 +102,35 @@ public final class RunSelfTest {
 
     public static void init() {
         if (RUNS <= 0) return;
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (turnAway && event.getEntity() instanceof ServerPlayer player) player.connection.disconnect(Component.literal("not now"));
+        });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             ticks++;
             if (started) {
-                ServerPlayer p = event.getServer().getPlayerList().getPlayer(id);
-                if (p != null && immortal && p.isAlive()) p.setHealth(p.getMaxHealth());
+                for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) if (immortal && p.isAlive()) p.setHealth(p.getMaxHealth());
+                if (GUEST) keepUp();
                 return;
             }
-            ServerPlayer player = event.getServer().getPlayerList().getPlayers().stream().filter(p -> Playground.isPlayground(p.level())).findFirst().orElse(null);
-            if (player == null) return;
+            List<ServerPlayer> there = event.getServer().getPlayerList().getPlayers().stream().filter(p -> Playground.isPlayground(p.level())).toList();
+            if (there.size() < (GUEST ? 2 : 1)) return;
             started = true;
             server = event.getServer();
-            id = player.getUUID();
+            // The one whose game this is came first.
+            id = there.get(0).getUUID();
+            if (GUEST) friend = there.get(1).getUUID();
             Thread robot = new Thread(RunSelfTest::play, "run self-test");
             robot.setDaemon(true);
             robot.start();
         });
+    }
+
+    /** The friend is where the robot is, so that whatever needs everyone has everyone. */
+    private static void keepUp() {
+        ServerPlayer me = me(), other = friend();
+        Run run = RunManager.current();
+        if (!follow || run == null || me == null || other == null || !run.has(me) || !run.has(other) || me.isSpectator() || other.isSpectator()) return;
+        if (me.position().distanceTo(other.position()) > 1.5) run.teleport(other, me.position(), me.getYRot());
     }
 
     // ---- Talking to the server thread ------------------------------------------------------------
@@ -140,6 +166,15 @@ public final class RunSelfTest {
 
     private static ServerPlayer me() {
         return server.getPlayerList().getPlayer(id);
+    }
+
+    /** The second player, or null while they are out. */
+    private static ServerPlayer friend() {
+        return friend == null ? null : server.getPlayerList().getPlayer(friend);
+    }
+
+    private static List<ServerPlayer> party() {
+        return GUEST ? List.of(me(), friend()) : List.of(me());
     }
 
     private static void log(String text, Object... args) {
@@ -187,7 +222,7 @@ public final class RunSelfTest {
                 }
             }
             if (SHOW) wools();
-            for (int i = 0; LAPS == 0 && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
+            for (int i = 0; LAPS == 0 && !DROPS && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
                 String map = !MAP.isEmpty() ? MAP : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
@@ -200,6 +235,16 @@ public final class RunSelfTest {
                     KillClaude.LOGGER.error("[runtest]", e);
                     act(RunManager::quit);
                     waitTicks(20);
+                }
+            }
+            if (GUEST) {
+                try {
+                    if (DROPS) dropsEverywhere();
+                    lastOneStanding();
+                } catch (RuntimeException e) {
+                    problem("dropping out: " + e);
+                    KillClaude.LOGGER.error("[runtest]", e);
+                    act(RunManager::quit);
                 }
             }
             log("DONE: {} runs, {} problems", RUNS, problems);
@@ -216,20 +261,28 @@ public final class RunSelfTest {
             me().getInventory().clearContent();
             me().getInventory().setItem(5, marker.copy());
         });
+        packFriend();
         Vec3 before = on(() -> me().position());
         StartingSet set = StartingSet.values()[number % StartingSet.values().length];
-        Component refused = on(() -> RunManager.start(server, List.of(me()), map, seed, set));
+        Component refused = on(() -> RunManager.start(server, party(), map, seed, set));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
         log("run {}: {} seed {} wings {}", number + 1, map, seed, run.dealt());
         waitTicks(20);
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
-        if (number == 0) shot("hub_start");
+        if (GUEST) {
+            check(on(() -> run.party().size()) == 2, "the friend did not come along");
+            check(on(() -> friend().getInventory().countItem(Items.EMERALD)) == 0, "the friend's outside items came along");
+            check(on(() -> !friend().getInventory().getItem(0).isEmpty()), "the friend has no starting set");
+        }
+        // With company the friend stands in the picture.
+        boolean photos = number == 0 && !GUEST;
+        if (photos) shot("hub_start");
         goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
 
-        combatShrine(run, number == 0);
+        combatShrine(run, photos);
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -237,7 +290,10 @@ public final class RunSelfTest {
         if (number % 2 == 1) java.util.Collections.reverse(slots);
         if (number == 0 && !WING.isEmpty()) slots.sort(java.util.Comparator.comparing(s -> !WING.equals(run.dealt().get(s))));
         for (int w = 0; w < 2; w++) {
+            // The second branch: the living go in alone, and its first cleared room brings the ghost along.
+            if (GUEST && w == 1) ghost(run);
             wing(run, slots.get((w + number) % 3));
+            if (GUEST && w == 1) check(on(() -> !friend().isSpectator() && run.siteOf(friend()) == run.siteOf(me())), "no cleared room brought the ghost back");
             goals(run, "with a wool", Locator.Kind.MONUMENT);
             int placed = w;
             until("the wool on the monument", 200, () -> {
@@ -250,8 +306,10 @@ public final class RunSelfTest {
             waitTicks(80);
             if (w == 0) {
                 fights(run, run.hub(), f -> f.id().equals("ambush"));
+                if (GUEST && number == 0) dropOut(run);
                 act(() -> click(run.hub(), run.hub().site.bigChest));
                 check(run.bigChestOpen(), "the big chest did not open");
+                if (GUEST && number == 0) wears(run);
                 goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (dies) {
                     die(run);
@@ -267,19 +325,23 @@ public final class RunSelfTest {
         chests(run, run.hub());
         check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
         check(on(run::difficulty) > 1.3, "two branches did not raise the difficulty: " + run.difficulty());
-        act(() -> com.killclaude.items.Tokens.add(me(), 500));
+        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
         int bought = 0;
         java.util.Set<com.killclaude.rooms.level.SiteLoot.Size> seen = new java.util.HashSet<>();
         for (var chest : run.hub().loot().dealt().entrySet()) {
             Site.ChestSpot spot = chest.getKey();
             String size = chest.getValue().name().toLowerCase(java.util.Locale.ROOT);
-            boolean fresh = number == 0 && seen.add(chest.getValue());
+            boolean fresh = photos && seen.add(chest.getValue());
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size);
             if (buy(run, spot, chest.getValue().price)) bought++;
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size + "_open");
         }
         log("  opened {} of {} chests", bought, run.hub().loot().dealt().size());
         shop(run);
+        if (GUEST) {
+            int mine = on(() -> com.killclaude.items.Tokens.balance(me())), theirs = on(() -> com.killclaude.items.Tokens.balance(friend()));
+            log("  after the same shopping: {} and {} Tokens", mine, theirs);
+        }
         if (number % 2 == 0) {
             Site.Shrine mountain = shrine(run, Site.ShrineKind.MOUNTAIN);
             act(() -> {
@@ -289,7 +351,7 @@ public final class RunSelfTest {
             });
             check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
         }
-        exam(run, number < 2);
+        exam(run, number < 2 && !GUEST);
         after(map, seed, marker, before, Run.Outcome.WON, run);
     }
 
@@ -330,6 +392,8 @@ public final class RunSelfTest {
                 picture("exam_" + run.map() + "_bell");
             }
             ring(hub);
+            // On their own feet from here.
+            follow = false;
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
             check(half > 48 && half < 56, "halfway down the island the player is at " + half);
@@ -342,6 +406,11 @@ public final class RunSelfTest {
             Vec3 at = on(() -> me().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
             check(at.y == 47 && Math.hypot(at.x, at.z) < 9, "the ride ended at " + at);
             check(on(() -> !me().isInWater()), "the ride down was wet");
+            if (GUEST) {
+                Vec3 theirs = on(() -> friend().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
+                check(Math.abs(theirs.y - 47) < 0.1 && Math.hypot(theirs.x, theirs.z) < 9, "the friend's ride ended at " + theirs);
+            }
+            follow = true;
             log("  rode down to {}", at);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
@@ -367,7 +436,9 @@ public final class RunSelfTest {
                 });
             }
         }
+        if (GUEST) down(friend());
         slay("the exam", run, hub, () -> run.outcome() != null);
+        if (GUEST) check(on(() -> !friend().isSpectator()), "the win did not bring the ghost back");
         if (photos) {
             act(() -> server.tickRateManager().setTickRate(20));
             lookNorth();
@@ -389,15 +460,16 @@ public final class RunSelfTest {
             me().getInventory().clearContent();
             me().getInventory().setItem(5, marker.copy());
         });
+        packFriend();
         Vec3 before = on(() -> me().position());
-        Component refused = on(() -> RunManager.startTrial(server, List.of(me()), FINALE, StartingSet.BLADE, Run.Trial.FINALE));
+        Component refused = on(() -> RunManager.startTrial(server, party(), FINALE, StartingSet.BLADE, Run.Trial.FINALE));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
         waitTicks(20);
         // Every other time as the Challenge of the Mountain leaves it: harder.
         if (number % 2 == 1) act(() -> check(run.raiseMountain(), "the finale could not be made harder"));
-        exam(run, number == 0);
+        exam(run, number == 0 && !GUEST);
         after(FINALE, run.seed(), marker, before, Run.Outcome.WON, run);
     }
 
@@ -603,18 +675,33 @@ public final class RunSelfTest {
         // Far chests: what comes out can only be counted once the ground there is awake.
         until("the ground at chest " + chest.id(), 200, () -> run.hub().level.isPositionEntityTicking(BlockPos.containing(me().position())));
         waitTicks(6);
-        return on(() -> {
-            int had = com.killclaude.items.Tokens.balance(me());
-            click(run.hub(), chest.pos());
-            int paid = had - com.killclaude.items.Tokens.balance(me());
-            check(paid == price || paid == 0, "chest " + chest.id() + " took " + paid);
-            long out = run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, me().getBoundingBox().inflate(6)).stream()
-                    .filter(i -> i.getTags().contains(Site.RUN_TAG)).count();
-            check(paid == 0 || out >= 2, "chest " + chest.id() + " gave " + out + " stacks");
-            click(run.hub(), chest.pos());
-            check(com.killclaude.items.Tokens.balance(me()) == had - paid, "chest " + chest.id() + " was paid for twice");
-            return paid > 0;
+        BlockPos at = run.hub().site.world(chest.pos());
+        boolean opened = on(() -> buy(run, chest, price, me()));
+        if (!GUEST || !opened) return opened;
+        act(() -> {
+            check(!used(run, at), "chest " + chest.id() + " shows empty before the friend had theirs");
+            check(buy(run, chest, price, friend()), "the friend got nothing from chest " + chest.id());
+            check(used(run, at), "chest " + chest.id() + " shows loot nobody can have");
         });
+        return true;
+    }
+
+    private static boolean used(Run run, BlockPos at) {
+        return run.hub().level.getBlockState(at).getValue(com.killclaude.rooms.block.LootBlock.USED);
+    }
+
+    private static boolean buy(Run run, Site.ChestSpot chest, int price, ServerPlayer who) {
+        BlockPos at = run.hub().site.world(chest.pos());
+        int had = com.killclaude.items.Tokens.balance(who);
+        run.hub().use(who, at);
+        int paid = had - com.killclaude.items.Tokens.balance(who);
+        check(paid == price || paid == 0, "chest " + chest.id() + " took " + paid);
+        long out = run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, who.getBoundingBox().inflate(6)).stream()
+                .filter(i -> i.getTags().contains(Site.RUN_TAG) && who.getUUID().equals(i.getTarget())).count();
+        check(paid == 0 || out >= 2, "chest " + chest.id() + " gave " + out + " stacks");
+        run.hub().use(who, at);
+        check(com.killclaude.items.Tokens.balance(who) == had - paid, "chest " + chest.id() + " was paid for twice");
+        return paid > 0;
     }
 
     /** Buys one of each, and tries to buy it again. */
@@ -625,14 +712,18 @@ public final class RunSelfTest {
         run.hub().loot().offers().forEach((pos, offer) -> {
             act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
             waitTicks(20);
-            act(() -> {
-                int had = com.killclaude.items.Tokens.balance(me());
-                click(run.hub(), pos);
-                click(run.hub(), pos);
-                check(com.killclaude.items.Tokens.balance(me()) == had - offer.price(), "the shop took " + (had - com.killclaude.items.Tokens.balance(me())) + " for " + offer.stack());
-            });
+            act(() -> party().forEach(p -> {
+                BlockPos at = run.hub().site.world(pos);
+                if (offer.goods().meal() == null) check(!used(run, at), offer.stack() + " shows sold out before everyone had one");
+                int had = com.killclaude.items.Tokens.balance(p);
+                run.hub().use(p, at);
+                run.hub().use(p, at);
+                check(com.killclaude.items.Tokens.balance(p) == had - offer.price(), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
+            }));
             waitTicks(60);
-            check(on(() -> me().getInventory().items.stream().anyMatch(i -> i.is(offer.stack().getItem())) || me().getOffhandItem().is(offer.stack().getItem())), offer.stack() + " did not arrive");
+            for (ServerPlayer p : on(RunSelfTest::party)) {
+                check(on(() -> p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
+            }
             if (offer.goods().meal() != null) {
                 act(() -> {
                     int had = com.killclaude.items.Tokens.balance(me());
@@ -1554,6 +1645,8 @@ public final class RunSelfTest {
 
     private static void hooks(Run run, LiveSite site, java.util.function.Predicate<Site.Hook> which) {
         act(() -> server.tickRateManager().setTickRate(20));
+        // Two players in one spot push each other, and a landing has no room for that.
+        follow = false;
         // Small landings are crossed twice: hanging to a rest, then letting go at full speed and braking.
         List<Site.Hook> fast = site.site.hooks.stream().filter(which).filter(h -> h.id().equals("island") || h.id().equals("mast")).toList();
         List<Site.Hook> all = new ArrayList<>(site.site.hooks.stream().filter(which).toList());
@@ -1625,6 +1718,7 @@ public final class RunSelfTest {
                 log("  hooked across {}{}, standing at {}", hook.id(), early ? " letting go early" : "", stands);
             });
         }
+        follow = true;
         act(() -> server.tickRateManager().setTickRate(TICK_RATE));
     }
 
@@ -1785,22 +1879,242 @@ public final class RunSelfTest {
             act(() -> {
                 var before = site.level.getBlockState(at);
                 check(!before.isAir(), site.site.id + ": supply " + supply.id() + " is missing");
-                click(site, supply.pos());
-                // Alone, one click empties it, and an empty one looks different.
+                party().forEach(p -> site.use(p, at));
+                // Once everyone had theirs, it is empty and looks different.
                 check(!site.level.getBlockState(at).equals(before), site.site.id + ": supply " + supply.id() + " gave nothing");
             });
         }
     }
 
     private static void die(Run run) {
+        if (GUEST) down(friend());
         immortal = false;
         // The first death is taken back, the second is not.
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < (GUEST ? 1 : 2); i++) {
             act(() -> me().hurt(me().damageSources().genericKill(), 10_000));
             waitTicks(70);
         }
         immortal = true;
         check(run.outcome() == Run.Outcome.WIPED, "two deaths did not end the run: " + run.outcome());
+    }
+
+    // ---- The friend ------------------------------------------------------------------------------
+
+    private static void packFriend() {
+        if (!GUEST) return;
+        act(() -> {
+            friend().getInventory().clearContent();
+            friend().getInventory().setItem(3, new ItemStack(Items.EMERALD, 5));
+            friendBefore = friend().position();
+        });
+    }
+
+    private static void friendHome() {
+        ServerPlayer p = friend();
+        check(Playground.isPlayground(p.level()) && p.position().distanceTo(friendBefore) < 1.5, "the friend is back in the wrong place: " + p.position());
+        check(!p.isSpectator(), "the friend is still a ghost");
+        check(p.getInventory().getItem(3).is(Items.EMERALD) && p.getInventory().items.stream().filter(i -> !i.isEmpty()).count() == 1,
+                "the friend came home with " + p.getInventory().items.stream().filter(i -> !i.isEmpty()).toList());
+        check(com.killclaude.items.Tokens.balance(p) == 0, "the friend kept Tokens");
+    }
+
+    private static void down(ServerPlayer who) {
+        act(() -> who.hurt(who.damageSources().genericKill(), 10_000));
+        check(on(who::isSpectator), who.getGameProfile().getName() + " did not become a ghost");
+    }
+
+    /** One of two dies: no Second Draft, no end, a ghost that can't use anything. */
+    private static void ghost(Run run) {
+        down(friend());
+        waitTicks(20);
+        check(run.outcome() == null, "one death of two ended the run");
+        log("  the friend is a ghost");
+    }
+
+    private record Belongings(List<String> items, int tokens, List<com.killclaude.combat.Move> moves) {
+        static Belongings of(ServerPlayer p) {
+            List<String> items = new ArrayList<>();
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) items.add(p.getInventory().getItem(i).toString());
+            return new Belongings(items, com.killclaude.items.Tokens.balance(p),
+                    java.util.Arrays.stream(com.killclaude.combat.Move.values()).filter(m -> com.killclaude.combat.weapon.MoveServer.has(p, m)).toList());
+        }
+    }
+
+    /** The friend's connection goes, and they join again: everything they had, next to the party, and paid for what they missed. */
+    private static void dropOut(Run run) {
+        act(() -> {
+            com.killclaude.items.Hearts.addContainer(friend());
+            com.killclaude.combat.weapon.MoveServer.grant(friend(), com.killclaude.combat.Move.values()[0]);
+        });
+        waitTicks(5);
+        Belongings had = on(() -> Belongings.of(friend()));
+        float most = on(() -> friend().getMaxHealth());
+        cut();
+        waitTicks(5);
+        check(on(() -> run.party().size()) == 1 && run.outcome() == null, "the run did not go on without the friend");
+        act(() -> run.pay(7, Component.literal("a test")));
+        until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
+        waitTicks(40);
+        Belongings has = on(() -> Belongings.of(friend()));
+        check(has.items().equals(had.items()), "the friend came back with " + has.items() + ", not " + had.items());
+        check(has.tokens() == had.tokens() + 7, "the friend came back with " + has.tokens() + " Tokens, not " + (had.tokens() + 7));
+        check(has.moves().equals(had.moves()), "the friend came back with the moves " + has.moves() + ", not " + had.moves());
+        check(on(() -> friend().getMaxHealth()) == most, "the friend came back without the heart container");
+        check(on(() -> friend().position().distanceTo(me().position())) < 3, "the friend came back somewhere else");
+        log("  the friend dropped out and came back with everything");
+    }
+
+    /** The friend in everything that shows on the body, on the host's screen. */
+    private static void wears(Run run) {
+        follow = false;
+        act(() -> {
+            for (var passive : com.killclaude.items.Passive.values()) friend().getInventory().add(new ItemStack(com.killclaude.items.ItemModule.item(passive)));
+            BlockPos spot = run.hub().site.monument.get(1).offset(0, -1, 4);
+            stand(run.hub(), spot);
+            run.teleport(friend(), run.hub().site.world(Vec3.atBottomCenterOf(spot.offset(0, 0, 3))), 180);
+            me().setXRot(5);
+        });
+        waitTicks(100);
+        List<Integer> seen = wornOnScreen.apply(friend);
+        long kinds = seen.stream().filter(n -> n > 0).count();
+        check(kinds > 5, "the host sees the friend wearing " + kinds + " kinds");
+        shot("friend_wears");
+        log("  the host sees {} kinds of passive on the friend", kinds);
+        follow = true;
+    }
+
+    private static void cut() {
+        ServerPlayer gone = on(RunSelfTest::friend);
+        act(() -> gone.connection.disconnect(Component.literal("robot: the line went dead")));
+        until("the line to go dead", 200, () -> friend() != gone);
+    }
+
+    private static void waitForFriend(Run run) {
+        until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
+        waitTicks(20);
+    }
+
+    private static boolean together(Run run) {
+        return on(() -> run.siteOf(friend()) == run.siteOf(me()) && friend().position().distanceTo(me().position()) < 4);
+    }
+
+    /** In a branch, in a fight, as a ghost, on the ride to the finale and in the finale itself. */
+    private static void dropsEverywhere() {
+        String map = Levels.MAPS.get(0);
+        long seed = SEED;
+        while (!Wings.deal(Levels.get(map).join().slots, seed).containsValue("containment")) seed++;
+        Run run = startParty(seed);
+        LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("containment")).findFirst().orElseThrow();
+        // The party goes into a branch while the friend is out.
+        cut();
+        enter(run, run.dealt().entrySet().stream().filter(e -> e.getValue().equals("containment")).findFirst().orElseThrow().getKey(), site);
+        waitForFriend(run);
+        check(together(run) && !friend().isSpectator(), "back after the party entered a branch: not beside them and alive");
+        log("  out in the main area, back in the branch");
+
+        List<Site.Fight> fights = site.site.fights.stream().filter(f -> f.trigger().minX > -900).toList();
+        Site.Fight first = fights.get(0), second = fights.get(1);
+        act(() -> run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spotIn(site.site, first))), 0));
+        until("the first fight", 600, () -> site.fighting(first.id()));
+        waitTicks(20);
+        cut();
+        waitForFriend(run);
+        check(on(() -> site.fighting(first.id()) && friend().isSpectator()), "back in the middle of a fight: not a ghost");
+        slay("the fight they left", run, site, () -> site.isCleared(first.id()));
+        waitTicks(5);
+        check(together(run) && !friend().isSpectator(), "the end of the fight did not bring them back to life");
+        log("  out in a fight, a ghost until it was won");
+
+        down(friend());
+        cut();
+        waitForFriend(run);
+        check(on(() -> friend().isSpectator()), "leaving as a ghost brought them back to life");
+        log("  out as a ghost, back as a ghost");
+        // And out as a ghost while the room is cleared.
+        act(() -> run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spotIn(site.site, second))), 0));
+        until("the second fight", 600, () -> site.fighting(second.id()));
+        turnAway = true;
+        cut();
+        slay("the fight they missed", run, site, () -> site.isCleared(second.id()));
+        turnAway = false;
+        waitForFriend(run);
+        check(together(run) && !friend().isSpectator(), "a ghost missed the cleared room and stayed one");
+        log("  out as a ghost, back alive after a cleared room");
+        act(RunManager::quit);
+        until("the way home", 400, () -> RunManager.current() == null);
+        waitTicks(20);
+        act(RunSelfTest::friendHome);
+
+        packFriend();
+        Component refused = on(() -> RunManager.startTrial(server, party(), map, null, Run.Trial.FINALE));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run last = RunManager.current();
+        LiveSite hub = last.hub();
+        act(() -> server.tickRateManager().setTickRate(20));
+        ring(hub);
+        follow = false;
+        waitTicks(10);
+        cut();
+        waitForFriend(last);
+        double depth = on(() -> friend().getY() - me().getY());
+        check(!friend().isSpectator() && Math.abs(depth) < 1.5, "back on the ride down: " + depth + " above the party");
+        log("  out on the ride down, back on it: {} before the fight", hub.fighting(Run.EXAM) ? "not" : "still");
+        until("the finale", hub.site.examDelay, () -> hub.fighting(Run.EXAM));
+        waitTicks(40);
+        check(together(last) || on(() -> friend().getY() < hub.site.origin.getY() + 49), "the friend is not in the arena");
+        act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+        cut();
+        waitForFriend(last);
+        check(on(() -> friend().isSpectator()) && last.outcome() == null, "back in the finale: not a ghost");
+        slay("the finale", last, hub, () -> last.outcome() != null);
+        check(last.outcome() == Run.Outcome.WON && on(() -> !friend().isSpectator()), "the friend is not there for the win");
+        log("  out in the finale, there again for the win");
+        until("the way home", 600, () -> RunManager.current() == null);
+        waitTicks(20);
+        act(RunSelfTest::friendHome);
+        follow = true;
+    }
+
+    /** Runs that hang on one player whose connection is bad. */
+    private static void lastOneStanding() {
+        // Back in time: the run is still there, and so is their life.
+        Run run = startParty(SEED + 500);
+        down(me());
+        cut();
+        waitTicks(20);
+        check(run.outcome() == null, "the run ended before the friend could come back");
+        until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
+        waitTicks(20);
+        check(run.outcome() == null && on(() -> !friend().isSpectator()), "the friend came back too late or as a ghost");
+        // Never back: ghosts are not left waiting for ever.
+        turnAway = true;
+        cut();
+        until("the end of a run with only ghosts", 20 * 60, () -> run.outcome() == Run.Outcome.WIPED);
+        until("the way home", 400, () -> RunManager.current() == null);
+        check(on(() -> !me().isSpectator() && Playground.isPlayground(me().level())), "the host did not get home");
+        turnAway = false;
+        until("the friend after the run", 80 * 90, () -> friend() != null && Playground.isPlayground(friend().level()));
+        waitTicks(40);
+        act(RunSelfTest::friendHome);
+        log("last one standing: done");
+        // Both dead is dead.
+        Run second = startParty(SEED + 501);
+        down(friend());
+        down(me());
+        check(second.outcome() == Run.Outcome.WIPED, "two ghosts did not end the run");
+        until("the way home", 400, () -> RunManager.current() == null);
+        waitTicks(20);
+        act(RunSelfTest::friendHome);
+    }
+
+    private static Run startParty(long seed) {
+        packFriend();
+        Component refused = on(() -> RunManager.start(server, party(), MAP.isEmpty() ? Levels.MAPS.get(0) : MAP, seed, null));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        waitTicks(20);
+        return RunManager.current();
     }
 
     private static void after(String map, long seed, ItemStack marker, Vec3 before, Run.Outcome want, Run run) {
@@ -1816,6 +2130,7 @@ public final class RunSelfTest {
             int things = 0;
             for (int i = 0; i < me().getInventory().getContainerSize(); i++) if (!me().getInventory().getItem(i).isEmpty()) things++;
             check(things == 1, things - 1 + " run items came home");
+            if (GUEST) friendHome();
             ServerLevel level = server.getLevel(KcIds.RUN);
             int left = 0;
             for (Entity e : level.getAllEntities()) if (!(e instanceof Player)) left++;
