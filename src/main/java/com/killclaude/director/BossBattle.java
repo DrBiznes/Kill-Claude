@@ -31,6 +31,8 @@ public final class BossBattle implements Encounter {
     private final LiveSite live;
     private final Site.Boss spec;
     private final List<Site.Spawn> spawns;
+    /** In a room without spots on the ground it sends Cursors, one fewer than it would send Tokens. */
+    private final boolean flying;
     private final double health;
     private final int party;
     private final Random random;
@@ -56,7 +58,8 @@ public final class BossBattle implements Encounter {
         this.health = health;
         this.live = live;
         this.spec = spec;
-        this.spawns = spawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).toList();
+        this.flying = spawns.stream().noneMatch(s -> s.mode() == Site.Mode.GROUND);
+        this.spawns = spawns.stream().filter(s -> s.mode() == (flying ? Site.Mode.AIR : Site.Mode.GROUND)).toList();
         this.party = Math.max(1, party);
         this.random = new Random(seed);
         this.lastSeen = live.site.world(spec.at());
@@ -127,18 +130,18 @@ public final class BossBattle implements Encounter {
         // Only where there is still a floor.
         for (Site.Spawn spawn : spawns) {
             Vec3 at = live.site.world(spawn.pos());
-            if (!live.level.getBlockState(BlockPos.containing(at).below()).isAir()) spots.add(at);
+            if (flying || !live.level.getBlockState(BlockPos.containing(at).below()).isAir()) spots.add(at);
         }
         if (spots.isEmpty()) return;
-        for (int i = 0; i < 2 + party; i++) {
+        for (int i = 0; i < (flying ? 1 : 2) + party; i++) {
             Vec3 at = spots.get(random.nextInt(spots.size())).add(random.nextDouble() - 0.5, 0, random.nextDouble() - 0.5);
-            Entity token = BuiltInRegistries.ENTITY_TYPE.get(KcIds.TOKEN).create(live.level);
-            if (token == null) return;
-            token.addTag(Site.RUN_TAG);
-            token.moveTo(at.x, at.y, at.z, random.nextFloat() * 360, 0);
+            Entity minion = BuiltInRegistries.ENTITY_TYPE.get(flying ? KcIds.CURSOR : KcIds.TOKEN).create(live.level);
+            if (minion == null) return;
+            minion.addTag(Site.RUN_TAG);
+            minion.moveTo(at.x, at.y, at.z, random.nextFloat() * 360, 0);
             live.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.4, at.z, 12, 0.3, 0.4, 0.3, 0.05);
             live.level.playSound(null, BlockPos.containing(at), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.HOSTILE, 0.7f, 1.3f);
-            if (live.level.addFreshEntity(token)) minions.add(token.getUUID());
+            if (live.level.addFreshEntity(minion)) minions.add(minion.getUUID());
         }
     }
 

@@ -113,22 +113,26 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
-- How it is built, and which of the places below stand in it so far: [HUB.md](HUB.md).
+- The plan of the place, what stands so far and how it is built: [HUB.md](HUB.md).
 - Play lands here, and so does leaving a run or a lobby.
-- Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
-- One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
+- **Claude's survival world,** a big island you walk around on in adventure mode, a little faster than in a run because he has built a beacon (**Decided**, james, 2026-12-27). Other Claudes live there too, the early ones with their bad early builds (STORY §1a).
+- One place in two states that are nearly alike: small cracks until you first save Claude, mended afterwards (STORY §6).
 - You leave by quitting. Nothing holds you there.
-- Everything is a place or a person, never a menu:
+- Everything is a place or a person, never a menu (**Decided**, james, 2026-12-27: "physical menus and npcs"):
   | Place | Function |
   |---|---|
-  | Claude | Ask him, and he starts the run (§2.1) |
-  | Class room | Switch **class** (Blade, Revolver, Wand, Chakram). A class is only the items you start with (COMBAT §2.1) |
-  | Logbook | Every item and enemy you have met; the rest are silhouettes |
-  | Challenge board | Challenges that unlock items, weapons, classes, branches |
-  | Temperature dial | Difficulty: 0.2 easy, 0.7 normal, 1.0 hard |
-  | Firing range | Test weapons on dummies |
-  | Memorial wall | Epitaphs for past runs |
+  | The landing and the post office | Your party meets here, and you **invite friends** by mail |
+  | Claude, at the gate | Ask him, and he **starts the run** (§2.1) |
+  | Class hall | Switch **class** (Blade, Revolver, Wand, Chakram). A class is only the items you start with (COMBAT §2.1) |
+  | Range | Test weapons on dummies |
+  | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 easy, 0.7 normal, 1.0 hard |
+  | Storage hall | **Unlocks:** every item in a frame, the ones you don't have yet empty |
+  | Trophy house | **Achievements** and the challenges that unlock items, weapons, classes, branches |
+  | Museum | **Bestiary:** every enemy you have met, the rest covered |
+  | Lighthouse | **Stats:** a log of every run, with an epitaph for those that ended badly |
   | Hub monument | One slot per branch in the game, filled the first time you finish it (§2.3a) |
+  | Ranch | The **subagents,** pets you find in runs, keep, and take along one at a time (**Decided**, james, 2026-12-27; HUB §4) |
+  | Mail tubes | The hub's own feature (**Decided**, james; HUB §3): ride with the mail from place to place |
   | Rules sign | Claude's "rules of the game". Later edited in another hand |
 
 ### 2.3 Entering a run

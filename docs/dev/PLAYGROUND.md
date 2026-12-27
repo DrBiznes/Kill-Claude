@@ -45,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds ([HUB.md](../HUB.md)) |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, and to the bare land of the new, bigger one ([HUB.md](../HUB.md) §9) |
 
 ### Testing weapons
 

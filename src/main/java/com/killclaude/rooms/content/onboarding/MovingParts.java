@@ -213,8 +213,8 @@ public final class MovingParts {
     private static void shedLift(Site site, Sculpt s, String id, double degrees, int feet, int rise) {
         double a = Math.toRadians(degrees);
         int x = (int) Math.floor(SHED + 0.5 + Math.cos(a) * 13.8), z = (int) Math.floor(SHED_Z + 0.5 + Math.sin(a) * 13.8);
-        s.clear(x - 1, feet - 1, z - 1, x + 2, feet + rise + 3, z + 2);
+        // From the ground up, or out of the ledge it starts at.
+        s.clear(x - 1, feet == SHED_FEET ? feet : feet - 1, z - 1, x + 2, feet + rise + 3, z + 2);
         Halls.lift(site, s, id, x - 1, z - 1, x + 1, z + 1, feet, rise, 2.2, 2.0);
-        if (feet == SHED_FEET) s.box(x - 1, feet - 2, z - 1, x + 1, feet - 2, z + 1, s.look.dark);
     }
 }
