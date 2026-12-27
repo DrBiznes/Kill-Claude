@@ -29,6 +29,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Work | Branch | State on 2026-12-27 |
 |---|---|---|
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
+| The menu's two states: *ClaudeCraft* as slop with *Ward*, then *Kill Claude* with *Wait* (STORY §2a) | The total conversion thread | Being built now |
 | Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review; merge after PRs 12 and 13 |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Approved by james.** Ready for review |
 | These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7, 9, 10 and 11, and the ammo part of PR 8. Merge order: 7, 10, 9, 11, 12, 13, 8 |
@@ -67,7 +68,7 @@ james wants larger orchestration and independent development from here. The orde
    | Finish | Where it is |
    |---|---|
    | **Multiplayer:** the invite lobby | PR 10 |
-   | **Total conversion:** menu, save, everything that still shows Minecraft. The menu's two states: *ClaudeCraft* as slop with *Ward*, then *Kill Claude* with *Wait* (STORY §2a) | PR 7 |
+   | **Total conversion:** menu, save, everything that still shows Minecraft. | PR 7 |
    | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
