@@ -199,6 +199,8 @@ public final class Run {
     /** Everyone here is in the main area and nothing is going on: the only moments that are saved. Not before anything has happened. */
     boolean quietNow() {
         List<ServerPlayer> party = party();
+        // What hangs on somebody's cursor is in no pack.
+        if (party.stream().anyMatch(p -> !p.containerMenu.getCarried().isEmpty())) return false;
         return outcome == null && !examStarted && building == null && !hub.fighting() && !party.isEmpty() && (underWay() || facts.changes() > 0)
                 && party.stream().allMatch(p -> where.get(p.getUUID()) == hub);
     }
@@ -437,8 +439,17 @@ public final class Run {
     private void woolsIn(List<String> wings) {
         for (int i = 0; i < wings.size(); i++) {
             progress.placed.put(i, wings.get(i));
-            if (hub.site.dial != null && !wings.get(i).startsWith("trial_")) PlaceShow.skip(hub, wings.get(i), hub.site.dial, i, i + 1);
-            if (hub.site.onWool != null) hub.site.onWool.accept(hub, i + 1);
+        }
+        showPlaced(hub);
+    }
+
+    /** The monument and all that hangs on it, as it is with the wools that are in. */
+    public void showPlaced(LiveSite live) {
+        int count = 0;
+        for (Map.Entry<Integer, String> wool : progress.placed.entrySet()) {
+            count++;
+            if (live.site.dial != null && !wool.getValue().startsWith("trial_")) PlaceShow.skip(live, wool.getValue(), live.site.dial, wool.getKey(), count);
+            if (live.site.onWool != null) live.site.onWool.accept(live, count);
         }
     }
 
@@ -1057,6 +1068,8 @@ public final class Run {
     /** Out because the connection is gone. What they had is kept for as long as the run lasts. */
     void dropped(ServerPlayer player) {
         LiveSite site = where.get(player.getUUID());
+        // Puts what they had on the cursor back into the pack.
+        player.closeContainer();
         // The last one out, so nobody is left to save for.
         if (party().stream().allMatch(p -> p == player)) saveNow();
         else onlyGhosts |= !player.isSpectator() && party().stream().allMatch(p -> p == player || p.isSpectator());

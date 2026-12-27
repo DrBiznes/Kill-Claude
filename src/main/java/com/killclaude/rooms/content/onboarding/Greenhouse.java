@@ -147,6 +147,7 @@ final class Greenhouse {
         valve("valve1", -10, 7, floor - 3, floor);
         valve("valve2", 9, 8, floor + 2, floor + 6);
         valve("valve3", 8, -10, floor + 8, floor + 9);
+        site.onSetup.add(this::refill);
         // What the water will do, for the reachability check.
         site.route(x - 9, floor - 3, z + 7, x + 8, floor + 2, z + 7).route(x + 8, floor + 2, z + 8, x + 7, floor + 8, z - 9).route(x + 7, floor + 8, z - 10, x + 3, rim, z + 3);
         site.link(x + 3, rim, z + 3, x - 21, rim, z);
@@ -244,15 +245,7 @@ final class Greenhouse {
         for (int y = from + 1; y <= level; y++) {
             int layer = y;
             live.after((y - from) * 10, () -> {
-                for (int px = x - 20; px <= x + 20; px++) {
-                    for (int pz = z - 20; pz <= z + 20; pz++) {
-                        BlockPos at = new BlockPos(px, layer, pz);
-                        if (Math.hypot(px - x, pz - z) > BASIN) continue;
-                        var there = live.site.authored(at);
-                        if (there.is(Blocks.LADDER)) live.set(at, there.setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, true));
-                        else if (there.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) live.set(at, Blocks.WATER.defaultBlockState());
-                    }
-                }
+                flood(live, layer);
                 if (layer % 2 == 0) live.sound(new BlockPos(x, layer, z), SoundEvents.BUCKET_EMPTY, 1.5f, 0.7f);
             });
         }
@@ -260,5 +253,22 @@ final class Greenhouse {
             live.openDoor("crown");
             live.after(30, () -> live.start("greenhouse"));
         }
+    }
+
+    private void flood(LiveSite live, int layer) {
+        for (int px = x - 20; px <= x + 20; px++) {
+            for (int pz = z - 20; pz <= z + 20; pz++) {
+                BlockPos at = new BlockPos(px, layer, pz);
+                if (Math.hypot(px - x, pz - z) > BASIN) continue;
+                var there = live.site.authored(at);
+                if (there.is(Blocks.LADDER)) live.set(at, there.setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, true));
+                else if (there.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) live.set(at, Blocks.WATER.defaultBlockState());
+            }
+        }
+    }
+
+    /** The water as high as it was when the run was left. */
+    private void refill(LiveSite live) {
+        for (int y = water + 1; y <= live.facts().count("progress", "water"); y++) flood(live, y);
     }
 }

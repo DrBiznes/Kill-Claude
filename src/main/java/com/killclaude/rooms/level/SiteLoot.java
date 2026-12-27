@@ -233,6 +233,7 @@ public final class SiteLoot implements SavePart {
 
     /** Once a second while somebody is in the main area. */
     void tick() {
+        live.chests().look();
         if (asideFor == null) putAside();
         staff.tick(plan, asideFor);
     }
