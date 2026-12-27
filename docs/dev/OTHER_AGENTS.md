@@ -53,7 +53,7 @@ Add a row here in your own pull request, and point to it in the description. Cla
 
 | # | World | What, in one sentence | Size and how it moves or fights | Used where, and what stands there now | Answer |
 |---|---|---|---|---|---|
-| | | | | | |
+| CS1 | Cold Storage | Clear night sky with stars and a slow-moving green aurora in `client/RunSky` (per `cold_storage/README.md` §1 & `NEW_WORLD.md` §2). | Skybox/lightmap override while the player is inside `cold_storage` (never gets light). | Whole `cold_storage` map; today's default sky stands in. | |
 
 A good request says what the player reads from it: *"The baker's oven, 3 by 3 by 3, its door opens 1.5 s before it spits. In the third room of The Bakery; a furnace block stands in."*
 
