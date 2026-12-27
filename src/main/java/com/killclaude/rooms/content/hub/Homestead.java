@@ -84,7 +84,7 @@ public final class Homestead {
             plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of();
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -122,6 +122,9 @@ public final class Homestead {
         ChunkEdge.cut(s, land);
         Underground.faces(s);
         ChunkEdge.samples(s, before);
+        HubLanding.build(site, before);
+        HubGate.build(site, before);
+        HubClassHall.build(site, before);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
