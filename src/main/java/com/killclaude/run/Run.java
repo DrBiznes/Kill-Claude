@@ -627,7 +627,7 @@ public final class Run {
         }
         player.setGameMode(GameType.SPECTATOR);
         player.setHealth(player.getMaxHealth());
-        party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.downed", player.getDisplayName())));
+        party().forEach(p -> p.sendSystemMessage(Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.downed.main" : "killclaude.run.downed", player.getDisplayName())));
         if (nobodyLeft()) finish(Outcome.WIPED);
         else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.ghost.main" : "killclaude.run.ghost.sub"));
     }

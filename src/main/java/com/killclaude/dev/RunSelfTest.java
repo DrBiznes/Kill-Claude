@@ -2075,6 +2075,7 @@ public final class RunSelfTest {
         Run run = startParty(seed);
         LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("containment")).findFirst().orElseThrow();
         // The party goes into a branch while the friend is out.
+        doorTried = true;
         cut();
         enter(run, run.dealt().entrySet().stream().filter(e -> e.getValue().equals("containment")).findFirst().orElseThrow().getKey(), site);
         waitForFriend(run);
@@ -2154,6 +2155,8 @@ public final class RunSelfTest {
     private static void lastOneStanding() {
         // Back in time: the run is still there, and so is their life.
         Run run = startParty(SEED + 500);
+        // The wait is counted in ticks, and a client needs real seconds to join.
+        act(() -> server.tickRateManager().setTickRate(20));
         down(me());
         cut();
         waitTicks(20);
@@ -2161,6 +2164,7 @@ public final class RunSelfTest {
         until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
         waitTicks(20);
         check(run.outcome() == null && on(() -> !friend().isSpectator()), "the friend came back too late or as a ghost");
+        act(() -> server.tickRateManager().setTickRate(TICK_RATE));
         // Never back: ghosts are not left waiting for ever. The main area may have brought the host back meanwhile.
         if (on(() -> !me().isSpectator())) down(me());
         turnAway = true;

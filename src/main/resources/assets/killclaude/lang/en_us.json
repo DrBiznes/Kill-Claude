@@ -400,6 +400,7 @@
   "killclaude.run.exam.sub": "It greets everyone who arrives",
   "killclaude.run.ghost": "You're down",
   "killclaude.run.ghost.sub": "You come back at the boss, or when the branch is done",
+  "killclaude.run.downed.main": "%s is down. They come back once the fighting is over.",
   "killclaude.run.ghost.main": "You come back once the fighting is over",
   "killclaude.together.lead": "%s. Step away to stop",
   "killclaude.together.here": "%s",
