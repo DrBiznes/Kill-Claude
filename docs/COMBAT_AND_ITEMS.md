@@ -538,7 +538,7 @@ Items may scale it later ("Echo": the launch fires twice).
   Cell on bodies, the item's own art and sounds (placeholders: an echo shard, vanilla sounds).
 
 **Other tools on physics bodies.**
-- Hookshot: pulls light bodies (mass up to 3) toward you, or pulls you toward heavy ones. Built 2026-12-25 ([m2b/items.md](m2b/items.md)).
+- Hookshot: pulls small loose bodies (mass up to 3) toward you. Anything bigger that moves needs an anchor on it. Built 2026-12-25 ([m2b/items.md](m2b/items.md)).
 - Charge Cell: its explosion applies a radial impulse.
 - Mirror Plate: doesn't interact.
 

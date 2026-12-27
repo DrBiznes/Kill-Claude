@@ -2,6 +2,9 @@ package com.killclaude.items.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.tool.HookLoose;
+import com.killclaude.net.KcNetwork;
+import java.util.Set;
 import com.killclaude.items.TokensPayload;
 import com.killclaude.items.worn.client.WornClient;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -26,6 +29,7 @@ public final class ItemsClient {
         WornClient.init(modBus);
         PackSlots.init();
         TokensPayload.onReceive = ItemHud::set;
+        KcNetwork.onHookLoose = payload -> HookLoose.told(payload.bodies());
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));
         modBus.addListener(EnsembleLayer::add);
@@ -45,6 +49,7 @@ public final class ItemsClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HookClient.updateAim());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             HookClient.reset();
+            HookLoose.told(Set.of());
             ItemHud.set(0);
         });
     }
