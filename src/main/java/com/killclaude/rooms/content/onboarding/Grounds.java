@@ -97,7 +97,7 @@ final class Grounds {
             s.set(bx + dx, f + 4, bz, Blocks.TERRACOTTA);
             for (int dz = -1; dz <= 1; dz += 2) s.set(bx + dx, f + 4, bz + dz, Sculpt.stairs(Blocks.BRICK_STAIRS, dz < 0 ? Direction.SOUTH : Direction.NORTH, false));
         }
-        s.note(bx, f, bz + 2, "killclaude.sign.request", 4);
+        s.chat(bx, f, bz + 2, "killclaude.sign.request");
         for (int side = -1; side <= 1; side += 2) Cottage.hang(s, bx + side * 3, f + 3, bz, 0);
 
         // Two tidy beds. One was in somebody's way.
@@ -108,7 +108,7 @@ final class Grounds {
         s.set(x + 6, f, z - 3, Blocks.PINK_TULIP);
         s.set(x + 6, g, z - 3, Blocks.MOSS_BLOCK);
         s.set(x + 6, f, z - 8, Blocks.SMOOTH_STONE_SLAB);
-        s.note(x + 7, f + 1, z - 5, "killclaude.sign.order.flowers", 4);
+        s.workOrder(x + 7, f + 1, z - 5, "killclaude.sign.order.flowers");
         Cottage.lawn(s, x, z, p.radius(), g, Blocks.LILY_OF_THE_VALLEY);
     }
 
@@ -204,7 +204,7 @@ final class Grounds {
             }
         }
         int sx = x - 10, sz = z + 4;
-        s.note(sx, f, sz, "killclaude.sign.practice", 4);
+        s.sign(sx, f, sz, Direction.EAST, "killclaude.sign.practice", 4);
         for (int i = 0; i < 2; i++) Cottage.bench(s, x - 2 + i * 6, f, z - 11, Direction.SOUTH);
         Cottage.lawn(s, x, z, p.radius(), g, Blocks.DANDELION);
     }
@@ -241,7 +241,7 @@ final class Grounds {
         s.set(x, f, z, Blocks.CHISELED_SANDSTONE);
         site.shrine = new BlockPos(x, f + 1, z);
         s.set(x, f + 1, z, Halls.shrine());
-        s.text(x - 2, f, z - 1, "killclaude.sign.shrine", 3);
+        s.sign(x - 2, f, z - 1, Direction.WEST, "killclaude.sign.shrine", 3);
         for (int dz = -1; dz <= 1; dz++) s.set(x + 3, f, z + dz, dz == 0 ? Cottage.leaves(Blocks.FLOWERING_AZALEA_LEAVES) : Cottage.leaves(Blocks.AZALEA_LEAVES));
     }
 
@@ -293,7 +293,8 @@ final class Grounds {
         for (int z = cz - 3; z <= cz + 3; z++) s.set(bar, f, z, Math.abs(z - cz) == 3 ? Cottage.TRIM : Sculpt.slab(Blocks.BIRCH_SLAB, true));
         s.set(bar, f + 1, cz + 2, Blocks.LANTERN);
         s.set(bar, f + 1, cz - 2, Blocks.BELL);
-        s.note(bar - 1, f, cz - 1, "killclaude.sign.shop", 4);
+        // Under the middle of the awning.
+        s.hangingSign(x0 - 2, f + 3, cz, Direction.WEST, "killclaude.sign.shop", 3);
         // Beside the middle stand and not behind it, where its gun would hide his face.
         site.clerk(Site.Trade.SHOP, bar + 1, f, cz + 1, Direction.WEST, 2);
         for (int z = cz - 4; z <= cz + 4; z++) {

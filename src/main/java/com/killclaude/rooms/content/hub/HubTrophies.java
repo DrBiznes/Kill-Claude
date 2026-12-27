@@ -81,7 +81,7 @@ public final class HubTrophies {
         }
         BlockPos first = SHELVES.get(SHELVES.size() / 4);
         s.set(first.getX(), first.getY(), first.getZ(), Blocks.POTTED_DEAD_BUSH);
-        s.note(first.getX() - 1, F + 1, first.getZ() + 2, "killclaude.hub.trophies.first", 4);
+        s.chat(first.getX() - 1, F + 1, first.getZ() + 2, "killclaude.hub.trophies.first");
         // In the middle, a cushion for the best one there will ever be.
         s.box(CX, F + 1, CZ, CX, F + 1, CZ, Blocks.CHISELED_STONE_BRICKS);
         s.set(CX, F + 2, CZ, Blocks.RED_CARPET);

@@ -7,11 +7,11 @@
   "block.killclaude.sun_beam": "Sunbeam",
   "killclaude.wing.high_noon": "High Noon",
   "killclaude.wing.high_noon.sub": "Mind the light",
-  "killclaude.text.high_noon.lobby": "I turned the sun up.\nEverybody likes sun.",
+  "killclaude.text.high_noon.lobby.ask": "a nice sunny day",
+  "killclaude.text.high_noon.lobby.reply": "I turned the sun up. Everybody likes sun.",
   "killclaude.text.high_noon.lesson": "Bright floor burns.\nShade doesn't.",
   "killclaude.text.high_noon.pen": "Hit the sun.\nThey burn too.",
   "killclaude.text.high_noon.shutters": "Hit a sun\nand the light moves on.",
   "killclaude.text.high_noon.parasol": "The shade is leaving.\nGo with it.",
-  "killclaude.text.high_noon.mirrors": "Hit a mirror to turn it.\nIce melts. So do they.",
-  "killclaude.text.high_noon.porch": "Last bit of shade."
+  "killclaude.text.high_noon.mirrors": "Hit a mirror to turn it.\nIce melts. So do they."
 }

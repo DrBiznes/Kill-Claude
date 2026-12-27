@@ -112,6 +112,8 @@ public final class Sandbox {
         settle(s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
+        // The request, beside the way ahead: what this whole world is the answer to.
+        if (!bare) s.chat(entry.x() - 4, s.top(entry.x() - 4, entry.z() - 6, entry.y() + 6, entry.y() - 4) + 1, entry.z() - 6, "killclaude.sign.sandbox.request");
         site.pits.add(box(-400, -48, -400, 400, 12, 400));
         cameras(site);
         return site;

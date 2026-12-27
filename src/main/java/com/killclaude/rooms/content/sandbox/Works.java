@@ -66,7 +66,7 @@ final class Works {
         int cy = ground(s, wx + 1, tz + 1);
         s.set(wx + 1, cy + 1, tz + 1, Blocks.SMOOTH_SANDSTONE);
         s.set(wx + 1, cy + 2, tz + 1, Blocks.CUT_SANDSTONE);
-        s.note(wx - 1, ground(s, wx - 1, tz - 3) + 1, tz - 3, "killclaude.sign.sandbox.bigger", 2);
+        s.chat(wx - 1, ground(s, wx - 1, tz - 3) + 1, tz - 3, "killclaude.sign.sandbox.bigger");
     }
 
     /** A turtle patted out of sand. Everything but the head. */
@@ -90,7 +90,7 @@ final class Works {
         int nx = TURTLE_X - 13, ny = ground(s, nx, TURTLE_Z);
         // The head's sand is already there.
         s.fill(Sdf.cone(nx + 0.5, TURTLE_Z + 5.5, 2.6, 0.6, ny, ny + 2), Beach.SOIL);
-        s.note(nx - 1, ground(s, nx - 1, TURTLE_Z) + 1, TURTLE_Z, "killclaude.sign.sandbox.turtle", 1);
+        s.chat(nx - 1, ground(s, nx - 1, TURTLE_Z) + 1, TURTLE_Z, "killclaude.sign.sandbox.turtle");
         site.camera("turtle", TURTLE_X - 17, g + 13, TURTLE_Z - 14, TURTLE_X, g + 2, TURTLE_Z);
     }
 
@@ -115,7 +115,7 @@ final class Works {
             for (int under = py; under > py - 4 && s.v.isAir(px + k, under, at); under--) s.set(px + k, under, at, Beach.SOIL);
             s.set(px + k, py + 1 + row, at, Blocks.STRIPPED_BIRCH_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
         }
-        s.note(x, y + 1, z0 - 5, "killclaude.sign.sandbox.bridge", 2);
+        s.chat(x, y + 1, z0 - 5, "killclaude.sign.sandbox.bridge");
         site.camera("half_bridge", x + 15, y + 7, z0 + 6, x, y, z0 - 8);
     }
 
@@ -133,11 +133,11 @@ final class Works {
     private static void copies(Site site, Sculpt s) {
         for (int i = 0; i < 4; i++) Places.smallCastle(s, COPIES_X, COPIES_Z + i * 6, 3);
         int x = COPIES_X + 4, z = COPIES_Z + 9, y = ground(s, x, z) + 1;
-        s.sign(x, y, z, Direction.EAST, "killclaude.sign.sandbox.order_copies", 4);
+        s.workOrder(x, y, z, "killclaude.sign.sandbox.order_copies");
         s.set(x, ground(s, x, z + 1) + 1, z + 1, Blocks.SEA_LANTERN);
         // The gray tower's own order, by the road round the castle.
         int tx = -36, tz = 30, ty = ground(s, tx, tz) + 1;
-        s.sign(tx, ty, tz, Direction.SOUTH, "killclaude.sign.sandbox.order_tower", 4);
+        s.workOrder(tx, ty, tz, "killclaude.sign.sandbox.order_tower");
         s.set(tx - 1, ground(s, tx - 1, tz) + 1, tz, Blocks.SEA_LANTERN);
         site.camera("copies", COPIES_X + 17, y + 5, COPIES_Z + 15, COPIES_X, y + 1, COPIES_Z + 8);
     }
@@ -154,7 +154,7 @@ final class Works {
         }
         s.clear(x - 7, g + 1, z - 1, x - 6, g + 3, z + 1);
         for (int k = -1; k <= 1; k++) s.set(x - 6, g, z + k, Blocks.LIGHT_GRAY_CONCRETE);
-        s.sign(x - 6, g + 1, z + 2, Direction.WEST, "killclaude.sign.sandbox.order_door", 4);
+        s.workOrder(x - 6, g + 1, z + 2, "killclaude.sign.sandbox.order_door");
         // Nothing here may slide when somebody opens it.
         for (int dx = -6; dx <= 6; dx++) for (int dz = -8; dz <= 8; dz++) for (int y = g; y <= g + 6; y++) if (s.v.at(x + dx, y, z + dz).is(Blocks.SAND) && !s.v.isAir(x + dx, y + 1, z + dz)) s.set(x + dx, y, z + dz, Blocks.SANDSTONE);
         site.camera("dune_door", x - 13, g + 9, z + 3, x - 4, g + 1, z);
@@ -203,7 +203,7 @@ final class Works {
         s.set((int) Math.floor(c.x) + 1, (int) Math.floor(c.y), (int) Math.floor(c.z), Blocks.STRIPPED_BIRCH_WOOD);
         s.box(BOTTLE_X + 1, g + 1, BOTTLE_Z, BOTTLE_X + 2, g + 1, BOTTLE_Z, Blocks.WHITE_WOOL);
         int nz = BOTTLE_Z - 3;
-        s.note(BOTTLE_X + 1, ground(s, BOTTLE_X + 1, nz) + 1, nz, "killclaude.sign.sandbox.bottle", 3);
+        s.chat(BOTTLE_X + 1, ground(s, BOTTLE_X + 1, nz) + 1, nz, "killclaude.sign.sandbox.bottle");
         site.camera("bottle", BOTTLE_X - 3, g + 5, BOTTLE_Z - 7, BOTTLE_X + 2, g + 1, BOTTLE_Z);
     }
 }

@@ -62,7 +62,7 @@ final class Court {
             site.interacts.add(new Site.Interact("finale_bell_" + (x + 1), new BlockPos(x, FEET + 2, BELL_Z), (live, player) -> live.run.ringBell(player)));
         }
         site.examBell = new BlockPos(0, FEET + 2, BELL_Z);
-        s.note(5, FEET, BELL_Z + 1, "killclaude.sign.castle_bell", 4);
+        s.sign(5, FEET, BELL_Z + 1, Direction.SOUTH, "killclaude.sign.castle_bell", 4);
     }
 
     // ---- The fight -------------------------------------------------------------------------------

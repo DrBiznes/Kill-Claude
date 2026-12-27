@@ -204,8 +204,8 @@ public final class Cottage {
         s.box(x0, y0, z0, x1, y1, z1, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
     }
 
-    /** A work order pinned to the wall behind it. {@code key} has four lines. */
+    /** A work order (ROOM_KIT §4c) in front of the wall behind {@code x, y, z}. */
     public static void workOrder(Sculpt s, int x, int y, int z, Direction faces, String key) {
-        s.wallSign(x, y, z, faces, "killclaude.sign.order." + key, 4);
+        s.workOrder(x + faces.getStepX(), y - 1, z + faces.getStepZ(), "killclaude.sign.order." + key);
     }
 }

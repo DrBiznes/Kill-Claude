@@ -137,6 +137,34 @@ public final class LevelGameTests {
     }
 
     /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    /** Letters of Minecraft's font that are not six pixels wide with their gap. The server has no font to ask. */
+    private static int wide(String line) {
+        int wide = 0;
+        for (char c : line.toCharArray()) wide += "i!,.:;|'".indexOf(c) >= 0 ? 2 : c == 'l' || c == '`' ? 3 : " It[]".indexOf(c) >= 0 ? 4 : "fk<>(){}\"*".indexOf(c) >= 0 ? 5 : c == '@' || c == '~' || c == '▼' ? 7 : 6;
+        return wide;
+    }
+
+    /** A sign shows only what fits on the line, and drops the words after it without a trace. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void signsShowEveryWord(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+                net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
+                var block = site.authored(at).getBlock();
+                if (!(block instanceof net.minecraft.world.level.block.SignBlock)) continue;
+                int room = block instanceof net.minecraft.world.level.block.CeilingHangingSignBlock || block instanceof net.minecraft.world.level.block.WallHangingSignBlock ? 60 : 90;
+                for (var message : entry.getValue().getCompound("front_text").getList("messages", net.minecraft.nbt.Tag.TAG_STRING)) {
+                    var line = net.minecraft.network.chat.Component.Serializer.fromJson(message.getAsString(), helper.getLevel().registryAccess());
+                    if (line != null) check(problems, wide(line.getString()) <= room, id + ": the sign at " + at.toShortString() + " has no room for \"" + line.getString() + "\"");
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
     /** Text in the air says something on every line it promises (rooms/text). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void floatingTextIsWritten(GameTestHelper helper) {
@@ -148,9 +176,8 @@ public final class LevelGameTests {
                 net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
                 if (!site.authored(at).is(com.killclaude.rooms.text.TextModule.BLOCK.get())) continue;
                 texts++;
-                String key = entry.getValue().getString("key");
-                for (int i = 1; i <= entry.getValue().getInt("lines"); i++) {
-                    check(problems, net.minecraft.locale.Language.getInstance().has(key + "." + i), id + ": the text at " + at.toShortString() + " has no line " + key + "." + i);
+                for (String key : com.killclaude.rooms.text.FloatingTextEntity.keys(entry.getValue())) {
+                    check(problems, net.minecraft.locale.Language.getInstance().has(key), id + ": the text at " + at.toShortString() + " has no " + key);
                 }
             }
         }

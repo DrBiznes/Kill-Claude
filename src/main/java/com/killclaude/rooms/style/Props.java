@@ -87,7 +87,7 @@ public final class Props {
             }
         }
         s.set(x + right.getStepX() + in.getStepX(), y + 3, z + right.getStepZ() + in.getStepZ(), Blocks.SEA_LANTERN);
-        s.wallSign(x + right.getStepX(), y + 1, z + right.getStepZ(), faces, order, 4);
+        s.workOrder(x + right.getStepX() + faces.getStepX(), y, z + right.getStepZ() + faces.getStepZ(), order);
     }
 
     // ---- Moving Parts -----------------------------------------------------------------------------
