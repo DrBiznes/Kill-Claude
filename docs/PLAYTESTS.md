@@ -16,7 +16,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 ## Playtest five
 
-**Build:** `700ee92`, 2026-12-27. Opened right after playtest four. No feedback yet.
+**Build:** `700ee92`, 2026-12-27. Opened right after playtest four. james is still in it, in the playground.
 **New to james in it:**
 - **The Tutorial's three attacks of his own,** and his Line of Sight lesson without the Hookshot (buttons The Tutorial 1, 2 and 3 on the Play a run console).
 - The base blade stands still when no movement key is held. Weapons, spells and kegs push loose things.
@@ -24,6 +24,15 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 - In the playground: the first lots of new weapons, items and enemies, the Firework Shed (the first set of generated combat rooms), the physics toys, and the new hub with its main places, mail tubes and Claude's study. The game itself still uses the old hub.
 
 **Not in it yet:** every row below that says **Open**. Movement still comes one move per layer, and the Greenhouse is the old one.
+
+**Liked. Keep it:** the Firework Shed, "pretty fun". Its wheel boss, the Catherine Wheel, is "really good": "the attacks themselves and mechanics are great".
+
+| james said | What was done | Now |
+|---|---|---|
+| "disable api usage in the playground unless you use the button to turn it on explicity i dont want it urnning when i test bosses and weapons" | | **Open:** "Design the live AI director" |
+| The Catherine Wheel "just needs some animation and model detail work pass again" | | **Open:** "Make the new models in Blockbench" |
+| "for the difficulty names we should use cool names like ror2" | | **Open:** "Add difficulty levels like Risk of Rain 2" |
+| "food is a hotbar item too right in our items change?" | Yes, food goes on the hotbar like the other consumables | **Open:** "Rework the hotbar and item slots" |
 
 ## Playtest four, 2026-12-27
 

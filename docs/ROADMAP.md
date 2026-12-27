@@ -9,7 +9,7 @@ something, updates it in the same pull request.
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first combat branch set, has a first version (PR 57) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
 | 2 | **Running:** weapons and items (first lot in the trunk: Force Push, Attention Head, Backprop, the Ensemble), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
 | 2b | **Running, from playtest four:** the Greenhouse and its boss, The Tutorial's redesign, two harder Hookshot branches for The Sandbox, the hotbar and item slots, healing and consumables, difficulty levels, and movement as items instead of one unlock per layer | Each in the playground |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
@@ -96,7 +96,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
    | **The live AI director on layer 1:** jobs D4 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
-   | **A generator for combat branches,** from themed sets of handmade rooms. One set first, more once james finds it fun (**Decided**) | ROOMS §3c |
+   | **A generator for combat branches,** from themed sets of handmade rooms. The first set is fun, so it goes into runs and a second one follows (**Decided**) | ROOMS §3c |
    | **Layer 1 revisions:** tools stay in their branch, secrets reached with movement items, a normal Minecraft biome. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c). | COMBAT §2.7, ROOMS §2d, ROOM_KIT §2f and §3c |
    | **Two more buildings on The Terraces,** one for each landmark spot, each a branch with a boss (**Decided**) | ROOMS §3b |
    | **Final bosses:** The Tutorial made worthy of ending a layer, a second one for The Terraces, the first for The Sandbox (**Decided**) | BOSSES §1a |
@@ -137,7 +137,6 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes, after this round. The goal now is two whole layers |
-| **The combat branch generator:** is a layout of The Firework Shed fun, and does the next one feel different? (Playground, board FIREWORK SHED, once PR 57 is in the build) | It goes on to a full set, seven rooms to about eight and a second boss. No second set and no place in a run until the answer |
 | **The Tutorial's own attacks:** the ideas "Build custom bosses for layer 1" sent | Nothing of them is built |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 

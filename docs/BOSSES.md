@@ -685,7 +685,7 @@ when the party was over.
 
 ## 18. The Catherine Wheel
 
-The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** Robots beat it, no person has. Claude let it off once and it is still going.
+The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** james: "really good", "the attacks themselves and mechanics are great". Only its model and animations get another pass. Claude let it off once and it is still going.
 
 **It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
 rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
