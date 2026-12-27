@@ -30,6 +30,12 @@ public final class KcIds {
     /** Where every run is played: each level stands in its own place in here (docs/ROOM_KIT.md §14). */
     public static final ResourceKey<Level> RUN = ResourceKey.create(Registries.DIMENSION, id("run"));
 
+    /** Claude's house, as it should be (docs/HUB.md). */
+    public static final ResourceKey<Level> HUB = ResourceKey.create(Registries.DIMENSION, id("hub"));
+
+    /** The same place before he is saved: something has been "renovating". */
+    public static final ResourceKey<Level> HUB_BEFORE = ResourceKey.create(Registries.DIMENSION, id("hub_before"));
+
     /** The invite lobby's stage (docs/LOBBY.md). */
     public static final ResourceKey<Level> LOBBY = ResourceKey.create(Registries.DIMENSION, id("lobby"));
 

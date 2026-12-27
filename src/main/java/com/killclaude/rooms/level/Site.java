@@ -201,6 +201,8 @@ public final class Site {
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
+    /** The dimension it stands in. */
+    public net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension = com.killclaude.KcIds.RUN;
     public final Volume volume = new Volume();
     public final Sculpt sculpt;
 

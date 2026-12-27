@@ -6,13 +6,15 @@ import net.minecraft.world.level.Level;
 
 /**
  * Where our combat rules replace vanilla's (custom max HP, armour as damage reduction, vanilla damage cancelled,
- * weapon inputs live, custom HUD): the run dimension, the test arena and the dev playground. Safe on both sides.
+ * weapon inputs live, custom HUD): the run dimension, the hub (so you can try your class there), the test arena
+ * and the dev playground. Safe on both sides.
  */
 public final class CombatZones {
     private CombatZones() {}
 
     public static boolean isCombatZone(Level level) {
-        return level != null && (level.dimension() == KcIds.ARENA || level.dimension() == KcIds.RUN || level.dimension() == KcIds.PLAYGROUND);
+        return level != null && (level.dimension() == KcIds.ARENA || level.dimension() == KcIds.RUN || level.dimension() == KcIds.PLAYGROUND
+                || level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE);
     }
 
     public static boolean isCombatZone(Entity entity) {
