@@ -1,6 +1,5 @@
 package com.killclaude.world.hub.client;
 
-import com.killclaude.KcIds;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.client.MyProfile;
@@ -34,7 +33,7 @@ final class MonumentWool {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || level == null) return;
-        if (level.dimension() != KcIds.HUB && level.dimension() != KcIds.HUB_BEFORE) return;
+        if (HubLayout.of(level) != HubLayout.LAND) return;
         Vec3 camera = event.getCamera().getPosition();
         if (!HubLayout.LAND.world(HubCorners.SLOTS.getFirst()).closerToCenterThan(camera, SEEN_FROM)) return;
         Branches mine = MyProfile.get(Branches.PART);
