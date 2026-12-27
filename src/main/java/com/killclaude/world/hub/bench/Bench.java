@@ -59,7 +59,8 @@ public final class Bench {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(KillClaude.MODID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, KillClaude.MODID);
 
-    public static final EnumProperty<Dial> SETS = EnumProperty.create("sets", Dial.class);
+    /** The temperature is a block of its own, {@link #TEMPERATURE}. */
+    public static final EnumProperty<Dial> SETS = EnumProperty.create("sets", Dial.class, dial -> dial != Dial.TEMPERATURE);
 
     public static final DeferredBlock<Block> DIAL = BLOCKS.registerBlock("dial", DialBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).strength(-1, 3_600_000).sound(SoundType.COPPER).noOcclusion().noLootTable());

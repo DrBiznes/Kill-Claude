@@ -13,7 +13,7 @@ import static com.killclaude.dev.RunSelfTest.waitTicks;
 import com.killclaude.KcIds;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.deck.TippingDeck;
-import com.killclaude.rooms.content.sandbox.BoatDecks;
+import com.killclaude.rooms.content.sandbox.BoatTrunks;
 import com.killclaude.rooms.content.sandbox.HourglassSand;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.sand.SandGlass;
@@ -192,6 +192,16 @@ final class SandboxRobot {
         return on(() -> deck.place(me().position()).z);
     }
 
+    /** Holds on there until something has happened, as somebody does who sneaks on a slope. */
+    private static void stand(LiveSite live, double x, double z, java.util.function.BooleanSupplier until, String what) {
+        put(live, x, 68.4, z);
+        for (int i = 0; i < 300 && !on(until::getAsBoolean); i++) {
+            waitTicks(1);
+            if (i % 20 == 19 && on(() -> Math.abs(me().getZ() - live.site.world(new Vec3(x, 0, z)).z) > 0.8)) put(live, x, 68.4, z);
+        }
+        check(on(until::getAsBoolean), "waited in vain for " + what);
+    }
+
     private static void slide(LiveSite live, TippingDeck deck, double x, double z, double feet) {
         put(live, x, feet, z);
         waitTicks(25);
@@ -205,17 +215,28 @@ final class SandboxRobot {
         LiveSite live = start(server, "toy_boat");
         Run run = live.run;
         double cz = -49.5;
-        BoatDecks boat = on(() -> BoatDecks.of(live));
         TippingDeck first = on(() -> TippingDeck.of(live, "steerage")), cargo = on(() -> TippingDeck.of(live, "cargo")), trunk = on(() -> TippingDeck.of(live, "trunk")), main = on(() -> TippingDeck.of(live, "main"));
         until("the decks", 300, () -> first.there() && cargo.there() && trunk.there());
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(66, 69, cz));
         waitTicks(10);
         quick("boat_0_door");
-        slide(live, first, 60, cz + 2.5, 68.2);
-        quick("boat_1_steerage");
-        put(live, 57, 68, cz - 3);
-        walk(live, new Vec3(62.5, 68, cz - 3.5), 1, 300);
-        walk(live, new Vec3(67.6, 68, cz - 1), 1, 300);
+        BoatTrunks stow = on(() -> BoatTrunks.of(live, "steerage"));
+        // One rope: the odd one is tied in the north, with the sword, and then the two others go south.
+        stand(live, 60.5, cz - 4.5, () -> stow.places().get("boat_stow_2") < -4.5, "the second trunk to lie north");
+        quick("boat_1_north");
+        check(!on(stow::solved), "solved before anything was tied");
+        PlaygroundSelfTest.holdSneak = true;
+        put(live, 60.6, 68.4, cz - 1.5);
+        log("  trunks {}, tilt {} with it in the middle", on(stow::places), on(first::tilt));
+        hit(live, new Vec3(62.5, 72.1, cz), "the wheel", () -> live.level.getBlockState(live.site.world(new BlockPos(62, 74, -50))).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT));
+        PlaygroundSelfTest.holdSneak = false;
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(66, 69, cz));
+        stand(live, 60.5, cz + 4.5, stow::solved, "three trunks on their gold");
+        log("  solved: {}", on(stow::places));
+        waitTicks(10);
+        quick("boat_1_solved");
+        put(live, 57, 68, cz + 1);
+        walk(live, new Vec3(67.5, 68, cz + 1), 1, 300);
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(80, 69, cz));
         put(live, 74, 68.1, cz);
         until("the hold", 300, () -> live.fighting("boat_hold"));
@@ -232,15 +253,25 @@ final class SandboxRobot {
         act(() -> server.tickRateManager().setTickRate(80));
         slay("the hold", run, live, () -> live.isCleared("boat_hold"));
         act(() -> server.tickRateManager().setTickRate(20));
-        put(live, 88.5, 68, cz);
+        put(live, 86.5, 68, cz);
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(93, 69, cz));
         waitTicks(10);
-        quick("boat_3_trunk");
-        check(!on(boat::trunkIsHome), "the trunk is home before anybody moved it");
-        put(live, 90.5, 68.1, cz + 4);
-        until("the trunk to hit the buffer", 300, boat::trunkIsHome);
+        quick("boat_3_trunks");
+        BoatTrunks lash = on(() -> BoatTrunks.of(live, "trunk"));
+        // The one for the middle is caught as it slides by, from a place off the middle and not at the side.
+        stand(live, 90.5, cz + 3, () -> lash.places().get("boat_lash_2") > 3, "the trunks to lie south");
+        double[] passes = {99};
+        stand(live, 90.5, cz - 3, () -> Math.abs(passes[0] = lash.places().get("boat_lash_2")) < 0.9, "a trunk to pass the middle");
+        act(() -> lash.turn(1));
+        log("  caught at {}", passes[0]);
+        stand(live, 90.5, cz - 4.5, () -> lash.places().get("boat_lash_1") < -4.5, "the first trunk to lie north");
+        act(() -> lash.turn(0));
         waitTicks(5);
-        quick("boat_3_thud");
+        quick("boat_3_two_tied");
+        stand(live, 90.5, cz + 4.5, lash::solved, "three trunks on their gold, one of them in the middle");
+        log("  solved: {}", on(lash::places));
+        waitTicks(10);
+        quick("boat_3_solved");
         put(live, 97.7, 68, cz);
         walk(live, new Vec3(102.5, 68, cz), 0.8, 200);
         walk(live, new Vec3(102.2, 69, cz - 7), 0.8, 200);

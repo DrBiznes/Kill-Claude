@@ -2,31 +2,21 @@ package com.killclaude.rooms.content.sandbox;
 
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.boss.BossEntity;
-import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.deck.TippingDeck;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
-import java.util.UUID;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** What happens on The Toy Boat's four decks in a run: who goes overboard, the trunk and its door, and a deck that calms down once it is won. */
+/** What happens on The Toy Boat's four decks in a run: who goes overboard, the rooms with the trunks, and a deck that calms down once it is won. */
 public final class BoatDecks {
-    private static final int HINT_FIRST = 200, HINT_EVERY = 700;
-    /** How far south the trunk's middle is when it lies against the buffer: its own half, and a little. */
-    private static final double HOME = Sandbox.plot("wide_spot").z() + ToyBoat.BUFFER - 1.5 - 0.6;
-
     private final LiveSite live;
     private final AABB around;
-    private int now, hintAt = HINT_FIRST;
-    private boolean open;
 
     private BoatDecks(LiveSite live, AABB around) {
         this.live = live;
@@ -38,11 +28,7 @@ public final class BoatDecks {
         site.onSetup.add(live -> {
             BoatDecks boat = new BoatDecks(live, around);
             live.memory().put("toy_boat", boat);
-            if (live.facts().has("progress", "boat_trunk")) boat.unlock();
             if (live.isCleared(ToyBoat.DECK)) boat.won();
-            // It rocks until somebody is on it.
-            TippingDeck first = TippingDeck.of(live, ToyBoat.STEERAGE);
-            first.swell(() -> live.playersHere().stream().anyMatch(p -> first.holds(p.position())) ? 0 : 7 * Math.sin(boat.now / 28.0));
             boat.again();
         });
     }
@@ -61,10 +47,9 @@ public final class BoatDecks {
     private void tick() {
         List<ServerPlayer> here = live.playersHere().stream().filter(p -> !p.isSpectator() && live.site.world(around).contains(p.position())).toList();
         if (here.isEmpty()) return;
-        now++;
         for (ServerPlayer player : here) safe(player);
         overboard();
-        if (!open) trunk(here);
+        for (String deck : new String[] {ToyBoat.STEERAGE, ToyBoat.TRUNK}) BoatTrunks.of(live, deck).tick();
     }
 
     /** A deck is no ground the level would put anybody back on: here it is, on the line it turns about. */
@@ -92,39 +77,10 @@ public final class BoatDecks {
         }
     }
 
-    // ---- The trunk ---------------------------------------------------------------------------------------
-
-    private void trunk(List<ServerPlayer> here) {
-        TippingDeck deck = TippingDeck.of(live, ToyBoat.TRUNK);
-        UUID id = live.bodyId("boat_trunk");
-        Vec3 at = id == null ? null : SableBridge.position(live.level, id);
-        if (at != null && at.z - live.site.origin.getZ() > HOME) {
-            live.facts().mark("progress", "boat_trunk");
-            live.sound(BlockPos.containing(ToyBoat.TRUNK_X, ToyBoat.BELOW, Sandbox.plot("wide_spot").z() + ToyBoat.BUFFER), SoundEvents.ANVIL_LAND, 1.2f, 0.7f);
-            unlock();
-            live.run.say(Component.translatable("killclaude.boat.thud"));
-            return;
-        }
-        if (here.stream().noneMatch(p -> deck.holds(p.position()))) return;
-        if (--hintAt > 0) return;
-        hintAt = HINT_EVERY;
-        live.run.say(Component.translatable("killclaude.boat.trunk"));
-    }
-
-    private void unlock() {
-        open = true;
-        live.openDoor("boat_trunk");
-    }
-
     /** The main deck lies still for whoever walks to the wool. */
     void won() {
         TippingDeck main = TippingDeck.of(live, ToyBoat.MAIN);
         main.swell(null);
         main.still(true);
-    }
-
-    /** For the robot and the tests. */
-    public boolean trunkIsHome() {
-        return open;
     }
 }
