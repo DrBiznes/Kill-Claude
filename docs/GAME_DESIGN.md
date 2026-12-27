@@ -6,7 +6,7 @@ AI host who isn't himself for part of it. It plays as **vanilla-plus**, in the t
 ([research/CTM_MAPS.md](research/CTM_MAPS.md)).
 
 This doc says what the game is. What we are working on is in [ROADMAP.md](ROADMAP.md); every other doc is listed in
-[README.md](README.md). The story is **Proposed** (STORY.md); everything else here is decided or Claude's call.
+[README.md](README.md). The story is **Decided** (STORY.md, approved by james 2026-12-27); everything else here is decided or Claude's call.
 
 **Words we use.** A **run** is one attempt. A run crosses several **layers**. Each layer is one **world** with a **main area** and
 **branches** ("wings" in code and older notes). A branch ends in a boss and a piece of **wool** for the **monument**. The **Guardian** is the boss
@@ -39,6 +39,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   | Join a friend | Paste the address a friend's lobby printed |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
 - **One save.** There are no worlds to manage. Progress lives in it; friends join yours.
+- **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
 - A line under the logo is the host talking. Before you save Claude it is a little off.
 - **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"* The boss's
   finisher mirrors it (§2.8).
@@ -46,7 +47,7 @@ of the layer, fought in the main area; its fight is the **finale**.
 ### 2.2 The hub
 - **Paused by james until playtest two's feedback is in; then first in line (ROADMAP §3).** Until it is built, Play lands in the playground.
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
-- One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6.
+- One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
 - You leave by quitting. Nothing holds you there.
 - Everything is a place or a person, never a menu:
   | Place | Function |
@@ -68,7 +69,7 @@ of the layer, fought in the main area; its fight is the **finale**.
 
 ### 2.3a The monument (CTM)
 - Every main area has a **monument** with three wool slots, one for each branch on offer.
-- The end of a branch holds its **wool**: real vanilla wool, named and glowing.
+- The end of a branch holds its **wool**: real vanilla wool, named and glowing. Taking and placing one works with either mouse button, whatever you hold, and is a small show.
 - **The first wool** opens the big chest: Slam, Wall Kick or Leap for the whole party (COMBAT §2.5).
 - **The second wool** makes the monument ready. **The party starts the finale there when it chooses.** So "one more branch, or go now?" is a
   real choice: the third branch pays, and it makes everything harder (§3).
@@ -105,7 +106,7 @@ volcano and a town made of cake all belong in one game.
 
 ### 2.5 The story in a run
 
-The beats, the clues and the rules for writers are in STORY §2 (**Proposed**). What they ask of the systems:
+The beats, the clues and the rules for writers are in STORY §2. What they ask of the systems:
 
 | Beat | What the game does |
 |---|---|

@@ -119,7 +119,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A fall that puts you back | `pits` |
 | A launch pad, a zipline | `launches`, `zips` |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
-| Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine` |
+| Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
 | Chests, spots, the finale | `chest(...)`, `pois`, `examSpawns`, `examTrigger`, `onExamStart` |
 | Set up once per run, or when wool is placed | `onSetup`, `onWool` |
 | A review picture | `camera(name, eye, look)` |

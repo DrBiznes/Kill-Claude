@@ -29,9 +29,10 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Work | Branch | State on 2026-12-27 |
 |---|---|---|
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
-| Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
-| Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
-| These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
+| The menu's two states: *ClaudeCraft* as slop with *Ward*, then *Kill Claude* with *Wait* (STORY §2a) | The total conversion thread | Being built now |
+| Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review; merge after PRs 12 and 13 |
+| Story and design language | `claude/project-thread-v2867z`, PR 9 | **Approved by james.** Ready for review |
+| These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7, 9, 10 and 11, and the ammo part of PR 8. Merge order: 7, 10, 9, 11, 12, 13, 8 |
 | Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
 | Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | The Stargazer is ready for review |
@@ -40,7 +41,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
 | Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
 | Double jump and momentum | `claude/project-thread-11z374`, PR 17 | Ready for review, contains PR 12 |
-| Monument and wool pickups | Not pushed yet | Started |
+| Monument and wool pickups | `claude/project-thread-aguh2x` | Built, no person has tried it. Playground button **Wool show** |
 | Host Tower, arch, entry, shop, easter eggs; branch entrances; finale arena | Not pushed yet | Started, three threads ([brief §4](layers/onboarding/README.md)) |
 | **Combining it all on The Terraces** | `claude/project-thread-d92x34` | The terrain thread. Then a detail pass and an independent review |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
@@ -67,19 +68,21 @@ james wants larger orchestration and independent development from here. The orde
    | Finish | Where it is |
    |---|---|
    | **Multiplayer:** the invite lobby | PR 10 |
-   | **Total conversion:** menu, save, everything that still shows Minecraft | PR 7 |
+   | **Total conversion:** menu, save, everything that still shows Minecraft. | PR 7 |
    | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
-2. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
+2. **Enemies** (**Decided** that we do it, james, 2026-12-27): about fifteen new enemies, each its own design, with tags that let fights swap them freely, and modifiers that fit all of them.
+   The plan, the jobs and the Blockbench queue are in [ENEMIES.md](ENEMIES.md). It touches none of the files of step 1, so it may run **beside** it, but never holds it up. It comes before
+   the second world, which needs it.
+3. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
    Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
-3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
-4. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
-   beside 2 and 3.
+4. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+5. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
+   beside 2 to 4.
 
-Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set, new
-enemy species. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
+Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
 ## 4. What agents may decide alone
 
@@ -95,10 +98,7 @@ When a choice is cheap to undo, make it and go on. Bring james a short list of r
 
 ## 5. Waiting for james
 
-| Question | Until then we assume |
-|---|---|
-| Is the **story** right: every world is a request Claude granted, Grok "renovates" it and signs Claude's name? | Yes. All of layer 1 is being built on it |
-| Do later runs keep the same story once Claude has been saved? | STORY §2, "Later runs" |
+Nothing right now. The story and the second world are both settled (2026-12-27). Add a row here, with what we assume meanwhile, when something needs them.
 
 ## 6. Open, for a playtest to answer
 

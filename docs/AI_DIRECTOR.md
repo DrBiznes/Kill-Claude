@@ -42,7 +42,7 @@ and the finale. Each runs like a room, with its own budget, waves and a room cle
 | Thing | How |
 |---|---|
 | Enemy waves | Timing and mix inside the room's threat budget. The next wave waits while the party is at Peak, and comes sooner when they're coasting |
-| Elites | Chance goes up when intensity has stayed low |
+| Elites and modifiers ([ENEMIES.md](ENEMIES.md) §5) | Chance goes up when intensity has stayed low |
 | Health and food | Need-based: weighted by party HP and hunger, with a pity timer |
 | Ammo | From the rounds each gun user has, loaded and carried. 96 is well stocked and gets none; below that the chance per kill rises to 50% for 16 bullets, with a pity timer of 6 kills. It feeds the neediest gun user within 48 blocks of the kill, whoever made it. **Rescue:** under 6 rounds for 2 s brings 24 bullets to their feet without a kill, at most every 15 s, so a sealed room never needs bullets nobody has (2026-12-27) |
 | Scrolls | Interrupt drops are likelier after a room where the projectile cap was hit |

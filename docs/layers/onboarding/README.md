@@ -1,7 +1,7 @@
 # Layer 1: Onboarding
 
 The brief for the version built for playtest two. Status is in [../../ROADMAP.md](../../ROADMAP.md) §2; the method in
-[../../dev/ORCHESTRATION.md](../../dev/ORCHESTRATION.md). The look is STORY §5 (**Proposed**; built on because it is cheap to change in the palettes).
+[../../dev/ORCHESTRATION.md](../../dev/ORCHESTRATION.md). The look is STORY §5 (approved by james).
 
 **The request:** *"somewhere nice for a first day."* The first world Claude ever made: a warm garden campus in the sky, a bit too eager to help.
 
@@ -64,7 +64,7 @@ Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arriv
 | Bosses and their arenas' moving parts, The Tutorial | Build custom bosses for layer 1 | Its own boss and arena classes | `docs/BOSSES.md` |
 | Chests, shrines, pay, difficulty | Rework loot, money and challenges | `run`, `director`, its own classes | `docs/LOOT.md` |
 | Hookshot | Improve the Hookshot | `items/tool` | [m2b/items.md](../../m2b/items.md) |
-| Monument and wool | Improve the monument and wool pickups | Its own class, on the island | |
+| Monument and wool | Improve the monument and wool pickups | `style/Monument`, `style/WoolStand`, `level/show` | `MONUMENT.md` |
 | The finale arena on the lake bed | Build the layer 1 finale arena | Its own classes | |
 | Host Tower (landmark, and the finale's backdrop), WELCOM arch, entry, shop building; easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | Add layer 1 landmarks and easter eggs | Its own classes | |
 | Detail pass | Assigned by the coordinator once the parts stand together | | |
