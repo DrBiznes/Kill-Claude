@@ -75,8 +75,8 @@ def rocket(n,turn):
     for s in(-1,1):
         X=lambda a,w: a if s>0 else -a-w
         out+=[Cube((X(4,4),39,-7),(4,5,12),'plate',P),Cube((X(4.5,3),40,-9),(3,3,2),'steel'),Cube((X(5,2),40.5,-10),(2,2,1),'plate'),
-              Cube((X(4.5,3),40,5),(3,3,1),'steel'),Cube((X(3.9,1),38,-2),(1,7,3),'steel')]
-    out.append(Cube((-4,42.1,-1.5),(8,1,2),'steel'))
+              Cube((X(4.5,3),40,5),(3,3,1),'steel'),Cube((X(3.9,1),39,-2),(1,6,3),'steel')]
+    out.append(Cube((-4,42.1,-1),(8,1,2),'steel'))
     return Bone(f'box_{n}','wheel',MID,[at(c,turn) for c in out])
 def flame(n,turn):
     hot=lambda im: im.paste(h('FFF3C4'),(1,1,im.size[0]-1,im.size[1]-1)) if min(im.size)>2 else None
@@ -112,7 +112,7 @@ def wheel():
         rim.append(at(Cube((-4,44,-5.5),(8,4,11),n,GRAIN[n]),45*k))
         rim.append(at(Cube((-4.5,43,-4),(9,5,8),'strap',GRAIN['strap']),45*k+22.5))
         # An inner ring of bamboo, one stick a side.
-        for x in(-3.4,1.4): rim.append(at(Cube((x,39.5,-7),(2,2,14),'cane',CANE),45*k))
+        for x in(-3.4,1.4): rim.append(at(Cube((x+.1*(k%2),39.5,-7),(2,2,14),'cane',CANE),45*k))
         # Paper sails between the spokes, all from one sheet but one.
         m='sky' if k==5 else ('lime','cream','paint','cream')[k%4]
         rim.append(at(Cube((-.5,33,-3),(1,7,6),m,{'east':FOLD[m],'west':FOLD[m]}),45*k+22.5))
@@ -127,7 +127,7 @@ def wheel():
     for s in(-1,1):
         X=lambda a,w: a if s>0 else -a-w
         side='east' if s>0 else 'west'
-        clamp+=[Cube((X(3,5),31.5,-7),(5,4,14),'plate',{**PLATE,side:lamp}),Cube((X(3,5),12.5,-7),(5,4,14),'plate',PLATE),
+        clamp+=[Cube((X(3,5),31.5,-7.5),(5,4,15),'plate',{**PLATE,side:lamp}),Cube((X(3,5),12.5,-7.5),(5,4,15),'plate',PLATE),
                 *[Cube((X(4,3),15.5,z),(3,17,2),'steel') for z in(-11,9)],*[Cube((X(3.5,4),y,z),(4,3,4),'plate',PLATE) for y in(15,30) for z in(-12,8)]]
     clamp.append(Cube((8.06,8.5,-3),(0,8,6),'cream',{'east':order},['east']))
     eyes=Bone('pupils','face',(0,25.5,0),[Cube((x,24.5,z-1),(0,2,2),'dark',{f:lambda im: im.paste(DARK,(0,0,*im.size))},[f]) for x,f in((6.2,'east'),(-6.2,'west')) for z in(-3,3)])
