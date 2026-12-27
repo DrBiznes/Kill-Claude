@@ -54,6 +54,7 @@ public final class KillClaude {
         com.killclaude.run.MapFeed.init();
         com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
+        com.killclaude.rooms.content.sandbox.SandboxWalk.init();
         com.killclaude.ai.Directors.init();
         com.killclaude.dev.RunSelfTest.init();
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);

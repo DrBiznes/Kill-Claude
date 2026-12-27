@@ -12,10 +12,12 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Beach;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Sandbox, layer 2's main area (docs/layers/sandbox/README.md): the biggest sandcastle ever, on a hill in a wooden
@@ -43,6 +45,9 @@ public final class Sandbox {
     /** The middle of the canyon, west to east. */
     private static final double[][] GORGE = {{-170, -64}, {-124, -20}, {-90, 34}, {-44, 66}, {4, 74}, {54, 64}, {96, 28}, {126, -18}, {170, -62}};
 
+    /** A side arm that climbs out of the canyon towards the west of the castle: {x, z, floor}. */
+    private static final double[][] ARM = {{-92, 34, CANYON + 1}, {-84, 14, 37}, {-76, -4, 51}, {-68, -16, 64}};
+
     private static Plot plot(String id, Kind kind, int x, int y, int z, int r, Direction faces, int ax, int ay, int az) {
         return new Plot(id, kind, x, y, z, r, faces, new BlockPos(ax, ay, az), Reach.PLAIN);
     }
@@ -62,11 +67,23 @@ public final class Sandbox {
             plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
             plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
 
+    /** Where a visit can start: at the way in, on the canyon's floor, before the castle's gate, in the dunes. */
+    static final Map<String, Site.Arrival> VISITS = Map.of(
+            "in", new Site.Arrival("in", new Vec3(0.5, BEACH + 1, 134.5), 180),
+            "canyon", new Site.Arrival("canyon", new Vec3(-74.5, CANYON + 2, 48.5), -120),
+            "castle", new Site.Arrival("castle", new Vec3(0.5, COURT + 1, 35.5), 180),
+            "dunes", new Site.Arrival("dunes", new Vec3(0.5, BEACH + 5, -92.5), 180));
+
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
     }
 
     public static Site build() {
+        return build(false);
+    }
+
+    /** @param bare without anything on the plots, to check the ground every builder gets */
+    public static Site build(boolean bare) {
         Site site = new Site("sandbox", ORIGIN, 0x5A4DB0L);
         site.biome = Biomes.DESERT;
         Sculpt s = site.sculpt;
@@ -74,7 +91,11 @@ public final class Sandbox {
         land.build(s, Beach.SKIN);
         river(s, land);
         runners(s, land);
-        Massing.build(s, land);
+        Massing.frame(s);
+        if (bare) site.plots.addAll(PLOTS);
+        else Massing.build(s, land);
+        handprint(s, land);
+        Finds.build(site, land);
         plants(s, land);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
@@ -109,7 +130,15 @@ public final class Sandbox {
             double edge = Math.max(Math.abs(x), Math.abs(z)), north = Noise.step(-40, -90, z);
             return h + wave * (3 + 7 * Noise.step(70, 140, edge) + 6 * north) * (z > 80 ? Noise.step(16, 62, Math.abs(x)) : 1) * (0.4 + Noise.at(92, x / 38.0, 0, z / 38.0));
         });
-        land.terrace(COURT, 0.62, 2, Lobe.of(0, 0, 37));
+        // The castle's hill, patted steep, with a dry moat round its foot.
+        land.reshape((x, z, h) -> {
+            double d = Math.hypot(x, z), moat = BEACH + 4 + (Noise.at(98, x / 9.0, 0, z / 9.0) - 0.5) * 1.5;
+            if (d < 36) return COURT;
+            if (d < 38) return Noise.lerp((d - 36) / 2, COURT, moat);
+            if (d < 42) return moat;
+            if (d < 56) return Noise.lerp(Noise.step(44, 56, d), BEACH + 6, h);
+            return h;
+        });
         land.reshape((x, z, h) -> {
             double d = toGorge(x, z) + (Noise.fbm(93, x / 24.0, z / 24.0, 3) - 0.5) * 12;
             double wide = 17 + Noise.at(94, x / 50.0, 0, z / 50.0) * 5;
@@ -119,39 +148,59 @@ public final class Sandbox {
             double cut = d < wide - 4 ? CANYON + Noise.at(96, x / 12.0, 0, z / 12.0) * 2 : d < wide ? Noise.lerp((d - wide + 4) / 4, CANYON + 1, LEDGE) : d < wide + ledge ? LEDGE : LEDGE + (d - wide - ledge) * 8;
             return Math.min(h, cut);
         });
+        land.reshape((x, z, h) -> {
+            double best = 1e9, floor = 0;
+            for (int i = 0; i + 1 < ARM.length; i++) {
+                double[] a = ARM[i], b = ARM[i + 1];
+                double t = along(a, b, x, z), d = Math.hypot(x - a[0] - (b[0] - a[0]) * t, z - a[1] - (b[1] - a[1]) * t);
+                if (d >= best) continue;
+                best = d;
+                floor = a[2] + (b[2] - a[2]) * t;
+            }
+            double wide = 3.4 + Noise.at(99, x / 11.0, 0, z / 11.0) * 2.5;
+            return best > wide + 5 ? h : Math.min(h, floor + Math.max(0, best - wide) * 9);
+        });
         land.roads();
         double broad = 3.4, path = 2.6;
         land.road(broad, 5, new double[][] {{0, 130, BEACH}, {0, 112, BEACH}, {0, 99, BEACH + 1}});
-        land.road(broad, 6, new double[][] {{0, 48, BEACH + 5}, {0, 38, COURT - 1}, {0, 30, COURT}});
-        // Round the castle, along the canyon's inner rim.
+        land.road(broad, 6, new double[][] {{0, 49, BEACH + 4.5}, {0, 42, BEACH + 7.5}, {0, 32, COURT}, {0, 28, COURT}});
+        // Round the castle, along the canyon's inner rim, and up to meet the way to the gate.
         double[][] ring = new double[33][];
         for (int i = 0; i < 33; i++) {
             double a = i * Math.PI / 16;
-            ring[i] = new double[] {Math.cos(a) * 49, Math.sin(a) * 45 - 3, BEACH + 4};
+            ring[i] = new double[] {Math.cos(a) * 49, Math.sin(a) * 45 - 3, BEACH + 4 + 3.5 * Math.pow(Math.max(0, Math.sin(a)), 8)};
         }
         land.road(path, 5, ring);
         land.road(path, 6, new double[][] {{-47, -14, BEACH + 4}, {-56, -34, BEACH + 5}, {-68, -52, BEACH + 6}});
         land.road(path, 6, new double[][] {{47, -14, BEACH + 4}, {48, -32, BEACH + 4}, {50, -46, BEACH + 4}});
+        land.road(path, 5, new double[][] {{30, 0, COURT}, {38, -1, COURT - 3}, {48, -3, BEACH + 4}});
+        land.road(path, 5, new double[][] {{-30, 0, COURT}, {-38, -1, COURT - 3}, {-48, -3, BEACH + 4}});
         land.road(path, 6, new double[][] {{0, -30, COURT}, {0, -48, BEACH + 4}, {0, -76, BEACH + 4}});
         // Along the south shore, and down into the canyon at both ends of it.
         land.road(path, 5, new double[][] {{0, 114, BEACH}, {-20, 116, BEACH}, {-46, 112, BEACH}, {-84, 104, BEACH}});
         land.road(path, 5, new double[][] {{0, 114, BEACH}, {28, 118, BEACH}, {64, 112, BEACH}, {92, 92, BEACH}});
         land.road(path, 6, new double[][] {{-84, 104, BEACH}, {-84, 88, 56}, {-72, 76, 48}, {-52, 74, 38}, {-60, 58, CANYON + 3}, {-76, 48, CANYON + 1}});
-        land.road(path, 6, new double[][] {{92, 92, BEACH}, {94, 76, 55}, {82, 64, 46}, {64, 70, 37}, {72, 52, CANYON + 3}, {84, 42, CANYON + 1}});
+        land.road(path, 6, new double[][] {{92, 92, BEACH}, {94, 76, 55}, {82, 64, 46}, {66, 73, 37}, {72, 52, CANYON + 3}, {84, 42, CANYON + 1}});
         land.road(3.8, 7, rut());
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
-        land.plot(0, 0, 33, COURT, 5);
+        land.plot(0, 0, 33, COURT, 2);
         return land.settle();
     }
 
     static double toGorge(double x, double z) {
         double best = 1e9;
         for (int i = 0; i + 1 < GORGE.length; i++) {
-            double ax = GORGE[i][0], az = GORGE[i][1], dx = GORGE[i + 1][0] - ax, dz = GORGE[i + 1][1] - az;
-            double t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
-            best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+            double[] a = GORGE[i], b = GORGE[i + 1];
+            double t = along(a, b, x, z);
+            best = Math.min(best, Math.hypot(x - a[0] - (b[0] - a[0]) * t, z - a[1] - (b[1] - a[1]) * t));
         }
         return best;
+    }
+
+    /** How far along the line from a to b the nearest point is, 0 to 1. */
+    private static double along(double[] a, double[] b, double x, double z) {
+        double dx = b[0] - a[0], dz = b[1] - a[1];
+        return Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
     }
 
     /** The river of sand on the canyon's floor. */
@@ -181,12 +230,30 @@ public final class Sandbox {
         }
     }
 
+    /** Somebody big patted the sand here: a palm and five fingers, a block deep. */
+    private static void handprint(Sculpt s, Land land) {
+        double cx = -34, cz = 106;
+        double[][] fingers = {{-4.2, -3, -8.2, -5.5, 1.1}, {-3, -4.5, -4.8, -11, 1.1}, {-0.6, -5, -0.9, -12.5, 1.2}, {1.9, -4.7, 3, -11.6, 1.1}, {4.2, -3.6, 6.8, -8.8, 1}};
+        for (int x = (int) cx - 11; x <= cx + 11; x++) for (int z = (int) cz - 15; z <= cz + 6; z++) {
+            double d = Math.hypot((x - cx) / 5.2, (z - cz) / 4.6) - 1;
+            for (double[] f : fingers) {
+                double[] a = {cx + f[0], cz + f[1]}, b = {cx + f[2], cz + f[3]};
+                double t = along(a, b, x, z);
+                d = Math.min(d, Math.hypot(x - a[0] - (b[0] - a[0]) * t, z - a[1] - (b[1] - a[1]) * t) - f[4]);
+            }
+            int y = land.top(x, z);
+            if (d > 0 || land.kept(x, z) > 0.5) continue;
+            s.set(x, y, z, Sculpt.AIR);
+            s.set(x, y - 1, z, Blocks.SMOOTH_SANDSTONE);
+        }
+    }
+
     private static void plants(Sculpt s, Land land) {
-        int[][] trees = {{-30, 128, 8}, {-34, 96, 9}, {60, 126, 9}, {110, 108, 8}, {-120, 122, 8}, {-64, 122, 7}, {-62, 8, 8}, {30, -62, 7}, {-34, -64, 8}, {120, 70, 8}, {-118, 70, 9}};
+        int[][] trees = {{-30, 128, 8}, {-38, 122, 9}, {60, 126, 9}, {110, 108, 8}, {-120, 122, 8}, {-64, 122, 7}, {-62, 8, 8}, {30, -62, 7}, {-34, -64, 8}, {120, 70, 8}, {-118, 70, 9}};
         for (int[] t : trees) if (land.top(t[0], t[1]) > LEDGE && !land.paved(t[0], t[1])) Beach.acacia(s, t[0], land.top(t[0], t[1]) + 1, t[1], t[2]);
         for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= FRAME; z++) {
             int y = land.top(x, z);
-            if (land.kept(x, z) > 0 || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
+            if (land.kept(x, z) > 0 || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
             double roll = s.roll(x, y, z, 41);
             if (roll < 0.0016) {
                 for (int h = 1; h <= 2 + (int) (roll * 1200); h++) s.set(x, y + h, z, Blocks.CACTUS);
@@ -201,12 +268,19 @@ public final class Sandbox {
         site.camera("hero", -30, 92, 142, 2, 74, 0);
         site.camera("bridge", 14, 78, 106, 0, 86, 0);
         site.camera("canyon_west", -84, 31, 40, 0, 58, 66);
-        site.camera("canyon_east", 36, 40, 74, -10, 48, 74);
+        site.camera("canyon_east", 62, 34, 58, 104, 48, 14);
         site.camera("bucket", 26, 58, 92, 52, 66, 36);
         site.camera("spade", -8, 82, 126, -54, 82, 92);
         site.camera("court", 3, 80, 44, 0, 92, 0);
         site.camera("hourglass", -40, 78, -20, -92, 92, -56);
         site.camera("boat", 36, 80, -8, 84, 74, -52);
+        site.camera("needle_bridge", 2, 65, 88, 29, 58, 74);
+        site.camera("needle_west", -128, 72, 18, -120, 52, -13);
+        site.camera("shaft_south", -15, 42, 70, -19, 37, 86);
+        site.camera("arm", -96, 50, 46, -78, 48, -2);
+        site.camera("hand", -34, 82, 126, -34, 60, 102);
+        site.camera("lid", 4, 68, 114, 11, 60, 106);
+        site.camera("moat", 30, 78, 62, 14, 68, 36);
         site.camera("dunes", 60, 96, -40, -40, 58, -112);
         site.camera("rut", -66, 82, -92, 30, 64, -112);
         site.camera("arena", 26, 122, 62, 0, 72, -4);

@@ -15,7 +15,6 @@ final class Massing {
     private Massing() {}
 
     static void build(Sculpt s, Land land) {
-        frame(s);
         castle(s);
         bridge(s);
         bucket(s);
@@ -29,7 +28,7 @@ final class Massing {
     }
 
     /** Four boards round the world, open where the canyon runs out. */
-    private static void frame(Sculpt s) {
+    static void frame(Sculpt s) {
         int in = Sandbox.FRAME, out = in + 7;
         for (int x = -Sandbox.HALF; x <= Sandbox.HALF; x++) for (int z = -Sandbox.HALF; z <= Sandbox.HALF; z++) {
             int far = Math.max(Math.abs(x), Math.abs(z));
@@ -84,15 +83,7 @@ final class Massing {
         }
         // One tower is flat gray: somebody replaced it. The south-east one still wants its top.
         s.paint(Sdf.cylinder(0.5 - 22.6, 0.5 + 22.6, 11, y - 3, y + 26), Mix.of(Blocks.LIGHT_GRAY_CONCRETE));
-        // Ways in: through the wall and into the hall, on all four sides.
-        for (int k = 0; k < 2; k++) {
-            for (int sign = -1; sign <= 1; sign += 2) {
-                for (int d = 10; d <= 34; d++) for (int w = -3; w <= 3; w++) {
-                    int high = d > 25 ? 7 : 9;
-                    for (int h = 0; h <= high - Math.max(0, Math.abs(w) - 1); h++) s.set(k == 0 ? w : d * sign, y + h, k == 0 ? d * sign : w, Sculpt.AIR);
-                }
-            }
-        }
+        gates(s, y);
         if (Sandbox.FALLEN) {
             // Slumped: a ring of rubble against the wall, bare sand in the middle.
             for (int x = -27; x <= 27; x++) for (int z = -27; z <= 27; z++) {
@@ -105,24 +96,7 @@ final class Massing {
         turnedOut(s, 0.5, 0.5, y + 26, 20, 12, 10, 3);
         turnedOut(s, 0.5, 0.5, y + 46, 17, 7.5, 6, 2);
         flag(s, 0, y + 63, 0, 22, 14, Blocks.WHITE_WOOL);
-        // Ways in: through the wall and into the hall, on all four sides.
-        for (int k = 0; k < 2; k++) {
-            for (int sign = -1; sign <= 1; sign += 2) {
-                for (int d = 10; d <= 34; d++) for (int w = -3; w <= 3; w++) {
-                    int high = d > 25 ? 7 : 9;
-                    for (int h = 0; h <= high - Math.max(0, Math.abs(w) - 1); h++) s.set(k == 0 ? w : d * sign, y + h, k == 0 ? d * sign : w, Sculpt.AIR);
-                }
-            }
-        }
-        // Ways in: through the wall and into the hall, on all four sides.
-        for (int k = 0; k < 2; k++) {
-            for (int sign = -1; sign <= 1; sign += 2) {
-                for (int d = 10; d <= 34; d++) for (int w = -3; w <= 3; w++) {
-                    int high = d > 25 ? 7 : 9;
-                    for (int h = 0; h <= high - Math.max(0, Math.abs(w) - 1); h++) s.set(k == 0 ? w : d * sign, y + h, k == 0 ? d * sign : w, Sculpt.AIR);
-                }
-            }
-        }
+        gates(s, y);
         // Windows in the keep.
         for (int k = 0; k < 8; k++) {
             double a = Math.PI / 8 + k * Math.PI / 4;
@@ -131,6 +105,18 @@ final class Massing {
         // Where the monument stands.
         s.fill(Sdf.cylinder(0.5, 0.5, 6, y, y), Mix.of(Blocks.CUT_SANDSTONE));
         for (int k = -1; k <= 1; k++) s.box(k * 3, y + 1, 0, k * 3, y + 2, 0, Blocks.CHISELED_SANDSTONE);
+    }
+
+    /** Ways in, on all four sides: through the wall, and once the keep stands into its hall. */
+    private static void gates(Sculpt s, int y) {
+        for (int k = 0; k < 2; k++) {
+            for (int sign = -1; sign <= 1; sign += 2) {
+                for (int d = 10; d <= 34; d++) for (int w = -3; w <= 3; w++) {
+                    int high = d > 25 ? 7 : 9;
+                    for (int h = 0; h <= high - Math.max(0, Math.abs(w) - 1); h++) s.set(k == 0 ? w : d * sign, y + h, k == 0 ? d * sign : w, Sculpt.AIR);
+                }
+            }
+        }
     }
 
     /** Lolly sticks and rope, over the canyon to the castle's gate. */

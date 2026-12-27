@@ -1,13 +1,13 @@
 # Layer 2: The Sandbox
 
-The brief. **Proposed** throughout, unless a line says otherwise: james has approved the world and its request, and hasn't seen this shape yet. The method is
+The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the map in §2, and that the castle falls for the finale (§3). The rest is **Claude's call** unless a line says otherwise. The method is
 [ORCHESTRATION.md](../../dev/ORCHESTRATION.md). Who builds what is in [BRIEFS.md](../../dev/BRIEFS.md), 8 to 12 and 27.
 
 **The request:** *"the biggest sandcastle ever."* Claude took it at its word. It is a real sandbox, with a wooden frame 300 blocks long, and somebody has left their toys in it.
 
 **In one sentence:** the canyon is where the sand for the castle came from.
 
-A rough version stands in code: `rooms/content/sandbox/Sandbox.java`, level id `sandbox`. See it with `gradlew levelViews -Plevel=sandbox`. The land is a first pass; what stands on it are stand-ins in `Massing`. No run goes there.
+**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. No run goes there yet, and nothing lives there.
 
 ## 1. Look
 
@@ -28,11 +28,12 @@ Loose sand falls when a block beside it changes. So it is only ever the top laye
 
 ## 2. The map
 
-x is east, z is south, the castle is at (0, 0). You arrive in the south and look north. All numbers are in `Sandbox.PLOTS`.
+x is east, z is south, the castle is at (0, 0). You arrive in the south and look north. All numbers are in `Sandbox.PLOTS`. **Every plot is ready to build on:** the game test `sandboxPlotsAreReady` builds the land without the stand-ins and checks that
+each one is flat, empty and can be walked to. Whoever builds on one takes its stand-in out of `Massing`.
 
 | Height | What |
 |---|---|
-| 72 | Castle hill and court |
+| 72 | Castle hill and court, with a dry moat round its foot and a way in on each side |
 | 60 to 66 | The sand: south shore, castle side, dunes in the north |
 | 43 | A ledge halfway down the canyon, in places |
 | 26 | Canyon floor |
@@ -51,9 +52,12 @@ x is east, z is south, the castle is at (0, 0). You arrive in the south and look
 | **Mountain shrine, Reroll Shrine, big chest** | On the way round the castle | The mountain shrine in view of the gate |
 | **Yacht's rut** | A loop through the north dunes | §5 |
 
-- **The main path needs basic movement only.** Two ramps go down into the canyon and the bridge goes over it. Both branches in the canyon are reached on foot.
+- **The main path needs basic movement only,** and never a step higher than one block. Two ramps go down into the canyon, a side arm climbs out of it beside the Hourglass, and the bridge goes over it. Both branches in the canyon are reached on foot.
+- **17 chest spots** (`Finds`): 8 plain, 7 out of the way, 2 in caves at the foot of the canyon's walls.
 - **From the middle to the frame** is 146 blocks, about 26 seconds at a sprint. From the entry to the castle, 18.
-- **Six secrets,** two for each move (ROOMS §2d). *Leap:* two needles of rock in the canyon, 17 from the rim. *Wall Kick:* two cracks in its wall, from the floor up to the ledge. *Slam:* a cracked lid under the bridge's south end, another in the north dunes. All have a walk back.
+- **Six secrets,** two for each move (ROOMS §2d), in `Finds.SECRETS`. *Leap:* two needles of rock in the canyon, 18 from the rim, one seen from the bridge. *Wall Kick:* two cracks in the canyon's wall, up to a room 14 above its floor. Its barred
+  window shows the chest from below. *Slam:* a lid of red sandstone beside the bridge's south end, another in the north dunes, each over a cellar with a ladder out. The game test `sandboxSecretsTakeAMove` checks that speed alone gets into none of them and
+  that each has a way back. **To come:** the lids don't break yet, and the spots move to `Site.secret` once the new chests are in the combined build.
 - **What each wool does:** the first turns the gray tower back to sand and raises a flag in its colour. The second tips the bucket further, so the river below runs twice as wide, raises a flag, and lowers the bell in the castle's hall.
 
 ## 3. The castle comes down
@@ -110,7 +114,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 ## 7. For a party
 
 - Everything four people need at once has the room: bridge 7 wide, yacht deck for four, doors with 10 around them.
-- A fall into the canyon costs nothing: it has a floor and two ramps. Over the frame's gaps there is a pit that puts you back.
+- A fall into the canyon costs nothing: nobody takes fall damage in a run, and two ramps lead out. Over the frame's gaps there is a pit that puts you back.
 - **Saved:** which building stands at each spot, which branch is behind which door, which final boss. A finale that was broken off starts again with the castle standing. The yacht and all toys stand where they were built.
 
 ## 8. For the director
@@ -126,11 +130,12 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 ## 9. Order of work
 
-1. **james looks at the shape** and rides the yacht.
+1. **james rides the yacht.** The shape is decided.
 2. The run can cross layers ("Review the mod's code structure"). Then the way in from The Terraces, and a plain Sandbox a robot can cross.
-3. Site list final, sizes agreed with 9 to 12 and 27. They start.
+3. The site list stands. 9 to 12 and 27 can start on their plots.
 4. Dunes, canyon walls, plants, sky. Then combining, detail pass, review.
 
-**Checked so far:** the level's own checks find nothing wrong, and one spot in the canyon has no way out yet. Nobody has walked it, not even a robot, and it has no buttons in the playground.
+**Checked so far:** a robot walked from the way in over the bridge into the castle's hall, fell into the canyon unhurt, and was put back after leaving through the gap in the frame. The level's own checks find nothing wrong, and there is no spot without a
+way out. No person has walked it. No robot has tried the secrets with a real Leap, Wall Kick or Slam.
 
 Pictures: [on arrival](pictures/arrive.jpg), [the map](pictures/map.jpg), [the court after the castle fell](pictures/fallen.jpg). `Sandbox.FALLEN` makes the last one.
