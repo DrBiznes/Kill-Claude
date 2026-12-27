@@ -1047,6 +1047,7 @@ public final class Run {
         saveNow();
         bring(hub, leader, in.negate());
         examStarted = true;
+        ground.lastFightBegins();
         tell(new RunEvent.FinaleBegan());
         hub.callOff();
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);

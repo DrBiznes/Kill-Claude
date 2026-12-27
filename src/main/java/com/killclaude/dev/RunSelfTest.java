@@ -60,6 +60,8 @@ public final class RunSelfTest {
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
     /** Instead of whole runs: through Moving Parts this often, watching its platforms. */
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
+    /** How many layers each run crosses. While there is only one, it is the same again. */
+    private static final int LAYERS = Integer.getInteger("killclaude.dev.runSelfTest.layers", 1);
     /** The first run goes through this wing: it is one of the two it does. */
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
@@ -290,7 +292,8 @@ public final class RunSelfTest {
         packFriend();
         Vec3 before = on(() -> me().position());
         StartingSet set = StartingSet.values()[number % StartingSet.values().length];
-        Component refused = on(() -> RunManager.start(server, party(), map, seed, set));
+        Component refused = on(() -> LAYERS > 1 ? RunManager.startRoute(server, party(), java.util.Collections.nCopies(LAYERS, Layers.ofMap(map).id()), seed, set)
+                : RunManager.start(server, party(), map, seed, set));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -304,6 +307,60 @@ public final class RunSelfTest {
         }
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
+        Run now = run;
+        for (int layer = 1; layer <= LAYERS; layer++) {
+            check(now.layer() == layer, "this is layer " + now.layer() + ", not " + layer);
+            if (!layer(now, number, photos && layer == 1)) {
+                after(map, seed, marker, before, Run.Outcome.WIPED, now);
+                return;
+            }
+            if (layer < LAYERS) now = cross(now, number % 2 == 1);
+        }
+        after(map, seed, marker, before, Run.Outcome.WON, now);
+    }
+
+    /** From a won layer into the next: with everything they had, and no way through the hub, unless they leave on the way. */
+    private static Run cross(Run run, boolean leaving) {
+        until("the layer to be won", 100, () -> run.outcome() == Run.Outcome.NEXT);
+        waitTicks(20);
+        double hard = on(run::difficulty);
+        List<Belongings> had = on(() -> party().stream().map(Belongings::withoutWools).toList());
+        List<Vec3> seenOutside = new ArrayList<>();
+        if (leaving) {
+            act(RunManager::leave);
+            until("the way home", 400, () -> !RunManager.busy());
+            waitTicks(20);
+            RunManager.Left left = on(() -> RunManager.left(server));
+            check(left != null && left.layer() == run.layer() + 1, "leaving after a won layer kept " + left);
+            Component refused = on(() -> RunManager.resume(server, party()));
+            if (refused != null) throw new Failed("could not go on into the next layer: " + refused.getString());
+        }
+        until("the next layer", 4000, () -> {
+            if (!leaving && me().level().dimension() != KcIds.RUN) seenOutside.add(me().position());
+            return RunManager.current() != null && RunManager.current() != run && me().level().dimension() == KcIds.RUN;
+        });
+        Run next = RunManager.current();
+        log("  layer {}: {}", next.layer(), next.dealt());
+        waitTicks(20);
+        check(seenOutside.isEmpty(), "the crossing led out of the run");
+        check(next.id().equals(run.id()) && next.runSeed() == run.runSeed(), "the next layer is another run");
+        check(next.seed() != run.seed(), "both layers are drawn alike");
+        check(on(next::difficulty) >= hard + com.killclaude.director.Economy.STEP_PER_LAYER - 0.001 || on(next::difficulty) == com.killclaude.director.Economy.MAX_DIFFICULTY,
+                "the next layer is no harder: " + hard + " and " + next.difficulty());
+        List<Belongings> have = on(() -> party().stream().map(Belongings::withoutWools).toList());
+        // What the last fight dropped may have come along, and is picked up by now.
+        for (int i = 0; i < had.size(); i++) check(have.get(i).has(had.get(i)), "crossing lost something, from " + had.get(i) + " to " + have.get(i));
+        for (ServerPlayer p : on(RunSelfTest::party)) {
+            check(on(() -> !p.isSpectator() && p.getHealth() == p.getMaxHealth()), p.getGameProfile().getName() + " did not arrive in good health");
+            check(on(() -> next.siteOf(p) == next.hub() && p.position().distanceTo(next.entryOf(next.hub())) < 6), p.getGameProfile().getName() + " arrived at " + p.position());
+        }
+        check(next.woolsPlaced() == 0 && !next.bigChestOpen() && next.mountains() == 0, "something of the last layer is done already");
+        ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
+        return next;
+    }
+
+    /** Through one layer, to its last fight. @return false if they died, as the last run does */
+    private static boolean layer(Run run, int number, boolean photos) {
         if (photos) shot("hub_start");
         goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
@@ -343,8 +400,7 @@ public final class RunSelfTest {
                 goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (dies) {
                     die(run);
-                    after(map, seed, marker, before, Run.Outcome.WIPED, run);
-                    return;
+                    return false;
                 }
             }
         }
@@ -381,8 +437,8 @@ public final class RunSelfTest {
             });
             check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
         }
-        exam(run, number < 2 && !GUEST);
-        after(map, seed, marker, before, Run.Outcome.WON, run);
+        exam(run, number < 2 && !GUEST && run.layer() == 1);
+        return true;
     }
 
     /** What the locator bar points at now. */
@@ -770,7 +826,8 @@ public final class RunSelfTest {
             }));
             waitTicks(60);
             for (ServerPlayer p : on(RunSelfTest::party)) {
-                check(on(() -> p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                // With a full pack it lies at their feet.
+                check(on(() -> p.getInventory().getFreeSlot() < 0 || p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
@@ -2142,6 +2199,27 @@ public final class RunSelfTest {
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) items.add(p.getInventory().getItem(i).toString());
             return new Belongings(items, com.killclaude.items.Tokens.balance(p),
                     java.util.Arrays.stream(com.killclaude.combat.Move.values()).filter(m -> com.killclaude.combat.weapon.MoveServer.has(p, m)).toList());
+        }
+
+        /** Everything the other has, and maybe more. */
+        boolean has(Belongings other) {
+            java.util.Map<String, Integer> mine = count(), theirs = other.count();
+            return tokens >= other.tokens && moves.equals(other.moves) && theirs.entrySet().stream().allMatch(e -> mine.getOrDefault(e.getKey(), 0) >= e.getValue());
+        }
+
+        private java.util.Map<String, Integer> count() {
+            java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+            for (String item : items) {
+                String[] parts = item.split(" ", 2);
+                out.merge(parts[1], Integer.parseInt(parts[0]), Integer::sum);
+            }
+            return out;
+        }
+
+        /** The wools stay in their layer. */
+        static Belongings withoutWools(ServerPlayer p) {
+            Belongings all = of(p);
+            return new Belongings(all.items().stream().map(i -> i.contains("_wool") ? net.minecraft.world.item.ItemStack.EMPTY.toString() : i).toList(), all.tokens(), all.moves());
         }
     }
 

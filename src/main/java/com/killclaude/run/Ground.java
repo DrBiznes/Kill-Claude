@@ -26,7 +26,8 @@ import org.jetbrains.annotations.Nullable;
  * to know them, also where their chunk is asleep. Whoever comes back finds theirs at their feet. Server thread only.
  */
 final class Ground implements SavePart {
-    private record Lying(UUID owner, ItemStack stack) {}
+    /** @param fresh loot that came down since the last fight began: its owner may not have had the time to pick it up */
+    private record Lying(UUID owner, ItemStack stack, boolean fresh) {}
 
     @NotSaved("the world")
     private final ServerLevel level;
@@ -36,20 +37,27 @@ final class Ground implements SavePart {
     @Saved("ground")
     private final Map<UUID, List<ItemStack>> waiting = new HashMap<>();
 
+    @NotSaved("nothing is saved during the last fight")
+    private boolean lastFight;
+
     Ground(ServerLevel level) {
         this.level = level;
     }
 
+    void lastFightBegins() {
+        lastFight = true;
+    }
+
     void joined(ItemEntity item) {
         UUID owner = item.getTarget() != null ? item.getTarget() : item.getOwner() instanceof ServerPlayer thrower ? thrower.getUUID() : null;
-        if (owner != null) lying.put(item.getUUID(), new Lying(owner, item.getItem().copy()));
+        if (owner != null) lying.put(item.getUUID(), new Lying(owner, item.getItem().copy(), lastFight && item.getTarget() != null));
     }
 
     void left(ItemEntity item) {
         Entity.RemovalReason why = item.getRemovalReason();
         // Without a reason its chunk only fell asleep.
         if (why != null && why.shouldDestroy()) lying.remove(item.getUUID());
-        else lying.computeIfPresent(item.getUUID(), (id, was) -> new Lying(was.owner(), item.getItem().copy()));
+        else lying.computeIfPresent(item.getUUID(), (id, was) -> new Lying(was.owner(), item.getItem().copy(), was.fresh()));
     }
 
     /** What was lying around when the run was left, back to its owner. */
@@ -73,17 +81,24 @@ final class Ground implements SavePart {
 
     @Override
     public CompoundTag save(HolderLookup.Provider registries) {
+        return save(registries, false);
+    }
+
+    /** What they left lying in the layer stays there. */
+    @Override
+    public CompoundTag carry(HolderLookup.Provider registries) {
+        return save(registries, true);
+    }
+
+    private CompoundTag save(HolderLookup.Provider registries, boolean onlyFresh) {
         ListTag list = new ListTag();
-        lying.forEach((id, item) -> add(list, item.owner(), level.getEntity(id) instanceof ItemEntity here ? here.getItem() : item.stack(), registries));
+        lying.forEach((id, item) -> {
+            if (!onlyFresh || item.fresh()) add(list, item.owner(), level.getEntity(id) instanceof ItemEntity here ? here.getItem() : item.stack(), registries);
+        });
         waiting.forEach((owner, stacks) -> stacks.forEach(stack -> add(list, owner, stack, registries)));
         CompoundTag tag = new CompoundTag();
         tag.put("Items", list);
         return tag;
-    }
-
-    @Override
-    public CompoundTag carry(HolderLookup.Provider registries) {
-        return save(registries);
     }
 
     private static void add(ListTag list, UUID owner, @Nullable ItemStack stack, HolderLookup.Provider registries) {

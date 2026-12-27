@@ -73,8 +73,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.
 
-**Open:** a run ends with the final fight today, so its loot, the mountain's included, only shows in the results. It
-matters once there is a second layer.
+The loot of the last fight goes along into the next layer, also what nobody had the time to pick up. What was left lying in the layer before that fight stays there.
 
 ## Income
 
@@ -96,6 +95,7 @@ Chosen by the user 2026-12-27 over a full Risk of Rain 2 clock, which would puni
 
 - Starts at 1.0. **Each finished branch adds 0.15.** A branch is finished when its wool is taken.
 - **A clock adds 0.025 a minute, only while someone alive is in the main area.** In a branch it stands still.
+- **Each finished layer adds 0.15 more** (**Claude's call**), and nothing is taken back: the next layer begins as hard as the last one ended, and one step harder.
 - It stops at 2.5. Reviving costs nothing.
 - Fights get that many times the enemies, and half of the rise also goes into enemy health: at 1.5, 50% more
   enemies with 25% more health. The final exam's waves are fixed, so only their health rises.

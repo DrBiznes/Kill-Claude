@@ -7,8 +7,7 @@ The brief for the version built for playtest two. Status is in [../../ROADMAP.md
 
 ## 1. One map
 
-One main area, **The Terraces** (level id `terraces`), replaces both the Plateau and the Campus (Claude's call, 2026-12-27, after james said the main areas aren't good). The old two stay playable until
-its buildings are in. Where STORY §5c still says
+One main area, **The Terraces** (level id `terraces`), replaces both the Plateau and the Campus (Claude's call, 2026-12-27, after james said the main areas aren't good). The old two are deleted. Where STORY §5c still says
 two maps, this page is right: their best parts live on in the one.
 
 Garden terraces climb a mountain above a sea of clouds. In the middle a **lake**, with the **Host Tower** on its north shore: the landmark, whose

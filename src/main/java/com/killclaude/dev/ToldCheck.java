@@ -4,24 +4,24 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import org.jetbrains.annotations.Nullable;
 
 /** For the robot: writes down what a run announces, and compares it with how the run really went. */
 final class ToldCheck {
     private ToldCheck() {}
 
-    private static final List<RunEvent> TOLD = new ArrayList<>();
-    private static @Nullable Run of;
+    /** For each layer of a run. */
+    private static final Map<Run, List<RunEvent>> TOLD = new HashMap<>();
 
     static void init() {
         RunEvents.listen((run, event) -> {
             synchronized (TOLD) {
-                if (run != of) TOLD.clear();
-                of = run;
-                TOLD.add(event);
+                if (event instanceof RunEvent.Began && run.layer() == 1) TOLD.clear();
+                TOLD.computeIfAbsent(run, k -> new ArrayList<>()).add(event);
             }
         });
     }
@@ -35,8 +35,8 @@ final class ToldCheck {
         List<String> out = new ArrayList<>();
         List<RunEvent> told;
         synchronized (TOLD) {
-            if (of != run) return List.of("the run announced nothing");
-            told = List.copyOf(TOLD);
+            if (!TOLD.containsKey(run)) return List.of("the run announced nothing");
+            told = List.copyOf(TOLD.get(run));
         }
         if (!(told.getFirst() instanceof RunEvent.Began)) out.add("the first event was " + told.getFirst());
         if (!(told.getLast() instanceof RunEvent.Over over) || over.outcome() != run.outcome()) out.add("the last event was " + told.getLast());
@@ -46,7 +46,7 @@ final class ToldCheck {
             if (event instanceof RunEvent.FightBegan fight && !on.add(fight.place() + "/" + fight.fight())) out.add("began twice: " + fight);
             if (event instanceof RunEvent.FightOver fight && !on.remove(fight.place() + "/" + fight.fight())) out.add("over, but never began there: " + fight);
         }
-        boolean won = run.outcome() == Run.Outcome.WON;
+        boolean won = run.outcome() == Run.Outcome.WON || run.outcome() == Run.Outcome.NEXT;
         if (won && !on.isEmpty()) out.add("fights that never ended: " + on);
         if (won && all(told, RunEvent.FinaleBegan.class).size() != 1) out.add("the finale was not announced once");
         if (whole) {

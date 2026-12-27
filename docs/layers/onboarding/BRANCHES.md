@@ -38,7 +38,7 @@ player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old
 
 `rooms/style/Look` is a set of materials and two or three rules. `rooms/style/Looks` holds the six. An author sets
 `s.look = Looks.RAILWAY` on the `Sculpt` and everything built after that uses it: rooms, passages, gates, lift cars,
-decks, plates, pillars, planters, lamps. `Look.LAB` is the default and is the old lab, which the Plateau and Campus still use.
+decks, plates, pillars, planters, lamps. `Look.LAB` is the default and is the old lab of the deleted maps.
 
 - **To recolour a branch**, change the block names in its constructor in `Looks`. Nothing else.
 - `wall(cell)` decides one block of wall. It gets the height above the floor, how far along the bay it is, and whether it

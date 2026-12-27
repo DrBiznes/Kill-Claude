@@ -45,6 +45,7 @@ The **hub** is the place between runs.
 ./gradlew levelViews -Plevel=<id>   # quick ray-traced pictures of a level without a game, and its checks (-Pviews=<camera>,... or 'front_*') -> build/room-review/views/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
+./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/; opens a client
 ./gradlew roomBake        # only for the older baked test rooms (-Proom=<id>), as are roomSim, runData and roomShots without level:
@@ -77,7 +78,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
-| `layout` | Which branches a run gets (`Wings`) |
+| `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |

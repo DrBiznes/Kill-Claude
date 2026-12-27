@@ -1,6 +1,7 @@
 package com.killclaude.layout;
 
 import com.killclaude.rooms.level.Site;
+import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -88,7 +89,8 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
     }
 
     private static <T> T pick(List<T> from, long seed) {
-        return from.get(new Random(seed).nextInt(from.size()));
+        // Mixed, because seeds are small numbers, and close ones would nearly always give the same pick.
+        return from.get(new Random(HashCommon.mix(seed)).nextInt(from.size()));
     }
 
     /** Its branches with a level of their own. */

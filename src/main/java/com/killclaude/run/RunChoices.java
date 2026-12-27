@@ -34,6 +34,7 @@ public record RunChoices(List<String> route, int layer, long runSeed, String map
     }
 
     private static RunChoices at(List<String> route, int layer, long runSeed) {
+        if (layer > route.size()) throw new IllegalArgumentException("No layer " + layer + " in " + route);
         Layer world = Layers.get(route.get(layer - 1));
         long seed = seed(runSeed, layer);
         return new RunChoices(route, layer, runSeed, world.map(seed), Map.of(), world.finalBoss(seed).id());

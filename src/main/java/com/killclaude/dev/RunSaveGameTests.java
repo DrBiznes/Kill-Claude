@@ -93,7 +93,7 @@ public final class RunSaveGameTests {
             file.write(before);
             RunSave after = file.read();
             helper.assertTrue(before.equals(after), "saved " + before + " and read " + after);
-            helper.assertTrue(List.copyOf(before.dealt().keySet()).equals(List.copyOf(after.dealt().keySet())), "the entrances changed places");
+            helper.assertTrue(List.copyOf(before.choices().dealt().keySet()).equals(List.copyOf(after.choices().dealt().keySet())), "the entrances changed places");
             Facts facts = new Facts();
             helper.assertTrue(after.restore(List.of(facts), registries).isEmpty(), "the facts could not be read");
             Facts.Place place = facts.at("terraces");
@@ -112,7 +112,7 @@ public final class RunSaveGameTests {
         inFolder(helper, (path, file) -> {
             for (int seed = 1; seed <= 30; seed++) file.write(save(registries, seed, someFacts()));
             RunSave read = file.read();
-            helper.assertTrue(read != null && read.seed() == 30, "not the last save");
+            helper.assertTrue(read != null && read.choices().runSeed() == 30, "not the last save");
             for (int i = 0; i < 20; i++) {
                 file.write(save(registries, i, someFacts()));
                 file.delete();
@@ -136,7 +136,7 @@ public final class RunSaveGameTests {
                 helper.assertTrue(!file.exists() && Files.exists(path.resolveSibling(SaveFile.NAME + ".broken")), "the broken file is in the way");
                 file.write(save(registries, 2, someFacts()));
                 RunSave read = file.read();
-                helper.assertTrue(read != null && read.seed() == 2, "no new run after a broken one");
+                helper.assertTrue(read != null && read.choices().runSeed() == 2, "no new run after a broken one");
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
             }
