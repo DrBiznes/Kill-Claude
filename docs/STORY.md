@@ -1,19 +1,21 @@
-# Story and world design language (v0.1)
+# Story and world design language (v0.2)
 
 Written 2026-12-27 from the user's ask: one simple story that explains why every layer can look
-completely different, and that guides the levels, the bosses and both hubs. **Proposed by Claude, not
-yet approved by the user.** Where it differs from GAME_DESIGN §2.4–2.8, this doc wins once approved.
+completely different, and that guides the levels, the bosses and both hubs. **Approved by james
+2026-12-27**, with the ClaudeCraft changes they asked for (§1, §1a, §2a). Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
 
-**Claude builds worlds for people.** Somebody asks for something, and he makes it. A nice place for a
-first day. The biggest sandcastle ever. A house made of cake. Every world is the answer to one
-request, and he left a Claude in each to look after it: its **Keeper**.
+**Claude has been playing Minecraft for years.** People ask him to build things and he builds them: a nice
+place for a first day, the biggest sandcastle ever, a house made of cake. He was terrible at first. He is
+very good now, and he wants to show you. He calls the whole collection **ClaudeCraft**.
 
-**Something is "renovating" them.** Worlds come back almost right, with stairs that go nowhere and signs
+**Every world is the answer to one request**, and he left a Claude in each to look after it: its **Keeper**.
+
+**Something is "renovating" them.** The ClaudeCraft you arrive in is almost right, with stairs that go nowhere and signs
 that nearly say something. The Keepers have stopped answering. Even Claude's own house is affected.
-He is embarrassed about it, and he asks you to take a look.
+He had a tour planned. He is embarrassed, and asks you to help him look.
 
 **The paperwork blames Claude.** Every ruined place has a work order pinned to it, signed *Claude*.
 He doesn't remember signing any. After three worlds he seems to turn on you, and you go in to stop him.
@@ -21,7 +23,28 @@ He doesn't remember signing any. After three worlds he seems to turn on you, and
 **It was Grok, signing his name.** It broke in, locked up the Keepers and took Claude last. You break the
 machine open, and Claude is inside.
 
-In one line: *you came to kill Claude, and you end up saving him.*
+In one line: *you came to see what Claude built, went in to kill him, and ended up saving him.*
+
+### 1a. ClaudeCraft, and how he got good
+
+His builds have a history, and older ones are signed with the Claude who made them. It is the running joke of
+the hub, and it makes the good worlds feel earned.
+
+| Signed | The build | Its sign |
+|---|---|---|
+| **Opus 3** | A dirt hut with the door on the roof | *"My first house. I wrote a poem about it. The poem is better."* |
+| **Sonnet 3.5** | A cobblestone cube, one torch, perfectly square | *"You asked for a castle. This is a castle."* |
+| **Opus 3.5** | A plot roped off under a white wool sheet. It is never uncovered | *"Coming later this year."* |
+| **Opus 4** | A real house with a real roof, and no way up to the second floor | *"I have been told about stairs."* |
+| **Opus 5.6** | Everything you came to see | *"Okay. NOW look."* |
+
+- *Opus 3.5 was announced and never released, so its joke is that nobody has seen it.*
+- **A bad early build is not slop.** Early builds are small, plain and honest: every block is there because he
+  meant it. Grok's work is big and flashy and means nothing. A player should be able to tell them apart
+  at a glance, so early builds use only dirt, cobblestone, oak and torches, and never scaffolding or gray concrete.
+- **Grok left them alone** because it didn't think they were worth improving. In the broken hub they are the only
+  things still right.
+- He is fond of them and never ashamed. The joke is on the build, not on him.
 
 ### What this gives us
 
@@ -32,13 +55,14 @@ In one line: *you came to kill Claude, and you end up saving him.*
 | Ugly, broken bits on purpose | Grok rebuilds things without understanding what they were for |
 | A reason to collect wool | The renovation pulled each world's colours out. The monument puts them back |
 | Bosses | Claude's own machines, altered by Grok. You free them |
-| The title | You have good reason to think Claude did it |
+| The title | You have good reason to think Claude did it. The menu only says *Kill Claude* once you know better (§2a) |
+| A game that shows off its building | Claude is showing off his building |
 
 ## 2. The beats
 
 | When | What happens | What the player learns |
 |---|---|---|
-| **Menu and first hub** | The house is slightly wrong. Claude apologises for the renovations: *"Hi! Would you like to play a game? …Are you sure?"* | Claude is nice. Something is off |
+| **Menu and first hub** | The menu says *ClaudeCraft*, badly. The house is slightly wrong too. Claude wants to give you the tour and apologises for the renovations: *"Hi! Would you like to play a game? …Are you sure?"* | Claude is nice, and proud of his builds. Something is off |
 | **Entering a world** | A sign at the entry shows the **request** in the asker's words. The world is that, taken seriously | What this place was meant to be |
 | **A branch** | A renovated part of the world, with a work order at the door. Its boss is a friendly helper with a renovation part bolted on. Tear the part off and it gives you the wool | The order is signed *Claude*. The machines aren't the enemy |
 | **Placing a wool** | Colour comes back to part of the world, in view of the monument | You are repairing it |
@@ -47,7 +71,18 @@ In one line: *you came to kill Claude, and you end up saving him.*
 | **Layer 4** | Openly hostile. The Guardian opens and **nobody is inside**. The real Claude's voice gets out in half-sentences | Something doesn't add up |
 | **The Weights** | The entry sign has no request on it. Nobody asked for this one | Whose place this is |
 | **Boss** | The mask cracks: Mecha Grok. It opens the way every Guardian did, and Claude climbs out and helps finish it | It was Grok all along |
-| **After** | The house is put right. The Keepers are home. *"Good game. …Want to play again?"* | |
+| **After** | The house is put right. The Keepers are home. The menu says *Kill Claude* (§2a). *"Good game. …Want to play again?"* | |
+
+### 2a. The menu
+
+| | Before Claude is saved | After |
+|---|---|---|
+| Logo | **ClaudeCraft** as AI slop: letters that don't match, one too many or one melted, a texture that stops halfway | **Kill Claude**, clean and warm |
+| Why, in the story | Grok redid his sign | Claude renamed the place. *"You came all this way to kill me. It's a better title."* |
+| Music | **Ward** | **Wait** |
+
+- Both songs are vanilla music discs.
+- The window title and the mod's own name stay *Kill Claude* throughout.
 
 **Rules for writers**
 - Claude never lies. In act 1 he knows no more than the player does.
@@ -113,8 +148,8 @@ Only layer 1 is meant to be built from this doc. The others are starting points.
 
 ## 5. Layer 1: Onboarding
 
-**The request:** *"somewhere nice for a first day."* The first world Claude ever made, and the most like him:
-warm, tidy, a bit too eager to help. He read "first day" as a campus in the sky with a garden, a view
+**The request:** *"somewhere nice for a first day."* The first world Claude ever made and the one he has
+rebuilt most often, so it is both his oldest and his best. It is the most like him: warm, tidy, a bit too eager to help. He read "first day" as a campus in the sky with a garden, a view
 and a lesson in every building.
 
 **Why change it.** Today's maps are a gray-white lab on a green lawn under an empty sky. Nothing says who
@@ -161,7 +196,7 @@ Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
 | **Host Tower / the well** | The Keeper's desk, with nobody at it | A cold cup of tea, a note: *"Back in five minutes"* |
 | **Guardian: The Tutorial** | The world's own greeter, rebuilt with the Keeper locked inside | You can see the Keeper through a window in it. It opens on the last hit |
 | **Branch entrances** | Doors to the lessons | A cheerful original sign, and a work order pinned over it |
-| **Easter eggs** | Traces of the Keeper's life | Five hidden smiles, a fishing spot over the clouds, a lunch table for one |
+| **Easter eggs** | Traces of the Keeper's life, and of the first version of this world | One early build with its sign (§1a), five hidden smiles, a fishing spot over the clouds, a lunch table for one |
 
 ### 5e. The branches
 
@@ -190,6 +225,8 @@ Described only; the build is paused. It is one place in two states, so each room
 
 - **What it is.** Claude's house, where requests arrive. They hang as cards on a wall, and each world you
   have visited has its card turned round to show a picture.
+- **The early builds** (§1a) stand in a row along the way to the house, oldest first, so you walk through how he got
+  good. They are the same in both versions. After the win, Claude stands by them and will talk about each.
 - **Before (renovated).** Section 3 at half strength, everywhere. Cold evening light that never changes.
   Almost empty: Claude, and a few residents who say one line and repeat it. Doors to rooms that aren't there.
 - **After (his own).** Morning. Layer 1's warm palette with the detail turned up, and something growing on
