@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
@@ -121,7 +122,8 @@ final class Works {
     /** Round the tower whose top is still to come. */
     private static void scaffold(Sculpt s) {
         int y = Sandbox.COURT + 1;
-        s.box(30, y, 18, 32, y + 26, 20, Blocks.SCAFFOLDING);
+        // As the game keeps it where every pole stands on the ground.
+        s.box(30, y, 18, 32, y + 26, 20, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
         s.box(29, y + 27, 17, 33, y + 27, 21, Sculpt.slab(Blocks.BIRCH_SLAB, false));
     }
 
