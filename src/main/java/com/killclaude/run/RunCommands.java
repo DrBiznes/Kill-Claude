@@ -53,15 +53,17 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> temperatures = Commands.literal("temperature");
         for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.hidden())) {
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.hidden(), Wings.unfinished())) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, Wings.hidden().contains(wing) ? "terraces" : mapWith(wing), null, wing.id())));
         }
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
-        for (Wings.Wing wing : Wings.all()) {
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.unfinished())) {
             branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, Run.BRANCH + wing.id())));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
-        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse").entrySet()) {
+        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse",
+                // On layer 1's floor, until The Sandbox has one.
+                "finale_king", "drop_tower/greenhouse/castle_king").entrySet()) {
             bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
         }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
@@ -143,7 +145,7 @@ final class RunCommands {
 
     /** The first map that has this branch. */
     private static String mapWith(Wings.Wing wing) {
-        Layer layer = Layers.ALL.stream().filter(l -> l.branches().contains(wing)).findFirst().orElseThrow();
+        Layer layer = Layers.known().filter(l -> l.branches().contains(wing)).findFirst().orElseThrow();
         return layer.maps().stream().filter(map -> !wing.building() || layer.buildings(map).contains(wing.id())).findFirst().orElseThrow();
     }
 

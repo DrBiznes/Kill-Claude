@@ -96,6 +96,7 @@ public final class Sandbox {
         else {
             Massing.build(s, land);
             Hourglass.build(site, s);
+            ToyBoat.build(site, s);
         }
         handprint(s, land);
         Finds.build(site, land);

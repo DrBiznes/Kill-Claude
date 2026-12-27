@@ -283,6 +283,18 @@ public final class SableBridge {
         return body == null || body.isRemoved() ? null : body.getUniqueId();
     }
 
+    /** The way up of the body an entity stands on, if it stands on this block of it, or null. Safe on either side. */
+    public static @Nullable Vec3 floorUp(Entity entity, net.minecraft.world.level.block.Block floor) {
+        SubLevel body = Sable.HELPER.getTrackingSubLevel(entity);
+        if (body == null || body.isRemoved()) return null;
+        Vec3 own = body.logicalPose().transformPositionInverse(entity.position());
+        // The feet's middle may hang over an edge, and a slope lifts them off the block under it.
+        for (double down : new double[] {0.3, 0.8}) {
+            if (entity.level().getBlockState(BlockPos.containing(own.x, own.y - down, own.z)).is(floor)) return body.logicalPose().transformNormal(new Vec3(0, 1, 0));
+        }
+        return null;
+    }
+
     /** Called before every physics substep (Sable runs several per game tick) with the substep length in seconds. */
     @FunctionalInterface
     public interface PhysicsTick {

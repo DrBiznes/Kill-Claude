@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -40,7 +41,7 @@ public final class Wings {
         }
     }
 
-    /** Hidden branches of The Sandbox. They wait here until that layer is in {@link Layers} and names them itself: only the playground starts them. */
+    /** Hidden branches of The Sandbox. They wait here until that layer is in {@link Layers#ALL} and names them itself: only the playground starts them. */
     private static final Map<String, Wing> HIDDEN = new LinkedHashMap<>();
 
     static {
@@ -58,6 +59,11 @@ public final class Wings {
         return Layers.ALL.stream().flatMap(layer -> layer.branches().stream()).toList();
     }
 
+    /** The landmark branches of layers no run gets to yet. */
+    public static List<Wing> unfinished() {
+        return Layers.UNFINISHED.stream().flatMap(layer -> layer.branches().stream()).toList();
+    }
+
     /** Whether this build still has it: a saved run may be older. */
     public static boolean exists(String id) {
         return all().stream().anyMatch(wing -> wing.id().equals(id));
@@ -65,6 +71,6 @@ public final class Wings {
 
     public static Wing get(String id) {
         if (HIDDEN.containsKey(id)) return HIDDEN.get(id);
-        return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
+        return Stream.concat(all().stream(), Layers.UNFINISHED.stream().flatMap(layer -> layer.branches().stream())).filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

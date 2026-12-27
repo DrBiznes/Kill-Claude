@@ -17,9 +17,9 @@ import net.minecraft.network.chat.Component;
 public final class FinalBosses {
     private FinalBosses() {}
 
-    /** Those of every layer. */
+    /** Those of every layer, finished or not. */
     public static List<FinalBoss> all() {
-        return Layers.ALL.stream().flatMap(layer -> layer.finals().stream()).distinct().toList();
+        return Layers.known().flatMap(layer -> layer.finals().stream()).distinct().toList();
     }
 
     /**

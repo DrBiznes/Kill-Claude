@@ -1,5 +1,6 @@
 package com.killclaude.playground.stations;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.layout.Wings;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
@@ -21,7 +22,7 @@ public final class BossStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
-        for (Wings.Wing wing : Wings.all()) {
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.unfinished())) {
             out.add(StationButton.command(wing.boss().getPath(), words(wing.boss().getPath()), words(wing.id()), "killclaude run boss " + wing.id()));
         }
         // Its flowers teach the fight, so it is worth playing from the start.
@@ -31,6 +32,7 @@ public final class BossStation extends BasicStation {
         out.add(StationButton.command("finale_a", "The Tutorial 1", "light, sign", "killclaude run boss finale_a"));
         out.add(StationButton.command("finale_b", "The Tutorial 2", "rails, crate", "killclaude run boss finale_b"));
         out.add(StationButton.command("finale_c", "The Tutorial 3", "plate, wheel", "killclaude run boss finale_c"));
+        out.add(StationButton.command("finale_king", "King of the Castle", "The Sandbox's last", "killclaude run boss finale_king"));
         return out;
     }
 

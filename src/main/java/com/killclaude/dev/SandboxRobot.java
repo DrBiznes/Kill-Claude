@@ -11,6 +11,9 @@ import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.KcIds;
+import com.killclaude.physics.SableBridge;
+import com.killclaude.physics.deck.TippingDeck;
+import com.killclaude.rooms.content.sandbox.BoatDecks;
 import com.killclaude.rooms.content.sandbox.HourglassSand;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.sand.SandGlass;
@@ -23,7 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec3;
 
-/** A robot goes through each of The Sandbox's two toys from its door to its wool: gradlew runRunSelfTest -Pboss=branch/hourglass. It turns every wheel with its sword and walks on real keys. */
+/** A robot goes through each of The Sandbox's two toys from its door to its wool: gradlew runRunSelfTest -Pboss=branch/hourglass. The other is branch/toy_boat. It turns every wheel with its sword and walks on real keys. */
 final class SandboxRobot {
     private SandboxRobot() {}
 
@@ -181,5 +184,124 @@ final class SandboxRobot {
         log("the Hourglass is done, from its door to its wool");
         act(RunManager::quit);
         waitTicks(30);
+    }
+
+    /** Which side of a deck it stands on, in the level's z. */
+    private static double side(TippingDeck deck) {
+        return on(() -> deck.place(me().position()).z);
+    }
+
+    private static void slide(LiveSite live, TippingDeck deck, double x, double z, double feet) {
+        put(live, x, feet, z);
+        waitTicks(25);
+        double before = side(deck);
+        waitTicks(20);
+        log("  tilt {} with it at z {}, and a second later it has slid to {}", on(deck::tilt), before, side(deck));
+        check(side(deck) - before > 0.4 || on(() -> !deck.holds(me().position())), "it doesn't slide");
+    }
+
+    static void toyBoat(MinecraftServer server) {
+        LiveSite live = start(server, "toy_boat");
+        Run run = live.run;
+        double cz = -49.5;
+        BoatDecks boat = on(() -> BoatDecks.of(live));
+        TippingDeck first = on(() -> TippingDeck.of(live, "steerage")), cargo = on(() -> TippingDeck.of(live, "cargo")), trunk = on(() -> TippingDeck.of(live, "trunk")), main = on(() -> TippingDeck.of(live, "main"));
+        until("the decks", 300, () -> first.there() && cargo.there() && trunk.there());
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(66, 69, cz));
+        waitTicks(10);
+        quick("boat_0_door");
+        slide(live, first, 60, cz + 2.5, 68.2);
+        quick("boat_1_steerage");
+        put(live, 57, 68, cz - 3);
+        walk(live, new Vec3(62.5, 68, cz - 3.5), 1, 300);
+        walk(live, new Vec3(67.6, 68, cz - 1), 1, 300);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(80, 69, cz));
+        put(live, 74, 68.1, cz);
+        until("the hold", 300, () -> live.fighting("boat_hold"));
+        waitTicks(60);
+        for (int i = 0; i < 4; i++) {
+            log("  tilt {}, enemies {}, barrels {}", on(cargo::tilt), where(live), on(() -> SableBridge.bodies(live.level).stream().filter(b -> b.mass() < 2).map(b -> spot(live, b.position())).toList()));
+            waitTicks(30);
+        }
+        quick("boat_2_hold");
+        put(live, 72, 68.2, cz + 3.5);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(80, 68, cz + 3));
+        waitTicks(25);
+        quick("boat_2_hold_low");
+        act(() -> server.tickRateManager().setTickRate(80));
+        slay("the hold", run, live, () -> live.isCleared("boat_hold"));
+        act(() -> server.tickRateManager().setTickRate(20));
+        put(live, 88.5, 68, cz);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(93, 69, cz));
+        waitTicks(10);
+        quick("boat_3_trunk");
+        check(!on(boat::trunkIsHome), "the trunk is home before anybody moved it");
+        put(live, 90.5, 68.1, cz + 4);
+        until("the trunk to hit the buffer", 300, boat::trunkIsHome);
+        waitTicks(5);
+        quick("boat_3_thud");
+        put(live, 97.7, 68, cz);
+        walk(live, new Vec3(102.5, 68, cz), 0.8, 200);
+        walk(live, new Vec3(102.2, 69, cz - 7), 0.8, 200);
+        walk(live, new Vec3(104.5, 69, cz - 7), 0.6, 200);
+        walk(live, new Vec3(104.5, 83, cz + 7.5), 0.8, 300);
+        log("  up the stair, to {}", feet(live));
+        check(Math.abs(feet(live) - 83) < 0.6, "the stair ends at " + feet(live));
+        put(live, 109, 83, cz - 3);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(101, 84, cz));
+        waitTicks(8);
+        quick("boat_4_cabin");
+        put(live, 102.6, 83, cz);
+        until("the main deck", 200, main::there);
+        walk(live, new Vec3(95, 83, cz), 1, 300);
+        until("the fight on deck", 300, () -> live.fighting("boat_deck"));
+        waitTicks(40);
+        log("  tick {} ms with {} bodies", on(() -> server.getAverageTickTimeNanos() / 1e6), on(() -> SableBridge.count(live.level)));
+        slide(live, main, 95, cz + 6, 83.2);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(82, 84, cz));
+        waitTicks(5);
+        quick("boat_5_deck");
+        log("  tilt {}, enemies {}", on(main::tilt), where(live));
+        act(() -> run.teleport(me(), live.site.world(new Vec3(90, 81, cz + 13)), 0));
+        waitTicks(40);
+        log("  overboard, and back at {}", on(() -> spot(live, me().position())));
+        check(on(() -> main.holds(me().position())), "it isn't put back on deck");
+        put(live, 90, 83.2, cz - 8);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(78, 90, cz));
+        waitTicks(30);
+        quick("boat_5_other_way");
+        put(live, 90, 83.2, cz);
+        act(() -> server.tickRateManager().setTickRate(80));
+        slay("the main deck", run, live, () -> live.isCleared("boat_deck"));
+        act(() -> server.tickRateManager().setTickRate(20));
+        waitTicks(40);
+        put(live, 68, 83.1, cz);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(57, 84.5, cz));
+        waitTicks(8);
+        quick("boat_6_wool");
+        walk(live, new Vec3(61, 83, cz), 1, 200);
+        act(() -> RunSelfTest.click(live, live.site.wools.get("toy_boat")));
+        waitTicks(100);
+        put(live, 57.6, 83, cz + 5);
+        act(() -> RunSelfTest.click(live, live.site.zips.stream().filter(zip -> zip.from().x > 50 && zip.from().y > 80).findFirst().orElseThrow().handle()));
+        waitTicks(30);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(82, 80, cz));
+        quick("boat_7_down");
+        until("the end of the line", 400, () -> !me().isPassenger());
+        waitTicks(20);
+        log("  down at {}", on(() -> spot(live, me().position())));
+        PlaygroundSelfTest.aimAt = null;
+        log("the Toy Boat is done, from its door to its wool");
+        act(RunManager::quit);
+        waitTicks(30);
+    }
+
+    private static String spot(LiveSite live, Vec3 world) {
+        Vec3 at = world.subtract(live.site.world(Vec3.ZERO));
+        return String.format(java.util.Locale.ROOT, "(%.1f %.1f %.1f)", at.x, at.y, at.z);
+    }
+
+    private static List<String> where(LiveSite live) {
+        return on(() -> RunSelfTest.enemies(live.level).stream().map(e -> e.getType().toShortString() + spot(live, e.position())).toList());
     }
 }

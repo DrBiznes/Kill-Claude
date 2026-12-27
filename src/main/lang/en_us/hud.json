@@ -11,8 +11,8 @@
   "killclaude.hud.mood.3": "Keen",
   "killclaude.hud.mood.4": "Clingy",
   "killclaude.hud.mood.5": "Help.",
-  "killclaude.map.terraces": "The Terraces",
-  "killclaude.map.terraces.sub": "Somewhere nice for a first day",
   "killclaude.map.sandbox": "The Sandbox",
-  "killclaude.map.sandbox.sub": "Mind the tide"
+  "killclaude.map.sandbox.sub": "Mind the tide",
+  "killclaude.map.terraces": "The Terraces",
+  "killclaude.map.terraces.sub": "Somewhere nice for a first day"
 }
