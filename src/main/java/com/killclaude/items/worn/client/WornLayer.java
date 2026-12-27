@@ -66,9 +66,7 @@ final class WornLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
             pose.scale(SLIM, 1, 1);
             pose.translate(-inside, 0, 0);
         }
-        WornSpec.OverArmor over = place.armor().filter(armor -> !player.getItemBySlot(armor.slot()).isEmpty()).orElse(null);
-        Vector3f at = over == null ? place.at() : over.at();
-        Vector3f fit = over == null ? place.scale() : over.scale();
+        Vector3f at = place.at(), fit = place.scale();
         pose.translate(at.x * PIXEL, at.y * PIXEL, at.z * PIXEL);
         pose.mulPose(new Quaternionf().rotationZYX(place.turn().z * Mth.DEG_TO_RAD, place.turn().y * Mth.DEG_TO_RAD, place.turn().x * Mth.DEG_TO_RAD));
         pose.scale(fit.x, fit.y, fit.z);

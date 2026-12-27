@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.combat.Move;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Source;
 import com.killclaude.director.Meal;
@@ -104,6 +105,17 @@ public final class Site {
 
     /** A place for a chest you pay to open. Which spots are used, and by what size of chest, is the seed's choice ({@link SiteLoot}). */
     public record ChestSpot(String id, BlockPos pos, Direction facing, Reach reach) {}
+
+    /**
+     * A chest spot only one move gets you to (docs/ROOMS_AND_PUZZLES.md §2d). A run puts its best chests into two
+     * that take different moves; the others stay empty. The same id space as {@link ChestSpot}.
+     */
+    public record Secret(String id, BlockPos pos, Direction facing, Move move) {
+        /** As the spot of the chest that stands here. */
+        ChestSpot spot() {
+            return new ChestSpot(id, pos, facing, Reach.HIDDEN);
+        }
+    }
 
     public enum ShrineKind {
         /** Starts a fight that pays Tokens. Once. */
@@ -272,6 +284,7 @@ public final class Site {
     public final Map<String, Door> doors = new LinkedHashMap<>();
     public final List<Chest> chests = new ArrayList<>();
     public final List<ChestSpot> chestSpots = new ArrayList<>();
+    public final List<Secret> secrets = new ArrayList<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     public final List<Goods> goods = new ArrayList<>();
@@ -433,6 +446,12 @@ public final class Site {
 
     public Site lootChest(String id, int x, int y, int z, Direction facing, Reach reach) {
         chestSpots.add(new ChestSpot(id, new BlockPos(x, y, z), facing, reach));
+        return this;
+    }
+
+    /** Two or more for each move in every main area. The position is the empty block the chest stands in, with floor under it. */
+    public Site secret(String id, int x, int y, int z, Direction facing, Move move) {
+        secrets.add(new Secret(id, new BlockPos(x, y, z), facing, move));
         return this;
     }
 

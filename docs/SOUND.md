@@ -70,7 +70,7 @@ Everything above except the taken-over layer. **The songs are Claude's proposals
 - **A small fight** holds the calm song's breath: it fades, pauses, and goes on from the same note. Under the fight are four of the note block's drums, in five steps from a heartbeat to a full beat.
 - **A boss's rounds:** the song sinks for a moment and comes back half a tone higher and faster.
 - **Loudness** is evened out in `sounds.json`: the files were measured, calm songs brought to about -28 dB on average and bosses to -19. Nobody has listened to it yet.
-- **The jukebox** is in Claude's house on the hub's new land, and on the MUSIC plot. A song plays once, then the hub is quiet. Friends who come in later hear it from the start.
+- **The jukebox** is in Claude's house, and on the MUSIC plot. A song plays once, then the hub is quiet. Friends who come in later hear it from the start.
 - **In code** (package `sound`): `Tracks` is the one list, for the music and the jukebox. `Conductor` decides on the server what each player should hear, `Quiet` is the clock of the calm songs, and `client/GameMusic` makes it sound. A new world is one entry in `Tracks`; a new song also needs a line in `sounds.json` and one in `lang/en_us/music.json`. A game test finds what is missing.
 - **When james has picked,** the choice goes first in `Tracks` and the others are deleted.
 

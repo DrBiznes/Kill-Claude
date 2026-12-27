@@ -1,4 +1,110 @@
 {
+  "chest.count": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.pickup",
+        "type": "event",
+        "volume": 0.4
+      }
+    ]
+  },
+  "chest.item": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.legendary": {
+    "sounds": [
+      {
+        "name": "minecraft:ui.toast.challenge_complete",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.near": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_button.click_on",
+        "type": "event",
+        "volume": 0.4
+      }
+    ]
+  },
+  "chest.open.big": {
+    "sounds": [
+      {
+        "name": "minecraft:block.vault.open_shutter",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.open.golden": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.open.large": {
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.open",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.open.medical": {
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_door.open",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.open.small": {
+    "sounds": [
+      {
+        "name": "minecraft:block.barrel.open",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.open.supply": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_trapdoor.open",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.open.weapon": {
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.refuse": {
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.locked",
+        "type": "event"
+      }
+    ]
+  },
+  "chest.take": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.pickup",
+        "type": "event"
+      }
+    ]
+  },
   "jukebox.change": {
     "subtitle": "killclaude.subtitle.jukebox.change",
     "sounds": [

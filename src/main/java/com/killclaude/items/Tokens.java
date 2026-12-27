@@ -2,8 +2,10 @@ package com.killclaude.items;
 
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.director.FightRules;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.stats.Stats;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -30,6 +32,12 @@ public final class Tokens {
         if (amount > 0) set(player, balance(player) + amount);
     }
 
+    /** @param source what paid it, as an id. For what a run doesn't announce itself */
+    public static void add(ServerPlayer player, int amount, String source) {
+        add(player, amount);
+        if (amount > 0) Stats.earned(player, amount, source);
+    }
+
     /** @return false, with nothing taken, if the player can't afford it */
     public static boolean spend(ServerPlayer player, int amount) {
         int have = balance(player);
@@ -54,7 +62,7 @@ public final class Tokens {
 
     /** What an enemy is worth. By max HP, so elite versions pay more without a table. */
     public static int worth(LivingEntity enemy) {
-        return Math.max(1, (int) Math.round(enemy.getMaxHealth() / ItemTuning.HP_PER_TOKEN));
+        return Math.max(1, (int) Math.round(enemy.getMaxHealth() / ItemTuning.HP_PER_TOKEN)) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
     }
 
     static void dropFrom(LivingEntity enemy) {
@@ -86,7 +94,7 @@ public final class Tokens {
                 int value = coin.getItem().getCount();
                 coin.discard();
                 for (ServerPlayer member : level.players()) {
-                    if (CombatZones.isCombatZone(member) && !member.isSpectator()) add(member, value);
+                    if (CombatZones.isCombatZone(member) && !member.isSpectator()) add(member, value, "coins");
                 }
                 KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.3f, 1.5f + player.getRandom().nextFloat() * 0.3f);
                 continue;

@@ -3,7 +3,7 @@
 Who lives in the new hub, what they say, and the menus you use with your hands (thread H3 of the big round). The places themselves are in [HUB.md](HUB.md) §2, the tone in [STORY.md](STORY.md) §2b.
 Claude's call unless marked. **Decided** (james, playtest three): "physical menus and npcs and stuff like the shop keepers but for different parts of the game", old Claudes with lines, "like gossip like other newer claudes say 3.5 halucinates a lot".
 
-**What stands:** the campfire, the post office, the greeter, the scorekeeper and those in Claude's house and at the beacon, on the new land in both versions. The workbench (§5) stands on a playground plot. A robot has talked to everybody and mailed a letter with a made-up address. No person has, no real address has been tried, and neither have two players.
+**What stands:** the campfire, the post office, the greeter, the scorekeeper, those in Claude's house and at the beacon, everybody in the Old Town and at the small finds, on the new land in both versions. The workbench (§5) stands on a playground plot. A robot has talked to everybody and mailed a letter with a made-up address. No person has, no real address has been tried, and neither have two players.
 
 ## 1. Rules
 
@@ -25,8 +25,9 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
 | The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. One line of the librarian upstairs points down the stairs |
 | Class hall, gate | The teachers, Claude | As in the old hub. Their jobs don't change |
-| Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home, once their houses stand (H2c) |
+| Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
+| Start of the lane, jetty | The archivist, the fisher | After the win only, as in the old hub. One shows people round the Old Town, one would rather nothing bit |
 | Storage, trophies, museum, lighthouse, ranch, workshop | Storekeeper, curator and the others | Lines are written when their places are, so that they fit what is there |
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
@@ -68,9 +69,9 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 | Levers | View bobbing, subtitles, fullscreen | The same |
 
 - A right click turns a dial one step up, a sneaking one a step down. At its end it stops with a dull knock. A lever goes over with every click. The sign over each says what it sets, to what, and while you aim at it, how.
-- These are Minecraft's own options, so its menu shows the same values. The server knows only that the blocks stand there, so two players at one bench each see their own.
-- **It stands on a playground plot,** board WORKBENCH, because the workshop has no building yet (H2b). `Bench.build` puts the whole bench down in one call, nine blocks long, for whoever builds the workshop.
-- **The temperature comes last.** Nothing in a run reads it today. It touches the run and `Economy`, which belong to the clean-up and to run saving until those are done, and a saved run has to remember it.
+- These are Minecraft's own options, so its menu shows the same values. Of the small ones the server knows only that they stand there, so two players at one bench each see their own.
+- **It stands on a playground plot,** board WORKBENCH, because the workshop has no building yet (H2b). `Bench.build` puts the whole bench down in one call, eleven blocks long, for whoever builds the workshop.
+- **The temperature belongs to the world,** so the server turns it (`Temperature.choose`, the same as the party screen and the question at the gate) and every player sees the same big dial. A guest's click only says that the host picks. It stands in the middle, two blocks high with a gap on either side.
 
 ## 6. In code
 
@@ -89,10 +90,9 @@ Package `world/hub/people`, with its own `client` part.
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
 - **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
-- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
+- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
 - **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
 
 ## 7. Still to come
 
 1. The workbench in the workshop, when that has a house, with its tinkerer.
-2. The Old Town and the easter eggs, when their houses stand. Then the temperature.

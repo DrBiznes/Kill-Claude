@@ -122,7 +122,7 @@ public final class HubClaudeHouse {
                 s.clear(x, y + 1, z, x, y + 2, z);
             }
         }
-        s.sign(CX + 1, F + 1, Z1 - 1, Direction.EAST, "killclaude.hub.sign.stairs", 4);
+        s.note(CX + 1, F + 1, Z1 - 2, "killclaude.hub.sign.stairs", 4);
         BlockState bed = facing(Blocks.ORANGE_BED, Direction.WEST);
         s.set(X0 + 1, LOFT + 1, CZ, bed.setValue(BlockStateProperties.BED_PART, BedPart.HEAD));
         s.set(X0 + 2, LOFT + 1, CZ, bed.setValue(BlockStateProperties.BED_PART, BedPart.FOOT));

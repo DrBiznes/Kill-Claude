@@ -1,0 +1,156 @@
+package com.killclaude.rooms.chest.client;
+
+import com.killclaude.client.hud.Ui;
+import com.killclaude.rooms.block.LootBlock;
+import com.killclaude.rooms.chest.ChestBlock;
+import com.killclaude.rooms.chest.ChestPartBlock;
+import com.killclaude.rooms.chest.ChestPayload;
+import com.killclaude.rooms.chest.ChestUsePayload;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
+
+/** Our hand on a chest: what we point at over it, one press for one thing, holding for everything, and the card of what we look at. */
+final class ChestHand {
+    private ChestHand() {}
+
+    private static final double REACH = 5.5;
+    /** Held this long, the button means everything. */
+    private static final int HOLD = 9;
+
+    record Pointed(ChestView view, ChestPayload.Item item) {}
+
+    private static @Nullable Pointed pointed;
+    /** The chest the button went down on and hasn't come up since. */
+    private static @Nullable BlockPos holding;
+    private static int held;
+
+    static boolean pointsAt(ChestView view, ChestPayload.Item item) {
+        return pointed != null && pointed.view() == view && pointed.item().id() == item.id();
+    }
+
+    private static @Nullable Pointed look() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isSpectator() || mc.screen != null) return null;
+        double now = ChestViews.now(), best = REACH;
+        Vec3 eye = mc.player.getEyePosition(1), to = eye.add(mc.player.getViewVector(1).scale(REACH));
+        // Not through a wall. The chest itself is no wall: its lid may stand in front of them.
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && chest(hit) == null) best = hit.getLocation().distanceTo(eye);
+        Pointed out = null;
+        for (ChestView view : ChestViews.all()) {
+            if (!view.open || view.items.isEmpty() || !view.pos.closerToCenterThan(eye, REACH + 3)) continue;
+            for (ChestPayload.Item item : view.items) {
+                if (view.up(item, now) < 0.5f) continue;
+                Vec3 at = view.at(item, now);
+                double half = view.size(item) * 0.52;
+                Optional<Vec3> on = new AABB(at, at).inflate(half).clip(eye, to);
+                if (on.isEmpty() || on.get().distanceTo(eye) > best) continue;
+                best = on.get().distanceTo(eye);
+                out = new Pointed(view, item);
+            }
+        }
+        return out;
+    }
+
+    /** Where the chest is that this points at, or null. */
+    private static @Nullable BlockPos chest(BlockHitResult hit) {
+        Minecraft mc = Minecraft.getInstance();
+        if (hit.getType() != HitResult.Type.BLOCK || mc.level == null) return null;
+        BlockState state = mc.level.getBlockState(hit.getBlockPos());
+        if (state.getBlock() instanceof ChestPartBlock) return ChestPartBlock.chest(state, hit.getBlockPos());
+        return state.getBlock() instanceof ChestBlock ? hit.getBlockPos() : null;
+    }
+
+    /** Before the weapons, which would swing or shoot instead. */
+    static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!event.isUseItem() || mc.level == null || mc.player == null || mc.player.isSpectator()) return;
+        pointed = look();
+        BlockPos chest = pointed != null ? pointed.view().pos : mc.hitResult instanceof BlockHitResult hit ? chest(hit) : null;
+        boolean other = chest == null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof LootBlock;
+        if (chest == null && !other) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        // The weapons read the button itself, so for them this press is over.
+        event.getKeyMapping().setDown(false);
+        mc.player.swing(InteractionHand.MAIN_HAND);
+        if (other) {
+            // Shrines and shops: as ever, but with a weapon in hand too.
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult);
+            return;
+        }
+        // Not on the press that opens it, or whoever lets go late never sees what was in it.
+        ChestView view = ChestViews.at(chest);
+        holding = view != null && view.open ? chest : null;
+        held = 0;
+        if (pointed != null) send(chest, pointed.item().id());
+        else {
+            if (view == null || !view.open || view.items.isEmpty()) send(chest, ChestUsePayload.OPEN);
+            else {
+                // On the chest itself, once they are up: the next one, the best last.
+                ChestPayload.Item next = view.items.get(0);
+                if (view.up(next, ChestViews.now()) >= 1) send(chest, next.id());
+            }
+        }
+    }
+
+    private static void send(BlockPos chest, int what) {
+        PacketDistributor.sendToServer(new ChestUsePayload(chest, what));
+    }
+
+    static void tick() {
+        pointed = look();
+        if (holding == null) return;
+        if (!buttonDown() || Minecraft.getInstance().screen != null) {
+            holding = null;
+            return;
+        }
+        if (++held != HOLD) return;
+        send(holding, ChestUsePayload.ALL);
+        holding = null;
+    }
+
+    /** The button itself: for the game the press is over. */
+    private static boolean buttonDown() {
+        Minecraft mc = Minecraft.getInstance();
+        InputConstants.Key key = mc.options.keyUse.getKey();
+        long window = mc.getWindow().getWindow();
+        return key.getType() == InputConstants.Type.MOUSE ? GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS
+                : key.getValue() > 0 && InputConstants.isKeyDown(window, key.getValue());
+    }
+
+    /** The card the game shows for an item everywhere, beside the crosshair. */
+    static void card(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.screen != null) return;
+        int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
+        if (holding != null && held > 2) Ui.line(g, x - 10, y + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
+        if (pointed == null) return;
+        ItemStack stack = pointed.item().stack();
+        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
+        if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
+        lines.add(Component.translatable("killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
+        g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
+    }
+}

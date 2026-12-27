@@ -1,0 +1,78 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.meta.ProfilePart;
+import com.killclaude.meta.Profiles;
+import com.killclaude.meta.Worlds;
+import com.killclaude.world.miniature.MiniWorld;
+import com.killclaude.world.miniature.Unveiled;
+import com.killclaude.world.miniature.WorldTableBlock;
+import com.killclaude.world.miniature.WorldTables;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The worktables in the hub (docs/HUB.md §4a): who finds which, in whose way they are, and in what order a world is uncovered. */
+@GameTestHolder(KillClaude.MODID)
+@PrefixGameTestTemplate(false)
+public final class MiniatureGameTests {
+    private MiniatureGameTests() {}
+
+    private static boolean solid(GameTestHelper helper, int world, ServerPlayer player) {
+        BlockState table = WorldTables.BLOCK.get().defaultBlockState().setValue(WorldTableBlock.WORLD, world);
+        return !table.getCollisionShape(helper.getLevel(), helper.absolutePos(BlockPos.ZERO), CollisionContext.of(player)).isEmpty();
+    }
+
+    /** Two players in one hub: the second table is there for the one who has been to the first world, and not in the other's way. */
+    @GameTest(template = "empty", batch = "profile")
+    public static void eachPlayerHasTheirOwnTables(GameTestHelper helper) {
+        ServerPlayer been = TestKit.fakePlayer(helper.getLevel()), fresh = TestKit.fakePlayer(helper.getLevel());
+        MiniWorld first = MiniWorld.ALL.getFirst();
+        Worlds.visit(been.getUUID(), first.id(), UUID.randomUUID());
+        Worlds mine = Profiles.get(been, Worlds.PART);
+        TestKit.check(helper, first.earned(mine) == MiniWorld.UNFINISHED && first.earned(Worlds.NONE) == MiniWorld.COVERED, "a visit uncovers the world for whoever made it");
+        TestKit.check(helper, solid(helper, 0, been) && solid(helper, 0, fresh), "the first table stands for everybody");
+        TestKit.check(helper, solid(helper, 1, been), "the next table is there after a visit");
+        TestKit.check(helper, !solid(helper, 1, fresh), "somebody bumps into a table they can't see");
+        TestKit.check(helper, !MiniWorld.stands(MiniWorld.ALL.size(), mine), "a table without a world");
+        TestKit.leave(been);
+        TestKit.leave(fresh);
+        helper.succeed();
+    }
+
+    /** Beaten on the first visit: first the sheet, then the rest, and then nothing more. */
+    @GameTest(template = "empty", batch = "profile")
+    public static void aWorldIsUncoveredStepByStep(GameTestHelper helper) {
+        ServerPlayer player = TestKit.fakePlayer(helper.getLevel());
+        MiniWorld world = MiniWorld.ALL.getFirst();
+        TestKit.check(helper, WorldTables.next(world, Worlds.NONE, Unveiled.NONE) == -1, "nothing is uncovered before the first visit");
+        Worlds.visit(player.getUUID(), world.id(), UUID.randomUUID());
+        Worlds.beaten(player.getUUID(), world.id());
+        Worlds mine = Profiles.get(player, Worlds.PART);
+        Unveiled seen = Unveiled.NONE;
+        for (int stage : new int[] {MiniWorld.UNFINISHED, MiniWorld.FINISHED}) {
+            int next = WorldTables.next(world, mine, seen);
+            TestKit.check(helper, next == stage, "next is " + next + ", expected " + stage);
+            seen = seen.with(world.id(), next);
+        }
+        TestKit.check(helper, WorldTables.next(world, mine, seen) == -1 && seen.with(world.id(), MiniWorld.COVERED).equals(seen), "it goes on, or back");
+        TestKit.leave(player);
+        helper.succeed();
+    }
+
+    /** What comes from a guest's computer is put right or dropped. */
+    @GameTest(template = "empty", batch = "profile")
+    public static void nonsenseIsDropped(GameTestHelper helper) {
+        ProfilePart<Unveiled> part = Unveiled.PART;
+        Unveiled odd = new Unveiled(Map.of("terraces", 99, "Not an id!", 1, "sandbox", -4));
+        TestKit.check(helper, odd.get("terraces") == MiniWorld.FINISHED && odd.get("sandbox") == MiniWorld.COVERED && odd.worlds().size() == 2, "kept " + odd + " in " + part.id());
+        helper.succeed();
+    }
+}

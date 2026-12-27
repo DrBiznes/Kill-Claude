@@ -108,7 +108,7 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
 - **The second building of a spot** comes on top: on The Terraces two more fights, in The Sandbox whatever that spot doesn't have yet.
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
   one or two of a world's four, so that a tool stays a treat. The Hookshot branches come on top.
-- **Some of the ten fights come from themed sets** (§3c), once the first set has proved to be fun. The handcrafted ones are then the special ones.
+- **Some of the ten fights come from themed sets** (§3c). The first set has proved to be fun. The handcrafted ones are then the special ones.
 - **No combat branch is a row of plain fights.** Each handcrafted one has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
   can't say in one sentence what is new about it, it isn't ready to build. Usually that element is the floor:
 
@@ -201,7 +201,7 @@ How, all **Claude's call**:
 - **Handcrafted combat branches stay beside them,** fighting tied deeply to another mechanic. Puzzle, movement and landmark branches stay fully handmade as well.
 - **A run has one or two handcrafted combat branches,** and generated ones with them.
 - **They feed each other:** a mechanic that was fun in a handcrafted branch can become the next set's twist, in a simple version.
-- **One set first,** in the playground, with a button for a new layout. **More sets only once james finds that one fun.**
+- **One set first,** in the playground, with a button for a new layout. More sets only once james finds that one fun. **They do** (playtest five: "pretty fun"), so it goes into real runs and a second set follows.
 
 How, **Claude's call:**
 
@@ -213,7 +213,7 @@ How, **Claude's call:**
 - **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The save keeps set and layout. The director may choose the set and the boss through the same path as the seed.
 - **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
 - **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms, in the playground.
-- **Open until the first set is fun:** where its door is on The Terraces, whose four fronts all have a branch of their own. In The Sandbox a general entrance takes it as it is.
+- **Open:** where its door is on The Terraces, whose four fronts all have a branch of their own. In The Sandbox a general entrance takes it as it is.
 
 ## 4. Puzzle design rules
 

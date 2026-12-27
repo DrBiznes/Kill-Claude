@@ -2,6 +2,7 @@ package com.killclaude.world.hub.bench.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
+import com.killclaude.run.Temperature;
 import com.killclaude.world.hub.bench.Bench;
 import com.killclaude.world.hub.bench.Bench.DialBlockEntity;
 import com.killclaude.world.hub.bench.Dial;
@@ -26,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.EventPriority;
@@ -59,8 +61,7 @@ public final class BenchClient {
 
     private static @Nullable Dial aimedAt(Minecraft mc) {
         if (mc.level == null || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;
-        BlockState state = mc.level.getBlockState(hit.getBlockPos());
-        return state.is(Bench.DIAL.get()) ? state.getValue(Bench.SETS) : null;
+        return Bench.dial(mc.level.getBlockState(hit.getBlockPos()));
     }
 
     private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
@@ -73,6 +74,11 @@ public final class BenchClient {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         event.getKeyMapping().setDown(false);
         mc.player.swing(InteractionHand.MAIN_HAND);
+        if (dial == Dial.TEMPERATURE) {
+            // The world's, so the server turns it.
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult);
+            return;
+        }
         double before = share(dial);
         turn(mc.options, dial, mc.player.isShiftKeyDown() ? -1 : 1);
         double now = share(dial);
@@ -91,6 +97,7 @@ public final class BenchClient {
             case MOUSE -> step(options.sensitivity(), way, 20);
             case VIEW -> step(options.fov(), way, 5, 30, 110);
             case DISTANCE -> step(options.renderDistance(), way, 2, 2, farthest());
+            case TEMPERATURE -> {}
             case BOBBING, SUBTITLES, FULLSCREEN -> {
                 OptionInstance<Boolean> option = lever(options, dial);
                 option.set(!option.get());
@@ -134,6 +141,7 @@ public final class BenchClient {
             case MOUSE -> options.sensitivity().get();
             case VIEW -> Mth.inverseLerp(options.fov().get(), 30.0, 110.0);
             case DISTANCE -> Mth.inverseLerp(options.renderDistance().get(), 2.0, farthest());
+            case TEMPERATURE -> 0;
             default -> lever(options, dial).get() ? 1 : 0;
         };
     }
@@ -145,6 +153,7 @@ public final class BenchClient {
             case VIEW -> "options.fov";
             case MOUSE -> "options.sensitivity";
             case DISTANCE -> "options.renderDistance";
+            case TEMPERATURE -> "killclaude.temperature.pick";
             case BOBBING -> "options.viewBobbing";
             case SUBTITLES -> "options.showSubtitles";
             case FULLSCREEN -> "options.fullscreen";
@@ -177,26 +186,38 @@ public final class BenchClient {
         @Override
         public void render(DialBlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             BlockState state = entity.getBlockState();
-            Dial dial = state.getValue(Bench.SETS);
+            Dial dial = Bench.dial(state);
+            if (dial == null) return;
+            boolean big = dial == Dial.TEMPERATURE;
             Minecraft mc = Minecraft.getInstance();
-            boolean aimed = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(entity.getBlockPos());
-            float turned = (float) share(dial);
+            boolean aimed = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && (hit.getBlockPos().equals(entity.getBlockPos()) || big && hit.getBlockPos().equals(entity.getBlockPos().above()));
+            Temperature set = entity.temperature();
+            float turned = big ? set.ordinal() / (Temperature.values().length - 1f) : (float) share(dial);
             pose.pushPose();
             pose.translate(0.5, 0, 0.5);
             // From here on the front looks north, as the models do.
             pose.mulPose(Axis.YP.rotationDegrees(180 - state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot()));
             pose.pushPose();
-            pose.translate(0, 6.5 / 16, -4 / 16.0);
+            pose.translate(0, (big ? 11 : 6.5) / 16, -4 / 16.0);
             pose.mulPose(dial.lever() ? Axis.XP.rotationDegrees(Mth.lerp(turned, -TILT, TILT)) : Axis.ZN.rotationDegrees(Mth.lerp(turned, TURN, -TURN)));
+            if (big) pose.scale(1.75f, 1.75f, 1);
             pose.translate(-0.5, -0.5, -0.5);
             mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), null,
                     mc.getModelManager().getModel(dial.lever() ? HANDLE : POINTER), 1, 1, 1, LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos()), overlay);
             pose.popPose();
             pose.mulPose(Axis.YP.rotationDegrees(180));
-            line(name(dial), 1.275, 0.075f, Ui.OAT, pose, buffers);
-            line(value(dial), 1.15, 0.15f, aimed ? Ui.CLAY_LIGHT : Ui.IVORY, pose, buffers);
-            if (aimed) line(Component.translatable(dial.lever() ? "killclaude.bench.lever" : "killclaude.bench.dial"), 1.0, 0.055f, Ui.CLAY_LIGHT, pose, buffers);
+            double y = big ? 9 / 16.0 : 0;
+            line(name(dial), y + 1.275, 0.075f, Ui.OAT, pose, buffers);
+            if (big) line(Component.translatable("killclaude.temperature.button", set.degrees, set.displayName()), y + 1.15, 0.15f, set.colour(), pose, buffers);
+            else line(value(dial), 1.15, 0.15f, aimed ? Ui.CLAY_LIGHT : Ui.IVORY, pose, buffers);
+            if (aimed) line(Component.translatable(dial.lever() ? "killclaude.bench.lever" : "killclaude.bench.dial"), y + 1.0, 0.055f, Ui.CLAY_LIGHT, pose, buffers);
             pose.popPose();
+        }
+
+        /** The sign stands over the block. */
+        @Override
+        public AABB getRenderBoundingBox(DialBlockEntity entity) {
+            return new AABB(entity.getBlockPos()).inflate(0.3, 0, 0.3).expandTowards(0, 1, 0);
         }
 
         /** @param y the middle of the line, {@code tall} its height; it gets smaller if it is too long */
