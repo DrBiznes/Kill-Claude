@@ -282,11 +282,10 @@ public final class RunSelfTest {
         after(map, seed, marker, before, Run.Outcome.WON, run);
     }
 
-    /** Into the last fight, by walking in or by the bell, and through it. */
-    /** The bell that starts the last fight: once to ask, once more to start. */
+    /** The bell that starts the last fight: once to ask, once more to start. From its far side, where the ring once went unheard. */
     private static void ring(LiveSite hub) {
         BlockPos bell = hub.site.examBell;
-        act(() -> stand(hub, bell.offset(0, -2, 1)));
+        act(() -> stand(hub, bell.offset(0, -2, -2)));
         // After a fast run the client is some seconds behind.
         waitTicks(60);
         act(() -> click(hub, bell));
@@ -295,6 +294,7 @@ public final class RunSelfTest {
         act(() -> click(hub, bell));
     }
 
+    /** Into the last fight, by walking in or by the bell, and through it. */
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
         BlockPos bell = hub.site.examBell;
@@ -304,6 +304,14 @@ public final class RunSelfTest {
         } else {
             // The client moves the player, and it can't keep up with a fast server.
             act(() -> server.tickRateManager().setTickRate(20));
+            if (photos) {
+                // What a player sees with both wools in: the bell calling.
+                act(() -> stand(hub, bell.offset(4, -2, 9)));
+                waitTicks(60);
+                act(() -> me().connection.teleport(me().getX(), me().getY(), me().getZ(), 160, -12));
+                waitTicks(60);
+                picture("exam_" + run.map() + "_bell");
+            }
             ring(hub);
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
