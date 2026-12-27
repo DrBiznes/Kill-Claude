@@ -76,6 +76,12 @@ public final class ItemPool {
                 return tag;
             }
 
+            /** One run, one pool, however many layers. */
+            @Override
+            public CompoundTag carry(HolderLookup.Provider registries) {
+                return save(registries);
+            }
+
             @Override
             public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
                 Set<String> read = new HashSet<>();
