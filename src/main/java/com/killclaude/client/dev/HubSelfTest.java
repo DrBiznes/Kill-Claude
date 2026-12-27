@@ -195,7 +195,7 @@ public final class HubSelfTest {
         });
         server("the win counts", player -> check(Home.claudeSaved(player.server), "the save has forgotten its win"));
         overTheMiddle(at);
-        people(at.dimension(true), 10);
+        people(at.dimension(true), 9);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
