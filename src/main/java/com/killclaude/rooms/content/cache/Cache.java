@@ -588,7 +588,7 @@ public final class Cache {
         site.camera("wreck", -44, 62, 10, -88, 62, -33);
         site.camera("pump_house", 54, 64, 24, 98, 66, -14);
         site.camera("shelf", 52, 86, -54, 96, 80, -84);
-        site.camera("grotto", 52, 31, -112, 74, 28, -112);
+        site.camera("grotto", 65, 30, -112, 74, 28, -112);
         site.camera("doors", -78, 54, 56, -106, 50, 52);
     }
 }

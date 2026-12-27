@@ -214,20 +214,18 @@ final class CacheMassing {
     private static void divingBell(Sculpt s, boolean openRoof) {
         int cx = 56, cz = -88, holeR = 8;
 
-        // Carve the blue hole from sand (44) down to grotto (26), with a dry curb at top and bottom.
+        // Reflective blue pool stand-in flush with the sand (Step 3 replaces this with the deep diving-bell shaft).
         for (int dx = -holeR - 2; dx <= holeR + 2; dx++) {
             for (int dz = -holeR - 2; dz <= holeR + 2; dz++) {
                 double d = Math.hypot(dx, dz);
                 int x = cx + dx, z = cz + dz;
                 if (d <= holeR) {
-                    // Water column inside the blue hole (bottom pool at 27..43, stone basin floor at 26).
-                    s.set(x, Cache.GROTTO, z, Blocks.PRISMARINE);
-                    for (int y = Cache.GROTTO + 1; y <= Cache.SAND - 1; y++) s.set(x, y, z, Blocks.WATER);
+                    s.set(x, Cache.SAND - 2, z, Blocks.DARK_PRISMARINE);
+                    s.set(x, Cache.SAND - 1, z, Blocks.WATER);
                     s.set(x, Cache.SAND, z, Sculpt.AIR);
                 } else if (d <= holeR + 1.5) {
-                    // Solid stone rim at sand level and collar at grotto level so water never spills.
-                    for (int y = Cache.GROTTO; y <= Cache.SAND; y++) s.set(x, y, z, Blocks.STONE_BRICKS);
-                    s.set(x, Cache.SAND + 1, z, Blocks.SMOOTH_SANDSTONE_SLAB);
+                    s.set(x, Cache.SAND - 1, z, Blocks.STONE_BRICKS);
+                    s.set(x, Cache.SAND, z, Blocks.SMOOTH_SANDSTONE);
                 }
             }
         }
