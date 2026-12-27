@@ -266,8 +266,11 @@ public final class Hub {
             place(player, level, stand(level, after));
             player.displayClientMessage(Component.translatable("killclaude.hub.fell"), true);
         }
+        // Every tick, so that the bar never even flickers.
+        player.getFoodData().setFoodLevel(20);
+        player.getFoodData().setSaturation(5);
+        player.getFoodData().setExhaustion(0);
         if (now % 20 == 0) {
-            player.getFoodData().setFoodLevel(20);
             if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
         }
     }

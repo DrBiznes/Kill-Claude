@@ -3,6 +3,7 @@ package com.killclaude.world.hub;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** Straw to try a class on. Takes every hit like an enemy would, and is whole again two seconds after the last one. */
 public class PracticeDummy extends Mob {
@@ -20,6 +21,12 @@ public class PracticeDummy extends Mob {
         calm = getHealth() < last ? 0 : calm + 1;
         if (calm == 40) setHealth(getMaxHealth());
         last = getHealth();
+    }
+
+    /** On a post in the ground: whatever hits it, from any weapon, it only ever falls. */
+    @Override
+    public void setDeltaMovement(Vec3 motion) {
+        super.setDeltaMovement(new Vec3(0, Math.min(0, motion.y), 0));
     }
 
     @Override
