@@ -187,15 +187,16 @@ final class HookClient {
     private static void glide(LocalPlayer player, Vec3 wish) {
         if (glide <= 0) return;
         glide--;
-        if (player.onGround() || player.isInWater() || player.getAbilities().flying || player.horizontalCollision) {
+        if (player.onGround() || player.isInWater() || player.getAbilities().flying) {
             glide = 0;
             return;
         }
         Vec3 v = player.getDeltaMovement();
+        // Grazing something ends the boost, not the brake: that is when you most want to stop.
         double with = v.x * wish.x + v.z * wish.z;
         if (with < 0) {
             player.setDeltaMovement(v.x * HookMotion.BRAKE, v.y, v.z * HookMotion.BRAKE);
-        } else if (with > 0 && v.horizontalDistance() < HookMotion.RELEASE_MAX_SIDE) {
+        } else if (with > 0 && !player.horizontalCollision && v.horizontalDistance() < HookMotion.RELEASE_MAX_SIDE) {
             player.setDeltaMovement(v.x * HookMotion.GLIDE, v.y, v.z * HookMotion.GLIDE);
         }
     }
