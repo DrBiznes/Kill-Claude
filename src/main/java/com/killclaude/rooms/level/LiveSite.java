@@ -82,6 +82,7 @@ public final class LiveSite {
     private final List<Later> later = new ArrayList<>();
     private final Set<String> openGates = new HashSet<>();
     private @Nullable AABB catches;
+    private final Map<BlockPos, java.util.function.Consumer<ServerPlayer>> clicks = new HashMap<>();
     private final Map<String, Object> memory = new HashMap<>();
     /** Bodies that are gone for the rest of the run. */
     private final Set<String> dropped = new HashSet<>();
@@ -197,19 +198,30 @@ public final class LiveSite {
      */
     public boolean putBody(String id, BlockPos at) {
         Site.Body body = site.bodies.get(id);
+        return putBody(id, at, site.authored(body.from()), body.mass());
+    }
+
+    /** The same for a body the level doesn't know: it is gone when the run ends, or with {@link #dropBody}. */
+    public boolean putBody(String id, BlockPos at, BlockState block, double mass) {
         if (!level.getBlockState(at).isAir()) return false;
         dropBody(id);
         dropped.remove(id);
-        level.setBlock(at, site.authored(body.from()), FLAGS);
+        level.setBlock(at, block, FLAGS);
         UUID made = SableBridge.assemble(level, at, at, at, bodyName(id));
         if (made == null) {
             level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), FLAGS);
             return false;
         }
-        SableBridge.setMass(level, made, body.mass());
+        SableBridge.setMass(level, made, mass);
         PhysicsRegistry.track(level, owner + "/" + id, made);
         bodies.put(id, made);
         return true;
+    }
+
+    /** What a click on this block does from now on; null for nothing any more. */
+    public void onClick(BlockPos local, java.util.function.@Nullable Consumer<ServerPlayer> action) {
+        if (action == null) clicks.remove(local);
+        else clicks.put(local.immutable(), action);
     }
 
     public @Nullable UUID bodyId(String id) {
@@ -536,10 +548,8 @@ public final class LiveSite {
         }
         if (battle.wave() != before && battle.title() == null) {
             if (bar != null) {
-                bar.setName(id.equals(Run.EXAM) ? Component.translatable("killclaude.run.exam.wave" + battle.wave())
-                        : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
+                bar.setName(Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
             }
-            if (id.equals(Run.EXAM)) run.say(Component.translatable("killclaude.run.exam.say" + battle.wave()));
         }
         return done;
     }
@@ -782,6 +792,10 @@ public final class LiveSite {
             return false;
         }
         if (loot.use(player, local)) return true;
+        if (clicks.containsKey(local)) {
+            clicks.get(local).accept(player);
+            return true;
+        }
         for (var wool : site.wools.entrySet()) {
             if (wool.getValue().equals(local)) return run.takeWool(this, wool.getKey(), player);
         }

@@ -452,6 +452,7 @@ public final class Plateau {
         site.examSpawns.add(turret(22, ARENA + 4, 0));
         site.examSpawns.add(turret(-22, ARENA + 4, 0));
         site.examTrigger = box(-27, ARENA + 1, -27, 27, ARENA + 10, 27);
+        site.examFloor = new Site.ExamFloor(new Vec3(0.5, ARENA + 1, 0.5), 20, false, null);
         // Down by mistake: a gust back up beside the south bridge.
         s.box(-1, ARENA, 22, 0, ARENA, 23, Blocks.CHISELED_TUFF);
 

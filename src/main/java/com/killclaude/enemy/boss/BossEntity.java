@@ -176,12 +176,25 @@ public abstract class BossEntity extends KcEnemyEntity {
                     startRound(this.round);
                 }
             }
-            case FREED -> {
-                if (ticks > FREED_TICKS && this.perch != null) glide(this.perch, 0.25);
-                if (this.target != null) turnTo(yawOf(this.target.getX() - getX(), this.target.getZ() - getZ()), 4);
-            }
+            case FREED -> tickFreed(ticks);
             default -> tickFight(state, ticks);
         }
+    }
+
+    /** Off to its perch, looking at whoever is near. */
+    protected void tickFreed(int ticks) {
+        if (ticks > FREED_TICKS && this.perch != null) glide(this.perch, 0.25);
+        if (this.target != null) turnTo(yawOf(this.target.getX() - getX(), this.target.getZ() - getZ()), 4);
+    }
+
+    /** The fight may end now. A boss with something left to show once it is free says when. */
+    public boolean isDone() {
+        return isFreed();
+    }
+
+    /** What to tell players who are stuck: the last part of a translation key. */
+    public String hint() {
+        return "hint" + round();
     }
 
     private void burst() {

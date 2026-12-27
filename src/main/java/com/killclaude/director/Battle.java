@@ -100,33 +100,6 @@ public final class Battle implements Encounter {
         return battle;
     }
 
-    /**
-     * The final exam: three waves, each with its own lesson, then two elites at once (FIRST_PLAYABLE §4).
-     *
-     * @param mountains mountain shrines used: each brings what one more player would, and another elite in every wave
-     */
-    public static Battle exam(ServerLevel level, Site site, int party, int mountains, double difficulty, long seed) {
-        Battle battle = new Battle(level, site, site.examSpawns, difficulty, seed);
-        int more = party - 1 + mountains;
-        battle.waves.add(battle.order(6 + 3 * more, 0, 0));
-        battle.waves.add(battle.order(3 + more, 2 + more, 0));
-        battle.waves.add(battle.order(4 + 2 * more, 1 + more, 1));
-        List<Order> last = battle.order(2 + more, 0, 0);
-        last.add(new Order(Kind.TOKEN, true));
-        last.add(new Order(Kind.CURSOR, true));
-        battle.waves.add(last);
-        for (List<Order> wave : battle.waves) for (int i = 0; i < mountains; i++) wave.add(battle.elite());
-        return battle;
-    }
-
-    private List<Order> order(int tokens, int cursors, int spinners) {
-        List<Order> out = new ArrayList<>();
-        for (int i = 0; i < spinners; i++) out.add(new Order(Kind.SPINNER, false));
-        for (int i = 0; i < cursors; i++) out.add(new Order(Kind.CURSOR, false));
-        for (int i = 0; i < tokens; i++) out.add(new Order(Kind.TOKEN, false));
-        return out;
-    }
-
     private boolean has(Mode mode) {
         return spawns.stream().anyMatch(s -> s.mode() == mode);
     }

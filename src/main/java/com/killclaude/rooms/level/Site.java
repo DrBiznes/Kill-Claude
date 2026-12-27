@@ -87,6 +87,16 @@ public final class Site {
 
     public record Arrival(String id, Vec3 pos, float yaw) {}
 
+    /**
+     * A round floor for the layer's last boss, with nothing on it that is higher than a low wall.
+     *
+     * @param centre     its middle, at foot height
+     * @param radius     how far from there the boss may go
+     * @param piers      the four piers are part of the level: three across, five high, 12 out along x and z. Otherwise they come up for the fight
+     * @param keeperGoes where the Keeper walks off to afterwards, or null to stay
+     */
+    public record ExamFloor(Vec3 centre, double radius, boolean piers, @Nullable Vec3 keeperGoes) {}
+
     /** Right-click a block. */
     public record Interact(String id, BlockPos pos, BiConsumer<LiveSite, ServerPlayer> action) {}
 
@@ -169,6 +179,8 @@ public final class Site {
     /** Where the final exam's enemies appear and where it is fought. */
     public final List<Spawn> examSpawns = new ArrayList<>();
     public @Nullable AABB examTrigger;
+    /** What the boss of the layer needs to know of the floor it fights on. */
+    public @Nullable ExamFloor examFloor;
     /** Called when a wool is placed, with how many are in now. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */

@@ -2,12 +2,13 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
-import com.killclaude.director.Battle;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
+import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.items.Tokens;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.content.onboarding.TutorialArena;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.world.ArenaSession;
@@ -50,6 +51,8 @@ public final class Run {
     /** Not "exam": wings call their own last fight that. */
     public static final String EXAM = "final_exam";
     public static final int WOOLS_NEEDED = 2;
+    /** Before the branches to practise the finale with, separated by slashes. */
+    static final String FINALE = "finale/";
 
     public enum Outcome { WON, WIPED, QUIT }
 
@@ -66,7 +69,7 @@ public final class Run {
     private final Map<UUID, LiveSite> where = new HashMap<>();
     /** Wings whose wool was taken and not placed yet, and those placed. */
     private final Set<String> held = new LinkedHashSet<>();
-    private final Map<Integer, String> placed = new HashMap<>();
+    private final Map<Integer, String> placed = new java.util.LinkedHashMap<>();
     private final Move prize;
     private boolean bigChestOpen, wingsEntered;
     private int drafts;
@@ -259,6 +262,10 @@ public final class Run {
 
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
+        if (wing.startsWith(FINALE)) {
+            practiseFinale(List.of(wing.substring(FINALE.length()).split("/")));
+            return;
+        }
         LiveSite site = sites.getOrDefault(wing, hub);
         // The buildings share the hub, so each has a spot of its own there.
         Site.Arrival at = site.site.arrivals.get(site == hub ? "boss_" + wing : "boss");
@@ -270,6 +277,17 @@ public final class Run {
             where.put(player.getUUID(), site);
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
+        }
+    }
+
+    /** Straight to the layer's last fight, as if these branches were done. */
+    private void practiseFinale(List<String> branches) {
+        wingsEntered = true;
+        for (int i = 0; i < branches.size(); i++) placed.put(i, branches.get(i));
+        Vec3 spot = hub.site.world(hub.site.examSpawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos());
+        for (ServerPlayer player : party()) {
+            hub.forgetGround(player, spot);
+            teleport(player, spot, 0);
         }
     }
 
@@ -443,8 +461,8 @@ public final class Run {
         }
         examStarted = true;
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
-        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, 4, true, null, null);
-        hub.fight(fight, Battle.exam(level, hub.site, Math.max(1, living.size()), mountains, difficulty(), seed ^ 0xE8A3), Component.translatable("killclaude.run.exam.wave1"));
+        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, BossEntity.ROUNDS, false, null, null);
+        hub.fight(fight, TutorialArena.fight(hub, List.copyOf(placed.values()), living.size(), mountains, seed ^ 0xE8A3), Component.translatable("entity.killclaude.tutorial"));
         party().forEach(p -> title(p, Component.translatable("killclaude.run.exam"), Component.translatable("killclaude.run.exam.sub")));
     }
 
