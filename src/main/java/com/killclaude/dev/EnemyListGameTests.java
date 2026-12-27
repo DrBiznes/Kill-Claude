@@ -52,7 +52,7 @@ public final class EnemyListGameTests {
         }
         for (Wings.Wing wing : Wings.all()) {
             helper.assertTrue(Language.getInstance().has("killclaude.wing." + wing.id()), wing.id() + " has no name");
-            helper.assertTrue(EnemyEntities.all().stream().anyMatch(e -> e.isBoss() && e.id().equals(wing.boss())), wing.id() + " has no boss");
+            helper.assertTrue(wing.boss() == null || EnemyEntities.all().stream().anyMatch(e -> e.isBoss() && e.id().equals(wing.boss())), wing.id() + " has no boss");
         }
         helper.succeed();
     }
@@ -224,7 +224,8 @@ public final class EnemyListGameTests {
             for (int seed = 0; seed < 100; seed++) {
                 Cast cast = Cast.draw(EnemyEntities.forSale(), layer, seed);
                 casts.add(cast.members());
-                helper.assertTrue(cast.members().size() <= 7, cast.members().size() + " kinds on layer " + layer);
+                helper.assertTrue(cast.members().size() <= 8, cast.members().size() + " kinds on layer " + layer);
+                helper.assertTrue(cast.members().containsAll(here.stream().filter(Enemy::isOwn).toList()), "a world without its own on layer " + layer);
                 for (Tag tag : new Tag[] {Tag.GROUND, Tag.FLYING}) helper.assertTrue(cast.members().stream().anyMatch(e -> e.has(Tag.FODDER) && e.has(tag)), "no fodder that is " + tag + " on layer " + layer);
                 helper.assertTrue(cast.members().stream().anyMatch(e -> e.isFirst() && !e.has(Tag.FODDER)), "neither a Cursor nor a Spinner on layer " + layer);
             }

@@ -35,12 +35,14 @@ public final class LooseHits {
 
     /** What a blow in front of somebody moves. */
     public static int swing(ServerPlayer player, double reach, double arcDegrees, double strength) {
+        StruckBlocks.swing(player, reach, Math.min(WIDEST, arcDegrees / 2));
         return Push.cone(player.serverLevel(), player.getEyePosition(), player.getLookAngle(), reach, Math.min(WIDEST, arcDegrees / 2), strength, player);
     }
 
     /** A bullet, bolt or disc that hit a block, if the block belongs to something loose. */
     public static boolean shot(ServerLevel level, HitResult hit, Vec3 way, double strength, @Nullable LivingEntity by) {
         if (!(hit instanceof BlockHitResult block) || hit.getType() == HitResult.Type.MISS) return false;
+        if (by instanceof ServerPlayer player) StruckBlocks.shot(level, block.getBlockPos(), player);
         var body = SableBridge.bodyAt(level, block.getBlockPos());
         return body != null && Push.at(level, body, SableBridge.toWorld(level, hit.getLocation()), way.normalize().scale(strength),
                 by instanceof ServerPlayer player ? player : null);

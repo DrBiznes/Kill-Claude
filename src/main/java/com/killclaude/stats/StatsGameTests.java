@@ -32,12 +32,11 @@ public final class StatsGameTests {
         before.playerOrNew(ANN).at("1/greenhouse").add(Measure.KILLS_BY, "melee", 2);
         before.playerOrNew(BEN).at("1/terraces").add(Measure.DOWNS, "pit", 1);
         before.party.add(Measure.FELL, "bullets", 16);
-        before.before = 700;
         RunStats after = new RunStats("other.jsonl");
         // What a run goes back to replaces what it had.
         after.playerOrNew(BEN).at("1/terraces").add(Measure.DOWNS, "pit", 5);
         after.load(before.save(registries), 1, registries);
-        helper.assertTrue(after.toJson().equals(before.toJson()) && after.file.equals(before.file) && after.before == 700, "saved " + before.toJson() + " and read " + after.toJson());
+        helper.assertTrue(after.toJson().equals(before.toJson()) && after.file.equals(before.file), "saved " + before.toJson() + " and read " + after.toJson());
         PlayerStats ann = java.util.Objects.requireNonNull(after.player(ANN)), ben = java.util.Objects.requireNonNull(after.player(BEN));
         helper.assertTrue(ann.tag.equals("P1") && ben.tag.equals("P2"), "players changed places");
         helper.assertTrue(ann.sum(Measure.DEALT) == 15.5 && ann.kills(DamageEvent.Kind.MELEE) == 2 && ben.downs() == 1, "wrong sums");

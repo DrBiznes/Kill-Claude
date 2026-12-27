@@ -43,7 +43,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
 | `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
 | `range` | **The training ground** | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
-| `storage` | **The storage hall** | **Unlocks.** Every base has one: a wall of chests with item frames. What you have not unlocked is an empty frame | The storekeeper, who has a system | 44, 120, -24 | 11 |
+| `storage` | **The storage hall** | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
 | `ranch` | **The ranch** | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
@@ -109,7 +109,27 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
 
 **The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
-The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It belongs to the thread for sound and music.
+The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It is built (`sound/Jukebox`, [SOUND.md](SOUND.md) §3a).
+
+## 4c. The places for what you keep
+
+Built (H2b), a robot has photographed them, no person has walked them. The storage hall belongs to the thread for unlocks. Each reads as what it is while it is still empty, and nothing says how much is to come. **Where the contents go in** is one constant each, and `KeepsakesGameTests` holds every one of those spots in reach.
+
+| Place | What it is | Goes in at | In the first version |
+|---|---|---|---|
+| **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. The dials are along the back wall (`world/hub/bench`). On the crane hangs a helper, unfinished | `Bench.build` | The cogwheel lacks a tooth, one pane is pink |
+| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. Every case is under a cloth. In the middle is a life-size chicken, five blocks at the shoulder, put together from memory | `HubMuseum.CASES`: plinth and direction, in the order they fill | The chicken has three legs, one column is upside down |
+| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. One thing stands there: a dead bush, first prize for coming | `HubTrophies.SHELVES`, the lower ring first | The tip of the roof leans |
+| **Lighthouse** | White and orange. The keeper's cottage with a lectern and empty shelves, a stair of 56 half steps, and a gallery with the best view of the island | `HubLighthouse.LOG`, `BOOKS` | One stripe is thicker |
+| **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | `HubKeepers.SPOTS`. Nine fit. Clear what stands there first | One seat is a block too high |
+
+**Trying it:** playground, board HUB BUILDINGS.
+
+**Paused here** (james, 2026-12-27, to save usage). The five shells are finished and can be merged as they are. To pick it up:
+
+1. Run `runHubSelfTest` once from the first start to a first win. After these buildings only the version before the win was photographed.
+2. The people: the labels `tinkerer`, `curator` and `lighthouse_keeper` are set, nobody stands there yet (H3).
+3. The contents, at the constants above, each drawn on the player's own screen as `world/hub/client/MonumentWool` does: figures (bestiary), trophies (achievements), the log (`stats`), the Keepers.
 
 ## 4b. Brief for the models of §4a
 
@@ -214,7 +234,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 |---|---|---|---|
 | **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `Cracks`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
 | **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
-| **H2b** | **The places for what you keep** | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
+| **H2b** | **The places for what you keep** (§4c). Built but `storage`, which the unlocks bring | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
@@ -243,7 +263,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The party's row** on the new land is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
-- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there, for when there are unlocks. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
+- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
 - **The gate's light** and the weapons on the wall are Minecraft's display entities as types of ours that are never saved (`HubShows`).
 
 **What you can do there:**

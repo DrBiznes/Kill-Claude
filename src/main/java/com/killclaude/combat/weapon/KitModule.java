@@ -46,7 +46,7 @@ public final class KitModule {
             forget(event);
             if (event.getEntity() instanceof ServerPlayer player) MoveServer.forget(player);
         });
-        // Upgrades survive a death inside the run; the new player entity needs its stat modifier again.
+        // Extra air jumps survive a death inside the run; the new player entity needs its stat modifier again.
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> {
             forget(event);
             if (event.getEntity() instanceof ServerPlayer player) MoveServer.onRespawn(player);

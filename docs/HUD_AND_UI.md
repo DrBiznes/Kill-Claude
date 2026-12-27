@@ -9,7 +9,7 @@ The games james named for it: GAME_DESIGN §1a. What we made of them, and what n
 **Decided** (user, 2026-12-26): our own UI, still pixel art at Minecraft's size, still clearly Minecraft underneath. It replaces
 the rule from the first playtest that everything must look vanilla.
 
-1. **Vanilla shapes, our skin.** Hearts, food, armour, air, hotbar, cooldown sweeps, item bars and stack counts stay and
+1. **Vanilla shapes, our skin.** Hearts, food, air, hotbar, cooldown sweeps, item bars and stack counts stay and
    sit where they always do. Our skin replaces the pictures under `assets/minecraft`, which the game loads by itself like a
    resource pack: every vanilla menu gets it without being rebuilt, and a player's own pack still goes on top.
 2. **Three surfaces.**
@@ -108,8 +108,8 @@ Movement state sits beside the items, not at the crosshair (user call): a row of
 4 px to its right, in our box. For a left-handed player holding an offhand item, the strip
 moves past the offhand slot.
 
-**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap once
-owned. Each slot has three looks:
+**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap while
+you carry their item or a branch lends them. Each slot has three looks:
 
 | Look | Meaning |
 |---|---|
@@ -158,6 +158,8 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
+There are no armour slots (COMBAT §2.9), and the figure has their room.
+
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 In the bottom row of the pack (COMBAT §2), closed slots are bare paper with four corners and a dot, and empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
@@ -167,9 +169,11 @@ Point at an item, and the part of a stat it gives turns clay. The recipe book an
 Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
 The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, across from the invite address: under the players there is only room for the cards and the starting items.
 - **Card** under each player: face, name, starting items. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
-- **Starting items:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
+- **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
-- **Ready up / Start** is the one main action, so it is the widest button.
+- **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
+  You can switch as often as you like until you are ready. The mouse stays where it is.
+- **Ready up / Start** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
 
 ## 3. Minimap (2026-12-27)
@@ -201,8 +205,8 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 - **Only the level you are in** (user: "just make sure they can only see the zone they are in"). The map ends at the level's edge and can't be dragged past it. In a branch
   you see the branch, in the main area the main area.
 - **Blank with every run,** as the minimap is: it is the same memory. Only what has been loaded shows, and inside only what you have seen.
-- **Marks:** your goals and the hub's places, with their names, and teammates as their faces. When two names collide the more important one stays; point at the other to read it.
-- **In the hub, a click on a place takes you there** (user, 2026-12-27), on its icon or its name. In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
+- **Marks:** your goals and the hub's places as icons, teammates as their faces. **A name shows only while you point at its icon,** in every world (user, 2026-12-27): all of them at once hid the map.
+- **In the hub, a click on a place's icon takes you there** (user, 2026-12-27). In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
   and only in a hub: the server checks (`Hub.travel`). A place says where you arrive with the `way` of `site.place`; the game test `mapsShowOneLevel` checks that you can stand there and walk on.
 - Drag to move, scroll to zoom. It opens on you and everything that is marked. The game goes on behind it.
 - **Ours, not Diorama's own full map:** that one has buttons for waypoints, dimensions, drawing, saving a picture and teleporting, and no way to keep it inside a level.
@@ -247,9 +251,9 @@ does is in GAME_DESIGN §2.1.
 - **Why ClaudeCraft** (user, 2026-12-27). It is the name of the place where Claude shows off what he has
   built, and Grok has redone the sign. After the win Claude renames it Kill Claude (STORY §2a).
   The window title and the mod name are Kill Claude throughout.
-- **Music** (user, 2026-12-27). `MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
+- **Music** (user, 2026-12-27). `sound/client/MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
   everywhere outside a world and in the invite lobby, under the Music slider. The song carries on from the
-  menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
+  menu into the lobby, through the loading screen, and stops when the party leaves for the game, where [SOUND.md](SOUND.md) §3 takes over. (Minecraft stops music when a world loads and
   when you change dimension; two mixins hold it back for our songs only.) Coming
   back from a game starts it over.
 - **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again

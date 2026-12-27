@@ -19,9 +19,9 @@ Walk it: playground, **Play a run**, button **The Terraces**. Use a render dista
 
 - **One map replaces both the Plateau and the Campus.** One place you remember beats two you don't, and every hour of building
   goes into it. It keeps the best of both: the Plateau's height and clouds, the Campus's tower and dome. Runs still differ by
-  which three of the six branches are open (20 sets, against 4 and 16), and by chests, shrines and loot.
-- **Runs use this map only.** The Plateau and the Campus are in `Levels.OLD_MAPS`: the playground still starts them, to compare.
-- **All six branches have their own fixed door** in a ring round the lake, so a branch is a place and not a lift.
+  which two of the six handmade branches are open beside The Firework Shed, by the shed's own layout, and by chests, shrines and loot.
+- **Runs use this map only.** The Plateau and the Campus are deleted.
+- **All branches have their own fixed door,** the six handmade ones in a ring round the lake, so a branch is a place and not a lift.
 - **The lake is the finale's arena.** The bed is the floor; the water is a stage.
 - **Silhouette:** a pale mountain with a horn that curls over at the tip.
 
@@ -50,7 +50,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 
 | Plot | x, z | Floor y | Radius | Front faces | Road ends at (feet) | For |
 |---|---|---|---|---|---|---|
-| `entry` | 10, 128 | 38 | 11 | north | 9, 39, 115 | Where a run starts. Has the plain starting pedestals now. Wants the request sign and a landing worth arriving on. Five identical birches stand beside it on purpose (STORY §3) |
+| `entry` | 10, 128 | 38 | 11 | north | 9, 39, 115 | Where a run starts. You pick your class in the hub, not here. Wants the request sign and a landing worth arriving on. Five identical birches stand beside it on purpose (STORY §3) |
 | `welcome_arch` | 0, 88 | 46 | 6 | south | 0, 47, 95 | The arch that reads *WELCOM*, over the middle road. Keep the road open, at least 7 wide |
 | `host_tower` | -14, -66 | 56 | 23 | south | -10, 57, -41 | The Host Tower: the Keeper's desk, and the backdrop of the finale. Its face looks south over the lake. Free up to y 200 |
 | `keeper_walk` | 0, -41 | 56 | 3 | north | 3, 57, -40 | Where the freed Keeper walks off. On the shore path, so nothing solid: a mark, a bench beside it |
@@ -60,6 +60,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `moving_parts` | 78, -98 | 82 | 20 | south | 72, 83, -76 | Garden station. The cliff to the north and east is meant for its tunnel |
 | `drop_tower` | 107, -26 | 67 | 28 | west | 77, 68, -30 | Fairground tower and pool. Tower centre at (107, -35): the pool lies south of it, z -26 to -2. Clear up to y 190; 8 deep is fine |
 | `greenhouse` | 86, 68 | 46 | 32 | west | 40, 47, 68 | The dome. Its stairs run west to x 43 and that strip is flat too (radius 7 round (48, 68)). 13 below the floor is free: the ground is hollow under its skin |
+| `firework_shed` | 48, 126 | 38 | 8 | west | 31, 39, 126 | The Firework Shed, away from everything that could burn. Nothing behind it but clouds |
 | `combat_shrine` | 32, 88 | 46 | 11 | west | 19, 47, 86 | Open ground, first fight before any branch. `Finds.combat(..., 32, 88, 47, 9, WEST)` fits it |
 | `mountain_shrine` | -40, -32 | 56 | 5 | east | -33, 57, -27 | Challenge of the Mountain, in view of the lake |
 | `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |

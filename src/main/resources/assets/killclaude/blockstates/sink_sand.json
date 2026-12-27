@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "mark=false,parts=1": {
+      "model": "killclaude:block/sink_sand_1"
+    },
+    "mark=false,parts=2": {
+      "model": "killclaude:block/sink_sand_2"
+    },
+    "mark=false,parts=3": {
+      "model": "killclaude:block/sink_sand_3"
+    },
+    "mark=false,parts=4": {
+      "model": "killclaude:block/sink_sand_4"
+    },
+    "mark=true,parts=1": {
+      "model": "killclaude:block/sink_sand_mark_1"
+    },
+    "mark=true,parts=2": {
+      "model": "killclaude:block/sink_sand_mark_2"
+    },
+    "mark=true,parts=3": {
+      "model": "killclaude:block/sink_sand_mark_3"
+    },
+    "mark=true,parts=4": {
+      "model": "killclaude:block/sink_sand_mark_4"
+    }
+  }
+}

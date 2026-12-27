@@ -2,13 +2,12 @@ package com.killclaude.rooms.level;
 
 import com.google.common.collect.Iterables;
 import com.killclaude.KillClaude;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.hub.Homestead;
 import com.killclaude.rooms.content.hub.HubPlan;
-import com.killclaude.rooms.content.onboarding.Campus;
-import com.killclaude.rooms.content.onboarding.Plateau;
-import com.killclaude.rooms.content.onboarding.Terraces;
-import com.killclaude.rooms.content.sandbox.Sandbox;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.sets.Layouts;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,7 +15,6 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -31,27 +29,20 @@ import org.jetbrains.annotations.Nullable;
 public final class Levels {
     private Levels() {}
 
-    public static final List<String> MAPS = List.of("terraces");
-
-    /** The maps The Terraces replaced. No run picks one by itself; the playground still starts them, to compare. */
-    public static final List<String> OLD_MAPS = List.of("plateau", "campus");
-
     /** Every main area a run can start on. */
     public static List<String> mainAreas() {
-        return Stream.concat(MAPS.stream(), OLD_MAPS.stream()).toList();
+        return Layers.maps();
     }
 
     private static final Map<String, Supplier<Site>> ALL = new LinkedHashMap<>();
     private static final Map<String, CompletableFuture<Site>> BUILT = new ConcurrentHashMap<>();
 
     static {
-        ALL.put("plateau", Plateau::build);
-        ALL.put("campus", Campus::build);
-        // Layer 1's main area (docs/layers/onboarding/TERRAIN.md).
-        ALL.put("terraces", Terraces::build);
-        // Layer 2's main area (docs/layers/sandbox/README.md). Only a rough shape so far, and no run goes there.
-        ALL.put("sandbox", Sandbox::build);
-        for (Wings.Wing wing : Wings.all()) if (!wing.building()) ALL.put(wing.id(), wing.level());
+        for (Layer layer : Layers.ALL) {
+            for (String map : layer.maps()) ALL.put(map, () -> layer.build(map));
+            for (Wings.Wing wing : layer.branches()) if (!wing.building() && !wing.made()) ALL.put(wing.id(), wing.level());
+        }
+        ALL.put(SandboxLayer.TOY_CHEST.id(), SandboxLayer.TOY_CHEST.level());
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);
         // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.

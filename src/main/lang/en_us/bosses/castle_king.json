@@ -1,0 +1,15 @@
+{
+  "entity.killclaude.castle_king": "The King of the Castle",
+  "killclaude.boss.castle_king.sub": "I'm on top!",
+  "killclaude.boss.castle_king.enter": "It used to teach everybody to take turns on top. Then it got on top. The Keeper's in its bucket!",
+  "killclaude.boss.castle_king.hint1": "It can't stand anybody being higher than it. Jump up one of its own towers.",
+  "killclaude.boss.castle_king.hint2": "Its hill makes it taller now. The third step of a tower is higher than that.",
+  "killclaude.boss.castle_king.hint3": "The sand's dry, so a tower doesn't last. Go up as soon as the bucket lifts.",
+  "killclaude.boss.castle_king.round1": "Down it goes! Oh, now it's making itself a hill. You'll have to get even higher.",
+  "killclaude.boss.castle_king.round2": "The sand's drying out. Those towers won't stand long. Be quick, all the way to the top!",
+  "killclaude.boss.castle_king.free": "It says it's your turn on top.",
+  "killclaude.boss.castle_king.cue.none": "",
+  "killclaude.boss.castle_king.cue.climb": "Get higher than it!",
+  "killclaude.boss.castle_king.cue.off": "Here it comes! Off the tower!",
+  "killclaude.boss.castle_king.cue.bow": "Bow! (sneak)"
+}

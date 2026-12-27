@@ -98,6 +98,8 @@ public final class Space {
                             continue;
                         }
                         s.set(x, y, z, look.wall(new Cell(x, y, z, y - feet, top - y, t, half, bay, (int) wall, in, corner, s.seed, s.depth)));
+                        // A window may take the top row of the wall. Close it from above, or it opens onto the roofs.
+                        if (y == top && !s.v.isFull(x, y, z) && s.v.get(x, y + 1, z) == null) s.set(x, y + 1, z, look.rock);
                     } else if (y < bottom) {
                         if (s.v.get(x, y, z) == null) s.set(x, y, z, wall > -1 ? look.border : look.floor);
                     } else if (y > crown) {

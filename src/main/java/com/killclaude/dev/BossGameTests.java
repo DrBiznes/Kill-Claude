@@ -7,6 +7,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.FinalBossEntity;
 import com.killclaude.enemy.boss.Friend;
 import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
@@ -19,12 +20,18 @@ import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.items.tool.HookEntity;
+import com.killclaude.layout.FinalBoss;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -607,9 +614,22 @@ public final class BossGameTests {
         tutorial(helper, 254, List.of(Friend.HIGH_STRIKER, Friend.GARDENER));
     }
 
+    /** A keg sent away from it does nothing, one sent at it knocks it over. In a batch of its own: it needs more room than the stages beside it leave. */
+    @GameTest(template = "empty", batch = "bosses_kegs", timeoutTicks = 4000)
+    public static void tutorialWithPartyPopper(GameTestHelper helper) {
+        tutorial(helper, 222, List.of(Friend.PARTY_POPPER, Friend.PARTY_POPPER));
+    }
+
     /** With each friend first the wrong way, which must do nothing, then the right way; round 3 is three hits from the air. */
     private static void tutorial(GameTestHelper helper, int y, List<Friend> friends) {
-        Stage s = new Stage(helper, new BlockPos(-20, y, -10));
+        // Kegs fly, so they need the whole floor under them, nothing in their way and a place beside the other stages.
+        boolean kegs = friends.contains(Friend.PARTY_POPPER);
+        Stage s = new Stage(helper, new BlockPos(kegs ? 16 : -20, y, -10));
+        if (kegs) {
+            for (BlockPos at : BlockPos.betweenClosed(s.base.offset(-11, 0, -5), s.base.offset(11, 8, 17))) {
+                s.level.setBlock(at, (at.getY() == s.base.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 3);
+            }
+        }
         TutorialEntity boss = EnemyEntities.TUTORIAL.get().create(s.level);
         Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         java.util.Set<Friend> shown = new java.util.HashSet<>();
@@ -646,8 +666,10 @@ public final class BossGameTests {
         boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
         boss.prepare(1, 1);
         s.level.addFreshEntity(boss);
+        s.player.teleportTo(middle.x, middle.y, middle.z + 5);
         boolean[] seen = new boolean[4], wrong = new boolean[4];
         int[] step = {0};
+        com.killclaude.combat.keg.KegEntity[] sent = {null};
         helper.onEachTick(() -> {
             s.player.setHealth(s.player.getMaxHealth());
             if (boss.isFreed()) return;
@@ -706,6 +728,24 @@ public final class BossGameTests {
                     }
                     hit = false;
                 }
+                case PARTY_POPPER -> {
+                    hit = false;
+                    // The wrong one goes off seven blocks away, then the next is sent at it.
+                    if (step[0] < 30) wrong[round] = false;
+                    if (sent[0] != null && !sent[0].isRemoved()) {
+                        if (step[0] <= 60) sent[0].setPos(boss.position().add(past.scale(7.5)));
+                    } else if (step[0] == 30 || right && step[0] % 10 == 0 && !friend.kegs().isEmpty()) {
+                        sent[0] = friend.kegs().getFirst();
+                        Vec3 way = right ? sent[0].position().subtract(boss.position()).multiply(1, 0, 1).normalize() : past.scale(-1);
+                        stand = sent[0].position().add(way.scale(1.8));
+                        s.player.teleportTo(stand.x, middle.y, stand.z);
+                        s.player.setYRot(KcEnemyEntity.yawOf(-way.x, -way.z));
+                        s.player.setXRot(0);
+                        s.hit(sent[0], 5);
+                        s.check(sent[0].isLit(), "a hit does not light its keg");
+                    }
+                    if (step[0] > 60) wrong[round] = true;
+                }
                 case GARDENER -> {
                     if (right ? step[0] % 10 == 0 : step[0] == 10 || step[0] == 20 || step[0] == 30) s.hit(friend, 50);
                     s.check(right || friend.turned() <= 3, "it turned by itself");
@@ -730,11 +770,31 @@ public final class BossGameTests {
             List<?> keepers = s.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(8));
             helper.assertTrue(keepers.size() == 1, "Keepers out: " + keepers.size());
             net.minecraft.world.phys.AABB round = boss.getBoundingBox().inflate(14, 4, 14);
-            helper.assertTrue(s.level.getEntitiesOfClass(FriendEntity.class, round).size() == 2, "both friends should be there at the end");
+            helper.assertTrue(s.level.getEntitiesOfClass(FriendEntity.class, round).size() == friends.stream().distinct().count(), "everybody who helped should be there at the end");
             boss.discard();
             s.check(s.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(8)).isEmpty(), "the Keeper stayed behind");
             s.check(s.level.getEntitiesOfClass(FriendEntity.class, round).isEmpty(), "a friend stayed behind");
             s.player.getServer().getPlayerList().remove(s.player);
         });
+    }
+
+    /** Every final boss is one, has its texts, and a run gets the same one each time it is asked. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void finalBossesAreComplete(GameTestHelper helper) {
+        for (Layer layer : Layers.ALL) for (FinalBoss each : layer.finals()) {
+            Entity boss = BuiltInRegistries.ENTITY_TYPE.get(each.entity()).create(helper.getLevel());
+            helper.assertTrue(boss instanceof FinalBossEntity, each.id() + " is not a FinalBossEntity");
+            for (String key : List.of("entity.killclaude." + each.id(), "killclaude.boss." + each.id() + ".enter", "killclaude.boss." + each.id() + ".round1", "killclaude.boss." + each.id() + ".round2")) {
+                helper.assertTrue(Language.getInstance().has(key), "no text for " + key);
+            }
+            helper.assertTrue(layer.finalBoss(each.id()) == each, "two are called " + each.id());
+            boolean met = false;
+            for (long seed = 0; seed < 200; seed++) {
+                helper.assertTrue(layer.finalBoss(seed) == layer.finalBoss(seed), "seed " + seed + " picks badly");
+                met |= layer.finalBoss(seed) == each;
+            }
+            helper.assertTrue(met, each.id() + " never comes");
+        }
+        helper.succeed();
     }
 }

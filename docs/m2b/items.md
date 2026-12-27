@@ -84,6 +84,9 @@ inventory become a container.
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
 | Swap Space | Uncommon | Opens two more slots in the pack, at most six (COMBAT §2). Not offered once all are open |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
+| Drop Table | Uncommon | Slam: sneak in the air. COMBAT §2.5 for this and the next two; `Passive.move()` says which move an item gives |
+| Bounce Buffer | Uncommon | Wall Kick: jump at a wall in the air. After a kick +15% damage for 3 s |
+| Skip Connection | Uncommon | Leap: jump while sprinting |
 | Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
 | Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
@@ -98,6 +101,7 @@ inventory become a container.
 **For the director,** one line each:
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
 - *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
+- *Drop Table:* for someone who is up high a lot and fights crowds. *Bounce Buffer:* for someone who keeps moving near walls. *Skip Connection:* for closing in with a blade, or for getting away with a gun.
 - *Swap Space:* for someone whose pack is nearly full. Nothing for a fight.
 - *Backport:* for whoever stays close to friends; little for someone alone who heals at full food.
 - *Hot Reload:* makes healing in the middle of a fight worth it. Best with a gun that is slow to reload.
@@ -146,8 +150,9 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
-| Thighs | Stack Trace right, Lazy Loading left |
-| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes |
+| Thighs | Stack Trace and Drop Table right, Lazy Loading left |
+| Knees | Bounce Buffer, a spring on each |
+| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.

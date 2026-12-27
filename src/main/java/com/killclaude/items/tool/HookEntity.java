@@ -146,6 +146,11 @@ public final class HookEntity extends Entity {
         return this.entityData.get(ANCHOR);
     }
 
+    /** The anchor somebody is reeling in to or hanging on, in raw block coordinates, or null. Server only. */
+    public @Nullable BlockPos anchorHeld() {
+        return mode() == Mode.REEL_PLAYER ? this.anchor : null;
+    }
+
     /** Works on both sides. */
     public @Nullable Player ownerPlayer() {
         return level().getEntity(this.entityData.get(OWNER)) instanceof Player player ? player : null;

@@ -13,6 +13,7 @@ import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -65,7 +66,9 @@ public final class LootRolls {
         /** Grenades and the Scroll of Interrupt: used up. */
         CONSUMABLE,
         FOOD,
-        AMMO
+        AMMO,
+        /** An item that gives a move, picked without a tier: only the big chest asks for one. */
+        MOVE
     }
 
     public static final int MIN_GRADE = 1, MAX_GRADE = 3;
@@ -85,6 +88,11 @@ public final class LootRolls {
         public Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
                 BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback) {
             this(id, kind, minGrade, maxGrade, weight, sources, make, fallback, null, player -> true, Set.of());
+        }
+
+        /** What it gives, as the unlocks know it. An entry for many weapons is none of theirs: {@link WeaponLoot} looks itself. */
+        String item() {
+            return id.substring(id.lastIndexOf('/') + 1);
         }
     }
 
@@ -145,10 +153,12 @@ public final class LootRolls {
                 draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.WEAPON);
                 draw(out, used, player, source, better, random, random.nextInt(100) < 50 ? Kind.HEART : Kind.CONSUMABLE);
             }
+            // To choose one from: a move they don't have yet, against the best of what makes them stronger.
             case BIG_CHEST -> {
-                draw(out, used, player, source, better, random, Kind.WEAPON);
-                draw(out, used, player, source, better, random, Kind.ITEM);
-                draw(out, used, player, source, t, random, Kind.HEALING);
+                draw(out, used, player, source, t, random, Kind.MOVE);
+                if (out.isEmpty()) draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
+                draw(out, used, player, source, MAX_GRADE, random, Kind.ITEM, Tier.RARE);
             }
             case FIRST_CHEST -> {
                 draw(out, used, player, source, t, random, Kind.WEAPON);
@@ -237,8 +247,8 @@ public final class LootRolls {
             boolean owned = player != null && !stack.isEmpty() && !stack.isStackable() && player.getInventory().contains(stack);
             if (!stack.isEmpty() && (!owned || pool.size() == 1)) {
                 out.add(stack);
-                // A gun you can't feed is no find. The shrine only swaps guns, so it adds nothing.
-                if (source != Source.SHRINE && GunKit.isGun(stack)) out.addAll(WeaponLoot.ammoFor(stack));
+                // A gun you can't feed is no find. The shrine only swaps guns, and in the big chest it comes with the gun they choose.
+                if (source != Source.SHRINE && source != Source.BIG_CHEST && GunKit.isGun(stack)) out.addAll(WeaponLoot.ammoFor(stack));
                 return;
             }
             pool.remove(picked);
@@ -266,7 +276,7 @@ public final class LootRolls {
         return pool;
     }
 
-    /** How many items of a kind each tier has, by its ordinal. */
+    /** How many items of a kind each tier has, by its ordinal. Also what is locked, so that unlocking never changes the odds of a tier. */
     public static int[] held(Kind kind) {
         int[] held = new int[Tier.values().length];
         for (Entry entry : ENTRIES.values()) if (entry.kind() == kind && entry.tier() != null) held[entry.tier().ordinal()]++;
@@ -277,7 +287,7 @@ public final class LootRolls {
         List<Entry> pool = new ArrayList<>();
         for (Entry entry : ENTRIES.values()) {
             if (entry.kind() == kind && entry.fallback() == fallback && entry.sources().contains(source)
-                    && grade >= entry.minGrade() && grade <= entry.maxGrade() && !used.contains(entry.id())) {
+                    && grade >= entry.minGrade() && grade <= entry.maxGrade() && !used.contains(entry.id()) && ItemPool.allows(entry.item())) {
                 pool.add(entry);
             }
         }

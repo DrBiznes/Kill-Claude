@@ -1,0 +1,39 @@
+package com.killclaude.sound;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/** Wires the music and the jukebox. */
+public final class SoundModule {
+    private SoundModule() {}
+
+    /** Wired by {@code client/SoundClient}. */
+    public static volatile Consumer<MusicPayload> onMusic = payload -> {};
+
+    /** What really sounds on this computer: a track's id, with +1, +2 for each round it has climbed, or empty. For the robots; assigned by {@code client/SoundClient}. */
+    public static volatile Supplier<String> sounding = () -> "";
+
+    public static void init(IEventBus modBus) {
+        KcSounds.init(modBus);
+        Jukebox.init(modBus);
+        modBus.addListener(SoundModule::registerPayloads);
+        Conductor.init(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> Jukebox.forget(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Jukebox.stopped());
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(MusicPayload.TYPE, MusicPayload.CODEC, (payload, ctx) -> onMusic.accept(payload));
+        registrar.playToServer(JukeboxPayload.TYPE, JukeboxPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) Jukebox.use(player, payload.at(), payload.track());
+        });
+    }
+}

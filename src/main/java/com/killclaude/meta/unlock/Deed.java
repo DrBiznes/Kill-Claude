@@ -1,0 +1,54 @@
+package com.killclaude.meta.unlock;
+
+import java.util.Locale;
+import java.util.UUID;
+
+/**
+ * Something that is counted for each player, over all their runs. All of it is counted from the start, also what no item asks for
+ * yet, so that a new item knows what somebody has already done. The hint is {@code killclaude.deed.<id>}, with the number in it,
+ * and {@code killclaude.deed.<id>.one} for once.
+ */
+public enum Deed {
+    /** Won or lost. */
+    RUNS,
+    WINS,
+    BRANCHES,
+    BOSSES,
+    /** Went down. */
+    DOWNS,
+    /** Won a fight with next to no health. */
+    CLOSE_CALLS,
+    AIR_KILLS,
+    /** With a wand or a book in hand. */
+    SPELL_KILLS,
+    GOLDEN_CHESTS,
+    /** Won the fight at a combat shrine. */
+    SHRINES,
+    /** The most at one time. */
+    WEAPONS_CARRIED(true);
+
+    /** Not a sum: the highest number ever reached. */
+    final boolean best;
+
+    Deed() {
+        this(false);
+    }
+
+    Deed(boolean best) {
+        this.best = best;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** What it is called for one branch. */
+    static String branch(String wing) {
+        return "branch_" + wing;
+    }
+
+    /** On the server. Also for somebody whose connection dropped. */
+    public void done(UUID player, int times) {
+        Unlocked.count(player, id(), times, best);
+    }
+}

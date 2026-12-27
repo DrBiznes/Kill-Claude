@@ -33,7 +33,7 @@ A tier says **how much an item changes the way you play**. It is not a damage mu
 - **Why not Minecraft's colours:** its yellow and light purple sit close to our orange and purple, and those mean danger (COMBAT §1).
 - **Starting weapons are Common,** all four. None is a better start than another.
 
-**Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. **Slam, Wall Kick and Leap become passive items with a tier** (**Decided**, COMBAT §2.5); which tier is being settled.
+**Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
 You use them up, or everybody gets them. Their names are white and they are drawn by weight (§3).
 
 **Cursed** is not a fifth tier. It is a mark in dark red for a strong effect with a price. Only Claude's deals give it, no chest ever does.
@@ -78,6 +78,7 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 | Weapon chest | 2 | A weapon, whatever you carry, never a Common one |
 | Large chest | 2 | Nothing Common |
 | **Golden chest** | 3 | **A Rare or Legendary weapon and passive, and nothing Common** |
+| Big chest | 3 | One of three to choose: a movement item, or a Rare or Legendary weapon or passive |
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |
 | Food shop | | No tiers. Cheap, in every layer |
@@ -127,6 +128,9 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Gradient Descent, damage per block fallen | Linear | 2 | 4 | 10 | 20 | no limit |
 | Air Gap, damage | Linear | +20% | +40% | +100% | +200% | no limit |
 | Air Gap, less damage taken | Up to 2.5 | 15% | 21% | 29% | 33% | 37.5% |
+| Drop Table and Skip Connection, damage where you land | Linear | ×1 | ×2 | ×5 | ×10 | no limit |
+| Skip Connection, until the next Leap | Up to 2 | 1.5 s | 1.15 s | 0.9 s | 0.85 s | 0.75 s |
+| Bounce Buffer, damage for 3 s after a kick | Linear | +15% | +30% | +75% | +150% | no limit |
 | Low Latency | Up to 20 | +10% | +19% | +42% | +69% | +200% |
 | Lazy Loading | Up to 20 | +30% | +57% | +125% | +207% | +600% |
 | Warm Cache, per kill | Up to 6 | 0.5 s | 0.9 s | 1.5 s | 2.0 s | 3 s |
@@ -185,8 +189,8 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
 | **Lazy Loading** | **Hot Reload** | **Rollback** | |
 | **Retry** (was Uncommon) | **Swap Space**, Chain of Thought | Recursion | |
-| **Backport** | Overfit, Fork, Ricochet Policy | Last Token | **Cascading Failure** |
-| Bigger Context | Rubber Duck (was Common) | | |
+| **Backport** | **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7) | Last Token | **Cascading Failure** |
+| Bigger Context | Overfit, Fork, Ricochet Policy, Rubber Duck (was Common) | | |
 
 **Accessories** (no armour: **Decided**, COMBAT §2.9)
 
@@ -220,10 +224,10 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop, Backoff Anklet |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection |
 | Crit | Better with crits | Full Stop | Zero-Shot |
-| Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
-| Speed | For moving fast |  | Tail Call, Attention Head, Grace Period |
+| Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
+| Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection, Grace Period |
 | Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
@@ -245,7 +249,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 - **Why:** the plain jump stays nice to use, the bhop becomes something to find, and Leap is the long jump again.
 - **It also helps levels.** Ordinary gaps can be built for the single jump. Secrets still have to hold against the bhop, so ROOMS §2d keeps its 17.
 - **The price:** a Rare passive turns up in few runs. So it also gets a playground button, and it is the first thing to put in an early challenge as an unlock.
-- **Leap, Wall Kick and Slam** become passive items (COMBAT §2.5). Each got better: Leap holds its speed and steers (20 blocks with a double jump), jumping as a Slam
+- **Leap, Wall Kick and Slam** are Uncommon passives: Skip Connection, Bounce Buffer and Drop Table (COMBAT §2.5). Each got better: Leap holds its speed and steers (20 blocks with a double jump), jumping as a Slam
   lands turns its height into speed, and a Wall Kick keeps your speed and gives the double jump back.
 
 ## 8. In code
@@ -276,7 +280,7 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 - **Prices** rise with what a layer pays, so that a branch always buys about the same. That is measured when layer 2 exists.
 - **One pool for all worlds.** A world may add items, never keep them to itself.
 - **More enemies need no change here.** They pay Tokens by their health.
-- **Unlocks** add items to a tier. They never change its odds.
+- **Unlocks** add items to a tier. They never change its odds: a locked item counts as one its tier has ([UNLOCKS.md](UNLOCKS.md)).
 
 | Items that drop | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|

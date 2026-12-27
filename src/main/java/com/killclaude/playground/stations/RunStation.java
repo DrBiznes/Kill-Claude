@@ -5,7 +5,10 @@ import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.run.Temperature;
+import com.killclaude.run.kits.Loadouts;
+import com.killclaude.run.kits.StartingSet;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -21,15 +24,23 @@ public final class RunStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.command("start", "Start", "a whole run", "killclaude run start"),
+                StationButton.action("class", "Your class", "the next one", RunStation::nextClass),
                 StationButton.command("continue", "Go on", "where you left", "killclaude run continue"),
                 StationButton.command("terraces", "The Terraces", "the new map", "killclaude run start terraces"),
-                StationButton.command("plateau", "The Plateau", "old map", "killclaude run start plateau"),
-                StationButton.command("campus", "The Campus", "old map", "killclaude run start campus"),
+                StationButton.command("two_layers", "Two layers", "win, and go on", "killclaude run two_layers"),
                 StationButton.command("again", "Again", "same seed", "killclaude run again"),
                 StationButton.command("wool", "Wool show", "take 1, place 3", "killclaude run trial wool terraces"),
                 StationButton.toggle("temperature", "Temperature", RunStation::temperature, RunStation::turn),
                 StationButton.command("loot", "Loot run", "200 Tokens", "killclaude run trial loot terraces"),
                 StationButton.command("finale", "Finale run", "ring the bell", "killclaude run trial finale terraces"));
+    }
+
+    /** A run has no place to pick a class, so the board has one. */
+    private static void nextClass(ServerPlayer player) {
+        StartingSet[] all = StartingSet.values();
+        StartingSet next = all[(Loadouts.get(player).ordinal() + 1) % all.length];
+        Loadouts.choose(player, next);
+        player.sendSystemMessage(Component.translatable("killclaude.run.set", next.displayName()));
     }
 
     private static String temperature() {
