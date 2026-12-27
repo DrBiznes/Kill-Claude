@@ -10,7 +10,7 @@ something, updates it in the same pull request.
 | | What | james plays |
 |---|---|---|
 | 1 | **Running:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Running:** weapons and items, enemies, building blocks | Small lots in the playground, to balance |
+| 2 | **Running:** weapons and items, enemies. The building blocks are done and on their way into the trunk; james hasn't looked at them yet | Small lots in the playground, to balance |
 | 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 

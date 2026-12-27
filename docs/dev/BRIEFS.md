@@ -22,7 +22,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **H4** | Build the hub's mail tubes | Running |
 | **1** | Add new weapons and items | Running |
 | **2** | Add new enemies for the next layers | Running |
-| **5** | Make new building blocks for layers | Running |
+| 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
 | **19** | A new thread | **0 is done and 15 is connected to the run** |
 | 6 | A new thread | The same, because it changes the files 15 is working in |
@@ -144,7 +144,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings.
   4. **The way from layer 1 into it,** with everything the party carries. A plain Sandbox a robot can cross is worth more than a pretty one.
   5. **Combine** what 9 to 12 bring, in small steps.
-- **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. 11, the arena. 13, its music.
+- **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. The blocks of our own are in ROOM_KIT §2e, The Sandbox's trim included. 11, the arena. 13, its music.
 - **Done when:** a robot goes from The Terraces' entry through The Sandbox's final boss, and a party can. Then the detail pass and a review by somebody who built none of it.
 
 ## 9. The Sandbox: the first building at each landmark spot
