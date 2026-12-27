@@ -1,0 +1,85 @@
+# Loot, money and difficulty
+
+Asked for by the user 2026-12-27. This page owns the numbers; they live in `director/Economy.java`, so change both
+together. First guesses, not playtested.
+
+## The idea
+
+1. **You earn in the branches and spend in the main area.** Branches hold no item or weapon chests.
+2. **The main area is calm.** Nothing spawns there on its own. You choose the fights.
+3. **You start with a few items.** One combat shrine near the start pays for about three small chests before the first
+   branch. It works once, so it is a start and not an income.
+4. **Nobody races for loot.** Every player pays for a chest and gets their own roll from it.
+
+## Chests
+
+They cost Tokens, show their price, and stand at spots the level lists. Use one and its loot flies to you; only you
+can pick it up. A chest stays shut until everyone in the party has opened it.
+
+| Chest | Price | Gives |
+|---|---|---|
+| Small | 10 | A weapon (45%) or a passive item, and an accessory, a consumable or healing |
+| Large | 25 | A weapon, a passive and an accessory or consumable, one tier better |
+| Golden | 60 | A weapon, two passives and a Heart Piece, at the best tier |
+
+A gun always comes with ammo on top.
+
+**Which spots are used** is up to the seed (`SiteLoot.deal`): 70% of them. The three open spots nearest the combat
+shrine always hold small chests, one hidden spot always holds the golden one, and a quarter of all chests are large, at
+the harder spots first.
+
+The **big chest** is something else and stays: free, opened by the first wool, and it grants Slam, Wall Kick or Leap.
+
+## Shrines
+
+| Shrine | What it does |
+|---|---|
+| **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 16 Tokens, about 30 with what the enemies drop. Once per layer |
+| **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
+| **Reroll Shrine** | As before ([m1b/arsenal.md](m1b/arsenal.md) §12) |
+
+What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
+A real boss reads `run.mountains()` and scales itself.
+
+**Open:** a run ends with the final fight today, so its loot, the mountain's included, only shows in the results. It
+matters once there is a second layer.
+
+## Income
+
+| From | Tokens |
+|---|---|
+| An enemy | Its health / 16, at least 1 (Token 1, Cursor 3, Spinner 5) |
+| A room cleared in a branch | 5 |
+| Taking a branch's wool | 45 |
+| A Token stash, down a side route in a branch | 8 |
+| Shrine of Combat | 16 |
+
+A branch should come to about 100. Everyone in the party is paid in full.
+
+**Supply crates** in a branch give each player healing, plus ammo if they carry a gun or food if they don't.
+
+## Difficulty
+
+Chosen by the user 2026-12-27 over a full Risk of Rain 2 clock, which would punish care in puzzles and jumps.
+
+- Starts at 1.0. **Each finished branch adds 0.15.** A branch is finished when its wool is taken.
+- **A clock adds 0.025 a minute, only while someone alive is in the main area.** In a branch it stands still.
+- It stops at 2.5. Reviving costs nothing.
+- Fights get that many times the enemies, and half of the rise also goes into enemy health: at 1.5, 50% more
+  enemies with 25% more health. The final exam's waves are fixed, so only their health rises.
+- Two branches and eight minutes of looting give 1.5.
+
+There is no meter on screen yet.
+
+## For levels
+
+| Call on `Site` | |
+|---|---|
+| `lootChest(id, x, y, z, facing, reach)` | `PLAIN`, `DETOUR` or `HIDDEN`. Have at least three plain ones near the combat shrine and one hidden |
+| `combatShrine(id, x, y, z, facing, spawns)` | About nine spawns in a ring, a third of them in the air |
+| `mountainShrine(id, x, y, z, facing)` | |
+| `supply(id, x, y, z, facing[, kind])` | `SUPPLY` (the default) or `MONEY`, a Token stash |
+
+The position is the empty block the thing stands in. `LevelChecks` makes sure that it is open, has a floor and can be
+reached. `rooms/content/onboarding/Finds` has helpers for paving a shrine and placing its spawns. The blocks are drawn by
+`art/blocks/loot_blocks.py`.
