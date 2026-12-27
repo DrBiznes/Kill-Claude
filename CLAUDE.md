@@ -79,7 +79,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Which branches a run gets (`Wings`) |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
-| `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
+| `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |

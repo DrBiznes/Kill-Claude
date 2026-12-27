@@ -75,7 +75,8 @@ locator answers "which way do I turn".
   | In the main area while the party has a wool | The monument, and nothing else |
   | In the main area otherwise | The bell once two wools are placed, the big chest while it can be opened, and every branch **not done yet** in its wool's colour |
   | In the last fight | Nothing |
-- **Teammates** in the same part of the layer, as their face. A downed one's border blinks red and draws on top.
+- **Teammates,** as their face. A downed one's border blinks red and draws on top. One in **another part of the layer** is shown, dimmed, at the way there: their branch's
+  gate (next to its icon), or from inside a branch the nearest way out. Looking at them shows where they are.
 - **In the hub, its places** (user, 2026-12-27: "no big waypoints in the hub only in the locator bar since there will be too many waypoints to mark"). Each is an item in
   a small box, and looking at one shows its **name** above the distance. The gate is always there; of the others the nearest seven that are ahead of you. A level names its
   places with `site.place(id, x, y, z, item)`, the most important first, and the name is `killclaude.hub.place.<id>` ([ROOM_KIT.md](ROOM_KIT.md) §7).
@@ -158,6 +159,7 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
+In the bottom row of the pack (COMBAT §2), closed slots are bare paper with four corners and a dot, and empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
@@ -178,7 +180,7 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 - **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
   When a boss bar needs the room, the map moves down and the rest follows.
 - **North is up.** You are the arrow in the middle.
-- **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as teal dots, a downed one blinks red. What is off the map is held at
+- **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as their faces, dimmed when they are elsewhere, a downed one blinks red. What is off the map is held at
   its edge, in its direction. A goal you stand on is left out. The hub's places are not on it: too many for 72 pixels.
 - **Two views, and the level says which** (`Site.mapInside`):
   | View | For | Shows |
@@ -200,6 +202,8 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
   you see the branch, in the main area the main area.
 - **Blank with every run,** as the minimap is: it is the same memory. Only what has been loaded shows, and inside only what you have seen.
 - **Marks:** your goals and the hub's places, with their names, and teammates as their faces. When two names collide the more important one stays; point at the other to read it.
+- **In the hub, a click on a place takes you there** (user, 2026-12-27), on its icon or its name. In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
+  and only in a hub: the server checks (`Hub.travel`). A place says where you arrive with the `way` of `site.place`; the game test `mapsShowOneLevel` checks that you can stand there and walk on.
 - Drag to move, scroll to zoom. It opens on you and everything that is marked. The game goes on behind it.
 - **Ours, not Diorama's own full map:** that one has buttons for waypoints, dimensions, drawing, saving a picture and teleporting, and no way to keep it inside a level.
 - **The key is Diorama's** "open map", so we still add none of our own (COMBAT_AND_ITEMS §2). It can be changed in Controls.

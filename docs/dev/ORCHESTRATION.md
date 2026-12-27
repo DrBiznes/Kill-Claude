@@ -151,7 +151,7 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 | One branch | Also `runRunSelfTest -Pruns=1 -Pwing=<id>` |
 | A boss, or the finale | Also `runRunSelfTest -Pboss=<branch>`, or `-Pfinale=terraces` |
 | Run flow, `LiveSite`, physics | Also one whole robot run: `runRunSelfTest -Pruns=1` |
-| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
+| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `pack`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
 | The playground's own code | The full button test, about 8 minutes. The only time it is needed |
 
 - **The merging thread:** build and game tests after each merge, one whole robot run for each batch.

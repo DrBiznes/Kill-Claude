@@ -132,9 +132,6 @@ public final class SpellTuning {
     // Scrolls
     public static final double INTERRUPT_RANGE = 32;
     public static final double INTERRUPT_PUSH_RANGE = 6;
-    public static final double PULSE_RANGE = 5;
-    public static final double BLINK_RANGE = 8;
-    public static final int SNAPSHOT_DELAY = 80;
     public static final int SCROLL_STACK = 16;
     public static final int SCROLL_COOLDOWN = 10;
 }

@@ -1,4 +1,4 @@
-"""Ping, Pop-up and a stand-in for the Scraper, in the crew's style (docs/m1/models.md). No Blockbench needed.
+"""Ping, Pop-up, the Fork with its half, and a stand-in for the Scraper, in the crew's style (docs/m1/models.md). No Blockbench needed.
 
     python3 art/scripts/round_two_models.py           needs Pillow
     python3 art/scripts/round_two_models.py --check   the exporter against what Blockbench wrote for the Token, Cursor and Spinner
@@ -157,6 +157,66 @@ def scraper_anims():
         'spawn': (.8, 'once', {'root': {'scale': [(0, OFF), (.4, ON, BACK), (.8, ON)]}, 'rig': {'position': [(0, (0, 0, 8)), (.5, OFF, 'easeOutCubic'), (.8, OFF)]}, 'blade': {'rotation': [(0, up), (.5, up), (.7, OFF, BACK), (.8, OFF)]}, **F(.8, (0, 'face'))}),
     }
 
+# ---- Fork: hitbox 1.0 x 0.9, its half 0.6 x 0.75 ---------------------------------------------------------------------
+
+def fork_side(n, x, letter, legs):
+    """One of its two jaws, 7 wide from x on. The half is one of these by itself."""
+    calm = [".....", ".i.i.", ".i.i.", "....."]
+    mad = ["o...o", ".o.o.", ".o.o.", "....."]
+    def top(im): grid(im, 1, 1, letter, {'#': S1})
+    def mouth(im):
+        w, d = im.size
+        for i in range(1, w - 1):
+            for j in range(1, d - 1): im.putpixel((i, j), OR if 1 < i < w - 2 and 1 < j < d - 2 else S1)
+    at = lambda b: f'{n}_{b}'
+    return [Bone(n, 'rig', (x + 3.5, 0, 0)),
+            Bone(at('body'), n, (x + 3.5, 5, 4), [Cube((x, 5, -4), (7, 7, 8), 'gold', {'up': top})]),
+            Bone(at('teeth'), at('body'), (x + 3.5, 5, 0), [Cube((x + i, 4, -3), (2, 1, 1), 'ivory') for i in (1, 4)]),
+            Bone(at('face'), at('body'), (x + 3.5, 9, -4), [Cube((x + 1, 7, -4.06), (5, 4, 0), 'dark', screen(calm, {'i': IV}), ['north'])]),
+            Bone(at('face_mad'), at('body'), (x + 3.5, 9, -4), [Cube((x + 1, 7, -4.12), (5, 4, 0), 'dark', screen(mad, {'o': OR}), ['north'])]),
+            Bone(at('jaw'), n, (x + 3.5, 5, 4), [Cube((x, 2, -4), (7, 3, 8), 'brass', {'up': mouth})]),
+            Bone(at('leg_front'), n, (x + 3.5, 2, -2), [Cube((x + 2.5, 0, -3), (2, 2, 2), legs[0])]),
+            Bone(at('leg_back'), n, (x + 3.5, 2, 2), [Cube((x + 2.5, 0, 1), (2, 2, 2), legs[1])])]
+
+Y = ["#...#", ".#.#.", "..#..", "..#..", "..#.."]
+N = ["#...#", "##..#", "#.#.#", "#..##", "#...#"]
+
+def fork():
+    # One asks yes, the other no, and the second was printed upside down.
+    return [Bone('root', None, (0, 0, 0)), Bone('rig', 'root', (0, 0, 0)), Bone('seam', 'rig', (0, 7, 0), [Cube((-1, 3, -3), (2, 8, 6), 'clay')]),
+            *fork_side('left', -8, Y, ('slate', 'slate')), *fork_side('right', 1, N[::-1], ('ivory', 'slate'))]
+
+def fork_half():
+    return [Bone('root', None, (0, 0, 0)), Bone('rig', 'root', (0, 0, 0)), *fork_side('left', -3.5, Y, ('slate', 'ivory'))]
+
+def fork_anims(sides=('left', 'right')):
+    """The same moves for one jaw or two. The left one always bites first."""
+    whole = len(sides) == 2
+    def each(make): return {k: v for i, n in enumerate(sides) for k, v in make(n, i).items()}
+    F = lambda l, *s: each(lambda n, i: faces([f'{n}_face', f'{n}_face_mad'], l, [(t, f'{n}_{f}') for t, f in s]))
+    legs = lambda n, a, l: {f'{n}_leg_front': {'rotation': [(0, OFF), (l / 2, (a, 0, 0), OUT), (l, OFF, IN)]}, f'{n}_leg_back': {'rotation': [(0, OFF), (l / 2, (-a, 0, 0), OUT), (l, OFF, IN)]}}
+    wide, shut = (28, 0, 0), (-34, 0, 0)
+    end = .6 if whole else .3
+    def bite(n, i):
+        at = .05 + .3 * i
+        before = [(0, wide)] + ([(at, wide)] if i else [])
+        return {n: {'position': [(0, OFF)] + ([(at, OFF)] if i else []) + [(round(at + .05, 2), (0, 1, -8), OUT), (round(at + .2, 2), OFF, SINE)] + ([(end, OFF)] if at + .2 < end - .01 else [])},
+                f'{n}_body': {'rotation': before + [(round(at + .05, 2), (-8, 0, 0), IN), (round(at + .2, 2), OFF)]},
+                f'{n}_jaw': {'rotation': [(t, shut) for t, _ in before] + [(round(at + .05, 2), OFF, IN)]}}
+    return {
+        # The two never quite agree: one breathes in while the other breathes out.
+        'idle': (2, 'loop', {**each(lambda n, i: {f'{n}_body': {'position': [(0, OFF), (.5 + i, (0, .7, 0), SINE), (1 + .7 * i, OFF, SINE), (2, OFF)]}, f'{n}_jaw': {'rotation': [(0, OFF), (1.2 + .3 * i, OFF), (1.3 + .3 * i, (-10, 0, 0)), (1.4 + .3 * i, OFF), (2, OFF)]}}), **F(2, (0, 'face'))}),
+        'move': (.5, 'loop', {'rig': {'position': [(0, OFF), (.25, (0, 3, 0), OUT), (.5, OFF, IN)], 'rotation': [(0, OFF), (.12, (7, 0, 0)), (.38, (-7, 0, 0)), (.5, OFF)]}, **each(lambda n, i: {**legs(n, 35, .5), f'{n}_jaw': {'rotation': [(0, OFF), (.25, (-10, 0, 0)), (.5, OFF)]}}), **F(.5, (0, 'face'))}),
+        'telegraph_snap': (.6, 'hold', {**each(lambda n, i: {f'{n}_body': {'rotation': [(0, OFF), (.1, (-6, 0, 0)), (.4, wide, BACK), (.6, wide)]}, f'{n}_jaw': {'rotation': [(0, OFF), (.1, OFF), (.4, shut, BACK), (.6, shut)]}}), 'rig': {'position': [(0, OFF), (.6, (0, 0, 3), OUT)]}, **F(.6, (0, 'face'), (.05, 'face_mad'))}),
+        'attack_snap': (end, 'once', {**each(bite), 'rig': {'position': [(0, (0, 0, 3)), (.05, OFF), (end, OFF)]}, **F(end, (0, 'face_mad'), (round(end - .1, 2), 'face'))}),
+        'hurt': (.25, 'once', HURT),
+        # Whole, it comes apart along the seam: its halves are enemies of their own by then, so this only gets out of their way.
+        'death': (.6, 'hold', {**({'seam': {'scale': [(0, ON), (.05, (1, 1.4, 1.4)), (.15, OFF), (.6, OFF)]}, 'left': {'position': [(0, OFF), (.15, (-6, 2, 0), OUT), (.6, (-6, 2, 0))], 'scale': [(0, ON), (.05, ON), (.15, OFF), (.6, OFF)]},
+                                   'right': {'position': [(0, OFF), (.15, (6, 2, 0), OUT), (.6, (6, 2, 0))], 'scale': [(0, ON), (.05, ON), (.15, OFF), (.6, OFF)]}} if whole else
+                                  {'root': {'rotation': [(0, OFF), (.35, (0, 0, 100), IN), (.6, (0, 0, 100))], 'position': [(0, OFF), (.15, (0, 4, 0), OUT), (.35, (0, 3, 0), IN), (.6, (0, 3, 0))], 'scale': [(0, ON), (.4, ON), (.6, OFF, IN)]}}), **F(.6, (0, 'face'))}),
+        'spawn': (.8, 'once', {'root': {'scale': [(0, OFF), (.4, ON, BACK), (.8, ON)], 'position': [(0, OFF), (.25, (0, 6, 0), OUT), (.5, OFF, IN), (.8, OFF)]}, **each(lambda n, i: {f'{n}_jaw': {'rotation': [(0, OFF), (.5, OFF), (.6, (-25, 0, 0)), (.7, OFF), (.8, OFF)]}}), **F(.8, (0, 'face'))}),
+    }
+
 # ---- What Blockbench's exporter would write --------------------------------------------------------------------------
 
 def num(v):
@@ -192,7 +252,8 @@ def animation(anims):
         out[name] = a
     return {'format_version': '1.8.0', 'animations': out, 'geckolib_format_version': 2}
 
-MODELS = {'ping': (ping, ping_anims, [2, 2, .5]), 'pop_up': (pop_up, pop_up_anims, [2, 2, .5]), 'scraper': (scraper, scraper_anims, [3, 2.5, .75])}
+MODELS = {'ping': (ping, ping_anims, [2, 2, .5]), 'pop_up': (pop_up, pop_up_anims, [2, 2, .5]), 'scraper': (scraper, scraper_anims, [3, 2.5, .75]),
+          'fork': (fork, fork_anims, [3, 2.5, .75]), 'fork_half': (fork_half, lambda: fork_anims(('left',)), [2, 2, .75])}
 
 def check():
     def same(a, b):

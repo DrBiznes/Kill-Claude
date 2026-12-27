@@ -32,7 +32,9 @@ public final class ToolServer {
             if (ctx.owner() instanceof ServerPlayer player) HookEntity.jumpedOff(player);
         });
         gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player) HookEntity.drop(player);
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            HookEntity.drop(player);
+            HookLoose.forget(player);
         });
     }
 
@@ -59,6 +61,7 @@ public final class ToolServer {
     }
 
     public static void tick(ServerPlayer player) {
+        HookLoose.tick(player);
         EnumSet<Tool> owned = OWNED.get(player.getUUID());
         if (owned == null || player.tickCount % RESTORE_INTERVAL != 0) return;
         for (Tool tool : owned) restore(player, tool);
@@ -86,5 +89,6 @@ public final class ToolServer {
     public static void clear() {
         OWNED.clear();
         HookEntity.clearAll();
+        HookLoose.clear();
     }
 }

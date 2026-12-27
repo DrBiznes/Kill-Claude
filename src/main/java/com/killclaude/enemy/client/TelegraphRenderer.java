@@ -3,6 +3,7 @@ package com.killclaude.enemy.client;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.ParcelEntity;
+import com.killclaude.enemy.PatchEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -53,6 +54,11 @@ final class TelegraphRenderer {
                 Vec3 at = parcel.landing();
                 float progress = parcel.progress(partial), left = (1 - progress) * ParcelEntity.FLIGHT_TICKS;
                 drawFan(buffer, poseStack.last(), (float) at.x, (float) at.y, (float) at.z, 0, ParcelEntity.RADIUS, 180, progress, left <= FLASH_TICKS && (int) left % 3 != 0);
+                continue;
+            }
+            if (entity instanceof PatchEntity patch && patch.distanceToSqr(camera) <= MAX_DISTANCE * MAX_DISTANCE) {
+                if (buffer == null) buffer = begin(poseStack, camera, buffers);
+                drawPatch(buffer, poseStack.last(), patch, partial);
                 continue;
             }
             if (!(entity instanceof KcEnemyEntity enemy)) continue;
@@ -115,6 +121,33 @@ final class TelegraphRenderer {
         arc(buffer, pose, x, y + 0.025f, z, middle - half, middle + half, 0, length, 255, 255, 255, 60);
         arc(buffer, pose, x, y + 0.030f, z, middle - half, middle + half, 0, length * progress, 255, 255, 255, 175);
         if (flash) arc(buffer, pose, x, y + 0.035f, z, middle - half, middle + half, 0, length, 255, 255, 255, 255);
+    }
+
+    /** White like any telegraph while it warns. What stays has a look of its own: threads for a web, a glow for embers. */
+    private static void drawPatch(VertexConsumer buffer, PoseStack.Pose pose, PatchEntity patch, float partial) {
+        float x = (float) patch.getX(), y = (float) patch.getY(), z = (float) patch.getZ(), r = patch.radius();
+        if (patch.isWarning()) {
+            float progress = patch.progress(partial), left = (1 - progress) * patch.kind().warning;
+            // An ember is only an outline until it burns: there are many of them.
+            if (patch.kind() == PatchEntity.Kind.EMBER) annulus(buffer, pose, x, y + 0.025f, z, r - 0.07f, r, 255, 255, 255, 200);
+            else drawFan(buffer, pose, x, y, z, 0, r, 180, progress, left <= FLASH_TICKS && (int) left % 3 != 0);
+            return;
+        }
+        // It fades over the last fifth of its time.
+        float strength = Math.min(1, patch.left(partial) * 5);
+        if (patch.kind() == PatchEntity.Kind.WEB) {
+            annulus(buffer, pose, x, y + 0.020f, z, 0, r, 40, 40, 52, (int) (120 * strength));
+            for (int i = 0; i < 8; i++) {
+                float angle = i * Mth.PI / 4;
+                strip(buffer, pose, x, y + 0.028f, z, Mth.cos(angle), Mth.sin(angle), 0, r, 0.035f, 250, 249, 245, (int) (230 * strength));
+            }
+            for (float ring : new float[] {0.35f, 0.65f, 1f}) annulus(buffer, pose, x, y + 0.030f, z, r * ring - 0.06f, r * ring, 250, 249, 245, (int) (230 * strength));
+        } else if (patch.kind() == PatchEntity.Kind.EMBER) {
+            float beat = 0.85f + 0.15f * Mth.sin((patch.tickCount + partial) * 0.5f + patch.getId());
+            annulus(buffer, pose, x, y + 0.020f, z, 0, r, 120, 40, 8, (int) (190 * strength));
+            annulus(buffer, pose, x, y + 0.025f, z, 0, r * 0.75f * beat, 255, 138, 30, (int) (220 * strength));
+            annulus(buffer, pose, x, y + 0.030f, z, 0, r * 0.35f * beat, 255, 220, 140, (int) (235 * strength));
+        }
     }
 
     /** A flat strip along (dx, dz) from distance s0 to s1, {@code half} wide on each side. */

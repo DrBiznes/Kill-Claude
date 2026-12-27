@@ -3,6 +3,7 @@ package com.killclaude.world.hub;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.net.KcNetwork;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -14,6 +15,7 @@ import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.people.Resident;
 import com.killclaude.world.hub.study.Study;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -144,6 +146,7 @@ public final class Hub {
                     .add(Attributes.MOVEMENT_SPEED, 0).build());
         });
         Home.onArrive(Home.Door.HUB, Hub::enter);
+        KcNetwork.onTravel = (payload, player) -> travel(player, payload.place());
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         LandWalk.init(bus);
@@ -253,6 +256,25 @@ public final class Hub {
         player.clearFire();
     }
 
+    /** To one of the places on the map ({@link Site#places}). @return true once they are there */
+    public static boolean travel(ServerPlayer player, int index) {
+        if (!isHub(player.level()) || !player.isAlive()) return false;
+        Site site = Levels.at(player.level().dimension(), player.position());
+        if (site == null || index < 0 || index >= site.places.size()) return false;
+        Site.Place place = site.places.get(index);
+        BlockPos feet = site.standNear(place.way());
+        if (feet == null) return false;
+        Vec3 at = site.world(Vec3.atBottomCenterOf(feet)), look = site.world(place.pos()).subtract(at);
+        float yaw = look.horizontalDistance() < 1 ? player.getYRot() : (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        player.stopRiding();
+        player.teleportTo(player.serverLevel(), at.x, at.y, at.z, Set.of(), yaw, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.4f, 1.3f);
+        return true;
+    }
+
     // ---- Ticking --------------------------------------------------------------------------------
 
     private static void tick(MinecraftServer server) {
@@ -320,6 +342,8 @@ public final class Hub {
         extra.forEach(Entity::discard);
         for (Role role : after ? AFTER : BEFORE) {
             if (here.containsKey(role.id()) || !site.labels.containsKey(role.id())) continue;
+            // On the new land these talk in bubbles.
+            if (layout == HubLayout.LAND && Resident.is(role.id())) continue;
             // Claude himself is never the one who is wrong.
             boolean wrong = !after && role != HOST;
             spawn(level, role.id(), role.id() + (wrong ? "_off" : ""), site.world(site.labels.get(role.id())), layout.yaws().getOrDefault(role.id(), role.yaw()), role.roam(), wrong, role.holds().get());
