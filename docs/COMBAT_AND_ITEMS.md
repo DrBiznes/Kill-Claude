@@ -344,8 +344,7 @@ and later rooms are built around them.
 - Layer 4 and the boss layer assume all three.
 
 **Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
-teleport in the look direction), and the Hookshot (§2.7). They're never required on the main path
-unless the layer gave them.
+teleport in the look direction). They're never required, and no secret counts on them.
 
 Leap is **sprint + jump** (user call 2026-11-30, replacing sneak + jump, which misfired for players
 who sneak to a ledge and then jump). Once you have Leap, every sprint jump off cooldown is a Leap;
@@ -396,14 +395,32 @@ room (all colours) and pushes nearby enemies back. It deals no damage.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
 - An Interrupt also resets timed puzzle hazards.
 
-### 2.7 Tools (found in branches, shared by the party)
+### 2.7 Tools (each belongs to its branch)
 
 Tools are **items** (decided 2026-11-16). A tool is found in the first room of its branch
-(ROOMS §2b). When the party opens that chest, every player gets their own copy.
-Because a party picks two or three branches per layer, which tools a run has is a choice. **A tool is kept for the rest of the run**:
-it opens shortcuts and secrets elsewhere, but no branch may need a tool the party might not have. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
+(ROOMS §2b), and every player gets their own copy. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
 Tool items can't be dropped or traded and are restored if lost, so a tool-gated room can never
 soft-lock.
+
+**A tool stays in its branch** (**Decided**, james, 2026-12-27: "all tools stay in their branches this also gives us more liberty in designing our
+tools"). You hand it back on the way out and get it again if you go back in. Nothing outside the branch may ask for it or have a spot built for it.
+What a run keeps is its moves (§2.5): those open the secrets of the main areas (ROOMS §2a).
+
+- **So a tool may be as strong or as odd as its branch likes.** It has to be fun for four rooms and a boss, and it can't break anything else. The table below
+  is a list of ideas, not a set to complete. A small one is as welcome: a snow shovel that digs the floor out from under enemies, say.
+- **Two branches may share a tool,** but each teaches it from the start. No branch may count on another one having been played.
+
+**What the change takes** (after playtest two, ROADMAP §3; in the playtest build the Hookshot is still kept for the run):
+
+| Where | What changes |
+|---|---|
+| `items/tool/ToolServer` | A tool is owned for a place, not for the run. Each player hands it back on leaving, whatever the way: the exit, a ghost brought out, the finale starting, a disconnect. Let go of the rope first. Coming back in grants it again, if its stand was used |
+| `LineOfSight.take`, `StargazerArena` | They grant for the branch. A short line on the way out says that it stays here |
+| The finale | The Line of Sight round may not need a Hookshot in your hand. Default: you run behind The Tutorial and pull its handle by hand (BOSSES has the fight) |
+| Other bosses' arenas | No hook points as a faster way up |
+| Later branches | No room that combines two branches' tools, and no filter on which tools the party has (ROOMS §3) |
+| *Second Opinion* ("Your tool is used twice"), Legendary passive | Works only inside some branches now, too little for a Legendary. Needs a new effect before it is built |
+| `LevelChecks`, game tests, robot | One test per way out: no tool outside its branch. The robot expects no Hookshot in the finale |
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
@@ -423,8 +440,6 @@ soft-lock.
 - Building is otherwise disabled in runs: the run dimension is adventure mode.
 - **No blocks as cover.** Build surfaces exist only in Construction rooms, never in combat rooms or
   Guardian arenas, so stored blocks can't be placed during a fight.
-
-A branch never needs a tool it doesn't give itself (ROOMS §3).
 
 ### 2.7a Tool Use and physics objects (decided 2026-11-20)
 

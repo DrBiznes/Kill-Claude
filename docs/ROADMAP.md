@@ -57,7 +57,7 @@ played it, no person has.
 
 Only after the playtest, and only on james's word.
 
-1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12, and the Dockhand from 14 if it is ready.
+1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12 (docs only, aimed at PR 16's branch), and the Dockhand from 14 if it is ready.
    PR 14 clashes with it in a few files (`RunSelfTest`, `RunCommands`, `PlaygroundBuilder`), so its thread merges PR 16 into its own branch first.
 2. **Point PR 17 at `main`.** It is aimed at the docs branch.
 3. Build, game tests and one robot run on PR 16.
@@ -97,12 +97,20 @@ james wants larger orchestration and independent development from here. The orde
 2. **Enemies** (**Decided** that we do it, james, 2026-12-27): about fifteen new enemies, each its own design, with tags that let fights swap them freely, and modifiers that fit all of them.
    The plan, the jobs and the Blockbench queue are in [ENEMIES.md](ENEMIES.md). It touches none of the files of step 1, so it may run **beside** it, but never holds it up. It comes before
    the second world, which needs it.
-3. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
+3. **Tools, secrets and chests** (**Decided**, james, 2026-12-27). Three jobs. They may start beside step 1, and are done before the second world, because it is built on them.
+
+   | Job | Brief | Who |
+   |---|---|---|
+   | **Tools stay in their branch** | COMBAT §2.7, "What the change takes" | Small. With whoever has the Line of Sight branch |
+   | **Secrets** reached with Slam, Wall Kick and Leap: the checks first, then six or more spots on The Terraces | ROOMS §2d | One level thread |
+   | **The chest system:** own models, opening, own loot for everyone, medical and weapon chests, dealing the secret ones | [CHESTS.md](CHESTS.md) | One thread for all of it |
+
+4. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
    Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
-4. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
-5. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
-   beside 2 to 4.
+5. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+6. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
+   beside 2 to 5.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
@@ -120,7 +128,12 @@ When a choice is cheap to undo, make it and go on. Bring james a short list of r
 
 ## 5. Waiting for james
 
-Nothing right now. The story and the second world are both settled (2026-12-27). Add a row here, with what we assume meanwhile, when something needs them.
+None of it holds up the playtest. Add a row, with what we assume meanwhile, when something needs them.
+
+| Question | We assume meanwhile |
+|---|---|
+| The mix of the first 18 branches: 10 combat, 5 puzzle, 2 movement, 1 built round a tool (ROOMS §2c) | That mix. It matters when The Sandbox's branches are chosen |
+| May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer
 
