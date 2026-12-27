@@ -226,6 +226,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             irons_artifice_version_range : irons_artifice_version_range,
             sable_version_range    : sable_version_range,
             e4mc_version_range     : e4mc_version_range,
+            diorama_version_range  : diorama_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

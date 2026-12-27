@@ -42,6 +42,14 @@ public final class MapFeed {
     /** The level a photo or a test stands in while there is no run. */
     public static @Nullable Site standIn;
 
+    /** Every player's map starts blank, as it does with each run. */
+    public static void forget() {
+        runs++;
+    }
+
+    /** The playground's switch: the map looks inside wherever there is no level. */
+    public static boolean extraInside;
+
     public static void init() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> SENT.remove(event.getEntity().getUUID()));
@@ -52,6 +60,7 @@ public final class MapFeed {
             SENT.clear();
             last = null;
             standIn = null;
+            extraInside = false;
         });
     }
 
@@ -60,7 +69,7 @@ public final class MapFeed {
         Run run = RunManager.current();
         if (run != last) {
             last = run;
-            if (run != null) runs++;
+            if (run != null) forget();
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             MapViewPayload payload = new MapViewPayload(view(player, run).ordinal(), runs);
@@ -72,6 +81,7 @@ public final class MapFeed {
         if (!CombatZones.isCombatZone(player)) return View.NONE;
         LiveSite live = run == null ? null : run.siteOf(player);
         Site site = live != null ? live.site : standIn;
-        return site != null && site.mapInside(player.position().subtract(Vec3.atLowerCornerOf(site.origin))) ? View.INSIDE : View.OPEN;
+        if (site == null) return extraInside ? View.INSIDE : View.OPEN;
+        return site.mapInside(player.position().subtract(Vec3.atLowerCornerOf(site.origin))) ? View.INSIDE : View.OPEN;
     }
 }

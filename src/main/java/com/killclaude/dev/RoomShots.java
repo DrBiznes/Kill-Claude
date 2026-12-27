@@ -135,11 +135,14 @@ public final class RoomShots {
     public static volatile @Nullable String measuring;
 
     /**
-     * {@code map:<id>[,<id>]}: with the HUD on, a picture at each arrival and in each fight's room, saved under {@code map/<id>/},
+     * {@code map:<id>[/<spot>+<spot>][,<id>]}: with the HUD on, a picture at each arrival and in each fight's room, saved under {@code map/<id>/},
      * then a flight at sprinting speed between them. The client logs what both cost.
      */
     private static void mapScript(MinecraftServer server, String target) {
-        List<String> ids = List.of(target.split(","));
+        // terraces/gate_greenhouse+in,moving_parts: only some of the spots.
+        var only = new java.util.LinkedHashMap<String, List<String>>();
+        for (String part : target.split(",")) only.put(part.split("/")[0], part.contains("/") ? List.of(part.split("/")[1].split("\\+")) : List.of());
+        List<String> ids = List.copyOf(only.keySet());
         ServerLevel level = server.getLevel(KcIds.RUN);
         STEPS.add(new Step(5, player -> {
             player.setGameMode(GameType.SPECTATOR);
@@ -152,12 +155,25 @@ public final class RoomShots {
             for (Site.Fight fight : site.fights) {
                 if (!fight.spawns().isEmpty()) spots.put("fight_" + fight.id(), fight.spawns().getFirst().pos());
             }
-            STEPS.add(new Step(0, player -> com.killclaude.run.MapFeed.standIn = site));
+            if (!only.get(id).isEmpty()) spots.keySet().retainAll(only.get(id));
+            STEPS.add(new Step(0, player -> {
+                com.killclaude.run.MapFeed.standIn = site;
+                com.killclaude.run.HudFeed.extraDifficulty = 1.6;
+                com.killclaude.run.Locator.removeAll("map_shots");
+                site.wools.forEach((wing, at) -> mark(level, "wool_" + wing, com.killclaude.run.Locator.Kind.BRANCH, site.world(Vec3.atCenterOf(at)), 0xF2A0C8));
+                site.arrivals.forEach((name, arrival) -> {
+                    if (name.startsWith("gate_")) mark(level, name, com.killclaude.run.Locator.Kind.BRANCH, site.world(arrival.pos()), 0xF2C84B);
+                });
+                if (!site.monument.isEmpty()) mark(level, "monument", com.killclaude.run.Locator.Kind.MONUMENT, site.world(Vec3.atCenterOf(site.monument.getFirst())), 0xFFFFFF);
+                mark(level, "friend", com.killclaude.run.Locator.Kind.TEAMMATE, site.world(site.arrivals.values().iterator().next().pos().add(9, 0, 4)), 0xFFFFFF);
+            }));
+            int flights = 0;
             boolean first = true;
             Vec3 before = null;
             for (var spot : spots.entrySet()) {
                 Vec3 at = site.world(spot.getValue()).add(0, EYE_HEIGHT, 0);
-                if (before != null && before.distanceTo(at) < 200) {
+                // Two flights tell enough.
+                if (before != null && before.distanceTo(at) < 200 && flights++ < 2) {
                     // 5.6 blocks a second.
                     Vec3 from = before;
                     int ticks = Math.min(200, (int) (from.distanceTo(at) / 0.28));
@@ -179,6 +195,11 @@ public final class RoomShots {
                 first = false;
             }
         }
+    }
+
+    private static void mark(ServerLevel level, String name, com.killclaude.run.Locator.Kind kind, Vec3 at, int colour) {
+        com.killclaude.run.Locator.put("map_shots/" + name, new com.killclaude.run.Locator.Mark(kind, level.dimension(), at, null, null, false,
+                net.minecraft.network.chat.Component.literal(name), colour));
     }
 
     private static void script(MinecraftServer server) {

@@ -56,3 +56,11 @@ A co-op roguelite run by an AI director who is also the villain.
     versionRange="${e4mc_version_range}"
     ordering="AFTER"
     side="CLIENT"
+
+# Client only: the minimap (docs/HUD_AND_UI.md §3). We mix into it, so only the version we tested.
+[[dependencies.${mod_id}]]
+    modId="diorama"
+    type="required"
+    versionRange="${diorama_version_range}"
+    ordering="AFTER"
+    side="CLIENT"

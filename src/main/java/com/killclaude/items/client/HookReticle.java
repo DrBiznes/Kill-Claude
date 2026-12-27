@@ -1,6 +1,7 @@
 package com.killclaude.items.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.ScreenPoint;
 import com.killclaude.items.tool.HookAim;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
@@ -10,10 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
 
 /**
  * The Hookshot's mark (HUD_AND_UI §2). Brackets sit on the thing the hook will take, not on the
@@ -32,17 +30,9 @@ final class HookReticle {
     private static final float SNAP = 0.7f;
     private static final float SNAP_TICKS = 4;
 
-    private static final Matrix4f VIEW = new Matrix4f();
-    private static Vec3 camera = Vec3.ZERO;
     private static float x, y;
     private static float age;
     private static @Nullable Object lockedOn;
-
-    static void capture(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
-        VIEW.set(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
-        camera = event.getCamera().getPosition();
-    }
 
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -53,7 +43,7 @@ final class HookReticle {
         float ticks = Math.min(3, delta.getGameTimeDeltaTicks());
         RenderSystem.enableBlend();
         for (BlockPos pos : HookClient.others) {
-            float[] at = project(g, Vec3.atCenterOf(pos));
+            float[] at = ScreenPoint.of(g, Vec3.atCenterOf(pos));
             if (at != null) sprite(g, DOT, at[0], at[1], DOT_SIZE, 1, 0.85f);
         }
         HookAim.Target target = HookClient.aimed;
@@ -62,7 +52,7 @@ final class HookReticle {
             if (target.entity() != null) {
                 point = target.entity().getPosition(delta.getGameTimeDeltaPartialTick(false)).add(0, target.entity().getBbHeight() / 2, 0);
             }
-            float[] at = project(g, point);
+            float[] at = ScreenPoint.of(g, point);
             if (at != null) {
                 Object key = target.entity() != null ? target.entity() : target.kind() == HookAim.Kind.ANCHOR ? target.pos() : HookAim.Kind.BODY;
                 if (lockedOn == null) {
@@ -82,7 +72,7 @@ final class HookReticle {
         } else {
             lockedOn = null;
             BlockPos far = HookClient.tooFar;
-            float[] at = far == null ? null : project(g, Vec3.atCenterOf(far));
+            float[] at = far == null ? null : ScreenPoint.of(g, Vec3.atCenterOf(far));
             if (at != null) {
                 sprite(g, FAR, at[0], at[1], MARK, 1, 0.9f);
                 String text = Integer.toString((int) Math.round(Vec3.atCenterOf(far).distanceTo(mc.player.getEyePosition())));
@@ -106,12 +96,5 @@ final class HookReticle {
         g.blitSprite(id, 0, 0, size, size);
         g.setColor(1, 1, 1, 1);
         g.pose().popPose();
-    }
-
-    /** Where a point in the world is on the screen, in gui pixels, or null behind the camera or off screen. */
-    private static float @Nullable [] project(GuiGraphics g, Vec3 world) {
-        Vector4f p = new Vector4f((float) (world.x - camera.x), (float) (world.y - camera.y), (float) (world.z - camera.z), 1).mul(VIEW);
-        if (p.w <= 0.05f || Math.abs(p.x) > p.w || Math.abs(p.y) > p.w) return null;
-        return new float[] {(p.x / p.w * 0.5f + 0.5f) * g.guiWidth(), (0.5f - p.y / p.w * 0.5f) * g.guiHeight()};
     }
 }

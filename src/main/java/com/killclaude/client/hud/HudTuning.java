@@ -8,8 +8,8 @@ public final class HudTuning {
     private HudTuning() {}
 
     /** Player colour and warning colour (HUD_AND_UI §1.5). */
-    public static final int TEAL = 0xFF1FE0CC;
-    public static final int RED = 0xFFDC3030;
+    public static final int TEAL = Ui.HEALTH;
+    public static final int RED = Ui.RED;
 
     // ---- Crosshair-adjacent ---------------------------------------------------------------
 
@@ -36,7 +36,7 @@ public final class HudTuning {
     /** Marker centres stay within this many px of the bar's centre. */
     public static final int LOCATOR_HALF_TRACK = 86;
     /** Degrees either side of straight ahead that the bar spans; beyond, markers pin to the end. */
-    public static final float LOCATOR_HALF_ANGLE = 60f;
+    public static final float LOCATOR_HALF_ANGLE = 90f;
     /** Arrow above/below a marker when the target is this steep and at least this many blocks off level. */
     public static final double LOCATOR_VERTICAL_DEGREES = 20;
     public static final double LOCATOR_VERTICAL_MIN_BLOCKS = 3;
@@ -45,4 +45,8 @@ public final class HudTuning {
     public static final double LOCATOR_FAR_BLOCKS = 48;
     public static final float LOCATOR_FAR_SHADE = 0.6f;
     public static final long LOCATOR_DOWNED_BLINK_MS = 250;
+    /** A goal further off than this has a sign over the place itself. */
+    public static final double SIGN_FROM_BLOCKS = 14;
+    /** The sign nearest the crosshair, within this many px of it, also says its name and distance. */
+    public static final double SIGN_NAME_PX = 48;
 }
