@@ -16,10 +16,11 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
-| **20** | A new thread | **Now** |
-| **14** | A new thread | **Now,** the pieces and the plot. The push from weapons once 17 has handed over `KitTargeting` and 1 has started |
-| **H2a, H4** | New threads | **Now,** as soon as PR 47, the hub's land, is in the trunk |
-| **1, 2, 5** | New threads | 0's next pull request is in the trunk: the lists of enemies, bosses and branches, and the split tests and texts |
+| **20** | Build the combat branch generator | Running |
+| **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons once 17 has handed over `KitTargeting` and 1 has started |
+| **H2a** | Build the new hub's main places | Running |
+| **H4** | Build the hub's mail tubes | Running |
+| **1, 2, 5** | New threads | PR 49 is in the trunk: the lists of enemies, bosses and branches, and the split tests and texts |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
 | **19** | A new thread | **0 is done and 15 is connected to the run** |
 | 6 | A new thread | The same, because it changes the files 15 is working in |
@@ -50,6 +51,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
+- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two, once 15 has given back `Run` and `RunManager`; the robot that plays runs, once 17 is done with The Tutorial; Plateau and Campus go, once 15 has moved their ambush.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
@@ -73,6 +75,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants.
 - **Read:** [ENEMIES.md](../ENEMIES.md), all of it. COMBAT §1 on telegraphs.
+- **First, the rest of E1.** The clean-up made the list of enemies (PR 49), but not what uses it: **fights that ask for tags, a layer's cast, and an empty `Modifier` with its hooks** (ENEMIES §2, §3 and §5). Old fights must play as before. Hand it over by itself: 20's sets wait for the tags.
 - **Do:** jobs E2 to E6, on stand-in models. Order: Ping and Pop-up, then Scraper, because layer 1 needs them. Then the ones from layer 2, for The Sandbox. Modifiers after the first six enemies.
 - **First lot:** Ping, Pop-up and Scraper in the enemy lab, one, three, six and a crowd.
 - **Agree with:** 3, the queue. 1, as above. 12, The Sandbox's own three: you give the frame, they are built there. 20, whose sets ask for enemies by tag: a new enemy with the right tags turns up there by itself, so tell 20 which one is ready. 17 and 11, base classes.

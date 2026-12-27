@@ -9,8 +9,8 @@ something, updates it in the same pull request.
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Now:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **When the clean-up's lists are in:** weapons and items, enemies, building blocks | Small lots in the playground, to balance |
+| 1 | **Running:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 2 | **When PR 49, the clean-up's lists, is in:** weapons and items, enemies, building blocks | Small lots in the playground, to balance |
 | 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
@@ -84,7 +84,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    |---|---|---|
    | 1 | Checks run on every pull request, the robot reports tick time, the Plateau and the Campus are deleted | |
    | 2 | The robot, the tests and the game's text split by feature | Weapons and items, building blocks |
-   | 3 | An enemy, a boss, a final boss and a branch are each one entry in a list (ENEMIES job E1, BOSSES §1a) | New enemies, final bosses |
+   | 3 | An enemy, a boss, a final boss and a branch are each one entry in a list (BOSSES §1a). Fights that ask for tags, and casts, go to the enemy thread | New enemies, final bosses |
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 

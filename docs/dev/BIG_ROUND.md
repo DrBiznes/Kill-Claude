@@ -21,8 +21,8 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 | When | Threads | james plays |
 |---|---|---|
 | **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial can be beaten, then his new attacks · maps and waypoints · the finale's water | The Tutorial again, the map in the hub |
-| **Wave 1, now:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub, once its land (PR 47) is in | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
-| **Wave 2, when 0's lists and split tests are in** (its next pull request) | **1. Weapons and items** · **2. New enemies** · 5. Building blocks · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
+| **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub, once its land (PR 47) is in | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
+| **Wave 2, when PR 49 is in,** 0's lists and split tests | **1. Weapons and items** · **2. New enemies** · 5. Building blocks · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
 | **Wave 3, when 0 is done and 15 is connected** | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain · 6. Chests | Layer 1 with what is new in it, recorded |
 | **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
@@ -39,7 +39,7 @@ Packages are under `src/main/java/com/killclaude/`.
 |---|---|---|---|---|
 | 0 | **Clean-up** | The five parts in ROADMAP §3, step 1 | Running | All shared code until it is done, except what 15 and it have agreed on. Others work in new files |
 | 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button. Every passive and accessory names its stacking curve in code (`items/Stacking`), and its card says what more copies do (TIERS §5) | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
-| 2 | **New enemies** | Jobs E2 to E6 of ENEMIES §6, on stand-in models. (E1 is in the clean-up) | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
+| 2 | **New enemies** | The rest of job E1 first: fights that ask for tags, a layer's cast, the modifier's hooks. Then E2 to E6 of ENEMIES §6, on stand-in models | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
 | 3 | **Blockbench,** on james's PC | The queue in ENEMIES §8, one model after another | A brief for each model. Its PC on, Blockbench open | `art/models`, and `geo`, `animations`, `textures` of those models |
 | 4 | **Live AI director** | Jobs D2 to D6 of [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §8, on layer 1 first. Reads the "For the director" part of every other thread's design before it is built | 0, parts 3 to 5 for D4. The rest is under way | `ai/`, `director/Pacer`. Docs: AI_DIRECTOR, DIRECTOR_HARNESS |
 | 5 | **Building blocks** | ROOM_KIT §2e. Short, and early, because 7 to 12 use them | 0, part 2 | A package of its own, its script in `art/blocks` |
