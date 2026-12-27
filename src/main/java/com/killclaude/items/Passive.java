@@ -5,12 +5,13 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.StatSheet.Op;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.spell.SpellItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.item.Rarity;
 
 /**
  * Every item that works by being carried (COMBAT_AND_ITEMS §2.9, §3). {@link ItemServer} counts the
@@ -19,35 +20,44 @@ import net.minecraft.world.item.Rarity;
  */
 public enum Passive {
     // Passives
-    HEADROOM("headroom", Rarity.COMMON, false),
-    LOW_LATENCY("low_latency", Rarity.COMMON, false),
-    AUTOCOMPLETE("autocomplete", Rarity.COMMON, false),
-    STACK_TRACE("stack_trace", Rarity.COMMON, false),
-    WARM_CACHE("warm_cache", Rarity.COMMON, false),
-    LAZY_LOADING("lazy_loading", Rarity.COMMON, false),
-    FINE_TUNE("fine_tune", Rarity.UNCOMMON, false),
-    AIR_GAP("air_gap", Rarity.UNCOMMON, false),
-    GRADIENT_DESCENT("gradient_descent", Rarity.UNCOMMON, false),
-    RETRY("retry", Rarity.UNCOMMON, false),
-    ZERO_SHOT("zero_shot", Rarity.RARE, false),
+    HEADROOM("headroom", Tier.COMMON, false),
+    LOW_LATENCY("low_latency", Tier.COMMON, false),
+    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, false),
+    STACK_TRACE("stack_trace", Tier.COMMON, false),
+    WARM_CACHE("warm_cache", Tier.COMMON, false),
+    LAZY_LOADING("lazy_loading", Tier.COMMON, false),
+    FINE_TUNE("fine_tune", Tier.UNCOMMON, false),
+    AIR_GAP("air_gap", Tier.UNCOMMON, false),
+    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false),
+    RETRY("retry", Tier.COMMON, false),
+    ZERO_SHOT("zero_shot", Tier.RARE, false),
     /** Works on the player's own client: {@code combat/Momentum}. */
-    TAIL_CALL("tail_call", Rarity.RARE, false),
+    TAIL_CALL("tail_call", Tier.RARE, false),
     // Accessories
-    CHECKSUM_RING("checksum_ring", Rarity.COMMON, true),
-    RATE_LIMIT_BRACELET("rate_limit_bracelet", Rarity.COMMON, true),
-    HEARTBEAT_PENDANT("heartbeat_pendant", Rarity.UNCOMMON, true);
+    CHECKSUM_RING("checksum_ring", Tier.COMMON, true),
+    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true),
+    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true);
 
     public final String id;
-    public final Rarity rarity;
+    public final Tier tier;
     public final boolean accessory;
     /** StatSheet and attribute modifier source, and the attack id of the item's own damage. */
     public final ResourceLocation source;
 
-    Passive(String id, Rarity rarity, boolean accessory) {
+    Passive(String id, Tier tier, boolean accessory) {
         this.id = id;
-        this.rarity = rarity;
+        this.tier = tier;
         this.accessory = accessory;
         this.source = KcIds.id("item/" + id);
+    }
+
+    /** Whether it does anything for what this player carries: some only help a gun or a wand (docs/TIERS.md §3). */
+    boolean useful(ServerPlayer player) {
+        return switch (this) {
+            case LAZY_LOADING, RETRY -> player.getInventory().contains(GunKit::isGun);
+            case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
+            default -> true;
+        };
     }
 
     /** How many full-strength copies {@code count} copies are worth. */

@@ -4,7 +4,6 @@ import com.killclaude.KillClaude;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -20,7 +19,7 @@ public final class PhysicsModule {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(KillClaude.MODID);
 
     public static final DeferredItem<ToolUseItem> TOOL_USE = ITEMS.register("tool_use",
-            () -> new ToolUseItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+            () -> new ToolUseItem(new Item.Properties().stacksTo(1)));
 
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);

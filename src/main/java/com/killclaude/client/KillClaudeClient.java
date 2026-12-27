@@ -27,6 +27,7 @@ public final class KillClaudeClient {
 
         KitClient.init(modBus);
         GunClient.init();
+        com.killclaude.items.client.TierTooltip.init();
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         EnemyClient.init(modBus);

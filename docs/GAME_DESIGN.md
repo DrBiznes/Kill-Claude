@@ -148,7 +148,7 @@ real legal check comes before any public release. Until then:
 
 ## 3. Core systems
 
-Numbers for money, chests and difficulty are in `LOOT.md`, which arrives with the loot work.
+Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 
 - **Difficulty rises in steps** (**Decided**, james, 2026-12-27). Each finished branch and each finished layer makes enemies tougher. On top of that a slow clock
   runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come

@@ -14,7 +14,6 @@ import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
-import com.killclaude.combat.gun.GunBuilds.Tier;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.gun.OwnModifiers;
@@ -23,7 +22,12 @@ import com.killclaude.combat.gun.Signatures;
 import com.killclaude.combat.loot.RerollShrine;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponLootModule;
+import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
+import com.killclaude.items.Tier;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -226,6 +230,60 @@ public final class WeaponGameTests {
         });
     }
 
+    private static void checkShares(GameTestHelper helper, String what, Map<Tier, Integer> counts, int rolls, double[] odds) {
+        for (Tier tier : Tier.values()) {
+            double share = 100.0 * counts.getOrDefault(tier, 0) / rolls;
+            check(helper, Math.abs(share - odds[tier.ordinal()]) < 3, what + ": " + tier + " came up " + share + "%, not " + odds[tier.ordinal()]);
+        }
+    }
+
+    /** Passives and accessories roll their tier first, everything that drops has the tier it should, and nobody is offered what they can't use. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void carriedLootRolls(GameTestHelper helper) {
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY}) {
+            for (int grade = 1; grade <= 3; grade++) {
+                Map<Tier, Integer> counts = new EnumMap<>(Tier.class);
+                for (int i = 0; i < 4000; i++) {
+                    ItemStack stack = LootRolls.one(null, kind, grade, i);
+                    Tier tier = ItemTiers.of(stack);
+                    check(helper, tier != null, stack + " has no tier");
+                    counts.merge(tier, 1, Integer::sum);
+                }
+                KillClaude.LOGGER.info("[loot] {} grade {}: {}", kind, grade, counts);
+                checkShares(helper, kind + ", grade " + grade, counts, 4000, LootOdds.CARRIED.odds(grade, LootRolls.held(kind)));
+            }
+        }
+        // More Commons must not make a Rare rarer.
+        check(helper, LootOdds.CARRIED.odds(1, new int[] {6, 4, 1, 0})[2] == LootOdds.CARRIED.odds(1, new int[] {60, 4, 1, 0})[2], "a longer list of Commons changed the Rares");
+
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        for (int i = 0; i < 1000; i++) {
+            for (ItemStack stack : LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 1, i)) {
+                check(helper, ItemTiers.of(stack) != Tier.COMMON, "a golden chest gave " + stack);
+            }
+            ItemStack passive = LootRolls.one(player, LootRolls.Kind.ITEM, 1, i);
+            check(helper, !passive.is(ItemModule.item(Passive.RETRY)) && !passive.is(ItemModule.item(Passive.WARM_CACHE)), "offered " + passive + " to someone with no gun or wand");
+            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.CONSUMABLE, LootRolls.Kind.HEALING, LootRolls.Kind.HEART, LootRolls.Kind.FOOD, LootRolls.Kind.AMMO}) {
+                ItemStack stack = LootRolls.one(player, kind, 1 + i % 3, i);
+                check(helper, ItemTiers.of(stack) == null, stack + " should have no tier");
+            }
+        }
+
+        int before = weaponChests(player);
+        for (String gun : new String[] {"token_stream", "hot_path", "full_stop", "edge_case"}) player.getInventory().add(GunBuilds.create(gun));
+        int after = weaponChests(player);
+        check(helper, before > 380 && before < 520 && after > 90 && after < 210, "weapons in 1000 small chests: " + before + ", with four carried " + after);
+        leave(player);
+        helper.succeed();
+    }
+
+    private static int weaponChests(ServerPlayer player) {
+        int weapons = 0;
+        for (int i = 0; i < 1000; i++) if (WeaponLoot.isWeapon(LootRolls.roll(player, LootRolls.Source.SMALL_CHEST, 1, i).get(0))) weapons++;
+        return weapons;
+    }
+
     /** Rarity follows the tier table, everything can drop, nothing you carry is offered, and chests give guns with bullets. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
@@ -240,10 +298,10 @@ public final class WeaponGameTests {
                 counts.merge(entry.tier(), 1, Integer::sum);
                 kinds.merge(entry.kind(), 1, Integer::sum);
                 seen.add(entry.id());
-                seen.add(WeaponLoot.pick(null, tier, random, WeaponLoot.SUPPLIES).id());
             }
             KillClaude.LOGGER.info("[weapons] loot tier {}: {} {}", tier, counts, kinds);
-            if (tier == 3) check(helper, !counts.containsKey(Tier.COMMON), "a Common weapon at loot tier 3");
+            checkShares(helper, "weapons, grade " + tier, counts, 4000, LootOdds.WEAPON.odds(tier, new int[] {3, 3, 3, 3}));
+            if (tier == 3) check(helper, counts.keySet().stream().allMatch(t -> t.ordinal() >= Tier.RARE.ordinal()), "golden odds gave " + counts);
         }
         for (WeaponLoot.Entry entry : WeaponLoot.all()) {
             check(helper, !entry.stack().get().isEmpty(), entry.id() + " makes no stack");
@@ -261,7 +319,7 @@ public final class WeaponGameTests {
             check(helper, shrine.size() == 1 && GunBuilds.isBuild(shrine.get(0)), "shrine source gave " + shrine);
             List<ItemStack> chest = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, i);
             check(helper, !chest.isEmpty(), "empty big chest");
-            Tier found = WeaponLoot.tierOf(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
+            Tier found = ItemTiers.of(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
             check(helper, found.ordinal() >= Tier.RARE.ordinal(), "the first chest gave a " + found);
             if (GunKit.isGun(chest.get(0))) {
                 check(helper, chest.get(1).is(GunKit.bullets(1).get(0).getItem()), "a gun without bullets: " + chest);

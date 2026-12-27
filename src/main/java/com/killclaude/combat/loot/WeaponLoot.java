@@ -2,12 +2,15 @@ package com.killclaude.combat.loot;
 
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
-import com.killclaude.combat.gun.GunBuilds.Tier;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
+import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -20,37 +23,32 @@ import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The pool: every weapon, gun and spell item that can drop, and how one is rolled (arsenal §12). An item's
- * loot tier is its own rarity, so the colour of its name always tells the truth. A roll picks the
- * rarity first (by loot tier), then the kind, then the item, so a long list of one kind doesn't crowd out another.
+ * The pool: every weapon, gun and spell item that can drop, and how one is rolled (docs/TIERS.md §3). A roll picks
+ * the tier first ({@link LootOdds}), then the kind, then the item, so a long list of one kind doesn't crowd out another.
  */
 public final class WeaponLoot {
     private WeaponLoot() {}
 
     /** What an entry is, and how often that kind is rolled relative to the others. */
     public enum Kind {
-        GUN(45, true, true), MELEE_THROWN(12, true, true), WAND(30, true, true), SUMMON(8, true, true),
-        BOOK(13, false, true), SCROLL(60, false, false), GRENADE(40, false, false);
+        GUN(45, true), MELEE_THROWN(12, true), WAND(30, true), SUMMON(8, true), BOOK(13, false);
 
         final double weight;
         /** Something you fight with all the time, as opposed to one you use up or save. */
         final boolean weapon;
-        /** One is enough: never offered to someone who carries it. */
-        final boolean unique;
 
-        Kind(double weight, boolean weapon, boolean unique) {
+        Kind(double weight, boolean weapon) {
             this.weight = weight;
             this.weapon = weapon;
-            this.unique = unique;
         }
     }
 
     public static final Set<Kind> WEAPONS = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON, Kind.BOOK);
-    public static final Set<Kind> SUPPLIES = Set.of(Kind.SCROLL, Kind.GRENADE);
 
     public record Entry(String id, Kind kind, Tier tier, Supplier<ItemStack> stack) {}
 
@@ -69,54 +67,73 @@ public final class WeaponLoot {
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.FROST_WAND.get()));
 
-        // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON), and the Rate Limiter grenade.
+        // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
 
         add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
         add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
 
-        add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_PULSE.get(), 3));
-        add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 1));
-        add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_BLINK.get(), 3));
-
-        add(out, Kind.GRENADE, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 4));
         entries = List.copyOf(out);
         return entries;
     }
 
     private static void add(List<Entry> out, Kind kind, Supplier<ItemStack> stack) {
         ItemStack sample = stack.get();
-        out.add(new Entry(BuiltInRegistries.ITEM.getKey(sample.getItem()).getPath(), kind, tierOf(sample), stack));
+        out.add(new Entry(BuiltInRegistries.ITEM.getKey(sample.getItem()).getPath(), kind, java.util.Objects.requireNonNull(ItemTiers.byRarity(sample.getRarity()), "tier"), stack));
     }
 
-    /** The tier an item shows by its name colour. */
-    public static Tier tierOf(ItemStack stack) {
-        for (Tier tier : Tier.values()) {
-            if (tier.vanilla == stack.getRarity()) return tier;
+    private static @Nullable Set<String> ids;
+
+    /** Any gun, or a weapon or spell item of the pool. */
+    public static synchronized boolean isWeapon(ItemStack stack) {
+        if (ids == null) ids = all().stream().map(Entry::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
+        return !stack.isEmpty() && (GunKit.isGun(stack) || ids.contains(idOf(stack)));
+    }
+
+    /** How many weapons someone carries. Books don't count: they can't carry a fight. */
+    public static int carried(Player player) {
+        int weapons = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (isWeapon(stack) && !(stack.getItem() instanceof SpellItems.SpellbookItem)) weapons++;
         }
-        return Tier.COMMON;
+        return weapons;
+    }
+
+    /** How many weapons each tier has, by its ordinal. */
+    static int[] held() {
+        int[] held = new int[Tier.values().length];
+        for (Entry entry : all()) held[entry.tier().ordinal()]++;
+        return held;
     }
 
     // --- Rolling --------------------------------------------------------------------------------------
 
     /**
-     * Fills {@link LootRolls}' WEAPON and CONSUMABLE kinds. One entry per loot tier rather than one per
-     * item, because the rarity odds change with the tier; {@link #pick} chooses the item. The shrine
-     * source only ever gives guns.
+     * Fills {@link LootRolls}' WEAPON and CONSUMABLE kinds. Weapons are one entry per grade rather than one per
+     * item, because {@link #pick} chooses the item. The shrine source only ever gives guns. Supplies have no tier:
+     * a better grade gives more of them.
      */
     static void register() {
         Set<LootRolls.Source> chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST));
-        for (int tier = LootRolls.MIN_TIER; tier <= LootRolls.MAX_TIER; tier++) {
-            entry("weapons", LootRolls.Kind.WEAPON, tier, chests, WEAPONS);
-            entry("supplies", LootRolls.Kind.CONSUMABLE, tier, chests, SUPPLIES);
-            entry("guns", LootRolls.Kind.WEAPON, tier, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN));
+        for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
+            entry("weapons", grade, chests, WEAPONS);
+            entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN));
+            supply("scroll_of_pulse", grade, 30, SpellModule.SCROLL_OF_PULSE, 2 + grade);
+            supply("scroll_of_interrupt", grade, 21, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
+            supply("scroll_of_blink", grade, 21, SpellModule.SCROLL_OF_BLINK, 2 + grade);
+            supply("hard_reset", grade, 28, ThrownModule.HARD_RESET, 3 + grade);
         }
-        LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_TIER, LootRolls.MAX_TIER, 1.0,
-                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, roll(LootTuning.FIRST_FIND_WEIGHTS, random), random, WEAPONS).stack().get(), false));
+        LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
+                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));
     }
 
-    private static void entry(String id, LootRolls.Kind kind, int tier, Set<LootRolls.Source> sources, Set<Kind> kinds) {
-        LootRolls.register(new LootRolls.Entry("weapons/" + id + tier, kind, tier, tier, 1.0, sources,
-                (player, random) -> pick(player, tier, random, kinds).stack().get(), false));
+    private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds) {
+        LootRolls.register(new LootRolls.Entry("weapons/" + id + grade, LootRolls.Kind.WEAPON, grade, grade, 1.0, sources,
+                (player, random) -> pick(player, grade, random, kinds).stack().get(), false));
+    }
+
+    private static void supply(String id, int grade, double weight, Supplier<? extends Item> item, int count) {
+        LootRolls.register("supply/" + id + grade, LootRolls.Kind.CONSUMABLE, grade, grade, weight, () -> new ItemStack(item.get(), count));
     }
 
     /** The bullets that come with a looted gun. */
@@ -128,34 +145,30 @@ public final class WeaponLoot {
     /**
      * One item of these kinds.
      *
-     * @param player   who it is for (never a weapon or book they already carry, unless nothing else fits), or null for anyone
-     * @param lootTier 1 to 3
+     * @param player who it is for (never a weapon or book they already carry, unless nothing else fits), or null for anyone
+     * @param grade  1 to 3
      */
-    public static Entry pick(@Nullable Player player, int lootTier, RandomSource random, Set<Kind> kinds) {
-        return pick(player, pickTier(lootTier, random), random, kinds);
+    public static Entry pick(@Nullable Player player, int grade, RandomSource random, Set<Kind> kinds) {
+        return pick(player, LootOdds.WEAPON.roll(grade, held(), random), random, kinds);
     }
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
         Set<String> carried = new HashSet<>();
-        int weapons = 0;
         if (player != null) {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack stack = player.getInventory().getItem(i);
-                if (stack.isEmpty()) continue;
-                String id = idOf(stack);
-                carried.add(id);
-                if (GunKit.isGun(stack) || all().stream().anyMatch(e -> e.kind().weapon && e.id().equals(id))) weapons++;
+                if (!stack.isEmpty()) carried.add(idOf(stack));
             }
         }
-        boolean books = player == null || weapons > LootTuning.FEW_WEAPONS;
-        // A tier with nothing left to offer passes to the one above, then to the ones below: a small pool should never punish a roll.
+        boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
+        // Someone who has all of a tier gets the one above, or else one below: finding much should never punish a roll.
         Tier[] tiers = Tier.values();
         List<Tier> order = new ArrayList<>();
         for (int t = rolled.ordinal(); t < tiers.length; t++) order.add(tiers[t]);
         for (int t = rolled.ordinal() - 1; t >= 0; t--) order.add(tiers[t]);
         for (Tier tier : order) {
             Entry entry = draw(random, e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK)
-                    && (!e.kind().unique || !carried.contains(e.id())));
+                    && !carried.contains(e.id()));
             if (entry != null) return entry;
         }
         // Someone who owns everything: repeats are fine.
@@ -187,21 +200,6 @@ public final class WeaponLoot {
         return build != null ? build : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
 
-    static Tier pickTier(int lootTier, RandomSource random) {
-        return roll(LootTuning.RARITY_WEIGHTS[Math.clamp(lootTier, 1, LootTuning.RARITY_WEIGHTS.length) - 1], random);
-    }
-
-    private static Tier roll(int[] weights, RandomSource random) {
-        int total = 0;
-        for (int w : weights) total += w;
-        int at = random.nextInt(total);
-        for (Tier tier : Tier.values()) {
-            at -= weights[tier.ordinal()];
-            if (at < 0) return tier;
-        }
-        return Tier.COMMON;
-    }
-
     // --- Reroll Shrine --------------------------------------------------------------------------------
 
     /** The shrine takes any gun that isn't a starting weapon. */
@@ -212,7 +210,7 @@ public final class WeaponLoot {
     /** A different gun, of the same tier or one higher (COMBAT §2.2a). */
     public static GunBuild reroll(ItemStack offered, int layer, RandomSource random) {
         double[] chances = LootTuning.REROLL_UPGRADE_CHANCE;
-        Tier tier = tierOf(offered);
+        Tier tier = java.util.Objects.requireNonNullElse(ItemTiers.of(offered), Tier.COMMON);
         Tier[] tiers = Tier.values();
         if (tier.ordinal() + 1 < tiers.length && random.nextDouble() < chances[Math.clamp(layer, 1, chances.length) - 1]) {
             tier = tiers[tier.ordinal() + 1];

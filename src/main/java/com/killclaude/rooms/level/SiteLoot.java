@@ -4,6 +4,8 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
@@ -31,7 +33,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /**
  * The money side of a {@link LiveSite} (docs/LOOT.md): chests that cost Tokens, combat and mountain shrines, and
@@ -105,23 +106,18 @@ public final class SiteLoot {
         return out;
     }
 
-    /** What the shop sells this run, one tier better than the layer's small chests. */
-    public static Map<BlockPos, Offer> stock(ServerLevel level, Site site, long seed) {
+    /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
+    public static Map<BlockPos, Offer> stock(Site site, long seed) {
         Map<BlockPos, Offer> out = new LinkedHashMap<>();
-        // Nobody in particular: the shelves must not depend on what one player carries.
-        ServerPlayer nobody = FakePlayerFactory.getMinecraft(level);
         for (Site.Goods goods : site.goods) {
             if (goods.meal() != null) {
                 out.put(goods.pos(), new Offer(goods, goods.meal().stack(), goods.meal().price));
                 continue;
             }
-            ItemStack stack = LootRolls.one(nobody, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            // Nobody in particular: the shelves must not depend on what one player carries.
+            ItemStack stack = LootRolls.one(null, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
             if (stack.isEmpty()) continue;
-            int price = switch (goods.kind()) {
-                case WEAPON -> Economy.SHOP_WEAPON;
-                case ITEM -> Economy.SHOP_ITEM;
-                default -> Economy.SHOP_OTHER;
-            };
+            int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack));
             out.put(goods.pos(), new Offer(goods, stack, price));
         }
         return out;
@@ -153,12 +149,14 @@ public final class SiteLoot {
             place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
             supplies.put(supply.pos(), supply);
         }
-        offers = stock(live.level, live.site, live.run.seed());
+        offers = stock(live.site, live.run.seed());
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
             int count = offer.stack().getCount();
-            Component name = count == 1 ? offer.stack().getHoverName() : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
+            Tier tier = ItemTiers.of(offer.stack());
+            // The label has one colour, so the name brings its own.
+            Component name = count == 1 ? tier == null ? offer.stack().getHoverName() : offer.stack().getHoverName().copy().withColor(tier.color) : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
             sign(pos, Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
         });
     }
