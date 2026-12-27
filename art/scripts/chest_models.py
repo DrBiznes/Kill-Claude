@@ -157,7 +157,8 @@ def medical():
     return [Bone('root',None,Z),
      Bone('body','root',Z,[Cube((-9,0,-7),(18,3,14),'iron',{f:p for f in FACES})]),
      Bone('liquid','body',(0,3.1,0),[Cube((-6,3.1,-4),(12,18,8),'liquid',{f:bubbles for f in SIDES})]),bub(1,-3,-1),bub(2,3,1),bub(3,1,-2),
-     Bone('light','body',(0,12,4.4),[Cube((-6,4,4.4),(12,17,0),'white',None,['north'])]),Bone('items','body',(0,8,0)),
+     # Green, or the white heart would be lost before it.
+     Bone('light','body',(0,12,4.4),[Cube((-6,4,4.4),(12,17,0),'white',{'north':fill(LIQD)},['north'])]),Bone('items','body',(0,8,0)),
      Bone('glass','root',(0,3,0),[Cube((-7,3,-5),(14,19,10),'glass',{**{f:pane for f in SIDES},'up':fill(CLEAR),'down':fill(CLEAR)})]),
      # Ten by eight, in steps like the hearts of the health bar, and it is the lock.
      Bone('lock','glass',(0,13,-5),[Cube((x,y,-6),(w,k,1),'heart') for x,y,w,k in((-4,17,2,1),(2,17,2,1),(-5,15,4,2),(1,15,4,2),(-5,13,10,2),(-4,12,8,1),(-3,11,6,1),(-2,10,4,1),(-1,9,2,1))]),

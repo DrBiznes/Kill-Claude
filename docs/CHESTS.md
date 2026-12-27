@@ -79,66 +79,46 @@ Price, kind and tier odds stay.
 
 ## 5. The models
 
-GeckoLib Animated Model, **Block** type, made in Blockbench. **The seven below are the first set, and they get replaced** (§5a). Until then code draws them larger: `ChestKind.scale`, 1.75 for small, weapon, medical and large, 1.4 for golden, 1.2 for supply.
+GeckoLib Animated Model, **Block** type. This is the second set, after james found the first boring, too small and not enough like Minecraft.
+**One family, built like Minecraft's own chest:** a box with a lid of about a third of its height, a dark frame of one pixel round every face, planks or plates inside it, a lock in the middle of the front.
 
-| # | Model | Id | Size, px (w × h × d) | How it looks | How it opens |
-|---|---|---|---|---|---|
-| 1 | Small | `chest_small` | 11 × 9 × 9 | A cream parcel box of thin birch, terracotta corners, a round latch | The lid flips up with a pop |
-| 2 | Large | `chest_large` | 16 × 13 × 13 | A long trunk of dark wood with teal straps and two latches | Latches one, two, then the lid swings heavily |
-| 3 | Golden | `chest_golden` | 14 × 20 × 14 | A round-topped casket in warm gold on four feet, a glowing seam | It rises off its feet, the seam runs round, and it opens like petals |
-| 4 | Weapon | `chest_weapon` | 16 × 7 × 10 | A long flat case, red felt inside | Falls open towards you, with a rack lifting out |
-| 5 | Medical | `chest_medical` | 12 × 16 × 8 | A white cabinet with a green heart and rounded edges. Not a red cross: that sign is protected | Two doors, then a tray slides out |
-| 6 | Supply | `chest_supply` | 13 × 10 × 13 | A plain open-slatted crate with a rope handle | The top slides aside. Quick, for the middle of a fight |
-| 7 | Big chest | `chest_big` | 44 × 34 × 30 | Stone and terracotta, the monument's shapes, a wool-shaped lock | The lock turns, chains drop, the lid grinds back, light fills the clearing |
+| Model | Id | Size, px (w × h × d) | How it looks | How it opens |
+|---|---|---|---|---|
+| Small | `chest_small` | 20 × 17 × 17 | Birch planks, terracotta frame, a round copper lock | The lock drops off, the lid flies past its stop and swings back |
+| Medical | `chest_medical` | 18 × 26 × 14 | A glass tank in an iron frame, half full of glowing green that bubbles, a big white heart that beats on its front. Not a red cross: that sign is protected | The green rises to the top, the frame's halves tip apart, the glass slides down and the green falls into a puddle |
+| Large | `chest_large` | 28 × 24 × 24 | Dark oak, teal copper frame, two bolts held by a heavy lock | The knob turns a quarter, the bolts slide apart, the lid goes up slowly, then all at once |
+| Weapon | `chest_weapon` | 30 × 14 × 18 | A long case of dark oak and iron bands, crossed swords on the lid, red wool inside | Two locks snap one after the other, the lid slams back, a rack rises |
+| Golden | `chest_golden` | 24 × 28 × 24 | Gold on four feet, a lid in two halves, a lit diamond as its lock | It lifts off its feet, turns once, the halves fly apart and stay beside it like wings, and it lands |
+| Supply | `chest_supply` | 16 × 12 × 16 | A crate of light boards with dark gaps and an iron clasp. Parcels inside | The top slides aside |
+| Big chest | `chest_big` | 44 × 34 × 30 | Stone and terracotta, the monument's shapes, a wool-shaped lock | The lock turns, chains drop, the lid grinds back |
 
-- **Told apart from 25 blocks** by outline alone, and by colour second. The two colours that mean danger, orange and purple shots, are not used for glow.
+- **Told apart from 25 blocks** by outline and by colour. The two colours that mean danger, orange and purple shots, are not used for glow.
 - **The same in every world,** so you know a chest when you see one. The world is in what stands round it.
-- **Same bones everywhere:** `root`, `body`, `lid` (golden: `petal_1` to `petal_4`; medical: `door_left`, `door_right`), `light`, `items` (where they rise from).
+- **Same bones everywhere:** `root`, `body`, `lid` (golden: `petal_1` and `petal_2`; medical: `door_left`, `door_right`), `lock`, `light`, `items` (where they rise from), `note`.
 - **Same animations everywhere:**
 
 | Animation | Length | Plays | |
 |---|---|---|---|
-| `idle` | 3 s | loop | Almost still. Golden breathes light |
+| `idle` | 3 s | loop | Almost still. The tank bubbles, the diamond breathes |
 | `near` | 0.4 s | hold | The lid stirs as you come close |
 | `refuse` | 0.4 s | once | Rattles, too few Tokens |
-| `open` | 0.6 s, golden 1.0, big 2.5 | once | A key at the moment items may rise, named `reveal` |
+| `strain` | 0.4 s | hold | The locks tremble harder and harder, the lid knocks, light through the cracks. While the Tokens fly in |
+| `open` | 0.6 s, supply 0.3, golden 1.0, big 2.5 | once | A key at the moment items may rise, named `reveal` |
 | `opened` | 2 s | loop | Open, with something still inside |
 | `empty` | 0.5 s | hold | Light out, lid half down. Reads as done from far off |
 
 **What code has to know**
 - **`note`** is the director's paper, on every model. Code hides the bone unless there is a note.
-- **`light`** is a white sheet that glows, for the crack under the lid. Once a chest is open code hides it and draws a glow that rises out of it instead (not in the medical chest, whose sheet stands upright). It is on from `near` on and goes out in `empty`; the big chest's comes on 1.15 s into `open`.
-- **`items`** is an empty bone at the place where things rise from. In the medical chest it sits on the tray and comes out with it.
-- **`reveal`** is a custom instruction key in `open`. The file says `reveal;` with a semicolon, so accept both. Its times: small and supply 0.2 s, weapon 0.3, medical 0.35, large 0.4, golden 0.75, big 1.9.
-- `open` and `refuse` start from the end of `near`. Every animation sets every moving bone, so any can follow any other; only `root` is moved by `refuse` and `open` alone, and both end at rest.
-- **How far an open one sticks out:** golden about 10 px on each side, weapon 10 px to the front, medical 5 px to the front, supply 8 px to its left. The big one's lock lands 11 px in front of it and its lid leans 15 px over the back.
-- The big chest's lock is a block of plain wool, a bone of its own (`lock`).
+- **`light`** is a white sheet that glows, for the crack under the lid (in the medical chest a green one behind the heart). Once a chest is open code hides it and draws a glow that rises out of it instead. It is on from `near` on and goes out in `empty`; the big chest's comes on 1.15 s into `open`.
+- **`reveal`** is a custom instruction key in `open`. The file says `reveal;` with a semicolon, so accept both. Its times: small and supply 0.2 s, weapon 0.3, medical 0.35, large 0.4, golden 0.75, big 1.9. They stand in `ChestKind` too.
+- `strain` and `refuse` start from the end of `near`, `open` from the end of `strain`, which is the same pose except in the medical chest: there the tank is full by then. Every animation sets every moving bone, so any can follow any other.
+- **Nothing that opens stands between the player and what comes up.** Lids go back or to the sides.
+- **How far an open one sticks out:** golden 11 px on each side, medical 10, large 4 (its bolts), supply 10 px to its left, small 7 px to the front (its lock on the ground). Lids lean over the back: small 10 px, weapon 9, large 13. The big one's lock lands 11 px in front of it and its lid leans 15 px over the back.
+- The golden chest turns from -360 to 0 degrees in `open`, so it needs a change without a transition into it, as now.
 
-All seven come from `art/scripts/chest_models.py`.
+All seven come from `art/scripts/chest_models.py`, geometry and animations included: it writes the same files Blockbench would, checked against Blockbench's own export of the first set.
 
 Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textures/block/<id>.png` and `<id>_glowmask.png`, source in `art/models/<id>.bbmodel`.
-
-## 5a. The second set of models: the brief
-
-**For the Blockbench queue, not begun.** james: closer to Minecraft's own style, bigger, cooler, and another medical chest.
-
-**One family, built like Minecraft's own chest:** a box with a lid that is a third of its height, a dark frame of one pixel round every face, planks or plates inside the frame, a lock in the middle of the front.
-Someone who knows Minecraft must read "chest" at once, and then see what is different. Flat faces with 16 pixels to the block and few shades each; no thin sheets, no slopes, no small parts that only make noise.
-
-| Model | Size, px (w × h × d) | How it looks | How it opens (0.6 s, golden 1.0) |
-|---|---|---|---|
-| Small | 20 × 17 × 17 | Minecraft's chest a size up: birch planks, terracotta frame, a round copper lock | The lock drops off, the lid flies up past its stop and swings back |
-| **Medical** | 18 × 26 × 14 | **No cabinet any more.** A glass tank in an iron frame, half full of green, slowly bubbling, a big white heart lit from behind on its front. Not a red cross | The liquid rises to the top, the frame's two halves fold away, the glass slides down |
-| Large | 28 × 24 × 24 | A double chest's weight: dark oak, teal copper frame, a heavy lock with a ring | The ring turns a quarter, the frame's bars slide apart, the lid goes up slowly, then all at once |
-| Weapon | 30 × 14 × 18 | A long case of dark oak and iron bands, two locks, red wool inside | Both locks snap one after the other, the lid slams back and a rack rises out of it |
-| Golden | 24 × 28 × 24 | Gold blocks on four feet, a lid in two halves, a lit gem as its lock | It lifts off its feet, turns once round itself, the halves fly apart and it lands |
-| Supply | 16 × 12 × 16 | The crate as it is, in the family's frame | The top slides aside, 0.3 s |
-| Big | as it is | Only its textures in the same hand | as it is |
-
-- **Bones and animations keep their names and meaning** (§5), so in code only the sizes in `ChestKind` change, with `scale` back to 1. New: a bone `lock`, and `strain` (0.4 s, once: locks tremble, light through the cracks), for the time the Tokens fly in.
-- **Nothing that opens may stand between the player and what comes up.** In the first set the golden chest's front petal does, so its items have to go above it.
-- **Colours of the glow:** small ivory, weapon red, medical green, large teal, golden gold. Orange and purple are shots.
-- **Check it** on the playground's CHESTS board from 25 blocks, and with `runRunSelfTest`, which photographs each kind in a level from close by and from 25 blocks.
 
 ## 6. Trying it
 

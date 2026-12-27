@@ -74,8 +74,8 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
     public void preRender(PoseStack pose, ChestBlockEntity chest, BakedGeoModel model, MultiBufferSource buffers, @Nullable VertexConsumer buffer, boolean again, float partial, int light,
             int overlay, int colour) {
         ChestView view = ChestViews.at(chest.getBlockPos());
-        // Inside a crack it is a sheet, over an open chest it is real light (see broken). The medical chest's stands upright behind its doors.
-        model.getBone("light").ifPresent(bone -> bone.setHidden(view != null && chest.kind() != ChestKind.MEDICAL && lit(view, ChestViews.now()) > 0));
+        // Inside a crack it is a sheet, over an open chest it is real light (see broken).
+        model.getBone("light").ifPresent(bone -> bone.setHidden(view != null && lit(view, ChestViews.now()) > 0));
         model.getBone("note").ifPresent(bone -> bone.setHidden(view == null || view.note == null || view.open));
         super.preRender(pose, chest, model, buffers, buffer, again, partial, light, overlay, colour);
     }
@@ -107,7 +107,6 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         if (view != null) strain(pose, view, now);
-        pose.scale(chest.kind().scale, chest.kind().scale, chest.kind().scale);
         pose.translate(-0.5, 0, -0.5);
         super.render(chest, partial, pose, buffers, light, overlay);
         pose.popPose();
@@ -173,7 +172,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         float lit = lit(view, now);
         ChestKind kind = view.kind;
         int tier = view.open ? view.tier : view.friendTier, colour = tier < 0 ? kind.glow : colour(tier);
-        if (lit > 0 && kind != ChestKind.MEDICAL) {
+        if (lit > 0) {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(-view.facing.toYRot()));
             float x = kind.width / 32 * 0.78f, z = kind.depth / 32 * 0.72f, breath = 0.92f + 0.08f * (float) Math.sin(now * 0.15);

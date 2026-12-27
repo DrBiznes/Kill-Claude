@@ -147,9 +147,7 @@ final class ChestView {
         boolean tall = kind.top() > 1.2, star = star(item);
         double along = star ? 0 : (slot(item) - (row - 1) / 2.0) * (kind == ChestKind.BIG ? 0.75 : 0.58);
         // Out of a tall one things come to the front, where we can reach them.
-        // The golden one's petals open to every side, so there they stay above them.
-        boolean petals = kind == ChestKind.GOLDEN;
-        double front = petals ? 0.6 : tall ? kind.depth / 32 + 0.42 : 0.12, high = (petals ? 2.1 : tall ? 1.55 : kind.top() + 0.62) + (star ? 0.72 : -0.09 * along * along);
+        double front = tall ? kind.depth / 32 + 0.42 : 0.12, high = (tall ? 1.55 : kind.top() + 0.62) + (star ? 0.72 : -0.09 * along * along);
         float p = up(item, now), eased = p >= 1 ? 1 : 1 + 2.2f * (float) Math.pow(p - 1, 3) + 1.2f * (float) Math.pow(p - 1, 2);
         double bob = p < 1 ? 0 : 0.03 * Math.sin((now + slot(item) * 13) * 0.09);
         Vec3 way = Vec3.atLowerCornerOf(facing.getNormal()), side = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
