@@ -612,8 +612,8 @@ public final class BossGameTests {
         tutorial(helper, 254, List.of(Friend.HIGH_STRIKER, Friend.GARDENER));
     }
 
-    /** A keg sent away from it does nothing, one sent at it knocks it over. */
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
+    /** A keg sent away from it does nothing, one sent at it knocks it over. In a batch of its own: it needs more room than the stages beside it leave. */
+    @GameTest(template = "empty", batch = "bosses_kegs", timeoutTicks = 4000)
     public static void tutorialWithPartyPopper(GameTestHelper helper) {
         tutorial(helper, 222, List.of(Friend.PARTY_POPPER, Friend.PARTY_POPPER));
     }
@@ -664,6 +664,7 @@ public final class BossGameTests {
         boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
         boss.prepare(1, 1);
         s.level.addFreshEntity(boss);
+        s.player.teleportTo(middle.x, middle.y, middle.z + 5);
         boolean[] seen = new boolean[4], wrong = new boolean[4];
         int[] step = {0};
         com.killclaude.combat.keg.KegEntity[] sent = {null};
