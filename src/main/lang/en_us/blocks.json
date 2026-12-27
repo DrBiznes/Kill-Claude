@@ -3,5 +3,9 @@
   "block.killclaude.push_crate": "Push Crate",
   "block.killclaude.wool_spot": "Wool",
   "block.killclaude.wool_socket": "Empty Socket",
+  "block.killclaude.sand_stream": "Running sand",
+  "block.killclaude.sand_wheel": "Wheel",
+  "block.killclaude.sink_sand": "Sand",
+  "entity.killclaude.sand_wheel": "Wheel",
   "block.killclaude.valve": "Valve"
 }

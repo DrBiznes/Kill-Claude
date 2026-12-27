@@ -49,6 +49,7 @@ public final class KillClaude {
         com.killclaude.rooms.building.BuildingBlocks.init(modBus);
         com.killclaude.rooms.text.TextModule.init(modBus);
         com.killclaude.rooms.lift.LiftModule.init(modBus);
+        com.killclaude.rooms.sand.SandModule.init(modBus);
         com.killclaude.world.tube.TubeModule.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
