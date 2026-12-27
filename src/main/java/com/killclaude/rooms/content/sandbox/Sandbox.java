@@ -17,6 +17,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -103,11 +105,21 @@ public final class Sandbox {
         handprint(s, land);
         Finds.build(site, land);
         plants(s, land);
+        settle(s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
         site.pits.add(box(-400, -48, -400, 400, 12, 400));
         cameras(site);
         return site;
+    }
+
+    /** Sand with nothing under it would slide away the first time something beside it changes: its lowest block is stone. */
+    private static void settle(Sculpt s) {
+        int[] b = s.v.bounds();
+        for (int x = b[0]; x <= b[3]; x++) for (int z = b[2]; z <= b[5]; z++) for (int y = b[1]; y <= b[4]; y++) {
+            BlockState there = s.v.at(x, y, z);
+            if (there.getBlock() instanceof FallingBlock && FallingBlock.isFree(s.v.at(x, y - 1, z))) s.set(x, y, z, there.is(Blocks.RED_SAND) ? Blocks.SMOOTH_RED_SANDSTONE : Blocks.SMOOTH_SANDSTONE);
+        }
     }
 
     // ---- Land ------------------------------------------------------------------------------------

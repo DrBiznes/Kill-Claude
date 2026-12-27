@@ -15,7 +15,7 @@ Two branches that need the Hookshot from the first gap to the boss. **Decided:**
 | **Level, wool** | `garbage_collection`, brown | `pull_request`, red |
 
 A run opens at most one of them ([ROOMS](../../ROOMS_AND_PUZZLES.md) §2c). Neither has a front of its own: any of the four doors of The Sandbox may lead to it (README §4).
-**A run on The Sandbox can be dealt either** (`SandboxLayer`), behind any of its four doors. Runs from the hub don't get that far yet.
+**A run on The Sandbox can be dealt either** (`SandboxLayer`), behind any of its four doors.
 
 ## 1. What both share
 

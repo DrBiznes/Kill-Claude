@@ -69,8 +69,7 @@ final class RunCommands {
                 .then(sets)
                 .then(temperatures)
                 .then(bosses)
-                // The second one is not in the route yet, so only the playground leads there.
-                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, Layers.ALL.stream().map(Layer::id).toList(), new Random().nextInt(1_000_000))))
+                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, Layers.ROUTE, new Random().nextInt(1_000_000))))
                 .then(Commands.literal("again").executes(RunCommands::again))
                 .then(branches)
                 .then(Commands.literal("moves").executes(ctx -> {

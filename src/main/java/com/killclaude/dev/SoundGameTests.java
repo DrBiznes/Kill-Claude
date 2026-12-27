@@ -67,8 +67,8 @@ public final class SoundGameTests {
             world.bosses().values().forEach(boss -> helper.assertTrue(had.add(boss.choices().getFirst().songs().getFirst()), boss.id() + " shares its song"));
             helper.assertTrue(had.add(world.finale().choices().getFirst().songs().getFirst()), "the finale shares its song");
         }
-        // Those a run can come to. A layer that isn't in the route yet borrows.
-        Layers.ROUTE.stream().flatMap(id -> Layers.get(id).branches().stream()).filter(w -> !w.id().equals("start")).forEach(w -> helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> world.bosses().containsKey(w.id())), "no song for " + w.id()));
+        // A layer without music of its own borrows.
+        Tracks.WORLDS.stream().flatMap(world -> Layers.ofMap(world.map()).branches().stream()).filter(w -> !w.id().equals("start")).forEach(w -> helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> world.bosses().containsKey(w.id())), "no song for " + w.id()));
         helper.succeed();
     }
 

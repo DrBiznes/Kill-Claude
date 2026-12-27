@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,6 +59,7 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        loose(out, site);
         // Over the hub's void the hub itself catches people.
         if (site.dimension == KcIds.RUN) holes(out, site, reach);
         for (Plot plot : site.plots) plot(out, site, reach, plot);
@@ -69,6 +72,20 @@ public final class LevelChecks {
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
         return out;
+    }
+
+    /** Sand and gravel with nothing under them slide away the first time something beside them changes. */
+    private static void loose(List<String> out, Site site) {
+        List<BlockPos> bad = new ArrayList<>();
+        site.volume.forEachSection((key, states) -> {
+            BlockPos corner = SectionPos.of(key).origin();
+            for (int i = 0; i < 4096; i++) {
+                if (states[i] == null || !(states[i].getBlock() instanceof FallingBlock)) continue;
+                BlockPos at = corner.offset(i & 15, i >> 8, i >> 4 & 15);
+                if (FallingBlock.isFree(site.authored(at.below()))) bad.add(at);
+            }
+        });
+        if (!bad.isEmpty()) out.add("loose " + site.authored(bad.getFirst()).getBlock() + " hangs in " + bad.size() + " places, first " + bad.getFirst().toShortString());
     }
 
     /** One step from anywhere, there is a floor under you or a pit that catches you. What moves away is no floor. */

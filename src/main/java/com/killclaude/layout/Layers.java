@@ -12,7 +12,7 @@ public final class Layers {
     public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER);
 
     /** Where a run goes, in this order. A layer that isn't ready to be played is only in {@link #ALL}, and the playground starts it. */
-    public static final List<String> ROUTE = List.of(Onboarding.LAYER.id());
+    public static final List<String> ROUTE = List.of(Onboarding.LAYER.id(), SandboxLayer.LAYER.id());
 
     public static @Nullable Layer find(String id) {
         return ALL.stream().filter(layer -> layer.id().equals(id)).findFirst().orElse(null);

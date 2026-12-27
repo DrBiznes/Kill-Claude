@@ -81,7 +81,10 @@ final class Court {
         for (int part = 0; part < parts; part++) {
             int high = top - part * ROWS;
             site.stage("fall_" + part, o -> inside((x, z) -> {
-                for (int y = Math.max(FEET, high - ROWS + 1); y <= high; y++) if (!site.volume.isAir(x, y, z)) o.set(x, y, z, Sculpt.AIR);
+                for (int y = Math.max(FEET, high - ROWS + 1); y <= high; y++) {
+                    // Near the floor all of it: the monument may have bloomed by then.
+                    if (y < FEET + Monument.HEIGHT || !site.volume.isAir(x, y, z)) o.set(x, y, z, Sculpt.AIR);
+                }
             }));
         }
         site.stage("gates_shut", o -> {

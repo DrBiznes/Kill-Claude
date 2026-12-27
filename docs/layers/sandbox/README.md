@@ -7,7 +7,7 @@ The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the 
 
 **In one sentence:** the canyon is where the sand for the castle came from.
 
-**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. **Play it** from the same board: a whole run there, or straight to the bells. The layer itself is `SandboxLayer`, the four lift doors are `Doors`, the monument, the bells and the last fight are `Court`. A run that starts at the hub ends after The Terraces until this layer is on `Layers.ROUTE`.
+**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. **Play it** from the same board: a whole run there, or straight to the bells. The layer itself is `SandboxLayer`, the four lift doors are `Doors`, the monument, the bells and the last fight are `Court`. A run from the hub gets here after The Terraces.
 
 ## 1. Look
 
@@ -131,7 +131,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 ## 9. Order of work
 
 1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
-2. **Put it on the route:** one word in `Layers.ROUTE`, once james has been through it.
+2. **Done:** it follows The Terraces in every run (`Layers.ROUTE`). Take it out of that list to end runs after layer 1 again.
 3. **On loan until its own come:** the branches Containment and Load Test, the final boss (The Tutorial), its songs. `SandboxLayer` says what to take out.
 4. **Missing:** the shops in the bucket, enemies of its own, the hourglass and the boat as branches (they are scenery), an ambush after the first wool, breaking lids (their two secrets hold no chest), what the entry says.
 5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
