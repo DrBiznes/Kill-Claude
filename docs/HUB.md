@@ -17,6 +17,8 @@ Everything here is Claude's call unless marked.
 - Old Claude versions with their old, worse buildings, who talk. The newer ones gossip about them.
 - Both versions of the hub are alike. The first has "minor changes and griefing from grok like cracks showing but not obvious" (§5).
 - A little speed in the hub, because Claude built a beacon: "like you gathered all the resources for it in survival like its your survival world base you know?"
+- A training ground you can walk to, for trying weapons on dummies. The playground is not part of the hub: it stays our test world, on its own button in the main menu.
+- The minimap and the locator bar work here. Places are marked **on the bar only,** never with big markers in the world. (The easter eggs and the early Claudes' houses are not marked: Claude's call.)
 - The humor we have stays, and it is never mean to Claude: "you dont have to be mean to yourself the current humor is good".
 
 **The idea that holds it together: this is Claude's survival world, the base he has lived in for years.** Every part of the game is a thing a real base has, so nobody needs to be told what a place is for.
@@ -40,7 +42,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
 | `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
-| `range` | **The range** | Try weapons on dummies | | 90, 122, -12 | 14 |
+| `range` | **The training ground** | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
 | `storage` | **The storage hall** | **Unlocks.** Every base has one: a wall of chests with item frames. What you have not unlocked is an empty frame | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
@@ -95,7 +97,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **The others run errands** while you are away. You say where to, and they come back with clothes, something for the ranch, or news from a world you will visit.
 - **Dressing them up** is half the fun: hats and scarves, found and brought home.
 - **They help a little and are never raw power.** No damage, no health, nothing a run is balanced on. They can't die. They sit down and wait for you.
-- **At the ranch** they play with things that roll and tip (GAME_DESIGN §1b).
+- **At the ranch** (**Decided**, james, 2026-12-27: it stays on the main island) those at home run around in the clothes you gave them. You watch them play, dress them and pick who comes next. There are things for them that roll and tip (GAME_DESIGN §1b).
 
 Open, for H5: how rare they are, whether a kind can grow, what is saved (with dev/SAVING).
 
@@ -148,7 +150,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 | # | Thread | Owns | Order |
 |---|---|---|---|
 | **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `ChunkEdge`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
-| **H2a** | **The places a game needs** | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
+| **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
 | **H2b** | **The places for what you keep** | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
 | **H2c** | **The Old Town and the easter eggs** | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |

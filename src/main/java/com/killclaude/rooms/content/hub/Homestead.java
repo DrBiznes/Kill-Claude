@@ -55,7 +55,7 @@ public final class Homestead {
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
             plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 7, Direction.WEST),
             plot("class_hall", Kind.LANDMARK, 50, YARD, 14, 16, Direction.WEST),
-            plot("range", Kind.LANDMARK, 90, MEADOW - 1, -12, 14, Direction.WEST),
+            plot("range", Kind.LANDMARK, 90, MEADOW - 1, -18, 18, Direction.WEST),
             plot("storage", Kind.LANDMARK, 44, YARD, -24, 11, Direction.SOUTH),
             plot("trophies", Kind.LANDMARK, 38, YARD - 1, 50, 10, Direction.WEST),
             plot("museum", Kind.LANDMARK, 66, YARD - 2, 59, 12, Direction.SOUTH),
