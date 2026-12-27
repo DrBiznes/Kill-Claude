@@ -393,7 +393,7 @@ final class Hourglass {
         s.set(post.getX(), TOP_FULL, post.getZ(), Blocks.DARK_OAK_FENCE);
         s.set(post.getX(), TOP_FULL + 1, post.getZ(), Blocks.GOLD_BLOCK);
         s.box(post.getX(), TOP_FULL + 2, post.getZ(), post.getX(), TOP_FULL + 4, post.getZ(), Blocks.DARK_OAK_FENCE);
-        int ex = -60, ez = -36, ey = s.top(ex, ez, 80, 40) + 1;
+        int ex = -48, ez = -28, ey = s.top(ex, ez, 80, 40) + 1;
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex + 1, ey, ez, ex + 1, ey + 4, ez, Blocks.STRIPPED_DARK_OAK_WOOD);
         s.cable(new Vec3(post.getX() + 0.5, TOP_FULL + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X));
@@ -426,6 +426,6 @@ final class Hourglass {
                 .camera("glass_bay", x - 5, WELL + 6, z - 6, x + 1, WELL + 2, z + 14).camera("glass_low", x - 12, LOW + 8, z + 6, x + 4, LOW + 2, z - 4)
                 .camera("glass_stair", x + 34, LOW_FULL + 8, z + 34, x, WAIST - 2, z + 4).camera("glass_waist", x - 20, WAIST + 3, z + 14, x - 2, WAIST + 6, z + 2)
                 .camera("glass_top", x + 11, TOP_FULL + 6, z - 10, x - 3, TOP_FULL + 1, z + 6).camera("glass_wool", x + 4, TOP_FULL + 3, z + 12, x - 1, TOP_FULL + 2, z + 21)
-                .camera("glass_down", x + 2, TOP_FULL + 4, z + 19, -60, 66, -36);
+                .camera("glass_down", x + 2, TOP_FULL + 4, z + 19, -48, 66, -28);
     }
 }

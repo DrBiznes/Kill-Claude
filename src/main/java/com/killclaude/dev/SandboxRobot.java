@@ -180,6 +180,7 @@ final class SandboxRobot {
         until("the end of the line", 400, () -> !me().isPassenger());
         waitTicks(20);
         log("  down at {}", on(() -> me().position().subtract(live.site.world(Vec3.ZERO))));
+        check(feet(live) < 80, "the line didn't take it down");
         PlaygroundSelfTest.aimAt = null;
         log("the Hourglass is done, from its door to its wool");
         act(RunManager::quit);
@@ -290,6 +291,7 @@ final class SandboxRobot {
         until("the end of the line", 400, () -> !me().isPassenger());
         waitTicks(20);
         log("  down at {}", on(() -> spot(live, me().position())));
+        check(feet(live) < 80, "the line didn't take it down");
         PlaygroundSelfTest.aimAt = null;
         log("the Toy Boat is done, from its door to its wool");
         act(RunManager::quit);
