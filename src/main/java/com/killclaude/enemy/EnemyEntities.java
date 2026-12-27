@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.EggTimerEntity;
 import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
@@ -12,6 +13,7 @@ import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.SkipperEntity;
 import com.killclaude.enemy.boss.SproutEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
@@ -142,6 +144,13 @@ public final class EnemyEntities {
 
     public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
             .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();
+
+    // The Sandbox's. Both on other bosses' models until they have their own.
+    public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)
+            .size(3.0f, 3.4f, 2.4f).shadow(1.4f).standIn("party_popper").add();
+
+    public static final Enemy<SkipperEntity> SKIPPER = Enemy.boss("skipper", SkipperEntity::new, SkipperEntity.HP_PER_ROUND)
+            .size(2.8f, 3.6f, 2.6f).shadow(1.4f).standIn("hall_monitor").add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

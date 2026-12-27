@@ -1,6 +1,7 @@
 package com.killclaude.enemy.client;
 
 import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.FloorMarks;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.ParcelEntity;
 import com.killclaude.enemy.PatchEntity;
@@ -13,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
 
 /**
  * White floor telegraphs ("this area is about to be hit"), drawn in world space from a level render
@@ -60,6 +62,12 @@ final class TelegraphRenderer {
                 if (buffer == null) buffer = begin(poseStack, camera, buffers);
                 drawPatch(buffer, poseStack.last(), patch, partial);
                 continue;
+            }
+            if (entity instanceof FloorMarks marked && entity.distanceToSqr(camera) <= MAX_DISTANCE * MAX_DISTANCE) {
+                for (FloorMarks.Mark mark : marked.floorMarks(partial)) {
+                    if (buffer == null) buffer = begin(poseStack, camera, buffers);
+                    drawMark(buffer, poseStack, mark);
+                }
             }
             if (!(entity instanceof KcEnemyEntity enemy)) continue;
             if (enemy.getEnemyState() != EnemyState.TELEGRAPH) continue;
@@ -121,6 +129,16 @@ final class TelegraphRenderer {
         arc(buffer, pose, x, y + 0.025f, z, middle - half, middle + half, 0, length, 255, 255, 255, 60);
         arc(buffer, pose, x, y + 0.030f, z, middle - half, middle + half, 0, length * progress, 255, 255, 255, 175);
         if (flash) arc(buffer, pose, x, y + 0.035f, z, middle - half, middle + half, 0, length, 255, 255, 255, 255);
+    }
+
+    /** Drawn level and then sheared, so that it lies on a floor that tips. */
+    private static void drawMark(VertexConsumer buffer, PoseStack poseStack, FloorMarks.Mark mark) {
+        poseStack.pushPose();
+        poseStack.translate(mark.at().x, mark.at().y, mark.at().z);
+        poseStack.last().pose().mul(new Matrix4f().m21(mark.slopeZ()));
+        if (mark.fan()) drawFan(buffer, poseStack.last(), 0, 0, 0, mark.yaw(), mark.length(), mark.half(), mark.progress(), mark.flash());
+        else drawLine(buffer, poseStack.last(), 0, 0, 0, mark.yaw(), mark.length(), mark.half(), mark.progress(), mark.flash());
+        poseStack.popPose();
     }
 
     /** White like any telegraph while it warns. What stays has a look of its own: threads for a web, a glow for embers. */
