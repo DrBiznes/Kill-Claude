@@ -10,6 +10,7 @@ import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Home;
 import com.killclaude.world.hub.ClaudeEntity;
+import com.killclaude.world.hub.PracticeDummy;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.Set;
@@ -105,6 +106,11 @@ public final class HubSelfTest {
         Site site = Levels.get(id).join();
         step("hide the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = true);
         for (Site.Camera camera : site.cameras) picture(id + "_" + camera.name(), site, camera.eye(), camera.look());
+        picture(id + "_dummies", site, new Vec3(35.5, HubPlan.G + 3, 26), new Vec3(35.5, HubPlan.G + 2, 33));
+        server("count the dummies", player -> {
+            int n = player.serverLevel().getEntitiesOfClass(PracticeDummy.class, player.getBoundingBox().inflate(24)).size();
+            check(n == HubPlan.DUMMIES.length, n + " practice dummies");
+        });
         site.labels.forEach((role, at) -> {
             if (id.equals("hub") || role.equals("host") || role.equals("gardener") || role.equals("baker")) {
                 Vec3 look = switch (role) {

@@ -53,6 +53,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -132,6 +133,10 @@ public final class Hub {
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
+        // The hubs have real biomes, and real biomes come with sheep.
+        bus.addListener((MobSpawnEvent.PositionCheck event) -> {
+            if (isHub(event.getLevel().getLevel())) event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+        });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> forget(event.getEntity().getUUID()));
         bus.addListener((ServerStoppedEvent event) -> {
             ASKED.clear();
@@ -255,11 +260,11 @@ public final class Hub {
     private static void people(ServerLevel level, boolean after) {
         Site site = Levels.get(after ? "hub" : "hub_before").join();
         Map<String, ClaudeEntity> here = new HashMap<>();
-        int dummies = 0;
+        List<PracticeDummy> dummies = new ArrayList<>();
         List<Entity> extra = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
             if (entity instanceof ClaudeEntity claude && claude.isAlive() && here.putIfAbsent(claude.role(), claude) != null) extra.add(claude);
-            if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies++;
+            if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies.add(dummy);
         }
         extra.forEach(Entity::discard);
         for (Role role : after ? AFTER : BEFORE) {
@@ -272,10 +277,11 @@ public final class Hub {
         for (int i = 0; i < sets.length; i++) {
             if (!here.containsKey(sets[i].id())) spawn(level, sets[i].id(), sets[i].id(), site.world(HubPlan.teacher(i)), 90, 0, false, sets[i].startingItems().get(0));
         }
-        if (dummies > 0) return;
         for (Vec3 at : HubPlan.DUMMIES) {
+            // Each on its own: the edge of what is loaded can run between them.
+            if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.distanceToSqr(at) < 4)) continue;
             PracticeDummy dummy = DUMMY.get().create(level);
-            if (dummy == null || !level.isLoaded(net.minecraft.core.BlockPos.containing(at))) return;
+            if (dummy == null) return;
             dummy.moveTo(at.x, at.y, at.z, 180, 0);
             dummy.setYHeadRot(180);
             level.addFreshEntity(dummy);
