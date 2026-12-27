@@ -640,6 +640,8 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
+| **Rounding Ring** | Earring | Common | Every hit does a quarter of a heart less, but never less than that |
+| **Grace Period** | Pin | Common | After 8 s without a hit, the next one does 30% less |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Enemy shots deal 15% less |
 | **Backoff Anklet** | Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over |
@@ -697,7 +699,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
 Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
-Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet, and the three movement items of §2.5. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet, Rounding Ring, Grace Period, Cascading Failure, and the three movement items of §2.5. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 
@@ -729,6 +731,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
 | Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
 | Rare | Backprop | **Built.** Stores the damage you take ten times over. Your next hit, with anything, blasts it back |
+| Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |

@@ -24,7 +24,7 @@ public final class ItemsStation extends BasicStation {
                 StationButton.asPlayer("patch", "Patch", "one charge", "killclaude playground items patch"),
                 StationButton.asPlayer("update", "Update", "next version", "killclaude playground items update"),
                 StationButton.asPlayer("better_healing", "Healing", "its 3 passives", "killclaude playground items better_healing"),
-                StationButton.asPlayer("defence", "Defence", "the 4 new ones", "killclaude playground items defence"),
+                StationButton.asPlayer("defence", "Defence", "the 6 new ones", "killclaude playground items defence"),
                 StationButton.asPlayer("hurt", "Hurt me", "to one heart", "killclaude playground items hurt"),
                 StationButton.asPlayer("container", "Heart", "container", "killclaude playground items container"),
                 StationButton.asPlayer("pieces", "Heart Pieces", "x4", "killclaude playground items pieces"),

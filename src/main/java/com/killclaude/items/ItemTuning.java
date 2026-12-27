@@ -84,6 +84,11 @@ public final class ItemTuning {
     // Rollback: HP you come back with for each charge, and a moment in which nothing hurts.
     public static final double ROLLBACK_HP = 4;
     public static final int ROLLBACK_MERCY_TICKS = 20;
+    // Cascading Failure: this much of the fallen enemy's full health, to everyone near it. Capped, or a boss would clear a room.
+    public static final double CASCADE_SHARE = 0.6;
+    public static final double CASCADE_MOST = 80;
+    public static final double CASCADE_RADIUS = 4;
+    public static final int CASCADE_DELAY = 4;
     // Ensemble
     public static final double ENSEMBLE_SHARE = 0.25;
     public static final double ENSEMBLE_RANGE = 48;
@@ -95,6 +100,11 @@ public final class ItemTuning {
     public static final double RATE_LIMIT_CUT = 0.5;
     public static final int HEARTBEAT_DELAY = 100;
     public static final int HEARTBEAT_INTERVAL = 200;
+    /** HP off every hit, and the least a hit still does. */
+    public static final double ROUNDING_HP = 0.5;
+    public static final double ROUNDING_LEAST = 0.5;
+    public static final int GRACE_TICKS = 160;
+    public static final double GRACE_CUT = 0.30;
     public static final double FIREWALL_CUT = 0.15;
     /** Each hit in a row is this much smaller than the one before, for so many hits. */
     public static final double BACKOFF_CUT = 0.08;

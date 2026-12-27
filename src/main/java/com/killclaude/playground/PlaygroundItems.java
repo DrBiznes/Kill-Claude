@@ -47,7 +47,8 @@ final class PlaygroundItems {
                 .then(give("better_healing", () -> List.of(new ItemStack(ItemModule.item(Passive.BACKPORT)), new ItemStack(ItemModule.item(Passive.HOT_RELOAD)),
                         new ItemStack(ItemModule.item(Passive.ROLLBACK)))))
                 .then(give("defence", () -> List.of(new ItemStack(ItemModule.item(Passive.FAILOVER_NECKLACE)), new ItemStack(ItemModule.item(Passive.CIRCUIT_BREAKER)),
-                        new ItemStack(ItemModule.item(Passive.FIREWALL_BRACELET)), new ItemStack(ItemModule.item(Passive.BACKOFF_ANKLET)))))
+                        new ItemStack(ItemModule.item(Passive.FIREWALL_BRACELET)), new ItemStack(ItemModule.item(Passive.BACKOFF_ANKLET)),
+                        new ItemStack(ItemModule.item(Passive.ROUNDING_RING)), new ItemStack(ItemModule.item(Passive.GRACE_PERIOD)))))
                 .then(button("hurt", player -> {
                     player.setHealth(2);
                     return 1;

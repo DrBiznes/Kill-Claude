@@ -96,6 +96,7 @@ inventory become a container.
 | Hot Reload | Uncommon | A Hotfix fills your guns, readies your wands and gives +30% attack speed and fire rate for 5 s |
 | Rollback | Rare | A hit that would kill you uses up all your charges instead. You are back at 2 hearts for each, and safe for 1 s |
 | Ensemble | Legendary | The other guns and wands on your hotbar float behind you. When you shoot, cast, swing or throw, each fires along at 25% damage, no faster than it could in your hand. No ammo |
+| Cascading Failure | Legendary | An enemy you defeat explodes: 60% of its full health, at most 80, to everyone within 4 blocks, loose objects thrown. Whoever falls to that explodes too, a fifth of a second later |
 
 **For the director,** one line each:
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
@@ -107,6 +108,8 @@ inventory become a container.
 - *Rollback:* a second life, but only while charges are left. Someone who has just used it has no healing: a Patch means a lot then.
 - *Ensemble:* the reason to carry four weapons. Nothing with only one, so it is not offered then.
 
+- *Cascading Failure:* clears crowds of small enemies, does nothing against one alone. One big enemy among small ones is a bomb for its friends.
+
 What a run remembers of them is the item in the inventory. Backprop's store and the orb's focus are lost on leaving, on purpose.
 
 **Accessories.** The same, with their own curves in TIERS §5.
@@ -116,12 +119,15 @@ What a run remembers of them is the item in the inventory. Backprop's store and 
 | Checksum Ring | Common | 6% less damage taken |
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
+| Rounding Ring | Common | 0.5 HP off every hit, after everything else. A hit still does 0.5 |
+| Grace Period | Common | The first hit after 8 s unhurt does 30% less |
 | Firewall Bracelet | Uncommon | Enemy shots (`KcEnemyProjectile`) do 15% less |
 | Backoff Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over: the fifth in a row does 28% less |
 | Circuit Breaker | Rare | A hit trips it: 4 damage and a throw to everything within 5 blocks, loose objects too, and enemy shots there vanish. 10 s. Heavy enemies are only nudged. It clicks when it is ready |
 | Failover Necklace | Rare | A hit that would leave you with 6 HP or less brings 8 golden HP first, for 10 s. Ready after 60 s or a cleared room, with a hum |
 
 **For the director:**
+- *Rounding Ring:* best against many small hits. *Grace Period:* for whoever keeps their distance; the opposite of the Backoff Anklet, and good with it.
 - *Firewall Bracelet:* against many who shoot; nothing against Tokens.
 - *Backoff Anklet:* for someone in the thick of it. The first hit always lands in full, so one big hit is still a threat.
 - *Circuit Breaker:* room to breathe in a swarm. For ten seconds after it trips, a swarm is dangerous again.
@@ -138,10 +144,10 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Where | Item |
 |---|---|
 | Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Ensemble: a golden ring behind it, and the weapons themselves in a fan over the shoulders |
-| Beside the head | Attention Head, floating on the right |
+| Beside the head | Attention Head, floating on the right; Cascading Failure, a warning sign floating on the left. Rounding Ring in the left ear |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
+| Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
 | Thighs | Stack Trace and Drop Table right, Lazy Loading left |
@@ -206,6 +212,12 @@ set each other off without end.
 Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py`. Edit there and run it again.
 
 ## Checked, and not checked
+
+**Pick up here** (paused 2026-12-27, james: cheaper work first). Rounding Ring, Grace Period and Cascading Failure are built, drawn and tested on `claude/project-thread-vwq86c`, and not in the trunk yet. Left to do:
+1. **Failover Necklace, maybe a bug, and it is in the trunk already.** In one of three `KC_SELFTEST_ONLY=defence` runs it gave 24 golden HP instead of 8. The other two were right, and so is the game test. Cause unknown. Log
+   `Defences.answer` where it sets the shield, with the count and the golden HP before, and repeat the run until it happens.
+2. When the item unlocks (PR 85) are in the trunk: the new items hang on the collection wall by themselves, and are unlocked from the start. Proposed: lock Cascading Failure, one line in `Unlocks`.
+3. Then a pull request into the trunk. After that, wait for james's feedback on the items before making more.
 
 - **GameTests** (`dev/ItemGameTests` and `dev/HookshotGameTests`): hook on an anchor, on stone, on a Token and on a physics
   body; tool comes back; every passive and accessory (the gun ones only as far as the attribute: no gun was
