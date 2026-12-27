@@ -204,9 +204,9 @@ public final class Piece {
         KegRack.of(live).close(room);
     }
 
-    /** Turns a room's belts back to how they were built, whoever turned them. */
-    public static void beltsAsBuilt(LiveSite live, String room) {
-        BeltRack.of(live).turn(room, false);
+    /** @param other whether a room's belts are to run the other way than they were built, whoever turned them last */
+    public static void turnBelts(LiveSite live, String room, boolean other) {
+        BeltRack.of(live).turn(room, other);
     }
 
     /** Puts one down that belongs to nobody's spot but tears paper like the others. */

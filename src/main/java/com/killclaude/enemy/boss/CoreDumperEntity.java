@@ -6,13 +6,11 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.belt.BeltBlock;
 import com.killclaude.combat.belt.PressTarget;
 import com.killclaude.enemy.EnemyState;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -27,7 +25,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 /**
  * The Core Dumper, a boss of The Sand Works (docs/sets/SAND_WORKS.md): a wind-up toy truck. It drives to where you stood and
@@ -42,11 +39,8 @@ public class CoreDumperEntity extends BossEntity implements PressTarget {
     /** How long the first round's belt can hold it at most. */
     private static final int HELD = 220;
     private static final double[] ROLL = {0.10, 0.12, 0.14}, DRIVE = {0.75, 0.85, 0.95};
-    private static final float DRIVE_DAMAGE = 7f, SAND_DAMAGE = 5f;
+    private static final float DRIVE_DAMAGE = 7f;
     private static final float HALF_WIDTH = 1.5f;
-    private static final int SAND_FLIGHT = 26;
-    private static final double SAND_RADIUS = 2.3;
-    private static final DustParticleOptions CIRCLE = new DustParticleOptions(new Vector3f(1f, 0.95f, 0.85f), 1.2f);
 
     private enum Attack {
         DRIVE("charge", 20), DUMP("whistle", 20);
@@ -69,12 +63,10 @@ public class CoreDumperEntity extends BossEntity implements PressTarget {
      */
     public record Arena(AABB floor, Runnable honk) {}
 
-    private record Load(Vec3 at, int lands) {}
-
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(CoreDumperEntity.class, EntityDataSerializers.BYTE);
 
     private @Nullable Arena arena;
-    private final List<Load> loads = new ArrayList<>();
+    private final SandHeaps loads = new SandHeaps(this, KcIds.id("core_dumper_sand"));
     private final Set<UUID> run = new HashSet<>();
     private Vec3 goal = Vec3.ZERO;
     private int attackIn = 40;
@@ -247,45 +239,19 @@ public class CoreDumperEntity extends BossEntity implements PressTarget {
         int each = round() + 1;
         for (Player player : level().players()) {
             if (!isValidTarget(player) || player.distanceToSqr(this) > 60 * 60) continue;
-            loads.add(new Load(within(player.position()), tickCount + SAND_FLIGHT));
+            loads.drop(within(player.position()), 0);
             double turn = random.nextDouble() * Math.PI * 2;
             for (int i = 0; i < each; i++) {
                 double a = turn + i * Math.PI * 2 / each, r = 4 + random.nextDouble() * 2;
-                loads.add(new Load(within(player.position().add(Math.cos(a) * r, 0, Math.sin(a) * r)), tickCount + SAND_FLIGHT + 4 + i * 3));
+                loads.drop(within(player.position().add(Math.cos(a) * r, 0, Math.sin(a) * r)), 4 + i * 3);
             }
         }
         playEnemySound(SoundEvents.SAND_PLACE, 2f, 0.6f);
     }
 
     private void tickLoads(ServerLevel server) {
-        if (loads.isEmpty()) return;
-        if (isFreed() || getEnemyState() == EnemyState.BREAKING) {
-            loads.clear();
-            return;
-        }
-        BlockParticleOption sand = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState());
-        for (Load load : List.copyOf(loads)) {
-            int left = load.lands - tickCount;
-            Vec3 at = load.at;
-            if (left % 3 == 0) {
-                for (int i = 0; i < 20; i++) {
-                    double a = i * Math.PI / 10;
-                    server.sendParticles(CIRCLE, at.x + Math.cos(a) * SAND_RADIUS, at.y + 0.12, at.z + Math.sin(a) * SAND_RADIUS, 1, 0, 0, 0, 0);
-                }
-            }
-            if (left < 12) server.sendParticles(sand, at.x, at.y + left * 0.8, at.z, 8, 0.6, 0.2, 0.6, 0.01);
-            if (left > 0) continue;
-            loads.remove(load);
-            server.sendParticles(sand, at.x, at.y + 0.3, at.z, 60, 1.1, 0.2, 1.1, 0.12);
-            server.playSound(null, at.x, at.y, at.z, SoundEvents.SAND_BREAK, getSoundSource(), 1.6f, 0.6f);
-            for (Player player : server.players()) {
-                Vec3 to = player.position().subtract(at);
-                if (!isValidTarget(player) || Math.hypot(to.x, to.z) > SAND_RADIUS || to.y > 2.5 || to.y < -1) continue;
-                Vec3 out = to.multiply(1, 0, 1);
-                out = out.lengthSqr() < 0.01 ? Vec3.ZERO : out.normalize().scale(0.4);
-                Combat.api().damage(DamageEvent.of(this, player, KcIds.id("core_dumper_sand"), DamageEvent.Kind.AREA, SAND_DAMAGE).knockback(out.add(0, 0.35, 0)));
-            }
-        }
+        if (isFreed() || getEnemyState() == EnemyState.BREAKING) loads.clear();
+        else loads.tick(server);
     }
 
     // ---------------------------------------------------------------- synced, animated

@@ -46,6 +46,6 @@ final class UnloadingBay {
     private static void enter(Piece p, LiveSite live, BossEntity boss) {
         boss.setPerch(live.site.world(p.at(new Vec3(4.5, 1, -43.5))));
         AABB floor = live.site.world(p.at(new AABB(-16, 1, -45, 17, 1, -7)));
-        ((CoreDumperEntity) boss).setArena(new CoreDumperEntity.Arena(floor, () -> Piece.beltsAsBuilt(live, p.id)));
+        ((CoreDumperEntity) boss).setArena(new CoreDumperEntity.Arena(floor, () -> Piece.turnBelts(live, p.id, false)));
     }
 }

@@ -17,6 +17,7 @@ import com.killclaude.combat.keg.KegEntity;
 import com.killclaude.combat.keg.KegTuning;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.BitBucketEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.CoreDumperEntity;
@@ -91,7 +92,7 @@ final class SetScripts {
             then(40, player -> click(player, live().site.world(live().site.wools.get(set.id()))));
             // It floats for a while before it is handed over.
             then(100, player -> {});
-            then(5, player -> check("the wool can be taken", player.getInventory().countItem(net.minecraft.world.item.Items.ORANGE_WOOL) + player.getInventory().countItem(net.minecraft.world.item.Items.BROWN_WOOL) == 1, "layout " + Layouts.held(set).seed()));
+            then(5, player -> check("the wool can be taken", player.getInventory().countItem(net.minecraft.world.item.Items.ORANGE_WOOL) + player.getInventory().countItem(net.minecraft.world.item.Items.MAGENTA_WOOL) == 1, "layout " + Layouts.held(set).seed()));
             then(5, player -> sign(player, number == COUNT - 1 ? "Playground" : "New layout"));
         }
         until("the way back", 400, player -> Playground.isPlayground(player.level()) && !RunManager.busy());
@@ -208,6 +209,10 @@ final class SetScripts {
                 park(player, live, fight, boss, used);
                 return false;
             }
+            if (boss instanceof BitBucketEntity bucket) {
+                feed(player, live, fight, bucket, used);
+                return false;
+            }
             // Time to see what it does.
             if (ticks[0] % 100 < 60 || lit[0] != null && !lit[0].isRemoved()) return false;
             KegEntity keg = kegs(live, live.site.world(fight.trigger()).inflate(4)).stream().filter(k -> !k.isLit()).findFirst().orElse(null);
@@ -251,6 +256,18 @@ final class SetScripts {
             Vec3 side = live.site.world(fight.spawns().getFirst().pos());
             live.run.teleport(player, side, player.getYRot());
         }
+    }
+
+    /** Turns the belts whenever they run the wrong way for what is on them, but only every ten ticks, as a player would. */
+    private static void feed(ServerPlayer player, LiveSite live, Site.Fight fight, BitBucketEntity bucket, int[] used) {
+        if (bucket.coming() == null || bucket.tickCount % 10 != 0) return;
+        AABB room = live.site.world(fight.trigger());
+        Vec3 belt = bucket.position().add(6, 0, 0);
+        if (BeltBlock.carries(live.level, belt).x < 0 == bucket.coming()) return;
+        BeltSwitchEntity post = live.level.getEntitiesOfClass(BeltSwitchEntity.class, room.inflate(4)).stream().findFirst().orElseThrow();
+        if (!player.position().closerThan(post.position(), 4)) live.run.teleport(player, post.position().add(1.5, -1, 0), player.getYRot());
+        hit(player, post, 5);
+        used[bucket.round()]++;
     }
 
     /** The middles of what is under this layout's presses. */

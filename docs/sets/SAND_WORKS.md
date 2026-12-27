@@ -1,6 +1,6 @@
 # The Sand Works
 
-**Half done.** The second themed set, for The Sandbox's general doors. In the playground only, on the SAND WORKS board. No run deals it (`Wings.TRIAL`), and no person has played it.
+**Built, on stand-in boss models.** The second themed set, for The Sandbox's general doors. In the playground only, on the SAND WORKS board. No run deals it (`Wings.SAND_WORKS`), and no person has played it.
 How a set is made: [README.md](README.md). Everything here is **Claude's call**.
 
 **Twist:** moving belts carry you and the enemies. Hit a target on a post, and every belt of the room turns round. Belts lead into chutes, which end an enemy and put a player back, and under presses.
@@ -11,21 +11,17 @@ How a set is made: [README.md](README.md). Everything here is **Claude's call**.
 | Fights | `sorting_floor`, `roundabout` (round), `loading_dock` (two floors), `press_line`, `hopper` (round), `wash_trench` | the same |
 | Breathers | `back_store`: a store behind a belt that runs against you. `run_up`: a gap too wide without a belt to run on | the same |
 | Before the boss | `tool_shed` | the same |
-| Boss | `unloading_bay`: the Core Dumper | `UnloadingBay`, `enemy/boss/CoreDumperEntity` |
+| Boss, one of two | `unloading_bay`: the Core Dumper ([BOSSES.md](../BOSSES.md) §32). You get it to park on a belt | `UnloadingBay`, `enemy/boss/CoreDumperEntity` |
+| | `sand_pit`: the Bit Bucket ([BOSSES.md](../BOSSES.md) §34). You sort what the belts bring it | `SandPit`, `enemy/boss/BitBucketEntity` |
 
 Belts, targets and presses: `combat/belt`, numbers in `BeltTuning`. During a run: `rooms/sets/BeltRack`. A room lays them with `Piece.belt`, `turner`, `chute` and `press`.
 
-**The Core Dumper** is a wind-up toy truck. It drives to where you stood and parks there to wind itself up. Its horn turns the belts away from the presses first, so you turn them once it has parked on one. A press opens it.
-Round 1: the belt holds it until it arrives. Round 2: it also tips out sand, and leaves when it is wound up. Round 3: it drives twice before it parks. It stands on the Hall Monitor's model.
+Its wool is magenta: The Sandbox's Garbage Collection already has brown.
 
-## Where to pick it up
+## What is left
 
-1. **Three game tests in `BeltGameTests` failed in their only run:**
-   - `aBeltCarriesWhatStandsOnIt`: the Token walked toward the player, against the belt. The player is a spectator now. Not run since.
-   - `aRevolverHitsTheSwitch`: the target did not turn from 8 blocks. Cause not known. It may be a real fault: blade, wand and chakram work. The keg's test does the same from 6.
-   - `theDumperIsBeatenByThePress`: it stayed parked in round 3. Cause not known. The robot did beat round 3 in the real room.
-2. **Look at it in the game.** Only the ray-traced pictures of the rooms were looked at, before the ceiling was made paler. The robot's pictures were not, nor the moving belts, the targets and the presses.
-3. **Still missing:** a second boss, a model brief for the truck and the target, a wool color agreed for The Sandbox (brown for now), a whole run with it, and saving.
-4. Then james plays it.
+1. **james plays it** from the SAND WORKS board. Numbers are first guesses: how fast belts are, how many enemies they end, how hard the two bosses are.
+2. If they like it: the bosses' models (BOSSES §33 and §35), a place among The Sandbox's general doors, then a whole run with it and saving.
 
-**What was checked:** 300 layouts without a problem. The robot took three layouts from door to wool and beat the boss in each. It saw every fight room but `hopper`. Ten seconds of belts, turned twice, left one to three enemies standing.
+**What was checked:** 300 layouts without a problem. The robot took twelve layouts from door to wool and beat both bosses, the Core Dumper in nine and the Bit Bucket in three. It has now been in every fight room. Its pictures were looked at.
+Ten seconds of belts, turned twice, left none to three enemies standing. **Not checked:** two players, and whether it is fun.
