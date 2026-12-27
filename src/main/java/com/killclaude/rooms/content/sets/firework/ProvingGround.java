@@ -17,7 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
-/** The Party Popper's room: a round floor with six kegs that come back, and nothing to hide behind. */
+/** The Party Popper's room: a round floor with nine kegs that come back, and nothing to hide behind. */
 final class ProvingGround {
     private ProvingGround() {}
 
@@ -33,9 +33,9 @@ final class ProvingGround {
         s.fill(Sdf.cylinder(cx, cz, 3, 0, 0), FireworkShed.LOOK.border);
         p.enter(true);
         p.exit(0, 1, -46, Direction.NORTH);
-        for (int i = 0; i < 6; i++) {
-            double a = (i + 0.5) / 6 * Math.PI * 2;
-            p.keg((int) Math.floor(cx + Math.cos(a) * 13.5), 1, (int) Math.floor(cz + Math.sin(a) * 13.5));
+        for (int i = 0; i < 9; i++) {
+            double a = (i + 0.5) / 9 * Math.PI * 2;
+            p.keg((int) Math.floor(cx + Math.cos(a) * (i % 3 == 1 ? 8.5 : 13.5)), 1, (int) Math.floor(cz + Math.sin(a) * (i % 3 == 1 ? 8.5 : 13.5)));
         }
         p.site.fights.add(new Site.Fight(p.id, box(-18, 1, -43, 18, 8, -9), List.of(p.id + "_in"), List.of(p.id + "_out"), List.of(ground(-15, 1, -26), ground(15, 1, -26), ground(0, 1, -41), ground(-10, 1, -36), ground(10, 1, -36)),
                 0, BossEntity.ROUNDS, false, null, live -> live.run.say(Component.translatable("killclaude.boss.party_popper.free"))));

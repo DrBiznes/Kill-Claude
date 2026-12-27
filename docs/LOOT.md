@@ -73,8 +73,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.
 
-**Open:** a run ends with the final fight today, so its loot, the mountain's included, only shows in the results. It
-matters once there is a second layer.
+The loot of the last fight goes along into the next layer, also what nobody had the time to pick up. What was left lying in the layer before that fight stays there.
 
 ## Income
 

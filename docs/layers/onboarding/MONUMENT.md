@@ -48,7 +48,7 @@ in adventure mode vanilla never tells the server about a left click on a block.
 
 ## Trying it
 
-- Playground (`/killclaude run trial wool plateau` behind it), **Play a run** console, **Wool show**: starts a run in front of a wool with the other two already in your
+- Playground (`/killclaude run trial wool terraces` behind it), **Play a run** console, **Wool show**: starts a run in front of a wool with the other two already in your
   inventory. Take it, ride the lift behind it back, and place all three.
 - `gradlew runRunSelfTest -Pshow=true` does the same with real clicks and saves pictures of each moment in
   `build/room-review/runs/`.

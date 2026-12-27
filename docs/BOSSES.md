@@ -693,22 +693,23 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 
 ## 17. The Party Popper
 
-A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it and likes it; getting kegs to it was a little too hard and its hits a little too weak (2026-12-27). Claude built it for one birthday and it never knew
+A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it: "good", but kegs were too hard to get to it and its hits too weak (2026-12-27). Both are changed since, and not played yet. Claude built it for one birthday and it never knew
 when the party was over.
 
 **Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.
+**It draws them:** a keg that is hit roughly its way (40 degrees to each side) flies all the way to it, from up to 13 blocks with a blow and 8 with a shot. Nine kegs stand in its room. No other enemy does that, so the Catherine Wheel's kegs are as they were.
 
 | Round | How it opens | What changes |
 |---|---|---|
 | 1 | One keg | |
-| 2 | Two kegs within 8 seconds: the first cracks the lid, the second takes it off | A little faster |
-| 3 | The room's kegs are gone. Some of its own shells don't go off and lie there as kegs | Faster again |
+| 2 | Two kegs within 8 seconds: the first cracks the lid, the second takes it off | A little faster, one more shell |
+| 3 | The room's kegs are gone. Two of the five shells it sends at each player don't go off and lie there as kegs | Faster again |
 
 | Attack | Told by | What to do |
 |---|---|---|
-| Stomp | 0.7 s, close | Step back or behind it |
-| Ring of sparks | 0.9 s | Jump over it, or slip between two. More of them each round |
-| Mortar | 1.1 s, then circles on the floor for 1.4 s; a green circle is a dud | Leave the circle, remember the green one |
+| Stomp, 6 | 0.7 s, close | Step back or behind it |
+| Ring of sparks, 4 each | 0.9 s | Jump over it, or slip between two. More of them each round |
+| Mortar, 6 each | 1.1 s, then circles on the floor for 1.4 s; a green circle is a dud | Leave the circle, remember the green one |
 
 **Still to come:** sounds.
 

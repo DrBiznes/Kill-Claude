@@ -11,7 +11,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.core.UUIDUtil;
 
 /**
- * The worlds a player has been to, by the map's id ({@code Levels.MAPS}), for the miniature worlds in the hub. A world of a
+ * The worlds a player has been to, by the layer's id ({@code Layers}), for the miniature worlds in the hub. A world of a
  * build this one doesn't know stays in here.
  */
 public record Worlds(Map<String, World> visited) {
