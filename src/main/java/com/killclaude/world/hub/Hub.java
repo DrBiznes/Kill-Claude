@@ -147,6 +147,7 @@ public final class Hub {
         HubShows.init(modBus);
         TrainingGround.init(bus);
         Study.init(bus);
+        OddPlaces.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
         // The hubs have real biomes, and real biomes come with sheep.
