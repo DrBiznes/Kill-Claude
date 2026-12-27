@@ -10,6 +10,7 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -57,11 +58,30 @@ public final class HubRanch {
     /** Three pots of paint: gold, wool, magma. */
     public static final List<BlockPos> POTS = List.of(new BlockPos(CX - 12, F, CZ + 15), new BlockPos(CX - 10, F, CZ + 15), new BlockPos(CX - 8, F, CZ + 15));
 
+    /** The wardrobe: hats lie on the counter, each with a scarf on the wall over it. At its end is where name tags are written. */
+    private static final int WX = CX + 2, WZ = CZ - 16;
+    public static final List<BlockPos> HATS = IntStream.range(0, 6).mapToObj(i -> new BlockPos(WX + i, F, WZ)).toList();
+    public static final BlockPos TAG = new BlockPos(WX + 6, F, WZ);
+
+    /** The postcards: the board's upper left corner as you read it, looking south, and its size. The pictures are drawn just in front of it. */
+    private static final int PX = CX + 10, PZ = CZ + 17, PW = 7, PH = 3;
+    public static final Vec3 CARDS = new Vec3(PX + 1, F + 1 + PH, PZ - 0.02);
+    public static final double CARDS_WIDE = PW, CARDS_HIGH = PH;
+
+    /** What they dig up has its place, in the order of {@code Find}. Only the first two are big enough to walk round. */
+    public static final List<Vec3> FINDS = List.of(at(-13.5, 7.5), at(-3, 5.5), at(-18.9, -5.5), at(-2, 19.4), at(-16.2, -11), at(-17.2, 10));
+
+    private static Vec3 at(double x, double z) {
+        return new Vec3(CX + 0.5 + x, F, CZ + 0.5 + z);
+    }
+
     /** Where nobody runs, seen from above. */
     public static final List<AABB> TAKEN = List.of(
             new AABB(BX0 - 1, F, BZ0 - 2, BX1 + 3, F + 9, BZ1 + 5),
             new AABB(AX - 2, F, AZ - 2, AX + AW + 5, F + 6, AZ + 4),
-            new AABB(CX - 15, F, CZ + 13, CX - 5, F + 4, CZ + 18));
+            new AABB(CX - 15, F, CZ + 13, CX - 5, F + 4, CZ + 18),
+            new AABB(WX - 1, F, WZ - 2, WX + 8, F + 4, WZ + 3),
+            new AABB(PX - PW, F, PZ - 3, PX + 2, F + 6, PZ + 2));
 
     /** Beds of hay in the barn for whoever is having a nap. */
     public static final List<Vec3> BEDS = beds();
@@ -79,6 +99,8 @@ public final class HubRanch {
         barn(s, before);
         album(s);
         paint(s);
+        wardrobe(s);
+        cards(s);
         toys(s);
         Lodge.path(s, CX - 25, CZ + 0.5, CX - 17, CZ + 0.5, G, 2.4);
         Lodge.path(s, CX - 17, CZ + 0.5, BX0 - 1, CZ + 0.5, G, 2);
@@ -95,7 +117,8 @@ public final class HubRanch {
         site.labels.put("rancher", Site.mid(CX - 14, F, CZ - 9));
         site.arrival("ranch", CX - 19.5, F, CZ + 0.5, -90);
         site.camera("ranch_out", CX - 27, F + 10, CZ + 15, CX + 3, F + 1, CZ).camera("ranch_in", CX - 18, F + 2, CZ + 1, CX + 9, F + 3, CZ).camera("ranch_barn", BX0 + 0.5, F + 1.7, CZ, BX1, F + 1, CZ - 3)
-                .camera("ranch_album", AX + 4.5, F + 2.4, AZ + 10, AX + 4.5, F + 3, AZ).camera("ranch_paint", CX - 11, F + 2, CZ + 9, CX - 11, F + 1, CZ + 16);
+                .camera("ranch_album", AX + 4.5, F + 2.4, AZ + 10, AX + 4.5, F + 3, AZ).camera("ranch_paint", CX - 11, F + 2, CZ + 9, CX - 11, F + 1, CZ + 16)
+                .camera("ranch_wardrobe", WX + 3, F + 2, WZ + 7, WX + 3.5, F + 1, WZ).camera("ranch_cards", PX - 2.5, F + 2.4, PZ - 7, PX - 2.5, F + 2.4, PZ);
     }
 
     private static void fence(Sculpt s, boolean before) {
@@ -173,6 +196,31 @@ public final class HubRanch {
         for (int x = x0; x <= x1; x++) s.set(x, F + 3, z + 1, slab(Blocks.SPRUCE_SLAB, false));
         for (int x : new int[] {x0, x1}) s.box(x, F, z, x, F + 2, z, Blocks.SPRUCE_FENCE);
         s.sign(POTS.get(1).getX() - 4, F, z - 1, Direction.NORTH, "killclaude.ranch.paint.sign", 4);
+    }
+
+    private static void wardrobe(Sculpt s) {
+        int x1 = WX + 6;
+        s.box(WX, F, WZ, x1 - 1, F, WZ, Blocks.STRIPPED_SPRUCE_WOOD);
+        s.set(TAG.getX(), F, WZ, facing(Blocks.LECTERN, Direction.SOUTH));
+        s.box(WX, F, WZ - 1, x1, F + 2, WZ - 1, Blocks.SPRUCE_PLANKS);
+        for (int x : new int[] {WX - 1, x1 + 1}) s.box(x, F, WZ - 1, x, F + 2, WZ - 1, Lodge.POST);
+        for (int x = WX - 1; x <= x1 + 1; x++) {
+            s.set(x, F + 3, WZ - 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+            s.set(x, F + 3, WZ, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        }
+        for (int x : new int[] {WX - 1, x1 + 1}) s.box(x, F, WZ, x, F + 2, WZ, Blocks.SPRUCE_FENCE);
+        s.sign(WX - 1, F, WZ + 1, Direction.SOUTH, "killclaude.ranch.clothes.sign", 4);
+    }
+
+    /** What is on it is each player's own, too. */
+    private static void cards(Sculpt s) {
+        int x0 = PX - PW + 1;
+        s.box(x0, F + 1, PZ, PX, F + PH, PZ, Blocks.DARK_OAK_PLANKS);
+        for (int x : new int[] {x0 - 1, PX + 1}) s.box(x, F, PZ, x, F + PH, PZ, Lodge.POST);
+        for (int x = x0 - 1; x <= PX + 1; x++) {
+            s.set(x, F + PH + 1, PZ, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+            s.set(x, F + PH + 1, PZ - 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        }
     }
 
     private static void toys(Sculpt s) {

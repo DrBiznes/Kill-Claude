@@ -1,7 +1,9 @@
 package com.killclaude.subagent.client;
 
+import com.killclaude.meta.client.MyProfile;
 import com.killclaude.net.ClickPayload;
 import com.killclaude.net.RanchPayload;
+import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
 import com.killclaude.subagent.LostEntity;
 import com.killclaude.subagent.Ranch;
@@ -38,7 +40,8 @@ public final class SubagentClient {
         SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof RanchPet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
         BlockHitResult pot = game.hitResult instanceof BlockHitResult hit && Ranch.potAt(game.level, hit.getBlockPos()) >= 0 ? hit : null;
         BlockPos thing = game.hitResult instanceof BlockHitResult hit && Lost.isThing(game.level, hit.getBlockPos()) ? hit.getBlockPos() : null;
-        if (pet == null && pot == null && thing == null) return;
+        BlockHitResult rack = game.hitResult instanceof BlockHitResult hit && (Ranch.clothesAt(game.level, hit.getBlockPos()) != null || Ranch.tagAt(game.level, hit.getBlockPos())) ? hit : null;
+        if (pet == null && pot == null && thing == null && rack == null) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
@@ -47,8 +50,17 @@ public final class SubagentClient {
         game.player.swing(InteractionHand.MAIN_HAND);
         if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
         else if (pot != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, pot);
+        else if (rack != null) rack(game, rack);
         else if (pet instanceof RanchPet home) PacketDistributor.sendToServer(new RanchPayload(home.key(), home.position()));
         else if (Ranch.at(pet)) PacketDistributor.sendToServer(new RanchPayload("", pet.position()));
         else game.gameMode.interact(game.player, pet, InteractionHand.MAIN_HAND);
+    }
+
+    /** A piece of the wardrobe, or its desk, where one can write if there is somebody to write for. */
+    private static void rack(Minecraft game, BlockHitResult hit) {
+        Herd herd = MyProfile.get(Herd.PART);
+        Herd.One one = herd.get(herd.with());
+        if (one != null && one.isA() != null && Ranch.tagAt(game.level, hit.getBlockPos())) game.setScreen(new NameScreen(one));
+        else game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, hit);
     }
 }

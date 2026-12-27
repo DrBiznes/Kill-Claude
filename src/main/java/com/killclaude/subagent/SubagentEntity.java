@@ -6,6 +6,7 @@ import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,6 +54,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SKIN = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    /** What it wears: 0 is nothing, 1 the first of all {@link Clothes}. */
+    private static final EntityDataAccessor<Byte> HAT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> SCARF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
@@ -90,9 +94,29 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         entityData.set(SKIN, (byte) skin.ordinal());
     }
 
+    protected void wear(Outfit outfit) {
+        entityData.set(HAT, (byte) (outfit.hat() == null ? 0 : outfit.hat().ordinal() + 1));
+        entityData.set(SCARF, (byte) (outfit.scarf() == null ? 0 : outfit.scarf().ordinal() + 1));
+        setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
+    }
+
+    public @Nullable Clothes hat() {
+        return piece(HAT);
+    }
+
+    public @Nullable Clothes scarf() {
+        return piece(SCARF);
+    }
+
+    private @Nullable Clothes piece(EntityDataAccessor<Byte> where) {
+        int number = entityData.get(where);
+        return number < 1 || number > Clothes.values().length ? null : Clothes.values()[number - 1];
+    }
+
     void bind(Subagents.Pet pet, ServerPlayer owner) {
         this.pet = pet;
         look(pet.kind, pet.skin);
+        wear(pet.wears);
         entityData.set(OWNER, owner.getId());
         entityData.set(HELD, pet.held);
         entityData.set(MODE, (byte) (pet.down ? Mode.DOWN : Mode.WALK).ordinal());
@@ -105,6 +129,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         super.defineSynchedData(builder);
         builder.define(KIND, (byte) 0);
         builder.define(SKIN, (byte) 0);
+        builder.define(HAT, (byte) 0);
+        builder.define(SCARF, (byte) 0);
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
         builder.define(HELD, ItemStack.EMPTY);

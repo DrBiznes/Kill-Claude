@@ -15,6 +15,8 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
+import com.killclaude.subagent.SubagentKind;
+import com.killclaude.subagent.SubagentSkin;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +34,10 @@ final class LostRobot {
     /** @param picture taken of it at its task, and at the monument */
     static void help(Run run, java.util.function.Consumer<String> picture) {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
+        // Somebody has to be at home for the errands (after).
+        act(() -> {
+            if (Profiles.get(me(), Herd.PART).all().isEmpty()) for (SubagentSkin skin : new SubagentSkin[] {SubagentSkin.CLAY, SubagentSkin.CREAM}) Herd.give(me().getUUID(), SubagentKind.FETCH, skin);
+        });
         before = herd();
         helped = false;
         Lost.State lost = on(Lost::state);
@@ -71,6 +77,8 @@ final class LostRobot {
     /** What that changed, once the layer is won or lost. */
     static void after(boolean won) {
         Herd now = herd();
+        int free = (int) before.all().stream().filter(one -> !one.wrapped()).count();
+        check(now.things().news().size() >= Math.min(free, 1) && now.things().news().size() >= before.things().news().size(), "branches were finished, and nobody was away: " + now.things());
         log("  the herd: {}", now);
         if (helped && won) {
             check(now.all().size() == before.all().size() + 1 && now.all().getLast().wrapped() && now.without() == 0, "won with a lost one, and the ranch has " + now);

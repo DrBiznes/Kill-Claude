@@ -56,6 +56,7 @@ public final class RanchLife {
         bus.addListener((RenderLevelStageEvent event) -> {
             if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || in == null || in != Minecraft.getInstance().level) return;
             TOYS.render(event, in);
+            RanchFinds.render(event, in);
             RanchBoard.render(event, in);
         });
     }
@@ -66,14 +67,15 @@ public final class RanchLife {
     }
 
     /** What is going on, for the robot, which asks from the server's thread. */
-    public record Seen(int all, int naps, int playing, List<Vec3> awake) {}
+    public record Seen(int all, int naps, int playing, List<Vec3> awake, List<Vec3> news) {}
 
-    public static volatile Seen seen = new Seen(0, 0, 0, List.of());
+    public static volatile Seen seen = new Seen(0, 0, 0, List.of(), List.of());
 
     private static Seen look() {
         Predicate<RanchPet> naps = p -> p.doing == RanchPet.Doing.NAP, plays = p -> p.seated || p.doing == RanchPet.Doing.BALL;
         return new Seen(HOME.size(), (int) HOME.values().stream().filter(naps).count(), (int) HOME.values().stream().filter(plays).count(),
-                HOME.values().stream().filter(naps.or(plays).negate()).map(Entity::position).toList());
+                HOME.values().stream().filter(naps.or(plays).negate()).map(Entity::position).toList(),
+                HOME.values().stream().filter(p -> p.brings() != null).map(Entity::position).toList());
     }
 
     private static void tick() {
@@ -99,6 +101,7 @@ public final class RanchLife {
         RandomSource random = level.random;
         settle(level, player);
         TOYS.tick(level, player, HOME.values());
+        RanchFinds.tick(level, player, HOME.values());
         greet(player, random);
         if (ticks % 10 == 0) play(random);
         for (RanchPet pet : HOME.values()) think(pet, player, random);
@@ -117,7 +120,10 @@ public final class RanchLife {
         int beds = HubRanch.BEDS.size();
         for (Herd.One one : home) {
             RanchPet pet = HOME.get(one.key());
-            if (pet != null) pet.wear(one);
+            if (pet != null) {
+                pet.wear(one);
+                pet.brings(herd.things().from(one.key()));
+            }
             keys.add(one.key());
         }
         HOME.values().removeIf(pet -> {
@@ -129,7 +135,7 @@ public final class RanchLife {
         });
         // Whoever was found last is out on the meadow. The others take turns.
         List<Herd.One> order = new ArrayList<>(home.reversed());
-        order.sort(Comparator.comparing(one -> !one.wrapped()));
+        order.sort(Comparator.comparing(one -> !one.wrapped() && herd.things().from(one.key()) == null));
         for (Herd.One one : order) {
             if (HOME.containsKey(one.key())) continue;
             boolean back = !first && lastWith != null && one.key().equals(before);
@@ -160,6 +166,7 @@ public final class RanchLife {
 
     private static void add(ClientLevel level, RanchPet pet, boolean puff) {
         HOME.put(pet.key(), pet);
+        pet.brings(MyProfile.get(Herd.PART).things().from(pet.key()));
         level.addEntity(pet);
         if (puff) pet.puff();
     }
@@ -168,7 +175,7 @@ public final class RanchLife {
 
     private static boolean free(Vec3 world) {
         Vec3 at = world.subtract(world(Vec3.ZERO));
-        return Math.hypot(at.x - HubRanch.MIDDLE.x, at.z - HubRanch.MIDDLE.z) < HubRanch.RUN && HubRanch.TAKEN.stream().noneMatch(box -> box.contains(at.x, HubRanch.MIDDLE.y + 0.5, at.z));
+        return Math.hypot(at.x - HubRanch.MIDDLE.x, at.z - HubRanch.MIDDLE.z) < HubRanch.RUN && RanchFinds.taken().stream().noneMatch(box -> box.contains(at.x, HubRanch.MIDDLE.y + 0.5, at.z));
     }
 
     /** Somewhere on the meadow, with nothing in between if somebody wants to walk there. */
@@ -179,9 +186,16 @@ public final class RanchLife {
             at = world(HubRanch.MIDDLE).add(Math.cos(a) * r, 0, Math.sin(a) * r);
             if (!free(at)) continue;
             Vec3 b = at.subtract(origin).add(0, 0.5, 0), c = from == null ? b : from.subtract(origin).add(0, 0.5, 0);
-            if (from == null || HubRanch.TAKEN.stream().allMatch(box -> box.inflate(0.4, 2, 0.4).clip(c, b).isEmpty())) return at;
+            if (from == null || RanchFinds.taken().stream().allMatch(box -> box.inflate(0.4, 2, 0.4).clip(c, b).isEmpty())) return at;
         }
         return at;
+    }
+
+    /** Where the player is, or as near as one gets if that is at the fence or in the gate. */
+    private static Vec3 meet(LocalPlayer player) {
+        Vec3 middle = world(HubRanch.MIDDLE), out = player.position().subtract(middle).multiply(1, 0, 1);
+        double most = HubRanch.RUN - 0.3;
+        return out.length() < most ? player.position() : middle.add(out.normalize().scale(most));
     }
 
     private static List<RanchPet> idle(Predicate<RanchPet> which) {
@@ -197,11 +211,12 @@ public final class RanchLife {
             leftAt = ticks;
             return;
         }
-        if (ticks - leftAt < AWAY) return;
-        List<RanchPet> all = idle(p -> true).stream().sorted(Comparator.comparingDouble(p -> p.distanceToSqr(player))).limit(5).toList();
+        boolean told = ticks - leftAt < AWAY;
+        // Whoever has something for you first, and longest.
+        List<RanchPet> all = idle(p -> !told || p.brings() != null).stream().sorted(Comparator.<RanchPet, Boolean>comparing(p -> p.brings() == null).thenComparingDouble(p -> p.distanceToSqr(player))).limit(5).toList();
         for (RanchPet pet : all) {
             pet.doing = RanchPet.Doing.GREET;
-            pet.rest = 160 + random.nextInt(60);
+            pet.rest = (pet.brings() == null ? 160 : 900) + random.nextInt(60);
         }
     }
 
@@ -233,11 +248,12 @@ public final class RanchLife {
             }
             case GREET -> {
                 double far = pet.distanceTo(player);
-                if (far > 2.6 && here && free(player.position())) pet.go(player.position(), RUN);
+                Vec3 to = meet(player);
+                if (far > 2.6 && here && pet.from(to) > 0.5 && free(to)) pet.go(to, RUN);
                 else {
                     pet.stop();
                     pet.turn(player.position(), 20);
-                    if (far < 5 && ticks > talkAt) speak(pet, pet.wrapped() ? "bundle" : "report", random);
+                    if (far < 5 && ticks > talkAt) speak(pet, event(pet, "report"), random);
                     else if (pet.onGround() && random.nextInt(30) == 0) pet.hop(0.3);
                 }
                 if (--pet.rest <= 0) {
@@ -245,7 +261,7 @@ public final class RanchLife {
                     pet.rest = random.nextInt(60);
                 }
             }
-            case NAP, BALL, SEESAW, BARREL -> {}
+            case NAP, BALL, SEESAW, BARREL, JUMP -> {}
         }
     }
 
@@ -255,7 +271,12 @@ public final class RanchLife {
         List<RanchPet> near = HOME.values().stream().filter(p -> p.distanceTo(player) < 7).toList();
         if (near.isEmpty()) return;
         RanchPet pet = near.get(random.nextInt(near.size()));
-        speak(pet, pet.wrapped() ? "bundle" : pet.doing == RanchPet.Doing.NAP ? "nap" : pet.seated ? "toy" : "chat", random);
+        speak(pet, event(pet, pet.doing == RanchPet.Doing.NAP ? "nap" : pet.seated ? "toy" : "chat"), random);
+    }
+
+    /** What is new about it comes before anything else it could say. */
+    private static String event(RanchPet pet, String otherwise) {
+        return pet.wrapped() ? "bundle" : pet.brings() != null ? "errand." + pet.brings().id() : otherwise;
     }
 
     private static void speak(RanchPet pet, String event, RandomSource random) {

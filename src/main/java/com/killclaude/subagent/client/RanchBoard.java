@@ -1,15 +1,19 @@
 package com.killclaude.subagent.client;
 
+import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.Postcard;
 import com.killclaude.subagent.Ranch;
 import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.SubagentSkin;
+import com.killclaude.subagent.Things;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
@@ -35,6 +39,8 @@ final class RanchBoard {
     private static final float FACE_U = 79 / 128f, FACE_V = 7 / 64f, FACE_W = 10 / 128f, FACE_H = 7 / 64f;
     private static final double SEEN_FROM = 28;
     private static final float TITLE = 0.55f, HEADS = 0.3f, LABELS = 1.65f, MARGIN = 0.15f, LETTER = 0.0125f;
+    /** How much wider than high a postcard is. */
+    private static final float CARD = 136 / 80f;
     private static final int EMPTY = 0xFF2A2320, UNKNOWN = 0xFF6B625A;
 
     private static final List<SubagentSkin> SKINS = Stream.of(SubagentSkin.values()).filter(skin -> !skin.earned()).toList();
@@ -50,6 +56,16 @@ final class RanchBoard {
             pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
             pose.scale(1, -1, 1);
             album(pose, buffers, herd, LevelRenderer.getLightColor(level, BlockPos.containing(at.add(HubRanch.ALBUM_WIDE / 2, -2, 0.5))));
+            pose.popPose();
+            buffers.endBatch();
+        }
+        at = RanchLife.world(HubRanch.CARDS);
+        if (camera.closerThan(at, SEEN_FROM) && camera.z < at.z) {
+            pose.pushPose();
+            pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+            pose.scale(1, -1, 1);
+            cards(pose, buffers, herd.things(), LevelRenderer.getLightColor(level, BlockPos.containing(at.add(-HubRanch.CARDS_WIDE / 2, -1.5, -0.5))));
             pose.popPose();
             buffers.endBatch();
         }
@@ -84,6 +100,25 @@ final class RanchBoard {
                 quad(buffers.getBuffer(own ? RenderType.entityCutoutNoCull(SubagentRenderer.texture(SKINS.get(x))) : RenderType.entityCutoutNoCull(WHITE)), pose, left, top, faceWide, faceHigh, own ? -1 : EMPTY, own, light);
                 if (!own) text(pose, buffers, font, Component.literal("?"), left + faceWide / 2, top + faceHigh / 2 - 0.07f, LETTER * 1.6f, UNKNOWN, light, true);
             }
+        }
+    }
+
+    private static void cards(PoseStack pose, MultiBufferSource buffers, Things things, int light) {
+        Font font = Minecraft.getInstance().font;
+        Postcard[] all = Postcard.values();
+        int across = (all.length + 1) / 2;
+        float wide = ((float) HubRanch.CARDS_WIDE - MARGIN * 2) / across, high = ((float) HubRanch.CARDS_HIGH - 0.42f - MARGIN) / 2;
+        // A picture is sixteen by nine with a white edge round it, and each hangs a little askew.
+        float w = Math.min(wide * 0.9f, high * 0.88f * CARD), h = w / CARD;
+        text(pose, buffers, font, Component.translatable("killclaude.ranch.cards", things.cards().size(), all.length), (float) HubRanch.CARDS_WIDE / 2, 0.14f, LETTER * 1.8f, Ui.IVORY, light, true);
+        for (int i = 0; i < all.length; i++) {
+            boolean own = things.has(all[i]);
+            pose.pushPose();
+            pose.translate(MARGIN + wide * (i % across + 0.5f), 0.42f + high * (i / across + 0.5f), 0);
+            if (own) pose.mulPose(Axis.ZP.rotationDegrees((i * 37 % 7 - 3) * 0.9f));
+            quad(buffers.getBuffer(RenderType.entityCutoutNoCull(own ? KcIds.id("textures/gui/postcard/" + all[i].id() + ".png") : WHITE)), pose, -w / 2, -h / 2, w, h, own ? -1 : EMPTY, false, light);
+            if (!own) text(pose, buffers, font, Component.literal("?"), 0, -0.1f, LETTER * 2.2f, UNKNOWN, light, true);
+            pose.popPose();
         }
     }
 

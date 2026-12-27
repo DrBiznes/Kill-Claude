@@ -249,7 +249,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
-| **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs. Open: errands and clothes | Its page to james first. Then beside weapons and enemies |
+| **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs, errands and clothes | Its page to james first. Then beside weapons and enemies |
 | **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the `table_*` plots | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
 | **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
 

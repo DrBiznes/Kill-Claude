@@ -39,6 +39,7 @@ public final class Subagents {
     static final class Pet {
         final SubagentKind kind;
         SubagentSkin skin;
+        Outfit wears = Outfit.NONE;
         float health = SubagentTuning.HEALTH;
         boolean down;
         /** What a Carry has. It counts for nothing until it is taken back. */
@@ -51,6 +52,11 @@ public final class Subagents {
         Pet(SubagentKind kind, SubagentSkin skin) {
             this.kind = kind;
             this.skin = skin;
+        }
+
+        /** What is on its tag, or what it is. */
+        Component title() {
+            return wears.name().isEmpty() ? kind.title() : Component.literal(wears.name());
         }
     }
 
@@ -98,13 +104,14 @@ public final class Subagents {
 
     /** This one comes along from now on, in place of any other. */
     public static void call(ServerPlayer player, SubagentKind kind, SubagentSkin skin) {
-        call(player, kind, skin, null);
+        call(player, kind, skin, Outfit.NONE, null);
     }
 
     /** @param from where it stands already, or null for right beside the player */
-    static void call(ServerPlayer player, SubagentKind kind, SubagentSkin skin, @Nullable Vec3 from) {
+    static void call(ServerPlayer player, SubagentKind kind, SubagentSkin skin, Outfit wears, @Nullable Vec3 from) {
         sendHome(player);
         Pet pet = new Pet(kind, skin);
+        pet.wears = wears;
         pet.inRun = inRun(player);
         WITH.put(player.getUUID(), pet);
         if (player.isAlive() && !player.isSpectator()) arrive(player, pet, from == null ? SubagentEntity.beside(player) : from);
@@ -131,6 +138,13 @@ public final class Subagents {
         if (pet == null) return;
         pet.skin = skin;
         if (pet.body != null) pet.body.look(pet.kind, skin);
+    }
+
+    static void dress(ServerPlayer player, Outfit wears) {
+        Pet pet = of(player);
+        if (pet == null) return;
+        pet.wears = wears;
+        if (pet.body != null) pet.body.wear(wears);
     }
 
     private static boolean inRun(ServerPlayer player) {
@@ -262,7 +276,7 @@ public final class Subagents {
 
     /** One of its few lines, over the hotbar: {@code hello}, {@code down}, {@code up} or {@code home}. */
     static void say(ServerPlayer owner, Pet pet, String line) {
-        if (!hushed) tell(owner, Component.translatable("killclaude.subagent.says", pet.kind.title(), Component.translatable("killclaude.subagent.line." + line)));
+        if (!hushed) tell(owner, Component.translatable("killclaude.subagent.says", pet.title(), Component.translatable("killclaude.subagent.line." + line)));
     }
 
     private static void tell(ServerPlayer player, Component text) {

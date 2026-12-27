@@ -5,9 +5,13 @@ import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.meta.Profiles;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.NamePayload;
+import com.killclaude.net.RanchPayload;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentSkin;
@@ -15,6 +19,7 @@ import com.killclaude.subagent.Subagents;
 import com.killclaude.subagent.client.RanchLife;
 import com.killclaude.world.Playground;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -29,6 +34,7 @@ final class RanchScript {
 
     /** The one the robot walks up to. */
     private static volatile Vec3 near = Vec3.ZERO;
+    private static double highest;
 
     static void ranch(Map<String, PlacedButton> buttons) {
         BlockPos front = buttons.get("ranch/many").buttonPos();
@@ -75,11 +81,86 @@ final class RanchScript {
             click(p -> body(p) == null ? null : body(p).position().add(0, 0.35, 0));
         }
         then(20, p -> check("home again", body(p) == null && herd(p).with().isEmpty() && RanchLife.seen.all() == 20, "with " + herd(p).with() + ", " + RanchLife.seen.all() + " at home"));
+        leave();
+    }
+
+    private static void leave() {
         then(40, p -> {
             PlaygroundSelfTest.closeUp = false;
             Playground.enter(p);
         });
         then(60, p -> check("nobody is left behind", RanchLife.seen.all() == 0, RanchLife.seen.all() + " still there"));
+    }
+
+    /** Everything on show, then three back from errands: what one brought is taken, and one is dressed and named. */
+    static void errands(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/everything").buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/everything", 440);
+        then(200, p -> {});
+        see(new Vec3(5, 1.9, -11), new Vec3(5.5, 1, -16), 40);
+        see(new Vec3(7.5, 2, 11.5), new Vec3(7.5, 2, 17), 40);
+        for (int i : new int[] {0, 1}) see(HubRanch.FINDS.get(i).subtract(HubRanch.MIDDLE).add(4, 1.8, -1.5), HubRanch.FINDS.get(i).subtract(HubRanch.MIDDLE), 60);
+        for (int i : new int[] {2, 3, 4, 5}) {
+            Vec3 at = HubRanch.FINDS.get(i).subtract(HubRanch.MIDDLE);
+            see(at.scale(0.82).add(0, 1.4, 0), at, 40);
+        }
+        see(new Vec3(-20, 7, 9), new Vec3(0, 0, 0), 60);
+        // Up on the trampoline, and then to some of them, who turn round to see who that is.
+        then(5, p -> {
+            p.setGameMode(GameType.ADVENTURE);
+            Vec3 mat = HubLayout.LAND.world(HubRanch.FINDS.getFirst());
+            p.teleportTo(p.serverLevel(), mat.x, mat.y, mat.z, Set.of(), 90, 0);
+            highest = 0;
+        });
+        for (int i = 0; i < 30; i++) then(1, p -> highest = Math.max(highest, p.getY() - HubLayout.LAND.world(HubRanch.MIDDLE).y));
+        then(1, p -> check("the trampoline throws", highest > 1.8 && highest < 3, "to " + highest));
+        for (int i = 0; i < 8; i++) {
+            int n = i;
+            then(5, p -> {
+                List<Vec3> awake = RanchLife.seen.awake();
+                if (awake.isEmpty()) return;
+                near = awake.get(n % awake.size());
+                p.teleportTo(p.serverLevel(), near.x - 1.1, near.y, near.z - 1.1, Set.of(), -45, 35);
+            });
+            for (int j = 0; j < 12; j++) then(2, p -> aim(p, q -> RanchLife.seen.awake().stream().min(Comparator.comparingDouble(at -> at.distanceToSqr(near))).map(at -> at.add(0, 0.4, 0)).orElse(null)));
+        }
+        then(60, Playground::enter);
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/errands", 440);
+        then(200, p -> check("three have something", RanchLife.seen.news().size() == 3 && herd(p).things().news().size() == 3, RanchLife.seen + ""));
+        then(5, p -> p.setGameMode(GameType.ADVENTURE));
+        for (int i = 0; i < 9; i++) {
+            then(5, p -> RanchLife.seen.news().stream().min(Comparator.comparingDouble(p::distanceToSqr)).ifPresent(at -> {
+                near = at;
+                if (at.distanceTo(p.position()) > 2.5) p.teleportTo(p.serverLevel(), at.x - 1.8, at.y, at.z, Set.of(), -90, 20);
+            }));
+            click(p -> RanchLife.seen.news().stream().min(Comparator.comparingDouble(at -> at.distanceToSqr(near))).map(at -> at.add(0, 0.35, 0)).orElse(null));
+        }
+        then(20, p -> check("one of each is handed over", herd(p).things().news().isEmpty() && herd(p).things().clothes().size() == 1 && herd(p).things().finds().size() == 1 && herd(p).things().cards().size() == 1, herd(p).things() + ""));
+        // The one hat or scarf there is goes on.
+        then(5, p -> {
+            Herd.One one = herd(p).all().getFirst();
+            KcNetwork.onRanch.accept(new RanchPayload(one.key(), p.position()), p);
+            BlockPos hook = hook(p);
+            p.teleportTo(p.serverLevel(), hook.getX() + 0.5, hook.getY(), hook.getZ() + 1.9, Set.of(), 180, 20);
+        });
+        click(p -> body(p) == null || body(p).hat() != null || body(p).scarf() != null ? null : Vec3.atCenterOf(hook(p)).add(0, Clothes.byId(herd(p).things().clothes().getFirst()).hat() ? 0.2 : 2, Clothes.byId(herd(p).things().clothes().getFirst()).hat() ? 0.5 : -0.5));
+        then(10, p -> check("dressed", body(p) != null && (body(p).hat() != null || body(p).scarf() != null), herd(p).all().getFirst() + ""));
+        then(5, p -> KcNetwork.onName.accept(new NamePayload("Biscuit"), p));
+        then(10, p -> check("named", body(p) != null && body(p).getCustomName() != null && body(p).getCustomName().getString().equals("Biscuit"), herd(p).all().getFirst() + ""));
+        for (int i = 0; i < 12; i++) then(4, p -> aim(p, q -> body(q) == null ? null : body(q).position().add(0, 0.35, 0)));
+        // The desk opens its screen.
+        BlockPos tag = HubLayout.LAND.world(HubRanch.TAG);
+        then(5, p -> p.teleportTo(p.serverLevel(), tag.getX() + 0.5, tag.getY(), tag.getZ() + 1.9, Set.of(), 180, 20));
+        click(p -> Vec3.atCenterOf(tag).add(0, 0.2, 0.3));
+        then(30, p -> {});
+        leave();
+    }
+
+    private static BlockPos hook(ServerPlayer p) {
+        Clothes piece = Clothes.byId(herd(p).things().clothes().getFirst());
+        return HubLayout.LAND.world(HubRanch.HATS.get(List.of(Clothes.all(piece.hat())).indexOf(piece)));
     }
 
     /** Looks there, presses the client's own right button and lets go. {@code at} gives null for not now. */
