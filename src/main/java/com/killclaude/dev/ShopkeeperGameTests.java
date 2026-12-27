@@ -78,8 +78,8 @@ public final class ShopkeeperGameTests {
             int fits = 0, before = 0;
             for (long seed = 0; seed < 100; seed++) {
                 drawn.add(ShopPlan.bySeed(site, seed).theme());
-                var own = SiteLoot.stock(site, seed, plain);
-                var themed = SiteLoot.stock(site, seed, plan);
+                var own = SiteLoot.stock(site, seed, plain, 1);
+                var themed = SiteLoot.stock(site, seed, plan, 1);
                 helper.assertTrue(own.keySet().equals(themed.keySet()), theme + " leaves a stand empty, seed " + seed);
                 for (BlockPos pos : own.keySet()) {
                     helper.assertTrue(own.get(pos).price() == themed.get(pos).price() && ItemTiers.of(own.get(pos).stack()) == ItemTiers.of(themed.get(pos).stack()),

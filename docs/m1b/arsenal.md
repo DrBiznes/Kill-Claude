@@ -335,7 +335,7 @@ The odds, what happens when you carry a lot, and which supplies come up are in [
 - Use it holding a gun. It takes the gun, shows others above itself for 3 s, and hands back a different
   one of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%). Starting guns are refused.
   The only gun of its tier always comes back one tier higher, and a Legendary as the other Legendary.
-- Price: 10 Tokens, +5 for each use, per player, reset by `RerollShrine.newLayer(n)`.
+- Price: 15 Tokens, +10 for each use, half as much again on each further layer (`director/Economy`), per player, reset by `RerollShrine.newLayer(n)`.
 - Payment goes through `RerollShrine.setWallet`, which the items module sets to its Token purse
   ([../m2b/items.md](../m2b/items.md)).
 - If the player is gone when it finishes, the gun drops at the shrine, inside the run.

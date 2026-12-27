@@ -64,7 +64,7 @@ You see the effect of a heal at your feet and friends see hearts over your head:
 inventory become a container.
 
 **Tokens** are the currency. They are a number, not a stack in your inventory.
-- An enemy is worth its max HP / 16, at least 1: Token 1, Cursor 3, Spinner 5. An elite pays more
+- An enemy is worth its max HP / 4, at least 1: Token 3, Cursor 10, Spinner 20. More on later layers, less in a party ([LOOT.md](../LOOT.md), Income). An elite pays more
   with no table to keep.
 - It drops coins, which fly to anyone within 6 blocks. **A collected coin pays every player in the
   zone in full**, so nobody races a teammate.

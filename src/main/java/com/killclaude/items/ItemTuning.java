@@ -16,9 +16,8 @@ public final class ItemTuning {
     public static final double CONTAINER_HP = 4;
     public static final int PIECES_PER_CONTAINER = 4;
 
-    // Tokens: an enemy is worth its max HP divided by this, at least 1 (Token 1, Cursor 3, Spinner 5).
-    public static final double HP_PER_TOKEN = 16;
-    public static final int MAX_COINS_PER_KILL = 6;
+    // Tokens. What an enemy is worth is in director/Economy.
+    public static final int MAX_COINS_PER_KILL = 8;
     public static final double COIN_MAGNET_RANGE = 6;
     public static final double COIN_COLLECT_RANGE = 1.3;
     /** Coins pop out and are visible for a moment before they fly to anyone. */
