@@ -11,6 +11,7 @@ import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
 import com.killclaude.run.kits.StartingSet;
 import java.util.List;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Powder kegs, and the boss that only they open. */
+/** Powder kegs, and the bosses that only they open. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class KegGameTests {
@@ -169,6 +170,52 @@ public final class KegGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", kegs " + java.util.Arrays.toString(kegs) + ", removed " + boss.getRemovalReason());
             finish(s, boss);
+        });
+    }
+
+    /** The wheel never waits: a keg beside its track, lit as long before it comes as the fuse burns, stops it in every round. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void theWheelIsBeatenByTiming(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(16, 126, -10));
+        Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        CatherineWheelEntity wheel = EnemyEntities.CATHERINE_WHEEL.get().create(s.level);
+        double r = 8;
+        wheel.moveTo(centre.x, centre.y, centre.z + r, 90, 0);
+        wheel.prepare(1, 1);
+        wheel.setArena(new CatherineWheelEntity.Arena(centre, r, List.of()));
+        s.level.addFreshEntity(wheel);
+        int[] kegs = new int[4];
+        KegEntity[] live = {null};
+        Vec3[] was = {wheel.position()};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            s.player.teleportTo(centre.x, centre.y, centre.z);
+            Vec3 step = wheel.position().subtract(was[0]);
+            was[0] = wheel.position();
+            EnemyState state = wheel.getEnemyState();
+            if (wheel.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            if (wheel.isDown()) {
+                s.check(kegs[wheel.round()] > 0, "round " + wheel.round() + " opened by itself");
+                s.hit(wheel, 1000);
+                return;
+            }
+            if (live[0] == null || live[0].isRemoved()) {
+                live[0] = KegEntity.drop(s.level, centre.add(4.6, 0, 0));
+            }
+            if (live[0].isLit() || state != EnemyState.MOVE) return;
+            // Where it will be when the fuse has burnt down, as a player would guess it from its speed.
+            double a = Math.atan2(was[0].z - centre.z, was[0].x - centre.x), turn = Math.atan2(step.z * Math.cos(a) - step.x * Math.sin(a), r) * KegTuning.FUSE;
+            if (Math.abs(Math.IEEEremainder(a + turn, Math.PI * 2)) > 0.2) return;
+            kegs[wheel.round()]++;
+            live[0].light(s.player, Vec3.ZERO);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(wheel.isFreed(), "round " + wheel.round() + ", " + wheel.getEnemyState() + ", kegs " + java.util.Arrays.toString(kegs));
+            KillClaude.LOGGER.info("[kegs] the wheel took {} kegs by round", java.util.Arrays.toString(kegs));
+            s.level.getEntitiesOfClass(KegEntity.class, wheel.getBoundingBox().inflate(24, 4, 24)).forEach(KegEntity::discard);
+            wheel.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
         });
     }
 
