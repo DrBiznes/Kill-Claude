@@ -3,6 +3,7 @@ package com.killclaude.rooms.level;
 import com.killclaude.director.Battle;
 import com.killclaude.director.BossBattle;
 import com.killclaude.director.Encounter;
+import com.killclaude.enemy.Cast;
 import com.killclaude.run.Run;
 import com.killclaude.run.together.Gather;
 import java.util.HashMap;
@@ -80,7 +81,7 @@ final class LiveFights {
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), run.seed() ^ fight.id().hashCode()),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode()),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
 

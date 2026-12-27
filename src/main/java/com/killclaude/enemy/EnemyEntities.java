@@ -36,18 +36,33 @@ public final class EnemyEntities {
 
     public static final Enemy<TokenEntity> TOKEN = Enemy.of("token", TokenEntity::new)
             .size(0.6f, 0.6f, 0.4f).health(TokenEntity.MAX_HP).speed(TokenEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LAUNCHABLE).cost(1)
+            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LAUNCHABLE).cost(1).first()
             .says("Small and quick, comes in groups, hits up close.").add();
 
     public static final Enemy<CursorEntity> CURSOR = Enemy.of("cursor", CursorEntity::new)
             .size(0.6f, 1.6f, 0.8f).health(CursorEntity.MAX_HP)
-            .tags(Tag.FLYING, Tag.NORMAL, Tag.SHOOTER, Tag.TELEPORTS).cost(3).perWave(3)
+            .tags(Tag.FLYING, Tag.NORMAL, Tag.SHOOTER, Tag.TELEPORTS).cost(3).perWave(3).first()
             .says("Flies and shoots aimed shots from a distance.").add();
 
     public static final Enemy<SpinnerEntity> SPINNER = Enemy.of("spinner", SpinnerEntity::new)
             .size(1.0f, 1.4f, 1.0f).shadow(0.6f).health(SpinnerEntity.MAX_HP).immovable()
-            .tags(Tag.FIXED, Tag.NORMAL, Tag.BULLET_HELL).cost(5).perWave(1)
+            .tags(Tag.FIXED, Tag.NORMAL, Tag.BULLET_HELL).cost(5).perWave(1).first()
             .says("Big, fills the room with spirals of shots.").add();
+
+    public static final Enemy<PingEntity> PING = Enemy.of("ping", PingEntity::new)
+            .size(0.6f, 0.6f, 0.3f).shadow(0.25f).health(PingEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.FODDER, Tag.SHOOTER, Tag.LAUNCHABLE).cost(1).perWave(6)
+            .says("Hovers over your head in a flock. They take turns with single slow shots, and the one that fired sinks down.").add();
+
+    public static final Enemy<PopUpEntity> POP_UP = Enemy.of("pop_up", PopUpEntity::new)
+            .size(0.9f, 0.8f, 0.4f).health(PopUpEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.FODDER, Tag.BURSTER, Tag.LAUNCHABLE, Tag.NO_MODIFIER).cost(1).perWave(5)
+            .says("A window that drifts at you and bursts. Shot early, it takes its friends with it and one sets off the next.").add();
+
+    public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEntity::new)
+            .size(1.2f, 1.1f, 0.7f).shadow(0.7f).health(ScraperEntity.MAX_HP).speed(ScraperEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.CHARGER).cost(4).perWave(2)
+            .says("A plough that runs you down in a straight line. Throws its own friends aside and is dazed when it hits a wall.").add();
 
     // ---- Bosses (docs/BOSSES.md)
 

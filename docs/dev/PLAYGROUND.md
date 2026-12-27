@@ -62,6 +62,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 - **ENEMIES** has one button for every enemy the mod registers, bosses aside. A new enemy shows up by itself.
 - **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Freeze** (they stand
   still, to look at them) and **Can't be hurt**. Also Wave 1 to 4 and Clear.
+- **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big. Clear ends it.
 - When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.
 - **LINE-UP** (New things) shows all enemies and bosses side by side, from 4 or from 20 blocks away.
 
@@ -276,7 +277,7 @@ how far they slipped), counts the cargo crates still on the shuttle, stands on t
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
 
-**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the Token, Cursor and Spinner side by side, then lets each attack and die, with close-up shots.
+**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the small enemies side by side, then lets each attack and die, with close-up shots.
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 This is the one to run after adding a board. About two minutes.

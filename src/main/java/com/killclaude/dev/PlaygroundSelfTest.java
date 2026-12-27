@@ -113,7 +113,7 @@ public final class PlaygroundSelfTest {
             Map.entry("hub", HubScript::hub),
             // The Hookshot range, with the marks, the model and a full crossing.
             Map.entry("hookshot", HookshotScript::hookshot),
-            // The Token, Cursor and Spinner posed side by side, then each one attacking and dying, close-up shots.
+            // The small enemies posed side by side, then each one attacking and dying, close-up shots.
             Map.entry("enemies", LabScripts::enemies),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
