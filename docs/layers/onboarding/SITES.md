@@ -44,13 +44,14 @@ The landmark, and the backdrop of the finale. It answers every question, so it w
 **The shop.** Goods float in the empty blocks (56, 58, 8), (56, 58, 12) and (56, 58, 16), over chiseled
 sandstone; `Grounds.SHOP_DISPLAYS` has them. The counter is at x 59, z 9 to 15, front to the west. The sign on it is at (58, 57, 12).
 
-**Why chairlifts.** The way up is 70 blocks long. The game sends a player at most 3.9 blocks a tick of push, which carries 43. A zip line
-goes both ways, can't miss, and shows from the shore that there is something up there.
+**Why chairlifts.** The way up is 70 blocks long. The game sends a player at most 3.9 blocks a tick of push, which carries 43. A chairlift
+goes both ways, can't miss, and shows from the shore that there is something up there. After playtest two they became real ones, with a moving rope and chairs you sit in
+([../../ROOM_KIT.md](../../ROOM_KIT.md) §4e, `Grounds.lifts`). A ride takes about 7 seconds west and 5 east, and a chair comes every 2.
 
 | Lift | Below | Above |
 |---|---|---|
-| West, to the observatory | (-52, 57, -14) | (-62, 91, -84) |
-| East, to the station | (54, 57, -36) | (56, 84, -90), not (62, -88): that is inside the station's plot |
+| West, to the observatory, with a tower on the shoulder | (-51, 57, -6) | (-62, 91, -85) |
+| East, to the station. No tower: it would hide the smile on the cliff | (54, 57, -33) | (56, 83, -81) |
 
 ## 3. Easter eggs
 

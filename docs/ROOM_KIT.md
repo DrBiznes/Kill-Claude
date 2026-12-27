@@ -125,6 +125,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A moving or loose thing | `body(...)`, usually through `Halls` (§5a) |
 | A fall that puts you back | `pits` |
 | A launch pad, a zipline | `launches`, `zips` |
+| A chairlift | `lift(...)` (§4e) |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
 | Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
 | Chests, spots, the finale | `chest(...)`, `pois`, `examSpawns`, `examTrigger`, `onExamStart` |
@@ -144,6 +145,25 @@ Every such line is a promise nobody checks, so try it in the game.
 ### 4c. Text
 
 Signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+
+### 4e. Chairlifts
+
+`rooms/lift` runs a chairlift in any level: two wheels, a rope round them, and two-seat chairs that never stop. Whoever stands on the mat is picked up and is put down beside the
+way at the other end. A jump throws you off with the chair's speed, sneaking lets you drop, and you can jump onto a chair that comes past.
+
+```java
+Lift lift = Lift.between("west", lowFeet, highFeet, support...);   // floor height at the middle of each wheel; supports are rope points over a tower
+LiftStation.build(s, lift, bared);                                 // clears the way, then layer 1's stations and towers. Another world writes its own
+site.lift(lift);                                                   // the rest comes by itself, routes included
+```
+
+- A station needs level ground 5 to each side and from 5 behind the wheel to `Lift.STATION` in front of it. There the floor must end: the rope starts to climb.
+- The middles of the wheels and the supports belong on block centres. A beam goes one block above the rope, for the sheaves to hang from.
+- Up to about 40 degrees looks right. A span hangs through by a fiftieth of its length.
+- `LiftChecks` runs with the level checks: nothing in the way of chair, rider or rope, and both ends can be stood on and reached.
+- Chairs are not entities. Both sides work out where they are from the game time (`LiftPath`), so a lift costs one entity and one more per rider. Speeds are constants there.
+- Models and textures are ours, from `art/lift/chairlift_models.py`. The way the rope is drawn (`RopeMesh`) is adapted from Create Aeronautics, whose **code** is MIT and whose **assets are
+  all rights reserved**: never copy a model or texture from it. The notice is in `META-INF/licenses/simulated-project.txt` and stays there.
 
 ## 5. One world per branch
 

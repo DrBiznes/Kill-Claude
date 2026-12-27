@@ -65,8 +65,8 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |
 | `shop` | 56, 12 | 56 | 8 | west | 46, 57, 11 | The shop |
 | `big_chest` | 40, -24 | 56 | 4 | west | 35, 57, -22 | The free chest that opens on the first wool (`site.bigChest`), in view of the monument |
-| `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Chairlift ([SITES.md](SITES.md)) up to the observatory, about (-62, 91, -84) |
-| `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Chairlift up to the station, at (56, 84, -90) |
+| `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Chairlift ([SITES.md](SITES.md)) up to the observatory, about (-62, 91, -85) |
+| `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Chairlift up to the station, at (56, 83, -81) |
 | `lookout` | -52, 124 | 38 | 6 | east | -44, 39, 124 | Lunch table for one, under the oldest cherry, over the clouds |
 | `fishing_spot` | -148, 14 | 67 | 2 | east | -143, 68, 13 | End of a rock spit over the clouds |
 | `spring` | 16, -122 | 96 | 5 | south | 14, 97, -115 | The source of all the water, highest place you can walk to by road |
@@ -145,7 +145,7 @@ Done 2026-12-27, in `rooms/content/onboarding/Details.java` unless named otherwi
 | Signposts at the four forks: (8, 73), (-10, 47), (-47, 9), (47, -4), or the nearest free lawn. They name all six branches, open or not | `Details.signposts` |
 | Beds of one colour between lake and ring road, azalea over the cliff rims, benches with a lantern | `Details` |
 | The arch has a round opening, a timber beam and something growing up its good side | `Grounds.arch` |
-| **Moving:** the carousel turns and can be ridden; a chair goes up and down each chairlift on a second rope | `BranchFronts.carousel`, `Grounds.lift` |
+| **Moving:** the carousel turns and can be ridden; the chairlifts run all the time | `BranchFronts.carousel`, `Grounds.lifts` |
 | The waterfall comes all the way down in front of its cave. It used to end on a ledge, and whether the game hid the cave was luck | `Terraces.grotto` |
 | Mist where falls land, made by each client | `client/fx/Spray`, `Terraces.SPRAY` |
 | Timber on the inside walls of the Host Tower | `HostTower.timber` |
