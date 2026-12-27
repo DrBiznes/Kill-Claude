@@ -4,9 +4,12 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.physics.Push;
+import com.killclaude.physics.SableBridge;
 import io.redspace.irons_artifice.api.BulletImpactEvent;
 import io.redspace.irons_artifice.api.GunAboutToShootEvent;
 import io.redspace.irons_artifice.data.ComponentType;
@@ -299,7 +302,8 @@ public final class Signatures {
         @Override
         public void onHit(ServerLevel level, Bullet bullet, HitResult hitResult, HitEntityAccumulator accumulator) {
             if (!bullet.getProfile().peek(LAST_SHOT) || !(bullet.getOwner() instanceof LivingEntity shooter)) return;
-            Vec3 at = hitResult.getLocation();
+            Vec3 at = SableBridge.toWorld(level, hitResult.getLocation());
+            Push.blast(level, at, OwnTuning.PUNCTUATION_RADIUS, LooseHits.FULL_STOP, shooter instanceof ServerPlayer player ? player : null);
             for (int i = 0; i < 32; i++) {
                 double a = i * Math.PI / 16;
                 level.sendParticles(KitFx.TEAL_BIG, at.x + Math.cos(a) * 1.2, at.y, at.z + Math.sin(a) * 1.2, 0, Math.cos(a), 0, Math.sin(a), 0.5);
@@ -335,7 +339,7 @@ public final class Signatures {
             if (bounce > (int) profile.value(ShotComponents.RICOCHET)) return;
             grow(profile, bounce, 1 + Math.min(OwnTuning.BANK_MAX, OwnTuning.BANK_PER_BOUNCE * bounce));
             bullet.clearPierced();
-            Vec3 at = event.getRayTraceResult().getLocation();
+            Vec3 at = SableBridge.toWorld(bullet.level(), event.getRayTraceResult().getLocation());
             KitFx.sound((ServerLevel) bullet.level(), at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.8f + 0.2f * bounce);
             KitFx.particles((ServerLevel) bullet.level(), KitFx.TEAL_BIG, at, 6, 0.1, 0.05);
             // The bounce itself happens after this event, so aim it once it has turned.
