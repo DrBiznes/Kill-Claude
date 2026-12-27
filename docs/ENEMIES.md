@@ -209,6 +209,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `crew_models.py` | Token, Cursor, Spinner |
 | `next_crew.py` | Legacy, Linter, Uploader |
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
+| `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 
 **What code has to know**

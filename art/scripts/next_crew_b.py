@@ -65,8 +65,8 @@ def daemon():
      plug('plug_1',-3,0,3,'dark','brass'),plug('plug_2',0,2,2,'oat','ivory'),plug('plug_3',3,0,3,'dark','brass')]
 def daemon_anims():
     # Held up beside the hood, not inside it.
-    HIGH=(100,0,0); at=lambda s:(3*s,5,-1)
-    def lift(keys): return {n:{'rotation':[(t,HIGH if u else Z,*e) for t,u,*e in keys],'position':[(t,at(s) if u else Z,*e) for t,u,*e in keys]} for n,s in(('arm_left',-1),('arm_right',1))}
+    high=lambda s:(100,0,-20*s); at=lambda s:(1.2*s,2,-1); LONG=(1,1,1.5)
+    def lift(keys): return {n:{'rotation':[(t,high(s) if u else Z,*e) for t,u,*e in keys],'scale':[(t,LONG if u else ON,*e) for t,u,*e in keys],'position':[(t,at(s) if u else Z,*e) for t,u,*e in keys]} for n,s in(('arm_left',-1),('arm_right',1))}
     F=lambda l,*s: show('face','face_mad',l,s); P=('plug_1','plug_2','plug_3')
     def trail(l,a,x=0): return {n:{'rotation':[(0,(x+a*[1,-1,1][i],0,0)),(l/2,(x-a*[1,-1,1][i],0,0),S),(l,(x+a*[1,-1,1][i],0,0),S)]} for i,n in enumerate(P)}
     bob=lambda l,y: [(0,(0,1,0)),(l/2,(0,1+y,0),S),(l,(0,1,0),S)]
