@@ -5,6 +5,8 @@ import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
+import com.killclaude.rooms.content.sets.firework.FireworkShed;
+import com.killclaude.rooms.level.Levels;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
@@ -27,6 +29,8 @@ public final class Onboarding {
                     new Wing("drop_tower", null, KcIds.HIGH_STRIKER, Blocks.CYAN_WOOL, 0x35B5B5,
                             "A fairground ride. Climb it, then drop on things. Boss: the High Striker, beaten by falling on its pad."),
                     new Wing("greenhouse", null, KcIds.GARDENER, Blocks.LIME_WOOL, 0x86D43A,
-                            "A dome with a round garden in a pond. Valves flood it, and you swim up to thirsty flowers. Boss: the Gardener, hit while it drinks.")),
+                            "A dome with a round garden in a pond. Valves flood it, and you swim up to thirsty flowers. Boss: the Gardener, hit while it drinks."),
+                    // Made from a set's rooms, anew for every run (Layouts).
+                    new Wing(FireworkShed.SET.id(), () -> Levels.get(FireworkShed.SET.id()).join(), KcIds.id("party_popper"), Blocks.ORANGE_WOOL, 0xF2913D, FireworkShed.SET.says())),
             List.of(new FinalBoss(KcIds.TUTORIAL, TutorialArena::fight)));
 }

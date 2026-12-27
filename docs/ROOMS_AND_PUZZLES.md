@@ -175,7 +175,7 @@ picked per run.
 
 How, all **Claude's call**:
 
-- **A run opens three branches,** from what this map holds: its two buildings and its hidden ones. At least one of the three is a building.
+- **A run opens three branches,** from what this map holds: its two buildings and its hidden ones. At least one of the three is a building. Where the map has a door for a themed set (§3c), that is one of the three.
 - **One spot, one footprint.** Both buildings fit the same ground, door side and floor height, and nothing outside it may lean on which one it is. But they differ in outline, so you see from the entry that today is different.
 - **They differ in play too.** If one is about movement, the other is a fight.
 - **On The Terraces** the four fronts of the hidden branches keep their own look and their branch. **From The Sandbox on** an entrance is a general one of that world, and a sign shows what is behind it today.
@@ -211,10 +211,10 @@ How, **Claude's call:**
 - **It gets harder along the way,** whichever rooms come: the Pacer's budget grows with the place in the branch, not with the room.
 - **A sealed branch, plain on purpose** (ROOM_KIT §3c). Landmark spots never come from a set.
 - **The first set** has about eight rooms and two bosses. Fewer, and one recognises everything on the second visit.
-- **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The save keeps set and layout. The director may choose the set and the boss through the same path as the seed.
+- **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The layout follows from the run's seed, so the save needs nothing more. The director may choose the set and the boss through the same path as the seed.
 - **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
-- **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms, in the playground.
-- **Open:** where its door is on The Terraces, whose four fronts all have a branch of their own. In The Sandbox a general entrance takes it as it is.
+- **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms. How to make another: [sets/README.md](sets/README.md).
+- **Doors.** On The Terraces the set has a front of its own that is always open. A run there opens the set and two of the six handmade branches, and you need two wools of the three. In The Sandbox a general entrance takes it as it is.
 
 ## 4. Puzzle design rules
 

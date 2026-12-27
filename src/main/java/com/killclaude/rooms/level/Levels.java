@@ -40,7 +40,7 @@ public final class Levels {
     static {
         for (Layer layer : Layers.ALL) {
             for (String map : layer.maps()) ALL.put(map, () -> layer.build(map));
-            for (Wings.Wing wing : layer.branches()) if (!wing.building()) ALL.put(wing.id(), wing.level());
+            for (Wings.Wing wing : layer.branches()) if (!wing.building() && !wing.made()) ALL.put(wing.id(), wing.level());
         }
         // Layer 2's main area (docs/layers/sandbox/README.md). Only a rough shape so far, and no layer yet: that needs branches and a final boss.
         ALL.put("sandbox", Sandbox::build);

@@ -1,16 +1,12 @@
 package com.killclaude.layout;
 
-import com.killclaude.enemy.EnemyEntities;
-import com.killclaude.rooms.content.sets.firework.FireworkShed;
-import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sets.Layouts;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
 /** Every branch of every layer, by id. Which layer has which is in {@link Layer}. */
@@ -28,14 +24,15 @@ public final class Wings {
             return level == null;
         }
 
+        /** Laid out from a set's rooms by the run's seed, so it is another branch every time ({@link Layouts}). */
+        public boolean made() {
+            return Layouts.has(id);
+        }
+
         public Component title() {
             return Component.translatable("killclaude.wing." + id);
         }
     }
-
-    /** Made from a set's rooms, anew for every seed ({@link com.killclaude.rooms.sets.Layouts}). No run is dealt one yet: only the playground starts them. */
-    private static final Map<String, Wing> MADE = Map.of("firework_shed", new Wing("firework_shed", () -> Levels.get("firework_shed").join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D,
-            FireworkShed.SET.says()));
 
     public static List<Wing> all() {
         return Layers.ALL.stream().flatMap(layer -> layer.branches().stream()).toList();
@@ -47,7 +44,6 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
-        Wing made = MADE.get(id);
-        return made != null ? made : all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
+        return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }
