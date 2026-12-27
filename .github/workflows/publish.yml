@@ -59,3 +59,4 @@ jobs:
           java: 21
           dependencies: |
             geckolib(required){modrinth:geckolib}#(ignore:curseforge)
+            e4mc(required){modrinth:e4mc}#(ignore:curseforge)

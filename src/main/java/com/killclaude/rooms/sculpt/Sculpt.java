@@ -30,6 +30,8 @@ public class Sculpt {
     public final long seed;
     /** How deep into its wing the current work is, 0 to 1 (ROOM_KIT §2c). Palettes respond to it. */
     public float depth;
+    /** What the shared pieces are made of here (ROOM_KIT §2e). */
+    public com.killclaude.rooms.style.Look look = com.killclaude.rooms.style.Look.LAB;
 
     public Sculpt(Volume volume, long seed) {
         this.v = volume;
@@ -265,6 +267,15 @@ public class Sculpt {
     public void wallSign(int x, int y, int z, Direction faces, String key, int lines) {
         set(x, y, z, Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, faces));
         v.blockEntity(x, y, z, signText(key, lines));
+    }
+
+    /** A sign on chains under the block above it, the same on both sides. Its lines hold about ten letters. */
+    public void hangingSign(int x, int y, int z, Direction faces, String key, int lines) {
+        set(x, y, z, Blocks.BIRCH_HANGING_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.CeilingHangingSignBlock.ROTATION,
+                net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));
+        CompoundTag tag = signText(key, lines);
+        tag.put("back_text", tag.getCompound("front_text").copy());
+        v.blockEntity(x, y, z, tag);
     }
 
     private static CompoundTag signText(String key, int lines) {

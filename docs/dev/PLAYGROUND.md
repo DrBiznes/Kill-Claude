@@ -16,7 +16,8 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
   noon) and opens it. Later runs open it directly; there is no menu to click through.
 - You land on the hub pad in adventure mode, facing the arena.
 - The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**.
-- `gradlew runClient` is unchanged and still shows the normal title screen.
+- `gradlew runClient` opens the game itself, on its main menu. Quitting the playground to the title shows
+  the same menu.
 
 Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-command-block=true` in
 `run/server.properties`, and the Minecraft EULA accepted in `run/eula.txt`.
@@ -40,20 +41,20 @@ player, purple physics, orange platforms, pink items.
 
 | Console | Buttons |
 |---|---|
-| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **Again** (same map and seed). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../FIRST_PLAYABLE.md](../FIRST_PLAYABLE.md) §8 |
+| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **The Terraces** (the new layer 1 map), **Again** (same map and seed). **Wool show**: take one wool, place three. **Stargazer** and **Hall Monitor**: straight to that boss, with what it needs; Again repeats it. **Loot run**: the Plateau with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Plateau with both wools placed, so the final exam is open; use the Challenge of the Mountain on the lawn first to try the harder version ([../LOOT.md](../LOOT.md)). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
-| **Loot** (ahead, right, after Start set) | Gun rack (the 30 Iron's Arms builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
-| **Weapon loot** (on the grass between the hub and the arena, purple) | Our guns (the 10 builds with our own gun or modifiers), Loot tier 1, 2 and 3 (one weapon and one supply roll each, as a chest would). The block at its end is a working **Reroll Shrine**: use it holding a gun that isn't a starting weapon. It costs Tokens: press **Tokens** on the Items console first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **Loot** (ahead, right, after Start set) | The guns (all six that can drop + ammo), Spells (the three wands, two books and three scrolls of [../MAGIC.md](../MAGIC.md)), Blade & disc (Blade, Chakram, Hard Reset), Refill (spellbook charges + ammo). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
+| **Weapon loot** (on the grass between the hub and the arena, purple) | Loot tier 1, 2 and 3 (one weapon and one supply roll each, as a chest would). The block at its end is a working **Reroll Shrine**: use it holding a gun that isn't a starting weapon. It costs Tokens: press **Tokens** on the Items console first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **Player** (left of spawn) | Heal + food, Fight mode (adventure), Build mode (creative), Clear inventory, Rebuild playground |
 | **Physics** (right of spawn, at the yard) | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **Items** (ahead, left, one row past Enemies; pink) | Passives (one of each), Accessories (one of each), Healing, Heart container, Heart pieces (4), Tokens (+25), Hookshot (and takes you to its range), Chest loot (one tier-3 roll), Reset (hearts, Tokens and items) |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3) |
+| **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3), Jump course (takes you there) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
 | **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
-**The rooms** (M2a, [../ROOM_KIT.md](../ROOM_KIT.md)). A Rooms button stamps a baked room north of
+**The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A Rooms button stamps a baked room north of
 the moves course, replacing the last one, and puts you two blocks inside its `in` door.
 - The **specimen room** is a catalogue of the layer kit, not a room to play. North wall, left to
   right: alcove, window, light, observation window, planter. South wall: every prop. It has a
@@ -112,9 +113,10 @@ then walk into the yard.
 **Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
 the button and go and fight; throw them out of your inventory to lose the effect. The Token count
 is left of the hotbar. The **Hookshot range** is west of the arena: orange floor, three anchors in a line
-overhead, a tower with a ladder. Hold right mouse on an anchor, let go near it, and catch the next.
-- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the brackets on
-  the crosshair tell you in time that it will catch, do coins feel good to collect.
+overhead, a tower with a ladder. Hold right mouse on an anchor, let go at speed just before it, and catch the next in
+the air. Hold back to brake.
+- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the marks on
+  the anchors tell you what it will catch, does it catch when you expect, do coins feel good to collect.
 
 **The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
@@ -124,6 +126,12 @@ watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
 | Wall-kick shaft | Left: two quartz walls 2 apart, 12 high, lantern floor | Jump in, then jump against alternate walls to climb. The Wall Kick slot lights while you touch a wall |
 | Slam tower | Middle: stone bricks, 10 high, ladder on the south face | Climb, jump off, sneak in the air. Watch the height bar fill; spawn enemies in the arena to feel the shockwave |
 | Leap gap | Right: two raised pads with a 6-block gap (terracotta floor) | Sprint along the near pad and jump. The Leap slot shows the cooldown veil afterwards |
+
+**The jump course** is east of the arena; the Moves console's **Jump course** button takes you there. A loop of stone pads two blocks up, with
+gaps of 8, 9, 8, 9 and 10, spaced so that jumping again the moment you land carries you round without a stop. The lantern lane beside it is flat, for
+building speed. Sprint, jump, double jump late, then hold or press jump as you land and turn in the air.
+- What to judge: do you *want* to jump now, does the speed build too fast or too slowly, can you steer it, does a landing ever kill your speed when you
+  felt you pressed in time, and does it run on nicely from a Hookshot throw.
 
 **The locator marks:** teammate A stands in the physics yard and teammate B on top of the lift tower
 (above you, so it gets the up arrow). Both are armour stands, invulnerable. Guardian is at the
@@ -178,7 +186,7 @@ it from the beginning of its path.
   which are platforms is memory only. The first login after a server start removes whatever an
   earlier session left, so a saved platform never comes back as a loose deck.
 - **Outside dev mode** the dimension exists but is empty, and `/killclaude playground` refuses to
-  take a player there, so a survival inventory can't wander in.
+  take a player there, so nobody wanders in from the game.
 
 ### Adding a button
 
@@ -221,10 +229,14 @@ half a minute: the button hands over the item, then the same input edges a clien
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the Items console, checks the results and rides the
-Hookshot to an anchor with the real client. About 20 seconds.
+Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
+at speed and takes five screenshots a second, for looking at the marks and the model.
+
+**Jumps only.** `KC_SELFTEST_ONLY='jumps'` has a robot press the real movement keys: single, double and chained jumps down the lane, then the jump
+course. It logs how far and how fast each one went. About 40 seconds.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
-Reroll Shrine, and Token Stream held, firing, reloading and seen from the front. Under a minute.
+Reroll Shrine, Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
 
 **Runs only.** `KC_SELFTEST_ONLY='run'` presses the four Play a run buttons, takes the revolver from its
 pedestal and leaves by the button, each time. About a minute.
@@ -243,5 +255,5 @@ room's own cameras, saved next to the bake's report.
   our own. No barrels yet.
 - The puzzle rooms have no door logic: nothing locks or opens, the ledge and its door are the goal.
 - No target dummy or DPS readout.
-- The old `killclaude:arena` dimension and its stash still exist for testing entry and exit from a
-  survival world. The playground replaces it for everyday playtests.
+- The old `killclaude:arena` dimension and its stash still exist for the smoke test. The playground
+  replaces it for everyday playtests.

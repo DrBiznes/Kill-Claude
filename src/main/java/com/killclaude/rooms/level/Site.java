@@ -1,6 +1,7 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.director.LootRolls.Source;
+import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
@@ -13,6 +14,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -43,11 +45,42 @@ public final class Site {
     public record Fight(String id, AABB trigger, List<String> locks, List<String> opens, List<Spawn> spawns, int budget, int waves, boolean elite,
             @Nullable String poi, @Nullable Consumer<LiveSite> onClear) {}
 
+    /**
+     * The boss of the fight with this id, instead of waves. The fight's spawns and rules still hold; its budget doesn't.
+     *
+     * @param at      where it comes in
+     * @param onEnter before it is added to the world: what it needs to know of the room
+     * @param onRound a round was lost, from 1. The last one is the fight's {@code onClear}
+     * @param ready   what a player must hold to fight it, for practice
+     */
+    public record Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready) {}
+
     /** Cells that fill with {@code closed} when shut and empty when open. */
     public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
 
     /** @param after a fight that must be cleared before the chest appears, or null */
     public record Chest(String id, BlockPos pos, Direction facing, Source source, int tier, @Nullable String after, @Nullable String poi) {}
+
+    /** How hard a chest spot is to get to. The better chests go to the harder ones. */
+    public enum Reach { PLAIN, DETOUR, HIDDEN }
+
+    /** A place for a chest you pay to open. Which spots are used, and by what size of chest, is the seed's choice ({@link SiteLoot}). */
+    public record ChestSpot(String id, BlockPos pos, Direction facing, Reach reach) {}
+
+    public enum ShrineKind {
+        /** Starts a fight that pays Tokens. Once. */
+        COMBAT,
+        /** Makes the layer's final fight harder and its reward bigger. Once. */
+        MOUNTAIN
+    }
+
+    /** @param spawns where a combat shrine's enemies appear; empty for the others */
+    public record Shrine(String id, BlockPos pos, Direction facing, ShrineKind kind, List<Spawn> spawns) {}
+
+    /** What a supply spot holds: ammo and healing for each player, or a few Tokens for everyone. */
+    public enum SupplyKind { SUPPLY, MONEY }
+
+    public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
     public record Portal(String id, AABB volume, boolean party, String to) {}
@@ -90,6 +123,32 @@ public final class Site {
      */
     public record Hook(String id, Vec3 from, BlockPos land, List<BlockPos> anchors) {}
 
+    /**
+     * What stands round a wool, by {@code style/WoolStand}.
+     *
+     * @param front  the side players come from; the wool comes out here when it is taken
+     * @param petals floor that takes the wool's colour, nearest first
+     */
+    public record Stand(BlockPos wool, Direction front, List<BlockPos> petals) {}
+
+    /** One of the monument's sockets: {@code cells} fill with wool, then {@code bed} (soil) blooms and {@code band} (paving) takes the colour, both nearest first. */
+    public record Socket(List<BlockPos> cells, List<BlockPos> bed, List<BlockPos> band) {
+        /** The middle of the wool that goes in. */
+        public Vec3 middle() {
+            Vec3 sum = Vec3.ZERO;
+            for (BlockPos cell : cells) sum = sum.add(Vec3.atCenterOf(cell));
+            return sum.scale(1.0 / cells.size());
+        }
+    }
+
+    /**
+     * What the monument does besides taking wool, by {@code style/Monument}.
+     *
+     * @param marks the twelve hours: a third of them light up with every wool
+     * @param sun   what the sundial turns into with the second wool, in the order it happens
+     */
+    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun) {}
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -97,8 +156,13 @@ public final class Site {
     public final Sculpt sculpt;
 
     public final List<Fight> fights = new ArrayList<>();
+    /** By fight id. */
+    public final Map<String, Boss> bosses = new LinkedHashMap<>();
     public final Map<String, Door> doors = new LinkedHashMap<>();
     public final List<Chest> chests = new ArrayList<>();
+    public final List<ChestSpot> chestSpots = new ArrayList<>();
+    public final List<Shrine> shrines = new ArrayList<>();
+    public final List<Supply> supplies = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -117,8 +181,11 @@ public final class Site {
     public final List<Hook> hooks = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
-    /** The monument's three sockets. */
+    /** The stand each wool is on, by wing id. */
+    public final Map<String, Stand> stands = new LinkedHashMap<>();
+    /** One cell of each of the monument's three sockets. */
     public final List<BlockPos> monument = new ArrayList<>();
+    public @Nullable Dial dial;
     public @Nullable BlockPos bigChest;
     /** The Reroll Shrine, a block that does its own work; named here so it can be checked and pointed at. */
     public @Nullable BlockPos shrine;
@@ -182,6 +249,30 @@ public final class Site {
 
     public Site chest(String id, int x, int y, int z, Direction facing, Source source, int tier, @Nullable String after) {
         chests.add(new Chest(id, new BlockPos(x, y, z), facing, source, tier, after, null));
+        return this;
+    }
+
+    public Site lootChest(String id, int x, int y, int z, Direction facing, Reach reach) {
+        chestSpots.add(new ChestSpot(id, new BlockPos(x, y, z), facing, reach));
+        return this;
+    }
+
+    public Site combatShrine(String id, int x, int y, int z, Direction facing, List<Spawn> spawns) {
+        shrines.add(new Shrine(id, new BlockPos(x, y, z), facing, ShrineKind.COMBAT, List.copyOf(spawns)));
+        return this;
+    }
+
+    public Site mountainShrine(String id, int x, int y, int z, Direction facing) {
+        shrines.add(new Shrine(id, new BlockPos(x, y, z), facing, ShrineKind.MOUNTAIN, List.of()));
+        return this;
+    }
+
+    public Site supply(String id, int x, int y, int z, Direction facing) {
+        return supply(id, x, y, z, facing, SupplyKind.SUPPLY);
+    }
+
+    public Site supply(String id, int x, int y, int z, Direction facing, SupplyKind kind) {
+        supplies.add(new Supply(id, new BlockPos(x, y, z), facing, kind));
         return this;
     }
 

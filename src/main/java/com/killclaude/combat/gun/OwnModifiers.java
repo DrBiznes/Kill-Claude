@@ -71,9 +71,10 @@ public final class OwnModifiers {
     static void init(IEventBus modBus, IEventBus gameBus) {
         ITEMS.register(modBus);
         gameBus.addListener(OwnModifiers::onImpact);
+        Signatures.init(gameBus); // loads its modifiers into ITEMS too
     }
 
-    private static DeferredItem<ModifierItem> modifier(String id, GunModifier modifier) {
+    static DeferredItem<ModifierItem> modifier(String id, GunModifier modifier) {
         return ITEMS.registerItem(id + "_modifier", properties -> new ModifierItem(properties.stacksTo(1), modifier));
     }
 
@@ -82,7 +83,7 @@ public final class OwnModifiers {
     }
 
     /** One of ours: what it does to a shot, a teal bullet trail, and one description line. */
-    private record OwnModifier(String id, Consumer<ShotComponentMap> effect, List<Object> args) implements GunModifier {
+    record OwnModifier(String id, Consumer<ShotComponentMap> effect, List<Object> args) implements GunModifier {
         OwnModifier(String id, Consumer<ShotComponentMap> effect, Object... args) {
             this(id, effect, List.of(args));
         }
@@ -128,14 +129,20 @@ public final class OwnModifiers {
         public void postHit(ServerLevel level, Bullet bullet, HitResult hitResult, Entity entity) {
             if (!(entity instanceof LivingEntity target) || !target.isDeadOrDying()) return;
             if (!(bullet.getOwner() instanceof LivingEntity shooter)) return;
-            ItemStack held = shooter.getMainHandItem();
-            ItemStack fired = bullet.getProfile().itemStack();
-            // Only the gun that fired: swapping guns before the bullet lands forfeits the refund.
-            if (!(held.getItem() instanceof GunItem gun) || !held.is(fired.getItem())
-                    || !java.util.Objects.equals(GunBuilds.buildId(held), GunBuilds.buildId(fired)) || GunItem.isReloading(held)) return;
+            ItemStack held = stillHeld(shooter, bullet);
+            if (held == null) return;
             MagazineContents magazine = GunItem.getMagazine(held);
-            GunItem.setMagazine(held, magazine.with(Math.min(gun.magazineCapacity(), magazine.count() + OwnTuning.CACHE_HIT_ROUNDS)));
+            GunItem.setMagazine(held, magazine.with(Math.min(((GunItem) held.getItem()).magazineCapacity(), magazine.count() + OwnTuning.CACHE_HIT_ROUNDS)));
         }
+    }
+
+    /** The gun this bullet came from, if it is still in hand and not reloading: swapping guns before the bullet lands forfeits a refund. */
+    static @org.jetbrains.annotations.Nullable ItemStack stillHeld(LivingEntity shooter, Bullet bullet) {
+        ItemStack held = shooter.getMainHandItem();
+        ItemStack fired = bullet.getProfile().itemStack();
+        boolean same = held.getItem() instanceof GunItem && held.is(fired.getItem())
+                && java.util.Objects.equals(GunBuilds.buildId(held), GunBuilds.buildId(fired)) && !GunItem.isReloading(held);
+        return same ? held : null;
     }
 
     /** Fires before the bullet deals its damage. The pellet's component map is its own; the values in it are shared, so replace, never edit. */

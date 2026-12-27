@@ -1,6 +1,6 @@
 # Nucleation as a headless screenshot backend (spike, part 1)
 
-Researched 2026-11-30 for ROOM_KIT §9c and §13. **Docs and source only: nothing was installed or
+Researched 2026-11-30 for the archived ROOM_KIT, §9c and §13. Not adopted. **Docs and source only: nothing was installed or
 run.** Part 2 (the experiment at the end) needs the user's go-ahead, because it installs a package
 from PyPI.
 
@@ -43,7 +43,7 @@ rooms, so this is an optimisation, not a blocker.
 ## Verdict
 
 Keep `roomShots` as the screenshot path. Nucleation is worth one short experiment for isometric
-cutaways, after the validator and the second kit (ROOM_KIT §12 steps 5 to 6), not before.
+cutaways, after the validator and the second kit (archived ROOM_KIT, steps 5 to 6), not before.
 
 ## The experiment (not run)
 

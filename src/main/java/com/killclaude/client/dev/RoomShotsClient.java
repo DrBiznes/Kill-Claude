@@ -19,6 +19,8 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class RoomShotsClient {
     private RoomShotsClient() {}
 
+    /** {@code gradlew roomShots -Proom=level:campus/hero -Ppanorama} */
+    private static final boolean PANORAMA = Boolean.getBoolean("killclaude.dev.panorama");
     private static int afterTicks;
     private static Boolean pauseOnLostFocus;
 
@@ -33,7 +35,14 @@ public final class RoomShotsClient {
             mc.options.hideGui = RoomShots.ENABLED;
             var aim = com.killclaude.dev.PlaygroundSelfTest.aimAt;
             if (aim != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.get());
-            if (com.killclaude.dev.RunSelfTest.enabled()) mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
+            if (com.killclaude.dev.RunSelfTest.clickAttack) {
+                com.killclaude.dev.RunSelfTest.clickAttack = false;
+                net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
+            }
+            if (com.killclaude.dev.RunSelfTest.enabled()) {
+                mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
+                mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
+            }
             if (RoomShots.finished) {
                 if (++afterTicks == 40) {
                     mc.options.pauseOnLostFocus = pauseOnLostFocus;
@@ -44,6 +53,14 @@ public final class RoomShotsClient {
             }
             Path path = RoomShots.pendingShot;
             if (path == null) return;
+            if (PANORAMA) {
+                // Six square faces for the main menu's background, into <camera>/screenshots/panorama_<0-5>.png.
+                Path dir = path.resolveSibling(path.getFileName().toString().replace(".png", ""));
+                dir.toFile().mkdirs();
+                mc.grabPanoramixScreenshot(dir.toFile(), 1024, 1024);
+                RoomShots.pendingShot = null;
+                return;
+            }
             try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                 Files.createDirectories(path.getParent());
                 image.writeToFile(path);

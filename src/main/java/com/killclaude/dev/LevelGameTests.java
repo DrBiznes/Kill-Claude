@@ -1,10 +1,12 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.director.Economy;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.SiteLoot;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -33,6 +35,22 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** The Greenhouse's middle island is 14 blocks from the rim, just inside a perfect chained jump, which skips its valves. Until its new layout. */
+    private static final Set<String> SKIPS_WE_KNOW = Set.of("wool greenhouse");
+
+    /** Speed alone never gets anyone to a wool that is meant to need rides or the Hookshot. Smaller skips are only logged. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void speedSkipsNoWing(GameTestHelper helper) {
+        List<String> whole = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            List<String> skips = LevelChecks.skips(Levels.get(id).join());
+            if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", id, skips);
+            skips.stream().filter(s -> s.startsWith("wool") && SKIPS_WE_KNOW.stream().noneMatch(s::startsWith)).forEach(s -> whole.add(id + ": " + s));
+        }
+        helper.assertTrue(whole.isEmpty(), "speed alone reaches " + whole);
+        helper.succeed();
+    }
+
     /** Whatever the seed: three different wings, each with a wool that is really there, and every wing turns up sometimes. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsThreeWings(GameTestHelper helper) {
@@ -50,6 +68,80 @@ public final class LevelGameTests {
             }
             helper.assertTrue(seen.containsAll(Wings.sealed()), map + " never deals some sealed wing: " + seen);
         }
+        helper.succeed();
+    }
+
+    /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void woolsAndMonumentsAreWhole(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            site.wools.forEach((wing, wool) -> {
+                Site.Stand stand = site.stands.get(wing);
+                check(problems, stand != null && stand.wool().equals(wool), id + ": the wool of " + wing + " has no stand");
+                if (stand == null) return;
+                check(problems, site.authored(wool).isAir(), id + ": something stands where the wool of " + wing + " goes");
+                check(problems, site.authored(wool.above(2)).is(net.minecraft.world.level.block.Blocks.BIRCH_HANGING_SIGN), id + ": no sign over the wool of " + wing);
+                for (int out = 2; out <= 4; out++) {
+                    net.minecraft.core.BlockPos front = wool.relative(stand.front(), out);
+                    check(problems, site.volume.isOpen(front.getX(), front.getY(), front.getZ()), id + ": the wool of " + wing + " can't come out, " + front.toShortString() + " is in the way");
+                }
+            });
+            if (!Levels.MAPS.contains(id) && !Levels.DRAFTS.contains(id)) continue;
+            check(problems, site.dial != null && site.dial.sockets().size() == 3 && site.dial.marks().size() == 12, id + ": the monument is not whole");
+            if (site.dial == null) continue;
+            Set<net.minecraft.core.BlockPos> beds = new HashSet<>();
+            int soil = 0;
+            for (Site.Socket socket : site.dial.sockets()) {
+                check(problems, socket.cells().size() == 8 && socket.bed().size() > 10, id + ": a socket is missing cells or flowers");
+                for (var cell : socket.cells()) {
+                    check(problems, site.authored(cell).is(com.killclaude.rooms.block.RoomBlocks.WOOL_SOCKET.get()), id + ": something covers the socket at " + cell.toShortString());
+                }
+                soil += socket.bed().size();
+                beds.addAll(socket.bed());
+            }
+            check(problems, beds.size() == soil, id + ": two sockets share a bed");
+            for (long trap : site.traps) {
+                var at = net.minecraft.core.BlockPos.of(trap).getCenter().subtract(site.dial.centre());
+                check(problems, at.horizontalDistance() > com.killclaude.rooms.style.Monument.RADIUS || Math.abs(at.y) > 6, id + ": stuck on the monument at " + net.minecraft.core.BlockPos.of(trap).toShortString());
+            }
+        }
+        problems.forEach(p -> KillClaude.LOGGER.error("[levels] {}", p));
+        helper.assertTrue(problems.isEmpty(), problems.size() + " problems, first: " + (problems.isEmpty() ? "" : problems.get(0)));
+        helper.succeed();
+    }
+
+    private static void check(List<String> problems, boolean fine, String otherwise) {
+        if (!fine) problems.add(otherwise);
+    }
+
+    /** Whatever the seed: money can be spent right by the combat shrine, and there is one golden chest where a spot is hidden. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void everySeedDealsChests(GameTestHelper helper) {
+        for (String map : Levels.MAPS) {
+            Site hub = Levels.get(map).join();
+            helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
+            Set<String> used = new HashSet<>();
+            for (long seed = 0; seed < 500; seed++) {
+                Map<Site.ChestSpot, SiteLoot.Size> dealt = SiteLoot.deal(hub, seed);
+                long small = dealt.values().stream().filter(s -> s == SiteLoot.Size.SMALL).count(), golden = dealt.values().stream().filter(s -> s == SiteLoot.Size.GOLDEN).count();
+                helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED), map + " seed " + seed + " fills " + dealt.size());
+                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.containsValue(SiteLoot.Size.LARGE), map + " seed " + seed + " deals " + dealt.values());
+                helper.assertTrue(dealt.equals(SiteLoot.deal(hub, seed)), map + " seed " + seed + " deals two ways");
+                dealt.keySet().forEach(c -> used.add(c.id()));
+            }
+            helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
+        }
+        helper.succeed();
+    }
+
+    /** Time in a branch is free; finished branches and time in the main area are not. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void difficultySteps(GameTestHelper helper) {
+        helper.assertTrue(Economy.difficulty(0, 0) == 1, "a run does not start at 1");
+        helper.assertTrue(Math.abs(Economy.difficulty(2, 8 * 1200) - 1.5) < 1e-9, "two branches and 8 minutes give " + Economy.difficulty(2, 8 * 1200));
+        helper.assertTrue(Economy.difficulty(6, 1_000_000) == Economy.MAX_DIFFICULTY, "no cap");
         helper.succeed();
     }
 }

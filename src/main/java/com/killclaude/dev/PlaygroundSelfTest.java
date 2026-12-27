@@ -25,6 +25,7 @@ import com.killclaude.world.PlaygroundBuilder.PlacedButton;
 import com.killclaude.world.PlaygroundBuilder;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -116,6 +117,21 @@ public final class PlaygroundSelfTest {
                 .collect(Collectors.toMap(b -> b.console() + "/" + b.id(), b -> b));
 
         then(40, p -> PlaygroundBuilder.rebuild(p.serverLevel()));
+        // KC_SELFTEST_ONLY=hookshot: the Hookshot range, with the marks, the model and a full crossing.
+        if ("hookshot".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            hookshot(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=spells: every spell in the pool, cast at living targets, close-up shots.
+        if ("spells".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            spells(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=jumps: a robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).
+        if ("jumps".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            jumps(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
         if ("items".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             items(buttons);
@@ -149,11 +165,11 @@ public final class PlaygroundSelfTest {
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
 
         for (String id : new String[] {"set_blade", "set_revolver", "set_wand", "set_chakram"}) press(buttons, "kits/" + id, 10);
-        for (String id : new String[] {"arsenal_builds", "guns", "arsenal_spells", "arsenal_weapons", "arsenal_refill", "arsenal_summoner"}) {
+        for (String id : new String[] {"arsenal_builds", "arsenal_spells", "arsenal_weapons", "arsenal_refill"}) {
             press(buttons, "arsenal/" + id, 10);
         }
         press(buttons, "player/clear_inv", 5);
-        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 10);
+        for (String id : new String[] {"loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 10);
         for (String id : new String[] {"heal", "build", "fight"}) press(buttons, "player/" + id, 10);
         for (String id : new String[] {"token", "tokens", "cursor", "spinner"}) press(buttons, "enemies/" + id, 10);
         then(80, p -> {});
@@ -219,7 +235,7 @@ public final class PlaygroundSelfTest {
 
         // Moves console and course, then the locator console, from the hub's north edge looking north.
         view(30, -2.0, Playground.STAND_Y, -38.5, 180, 15, false);
-        for (String id : new String[] {"moves_wall_kick", "moves_slam", "moves_leap", "moves_none", "moves_all", "moves_air_jump"}) {
+        for (String id : new String[] {"moves_wall_kick", "moves_slam", "moves_leap", "moves_none", "moves_all", "moves_air_jump", "moves_course"}) {
             press(buttons, "moves/" + id, 15);
         }
         then(5, player -> {
@@ -243,6 +259,195 @@ public final class PlaygroundSelfTest {
         view(60, 0.0, Playground.STAND_Y + 34, -30.0, 0, 89, true);
         press(buttons, "player/rebuild", 40);
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
+    }
+
+    /** Casts the whole pool (docs/MAGIC.md) at a crowd, through the same input path a player uses, and checks that each one hurt it. */
+    private static void spells(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "arsenal/arsenal_spells", 10);
+        then(1, player -> closeUp = true);
+        cast("spark", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), false, 16, 20);
+        cast("thunderstrike", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 28);
+        cast("ember", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), false, 20, 20);
+        cast("meteor", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), true, 1, 44);
+        cast("frost", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), false, 20, 16);
+        cast("ice wave", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), true, 1, 48);
+        cast("black hole", com.killclaude.combat.spell.SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 96);
+        cast("beam", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 90);
+        cast("pulse", com.killclaude.combat.spell.SpellModule.SCROLL_OF_PULSE.get(), false, 1, 16);
+        cast("blink", com.killclaude.combat.spell.SpellModule.SCROLL_OF_BLINK.get(), false, 1, 16);
+        // The same three big ones as another player would see them.
+        then(1, player -> frontCamera = true);
+        cast("thunderstrike, seen from outside", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 24);
+        cast("beam, seen from outside", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 50);
+        then(1, player -> {
+            frontCamera = false;
+            closeUp = false;
+        });
+        press(buttons, "enemies/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** One spell: stand, aim at a fresh crowd of six Spinners, hold the button for {@code hold} ticks, look for {@code watch}. */
+    private static void cast(String name, net.minecraft.world.item.Item item, boolean secondary, int hold, int watch) {
+        List<net.minecraft.world.entity.LivingEntity> crowd = new java.util.ArrayList<>();
+        float[] before = {0};
+        then(14, player -> {
+            ServerLevel level = player.serverLevel();
+            level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(60), e -> e instanceof KcEnemy)
+                    .forEach(Entity::discard);
+            player.setGameMode(GameType.ADVENTURE);
+            player.setHealth(player.getMaxHealth());
+            player.teleportTo(level, 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
+            for (int i = 0; i < 6; i++) {
+                var e = com.killclaude.enemy.EnemyEntities.SPINNER.get().create(level);
+                e.moveTo(-2.5 + i % 3 * 2.5 + i / 3, Playground.STAND_Y, -14.5 + i / 3 * 2.5, 180, 0);
+                e.setNoAi(true);
+                level.addFreshEntity(e);
+                crowd.add(e);
+            }
+            int slot = player.getInventory().findSlotMatchingItem(new ItemStack(item));
+            if (slot < 0) player.getInventory().setItem(slot = 0, new ItemStack(item));
+            player.getInventory().setItem(0, new ItemStack(item));
+            player.getInventory().selected = 0;
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+            look(player, new Vec3(0.5, Playground.STAND_Y + 0.9, -12));
+        });
+        then(hold, player -> {
+            before[0] = (float) crowd.stream().mapToDouble(e -> e.getHealth()).sum();
+            KillClaude.LOGGER.info("[selftest] cast {}", name);
+            ActionServer.onInput(new ArsenalInputPayload(secondary, true), player);
+        });
+        then(watch, player -> ActionServer.onInput(new ArsenalInputPayload(secondary, false), player));
+        then(1, player -> {
+            float dealt = before[0] - (float) crowd.stream().mapToDouble(e -> Math.max(0, e.getHealth())).sum();
+            boolean hurts = !name.equals("pulse") && !name.equals("blink");
+            check("spell " + name, dealt > 0 == hurts, "dealt " + dealt + " to six");
+        });
+    }
+
+    /** What the robot on the client should do: null, "run", "single", "double", "chain", "early", "back", "course" or "rope". */
+    public static volatile String jumping;
+
+    private static void jumps(Map<String, PlacedButton> buttons) {
+        press(buttons, "moves/moves_none", 5);
+        for (String how : new String[] {"run", "single", "double", "chain", "early", "back"}) {
+            then(20, player -> {
+                player.setGameMode(GameType.ADVENTURE);
+                player.teleportTo(player.serverLevel(), 28.5, Playground.STAND_Y, -17.5, 0f, 10f);
+            });
+            then(80, player -> jumping = how);
+            then(5, player -> jumping = null);
+        }
+        press(buttons, "moves/moves_course", 20);
+        then(240, player -> {
+            closeUp = true;
+            jumping = "course";
+        });
+        then(5, player -> {
+            closeUp = false;
+            jumping = null;
+            int[] end = PlaygroundBuilder.JUMP_PADS.get(PlaygroundBuilder.JUMP_PADS.size() - 1);
+            check("jumps: round the course without touching the ground", player.getY() > Playground.STAND_Y + 1.9 && player.getX() > end[0] - 0.5 && player.getZ() < end[3] + 1.5,
+                    player.position().toString());
+        });
+    }
+
+    /** Swings the whole Hookshot range with the real client, letting go at speed, and looks at the marks and the model. */
+    private static void hookshot(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "items/items_hookshot", 10);
+        List<BlockPos> anchors = PlaygroundBuilder.HOOK_ANCHORS;
+        BlockPos start = PlaygroundBuilder.HOOK_START;
+        Consumer<ServerPlayer> toStart = player -> {
+            holdUse = false;
+            player.setGameMode(GameType.ADVENTURE);
+            player.teleportTo(player.serverLevel(), start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0f, 0f);
+        };
+        then(40, toStart);
+        then(1, player -> closeUp = true);
+        // Seven degrees off: the mark sits on the anchor and the hook goes there all the same.
+        Vec3 first = Vec3.atCenterOf(anchors.get(0));
+        then(10, player -> look(player, first.add(1.4, 0, 0)));
+        then(12, player -> frontCamera = true);
+        then(12, player -> frontCamera = false);
+        then(24, player -> holdUse = true);
+        then(1, player -> check("hookshot: a near miss still holds", com.killclaude.items.tool.HookMotion.chest(player).distanceTo(first) < 2, ""));
+        // Hanging still, then letting go: straight down.
+        then(25, player -> holdUse = false);
+        then(1, player -> check("hookshot: a rested hang drops straight", Math.abs(player.getZ() - first.z) < 3, "z " + player.getZ()));
+
+        // One pull, let go at full speed.
+        then(20, toStart);
+        then(6, player -> look(player, first));
+        swing(List.of(first), 45);
+        then(1, player -> check("hookshot: letting go at speed throws you past the anchor", player.getZ() > first.z + 4, "z " + player.getZ() + ", anchor " + first.z));
+
+        // The same, braking.
+        then(20, toStart);
+        then(6, player -> look(player, first));
+        swing(List.of(first), 14);
+        then(1, player -> holdBack = true);
+        then(25, player -> {});
+        then(1, player -> check("hookshot: holding back after letting go brakes", player.getZ() > first.z && player.getZ() < first.z + 7, "z " + player.getZ() + ", anchor " + first.z));
+        then(1, player -> holdBack = false);
+
+        // Off the rope into a double jump and a chain (client/dev/JumpRobot logs where each lands).
+        then(20, toStart);
+        then(6, player -> look(player, first));
+        swing(List.of(first), 13);
+        then(50, player -> jumping = "rope");
+        then(1, player -> check("hookshot: a throw runs on into jumps", player.getZ() > first.z + 24, "z " + player.getZ() + ", anchor " + first.z));
+        then(1, player -> jumping = null);
+
+        // The whole range without touching the ground.
+        then(20, toStart);
+        swing(anchors.stream().map(Vec3::atCenterOf).toList(), 110);
+        then(1, player -> check("hookshot: three anchors in a row, over the gap", player.getZ() > 17,
+                player.position().toString()));
+        // An enemy that comes to you: the other mark.
+        press(buttons, "enemies/clear", 5);
+        view(10, 0.5, Playground.STAND_Y, -20.5, 0, 0, false);
+        press(buttons, "enemies/tokens", 5);
+        then(12, player -> player.serverLevel().getEntitiesOfClass(com.killclaude.enemy.TokenEntity.class, player.getBoundingBox().inflate(40)).stream()
+                .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player))).ifPresent(e -> look(player, e.getBoundingBox().getCenter())));
+        press(buttons, "enemies/clear", 5);
+        // Too far.
+        then(20, player -> {
+            player.teleportTo(player.serverLevel(), start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0f, 0f);
+            look(player, Vec3.atCenterOf(anchors.get(2)));
+        });
+        then(5, player -> closeUp = false);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** Flies from anchor to anchor the way a player does: let go a little before each, turn, fire at the next. */
+    private static void swing(List<Vec3> anchors, int ticks) {
+        int[] at = {0}, wait = {0};
+        for (int i = 0; i < ticks; i++) {
+            then(1, player -> {
+                if (at[0] >= anchors.size()) return;
+                var hook = com.killclaude.items.tool.HookEntity.live(player);
+                boolean pulling = hook != null && hook.mode() == com.killclaude.items.tool.HookEntity.Mode.REEL_PLAYER;
+                // At speed it can sail past one and catch the next.
+                for (int n = at[0] + 1; pulling && n < anchors.size(); n++) if (hook.position().distanceTo(anchors.get(n)) < 1) at[0] = n;
+                Vec3 anchor = anchors.get(at[0]);
+                if (pulling && holdUse && hook.position().distanceTo(anchor) < 1 && com.killclaude.items.tool.HookMotion.chest(player).distanceTo(anchor) < 4) {
+                    holdUse = false;
+                    wait[0] = 1;
+                    at[0]++;
+                    if (at[0] < anchors.size()) look(player, anchors.get(at[0]));
+                } else if (!holdUse && --wait[0] <= 0) {
+                    look(player, anchor);
+                    holdUse = true;
+                }
+            });
+        }
+        then(1, player -> holdUse = false);
+    }
+
+    private static void look(ServerPlayer player, Vec3 at) {
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
     }
 
     /** Items console, then a real ride along the Hookshot range: the client holds RMB and moves itself. */
@@ -285,6 +490,10 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
+    /** The walk-backwards key. */
+    public static volatile boolean holdBack;
+    /** Screenshots five times a second instead of one. */
+    public static volatile boolean closeUp;
 
     /** Where the self-test client keeps its crosshair while this is set, in the world. */
     public static volatile java.util.function.Supplier<Vec3> aimAt;
@@ -509,10 +718,12 @@ public final class PlaygroundSelfTest {
         double y = Playground.STAND_Y;
         press(buttons, "player/clear_inv", 5);
         view(60, -9.0, y, -30.0, 0, 25, false);
-        for (String id : new String[] {"loot_own_guns", "loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 20);
+        for (String id : new String[] {"loot_tier1", "loot_tier2", "loot_tier3"}) press(buttons, "weapon_loot/" + id, 20);
         press(buttons, "items/items_tokens", 5); // the shrine costs Tokens
         view(40, PlaygroundBuilder.SHRINE_SPOT.getX() + 0.5, y, PlaygroundBuilder.SHRINE_SPOT.getZ() - 2.0, 0, 30, false);
         ItemStack[] offered = {null};
+        // The loot above is random; the shrine only takes guns.
+        then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path")));
         then(30, player -> {
             offered[0] = player.getMainHandItem().copy();
             player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(
@@ -540,6 +751,16 @@ public final class PlaygroundSelfTest {
         for (int i = 0; i < 10; i++) then(2, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
         then(30, player -> {});
         then(5, player -> frontCamera = false);
+        // The rest of the pool: each held, then a moment after a shot, then from the front.
+        for (GunBuilds.GunBuild build : GunBuilds.pool()) {
+            if (build.id().equals("token_stream")) continue;
+            then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build)));
+            then(30, player -> KillClaude.LOGGER.info("[selftest] holding {}", build.id()));
+            then(3, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
+            then(30, player -> frontCamera = true);
+            then(20, player -> {});
+            then(5, player -> frontCamera = false);
+        }
     }
 
     /** The button put its room on the pad in this skin, and the player inside it. */

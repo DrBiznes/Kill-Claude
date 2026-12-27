@@ -12,6 +12,7 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.Monument;
 import com.killclaude.rooms.style.Onb;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -47,6 +48,7 @@ public final class Plateau {
         secrets(site, s);
         Onb.plants(s, -70, TOP - 4, -96, 70, TOP + 2, 70, 0.75);
         exam(site, s);
+        finds(site, s);
 
         // The slot the bridge leaves empty.
         site.pits.add(box(-3, TOP - 2, -60, 2, TOP - 1, -46));
@@ -152,7 +154,7 @@ public final class Plateau {
         s.fill(Sdf.cylinder(0, 0, SHAFT + 2, TOP, TOP).cut(Sdf.cylinder(0, 0, SHAFT, TOP, TOP)), Onb.PANEL);
         s.fill(Sdf.cylinder(0, 0, SHAFT, TOP, TOP), Onb.GLASS);
         // The pillar the monument stands on goes all the way down.
-        s.fill(Sdf.lathe(0, 0, 9, ARENA + 1, TOP, y -> 3.2 + 2.6 * Math.pow((y - ARENA) / (double) (TOP - ARENA), 5) + 1.6 * Math.pow(1 - (y - ARENA) / (double) (TOP - ARENA), 6)),
+        s.fill(Sdf.lathe(0, 0, 9, ARENA + 1, TOP, y -> 3.2 + 5.6 * Math.pow((y - ARENA) / (double) (TOP - ARENA), 5) + 1.6 * Math.pow(1 - (y - ARENA) / (double) (TOP - ARENA), 6)),
                 (x, y, z, seed, depth) -> y % 6 == 0 ? Onb.LIGHT : Math.floorMod(y, 6) == 3 ? Onb.PANEL.at(x, y, z, seed, depth) : Onb.WALL.at(x, y, z, seed, depth));
         s.fill(Sdf.cylinder(0, 0, 6, TOP, TOP), Onb.FLOOR);
         s.fill(Sdf.cylinder(0, 0, 6, TOP, TOP).cut(Sdf.cylinder(0, 0, 5, TOP, TOP)), Onb.PANEL);
@@ -161,39 +163,17 @@ public final class Plateau {
         s.box(5, TOP, -2, 14, TOP, 1, Onb.FLOOR);
         s.box(-2, TOP, -15, 1, TOP, -6, Onb.FLOOR);
         s.box(-2, TOP, 5, 1, TOP, 14, Onb.FLOOR);
-        monument(site, s, 0, 0);
+        Monument.build(site, s, 0, FEET, 0);
 
         // Second wool: the glass goes, all but the bridges.
         site.stage("open_floor", o -> {
-            Sdf hole = Sdf.cylinder(0, 0, SHAFT, TOP, TOP).cut(Sdf.cylinder(0, 0, 6.6, TOP, TOP));
+            Sdf hole = Sdf.cylinder(0, 0, SHAFT, TOP, TOP).cut(Sdf.cylinder(0, 0, Monument.RADIUS + 0.6, TOP, TOP));
             for (int x = -16; x <= 16; x++) {
                 for (int z = -16; z <= 16; z++) {
                     if (hole.at(x + 0.5, TOP + 0.5, z + 0.5) <= 0 && s.v.at(x, TOP, z).is(Blocks.GLASS)) o.set(x, TOP, z, Sculpt.AIR);
                 }
             }
         });
-    }
-
-    /** A white back with three sockets and a plinth in front of each, facing south. */
-    static void monument(Site site, Sculpt s, int cx, int cz) {
-        monument(site, s, cx, FEET, cz);
-    }
-
-    static void monument(Site site, Sculpt s, int cx, int feet, int cz) {
-        for (int i = -1; i <= 1; i++) {
-            int x = cx + i * 3;
-            s.box(x - 1, feet, cz - 4, x, feet + 4 + (i == 0 ? 2 : 0), cz - 3, Onb.WALL);
-            s.box(x - 1, feet, cz - 3, x, feet, cz - 2, Onb.BASE);
-            BlockPos socket = new BlockPos(x, feet + 1, cz - 3);
-            s.set(x, feet + 1, cz - 3, Blocks.LIGHT_GRAY_STAINED_GLASS);
-            s.set(x - 1, feet + 1, cz - 3, Blocks.QUARTZ_PILLAR);
-            s.set(x, feet + 2, cz - 3, Blocks.CHISELED_QUARTZ_BLOCK);
-            s.set(x, feet + 3 + (i == 0 ? 2 : 0), cz - 3, Onb.LIGHT);
-            site.monument.add(socket);
-        }
-        s.box(cx - 5, feet, cz - 4, cx - 5, feet + 1, cz - 3, Onb.PANEL);
-        s.box(cx + 4, feet, cz - 4, cx + 4, feet + 1, cz - 3, Onb.PANEL);
-        s.sign(cx - 2, feet, cz + 3, Direction.SOUTH, "killclaude.sign.monument", 4);
     }
 
     private static void lifts(Site site, Sculpt s) {
@@ -249,7 +229,6 @@ public final class Plateau {
         s.box(-31, TOP, 17, -25, TOP, 20, Onb.PATH);
         Onb.doorFrame(s, -27, FEET, 20, Direction.EAST, 4, 4, 2);
         Onb.tree(s, -40, FEET, 19, 7, 4.5);
-        site.chest("dome", -46, FEET, 19, Direction.EAST, Source.CHEST, 1, null);
 
         // A half-buried store, north-west, whose roof is a step up to the rim.
         level(s, Sdf.slabRound(-46, TOP, -30, -28, TOP, -16, 4), Onb.PATH);
@@ -266,13 +245,28 @@ public final class Plateau {
         path(s, new Vec3(17, 0, -18), new Vec3(14, 0, -34), 2.2);
         path(s, new Vec3(14, 0, -34), new Vec3(1, 0, -47), 2.2);
 
-        int[][] trees = {{17, 43, 6}, {-20, 40, 8}, {-50, -4, 7}, {36, -14, 8}, {27, -36, 6}, {-22, -38, 7}, {-12, 33, 5}, {48, 2, 5}, {-30, 40, 5}, {30, 42, 6}};
+        int[][] trees = {{17, 43, 6}, {-50, -4, 7}, {36, -14, 8}, {27, -36, 6}, {-22, -38, 7}, {48, 2, 5}, {-30, 40, 5}, {30, 42, 6}};
         for (int[] t : trees) {
             int y = s.top(t[0], t[1], TOP + 9, TOP - 2);
             Onb.tree(s, t[0], y + 1, t[1], t[2], t[2] * 0.62);
         }
         int[][] lamps = {{-4, 30}, {3, 30}, {-4, 42}, {3, 42}, {18, -19}, {-19, -19}, {19, 18}, {-20, 18}, {9, -42}};
         for (int[] l : lamps) Onb.lamp(s, l[0], s.top(l[0], l[1], TOP + 5, TOP - 2) + 1, l[1]);
+    }
+
+    /** Shrines, and spots for the chests you spend Tokens on. */
+    private static void finds(Site site, Sculpt s) {
+        Finds.combat(site, s, "first", -17, 38, FEET, 8, Direction.EAST);
+        Finds.mountain(site, s, "mountain", 11, 33, FEET, Direction.WEST);
+        Finds.chest(site, s, "lawn", -7, 38, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "path", -6, 29, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "bend", -25, 28, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "east", 27, 4, FEET, Direction.WEST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "north", 11, -40, FEET, Direction.SOUTH, Site.Reach.PLAIN);
+        Finds.chest(site, s, "dome", -46, 19, FEET, Direction.EAST, Site.Reach.DETOUR);
+        Finds.chest(site, s, "store", -33, -25, FEET, Direction.WEST, Site.Reach.DETOUR);
+        Finds.chest(site, s, "lab", 34, 18, FEET, Direction.EAST, Site.Reach.DETOUR);
+        site.lootChest("upstairs", 35, FEET + 6, 23, Direction.EAST, Site.Reach.DETOUR);
     }
 
     private static void path(Sculpt s, Vec3 a, Vec3 b, double r) {
@@ -363,14 +357,14 @@ public final class Plateau {
         s.box(12, TOP - 10, 48, 22, TOP - 10, 58, Onb.MOSS);
         s.carve(Sdf.box(14, TOP - 9, 57, 19, TOP + 2, 66));
         s.fill(Sdf.box(13, TOP - 11, 57, 20, TOP - 10, 63), Onb.ROCK);
-        site.chest("under", 17, TOP - 9, 48, Direction.SOUTH, Source.HIDDEN_CHEST, 1, null);
+        site.lootChest("under", 17, TOP - 9, 48, Direction.SOUTH, Site.Reach.HIDDEN);
         s.set(14, TOP - 9, 50, Blocks.LANTERN);
         // The way back up: a gust out of the rock.
         s.box(18, TOP - 10, 60, 19, TOP - 10, 61, Blocks.CHISELED_TUFF);
         site.launches.add(new Site.Launch(box(18, TOP - 9, 60, 19, TOP - 9, 61), launch(new Vec3(19, TOP - 9, 61), new Vec3(16, FEET, 46), 5)));
         site.route(18, TOP - 9, 60, 16, s.top(16, 46, TOP + 8, TOP - 2) + 1, 46);
         // On the main lab's roof, behind the vents.
-        site.chest("roof", 46, FEET + 13, 28, Direction.WEST, Source.HIDDEN_CHEST, 1, null);
+        site.lootChest("roof", 46, FEET + 13, 28, Direction.WEST, Site.Reach.HIDDEN);
         s.box(49, FEET, 27, 50, FEET + 1, 29, Onb.PANEL);
         s.box(49, FEET, 23, 50, FEET + 3, 25, Onb.PANEL);
         s.box(49, FEET, 19, 51, FEET + 5, 21, Onb.PANEL);
