@@ -75,7 +75,7 @@ A run on The Terraces, two players. The lines only show the tone; he writes his 
 | When | What happens |
 |---|---|
 | Loading | He reads who is coming and which branches the seed allows, and picks three. *"Three doors today. james, you have died in the Greenhouse twice. It's open. No reason."* |
-| On the way to a branch | A note floats beside the path. **Dare:** clear the next fight unhurt, 10 Tokens. You use it to accept, or walk past |
+| On the way to a branch | A note floats beside the path. **Dare:** clear the next fight unhurt, 20 Tokens. You use it to accept, or walk past |
 | In the fight | He keeps quiet, apart from a short line now and then |
 | You take a hit | *"So close. I'll put it on your tab."* The score between you and him is now 2 to 3 |
 | Back outside, a friend is nearly dead | **Delivery:** a crate lands beside them. *"I'm not supposed to do this. Eat."* |
@@ -89,7 +89,7 @@ At the start of a layer code deals him **four** from those that work in this lay
 
 | Card | What you see | He chooses | Limits in code |
 |---|---|---|---|
-| **Dare** | A note with a bet. Done in time: Tokens. Failed: he gets the point and you lose nothing | Which dare, for whom, 5, 10 or 15 Tokens | Only dares that can be won in the coming fight. At most 35 Tokens a layer for each player, about one Rare in the shop |
+| **Dare** | A note with a bet. Done in time: Tokens. Failed: he gets the point and you lose nothing | Which dare, for whom, 10, 20 or 30 Tokens, more on later layers | Only dares that can be won in the coming fight. At most 70 Tokens a layer for each player, about one Rare in the shop |
 | **Swap** | He offers to trade something you carry | One of up to three fair trades that code worked out | Weapon for weapon, passive for passive, one of each. Same tier, or two for one of the next. A Rare at most once a run, a Legendary never. Never your only weapon. At most once a run one trade may be for a **Cursed** item, with its good and its bad half both on the note |
 | **Note on a chest** | A chest with his handwriting on it, for you | Which chest, and which sort of weapon it leans towards (gun, wand, book, melee), or that you see inside | Price, grade, kind and tier odds stay (TIERS §3) |
 | **Delivery** | A crate lands beside whoever needs it | For whom: healing, food or ammo | Only when somebody is short. Never an item with a tier |
@@ -98,7 +98,7 @@ At the start of a layer code deals him **four** from those that work in this lay
 | **The twist** | A branch or its boss in another version | One of the two or three its builder made | Settled before anyone goes in |
 | **Last bet** | At the bell or before a boss's last round: more risk, better pay | The offer | Never during the round. As the mountain shrine does today |
 
-**Built: all but the note on a chest and the twist.** Those two are not dealt yet. The first bets: win the next fight unhurt (10 Tokens), within 45 seconds (5), or with wands alone (15, only for
+**Built: all but the note on a chest and the twist.** Those two are not dealt yet. The first bets: win the next fight unhurt (20 Tokens), within 45 seconds (10), or with wands alone (30, only for
 someone who carries a wand and another weapon). A bet waits up to five minutes for a fight, skips bosses, and is called off without a loser if the fight is. No trade for a Cursed item yet.
 
 **What everybody has to say yes to** is one note for the whole party, offered only when they stand together. It counts the answers, and floats for 45 seconds. If one doesn't use it, nothing happens. Once agreed it waits for the next ordinary fight, up to five
@@ -108,8 +108,8 @@ minutes, and never touches a boss or the finale, except for the last bet. First 
 |---|---|---|
 | Rival | One more elite in the last wave, of a kind this run has already met. Code picks the name, so that the note and the enemy agree | Its Tokens twice |
 | Payday | 1.4 times the enemies | All their Tokens twice |
-| Few and big | 0.65 times the enemies, 1.3 times the size, 1.7 times the health | 6 Tokens each |
-| Many and small | 1.6 times the enemies, 0.7 times the size, 0.6 times the health | 6 Tokens each |
+| Few and big | 0.65 times the enemies, 1.3 times the size, 1.7 times the health | 12 Tokens each |
+| Many and small | 1.6 times the enemies, 0.7 times the size, 0.6 times the health | 12 Tokens each |
 | Last bet | The same as the mountain shrine, and not on top of it | A second finale reward |
 
 Rules never make a fight bigger than four times its plain size. If party and difficulty already have, they add nobody. Low gravity waits until it can be undone for each player.

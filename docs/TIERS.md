@@ -93,11 +93,11 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 
 **The shop asks for the tier:**
 
-| Tokens | Common | Uncommon | Rare | Legendary |
+| Tokens on layer 1 | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Weapon | 12 | 20 | 30 | 55 |
-| Passive | 10 | 15 | 25 | 50 |
-| Accessory | 8 | 10 | 20 | 40 |
+| Weapon | 20 | 35 | 55 | 100 |
+| Passive | 15 | 25 | 45 | 90 |
+| Accessory | 15 | 20 | 35 | 75 |
 
 ## 5. Stacking
 
@@ -274,9 +274,9 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 
 - **The odds stay the same in every layer.** Later layers feel richer because the pool is deeper, there are more Tokens and more of the chests are large. A Rare means the same in layer 1 and layer 4.
 - **More large chests:** about one in six in layer 1, one in four from layer 3. First guess, to settle once a run crosses two layers.
-- **Prices** rise with what a layer pays, so that a branch always buys about the same. That is measured when layer 2 exists.
+- **Prices** rise with what a layer pays, so that a branch always buys about the same. A test measures it ([LOOT.md](LOOT.md), The sums).
 - **One pool for all worlds.** A world may add items, never keep them to itself.
-- **More enemies need no change here.** They pay Tokens by their health.
+- **More enemies need no change here.** They pay Tokens by their health, and more on each layer.
 - **Unlocks** add items to a tier. They never change its odds: a locked item counts as one its tier has ([UNLOCKS.md](UNLOCKS.md)).
 
 | Items that drop | Common | Uncommon | Rare | Legendary |
