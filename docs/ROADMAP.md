@@ -45,7 +45,7 @@ played it, no person has.
 | Work | Who |
 |---|---|
 | The detail pass | Do the layer 1 detail pass, just started |
-| A Moving Parts fight that once didn't end | Being looked for. PR 19's newest commit makes the self-test say what such a fight waits for; it is not in PR 16 yet |
+| A Moving Parts fight that once didn't end | Being looked for. The self-test now logs what a fight that doesn't end is waiting for |
 
 **Not in it, and not needed for it:** the Dockhand (built, in PR 14), the High Striker, the Gardener and The Tutorial, whose fights have stand-ins.
 
@@ -57,8 +57,8 @@ played it, no person has.
 
 Only after the playtest, and only on james's word.
 
-1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12 and 19, and the Dockhand from 14 if it is ready.
-   PRs 14 and 19 clash with it in a few files (`RunSelfTest`, `RunCommands`, `PlaygroundBuilder`, `Battle`), so their threads merge PR 16 into their own branch first.
+1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12, and the Dockhand from 14 if it is ready.
+   PR 14 clashes with it in a few files (`RunSelfTest`, `RunCommands`, `PlaygroundBuilder`), so its thread merges PR 16 into its own branch first.
 2. **Point PR 17 at `main`.** It is aimed at the docs branch.
 3. Build, game tests and one robot run on PR 16.
 4. **Merge PR 16 alone, with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every other branch would then clash with `main`.
