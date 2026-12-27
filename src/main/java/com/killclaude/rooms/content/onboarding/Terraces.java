@@ -93,7 +93,7 @@ public final class Terraces {
             chest(16, Reach.HIDDEN, 86, DOORSTEP - 6, 122, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final Set<String> BUILT = Set.of("entry");
+    private static final Set<String> BUILT = Set.of("entry", "combat_shrine", "mountain_shrine");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -112,6 +112,7 @@ public final class Terraces {
         lake(site, s);
         plots(s, land);
         growth(s, land);
+        finds(site, s);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
@@ -121,6 +122,16 @@ public final class Terraces {
         site.pits.add(box(-400, -48, -400, 400, 24, 400));
         cameras(site);
         return site;
+    }
+
+    /** Chests and shrines (docs/LOOT.md): a run fills some of the chest spots, and always both shrines. */
+    private static void finds(Site site, Sculpt s) {
+        for (Plot p : PLOTS) {
+            if (p.kind() == Kind.CHEST) Finds.chest(site, s, p.id(), p.x(), p.z(), p.y() + 1, p.faces(), Site.Reach.valueOf(p.reach().name()));
+        }
+        Plot fight = plot("combat_shrine"), mountain = plot("mountain_shrine");
+        Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces());
+        Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces());
     }
 
     // ---- Topography ----------------------------------------------------------------------------

@@ -51,21 +51,20 @@ public final class Wings {
     }
 
     /**
-     * Deals wings to a hub's slots: three open. A slot named after a building always holds that
-     * building; the others take sealed wings. At least one building is offered where there are any.
+     * Deals wings to a hub's slots: three open. A slot named after a wing always holds that wing;
+     * the others take sealed wings that have no slot of their own.
      *
      * @return slot to wing id; a slot that stays shut is missing
      */
     public static Map<String, String> deal(List<String> slots, long seed) {
         Random random = new Random(seed ^ 0x3A11);
-        List<String> built = new ArrayList<>(), caves = new ArrayList<>();
-        for (String slot : slots) (ALL.containsKey(slot) && ALL.get(slot).building() ? built : caves).add(slot);
         List<String> open = new ArrayList<>(slots);
         while (open.size() > 3) open.remove(random.nextInt(open.size()));
         List<String> pool = new ArrayList<>(sealed());
+        pool.removeAll(slots);
         Collections.shuffle(pool, random);
         Map<String, String> out = new LinkedHashMap<>();
-        for (String slot : open) out.put(slot, built.contains(slot) ? slot : pool.remove(pool.size() - 1));
+        for (String slot : open) out.put(slot, ALL.containsKey(slot) ? slot : pool.remove(pool.size() - 1));
         return out;
     }
 }
