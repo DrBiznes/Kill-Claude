@@ -64,9 +64,10 @@ def tile(kind,pips=0,lit=False):
     return f
 def captcha():
     calm=["..i..i..",".ii..ii.","........","...ii...","........"]; mad=["o......o","oo....oo",".oo..oo.","..oooo..","........"]
-    def behind(im):   # what is there once the tiles are gone: a box with its tick, and that is where it hurts
-        W,H=im.size; im.paste(S1,(1,1,W-1,H-1)); im.paste(IV,(6,5,14,13)); im.paste(S1,(7,6,13,12))
-        for x,y in((8,9),(9,10),(10,9),(11,8),(12,7)): im.putpixel((x,y),WH)
+    def behind(im): W,H=im.size; im.paste(S1,(1,1,W-1,H-1))
+    def tick(im):     # what is there once the tiles are gone: a box with its tick, and that is where it hurts
+        im.paste(IV,(0,0,8,8)); im.paste(S1,(1,1,7,7))
+        for x,y in((2,4),(3,5),(4,4),(5,3),(6,2)): im.putpixel((x,y),WH)
     at=lambda c,r: (8.5-6*c-5,16-6*r)   # column and row as read from the front
     P=lambda c,r,paint,d,m='grey': Cube((at(c,r)[0],at(c,r)[1],-3-d),(5,5,1),m,{'north':paint})
     counts={1:(2,0),2:(0,1),3:(1,2)}; kinds=['pole','hill','bus','tree']
@@ -74,6 +75,8 @@ def captcha():
     return [Bone('root',None,Z),
      *[Bone(n,'root',(x,4,0),[Cube((x-2.5,0,-3),(5,2,6),'slate'),Cube((x-1,2,-1),(2,2,2),'dark')]) for n,x in(('foot_left',-5.5),('foot_right',5.5))],
      Bone('body','root',(0,4,0),[Cube((-10,3,-2),(20,20,4),'ivory',{'north':behind})]),
+     # Sits inside the body, so it can't show between the tiles. `open` slides it out.
+     Bone('check','body',(0,14,0),[Cube((-4,10,0),(8,8,0),'white',{'north':tick},['north'])]),
      Bone('tiles','body',(0,12.5,-2.5),rest),
      *[b for i,(c,r) in counts.items() for b in(Bone(f'panel_{i}','body',(at(c,r)[0]+2.5,at(c,r)[1]+2.5,-2.5),[P(c,r,tile('',i),0)]),
         Bone(f'panel_{i}_lit',f'panel_{i}',(at(c,r)[0]+2.5,at(c,r)[1]+2.5,-3),[Cube((at(c,r)[0],at(c,r)[1],-3.06),(5,5,0),'white',{'north':tile('',i,True)},['north'])]))],
@@ -94,10 +97,10 @@ def captcha_anims():
      'attack_shot':(.4,'once',{**tr(head=([(0,(-26,0,0)),(.05,(14,0,0),Q),(.2,(8,0,0)),(.4,Z,S)],[(0,(0,-1,-4.5)),(.05,(0,0,1),Q),(.4,Z,S)],[(0,(1.12,)*3),(.05,(1.25,.85,1.25)),(.4,ON,S)]),body=([(0,(6,0,0)),(.05,(9,0,0)),(.4,Z,S)],None)),**F(.4,0,.3)}),
      # Solved: the tiles fold flat one after another, the hands let go. It stays like that in `opened`.
      'open':(.8,'hold',{**{n:{'scale':[(0,ON),(round(.1*i,2),ON),(round(.1*i+.25,2),flat,IN),(round(.1*i+.3,2),OFF),(.8,OFF)] if i else [(0,ON),(.25,flat,IN),(.3,OFF),(.8,OFF)]} for i,n in enumerate(gone)},
-        **tr(hand_left=(None,[(0,Z),(.4,Z),(.6,apart(1),Q),(.8,apart(1))]),hand_right=(None,[(0,Z),(.4,Z),(.6,apart(-1),Q),(.8,apart(-1))]),head=([(0,Z),(.3,(0,0,9),Q),(.6,(12,0,0),S),(.8,(12,0,0))],[(0,Z),(.5,(0,2,0),Q),(.7,(0,1,0)),(.8,(0,1,0))])),**F(.8)}),
-     'opened':(2,'loop',{**{n:{'scale':hold(OFF,0,2)} for n in gone},**tr(hand_left=(None,hold(apart(1),0,2)),hand_right=(None,hold(apart(-1),0,2)),body=wag(2,(4,0,-3),(4,0,3)),head=([(0,(12,0,0)),(.5,(12,0,8),S),(1.5,(12,0,-8),S),(2,(12,0,0),S)],hold((0,1,0),0,2))),**F(2)}),
+        **tr(hand_left=(None,[(0,Z),(.4,Z),(.6,apart(1),Q),(.8,apart(1))]),hand_right=(None,[(0,Z),(.4,Z),(.6,apart(-1),Q),(.8,apart(-1))]),head=([(0,Z),(.3,(0,0,9),Q),(.6,(12,0,0),S),(.8,(12,0,0))],[(0,Z),(.5,(0,2,0),Q),(.7,(0,1,0)),(.8,(0,1,0))]),body=[(0,Z),(.4,Z),(.8,(4,0,-3),S)],check=(None,hold((0,0,-2.06),0,.8))),**F(.8)}),
+     'opened':(2,'loop',{**{n:{'scale':hold(OFF,0,2)} for n in gone},**tr(hand_left=(None,hold(apart(1),0,2)),hand_right=(None,hold(apart(-1),0,2)),body=wag(2,(4,0,-3),(4,0,3)),check=(None,hold((0,0,-2.06),0,2)),head=([(0,(12,0,0)),(.5,(12,0,8),S),(1.5,(12,0,-8),S),(2,(12,0,0),S)],hold((0,1,0),0,2))),**F(2)}),
      'hurt':HURT,
-     'spawn':(.8,'once',{**SPAWN(),**tr(head=(None,[(0,(0,-6,0)),(.45,(0,-6,0)),(.65,(0,1,0),Q),(.8,Z)])),**F(.8)}),
+     'spawn':(.8,'once',{**SPAWN(),**tr(head=(None,[(0,(0,-6,1.5)),(.45,(0,-6,1.5)),(.65,(0,1,0),Q),(.8,Z)])),**F(.8)}),
      'death':(.6,'hold',{**tr(root=(None,None,GONE),body=([(0,Z),(.35,(82,0,0),IN),(.6,(82,0,0))],[(0,Z),(.35,(0,-1,0),IN),(.6,(0,-1,0))]),head=[(0,Z),(.35,(-40,0,0)),(.6,(-40,0,0))],hand_left=[(0,Z),(.35,(120,0,0),Q),(.6,(120,0,0))],hand_right=[(0,Z),(.35,(120,0,0),Q),(.6,(120,0,0))]),**F(.6)})}
 
 # ---- Guardrail: a barrier that knows better, 1.6 x 1.3 ------------------------------------------------------------------
@@ -130,7 +133,7 @@ def guardrail_anims():
     both=lambda ks,ps=None: {n:{'rotation':ks,**({'position':ps} if ps else {})} for n in('arm_left','arm_right')}
     up=(176,0,0); low=(40,0,0)
     return {
-     'idle':(2,'loop',{**tr(body=([(0,Z),(.6,(4,0,0),S),(1.4,(4,0,0)),(2,Z,S)],wag(2,(0,-.4,0))),arm_left=[(0,Z),(1,Z),(1.15,(24,0,0),S),(1.3,(10,0,0),S),(1.45,(24,0,0),S),(1.7,Z,S),(2,Z)]),**F(2)}),
+     'idle':(2,'loop',{**tr(body=([(0,Z),(.6,(4,0,0),S),(1.4,(4,0,0)),(2,Z,S)],wag(2,(0,.4,0))),arm_left=[(0,Z),(1,Z),(1.15,(24,0,0),S),(1.3,(10,0,0),S),(1.45,(24,0,0),S),(1.7,Z,S),(2,Z)]),**F(2)}),
      'move':(.8,'loop',{**tr(foot_left=step(1),foot_right=step(-1),body=([(0,(3,0,0)),(.2,(3,0,-4),S),(.6,(3,0,4),S),(.8,(3,0,0),S)],[(0,Z),(.2,(0,.8,0),S),(.4,Z,S),(.6,(0,.8,0),S),(.8,Z,S)]),arm_left=wag(.8,(-18,0,0),(18,0,0)),arm_right=wag(.8,(18,0,0),(-18,0,0))),**F(.8)}),
      'telegraph_raise':(.8,'hold',{**both([(0,Z),(.1,(-12,0,0)),(.5,up,OUT),(.8,(182,0,0))]),**tr(body=([(0,Z),(.5,(10,0,0),OUT),(.8,(12,0,0))],[(0,Z),(.5,(0,1.5,0),OUT),(.8,(0,1.5,0))])),**F(.8,.1)}),
      # Down in front at 0.1 s, on the line the wall comes up from.

@@ -184,7 +184,7 @@ def terraces():
       *[Bone(f'foam_{i}','root',(-7.5,y,z),[Cube((-9,y,z-.06),(3,1,0),'foam',None,['north'])]) for i,(y,z) in enumerate(((9,2),(6,-4),(3,-11.9)),1)],
       # Unfinished: bare boards where the garden comes, and scaffolding on the tower.
       Bone('planks','root',(0,4,-7),[Cube((-5,4,-11),(17,1,7),'wood',{'up':planks}),Cube((-12,4,-11),(2,1,7),'wood',{'up':planks}),Cube((2,5,-9),(5,1,2),'wood'),Cube((3,6,-9),(3,1,2),'wood')]),
-      Bone('scaffold','root',(3,10,7),[Cube((x,10,z),(1,11,1),'brass') for x in(-2,7) for z in(2,11)]+[Cube((-2.5,14,1.5),(11,1,2),'wood'),Cube((-2.5,17.5,2.5),(2,1,9),'wood'),Cube((7.2,12.5,2.5),(2,1,4),'wood')])]
+      Bone('scaffold','root',(3,10,7),[Cube((x,10,z),(1,11,1),'brass') for x in(-2,7) for z in(3.1,11)]+[Cube((-2.5,14,2.6),(11,1,2),'wood'),Cube((-2.5,17.5,2.5),(2,1,9),'wood'),Cube((7.2,12.5,2.5),(2,1,4),'wood')])]
 def variants(done,todo):
     def f(finished,l=4): return {n:{'scale':hold(ON if (n in done)==finished else OFF,0,l)} for n in(*done,*todo)}
     return f
