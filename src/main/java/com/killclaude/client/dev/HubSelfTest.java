@@ -65,21 +65,32 @@ public final class HubSelfTest {
 
     private static final Queue<Step> STEPS = new ArrayDeque<>();
     private static int waited, settled, stuck;
-    private static boolean failed;
+    private static boolean failed, written;
     private static Vec3 last = Vec3.ZERO;
 
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            // Not while the game loads: the levels it asks for use our own blocks.
+            if (!written) write();
+            tick();
+        });
+    }
+
+    private static void write() {
+        written = true;
         String land = System.getProperty("killclaude.dev.hubLand", "");
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
         else land(land.equals("after"));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
 
     private static void script() {
         Minecraft mc = Minecraft.getInstance();
-        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
+            Setup.get().asked = Setup.get().on = false;
+            press("killclaude.menu.play");
+        });
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == HubLayout.GAME.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
         });
@@ -102,6 +113,7 @@ public final class HubSelfTest {
         step("picked", HubSelfTest::inWorld, 10, () -> shot("walk_class"));
         along(at, 42.5, 17.5, 38, 14.5, 30, 14.5, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         java.util.UUID[] run = new java.util.UUID[1];
+        noThanks();
         for (int i = 0; i < 3; i++) talk("host");
         step("the gate is open", HubSelfTest::inWorld, 40, () -> shot("walk_gate"));
         throughGate(at);
@@ -171,6 +183,12 @@ public final class HubSelfTest {
     private static void toHost(ServerPlayer player, HubLayout at) {
         double y = at.world(Levels.get(at.id(false)).join().labels.get("host")).y;
         player.teleportTo(player.serverLevel(), 3.5, y, -87, Set.of(), 180, 0);
+    }
+
+    /** Before the first run he offers his study. This one would rather play. */
+    private static void noThanks() {
+        talk("host");
+        step("no thanks", () -> Minecraft.getInstance().screen != null, 10, () -> press("killclaude.study.offer.no"));
     }
 
     private static void throughGate(HubLayout at) {
@@ -247,9 +265,7 @@ public final class HubSelfTest {
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
         server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        // Before the first run he offers his study. This one would rather play.
-        talk("host");
-        step("no thanks", () -> mc.screen != null, 10, () -> press("killclaude.study.offer.no"));
+        noThanks();
         for (int i = 0; i < 3; i++) talk("host");
         walk(at.world(new Vec3(0.5, 0, -82)));
         step("the gate is open", HubSelfTest::inWorld, 60, () -> {
