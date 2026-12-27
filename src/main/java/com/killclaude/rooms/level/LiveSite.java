@@ -248,6 +248,23 @@ public final class LiveSite {
         return !battles.isEmpty();
     }
 
+    public boolean fighting(String fightId) {
+        return battles.containsKey(fightId);
+    }
+
+    /** Ends every fight somebody walked away from, unpaid, and starts no other: the finale has the map to itself. */
+    public void callOff() {
+        for (Site.Fight fight : List.copyOf(running.values())) {
+            Encounter battle = battles.remove(fight.id());
+            running.remove(fight.id());
+            if (battle != null) battle.end();
+            ServerBossEvent bar = bars.remove(fight.id());
+            if (bar != null) bar.removeAllPlayers();
+            for (String lock : fight.locks()) openDoor(lock);
+        }
+        site.fights.forEach(fight -> cleared.add(fight.id()));
+    }
+
     public List<ServerPlayer> playersHere() {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer player : run.party()) if (run.siteOf(player) == this) out.add(player);

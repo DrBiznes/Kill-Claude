@@ -216,6 +216,7 @@ public final class RunSelfTest {
         waitTicks(20);
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
         if (number == 0) shot("hub_start");
+        if (number == 0) sights(run);
 
         combatShrine(run, number == 0);
 
@@ -281,20 +282,25 @@ public final class RunSelfTest {
         BlockPos bell = hub.site.examBell;
         if (bell == null) {
             act(() -> run.teleport(me(), hub.site.world(examSpot(hub.site)), 0));
-            until("the exam", 100, hub::fighting);
+            until("the exam", 100, () -> hub.fighting(Run.EXAM));
         } else {
             // The client moves the player, and it can't keep up with a fast server.
             act(() -> server.tickRateManager().setTickRate(20));
             act(() -> stand(hub, bell.offset(0, -2, 1)));
-            waitTicks(10);
+            // After a fast run the client is some seconds behind.
+            waitTicks(60);
             act(() -> click(hub, bell));
             waitTicks(20);
-            check(!on(hub::fighting) && on(() -> me().getY() > hub.site.world(bell).getY() - 3), "one ring already started the finale");
+            check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
             act(() -> click(hub, bell));
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
             check(half > 48 && half < 56, "halfway down the island the player is at " + half);
-            until("the exam", hub.site.examDelay, hub::fighting);
+            if (photos) {
+                lookNorth();
+                picture("exam_" + run.map() + "_ride");
+            }
+            until("the exam", hub.site.examDelay, () -> hub.fighting(Run.EXAM));
             waitTicks(15);
             Vec3 at = on(() -> me().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
             check(at.y == 47 && Math.hypot(at.x, at.z) < 9, "the ride ended at " + at);
@@ -302,12 +308,13 @@ public final class RunSelfTest {
             log("  rode down to {}", at);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
-// It may set them down on a pier, which is fine too.
+            // It may set them down on a pier, which is fine too.
             until("the gust back into the arena", 200, () -> me().onGround() && me().getY() < hub.site.origin.getY() + 53
                     && Math.hypot(me().getX() - hub.site.origin.getX(), me().getZ() - hub.site.origin.getZ()) < 26);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
         }
         if (photos) {
+            lookNorth();
             shot("exam_" + run.map());
             if (bell != null) {
                 // From the air, as a ghost: the seats would throw a player back in.
@@ -324,6 +331,18 @@ public final class RunSelfTest {
             }
         }
         slay("the exam", run, hub, () -> run.outcome() != null);
+        if (photos) {
+            act(() -> server.tickRateManager().setTickRate(20));
+            lookNorth();
+            waitTicks(60);
+            if (on(() -> RunManager.current() == run)) picture("exam_" + run.map() + "_won");
+            act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+        }
+    }
+
+    /** Up over the north wall, where a map's landmark looks on. */
+    private static void lookNorth() {
+        act(() -> me().connection.teleport(me().getX(), me().getY(), me().getZ(), 180, -25));
     }
 
     /** Only the finale of one map, from the playground's own shortcut: {@code -Pfinale=<map>}. */
@@ -443,6 +462,54 @@ public final class RunSelfTest {
         });
         hub.loot().dealt().entrySet().stream().filter(e -> e.getValue() == com.killclaude.rooms.level.SiteLoot.Size.SMALL).findFirst()
                 .ifPresent(e -> check(buy(run, e.getKey(), e.getValue().price), "the first chest did not open"));
+    }
+
+    /** The extras of a main area: both ways on every ride, the lunch, a day of fishing, and every smile looked at from where it is meant to be seen. */
+    private static void sights(Run run) {
+        LiveSite hub = run.hub();
+        if (hub.site.smiles.isEmpty()) return;
+        int had = on(() -> com.killclaude.items.Tokens.balance(me()));
+        for (Site.Smile smile : hub.site.smiles) {
+            int before = on(() -> com.killclaude.items.Tokens.balance(me()));
+            act(() -> {
+                Vec3 to = smile.at().subtract(smile.from());
+                me().setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+                run.teleport(me(), hub.site.world(smile.from().subtract(0, me().getEyeHeight() - 0.05, 0)), (float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+            });
+            waitTicks(30);
+            shot("smile_" + smile.id());
+            check(on(() -> com.killclaude.items.Tokens.balance(me())) > before, "the smile " + smile.id() + " did not count");
+        }
+        log("  {} smiles paid {}", hub.site.smiles.size(), on(() -> com.killclaude.items.Tokens.balance(me())) - had);
+        for (Site.Interact spot : hub.site.interacts) {
+            boolean lunch = spot.id().equals("lunch");
+            if (!lunch && !spot.id().equals("fishing")) continue;
+            int coins = on(() -> com.killclaude.items.Tokens.balance(me()));
+            act(() -> {
+                stand(hub, spot.pos().above());
+                if (lunch) me().setHealth(me().getMaxHealth() - 10);
+            });
+            for (int i = 0; i < (lunch ? 1 : 7); i++) {
+                act(() -> click(hub, spot.pos()));
+                if (lunch) check(on(() -> me().getHealth() >= me().getMaxHealth() - 3), "lunch did not heal");
+                else waitTicks(45);
+            }
+            if (!lunch) check(on(() -> com.killclaude.items.Tokens.balance(me())) == coins + 5, "seven catches paid the wrong sum");
+        }
+        for (Site.Zip zip : hub.site.zips) {
+            act(() -> {
+                stand(hub, zip.handle().above());
+                click(hub, zip.handle());
+            });
+            waitTicks(5);
+            check(on(() -> me().isPassenger()), "no ride from " + zip.handle().toShortString());
+            until("the end of the ride from " + zip.handle().toShortString(), 1200, () -> !me().isPassenger());
+            waitTicks(20);
+            Vec3 at = on(() -> me().position().subtract(hub.site.world(Vec3.ZERO)));
+            check(at.distanceTo(zip.to()) < 6, "the ride to " + zip.to() + " ends at " + at);
+            log("  rode from {} to {}", zip.handle().toShortString(), at);
+        }
+        act(() -> me().setHealth(me().getMaxHealth()));
     }
 
     /** What someone sees who walks up to it from the front. */

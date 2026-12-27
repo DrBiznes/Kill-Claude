@@ -94,7 +94,8 @@ public final class Terraces {
             chest(16, Reach.HIDDEN, 86, DOORSTEP - 6, 122, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final Set<String> BUILT = Set.of("entry", "combat_shrine", "mountain_shrine");
+    private static final Set<String> BUILT = Set.of("entry", "host_tower", "welcome_arch", "keeper_walk", "combat_shrine", "mountain_shrine", "reroll_shrine", "shop",
+            "gust_west", "gust_east", "lookout", "fishing_spot", "spring", "big_chest");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -114,13 +115,12 @@ public final class Terraces {
         Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
+        Grounds.build(site, s);
         finds(site, s);
         BranchFronts.build(site, s);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
-        // The starting sets and the way out, as on the other maps, until the entry is built.
-        StartingPedestals.place(site, s, entry.x() - 7, entry.y() + 1, entry.z() + 1, 7);
         // Off the edge: into the clouds.
         site.pits.add(box(-400, -48, -400, 400, 24, 400));
         cameras(site);
@@ -134,8 +134,8 @@ public final class Terraces {
             if (p.kind() == Kind.CHEST) Finds.chest(site, s, p.id(), p.x(), p.z(), p.y() + 1, p.faces(), Site.Reach.valueOf(p.reach().name()));
         }
         Plot fight = plot("combat_shrine"), mountain = plot("mountain_shrine");
-        Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces());
-        Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces());
+        Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces(), Finds.GARDEN);
+        Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces(), Finds.GARDEN);
     }
 
     // ---- Topography ----------------------------------------------------------------------------
@@ -390,6 +390,6 @@ public final class Terraces {
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)
                 .camera("east", 40, 62, 10, 106, 78, -40).camera("harbour", -34, 66, 104, -78, 48, 74).camera("lookout", -36, 41, 112, -58, 46, 122).camera("greenhouse", 34, 56, 60, 90, 50, 74)
-                .camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
+                .camera("tower", 6, 66, -22, -14, 96, -66).camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
     }
 }

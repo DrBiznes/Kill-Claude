@@ -66,7 +66,7 @@ Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arriv
 | Hookshot | Improve the Hookshot | `items/tool` | [m2b/items.md](../../m2b/items.md) |
 | Monument and wool | Improve the monument and wool pickups | Its own class, on the island | |
 | The finale arena on the lake bed | Build the layer 1 finale arena | Its own classes | |
-| Host Tower (landmark, and the finale's backdrop), WELCOM arch, entry, shop building; easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | Add layer 1 landmarks and easter eggs | Its own classes | |
+| Host Tower (landmark, and the finale's backdrop), WELCOM arch, entry, shop building; easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | Add layer 1 landmarks and easter eggs | `HostTower`, `Grounds`, `Traces`, `style/Cottage` | `SITES.md` |
 | Detail pass | Assigned by the coordinator once the parts stand together | | |
 | Review | The same, after that. Someone who built none of it | | |
 
