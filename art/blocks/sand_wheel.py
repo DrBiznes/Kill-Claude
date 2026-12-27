@@ -1,4 +1,4 @@
-"""The wheel that turns The Hourglass, and the sand it moves (docs/ROOM_KIT.md 3h). Models and block states, all on vanilla textures.
+"""The wheel that turns The Hourglass, and the sand it moves (docs/ROOM_KIT.md 4i). Models and block states, all on vanilla textures.
 
 Run from the repository root:  python3 art/blocks/sand_wheel.py
 """

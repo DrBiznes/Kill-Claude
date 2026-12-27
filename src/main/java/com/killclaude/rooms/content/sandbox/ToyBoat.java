@@ -18,6 +18,7 @@ import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Halls;
 import com.killclaude.rooms.style.Look;
+import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
 import com.killclaude.rooms.style.WoolStand;
 import java.util.ArrayList;
@@ -316,7 +317,7 @@ final class ToyBoat {
         List<Site.Spawn> spawns = new ArrayList<>();
         for (int x : new int[] {68, 74, 78, 87, 91, 97}) for (int side : new int[] {-3, 3}) spawns.add(ground(x, ABOVE, z + side));
         for (int x : new int[] {70, 80, 94}) spawns.add(air(x, ABOVE + 7, z + (x == 80 ? -7 : 7)));
-        site.fights.add(new Site.Fight(DECK, box(67, ABOVE, z - 8, 98, ABOVE + 3, z + 8), List.of("boat_deck_in"), List.of("cage_" + ID), spawns, 20, 3, true, null, live -> BoatDecks.of(live).won()));
+        site.fights.add(new Site.Fight(DECK, box(67, ABOVE, z - 8, 98, ABOVE + 3, z + 8), List.of("boat_deck_in"), List.of("cage_" + ID, "off_" + ID), spawns, 20, 3, true, null, live -> BoatDecks.of(live).won()));
         SkipperArena.build(site, DECK, MAIN, new Vec3(mast + 0.5, ABOVE, z + 0.5), (x1 - x0 + 1) / 2.0, WIDE + 0.5);
         // Between the deck and the lid of the hold, and beside the hull: whoever goes overboard is put back.
         site.pits.add(box(x0, ABOVE - 4, z - WIDE, x1, ABOVE - 4, z + WIDE));
@@ -329,15 +330,20 @@ final class ToyBoat {
     // ---- 6. The stern: the wool, and the way off -------------------------------------------------------------
 
     private void stern() {
-        for (int pz = z - WIDE; pz <= z + WIDE; pz++) if (inside(AFT, ABOVE - 1, pz)) for (int y = ABOVE; y <= ABOVE + 5; y++) {
-            s.set(AFT, y, pz, y == ABOVE || y == ABOVE + 5 || Math.abs(pz - z) % 4 == 1 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.GLASS);
+        // A cabin of glass: no move gets anybody to a wool before a door opens.
+        for (int x = STERN; x <= AFT; x++) for (int pz = z - WIDE; pz <= z + WIDE; pz++) for (int y = ABOVE; y <= ABOVE + 8; y++) {
+            if (!inside(x, ABOVE, pz)) continue;
+            boolean side = x == AFT || wall(x, ABOVE, pz), roof = y == ABOVE + 8;
+            boolean post = y == ABOVE || side && (roof || Math.abs(pz - z) % 4 == 1 && (x == AFT || x == STERN) || Math.abs(pz - z) > 7 && x % 4 == 2);
+            s.set(x, y, pz, !side && !roof ? Sculpt.AIR : (post ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.GLASS).defaultBlockState());
         }
         Halls.gate(site, s, "cage_" + ID, AFT, ABOVE, z, Direction.WEST, true);
-        WoolStand.build(site, s, ID, 57, ABOVE, z, Direction.EAST);
-        // A line from the transom to the way back to the castle.
-        s.clear(STERN - 1, ABOVE, z + 4, STERN + 1, ABOVE + 3, z + 8);
-        s.clear(STERN - 1, ABOVE - 1, z + 5, STERN - 1, ABOVE - 1, z + 7);
-        BlockPos post = new BlockPos(STERN + 2, ABOVE + 1, z + 6);
+        WoolStand.build(site, s, ID, 58, ABOVE, z, Direction.EAST);
+        // Off again: out of the transom on to a ledge, and down a line to the way back to the castle.
+        s.box(STERN - 3, ABOVE - 1, z + 3, STERN, ABOVE - 1, z + 7, Blocks.STRIPPED_SPRUCE_WOOD);
+        s.clear(STERN - 3, ABOVE, z + 4, STERN, ABOVE + 3, z + 6);
+        site.door("off_" + ID, STERN, ABOVE, z + 4, STERN, ABOVE + 3, z + 6, Onb.DOOR, true);
+        BlockPos post = new BlockPos(STERN - 3, ABOVE + 1, z + 5);
         s.box(post.getX(), ABOVE, post.getZ(), post.getX(), ABOVE + 4, post.getZ(), Blocks.SPRUCE_FENCE);
         s.set(post.getX(), post.getY(), post.getZ(), Blocks.GOLD_BLOCK);
         int ex = 34, ez = -34, ey = s.top(ex, ez, 80, 40) + 1;
