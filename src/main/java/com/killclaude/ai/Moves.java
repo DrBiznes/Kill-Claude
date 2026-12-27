@@ -163,7 +163,7 @@ final class Moves {
             List<WeaponLoot.Entry> to = WeaponLoot.all().stream().filter(e -> e.tier() == from.tier() && weapons.stream().noneMatch(w -> w.id().equals(e.id()))).toList();
             if (!to.isEmpty()) {
                 WeaponLoot.Entry get = to.get(random.nextInt(to.size()));
-                out.add(new Legal(Card.SWAP, from.id() + "_for_" + get.id(), who, true, 0, "Their " + from.stack().get().getHoverName().getString() + " for "
+                out.add(new Legal(Card.SWAP, new Trade(List.of(from.id()), get.id()).option(), who, true, 0, "Their " + from.stack().get().getHoverName().getString() + " for "
                         + get.stack().get().getHoverName().getString() + ", both " + word(from.tier()) + "."));
             }
         }
@@ -171,7 +171,7 @@ final class Moves {
         if (!single.isEmpty()) {
             Passive from = single.get(random.nextInt(single.size()));
             Passive get = better(from.tier, passives, likes, random);
-            if (get != null) out.add(new Legal(Card.SWAP, from.id + "_for_" + get.id, who, true, 0, "One " + name(from) + " for " + name(get) + ", both " + word(from.tier) + "."));
+            if (get != null) out.add(new Legal(Card.SWAP, new Trade(List.of(from.id), get.id).option(), who, true, 0, "One " + name(from) + " for " + name(get) + ", both " + word(from.tier) + "."));
         }
         List<Passive> two = copies.stream().filter(p -> p.tier == Tier.COMMON).toList();
         if (two.size() >= 2) {
@@ -179,7 +179,7 @@ final class Moves {
             Passive a = two.get(Math.min(first, second)), b = two.get(Math.max(first, second));
             Passive get = better(Tier.UNCOMMON, passives, likes, random);
             if (get != null) {
-                out.add(new Legal(Card.SWAP, a.id + "_and_" + b.id + "_for_" + get.id, who, true, 0,
+                out.add(new Legal(Card.SWAP, new Trade(List.of(a.id, b.id), get.id).option(), who, true, 0,
                         name(a) + " and " + name(b) + ", both common, for " + name(get) + ", uncommon."));
             }
         }
@@ -190,8 +190,7 @@ final class Moves {
     }
 
     private static java.util.Optional<WeaponLoot.Entry> entry(ItemStack stack) {
-        String build = com.killclaude.combat.gun.GunBuilds.buildId(stack);
-        String id = build != null ? build : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        String id = Trade.id(stack);
         return WeaponLoot.all().stream().filter(e -> e.id().equals(id)).findFirst();
     }
 

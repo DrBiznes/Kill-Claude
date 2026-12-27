@@ -66,6 +66,9 @@ public final class RunSelfTest {
     /** Instead of whole runs: only this map's finale. */
     private static final String FINALE = System.getProperty("killclaude.dev.runSelfTest.finale", "");
     /** Every run on this map instead of the usual ones in turn. */
+    /** Every run is about this card of the director's, or null. */
+    private static final @org.jetbrains.annotations.Nullable Card CARD = Card.byId(System.getProperty("killclaude.dev.director.card", ""));
+    private static int cards;
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
@@ -87,6 +90,8 @@ public final class RunSelfTest {
     public static volatile boolean clickAttack;
     /** Keeps it down, as weapons want it. */
     public static volatile boolean holdAttack;
+    /** And the right one. */
+    public static volatile boolean clickUse;
     private static final float TICK_RATE = 80;
 
     private static final class Failed extends RuntimeException {
@@ -380,6 +385,22 @@ public final class RunSelfTest {
         until("the finale's countdown", 300, hub.run::finaleBegan);
     }
 
+    /** Drained means drained: no water between the walls, and nothing hanging where the island was. */
+    private static void nothingLeft(LiveSite hub) {
+        BlockPos middle = BlockPos.containing(hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre()));
+        List<String> left = on(() -> {
+            List<String> out = new ArrayList<>();
+            for (BlockPos p : BlockPos.betweenClosed(middle.offset(-45, -1, -45), middle.offset(44, 24, 44))) {
+                double r = Math.hypot(p.getX() - middle.getX() + 0.5, p.getZ() - middle.getZ() + 0.5);
+                boolean wet = r < 36 && !hub.level.getFluidState(p).isEmpty();
+                boolean stray = r < 11 && p.getY() >= middle.getY() && !hub.level.getBlockState(p).isAir();
+                if (wet || stray) out.add(p.subtract(hub.site.origin).toShortString() + " " + hub.level.getBlockState(p));
+            }
+            return out;
+        });
+        check(left.isEmpty(), left.size() + " blocks were left in the drained lake: " + left.stream().limit(12).toList());
+    }
+
     /** Into the last fight, by walking in or by the bell, and through it. */
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
@@ -419,6 +440,7 @@ public final class RunSelfTest {
             }
             follow = true;
             log("  rode down to {}", at);
+            nothingLeft(hub);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
             // It may set them down on a pier, which is fine too.
@@ -1894,6 +1916,7 @@ public final class RunSelfTest {
     private static void fights(Run run, LiveSite site, java.util.function.Predicate<Site.Fight> which) {
         for (Site.Fight fight : site.site.fights) {
             if (!which.test(fight) || site.isCleared(fight.id())) continue;
+            card();
             if (fight.trigger().minX > -900) {
                 act(() -> {
                     BlockPos spot = spotIn(site.site, fight);
@@ -1912,6 +1935,33 @@ public final class RunSelfTest {
                 }
             }
             slay(site.site.id + "/" + fight.id(), run, site, () -> site.isCleared(fight.id()));
+        }
+    }
+
+    /** Says yes to whatever the director offers. When the run is about one card, waits a moment for it first. */
+    private static void card() {
+        for (int i = 0; i < (CARD == null ? 1 : 15); i++) {
+            boolean taken = on(() -> {
+                Director director = Directors.last();
+                Entity note = director == null ? null : director.note(me());
+                // The robot may have been carried off since.
+                if (note == null || note.distanceTo(me()) > 4) return false;
+                check(me().hasLineOfSight(note), "a note out of sight");
+                Vec3 middle = note.getBoundingBox().getCenter();
+                PlaygroundSelfTest.aimAt = () -> middle;
+                return true;
+            });
+            if (taken) {
+                waitTicks(20);
+                if (cards++ == 0) picture(CARD == null ? "note" : "note_" + CARD.id());
+                // A real click, with whatever is in the hand.
+                clickUse = true;
+                waitTicks(20);
+                PlaygroundSelfTest.aimAt = null;
+                check(on(() -> Directors.last().note(me()) == null), "the click did not reach the note");
+                return;
+            }
+            if (CARD != null) waitTicks(20);
         }
     }
 
@@ -2278,10 +2328,17 @@ public final class RunSelfTest {
         check(saw.count(Kind.ARRIVED) == (GUEST ? 2 : 1) && saw.count(Kind.WOOL) == wools && saw.count(Kind.PLACED) == wools, "the director saw " + saw.count(Kind.ARRIVED) + " arrive, "
                 + saw.count(Kind.WOOL) + " wools taken and " + saw.count(Kind.PLACED) + " placed");
         check(saw.count(want == Run.Outcome.WON ? Kind.WON : Kind.WIPED) == 1, "the director missed how it ended");
-        check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
+        // A trial of the finale alone has no branches to fight through and opens no chests.
+        boolean whole = FINALE.isEmpty();
+        if (whole) check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
                 + saw.count(Kind.FIGHT_WON) + " wins");
-        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && saw.count(Kind.CHEST) > 0, "the director missed the finale or the chests");
-        check(director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && (!whole || saw.count(Kind.CHEST) > 0), "the director missed the finale or the chests");
+        check(CARD != null || director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        int won = director.count(Kind.BET_WON), lost = director.count(Kind.BET_LOST), traded = director.count(Kind.TRADED);
+        log("director's cards: {} bets won, {} lost, {} trades, {} let go", won, lost, traded, director.count(Kind.LET_GO));
+        if (CARD == Card.DARE) check(won > 0, "no bet was won");
+        if (CARD == Card.SWAP) check(traded > 0, "nothing was traded");
+        if (CARD != null) check(director.played() > 1, "the card came " + director.played() + " times");
         if (Directors.mode() == Directors.Mode.PRETEND) {
             check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
             check(director.money() != null && director.money().run() > 0, "nobody counted the play money");

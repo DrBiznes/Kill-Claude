@@ -25,6 +25,10 @@ public record Happening(int tick, Kind kind, String who, String where, String wh
         PLACED("a wool was placed"),
         MOUNTAIN("they made the finale harder"),
         BELL("the finale can be rung"),
+        BET_WON("won your bet"),
+        BET_LOST("lost your bet"),
+        TRADED("took your trade"),
+        LET_GO("left your note hanging"),
         FINALE("the finale started"),
         WON("they won the layer"),
         WIPED("everybody went down");
