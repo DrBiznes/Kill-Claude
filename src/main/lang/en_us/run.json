@@ -10,6 +10,7 @@
   "killclaude.results.won": "Passed",
   "killclaude.results.wiped": "Failed",
   "killclaude.results.quit": "Left early",
+  "killclaude.results.left": "To be continued",
   "killclaude.results.line": "Time %s, wools %s, rooms cleared %s, enemies %s, chests %s",
   "killclaude.results.finds": "Found: %s",
   "killclaude.results.seed": "Seed %s",
@@ -26,6 +27,10 @@
   "killclaude.run.end.wiped": "Failed",
   "killclaude.run.end.wiped.sub": "Your things are safe outside",
   "killclaude.run.end.quit": "Leaving",
+  "killclaude.run.left": "The run is kept. It's all there when you come back.",
+  "killclaude.run.going_back": "Nobody here is left standing. Back to where it was last quiet.",
+  "killclaude.run.error.nothing_left": "No run was left here.",
+  "killclaude.run.error.old_save": "That run was made by another version of the game and can't go on. Ask again and it can be thrown away.",
   "killclaude.run.end.quit.sub": "",
   "killclaude.run.error.build": "The level could not be built. The log has the reason.",
   "killclaude.run.error.busy": "A run is already going. Quit it first.",
@@ -56,5 +61,5 @@
   "killclaude.wool": "%s wool",
   "killclaude.wool.sub": "Take it back to the monument",
   "killclaude.run.say.hookshot": "Hold right click on the round ones. I wanted that back, by the way.",
-  "killclaude.run.leave.sure": "Press again to leave the run."
+  "killclaude.run.leave.sure": "Press again to leave. The run is kept, and you can come back to it."
 }

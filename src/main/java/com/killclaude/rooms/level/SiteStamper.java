@@ -4,6 +4,8 @@ import com.killclaude.KillClaude;
 import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -89,6 +91,27 @@ public final class SiteStamper {
         if (!todo.isEmpty()) return false;
         KillClaude.LOGGER.info("[levels] {} stands: {} chunks, {} blocks changed, {} ms", site.id, chunks, changed, nanos / 1_000_000);
         return true;
+    }
+
+    /** Every block that is not as authored, without putting any back. For checks. */
+    public Map<BlockPos, BlockState> differences() {
+        Map<BlockPos, BlockState> out = new HashMap<>();
+        BlockPos o = site.origin;
+        for (int cx = box[0] >> 4; cx <= box[3] >> 4; cx++) {
+            for (int cz = box[2] >> 4; cz <= box[5] >> 4; cz++) {
+                LevelChunk chunk = level.getChunk(cx, cz);
+                for (int sy = box[1] >> 4; sy <= box[4] >> 4; sy++) {
+                    BlockState[] want = site.volume.sectionAt(cx - (o.getX() >> 4), sy - (o.getY() >> 4), cz - (o.getZ() >> 4));
+                    LevelChunkSection have = chunk.getSection(level.getSectionIndexFromSectionY(sy));
+                    if (want == null && have.hasOnlyAir()) continue;
+                    for (int i = 0; i < 4096; i++) {
+                        BlockState state = want == null || want[i] == null ? Sculpt.AIR : want[i], is = have.getBlockState(i & 15, i >> 8, i >> 4 & 15);
+                        if (is != state) out.put(new BlockPos(cx * 16 + (i & 15), sy * 16 + (i >> 8), cz * 16 + (i >> 4 & 15)).subtract(o), is);
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     private void stamp(ChunkPos pos) {

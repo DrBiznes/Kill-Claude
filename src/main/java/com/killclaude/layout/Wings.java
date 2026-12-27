@@ -67,6 +67,11 @@ public final class Wings {
         return List.copyOf(ALL.values());
     }
 
+    /** Whether this build still has it: a saved run may be older. */
+    public static boolean exists(String id) {
+        return ALL.containsKey(id);
+    }
+
     public static Wing get(String id) {
         Wing wing = ALL.get(id);
         if (wing == null) throw new IllegalArgumentException("No wing " + id);
