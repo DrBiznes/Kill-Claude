@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.enemy.mod.Modifiers;
 import com.killclaude.rooms.level.Site;
 import java.util.Collection;
 import java.util.HashMap;
@@ -85,7 +86,7 @@ public final class Pacer {
 
     /** One enemy died: maybe healing, food or ammo, by what the killer is short of. */
     public void killed(ServerPlayer killer, Entity enemy) {
-        boolean elite = enemy.getTags().contains("kc_elite");
+        boolean elite = enemy.getTags().contains(Modifiers.STRONG);
         double hurt = 1 - killer.getHealth() / killer.getMaxHealth(), hungry = 1 - killer.getFoodData().getFoodLevel() / 20.0;
         sinceHeal++;
         sinceAmmo++;

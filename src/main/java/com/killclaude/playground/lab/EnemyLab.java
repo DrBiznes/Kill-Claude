@@ -2,8 +2,12 @@ package com.killclaude.playground.lab;
 
 import com.killclaude.KcIds;
 import com.killclaude.director.Battle;
+import com.killclaude.enemy.Cast;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.enemy.mod.Modifiers;
 import com.killclaude.playground.PlaygroundEntities;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.world.ArenaLayout;
 import com.killclaude.world.ArenaSpawner;
 import com.killclaude.world.Playground;
 import java.util.ArrayList;
@@ -12,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -45,7 +52,24 @@ public final class EnemyLab {
         }
     }
 
+    /** How big a mixed fight is, as the threat a room of a level is given. */
+    public enum Size {
+        SMALL("small", 8, 2), MIDDLE("middle", 16, 2), BIG("big", 28, 3);
+
+        final String label;
+        final int budget, waves;
+
+        Size(String label, int budget, int waves) {
+            this.label = label;
+            this.budget = budget;
+            this.waves = waves;
+        }
+    }
+
+    private static final int LAYER = 1;
+
     private static Group group = Group.ONE;
+    private static Size size = Size.MIDDLE;
     private static boolean elite;
     private static boolean frozen;
 
@@ -54,12 +78,15 @@ public final class EnemyLab {
     private static final Map<String, Double> hurtBy = new TreeMap<>();
     private static long startedAt;
     private static int sent;
+    /** A mixed fight, while it goes on. */
+    private static @Nullable Battle battle;
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(EnemyLab::onServerTick);
         gameBus.addListener((ServerStoppedEvent event) -> {
             forget();
             group = Group.ONE;
+            size = Size.MIDDLE;
             elite = frozen = false;
         });
     }
@@ -72,6 +99,14 @@ public final class EnemyLab {
 
     public static void nextGroup(ServerPlayer player) {
         group = Group.values()[(group.ordinal() + 1) % Group.values().length];
+    }
+
+    public static String sizeLabel() {
+        return size.label;
+    }
+
+    public static void nextSize(ServerPlayer player) {
+        size = Size.values()[(size.ordinal() + 1) % Size.values().length];
     }
 
     public static boolean isElite() {
@@ -109,15 +144,41 @@ public final class EnemyLab {
         spawn(player.serverLevel(), ArenaSpawner.wave(n), null);
     }
 
+    /** A fight as a room of a level would have it: the same shopping, another mix each time. */
+    public static void mixed(ServerPlayer player) {
+        clear(player);
+        List<Site.Spawn> spawns = new ArrayList<>();
+        for (int i = 0; i < ArenaLayout.SPAWN_RING_SLOTS; i++) {
+            Vec3 at = ArenaLayout.ringSlot(ArenaLayout.SPAWN_RING_RADIUS, i, 0);
+            spawns.add(new Site.Spawn(i % 2 == 0 ? at : at.add(0, 3, 0), i == 4 || i == 12 ? Site.Mode.TURRET : i % 2 == 0 ? Site.Mode.GROUND : Site.Mode.AIR));
+        }
+        Site.Fight fight = new Site.Fight("mixed", new AABB(0, 0, 0, 1, 1, 1), List.of(), List.of(), spawns, size.budget, size.waves, false, null, null);
+        ServerLevel level = player.serverLevel();
+        int here = (int) level.players().stream().filter(p -> !p.isSpectator()).count();
+        battle = Battle.of(level, new Site("enemy_lab", BlockPos.ZERO, 1), fight, Math.max(1, here), 1, Cast.of(EnemyLab.class, LAYER, 0), level.random.nextLong());
+        startedAt = level.getGameTime();
+        for (int i = 0; i < battle.plan().size(); i++) {
+            Map<String, Long> kinds = battle.plan().get(i).stream().collect(Collectors.groupingBy(id -> id, TreeMap::new, Collectors.counting()));
+            String wave = kinds.entrySet().stream().map(e -> e.getValue() + " x " + Component.translatable("entity.killclaude." + e.getKey()).getString()).collect(Collectors.joining(", "));
+            player.sendSystemMessage(Component.literal("Wave " + (i + 1) + ": " + wave));
+        }
+    }
+
+    /** Every enemy in the arena, and the fight they belong to. */
+    public static void clear(ServerPlayer player) {
+        forget();
+        ArenaSpawner.clear(player.serverLevel());
+    }
+
     private static void spawn(ServerLevel level, List<ArenaSpawner.Group> groups, @Nullable ResourceLocation elites) {
-        if (alive.isEmpty()) {
+        if (alive.isEmpty() && battle == null) {
             forget();
             startedAt = level.getGameTime();
         }
         int[] left = {elites == null ? 0 : group.count};
         ArenaSpawner.spawn(level, groups, entity -> {
             if (!(entity instanceof LivingEntity living)) return;
-            if (left[0]-- > 0) Battle.makeElite(living);
+            if (left[0]-- > 0) Modifiers.makeElite(living);
             if (frozen && living instanceof Mob mob) mob.setNoAi(true);
             alive.add(living);
             sent++;
@@ -127,7 +188,7 @@ public final class EnemyLab {
     // ---- The report
 
     static void playerHurt(@Nullable LivingEntity by, double amount) {
-        if (alive.isEmpty()) return;
+        if (alive.isEmpty() && battle == null) return;
         hurtBy.merge(by == null ? "something" : by.getType().getDescription().getString(), amount, Double::sum);
     }
 
@@ -135,18 +196,33 @@ public final class EnemyLab {
         alive.clear();
         hurtBy.clear();
         sent = 0;
+        if (battle != null) battle.end();
+        battle = null;
+    }
+
+    /** @return whether a mixed fight still has something to send */
+    private static boolean tickMixed(ServerLevel level) {
+        if (battle == null) return false;
+        boolean over = battle.tick(level.players().stream().filter(p -> !p.isSpectator()).toList(), 0);
+        for (java.util.UUID id : battle.enemies()) {
+            if (!(level.getEntity(id) instanceof LivingEntity enemy) || alive.contains(enemy)) continue;
+            if (frozen && enemy instanceof Mob mob) mob.setNoAi(true);
+            alive.add(enemy);
+            sent++;
+        }
+        return !over;
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
-        if (alive.isEmpty()) return;
-        ServerLevel level = (ServerLevel) alive.getFirst().level();
+        ServerLevel level = event.getServer().getLevel(KcIds.PLAYGROUND);
+        if (level == null || alive.isEmpty() && battle == null) return;
         // Taken away by a Clear button, a rebuild or your own death: no report.
         if (alive.stream().anyMatch(e -> e.isRemoved() && e.getRemovalReason() != Entity.RemovalReason.KILLED)) {
             forget();
             return;
         }
         alive.removeIf(e -> e.isRemoved() || e.isDeadOrDying());
-        if (!alive.isEmpty()) return;
+        if (tickMixed(level) || !alive.isEmpty()) return;
         double seconds = (level.getGameTime() - startedAt) / 20.0;
         double total = hurtBy.values().stream().mapToDouble(Double::doubleValue).sum();
         String from = hurtBy.entrySet().stream().map(e -> String.format(Locale.ROOT, "%s %.1f", e.getKey(), e.getValue())).collect(Collectors.joining(", "));
