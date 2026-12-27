@@ -353,7 +353,7 @@ public final class PlaygroundSelfTest {
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */
-    public static volatile boolean holdForward, holdJump;
+    public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
 
