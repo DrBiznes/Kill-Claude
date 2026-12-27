@@ -42,6 +42,11 @@ public final class Terraces {
     public static final int BED = 46, WATER = 55, SHELF = 54;
     public static final double ARENA = 26, LAKE = 32, ISLAND = 9;
 
+    /** Where the level stands in the run dimension. */
+    public static final BlockPos ORIGIN = new BlockPos(0, 48, 2048);
+    /** Where falling water lands, and how wide: spray hangs there ({@code client/fx/Spray}). */
+    public static final List<Vec3> SPRAY = List.of(new Vec3(36, SHORE + 0.2, -88), new Vec3(-37, LAWN + 0.2, 61)), SPRAY_SIZE = List.of(new Vec3(6, 3, 2.5), new Vec3(3, 1.5, 2));
+
     private static final int HALF = 170, UNDER = 0;
 
     // ---- What goes where -----------------------------------------------------------------------
@@ -102,7 +107,7 @@ public final class Terraces {
     }
 
     public static Site build() {
-        Site site = new Site("terraces", new BlockPos(0, 48, 2048), 0x7E44ACEL);
+        Site site = new Site("terraces", ORIGIN, 0x7E44ACEL);
         site.biome = ResourceKey.create(Registries.BIOME, KcIds.id("terraces"));
         Sculpt s = site.sculpt;
         Land land = shape();
@@ -115,9 +120,11 @@ public final class Terraces {
         Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
+        Details.cliffs(s, land);
         Grounds.build(site, s);
         finds(site, s);
         BranchFronts.build(site, s);
+        Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
