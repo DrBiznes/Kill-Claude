@@ -210,6 +210,7 @@ Freed, it gives everybody a gentle shower, and out of the hose pops the wool. Dr
 Claude's lost-property office: shelves, labels, long corridors. Plain inside (ROOM_KIT §3c).
 
 **How it plays.** In a fight room stands a **pile of treasure:** five golden things on a plinth. Thieves come out of holes with a lamp over them, take one each, carry it over their head and make for the nearest hole. **They don't attack while they carry.** Hit one and it drops the thing; walk over it and it goes back by itself.
+**The thief is built:** `EvictorEntity.steal(holes, gone)` sends an Evictor for the things and off to a hole. It only takes item entities, so make the golden things those.
 Other enemies fight you as always, so it is always a choice: him or the thief. The room is won when the waves are over. **What you saved pays:** each thing left is Tokens for everybody. Losing all five loses nothing but the money, and nobody can fail.
 
 | # | Room | What happens |
