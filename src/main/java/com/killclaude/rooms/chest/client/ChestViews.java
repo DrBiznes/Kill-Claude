@@ -37,7 +37,7 @@ final class ChestViews {
     /** Ticks between two chimes of a shut chest. */
     private static final int CHIMES = 72;
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), STIRS = RawAnimation.begin().thenPlayAndHold("near"),
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), STIRS = RawAnimation.begin().thenPlayAndHold("near"), STRAINS = RawAnimation.begin().thenPlayAndHold("strain"),
             RATTLES = RawAnimation.begin().thenPlay("refuse").thenPlayAndHold("near"), OPENS = RawAnimation.begin().thenPlay("open").thenLoop("opened"),
             IS_OPEN = RawAnimation.begin().thenLoop("opened"), EMPTY = RawAnimation.begin().thenPlayAndHold("empty");
 
@@ -179,7 +179,7 @@ final class ChestViews {
         boolean friend = view != null && view.friendOpens(now());
         // Opening follows on what is there. Everything else goes over into the next softly.
         controller.transitionLength(view != null && (view.open && !view.items.isEmpty() || friend) ? 0 : 3);
-        if (view != null && view.winding(now())) return state.setAndContinue(STIRS);
+        if (view != null && view.winding(now())) return state.setAndContinue(STRAINS);
         if (view != null && view.open) return state.setAndContinue(view.items.isEmpty() ? EMPTY : view.openedAt > ChestView.LONG_AGO ? OPENS : IS_OPEN);
         if (friend) return state.setAndContinue(OPENS);
         if (!near(chest)) return state.setAndContinue(IDLE);
