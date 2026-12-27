@@ -5,7 +5,7 @@ What is built today, with its numbers, is in [LOOT.md](LOOT.md). As parts get bu
 
 ## 1. What james decided (2026-12-27)
 
-- **Everyone gets their own loot** from every chest.
+- **Everyone gets their own loot** from every chest: each player sees and gets different items, and takes as many of them as they want.
 - **Our own chest models,** a different one for each rarity, with our own opening animation.
 - **Items are presented and chosen,** with different animations for several items and for stacks.
 - **More kinds:** a medical chest, a weapon chest, and a simple chest for ammo and supplies in the branches.
@@ -29,7 +29,7 @@ So the rules stand. The work is the look, the opening, two new kinds and the dea
 
 ## 3. The kinds
 
-Prices and contents are first guesses.
+Prices and contents are first guesses. Rarities follow the tier system of ROADMAP §2, which comes first.
 
 | Chest | Tokens | Gives | Where |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Prices and contents are first guesses.
 4. **Use on an item takes it. Holding use takes everything.** You get all of them. Choosing means what you take first, and leaving what you don't want.
 5. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there.
 
-"Item selection" is read that way because james wants each chest to give a few items. If they meant picking one of several, only step 4 changes.
+**Decided** (james, 2026-12-27): players "take as many as they want but see and recieve different items".
 
 | Contents | How it shows |
 |---|---|

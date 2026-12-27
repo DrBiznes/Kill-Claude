@@ -1,53 +1,55 @@
 # Roadmap
 
-The one place that says what is happening. Written 2026-12-27, just after playtest one. The coordinator, or the thread that lands
+The one place that says what is happening. Last rewritten 2026-12-27, during playtest two. The coordinator, or the thread that lands
 something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**Playtest one is done** (2026-12-27): the Plateau and Campus version of layer 1. We are building the version for playtest two. Claude says when it is ready.
+**james is playing playtest two** (started 2026-12-27): layer 1 on The Terraces, built in PR 16. More feedback will come, so this list is not finished.
 
-**What it told us** (james, 2026-12-27)
+**What it told us so far**
 
-| Liked | To change |
-|---|---|
-| "It was a lot of fun" | The main areas are "really not good right now": one new map, terrain first |
-| How the branches play and are laid out | How they look: palettes, pillars, small flourishes |
-| The Hookshot branch, and the floor that goes at its end | The Hookshot itself: aim, momentum, a real model, a better crosshair |
-| | A boss of its own for every branch, "three times and you win" |
-| | Items come from chests you pay for in the main area, never from branches |
-| | No cool weapons turned up in the whole run |
-| | Magic needs a redo: far better spells and effects |
-| | Double jump went mostly unused. It should carry speed, like a bhop |
-| | The starting revolver uses ammo |
-| | No survival worlds: a total conversion with its own menu, hubs and invites |
+| Liked | To change | Where it goes |
+|---|---|---|
+| The Drop Tower: "very fun", good with the double jump, great parkour, and the boss was fun too | Food runs out too quickly. **Every layer gets a cheap food shop** (**Decided**) | §2, fixes |
+| Damage, "well balanced for the most part" | Two copies of one item don't stack in the inventory: a Rate Limit bracelet from a chest and one from the shop | §2, fixes |
+| The new double jump | The chairlifts. A cool idea, but the lift with chain blocks over it looks bad. **Our own chairlift**, on a real rope | §2, jobs |
+| | The double jump may make the other moves pointless | §5 |
+| | A branch is always at the same place on the map. More of that should be random | §5 |
+| | More kinds of enemies | §3, step 2 |
+
+**Leave weapon damage alone** (**Decided**): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test.
+
+**Playtest one** (2026-12-27) led to all of this build: one new map, prettier branches, a boss for each, paid chests, new magic, a better Hookshot, the faster double jump and the total conversion.
 
 ## 2. Now: the build for playtest two
 
 Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/onboarding/README.md).
 
-**Everything is combined in PR 16,** branch `claude/project-thread-d92x34`, "Playtest two". It is a whole run on The Terraces, from the starting sets to the finale. Robots have
-played it, no person has.
+**Everything is combined in PR 16,** branch `claude/project-thread-d92x34`, "Playtest two". It is a whole run on The Terraces, from the starting sets to the finale.
 
 | In the build | From |
 |---|---|
 | The Terraces: land, branch entrances, Host Tower, shop, easter eggs, finale arena | PRs 16, 18, 21, 22 |
 | The six branches' new look | PR 20 |
-| Stargazer, Hall Monitor, Stationmaster | PR 14, without its newest part |
+| The bosses of all six branches | PR 14 |
 | Chests, money, shrines, difficulty; six reworked guns and real ammo | PRs 13, 8 |
 | Magic: three wands, two books, three scrolls. Ours; Iron's Spells is not added | PR 15 |
 | Double jump, Hookshot | PRs 17, 11 |
 | Monument and wool stands | PR 19 |
 | Menu in its two states, own save, invite lobby, story, docs | PRs 7, 10, 9, 12 |
 
-**Left before the playtest**
+**Not in it:** The Tutorial, the finale's boss. Three waves stand in for it.
 
-| Work | Who |
-|---|---|
-| The detail pass | Do the layer 1 detail pass, just started |
-| A Moving Parts fight that once didn't end | Being looked for. The self-test now logs what a fight that doesn't end is waiting for |
+**Now, from the playtest.** Fixes go into PR 16's branch. The jobs may take longer than the playtest.
 
-**Not in it, and not needed for it:** the Dockhand (built, in PR 14), the High Striker, the Gardener and The Tutorial, whose fights have stand-ins.
+| | Work | Notes |
+|---|---|---|
+| Fix | Items that don't stack | The same item has to be the same stack, wherever it came from |
+| Fix | A cheap food shop in the main area | Prices in LOOT.md. Every later layer gets one too (ROOMS §2a) |
+| Job | **A chairlift of our own:** a rope with a seat that moves along it | james suggests taking the rope from Create Aeronautics, as MIT. **Read that repository's licence before copying a line:** code and art may differ, and we haven't confirmed it. Write ours if it doesn't allow it. No dependency on Create (TECH §1) |
+| Job | **Is the code ready for many agents?** A review of how blocks, moving parts and other custom pieces are made, then the clean-up it calls for. Easy to maintain, fast, and one clear way to add a block | **Before** the big round of §3. The chairlift is a good test of it |
+| Job | **Tiers and rarity:** one system for weapons, spells, items and chests, and everything sorted into it | james: "you decide how we set that up". **Before** the big round, and before the chest system uses it |
 
 **Paused by james** (2026-12-27): the hub worlds, on `claude/project-thread-t4zze3`. Only james resumes them. They come up again after the playtest (§3).
 
@@ -57,8 +59,7 @@ played it, no person has.
 
 Only after the playtest, and only on james's word.
 
-1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12 (docs only, aimed at PR 16's branch), and the Dockhand from 14 if it is ready.
-   PR 14 clashes with it in a few files (`RunSelfTest`, `RunCommands`, `PlaygroundBuilder`), so its thread merges PR 16 into its own branch first.
+1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12 (docs only, aimed at PR 16's branch).
 2. **Point PR 17 at `main`.** It is aimed at the docs branch.
 3. Build, game tests and one robot run on PR 16.
 4. **Merge PR 16 alone, with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every other branch would then clash with `main`.
@@ -68,24 +69,11 @@ Only after the playtest, and only on james's word.
 
 If the playtest goes badly, nothing has touched `main`, and the parts can still be merged one at a time.
 
-**Ready for playtest two when** all of it plays together in one build. james agreed to the list on 2026-12-27: new main area, prettier branches, the first new
-boss, chests, magic and movement. The details are Claude's call.
-
-1. A run starts from a button, on the new map, with any three of the six branches, and ends in the finale.
-2. No item or weapon chest is left in a branch. Money comes in, chests in the main area take it.
-3. Difficulty rises as decided (GAME_DESIGN §3).
-4. The Stargazer is in. A branch or finale whose boss isn't finished keeps its old wave fight, so nothing waits for the last model.
-5. The detail pass has been over the whole layer once.
-6. The game tests pass, robot runs finish clean, and someone has looked at screenshots of every space.
-7. The new magic is in, and Double Jump carries momentum and rewards chaining jumps.
-8. A run gives an exciting weapon early.
-9. **Start** always opens The Terraces. The Plateau and the Campus keep a button each, only to compare, and go after the playtest.
-
 ## 3. Next: after playtest two
 
 james wants larger orchestration and independent development from here. The order after step 1 is Claude's call.
 
-1. **Take in playtest two's feedback,** and then, before any new world, **finish these three** (**Decided**, james, 2026-12-27: "don't forget about them"):
+1. **Take in playtest two's feedback** (§1), with the jobs in §2, and then, before any new world, **finish these three** (**Decided**, james, 2026-12-27: "don't forget about them"):
 
    | Finish | Where it is |
    |---|---|
@@ -132,7 +120,8 @@ None of it holds up the playtest. Add a row, with what we assume meanwhile, when
 
 | Question | We assume meanwhile |
 |---|---|
-| The mix of the first 18 branches: 10 combat, 5 puzzle, 2 movement, 1 built round a tool (ROOMS §2c) | That mix. It matters when The Sandbox's branches are chosen |
+| **Double jump:** james likes the new one but worries that it makes other moves irrelevant. Improve those too, or move the speed to a Rare or Epic item and go back to a plain double jump? | It stays as it is. The secrets (ROOMS §2d) are designed so that speed alone doesn't open them |
+| **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

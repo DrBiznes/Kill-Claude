@@ -38,6 +38,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
 | Shop, Reroll Shrine | One of each, near the middle |
+| Food shop | Cheap, in every layer (**Decided**, james, 2026-12-27) |
 | Secrets | Spots only a move gets you to, with the high-level chests (§2d). Also a Heart Piece, a bonus objective, easter eggs |
 
 **Rules**
@@ -84,7 +85,8 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | First complete run | 4 worlds and The Weights | At least 18 |
 | Full | 8 worlds and The Weights | About 32 |
 
-**The mix for the first 18** (**Proposed**, james hasn't answered). james leans towards mostly combat, with floors like Zelda's dungeons that you can fall through as in Gungeon. So:
+**The mix for the first 18** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
+element in them not just basic combat rooms one after another"). Mostly combat, with floors like Zelda's dungeons that you can fall through as in Gungeon:
 
 | | Combat | Puzzle | Movement | Tool first |
 |---|---|---|---|---|
@@ -94,7 +96,8 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
   one or two of a world's four, so that a tool stays a treat.
-- **What sets combat branches apart is the floor,** then the enemies. Each has one floor idea nobody else has:
+- **No combat branch is a row of plain fights.** Each has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
+  can't say in one sentence what is new about it, it isn't ready to build. Usually that element is the floor:
 
 | Floor idea | How it plays |
 |---|---|
@@ -145,6 +148,21 @@ power up items that people can unlock. so we rely on those and we can place some
 - A branch's entrance stays shut until every party member stands in it. Ghosts count. Everyone sees **"Waiting for players 2/3"**.
 - The finale starts the same way.
 - The way back out of a branch is open to anyone.
+
+### 3b. Entrances (Proposed)
+
+**Today,** on The Terraces: six fixed entrances, three open. The Drop Tower and the Greenhouse stand on the map, the other four are fronts that take you to rooms out of sight.
+
+**james's idea** (2026-12-27, a question and not a decision): they like the branches built into the map, but not that those never change.
+
+| On the map | What is random |
+|---|---|
+| Two landmark plots | Each holds one of two buildings: the Drop Tower or another tower, the Greenhouse or another house |
+| A few general entrances | Which are open, and which hidden branch is behind each |
+
+- **It can be done.** `Wings.deal` already puts any hidden branch behind an entrance that isn't named after one, and `DropTower.build` and `Greenhouse.build` take a
+  position. New: two buildings that fit one plot, choosing one before the map is built, and general fronts whose sign shows what is behind them today.
+- **What it costs:** two buildings per plot instead of one, and fronts that no longer look like their branch.
 
 ## 4. Puzzle design rules
 
