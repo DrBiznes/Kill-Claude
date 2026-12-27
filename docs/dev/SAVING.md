@@ -4,6 +4,7 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 
 **When it is written** (`run/Saving`): in a quiet main area: as soon as a new run stands, within a second of anything that happened, every ten seconds for the packs, and right before a door, a fight or the finale. `Run.quietNow` decides. A fight the whole party has walked away from (80 blocks) doesn't hold it up, and starts over for whoever comes back. Quitting in any other moment leaves the last save as it is.
 **When it is gone:** when the run is won or lost, when it is given up, and when a new one starts. Practice and the playground's shortcuts are never saved (`run.counts()`).
+**Only in the same build** (**Decided** by james): a run saved by another build is dropped when the save is opened, and the menu doesn't offer Continue for it. So nothing here has to read what an older build wrote. Unlocks and hub progress have files of their own and stay ([PROFILE](PROFILE.md)).
 **The way back** (`RunManager.resume`): the hub's gate, Continue on the main menu, or "Go on" on the playground's PLAY A RUN board. A run that was put aside ends as `Outcome.LEFT`, which is neither won nor lost, and `run.id()` stays the same.
 
 **Where things are**
@@ -65,7 +66,7 @@ there loses nothing. The levels are built while the party is still in the arena,
 
 ## How it is stored
 
-One file, `killclaude_run.dat`, in the host's save folder: format, mod version, the choices (`RunChoices`: the layers of the run and which one this is, seed, map, the branches as dealt, the final boss), the parts, and one pack for each player
+One file, `killclaude_run.dat`, in the host's save folder: format, build, the choices (`RunChoices`: the layers of the run and which one this is, seed, map, the branches as dealt, the final boss), the parts, and one pack for each player
 (`PackTag`, the same `RunPack` that brings back somebody who dropped out). Written on its own thread to a new file that then
 replaces the old one, so a crash leaves a whole save. No backup is kept, because it would bring back a party that died. A file that can't be read is put aside as `.broken`.
 

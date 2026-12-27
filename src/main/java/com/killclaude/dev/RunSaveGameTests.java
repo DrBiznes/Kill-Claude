@@ -62,7 +62,7 @@ public final class RunSaveGameTests {
         dealt.put("drop_tower", "drop_tower");
         CompoundTag pack = new CompoundTag();
         pack.putInt("Tokens", 37);
-        return new RunSave("test", new RunChoices(List.of("terraces"), 1, seed, "terraces", dealt, "tutorial"), RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
+        return new RunSave(com.killclaude.Build.NAME, new RunChoices(List.of("terraces"), 1, seed, "terraces", dealt, "tutorial"), RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
     }
 
     /** A folder of its own, gone afterwards. */
@@ -137,6 +137,31 @@ public final class RunSaveGameTests {
                 file.write(save(registries, 2, someFacts()));
                 RunSave read = file.read();
                 helper.assertTrue(read != null && read.choices().runSeed() == 2, "no new run after a broken one");
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+    }
+
+    /** Runs don't go on in another build, also not in one from before builds were noted. Nothing else in the folder is touched. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void runSaveOfAnotherBuildIsDropped(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        inFolder(helper, (path, file) -> {
+            try {
+                Path other = Files.writeString(path.resolveSibling("profile.dat"), "unlocks");
+                RunSave mine = save(registries, 1, someFacts());
+                for (String build : new String[] {"0.0.1-another", ""}) {
+                    file.write(new RunSave(build, mine.choices(), mine.parts(), mine.players()));
+                    file.flush();
+                    helper.assertTrue(!SaveFile.goesOn(path), "the menu offers a run of build '" + build + "'");
+                    helper.assertTrue(file.read() == null && !Files.exists(path), "a run of build '" + build + "' is still there");
+                }
+                file.write(mine);
+                file.flush();
+                helper.assertTrue(SaveFile.goesOn(path) && !file.dropOther() && mine.equals(file.read()), "a run of this build is gone");
+                helper.assertTrue(Files.exists(other), "something else was deleted");
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
             }

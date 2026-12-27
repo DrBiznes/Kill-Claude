@@ -32,6 +32,7 @@
   "killclaude.run.left": "The run is kept. It's all there when you come back.",
   "killclaude.run.going_back": "Nobody here is left standing. Back to where it was last quiet.",
   "killclaude.run.error.nothing_left": "No run was left here.",
+  "killclaude.run.other_build": "The run you left was from another version of the game, so it's gone. Your unlocks are all still here.",
   "killclaude.run.error.old_save": "That run was made by another version of the game and can't go on. Ask again and it can be thrown away.",
   "killclaude.run.end.quit.sub": "",
   "killclaude.run.error.build": "The level could not be built. The log has the reason.",

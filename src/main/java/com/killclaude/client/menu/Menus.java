@@ -123,7 +123,7 @@ public final class Menus {
 
     /** Whether a run waits in the save. */
     static boolean runLeft() {
-        return Files.isRegularFile(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
+        return SaveFile.goesOn(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
     }
 
     /** {@link Home#claudeSaved} without a world open. */

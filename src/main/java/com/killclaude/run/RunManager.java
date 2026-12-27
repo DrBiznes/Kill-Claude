@@ -128,6 +128,12 @@ public final class RunManager {
         bus.addListener(EventPriority.HIGH, (PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.dropped(player);
         });
+        // First of all, so nobody is offered it. What players keep between runs is in other files.
+        bus.addListener(EventPriority.HIGHEST, (PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (current == null && event.getEntity() instanceof ServerPlayer player && file(player.server).dropOther()) {
+                player.sendSystemMessage(Component.translatable("killclaude.run.other_build").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
         bus.addListener(com.killclaude.run.RunCommands::register);
         // Whatever an enemy or a boss does to a player, in one place: before their guard, so that counts as much as ever.
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {

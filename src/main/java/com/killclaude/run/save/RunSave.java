@@ -22,10 +22,11 @@ import org.jetbrains.annotations.Nullable;
  * A whole run at one moment: which run it is, what each {@link SavePart} gave, and what each player had. The party is saved
  * together, so an item handed over is in one pack or the other and never in both.
  *
- * @param choices as made when the layer began: the seed builds it again, and new branches in the pool don't change an old run
+ * @param build   the {@link com.killclaude.Build} that saved it. No other one goes on with it
+ * @param choices as made when the layer began: the seed builds it again
  * @param players each player's pack, also of those who are away
  */
-public record RunSave(String modVersion, RunChoices choices, Map<String, Part> parts, Map<UUID, CompoundTag> players) {
+public record RunSave(String build, RunChoices choices, Map<String, Part> parts, Map<UUID, CompoundTag> players) {
     /** Of the file itself. Goes up only if a build can't read what an older one wrote. */
     public static final int FORMAT = 1;
 
@@ -80,7 +81,7 @@ public record RunSave(String modVersion, RunChoices choices, Map<String, Part> p
     public CompoundTag toTag() {
         CompoundTag tag = new CompoundTag(), partTag = new CompoundTag(), playerTag = new CompoundTag();
         tag.putInt("Format", FORMAT);
-        tag.putString("ModVersion", modVersion);
+        tag.putString("Build", build);
         tag.putInt("Layer", choices.layer());
         tag.putString("Map", choices.map());
         tag.putLong("Seed", choices.runSeed());
@@ -127,6 +128,6 @@ public record RunSave(String modVersion, RunChoices choices, Map<String, Part> p
         // From a build whose runs had one layer, called like its map.
         if (route.isEmpty()) route.add(tag.getString("Map"));
         RunChoices choices = new RunChoices(route, tag.getInt("Layer"), tag.getLong("Seed"), tag.getString("Map"), dealt, tag.getString("FinalBoss"));
-        return new RunSave(tag.getString("ModVersion"), choices, parts, players);
+        return new RunSave(tag.getString("Build"), choices, parts, players);
     }
 }

@@ -181,6 +181,7 @@ volcano and a town made of cake all belong in one game.
 
 - **The main area saves as you go** (**Decided**). Quitting in a branch, a shrine fight or the finale goes back to just before it.
 - **One run at a time.** The save is deleted when everyone dies, and when the run is won or given up.
+- **Only in the same version of the game** (**Decided** by james, 2026-12-27). A run left in another build is dropped, with a line that says so. Unlocks and hub progress stay.
 - **The host quits:** the party can go on later. The menu offers **Continue** beside a new run, and friends join through the lobby as always.
 - **Only the story carries over to the next run** (**Proposed**): which hub and menu you see, and what Claude remembers of you. Never power. (Unlocks add things to the pool, §3.)
 

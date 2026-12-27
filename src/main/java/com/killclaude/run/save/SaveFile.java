@@ -1,5 +1,6 @@
 package com.killclaude.run.save;
 
+import com.killclaude.Build;
 import com.killclaude.KillClaude;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
@@ -72,10 +73,34 @@ public final class SaveFile implements AutoCloseable {
         return Files.isRegularFile(file);
     }
 
-    /** The run that was left, or null. A file that can't be read is put aside as {@code .broken}, so a new run can start. */
-    public @Nullable RunSave read() {
-        flush();
+    /** Whether a run of this build is kept in this file. For the menu, which has no world open. */
+    public static boolean goesOn(Path file) {
+        return Build.NAME.equals(buildOf(file));
+    }
+
+    /** The build that saved the run in this file, "" for one from before that was noted, or null if there is none to read. */
+    private static @Nullable String buildOf(Path file) {
         if (!Files.isRegularFile(file)) return null;
+        try {
+            return NbtIo.readCompressed(file, NbtAccounter.create(MAX_BYTES)).getString("Build");
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Runs don't go on in another build, where anything about them may have changed. @return true if there was one, which is gone now */
+    public boolean dropOther() {
+        flush();
+        String build = buildOf(file);
+        if (build == null || build.equals(Build.NAME)) return false;
+        KillClaude.LOGGER.info("[save] the run that was left is from build '{}' and this is '{}': it is dropped", build, Build.NAME);
+        delete();
+        return true;
+    }
+
+    /** The run that was left, or null. One from another build is dropped. A file that can't be read is put aside as {@code .broken}, so a new run can start. */
+    public @Nullable RunSave read() {
+        if (dropOther() || !Files.isRegularFile(file)) return null;
         try {
             return RunSave.fromTag(NbtIo.readCompressed(file, NbtAccounter.create(MAX_BYTES)));
         } catch (IOException | RuntimeException e) {
