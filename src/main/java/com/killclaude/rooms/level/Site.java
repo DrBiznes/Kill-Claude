@@ -191,6 +191,11 @@ public final class Site {
     /** Called once when the site is set up for a run. */
     public @Nullable Consumer<LiveSite> onSetup;
 
+    /** Ground kept free for buildings that are not there yet, or that stand there now. */
+    public final List<Plot> plots = new ArrayList<>();
+    /** The biome its chunks get: colours of grass, water, sky and haze. Null leaves the dimension's own. */
+    public net.minecraft.resources.@Nullable ResourceKey<net.minecraft.world.level.biome.Biome> biome;
+
     public Site(String id, BlockPos origin, long seed) {
         this.id = id;
         this.origin = origin;

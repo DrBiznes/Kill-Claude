@@ -46,6 +46,7 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        for (Plot plot : site.plots) plot(out, site, reach, plot);
         for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
 
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.
@@ -66,6 +67,24 @@ public final class LevelChecks {
     private static boolean safe(Site site, Reachable reach, BlockPos pos) {
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) if (reach.reached(p) && !site.traps.contains(p.asLong())) return true;
         return false;
+    }
+
+    /** Ground still kept for a builder is flat, empty and at the end of a way you can walk. */
+    private static void plot(List<String> out, Site site, Reachable reach, Plot plot) {
+        stand(out, reach, "plot " + plot.id() + ", its approach", plot.approach());
+        stand(out, reach, "plot " + plot.id(), plot.feet());
+        int r = plot.radius(), bad = 0;
+        BlockPos first = null;
+        for (int x = plot.x() - r; x <= plot.x() + r; x++) {
+            for (int z = plot.z() - r; z <= plot.z() + r; z++) {
+                if (Math.hypot(x - plot.x(), z - plot.z()) > r) continue;
+                boolean fine = site.volume.isFull(x, plot.y(), z);
+                for (int up = 1; up <= 3; up++) fine &= site.volume.isOpen(x, plot.y() + up, z);
+                if (fine || bad++ > 0) continue;
+                first = new BlockPos(x, plot.y(), z);
+            }
+        }
+        if (first != null) out.add("plot " + plot.id() + " is not free and flat in " + bad + " places, first " + first.toShortString());
     }
 
     /** How far a pull may be, a little short of the Hookshot's 24. */

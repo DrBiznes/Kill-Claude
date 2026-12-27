@@ -5,11 +5,15 @@ import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -114,7 +118,16 @@ public final class SiteStamper {
             entity.loadWithComponents(entry.getValue(), level.registryAccess());
             entity.setChanged();
         }
+        if (site.biome != null) tint(chunk);
         chunk.setUnsaved(true);
+    }
+
+    /** Gives the chunk the site's biome. Whoever is sent the chunk later gets it too. */
+    private void tint(LevelChunk chunk) {
+        Holder<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolder(site.biome).orElse(null);
+        // The game-test server has no datapack biomes of ours.
+        if (biome == null || chunk.getSection(0).getNoiseBiome(0, 0, 0).is(site.biome)) return;
+        for (LevelChunkSection section : chunk.getSections()) section.fillBiomesFromNoise((x, y, z, sampler) -> biome, Climate.empty(), 0, 0, 0);
     }
 
     /** The box each site last filled, so a level that shrank is cleaned up. */

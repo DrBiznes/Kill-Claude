@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 20;
+    public static final int BUILD_VERSION = 21;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -324,6 +324,7 @@ public final class PlaygroundBuilder {
                         buttonSub("run_start", "killclaude run start"),
                         buttonSub("run_plateau", "killclaude run start plateau"),
                         buttonSub("run_campus", "killclaude run start campus"),
+                        buttonSub("run_terraces", "killclaude run start terraces"),
                         buttonSub("run_again", "killclaude run again"),
                         buttonSub("run_wool", "killclaude run trial wool plateau"),
                         buttonSub("run_loot", "killclaude run trial loot plateau"),

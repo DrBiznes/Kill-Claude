@@ -8,6 +8,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -24,7 +25,7 @@ final class RunCommands {
 
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
-        for (String map : Levels.MAPS) {
+        for (String map : Stream.concat(Levels.MAPS.stream(), Levels.DRAFTS.stream()).toList()) {
             start.then(Commands.literal(map).executes(ctx -> start(ctx, map, null))
                     .then(Commands.argument("seed", LongArgumentType.longArg()).executes(ctx -> start(ctx, map, LongArgumentType.getLong(ctx, "seed")))));
         }

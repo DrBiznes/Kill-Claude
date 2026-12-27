@@ -16,6 +16,7 @@ import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PhysicsTuning;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.RoomReview;
+import com.killclaude.rooms.content.onboarding.Terraces;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.StartingSet;
@@ -535,7 +536,7 @@ public final class PlaygroundSelfTest {
     private static void runs(Map<String, PlacedButton> buttons) {
         view(60, -3.5, Playground.STAND_Y, -36.5, 90, 25, false);
         String[] seen = {null};
-        for (String id : new String[] {"run_plateau", "run_campus", "run_again", "run_start"}) {
+        for (String id : new String[] {"run_plateau", "run_campus", "run_terraces", "run_again", "run_start"}) {
             press(buttons, "run/" + id, 5);
             until("run/" + id, 1200, player -> player.level().dimension() == KcIds.RUN && RunManager.current() != null);
             then(60, player -> {
@@ -543,6 +544,7 @@ public final class PlaygroundSelfTest {
                 boolean right = switch (id) {
                     case "run_plateau" -> map.equals("plateau");
                     case "run_campus" -> map.equals("campus");
+                    case "run_terraces" -> map.equals("terraces");
                     case "run_again" -> map.equals(seen[0]);
                     default -> true;
                 };
@@ -552,6 +554,7 @@ public final class PlaygroundSelfTest {
             then(20, player -> interact(player, "set_" + StartingSet.REVOLVER.id()));
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} run/{}: the revolver pedestal gives {}",
                     GunKit.isGun(player.getInventory().getItem(0)) ? "PASS" : "FAIL", id, player.getInventory().getItem(0)));
+            if (id.equals("run_terraces")) drain();
             then(20, player -> interact(player, "leave"));
             then(20, player -> {
                 KillClaude.LOGGER.info("[selftest] {} run/{}: one press of the way out ends nothing", RunManager.current() != null ? "PASS" : "FAIL", id);
@@ -560,6 +563,19 @@ public final class PlaygroundSelfTest {
             until("run/" + id + " leaving", 400, player -> Playground.isPlayground(player.level()) && !RunManager.busy());
             then(40, player -> {});
         }
+    }
+
+    /** The Terraces' lake empties for the finale and stays empty: no stream finds its way back in. */
+    private static void drain() {
+        then(200, player -> {
+            for (String stage : new String[] {"lake_drained", "island_gone", "walks_gone", "steps_gone"}) RunManager.current().hub().stage(stage);
+        });
+        then(5, player -> {
+            Site site = RunManager.current().hub().site;
+            int left = 0;
+            for (BlockPos p : BlockPos.betweenClosed(-38, Terraces.BED + 1, -38, 37, Terraces.WATER, 37)) if (Math.hypot(p.getX() + 0.5, p.getZ() + 0.5) < 38 && !player.serverLevel().getFluidState(site.world(p)).isEmpty()) left++;
+            KillClaude.LOGGER.info("[selftest] {} the drained lake holds {} blocks of water after ten seconds", left == 0 ? "PASS" : "FAIL", left);
+        });
     }
 
     /** Stands at a button of the run's hub and uses it like a player. */

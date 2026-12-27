@@ -11,7 +11,7 @@ south. Its middle is the **corner** of block (cx, cz), so roads four wide (from 
 
 | Part | Empty | What a wool does |
 |---|---|---|
-| Three sockets, 2x2x2 each | Clear blocks with a stitched outline | Fills with a giant wool, seen from across the map, with the wing's name under it |
+| Three sockets, 2x2x2 each | Clear blocks with a stitched outline | Fills with a giant wool, seen from across the map, with the wing's name on it |
 | Flower beds round it | Gray soil and dead coral | Bloom outwards from the socket in the wool's colour |
 | Twelve hour marks in the rim | Dark | Four light up per wool, with a rising chord |
 | The sun in its ring | Black and gray | **Second wool:** turns gold and lights up |

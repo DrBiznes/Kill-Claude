@@ -112,7 +112,7 @@ public final class PlaceShow extends Show {
     private void land(BlockPos spot, int color) {
         wool.discard();
         for (BlockPos cell : socket.cells()) site.set(cell, wing.wool().defaultBlockState());
-        site.label("wool_" + dial.sockets().indexOf(socket), wing.title(), color, to.add(0, -1.5, 1.25));
+        site.label("wool_" + dial.sockets().indexOf(socket), wing.title(), 0xFFFFFF, to.add(0, 0.4, 1.5));
         site.sound(spot, SoundEvents.BEACON_ACTIVATE, 1f, 1f);
         site.sound(spot, SoundEvents.WOOL_PLACE, 1f, 0.6f);
         particles(ParticleTypes.END_ROD, to, 40, 0.7, 0.1);

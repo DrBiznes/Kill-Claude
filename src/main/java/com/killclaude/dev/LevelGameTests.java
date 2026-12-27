@@ -72,7 +72,7 @@ public final class LevelGameTests {
                     check(problems, site.volume.isOpen(front.getX(), front.getY(), front.getZ()), id + ": the wool of " + wing + " can't come out, " + front.toShortString() + " is in the way");
                 }
             });
-            if (!Levels.MAPS.contains(id)) continue;
+            if (!Levels.MAPS.contains(id) && !Levels.DRAFTS.contains(id)) continue;
             check(problems, site.dial != null && site.dial.sockets().size() == 3 && site.dial.marks().size() == 12, id + ": the monument is not whole");
             if (site.dial == null) continue;
             Set<net.minecraft.core.BlockPos> beds = new HashSet<>();

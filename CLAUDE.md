@@ -6,6 +6,7 @@ Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
 - `docs/GAME_DESIGN.md`, `docs/COMBAT_AND_ITEMS.md`, `docs/ROOMS_AND_PUZZLES.md`, `docs/AI_DIRECTOR.md`
+- `docs/STORY.md` — the story, each world's design language, layer 1's look and the two hubs. Read it before building or restyling any level, boss or hub
 - `docs/FIRST_PLAYABLE.md` — **the current goal:** a single-layer version of the game (Onboarding, two maps, six wings) and what levels, items and weapons each owe it
 - `docs/ROOM_KIT.md` — how levels get built: massing first, sculpting toolkit, layer styles, open fields and buildings, Sable physics pieces, bake and validator, the agent harness. No wall generator
 - `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M2a** level tools, then **M2b** first playable, **M2c** finish Onboarding; leftover M1b and M1c slices run alongside)
