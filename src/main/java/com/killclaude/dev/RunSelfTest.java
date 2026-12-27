@@ -17,6 +17,7 @@ import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.content.onboarding.GardenLessons;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Reachable;
@@ -1347,6 +1348,16 @@ public final class RunSelfTest {
     /** Clicks the valves, swims up on real keys while the bowl fills, and hits the bloom from the water. */
     private static void gardener() {
         act(() -> server.tickRateManager().setTickRate(20));
+        // First the playground's button for the whole branch: at its door, and the first flower wants water.
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(2), "killclaude run branch greenhouse"));
+        until("the branch from its door", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run whole = RunManager.current();
+        until("the first flower to be thirsty", 200, () -> GardenLessons.of(whole.hub()) != null && GardenLessons.of(whole.hub()).thirsty() != null);
+        check(on(() -> !whole.hub().isCleared(GardenLessons.FIGHTS.get(0))), "the branch from its door starts with a fight already won");
+        quick("whole_branch");
+        act(RunManager::quit);
+        until("the run to be over", 400, () -> RunManager.current() == null);
+        waitTicks(20);
         Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
@@ -1437,7 +1448,7 @@ public final class RunSelfTest {
         waitTicks(40);
         BlockPos wool = site.site.wools.get("greenhouse");
         check(on(() -> site.level.getBlockState(site.site.world(wool.above())).isAir()), "the bud is still shut");
-        List<BlockPos> wet = on(() -> com.killclaude.rooms.content.onboarding.GardenLessons.of(site).leftWet());
+        List<BlockPos> wet = on(() -> GardenLessons.of(site).leftWet());
         check(on(() -> !site.level.getBlockState(site.site.world(wool)).isAir()), "the wool is gone");
         check(wet.isEmpty(), wet.size() + " blocks are still wet, first " + (wet.isEmpty() ? "" : wet.get(0).toShortString()));
         quick("4_freed");
@@ -1958,7 +1969,7 @@ public final class RunSelfTest {
 
     /** The Greenhouse's three flowers: finds the lit valves, swims to the bloom on real keys, hits it, and wins the fight that follows. */
     private static void garden(Run run, LiveSite site) {
-        var garden = com.killclaude.rooms.content.onboarding.GardenLessons.of(site);
+        var garden = GardenLessons.of(site);
         List<Site.Interact> valves = site.site.interacts.stream().filter(i -> i.id().startsWith("garden_valve")).toList();
         act(() -> run.teleport(me(), site.site.world(site.site.arrivals.get("boss_greenhouse").pos()), 0));
         for (int lesson = 0; lesson < 3; lesson++) {

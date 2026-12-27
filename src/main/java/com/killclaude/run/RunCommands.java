@@ -47,6 +47,10 @@ final class RunCommands {
         for (Wings.Wing wing : Wings.all()) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
         }
+        LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
+        for (Wings.Wing wing : Wings.all()) {
+            branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, Run.BRANCH + wing.id())));
+        }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {
             bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
@@ -56,6 +60,7 @@ final class RunCommands {
                 .then(trials)
                 .then(sets)
                 .then(bosses)
+                .then(branches)
                 .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
