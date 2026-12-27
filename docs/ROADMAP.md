@@ -5,7 +5,7 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan ([PLAYTESTS.md](PLAYTESTS.md)). The clean-up and run saving are still running, so the round starts in waves:
+**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan. **The build for playtest four is ready** (`5594acc`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). The clean-up and run saving are still running, so the round starts in waves:
 
 | | What | james plays |
 |---|---|---|
@@ -49,8 +49,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
 | **The clean-up** (§3, step 1) | Review the mod's code structure |
-| **The Tutorial's new attacks:** the ideas are with james. The fix that lets you hurt him waits to be merged | Build custom bosses for layer 1 |
-| **Waypoints, the map in the hub and a world map** | Add the Diorama minimap |
+| **The Tutorial's new attacks:** the ideas are with james. The fix that lets you hurt him is in the build for playtest four | Build custom bosses for layer 1 |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are in the game, played by robots only. The save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first three cards, a bet, a trade and a crate (D3). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |

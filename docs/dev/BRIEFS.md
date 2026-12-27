@@ -31,7 +31,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | Keep player progress between runs | Running. Before H5, H7 and the jukebox |
+| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs waits for 15. Before H5, H7 and the jukebox |
 | H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 

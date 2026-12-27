@@ -20,7 +20,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 | When | Threads | james plays |
 |---|---|---|
-| **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial can be beaten, then his new attacks · maps and waypoints | The Tutorial again, the map in the hub |
+| **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial's new attacks | **Playtest four:** The Tutorial again, the map in the hub |
 | **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
 | **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
 | **Wave 3, when 0 is done and 15 is connected** | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain · 6. Chests | Layer 1 with what is new in it, recorded |
