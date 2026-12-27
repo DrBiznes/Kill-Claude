@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/chain_of_thought",
+  "places": [
+    {"bone": "head", "at": [2, 8.4, 4.4]}
+  ]
+}

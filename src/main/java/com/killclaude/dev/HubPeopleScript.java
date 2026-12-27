@@ -70,6 +70,19 @@ final class HubPeopleScript {
     }
 
     /** The Old Town and the small finds, each of them from in front. They are the same in both versions, so one is enough. */
+    /** Those who look after what you keep, in both versions. */
+    static void indoors(Map<String, PlacedButton> buttons) {
+        for (String version : new String[] {"before", "after"}) {
+            then(0, player -> player.setGameMode(GameType.ADVENTURE));
+            BlockPos front = buttons.get("people/fire_" + version).buttonPos();
+            PlaygroundSelfTest.view(60, front.getX() + 0.5, com.killclaude.world.Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+            press(buttons, "people/fire_" + version, 20);
+            arrive(120);
+            for (String id : new String[] {"tinkerer", "curator", "storekeeper", "lighthouse_keeper"}) portrait(id);
+            then(20, player -> com.killclaude.world.Playground.enter(player));
+        }
+    }
+
     static void oldTown(Map<String, PlacedButton> buttons) {
         then(0, player -> player.setGameMode(GameType.ADVENTURE));
         BlockPos front = buttons.get("people/fire_after").buttonPos();
@@ -105,7 +118,11 @@ final class HubPeopleScript {
         then(60, player -> {
             Vec3 label = Levels.get(HubLayout.LAND.id(false)).join().labels.get(Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().label());
             float yaw = Resident.ALL.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().yaw();
-            Vec3 at = HubLayout.LAND.world(label), front = at.add(Vec3.directionFromRotation(0, yaw).scale(id.equals("fisher") ? -2.6 : 2.6)); // before the fisher is only water
+            Vec3 at = HubLayout.LAND.world(label), front = at.add(Vec3.directionFromRotation(0, yaw).scale(switch (id) {
+                case "fisher" -> -2.6; // before him is only water
+                case "lighthouse_keeper" -> 1.7; // and there the tower's wall
+                default -> 2.6;
+            }));
             stand(player, front);
             look(player, at.add(0, 1.4, 0));
         });

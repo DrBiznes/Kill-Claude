@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -35,6 +36,9 @@ public final class Hearts {
         AttributeInstance attribute = player.getAttribute(Attributes.MAX_HEALTH);
         ItemServer.healToFull(player);
         if (attribute == null || attribute.getValue() >= max) player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(FoodConstants.MAX_FOOD);
+        // Never more than the food bar holds.
+        player.getFoodData().setSaturation(FoodConstants.MAX_FOOD);
         player.serverLevel().sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.2, player.getZ(), 12, 0.5, 0.5, 0.5, 0);
         KitFx.sound(player, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.2f);
     }

@@ -36,7 +36,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 |---|---|---|
 | **Choosing between layer 2's worlds by seed,** saved with the run. Today `ROUTE` is one fixed order | Once a second layer 2 world is ready | Your world is started by itself |
 | Enemies per world (`Enemy.layers`, `Cast.draw` know only layers) and the three new enemies | With the first of the two worlds | The layer's general cast, and the stand-ins your page names |
-| A sky of its own for each world: `RunSky` paints one | When the land stands | Today's sky. Judge light and colours with that in mind |
+| A sky of its own for each world. **Cold Storage's night is built** (`client/NightSky`: stars, aurora, moonlight). The Cache's haze is not | When the land stands | Today's sky. `levelViews` always shows daylight: for Cold Storage look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |
 | Merging, and adding your world to `ROUTE` | After james has played it | Your pull request stays open |
 
@@ -44,17 +44,27 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 ## 3. What waits for The Sandbox
 
-Both worlds go out now, up to their land, and stop there for james. The Sandbox hasn't been played whole yet. What comes out of that playtest goes **here**, and the two briefs get changed where it matters.
+Both worlds go out up to their land, and stop there for james. What comes out of playing The Sandbox goes **here**, and the two briefs get changed where it matters. james has played part of it so far; King of the Castle and the Egg Timer come next.
 
 | Open until then | What the drafts assume |
 |---|---|
-| Is a map of this size right: 290 across, 18 seconds from entry to the middle? | Yes. Both use The Sandbox's |
+| ~~Is a map of this size right?~~ | **Confirmed:** "a good size fun to walk across". Keep 290 across, and don't fill it up |
 | Is a finale that takes the landmark apart worth its blocks? | Yes, under 15,000 blocks and in steps |
 | Do four branches and a set feel like enough for a layer? | Yes |
 | Is the world's feature (the yacht there) used, or ridden once? | Used. If not, the sled and the bell get smaller |
 | How hard is layer 2, and how long? | About 20 minutes, today's difficulty steps |
 | Which way of building did The Sandbox settle: classes, order, checks? | §1, as it is today |
 
-**What james said:** *nothing yet.*
+**What james said** (playing The Sandbox, 2026-12-27), and what it means for you:
+
+| james | So, in both worlds |
+|---|---|
+| "the sandbox is a good size fun to walk across" | The size stays |
+| "make the earlier boat puzzles more complex you dont need a room introducing that you tilt the platform to one side thats obvious from interacting with it" | **No room only shows what a thing does.** Touching it shows that. Room 1 already asks for something: use it twice, use it under pressure, or use it where the first idea fails. The briefs' first rooms are rewritten for this |
+| The ship boss "has a confusing third phase with the anchor its not really clear and too many tips required in chat to understand whats going on" | **A boss explains itself without a word of chat.** What opens it is visible on its body and in the room. Each round changes one thing you already know, and never adds a second way to open it. When something new counts, the boss shows it once before it can hurt you. Would you need a hint? Then change the fight |
+| The Party Popper "was perfect", "no more enemies needed to spawn during the boss maybe a couple more" | One or two small enemies in a boss fight, not waves |
+| Kegs "still doesnt fly far enough" | What you hit goes far enough to reach its target in one good hit, from where a player naturally stands. Test the distance |
+| Chests "arent obvious enough they are tool small in the overworld and too easy too miss", and they should stand somewhere else each run, "predetermined spots and they only spawn in a few spots each time" | Another thread builds this. **You mark the places:** about three times as many as one run needs, on flat ground, each seen from a path. Use the chest code as it is on the day you build |
+| "shop and chest prices need to change between layers" | Shared code. Never write a price into your world |
 
 **Doesn't wait for it:** The Rink and Finders Keepers (BRANCH_JOBS, J1 and J2). They need no second layer.

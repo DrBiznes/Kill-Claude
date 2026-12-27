@@ -8,8 +8,10 @@ import com.killclaude.rooms.level.Plot.Reach;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Land.Lobe;
+import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
 import java.util.List;
 import java.util.Map;
@@ -94,10 +96,12 @@ public final class Sandbox {
         land.build(s, Beach.SKIN);
         river(s, land);
         runners(s, land);
+        Canyon.weather(s, land);
         Massing.frame(s);
         if (bare) site.plots.addAll(PLOTS);
         else {
             Massing.build(s, land);
+            Canyon.falls(site, s, land);
             Hourglass.build(site, s);
             ToyBoat.build(site, s);
             Court.build(site);
@@ -270,17 +274,66 @@ public final class Sandbox {
         }
     }
 
+    /** Where acacias stand together: x, z, how many. Out of the way, so that the castle stays in sight. */
+    private static final int[][] GROVES = {{-118, 122, 7}, {-34, 126, 3}, {118, 112, 6}, {62, 128, 3}, {124, 66, 4}, {-122, 74, 4}, {-62, 8, 2}, {28, -64, 2}, {-36, -66, 3}, {-126, -118, 4}, {128, -122, 4}};
+
+    /** Giant grass along the boards, where nobody weeds: x, z. */
+    private static final int[][] TUFTS = {{-139, 88}, {-138, 136}, {-88, 139}, {72, 140}, {136, 130}, {140, 82}, {-140, -62}, {-136, -138}, {-52, -140}, {58, -140}, {137, -136}, {140, -74}};
+
     private static void plants(Sculpt s, Land land) {
-        int[][] trees = {{-30, 128, 8}, {-38, 122, 9}, {60, 126, 9}, {110, 108, 8}, {-120, 122, 8}, {-64, 122, 7}, {-62, 8, 8}, {30, -62, 7}, {-34, -64, 8}, {120, 70, 8}, {-118, 70, 9}};
-        for (int[] t : trees) if (land.top(t[0], t[1]) > LEDGE && !land.paved(t[0], t[1])) Beach.acacia(s, t[0], land.top(t[0], t[1]) + 1, t[1], t[2]);
+        for (int[] g : GROVES) for (int k = 0; k < g[2]; k++) {
+            double way = k * 2.4 + g[0], out = 5.5 * Math.sqrt(k);
+            tree(s, land, g[0] + (int) Math.round(Math.cos(way) * out), g[1] + (int) Math.round(Math.sin(way) * out), 7 + Math.floorMod(k * 5 + g[1], 4));
+        }
+        for (int[] t : TUFTS) tuft(s, land, t[0], t[1]);
         for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= FRAME; z++) {
             int y = land.top(x, z);
             if (land.kept(x, z) > 0 || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
             double roll = s.roll(x, y, z, 41);
-            if (roll < 0.0016) {
-                // Three high, or it would grow during a run.
-                for (int h = 1; h <= 3; h++) s.set(x, y + h, z, Blocks.CACTUS);
-            } else if (roll > 0.994) s.set(x, y + 1, z, Blocks.DEAD_BUSH);
+            // In patches, with bare sand between them.
+            double dry = Noise.step(0.52, 0.72, Noise.at(861, x / 17.0, 0, z / 17.0)), spiny = Noise.step(0.6, 0.75, Noise.at(862, x / 21.0, 0, z / 21.0));
+            if (roll < 0.0008 + 0.02 * spiny) {
+                if (free(s, x, y + 1, z)) for (int h = 1; h <= 3; h++) s.set(x, y + h, z, Blocks.CACTUS); // Three high, or it would grow during a run.
+            } else if (roll > 0.998 - 0.07 * dry) s.set(x, y + 1, z, Blocks.DEAD_BUSH);
+        }
+    }
+
+    private static void tree(Sculpt s, Land land, int x, int z, int high) {
+        if (land.top(x, z) > LEDGE && land.kept(x, z) == 0 && !Finds.near(x, z) && s.v.isAir(x, land.top(x, z) + 1, z)) Beach.acacia(s, x, land.top(x, z) + 1, z, high);
+    }
+
+    /** A cactus breaks beside anything solid. */
+    private static boolean free(Sculpt s, int x, int y, int z) {
+        for (int h = 0; h < 3; h++) for (Direction way : Direction.Plane.HORIZONTAL) if (!s.v.isAir(x + way.getStepX(), y + h, z + way.getStepZ())) return false;
+        return true;
+    }
+
+    /** Blades as tall as trees, each bending its own way, and a daisy among them. */
+    private static void tuft(Sculpt s, Land land, int cx, int cz) {
+        for (int k = 0; k < 11; k++) {
+            double way = k * 2.4, out = 1.6 * Math.sqrt(k), x = cx + 0.5 + Math.cos(way) * out, z = cz + 0.5 + Math.sin(way) * out;
+            int px = (int) Math.floor(x), pz = (int) Math.floor(z), ground = land.top(px, pz);
+            if (ground < LEDGE || land.kept(px, pz) > 0) continue;
+            double high = 9 + 8 * s.roll(px, ground, pz, 51), lean = 2 + 4 * s.roll(px, ground, pz, 52);
+            Vec3 foot = new Vec3(x, ground - 1, z), side = new Vec3(Math.cos(way), 0, Math.sin(way));
+            Vec3 bend = foot.add(side.scale(lean * 0.3)).add(0, high * 0.65, 0), tip = foot.add(side.scale(lean)).add(0, high, 0);
+            if (k == 0) {
+                daisy(s, foot, foot.add(0, 19, 0));
+                continue;
+            }
+            Mix blade = Mix.of(k % 3 == 0 ? Blocks.LIME_TERRACOTTA : Blocks.GREEN_TERRACOTTA);
+            s.fill(Sdf.capsule(foot, bend, 0.75), blade);
+            s.fill(Sdf.capsule(bend, tip, 0.5), blade);
+        }
+    }
+
+    private static void daisy(Sculpt s, Vec3 foot, Vec3 head) {
+        s.fill(Sdf.capsule(foot, head, 0.6), Mix.of(Blocks.GREEN_TERRACOTTA));
+        int x = (int) Math.floor(head.x), y = (int) head.y, z = (int) Math.floor(head.z);
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+            double d = Math.hypot(dx, dz), petal = Math.cos(Math.atan2(dz, dx) * 8);
+            if (d < 1.9) s.set(x + dx, y + 1, z + dz, Blocks.YELLOW_TERRACOTTA);
+            else if (d < 5.2 && petal > -0.5) s.set(x + dx, y + (d > 4 ? 0 : 1), z + dz, Blocks.WHITE_WOOL);
         }
     }
 
@@ -316,6 +369,7 @@ public final class Sandbox {
         site.camera("chest", -4, 69, -50, 10, 66, -62);
         site.camera("dunes", 60, 96, -40, -40, 58, -112);
         site.camera("rut", -66, 82, -92, 30, 64, -112);
+        site.camera("tuft", -112, 74, 108, -140, 70, 138);
         site.camera("arena", 26, 122, 62, 0, 72, -4);
         site.camera("back", 20, 110, -140, 0, 80, 0);
     }

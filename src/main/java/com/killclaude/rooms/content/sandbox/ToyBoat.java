@@ -50,8 +50,13 @@ final class ToyBoat {
     /** Half the main deck, and half of the decks below. */
     private static final int WIDE = 10, NARROW = 6;
 
-    /** Where the trunk stands, and the buffer it has to hit. */
-    static final int TRUNK_X = 92, BUFFER = 7;
+    /** The two rooms full of trunks. Each opens the door behind it. */
+    private static final BoatTrunks.Room STOWAGE = new BoatTrunks.Room(STEERAGE, "boat_hold_in", 1, 0, List.of(
+            new BoatTrunks.Lane("boat_stow_1", 59, BoatTrunks.SIDE), new BoatTrunks.Lane("boat_stow_2", 62, -BoatTrunks.SIDE), new BoatTrunks.Lane("boat_stow_3", 65, BoatTrunks.SIDE)));
+    private static final BoatTrunks.Room LASHING = new BoatTrunks.Room(TRUNK, "boat_trunk", 2, 3.5, List.of(
+            new BoatTrunks.Lane("boat_lash_1", 89, -BoatTrunks.SIDE), new BoatTrunks.Lane("boat_lash_2", 92, 0), new BoatTrunks.Lane("boat_lash_3", 95, BoatTrunks.SIDE)));
+
+    private static final double TRUNK_MASS = 3;
 
     private final Site site;
     private final Sculpt s;
@@ -174,13 +179,17 @@ final class ToyBoat {
     }
 
     /**
-     * A floor that tips, with a gutter down either side that nobody walks out of.
+     * A floor that tips.
      *
-     * @param high how high the things are that are fixed to it
+     * @param gutter down either side, that nobody walks out of; otherwise a buffer that stops whatever slides
      */
-    private void below(String id, int x0, int x1, int high, double most) {
+    private void below(String id, int x0, int x1, boolean gutter, double most) {
         deck(x0, x1, NARROW, BELOW - 1);
-        TippingDeck.author(site, new TippingDeck.Shape(id, new BlockPos(x0, BELOW - 1, z - NARROW), new BlockPos(x1, BELOW - 1 + high, z + NARROW), BELOW, most));
+        TippingDeck.author(site, new TippingDeck.Shape(id, new BlockPos(x0, BELOW - 1, z - NARROW), new BlockPos(x1, BELOW - 1, z + NARROW), BELOW, most));
+        if (!gutter) {
+            for (int side : new int[] {-1, 1}) s.box(x0, BEACH, Math.min(z + side * 7, z + side * 8), x1, BELOW + 1, Math.max(z + side * 7, z + side * 8), s.look.under);
+            return;
+        }
         s.box(x0, BEACH - 1, z - 8, x1, BEACH - 1, z + 8, Blocks.DARK_OAK_PLANKS);
         site.pits.add(box(x0, BEACH - 1, z - 9, x1, BEACH, z + 9));
         for (int x = x0 + 1; x < x1; x += 4) for (int side : new int[] {-8, 8}) s.set(x, BEACH - 1, z + side, s.look.light);
@@ -202,7 +211,7 @@ final class ToyBoat {
         site.body(new Site.Body(id, at, at, Toys.BARREL_MASS, null, null, null));
     }
 
-    // ---- 1. In at the stern, and a floor that rocks ------------------------------------------------------
+    // ---- 1. In at the stern, and three trunks on one rope ------------------------------------------------------
 
     private void entrance() {
         s.flight(STERN - 4, BEACH, z - 2, Direction.EAST, 5, 3, Blocks.SPRUCE_STAIRS, s.look.under);
@@ -218,53 +227,64 @@ final class ToyBoat {
         site.arrival("in_" + ID, STERN + 2, BELOW, cz, -90);
         site.labels.put("gate_" + ID, new Vec3(STERN - 1.5, BELOW + 6, cz));
         site.buildings.put(ID, new Site.Building(ID, List.of(box(STERN, BEACH - 1, z - 13, STEM + 1, ABOVE + 34, z + 13)), box(STERN - 2, BELOW, z - 2, STERN - 1, BELOW + 2, z + 2)));
-        s.text(56, BELOW, z - 4, "killclaude.sign.deck", 3);
+        s.text(56, BELOW, z - 4, "killclaude.sign.stowage", 3);
     }
 
-    /** Nothing to fight. It rocks by itself until somebody steps on it, and a chest lashed to the middle sends you round one side. */
+    /** Nothing to fight. Two trunks belong in the south and one in the north, so that one has to be tied there first. */
     private void steerage() {
-        s.box(61, BELOW, z - 1, 63, BELOW + 1, z + 1, (x, y, pz, seed, depth) -> (Math.floorMod(x + pz, 2) == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS).defaultBlockState());
-        below(STEERAGE, 58, 66, 2, 11);
+        below(STEERAGE, 58, 66, false, 11);
+        trunks(STOWAGE, 0);
         landing(67, 69);
-        bulkhead("boat_hold_in", 68, BELOW, Direction.WEST, false);
+        bulkhead("boat_hold_in", 68, BELOW, Direction.WEST, true);
+    }
+
+    /**
+     * The trunks of a room, the gold in the floor that each belongs on, and the wheel over its lane.
+     *
+     * @param start how far south of the middle they stand at first
+     */
+    private void trunks(BoatTrunks.Room room, int start) {
+        for (BoatTrunks.Lane lane : room.lanes()) {
+            for (int d = -1; d <= 1; d++) {
+                s.set(lane.x(), BELOW - 1, z + lane.home() + d, Blocks.GOLD_BLOCK);
+                for (int y = BELOW; y <= BELOW + 1; y++) s.set(lane.x(), y, z + start + d, d == 0 ? Blocks.GOLD_BLOCK : Blocks.STRIPPED_DARK_OAK_WOOD);
+            }
+            BlockPos lamp = lane.lamp();
+            s.set(lamp.getX(), lamp.getY(), lamp.getZ(), Blocks.REDSTONE_LAMP);
+            for (int y = lamp.getY() + 1; y < ABOVE - 5; y++) if (s.v.at(lamp.getX(), y, z).isAir()) s.set(lamp.getX(), y, z, Blocks.CHAIN);
+            site.body(new Site.Body(lane.body(), new BlockPos(lane.x(), BELOW, z + start - 1), new BlockPos(lane.x(), BELOW + 1, z + start + 1), TRUNK_MASS, null, null, null));
+        }
+        BoatTrunks.add(site, room);
     }
 
     // ---- 2. The hold: a fight where everything rolls ------------------------------------------------------
 
     private void hold() {
-        below(CARGO, 70, 85, 0, 12);
-        landing(86, 88);
+        below(CARGO, 70, 84, true, 12);
+        landing(85, 87);
         int k = 0;
         for (int x : new int[] {73, 78, 83}) barrel("boat_barrel_" + k++, x);
-        for (int side : new int[] {-1, 1}) for (int x : new int[] {70, 75, 81, 85}) s.set(x, BELOW + 8, z + side * 6, s.look.light);
-        bulkhead("boat_hold_out", 87, BELOW, Direction.WEST, true);
+        for (int side : new int[] {-1, 1}) for (int x : new int[] {70, 75, 80, 84}) s.set(x, BELOW + 8, z + side * 6, s.look.light);
+        bulkhead("boat_hold_out", 86, BELOW, Direction.WEST, true);
         List<Site.Spawn> spawns = new ArrayList<>();
-        for (int x : new int[] {74, 77, 80, 84}) {
+        for (int x : new int[] {74, 77, 80, 83}) {
             spawns.add(ground(x, BELOW, z - 2));
             spawns.add(ground(x, BELOW, z + 2));
         }
         for (int x : new int[] {75, 82}) for (int side : new int[] {-1, 1}) spawns.add(air(x, BELOW + 4, z + side * 4));
-        site.fights.add(new Site.Fight(HOLD, box(71, BELOW, z - 6, 84, BELOW + 3, z + 6), List.of("boat_hold_in"), List.of("boat_hold_out"), spawns, 15, 3, false, null, null)
+        site.fights.add(new Site.Fight(HOLD, box(71, BELOW, z - 6, 83, BELOW + 3, z + 6), List.of("boat_hold_in"), List.of("boat_hold_out"), spawns, 15, 3, false, null, null)
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER)).wave(Asks.many(Tag.GROUND, Tag.FODDER)).wave(Asks.one(Tag.FLYING), Asks.many(Tag.GROUND)));
     }
 
-    // ---- 3. The trunk: what opens the boss, where nobody hurts you -----------------------------------------
+    // ---- 3. Three more trunks: what opens the boss, where nobody hurts you ----------------------------------
 
+    /** The floor rocks, one trunk belongs in the middle, where nothing stops, and there are two ropes. */
     private void trunk() {
-        below(TRUNK, 89, 96, 0, 10);
+        below(TRUNK, 88, 96, false, 10);
+        trunks(LASHING, 4);
         landing(97, 100);
         bulkhead("boat_trunk", 98, BELOW, Direction.WEST, true);
-        // It fills the space between the deck and the side, so the trunk stops on it and not in the gutter.
-        s.box(TRUNK_X - 1, BEACH, z + BUFFER, TRUNK_X + 2, BELOW + 1, z + 8, s.look.under);
-        s.box(TRUNK_X, BELOW - 1, z + BUFFER, TRUNK_X + 1, BELOW + 1, z + BUFFER, Blocks.GOLD_BLOCK);
-        s.box(TRUNK_X - 1, BEACH, z - 8, TRUNK_X + 2, BELOW + 1, z - BUFFER, s.look.under);
-        BlockPos from = new BlockPos(TRUNK_X, BELOW, z - 5), to = from.offset(1, 1, 2);
-        for (BlockPos p : BlockPos.betweenClosed(from, to)) {
-            boolean end = p.getZ() != from.getZ() + 1;
-            s.set(p.getX(), p.getY(), p.getZ(), end ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.GOLD_BLOCK);
-        }
-        site.body(new Site.Body("boat_trunk", from, to, 8, null, null, null));
-        s.text(88, BELOW, z - 4, "killclaude.sign.trunk", 3);
+        s.text(87, BELOW, z - 4, "killclaude.sign.lashing", 3);
         for (int side : new int[] {-1, 1}) s.set(90, BELOW + 8, z + side * 5, s.look.light);
     }
 

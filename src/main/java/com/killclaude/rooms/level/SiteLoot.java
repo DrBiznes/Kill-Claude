@@ -370,10 +370,12 @@ public final class SiteLoot implements SavePart {
         }
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
-                false, null, site -> site.run.pay(RunEvent.Pay.SHRINE, Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
-        // Begins first: that saves the run as it was before.
+                false, null, site -> {
+                    // Only now: whoever leaves the run before it is won can pray again.
+                    site.facts().mark(SHRINE, shrine.id());
+                    site.run.pay(RunEvent.Pay.SHRINE, Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat"));
+                });
         live.begin(fight, live.playersHere());
-        live.facts().mark(SHRINE, shrine.id());
         use(shrine.pos());
     }
 

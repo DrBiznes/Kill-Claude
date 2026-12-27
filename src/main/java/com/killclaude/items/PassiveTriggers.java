@@ -45,6 +45,8 @@ final class PassiveTriggers {
     static void register() {
         CombatApi api = Combat.api();
         api.registerTrigger(TriggerType.ON_HIT, PassiveTriggers::onHit);
+        api.registerTrigger(TriggerType.ON_HIT, Procs::onHit);
+        api.registerTrigger(TriggerType.ON_CRIT, Procs::onCrit);
         api.registerTrigger(TriggerType.ON_KILL, PassiveTriggers::onKill);
         api.registerTrigger(TriggerType.ON_DAMAGE_TAKEN, PassiveTriggers::onDamageTaken);
         api.registerTrigger(TriggerType.ON_ROOM_CLEAR, ctx -> {
@@ -133,6 +135,34 @@ final class PassiveTriggers {
         });
     }
 
+    /**
+     * Cascading Failure: the enemy that fell goes off. Whoever falls to that goes off too, a moment later, so that you see it run
+     * through a crowd. It ends by itself: nobody falls twice.
+     */
+    private static void burst(ServerPlayer player, LivingEntity fallen, int copies) {
+        double damage = Math.min(ItemTuning.CASCADE_MOST, fallen.getMaxHealth() * ItemTuning.CASCADE_SHARE) * Passive.CASCADING_FAILURE.strength(copies);
+        Vec3 at = fallen.getBoundingBox().getCenter();
+        ServerLevel level = player.serverLevel();
+        DelayedHits.later(ItemTuning.CASCADE_DELAY, () -> {
+            if (!player.isAlive() || player.level() != level) return;
+            show(player, Passive.CASCADING_FAILURE);
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI / 8;
+                level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.05, Math.sin(a), 0.22);
+            }
+            KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
+            KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.3f + 0.4f * level.random.nextFloat());
+            Push.blast(level, at, ItemTuning.CASCADE_RADIUS, LooseHits.CASCADE, player);
+            for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.CASCADE_RADIUS),
+                    e -> KitTargeting.isValidTarget(player, e))) {
+                Vec3 away = near.getBoundingBox().getCenter().subtract(at);
+                if (away.length() - near.getBbWidth() / 2 > ItemTuning.CASCADE_RADIUS) continue;
+                Vec3 push = new Vec3(away.x, 0, away.z).normalize().scale(0.3).add(0, 0.15, 0);
+                Combat.api().damage(DamageEvent.of(player, near, Passive.CASCADING_FAILURE.source, DamageEvent.Kind.AREA, damage).knockback(push).noCrit().hitStop(0).proc(0.5, 1));
+            }
+        });
+    }
+
     private static void autocompleteBolt(ServerPlayer player, int copies) {
         if (!player.isAlive() || player.isRemoved()) return;
         ServerLevel level = player.serverLevel();
@@ -153,6 +183,9 @@ final class PassiveTriggers {
     private static void onKill(TriggerContext ctx) {
         if (ctx.other() == null || !(ctx.owner() instanceof ServerPlayer player)) return;
         Tokens.dropFrom(ctx.other());
+        int cascade = ItemServer.count(player, Passive.CASCADING_FAILURE);
+        if (cascade > 0) burst(player, ctx.other(), cascade);
+        Procs.onKill(player, ctx.other());
         int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
         if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) {
             show(player, Passive.WARM_CACHE);
@@ -200,6 +233,7 @@ final class PassiveTriggers {
         boolean live = mark != null && mark.until() >= now;
         if (live) hit.amount *= 1 + Passive.STACK_TRACE.strength(mark.copies()) * ItemTuning.STACK_TRACE_BONUS;
         if (!(ctx.other() instanceof ServerPlayer player)) return;
+        Procs.report(player, enemy, hit, live);
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
         if (copies == 0) return;
         MARKS.put(enemy, new Mark(now + ItemTuning.STACK_TRACE_TICKS, live ? Math.max(copies, mark.copies()) : copies));
@@ -212,6 +246,7 @@ final class PassiveTriggers {
         if (s == null) return;
         int now = ItemServer.now(player);
         Defences.soften(player, s, hit);
+        Defences.round(player, s, hit);
 
         int bracelets = s.counts[Passive.RATE_LIMIT_BRACELET.ordinal()];
         if (bracelets > 0) {
@@ -242,6 +277,7 @@ final class PassiveTriggers {
     static void tick(ServerPlayer player, State s) {
         AttentionHead.tick(player, s, s.counts[Passive.ATTENTION_HEAD.ordinal()]);
         Defences.tick(player, s);
+        Procs.tick(player, s);
         Ensemble.tick(player, s.counts[Passive.ENSEMBLE.ordinal()]);
         if (s.counts[Passive.BACKPROP.ordinal()] == 0) s.stored = 0;
         // What is stored shows round the hands: a trickle, or a lot of it.

@@ -67,6 +67,7 @@ public final class KillClaude {
         com.killclaude.rooms.content.sandbox.BucketShop.init();
         com.killclaude.rooms.level.Lids.init();
         com.killclaude.rooms.content.branches.rink.RinkModule.init();
+        com.killclaude.rooms.content.cold_storage.ColdStorageModule.init();
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();

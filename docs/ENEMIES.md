@@ -214,7 +214,7 @@ Today's plain elite (`Modifiers.makeElite`) stays as the only kind on layer 1.
 - **In code** (**built,** with the five from layer 2) a `Modifier` has hooks and nothing else: `onSpawn`, `onTick`, `onAttack`, `onShot`, `onHitPlayer`, `onHurt`, `onDeath`. If one needs to know which enemy it sits on, it is designed wrong. `Modifiers.add` puts one on the list, its name is
   `killclaude.modifier.<id>`, and from its layer on fights buy it, paid for with fodder that stays away.
 - Pools and rings respect the shot limit and the telegraph minimums like everything else. They are all one entity, `PatchEntity`: white while it warns, then it goes off once or stays. A new one is a line in its `Kind`.
-- **Statuses** are `combat/status/Statuses`: `burn` and `slow`, the same for players and enemies. The spells still have their own.
+- **Statuses** are `combat/status/Statuses`: `burn`, `slow` and `bleed` (the only one that adds up), the same for players and enemies. The spells still have their own.
 - **Crowns** are boxes drawn by `CrownRenderer`, with no model. They float over the name.
 
 ## 6. Who does what

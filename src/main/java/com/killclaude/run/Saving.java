@@ -24,7 +24,8 @@ final class Saving {
     private final @Nullable RunSave from;
     private final HolderLookup.Provider registries;
     private final List<SavePart> parts = new ArrayList<>();
-    private int written, writtenAt;
+    /** Nothing yet, so a new run is written as soon as it stands: its first fight may be the last thing that happens. */
+    private int written = -1, writtenAt;
 
     Saving(Run run, @Nullable SaveFile file, @Nullable RunSave from, HolderLookup.Provider registries) {
         this.run = run;

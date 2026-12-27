@@ -60,7 +60,7 @@ It is a **tool**: granted by a wing, never dropped, given back within a second i
 place that changes it. `RefillItem` is a Patch or an Update; both go into the Hotfix as they are picked up. Every heal goes through `CombatApi.heal`.
 You see the effect of a heal at your feet and friends see hearts over your head: hearts at eye level hid the enemy.
 
-**Hearts.** Heart Container: +2 hearts for the run and a full heal. Four Heart Pieces in one
+**Hearts.** Heart Container: +2 hearts for the run, a full heal, full hunger and full saturation. Four Heart Pieces in one
 inventory become a container.
 
 **Tokens** are the currency. They are a number, not a stack in your inventory.
@@ -96,8 +96,24 @@ inventory become a container.
 | Hot Reload | Uncommon | A Hotfix fills your guns, readies your wands and gives +30% attack speed and fire rate for 5 s |
 | Rollback | Rare | A hit that would kill you uses up all your charges instead. You are back at 2 hearts for each, and safe for 1 s |
 | Ensemble | Legendary | The other guns and wands on your hotbar float behind you. When you shoot, cast, swing or throw, each fires along at 25% damage, no faster than it could in your hand. No ammo |
+| Cascading Failure | Legendary | An enemy you defeat explodes: 60% of its full health, at most 80, to everyone within 4 blocks, loose objects thrown. Whoever falls to that explodes too, a fifth of a second later |
+| Lucky Seed | Uncommon | +1 luck. What a point does: [TIERS](../TIERS.md) §3a |
+| Memory Leak | Common | 15% chance that a hit makes the enemy bleed: 2 damage a second for 4 s, one tick every half second. Bleeds add up, each with its own time |
+| High Confidence | Common | +10% crit chance |
+| Positive Feedback | Uncommon | A crit: +10% attack speed and fire rate for 3 s, up to three times over. It chirps higher each time |
+| Burn Rate | Uncommon | Who falls sets everyone within 4 blocks on fire: 3 damage a second for 4 s. Lit again, they only burn longer |
+| Chain of Thought | Uncommon | 20% chance that a hit jumps on, up to three times, each time to the nearest enemy in sight within 6 blocks, for 60% |
+| Webhook | Uncommon | 10% chance: a bolt rises behind you and homes in for 300% of the hit. If its enemy falls it takes the nearest one within 16 blocks. Goes through walls |
+| Bug Report | Uncommon | +25% damage to an enemy with two different effects on it: bleeding, fire, slowed, or a Stack Trace mark, whoever left them. Not offered to someone who leaves none |
+| Segfault | Rare | A crit always makes the enemy bleed. Who falls bleeding passes it on to everyone within 4 blocks, up to six bleeds |
+| Orphan Process | Legendary | Who falls leaves three bolts behind that look for others within 16 blocks, 10 damage each |
 
 **For the director,** one line each:
+- *Lucky Seed:* good with anything that has a chance, and for finds. Early is best. Nothing in a fight for someone without crits or procs.
+- *Memory Leak, Chain of Thought, Webhook:* what a fast weapon wants. Chain of Thought and Webhook also reward one very big hit.
+- *High Confidence, Positive Feedback:* the way into crits. *Segfault:* what makes crits, or bleeding, clear a crowd.
+- *Burn Rate, Orphan Process:* for crowds of small enemies; next to nothing against one alone.
+- *Bug Report:* for someone who already has two ways to hurt over time or slow.
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
 - *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
 - *Drop Table:* for someone who is up high a lot and fights crowds. *Bounce Buffer:* for someone who keeps moving near walls. *Skip Connection:* for closing in with a blade, or for getting away with a gun.
@@ -106,6 +122,7 @@ inventory become a container.
 - *Hot Reload:* makes healing in the middle of a fight worth it. Best with a gun that is slow to reload.
 - *Rollback:* a second life, but only while charges are left. Someone who has just used it has no healing: a Patch means a lot then.
 - *Ensemble:* the reason to carry four weapons. Nothing with only one, so it is not offered then.
+- *Cascading Failure:* clears crowds of small enemies, does nothing against one alone. One big enemy among small ones is a bomb for its friends.
 
 What a run remembers of them is the item in the inventory. Backprop's store and the orb's focus are lost on leaving, on purpose.
 
@@ -116,12 +133,15 @@ What a run remembers of them is the item in the inventory. Backprop's store and 
 | Checksum Ring | Common | 6% less damage taken |
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
+| Rounding Ring | Common | 0.5 HP off every hit, after everything else. A hit still does 0.5 |
+| Grace Period | Common | The first hit after 8 s unhurt does 30% less |
 | Firewall Bracelet | Uncommon | Enemy shots (`KcEnemyProjectile`) do 15% less |
 | Backoff Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over: the fifth in a row does 28% less |
 | Circuit Breaker | Rare | A hit trips it: 4 damage and a throw to everything within 5 blocks, loose objects too, and enemy shots there vanish. 10 s. Heavy enemies are only nudged. It clicks when it is ready |
 | Failover Necklace | Rare | A hit that would leave you with 6 HP or less brings 8 golden HP first, for 10 s. Ready after 60 s or a cleared room, with a hum |
 
 **For the director:**
+- *Rounding Ring:* best against many small hits. *Grace Period:* for whoever keeps their distance; the opposite of the Backoff Anklet, and good with it.
 - *Firewall Bracelet:* against many who shoot; nothing against Tokens.
 - *Backoff Anklet:* for someone in the thick of it. The first hit always lands in full, so one big hit is still a threat.
 - *Circuit Breaker:* room to breathe in a swarm. For ten seconds after it trips, a swarm is dangerous again.
@@ -138,14 +158,14 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Where | Item |
 |---|---|
 | Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Ensemble: a golden ring behind it, and the weapons themselves in a fan over the shoulders |
-| Beside the head | Attention Head, floating on the right |
+| Beside the head | Attention Head, floating on the right; Cascading Failure, a warning sign floating on the left. Chain of Thought, three thoughts rising behind. Lucky Seed, a clover behind the right ear; Bug Report, a beetle on the back of the head. Rounding Ring in the left ear |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
+| Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, High Confidence as a small gauge, Burn Rate as two exhausts on the lower back, Orphan Process as three bolts floating behind, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
-| Thighs | Stack Trace and Drop Table right, Lazy Loading left |
-| Knees | Bounce Buffer, a spring on each |
+| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left |
+| Knees and shins | Bounce Buffer, a spring on each knee. Positive Feedback on the right shin, Segfault on the left |
 | Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
@@ -168,6 +188,8 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 - **"Extra Tokens" is now Headroom.** Tokens are the currency, so the old name would read as money.
 - **Backprop goes off on any hit,** not on the next spell, so it suits every weapon.
 - **The Ensemble plays wands too,** and joins in with any attack. Melee, books and the Chakram don't float along. Its hits count as an item's, so nothing sets it off twice; burns from Hot Path stay at full strength.
+- **Items may set each other off** (COMBAT §3a), as in Risk of Rain 2, up to three steps deep and never themselves. Before, nothing an item did could start another.
+- **All ten are unlocked from the start,** so that they turn up in the next playtest. Good ones to lock later: Orphan Process, Cascading Failure and Segfault ([../UNLOCKS.md](../UNLOCKS.md)).
 - **Coins pay the whole party in full**, rather than splitting or going to the first one there.
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for
   magazine size.
@@ -201,7 +223,7 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 The Hookshot's pull runs on the player's own client, like our other movement; the server decides
 what the hook caught and when it ends. Gun effects are transient modifiers on Iron's Arms
 attributes, named by id. Item damage goes through the pipeline one proc step deeper, so items do not
-set each other off without end.
+set each other off without end (COMBAT §3a).
 
 Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py`. Edit there and run it again.
 
@@ -221,6 +243,8 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 - **Worn items:** `dev/WornGameTests` (2). In a real client: all 18 from six sides, wide and slim, and alone. With two clients
   connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes.
 - **Attention Head, Backprop, Ensemble:** `dev/FirstLotGameTests`, and in a real client with `KC_SELFTEST_ONLY=firstlot`. No person has played with them.
+- **Luck, bleeding and the procs:** `dev/ProcGameTests` (6), and in a real client `KC_SELFTEST_ONLY=builds`: the three builds on the board, each against six Spinners. No person has played with them, and their numbers are first guesses.
+- **Failover Necklace:** one early client run showed too many golden hearts. The number was what three necklaces and a Rounding Ring give, and it never came back, so the likeliest cause is that the test had pressed its button too often. The self-test now says how many necklaces there were.
 - **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.
 

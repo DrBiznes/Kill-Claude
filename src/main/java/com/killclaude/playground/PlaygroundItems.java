@@ -47,7 +47,15 @@ final class PlaygroundItems {
                 .then(give("better_healing", () -> List.of(new ItemStack(ItemModule.item(Passive.BACKPORT)), new ItemStack(ItemModule.item(Passive.HOT_RELOAD)),
                         new ItemStack(ItemModule.item(Passive.ROLLBACK)))))
                 .then(give("defence", () -> List.of(new ItemStack(ItemModule.item(Passive.FAILOVER_NECKLACE)), new ItemStack(ItemModule.item(Passive.CIRCUIT_BREAKER)),
-                        new ItemStack(ItemModule.item(Passive.FIREWALL_BRACELET)), new ItemStack(ItemModule.item(Passive.BACKOFF_ANKLET)))))
+                        new ItemStack(ItemModule.item(Passive.FIREWALL_BRACELET)), new ItemStack(ItemModule.item(Passive.BACKOFF_ANKLET)),
+                        new ItemStack(ItemModule.item(Passive.ROUNDING_RING)), new ItemStack(ItemModule.item(Passive.GRACE_PERIOD)))))
+                .then(give("procs", () -> stacks(1, Passive.MEMORY_LEAK, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.BURN_RATE, Passive.CHAIN_OF_THOUGHT,
+                        Passive.WEBHOOK, Passive.BUG_REPORT, Passive.SEGFAULT, Passive.ORPHAN_PROCESS)))
+                .then(give("luck", () -> stacks(1, Passive.LUCKY_SEED)))
+                // Three whole builds (docs/COMBAT_AND_ITEMS.md §3a), as they might stand at the end of a layer.
+                .then(give("build_bleed", () -> stacks(3, Passive.MEMORY_LEAK, Passive.STACK_TRACE, Passive.LOW_LATENCY, Passive.SEGFAULT, Passive.BUG_REPORT, Passive.LUCKY_SEED)))
+                .then(give("build_crit", () -> stacks(3, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.SEGFAULT, Passive.ZERO_SHOT, Passive.LUCKY_SEED)))
+                .then(give("build_chain", () -> stacks(2, Passive.BURN_RATE, Passive.CASCADING_FAILURE, Passive.ORPHAN_PROCESS, Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.LUCKY_SEED)))
                 .then(button("hurt", player -> {
                     player.setHealth(2);
                     return 1;
@@ -100,6 +108,10 @@ final class PlaygroundItems {
                     say(player, Component.translatable("killclaude.playground.items.reset"));
                     return 1;
                 }));
+    }
+
+    private static List<ItemStack> stacks(int copies, Passive... passives) {
+        return java.util.Arrays.stream(passives).map(passive -> new ItemStack(ItemModule.item(passive), copies)).toList();
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> give(String id, java.util.function.Supplier<List<ItemStack>> items) {
