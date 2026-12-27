@@ -325,7 +325,9 @@ public final class PlaygroundBuilder {
                         buttonSub("run_plateau", "killclaude run start plateau"),
                         buttonSub("run_campus", "killclaude run start campus"),
                         buttonSub("run_terraces", "killclaude run start terraces"),
-                        buttonSub("run_again", "killclaude run again"))),
+                        buttonSub("run_again", "killclaude run again"),
+                        buttonSub("run_loot", "killclaude run trial loot plateau"),
+                        buttonSub("run_finale", "killclaude run trial finale plateau"))),
                 // Loot you'd find in a run (docs/m1b/arsenal.md): added to the inventory, nothing replaced.
                 new Console(new BlockPos(-7, Y, -31), Direction.WEST, Direction.NORTH, "arsenal", Blocks.YELLOW_CONCRETE.defaultBlockState(),
                         ChatFormatting.GOLD, List.of(
