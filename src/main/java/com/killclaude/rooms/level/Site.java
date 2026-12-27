@@ -91,6 +91,23 @@ public final class Site {
      */
     public record Goods(String id, BlockPos pos, LootRolls.Kind kind, @Nullable Meal meal) {}
 
+    /** What a counter sells, and so who stands behind it. */
+    public enum Trade {
+        SHOP, FOOD;
+
+        public static Trade of(Goods goods) {
+            return goods.meal() == null ? SHOP : FOOD;
+        }
+    }
+
+    /**
+     * Where the shopkeeper stands (docs/SHOPKEEPERS.md): on the floor behind the counter, two blocks of air above it.
+     *
+     * @param faces the side people come from
+     * @param reach how many blocks he may step to either side
+     */
+    public record Clerk(String id, Trade trade, BlockPos pos, Direction faces, int reach) {}
+
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
@@ -215,6 +232,7 @@ public final class Site {
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     public final List<Goods> goods = new ArrayList<>();
+    public final List<Clerk> clerks = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -357,6 +375,12 @@ public final class Site {
 
     public Site meal(String id, int x, int y, int z, Meal meal) {
         goods.add(new Goods(id, new BlockPos(x, y, z), LootRolls.Kind.FOOD, meal));
+        return this;
+    }
+
+    /** Every shop and every food stand has one; the game test {@code everyShopIsStaffed} asks for him. */
+    public Site clerk(Trade trade, int x, int y, int z, Direction faces, int reach) {
+        clerks.add(new Clerk(trade.name().toLowerCase(java.util.Locale.ROOT), trade, new BlockPos(x, y, z), faces, reach));
         return this;
     }
 
