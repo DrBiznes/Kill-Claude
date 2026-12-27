@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -43,8 +44,8 @@ final class RunCommands {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (String wing : List.of("line_of_sight", "containment", "moving_parts", "load_test", "drop_tower", "greenhouse")) {
-            bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
+        for (Wings.Wing wing : Wings.all()) {
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {

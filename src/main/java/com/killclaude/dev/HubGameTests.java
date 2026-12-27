@@ -1,7 +1,7 @@
 package com.killclaude.dev;
 
-import static com.killclaude.dev.ArsenalGameTests.fakePlayer;
-import static com.killclaude.dev.ArsenalGameTests.floor;
+import static com.killclaude.dev.TestKit.fakePlayer;
+import static com.killclaude.dev.TestKit.floor;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
@@ -27,7 +27,7 @@ public final class HubGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void dummiesStayPut(GameTestHelper helper) {
-        ServerLevel level = ArsenalGameTests.arena(helper);
+        ServerLevel level = TestKit.arena(helper);
         BlockPos base = floor(helper, new BlockPos(40, 78, -10));
         Vec3 post = base.getCenter().add(0, 0.5, 0);
         ServerPlayer player = fakePlayer(helper.getLevel());
@@ -44,7 +44,7 @@ public final class HubGameTests {
             float health = dummy.getHealth();
             double moved = dummy.position().distanceTo(post);
             dummy.discard();
-            ArsenalGameTests.leave(player);
+            TestKit.leave(player);
             if (health >= PracticeDummy.HEALTH) helper.fail("the dummy took no damage");
             if (moved > 0.05) helper.fail("the dummy moved " + moved);
             helper.succeed();

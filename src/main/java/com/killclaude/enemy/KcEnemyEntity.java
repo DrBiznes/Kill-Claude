@@ -472,4 +472,10 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.geoCache;
     }
+
+    @Override
+    public boolean isLaunchable() {
+        Enemy<?> entry = EnemyEntities.of(getType());
+        return entry != null && entry.has(Tag.LAUNCHABLE);
+    }
 }

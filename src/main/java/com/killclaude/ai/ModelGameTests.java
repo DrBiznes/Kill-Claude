@@ -153,7 +153,7 @@ public final class ModelGameTests {
         }
         Decision d = Answers.read("Sure {thing}: {\"line\": \"A } in a \\\"line\\\"\", \"face\": \"SMUG\", \"card\": \"none\", \"who\": 7}", TALK);
         helper.assertTrue(d != null && d.reply().text().equals("A } in a \"line\"") && d.reply().face() == Decision.Face.SMUG && d.plays().isEmpty(), "read " + d);
-        d = Answers.read("{\"plays\": [{\"card\": \"Rival\", \"opening\": \"door\", \"option\": \"token\", \"who\": \"ALL\", \"line\": \"Hi.\"}, 5, null, {}], \"lines\": {\"no\": 1}, \"note\": [1]}", Ask.PLAN);
+        d = Answers.read("{\"plays\": [{\"card\": \"Dare\", \"opening\": \"door\", \"option\": \"unhurt\", \"who\": \"p1\", \"line\": \"Hi.\"}, 5, null, {}], \"lines\": {\"no\": 1}, \"note\": [1]}", Ask.PLAN);
         helper.assertTrue(d != null && d.plays().size() == 2 && d.lines().isEmpty() && d.note().isEmpty(), "read " + d);
         Referee.Checked checked = Referee.check(d, Directors.example(1, 1, Act.Voice.CLAUDE), Ask.PLAN);
         helper.assertTrue(checked.decision().plays().size() == 1 && checked.dropped().size() == 1, "kept " + checked);

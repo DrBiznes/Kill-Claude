@@ -16,7 +16,7 @@ of the layer, fought in the main area; its fight is the **finale**. A layer can 
 
 1. **Your build is the story of the run.** Early item luck pushes you toward a build; later choices commit to it.
 2. **Hand-made places, shuffled per run.** Every space, puzzle and fight is authored and playtested. A run shuffles which worlds
-   and branches you get and what is in the chests; the rooms inside a branch keep their order.
+   and branches you get and what is in the chests; the rooms inside a branch keep their order. **One exception,** the plain combat branches: they are laid out anew each run, from handmade rooms (ROOMS §3c).
 3. **Claude is a character, not a feature.** He talks, remembers and bargains. But somebody is hacking him while
    you play, and in the end he needs your help.
 4. **Readable chaos.** Bullet-hell-lite: lots on screen, everything telegraphed, vanilla-plus movement.

@@ -32,7 +32,7 @@ With several players he looks at the nearest one; his bubble is there for everyo
 
 ## 3. His lines
 
-In `en_us.json`: `killclaude.shopkeeper.<stage>.<event>.<n>`. **To add or change a line, edit only that file**, numbering from 1 without gaps. Never the same twice in a row where there are two.
+In `src/main/lang/en_us/shopkeepers.json`: `killclaude.shopkeeper.<stage>.<event>.<n>`. **To add or change a line, edit only that file**, numbering from 1 without gaps. Never the same twice in a row where there are two.
 The cook uses the shop's lines unless there is an `<event>_food`. At most 60 characters each. The game test `everyStageHasItsLines` checks the length, that nothing is missing, and the forbidden name.
 
 ## 4. What is settled beforehand

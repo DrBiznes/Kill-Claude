@@ -3,6 +3,7 @@ package com.killclaude.playground.stations;
 import com.killclaude.ai.Act;
 import com.killclaude.ai.Ask;
 import com.killclaude.ai.Brain;
+import com.killclaude.ai.Card;
 import com.killclaude.ai.Chaos;
 import com.killclaude.ai.Director;
 import com.killclaude.ai.Directors;
@@ -45,7 +46,10 @@ public final class ClaudeStation extends BasicStation {
                 StationButton.toggle("pretend", "How it goes", () -> Pretend.manner().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '), player -> Pretend.nextManner()),
                 StationButton.toggle("style", "Pretend to be", () -> Pretend.style() == Setup.Provider.ANTHROPIC ? "Anthropic" : "another firm", player -> Pretend.nextStyle()),
                 StationButton.action("ask", "Say hello", "who thinks", ClaudeStation::hello),
-                StationButton.action("run", "Run with him", "cards: preview", ClaudeStation::run),
+                StationButton.action("run", "Run with him", "a whole run", ClaudeStation::run),
+                StationButton.action("dare", "Try: a bet", "starts a run", player -> tryOut(player, Card.DARE)),
+                StationButton.action("swap", "Try: a trade", "starts a run", player -> tryOut(player, Card.SWAP)),
+                StationButton.action("delivery", "Try: a crate", "starts a run", player -> tryOut(player, Card.DELIVERY)),
                 StationButton.action("page", "What he saw", "last run", ClaudeStation::lastPage),
                 StationButton.action("sample", "Ask him", "a made-up run", player -> sample(player, new StandIn())),
                 StationButton.action("nonsense", "Bad answers", "what is dropped", player -> sample(player, new Chaos(new Random().nextLong()))),
@@ -75,6 +79,13 @@ public final class ClaudeStation extends BasicStation {
         if (Directors.mode() == Directors.Mode.OFF || Directors.mode() == Directors.Mode.PAGE && !Setup.get().on) Directors.mode(Directors.Mode.STAND_IN);
         Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), "terraces", null, null);
         if (problem != null) player.sendSystemMessage(problem);
+    }
+
+    /** A run in which he plays one card as often as he can. */
+    private static void tryOut(ServerPlayer player, Card card) {
+        Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), "terraces", null, null);
+        if (problem != null) player.sendSystemMessage(problem);
+        else Directors.rehearse(card);
     }
 
     private static void lastPage(ServerPlayer player) {

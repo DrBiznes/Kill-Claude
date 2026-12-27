@@ -108,7 +108,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
   The stash of what you had in the hub is written to disk immediately.
-- Translation keys go in `assets/killclaude/lang/en_us.json`; no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the board's class.
+- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the board's class.
 
 ## Models and animation (GeckoLib + Blockbench)
 
