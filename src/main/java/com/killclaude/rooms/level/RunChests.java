@@ -1,0 +1,106 @@
+package com.killclaude.rooms.level;
+
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.director.LootRolls;
+import com.killclaude.items.Tokens;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.Chests;
+import com.killclaude.run.RunEvent;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/** What a run has to do with the chests of one of its levels: who is in it, what they pay, what they find. */
+record RunChests(LiveSite live) implements Chests.Host {
+    /** The big chest's id, and what stands before a supply spot's, which may share its name with a chest spot. */
+    static final String BIG = "big_chest", SUPPLY = "supply.";
+
+    @Override
+    public ServerLevel level() {
+        return live.level;
+    }
+
+    @Override
+    public List<ServerPlayer> party() {
+        return live.run.party();
+    }
+
+    @Override
+    public boolean here(ServerPlayer player) {
+        return live.run.siteOf(player) == live;
+    }
+
+    private static String fact(Chests.Spot spot) {
+        return spot.kind() == ChestKind.SUPPLY ? SiteLoot.SUPPLY : SiteLoot.CHEST;
+    }
+
+    /** As the level calls it. */
+    private static String name(Chests.Spot spot) {
+        return spot.kind() == ChestKind.SUPPLY ? spot.id().substring(SUPPLY.length()) : spot.id();
+    }
+
+    @Override
+    public boolean had(Chests.Spot spot, UUID player) {
+        return live.facts().players(fact(spot), name(spot)).contains(player);
+    }
+
+    @Override
+    public void setHad(Chests.Spot spot, ServerPlayer player) {
+        live.facts().mark(fact(spot), name(spot), player);
+    }
+
+    @Override
+    public @Nullable Component pay(ServerPlayer player, Chests.Spot spot) {
+        if (spot.kind() == ChestKind.BIG) return live.run.woolsPlaced() == 0 ? Component.translatable("killclaude.big_chest.locked") : null;
+        int price = spot.kind().price;
+        return Tokens.spend(player, price) ? null : Component.translatable("killclaude.loot.poor", price, Tokens.balance(player));
+    }
+
+    @Override
+    public boolean openForAll(ServerPlayer player, Chests.Spot spot) {
+        return spot.kind() == ChestKind.BIG && live.run.openBigChest();
+    }
+
+    @Override
+    public List<ItemStack> roll(ServerPlayer player, Chests.Spot spot, WeaponLoot.@Nullable Kind lean) {
+        long seed = live.run.seed() ^ (live.site.id + name(spot)).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits();
+        if (spot.kind() == ChestKind.SUPPLY) {
+            boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
+            return List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, LootRolls.Kind.HEALING, 1, seed));
+        }
+        return LootRolls.roll(player, spot.kind().source, 1, seed, keepsPromise(spot) && !live.run.hadFirstChest(player), lean);
+    }
+
+    /** A golden chest is already better than what the first one promises, and nobody opens a medical one for its weapon. */
+    private static boolean keepsPromise(Chests.Spot spot) {
+        return switch (spot.kind()) {
+            case SMALL, WEAPON, LARGE -> true;
+            default -> false;
+        };
+    }
+
+    @Override
+    public void opened(ServerPlayer player, Chests.Spot spot, List<ItemStack> loot) {
+        // A golden one counts as the first too, a medical one doesn't.
+        if (keepsPromise(spot) || spot.kind() == ChestKind.GOLDEN) live.run.firstChest(player);
+        if (spot.kind() != ChestKind.SUPPLY) live.run.countChest(loot);
+        live.run.tellGot(player, told(spot.kind()), spot.kind() == ChestKind.BIG ? "" : name(spot), spot.kind().price, loot);
+    }
+
+    private static RunEvent.Source told(ChestKind kind) {
+        return switch (kind) {
+            case SMALL -> RunEvent.Source.SMALL_CHEST;
+            case WEAPON -> RunEvent.Source.WEAPON_CHEST;
+            case MEDICAL -> RunEvent.Source.MEDICAL_CHEST;
+            case LARGE -> RunEvent.Source.LARGE_CHEST;
+            case GOLDEN -> RunEvent.Source.GOLDEN_CHEST;
+            case SUPPLY -> RunEvent.Source.SUPPLY;
+            case BIG -> RunEvent.Source.BIG_CHEST;
+        };
+    }
+}

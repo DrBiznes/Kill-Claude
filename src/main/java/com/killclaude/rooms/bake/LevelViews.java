@@ -105,7 +105,7 @@ public final class LevelViews implements DataProvider {
         v.forEachSection((key, states) -> {
             int bx = SectionPos.x(key) << 4, by = SectionPos.y(key) << 4, bz = SectionPos.z(key) << 4;
             for (int i = 0; i < 4096; i++) {
-                if (states[i] == null || states[i].isAir() || states[i].is(com.killclaude.rooms.text.TextModule.BLOCK.get())) continue;
+                if (states[i] == null || states[i].isAir() || states[i].is(com.killclaude.rooms.text.TextModule.BLOCK.get()) || states[i].is(com.killclaude.world.miniature.WorldTables.BLOCK.get())) continue;
                 char id = ids.computeIfAbsent(states[i], state -> {
                     paints.add(paint(state));
                     return (char) (paints.size() - 1);
@@ -138,7 +138,7 @@ public final class LevelViews implements DataProvider {
             java.util.Arrays.fill(side, flat);
         }
         int tint = name.equals("birch_leaves") ? 0x80A755 : name.equals("grass_block") || name.endsWith("short_grass") || name.equals("tall_grass") || name.contains("fern") || name.equals("oak_leaves") ? 0x8FC75A
-                : name.equals("spruce_leaves") ? 0x619961 : name.equals("dark_oak_leaves") || name.equals("vine") ? 0x7FB354 : name.equals("lily_pad") ? 0x208030 : -1;
+                : name.equals("acacia_leaves") ? 0xAEA42A : name.equals("spruce_leaves") ? 0x619961 : name.equals("dark_oak_leaves") || name.equals("vine") ? 0x7FB354 : name.equals("lily_pad") ? 0x208030 : -1;
         if (name.equals("grass_block")) side = find(space, "grass_block_side");
         boolean cube = !water && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) || state.getBlock() instanceof LeavesBlock;
         return new Paint(cube || water || shape.isEmpty() ? null : shape, top, side, tint, state.getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) > 9, water);

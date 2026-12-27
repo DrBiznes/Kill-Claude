@@ -5,6 +5,7 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.director.FightRules;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.stats.Stats;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,6 +30,12 @@ public final class Tokens {
 
     public static void add(ServerPlayer player, int amount) {
         if (amount > 0) set(player, balance(player) + amount);
+    }
+
+    /** @param source what paid it, as an id. For what a run doesn't announce itself */
+    public static void add(ServerPlayer player, int amount, String source) {
+        add(player, amount);
+        if (amount > 0) Stats.earned(player, amount, source);
     }
 
     /** @return false, with nothing taken, if the player can't afford it */
@@ -87,7 +94,7 @@ public final class Tokens {
                 int value = coin.getItem().getCount();
                 coin.discard();
                 for (ServerPlayer member : level.players()) {
-                    if (CombatZones.isCombatZone(member) && !member.isSpectator()) add(member, value);
+                    if (CombatZones.isCombatZone(member) && !member.isSpectator()) add(member, value, "coins");
                 }
                 KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.3f, 1.5f + player.getRandom().nextFloat() * 0.3f);
                 continue;

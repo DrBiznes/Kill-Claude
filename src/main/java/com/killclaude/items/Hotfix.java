@@ -6,6 +6,7 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
+import com.killclaude.stats.Stats;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -101,6 +102,7 @@ public final class Hotfix {
         State now = of(stack);
         if (now.charges() <= 0) return;
         set(stack, now.version(), now.charges() - 1);
+        Stats.chargesUsed(player, 1);
         heal(player, now.version());
         HotfixPassives.used(player);
     }
@@ -112,7 +114,7 @@ public final class Hotfix {
     }
 
     private static void heal(ServerPlayer player, int version) {
-        Combat.api().heal(player, hearts(version) * 2);
+        Combat.api().heal(player, hearts(version) * 2, "hotfix");
         show(player, ParticleTypes.HEART, 4);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.4f);
     }
@@ -122,6 +124,7 @@ public final class Hotfix {
         ItemStack stack = find(player);
         int full = capacity(player);
         if (stack.isEmpty() || of(stack).charges() >= full) return;
+        Stats.chargesFound(player, full - of(stack).charges(), "refill");
         set(stack, of(stack).version(), full);
         KitFx.sound(player, SoundEvents.BREWING_STAND_BREW, 0.7f, 1.5f);
     }
@@ -132,6 +135,7 @@ public final class Hotfix {
         if (stack.isEmpty()) return 0;
         State now = of(stack);
         set(stack, now.version(), 0);
+        Stats.chargesUsed(player, now.charges());
         return now.charges();
     }
 
@@ -145,6 +149,7 @@ public final class Hotfix {
             return true;
         }
         if (player.getHealth() >= player.getMaxHealth()) return false;
+        Stats.chargesUsed(player, 1);
         heal(player, now.version());
         return true;
     }
@@ -160,6 +165,7 @@ public final class Hotfix {
         }
         int next = now.version() + 1;
         set(stack, next, capacity(next));
+        Stats.chargesFound(player, capacity(next) - now.charges(), "update");
         player.displayClientMessage(Component.translatable("killclaude.hotfix.updated", next, hearts(next), capacity(next)), true);
         show(player, ParticleTypes.HAPPY_VILLAGER, 12);
         KitFx.sound(player, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.6f);
@@ -236,6 +242,7 @@ public final class Hotfix {
         int had = item.getItem().getCount(), left = spend(player, item.getItem());
         if (left == had) return;
         player.take(item, had - left);
+        Stats.pickedUp(player, item, had - left);
         if (left == 0) item.discard();
         else item.setItem(item.getItem().copyWithCount(left));
     }

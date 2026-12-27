@@ -69,7 +69,7 @@ public final class Wings {
         wing("drop_tower", null, KcIds.HIGH_STRIKER, Blocks.CYAN_WOOL, 0x35B5B5,
                 "A fairground ride. Climb it, then drop on things. Boss: the High Striker, beaten by falling on its pad.");
         wing("greenhouse", null, KcIds.GARDENER, Blocks.LIME_WOOL, 0x86D43A,
-                "A dome with a giant flower. Valves raise the water, and you swim up. Boss: the Gardener, hit while it drinks.");
+                "A dome with a round garden in a pond. Valves flood it, and you swim up to thirsty flowers. Boss: the Gardener, hit while it drinks.");
         // Made from a set's rooms, anew for every run (Layouts).
         wing(FireworkShed.SET.id(), () -> Levels.get(FireworkShed.SET.id()).join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D, FireworkShed.SET.says());
     }

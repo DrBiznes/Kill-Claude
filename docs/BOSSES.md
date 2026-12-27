@@ -57,8 +57,8 @@ last as long as it deserves?
 | **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
-| **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Fill the flower's crown with water and swim up to its bloom | It takes more valves, and roots hold them shut |
-| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
+| **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
+| **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
 Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the same way.
@@ -487,29 +487,43 @@ Hitbox 3.0 × 4.0. The board and bell may go up to 104 px. The pad is 48 px acro
 
 A flowerpot that looked after everything under the glass. It taught people to look after something. Now it only prunes.
 
-**The room:** the crown of the giant flower, a bowl 18 across with petals for walls. The flower stays shut until
-the last water comes, opens for you, and closes again behind you. Three valves stand by the wall. The bowl fills four deep and drains again by
-itself. The wool is in a bud by the wall.
+**The room** (**Decided**, james, playtest four: one space for puzzle, fights and boss, and only the wool up top; the shape is Claude's call): a round garden 28 across, in a pond, on the floor of the dome.
+Three valves stand round it. It floods four deep and drains by itself. What the place is and how it was built: layers/onboarding/BRANCHES.md §5a.
+
+**You learn it first.** Three thirsty flowers in pots stand between the valves, and one after another asks for water. Each opens exactly as the Gardener does in the round of the same number, because both run on the same class
+(`Waterworks`). A flower never attacks, so there is time to find out how. A bush grows in the middle after each flower: the third time it is the Gardener.
+
+| | What you learn | Then |
+|---|---|---|
+| Flower 1 | Turn a valve, swim up, hit the bloom while it drinks | A fight in the garden |
+| Flower 2 | One valve fills half, so turn a second before the water runs out | A bigger fight |
+| Flower 3 | Roots hold all valves but one. A click pulls them off, the next turns the wheel | The Gardener, from the middle |
 
 **Shut:** it is rooted in the middle and turns to face you. Its bloom is five blocks up on a stalk, out of reach from the floor.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Lash** | 0.9 s, white fan, 70 degrees, to the wall | Whips a leaf across the floor | Get out of the fan, or swim over it |
+| **Lash** | 0.9 s, white fan, 70 degrees, 9 blocks | Whips a leaf across the floor | Get out of the fan, or swim over it |
 | **Seeds** | 0.9 s, bloom swells | A ring of slow seeds at the height you are at, two rings from round 2 | Between them |
 | **Roots** | 1.0 s, white rings at your feet | Roots come up there. In round 3 they also hold a valve shut | Step off. Pull the roots off the valve with a click |
 
-**Opening it:** turn valves until the bowl is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
+**Opening it:** turn valves until the garden is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
 over, the water runs out, and it lies there for 7 seconds.
 
-| Round | Water | Also |
-|---|---|---|
-| 1 | One valve fills it | |
-| 2 | A valve fills half, and it starts to drain after 8 seconds | You need two |
-| 3 | The same | Roots hold valves shut |
+| Round | Water | It stands for | Also |
+|---|---|---|---|
+| 1 | One valve fills it | 16 s after the last turn | |
+| 2 | A valve fills half | 13 s | You need two |
+| 3 | The same | 12 s | Roots hold valves shut |
 
-A valve rests for 6 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks. **Free:** it waters
-the flower, and the bud with the wool opens.
+A valve rests for 10 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks.
+
+**A valve shows its state by its shape** (`RoomBlocks.VALVE`), not by a light: a big red wheel with yellow marks can be turned, a gray one with its gauge at empty is resting, and one with roots across it is held. Water shoots from its pipe
+when it turns. It takes either mouse button, with a weapon in hand too.
+
+**Free:** the bud round the wool opens, the leaves up the giant flower light up, and Claude says where to go. If nobody has gone up, he says it again after 35 seconds and then every 50 (PLAYTESTS, playtest four).
+
+**Afterwards everything is dry.** Water that spreads by itself soaks fences and stairs and leaves them so. `GardenLessons.water` sets every block of a layer and puts each back as it was built.
 
 ## 14. Model brief: the Gardener
 
@@ -555,6 +569,8 @@ Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of th
 | `happy` | 4.0 s | loop | Sways, waters left and right |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
 
+**The thirsty flowers** (`sprout`) are its small sisters: the same skeleton, animations and texture without the face, the hat, the can and the renovation. The model is made from the Gardener's by `art/scripts/sprout.py`; don't edit it by hand.
+
 ## 15. The Tutorial
 
 The world's own greeter, who told every new arrival what to press. Now the Keeper is locked inside it, and you can see them through a window.
@@ -563,20 +579,26 @@ The world's own greeter, who told every new arrival what to press. Now the Keepe
 ride the island down, and it drops in when the gates open. The fight needs only a middle, a radius and the piers, so any final exam will do for it.
 It takes the slot of the four waves.
 
-**It gives lessons.** Rounds 1 and 2 each repeat the lesson of a branch you finished, in the order you finished them. A bright part shows on it, or a
-prop rises from the floor. Round 3 is always the first lesson anybody gets, double jump and hit, so nobody can be missing something for it. If you finished
-the third branch as well, its lesson works in round 3 too, as an easier way in.
+**The bosses you freed come and help.** (james, 2026-12-27, after playtest four: tools stay in their branches and the Greenhouse is being remade, so the
+Tutorial no longer repeats what a branch taught. **Decided** out of three ideas.) In rounds 1 and 2 one of the bosses from the first two branches you finished comes in, without its gray box, and sets
+something up. You do the rest, and The Tutorial goes over. **Round 3 is yours alone.** Nobody needs a tool, a movement item or something remembered from a branch: each friend says what to do in teal words over it,
+and Claude explains it once.
 
-| Lesson | What it does | How it opens |
+| Friend | What it sets up | What you do |
 |---|---|---|
-| Line of Sight | Reaches up for 4.5 s, the handle on its back glows | Get right behind it and hit the handle, from up to 4.8 blocks. A Hookshot works too, but nobody needs one |
-| Containment | Runs at you, 1.1 s line | Let it run into a pier |
-| Moving Parts | Its spin, for longer | Hit the coupling on its back as it comes past. With any weapon, from anywhere the coupling can be seen (80 degrees to each side of straight behind) |
-| Load Test | Two crates and a lit plate appear | Push a crate onto the plate; it runs there, reaches for it and tips over |
-| Drop Tower | Gusts blow up beside the piers. They carry you most of the way to it, and it stands still while you are in the air | Come down on its bell, from a gust or from a pier |
-| Greenhouse | Two valves rise | Turn both within 12 s. A spout comes up beside it: ride it and hit it from up there |
-| The Firework Shed | Four powder kegs stand round the middle and come back after 8 s | Let it walk past one, or bat one at it, and set it off beside it |
-| Round 3, for everybody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks. What is fired or thrown up there still counts when it lands up to 12 ticks later |
+| **Stargazer** | Shines a circle of light on the floor, 3.3 blocks round. It moves after 16 s | Stand behind it, so The Tutorial walks in and stands in it for 0.4 s. It looks up and is dazzled |
+| **Hall Monitor** | Stands there with a stop sign. The Tutorial's other attack becomes a run at you, 1.1 s line | Get the sign between you. A pier only stops it |
+| **Stationmaster** | Rails across the middle, itself at one end | Lure The Tutorial onto the rails, then hit the Stationmaster. It runs to the other end and waits there for the next go. It only pushes players aside |
+| **Dockhand** | Holds up a crate | Hit it. It flies the way you hit it, and finds The Tutorial if that is within 40 degrees |
+| **High Striker** | Its plate, which throws you up, most of the way to The Tutorial | Come down on its bell. It stands still while you are in the air |
+| **Gardener** | A big hand wheel | Turn it five times. Left alone it creeps back, one turn in 3.5 s. Then a wave goes over the whole floor and takes its feet away. It does nothing to players |
+| Round 3, nobody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks. What is fired or thrown up there still counts when it lands up to 12 ticks later |
+
+- **They come late on purpose:** 6 s into a round, so that The Tutorial shows its own attacks first. After a try that missed, or once it is up again, a friend rests 3.5 s and most of them move.
+- **Its own attacks help you with it:** it stands dizzy for 3 s after an order that everybody got right or a mark hit back, which is the moment for the train, the crate or the wheel.
+- **Nothing hurts a friend,** and weapons only aim at one that wants to be hit just now.
+- **Only one branch freed:** that friend comes twice. At the end everybody who helped stands there and cheers.
+- **A new branch boss** needs one line in `Friend` and its part in `FriendEntity` to help here.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
@@ -594,8 +616,8 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
   its body tells: a foot up is a jump, looking about is standing still, the pointer drawn back means get behind it, a scraping foot means get in front. In rounds 1 and 2 the pose goes
   with the words, so round 1 teaches it. Wrong costs 5. **If everybody gets it right, it is dizzy for 3 s.** Its shots vanish when an order starts, so nothing else has to be dodged.
 - **Falling keys** stay for 14 s, up to six. They are solid, they stop shots, and you can stand on them. One of each lot is **Space, which throws up whoever steps on it**, high enough for
-  the lamps, and with a double jump for the bell. It tramples any key it walks into. None lands on what a lesson needs, or on a pier.
-- **Spin.** Any hit sends the exclamation mark back, with any weapon. It ends the spin and leaves it dizzy for 3 s with its back where it was. In the Moving Parts lesson the coupling can be hit then too.
+  the lamps, and with a double jump for the bell. It tramples any key it walks into. None lands on what a friend needs, or on a pier.
+- **Spin.** Any hit sends the exclamation mark back, with any weapon. It ends the spin and leaves it dizzy for 3 s.
 
 **What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
 is painted on the floor never lies.
@@ -603,10 +625,10 @@ is painted on the floor never lies.
 **The end.** The last hit opens the window's door and the Keeper climbs out, waves, and walks up the steps towards the Host Tower while the run ends. The Tutorial is itself again and says hello to you by name.
 Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
 
-**How it is built.** `TutorialEntity` against its `Arena`; `TutorialArena` puts everything a lesson needs on the floor and takes it away again, so a
+**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all six helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate and takes them away again, so a
 level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
 for the fight. Practice:
-`killclaude run boss finale_a`, `finale_b`, `finale_c` and `finale_d`, which have every lesson between them.
+`killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every friend between them.
 
 ## 16. Model brief: The Tutorial
 

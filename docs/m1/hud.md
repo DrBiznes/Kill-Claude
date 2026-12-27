@@ -18,6 +18,7 @@ hides all of it, including damage numbers.
 ## Layout
 
 > **Changed 2026-11-16 (HUD_AND_UI v0.3, slice 1).**
+> - **2026-12-27: no armour bar any more** (COMBAT §2.9).
 > - The custom 100-HP bar and all cooldown slots are gone, and vanilla hearts, food, armour and air are back.
 > - Weapon cooldowns are vanilla item cooldowns: `KitServer` calls `player.getCooldowns().addCooldown(item, ticks)` for
 >   the Blade's rising slash and the Repeater's charged shot, and vanilla draws the sweep on the hotbar.

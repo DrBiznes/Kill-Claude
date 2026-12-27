@@ -8,6 +8,7 @@ import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.onboarding.Campus;
 import com.killclaude.rooms.content.onboarding.Plateau;
 import com.killclaude.rooms.content.onboarding.Terraces;
+import com.killclaude.rooms.content.sandbox.Sandbox;
 import com.killclaude.rooms.sets.Layouts;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,6 +49,8 @@ public final class Levels {
         ALL.put("campus", Campus::build);
         // Layer 1's main area (docs/layers/onboarding/TERRAIN.md).
         ALL.put("terraces", Terraces::build);
+        // Layer 2's main area (docs/layers/sandbox/README.md). Only a rough shape so far, and no run goes there.
+        ALL.put("sandbox", Sandbox::build);
         for (Wings.Wing wing : Wings.all()) if (!wing.building() && !wing.made()) ALL.put(wing.id(), wing.level());
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);

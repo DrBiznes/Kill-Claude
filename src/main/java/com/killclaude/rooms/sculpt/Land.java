@@ -160,6 +160,19 @@ public final class Land {
         });
     }
 
+    /** A height at (x, z), from the one that was there. */
+    @FunctionalInterface
+    public interface Reshape {
+        double at(int x, int z, double height);
+    }
+
+    /** For what the shapes above cannot make, such as dunes or a gorge: a new height for every column that has land. */
+    public void reshape(Reshape shape) {
+        each(-half, -half, half, half, (x, z, i) -> {
+            if (raw[i] >= floor) raw[i] = shape.at(x, z, raw[i]);
+        });
+    }
+
     // ---- What people did to it -----------------------------------------------------------------
 
     /** A road through points of {x, z, height}: it cuts into hills and is banked up over dips. */

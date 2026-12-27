@@ -13,6 +13,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -126,11 +127,16 @@ public final class Reachable {
                 BlockState state = states[i];
                 if (state == null || state.isAir()) continue;
                 int x = sx + (i & 15), y = sy + (i >> 8), z = sz + (i >> 4 & 15);
-                if (!shapeless.computeIfAbsent(state, k -> k.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty())) open.set(x, y, z, false);
+                if (!shapeless.computeIfAbsent(state, k -> ajar(k) || k.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty())) open.set(x, y, z, false);
                 if (!state.getFluidState().isEmpty()) wet.set(x, y, z, true);
                 if (state.getBlock() instanceof LadderBlock) ladder.set(x, y, z, true);
             }
         });
+    }
+
+    /** A house door that stands open: thin enough to walk past. */
+    private static boolean ajar(BlockState state) {
+        return state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN);
     }
 
     /** Doors count as open: whether a fight or a puzzle opens them is not this check's business. */
@@ -209,7 +215,7 @@ public final class Reachable {
                     if ((dx == 0 && dz == 0) || dx * dx + dz * dz > (widest + 0.5) * (widest + 0.5)) continue;
                     int x = ax + dx, z = az + dz, low = Math.max(floor, ay - MAX_DROP);
                     for (int y = stops.down(x, ay + UP, z, low); y >= low; y = stops.down(x, y - 1, z, low)) {
-                        if (!open(x, y, z)) {
+                        if (!open(x, y, z) && !ladder(x, y, z)) {
                             // Coming down this column, the first thing met is where you land.
                             if (y <= ay) break;
                             continue;
@@ -222,6 +228,8 @@ public final class Reachable {
                         }
                         long to = BlockPos.asLong(x, y, z);
                         if ((links != null || !from.containsKey(to)) && clear(ax, ay, az, x, y, z)) add(to, at, queue);
+                        // A ladder can be taken at any height, so look at its lower rungs too.
+                        if (y > ay && ladder(x, y, z)) continue;
                         break;
                     }
                 }
@@ -243,11 +251,12 @@ public final class Reachable {
         queue.enqueue(to);
     }
 
+    /** Room for a body on the way from one spot to the next. A ladder at either end is something to get on or off, not a wall. */
     private boolean clear(int ax, int ay, int az, int bx, int by, int bz) {
         int top = Math.max(ay, by), dx = bx - ax, dz = bz - az, steps = Math.max(Math.abs(dx), Math.abs(dz));
         int height = steps > 1 || by > ay ? 3 : 2;
-        for (int y = ay + 1; y < top + height; y++) if (!open(ax, y, az)) return false;
-        for (int y = by + 1; y < top + height; y++) if (!open(bx, y, bz)) return false;
+        for (int y = ay + 1; y < top + height; y++) if (!open(ax, y, az) && !ladder(ax, y, az)) return false;
+        for (int y = by + 1; y < top + height; y++) if (!open(bx, y, bz) && !ladder(bx, y, bz)) return false;
         for (int i = 1; i < steps * 2; i++) {
             double t = i / (steps * 2.0);
             int x = (int) Math.floor(ax + 0.5 + dx * t), z = (int) Math.floor(az + 0.5 + dz * t);

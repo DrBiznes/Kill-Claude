@@ -41,7 +41,7 @@ has another boss than the last (`Layouts.seedForRun`). Kegs are not saved: they 
 
 **Its door** is on the doorstep, on the edge of the clouds to the right of where you arrive (`ShedFront`): a paper-windowed shed with one oversized rocket through its roof, and the lift under the rocket. It is always open, with two of the handmade branches.
 
-**In the finale** The Tutorial has a keg lesson for a party that finished the shed (BOSSES §15).
+**In the finale** neither of its bosses comes to help yet (BOSSES §15): the friend from the other branch comes twice.
 
 **In a party:** the same door and fight rules as every branch (PLAYING_TOGETHER). A keg hurts whoever stands in its ring, for little.
 
