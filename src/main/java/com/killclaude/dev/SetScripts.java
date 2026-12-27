@@ -130,13 +130,15 @@ final class SetScripts {
             LiveSite live = live();
             player.setHealth(player.getMaxHealth());
             // Whichever breather this layout has.
-            List<BlockPos> cells = live.site.doors.values().stream().filter(d -> d.id().endsWith(door)).findFirst().orElseThrow().cells();
+            Site.Door wall = live.site.doors.values().stream().filter(d -> d.id().endsWith(door)).findFirst().orElseThrow();
+            List<BlockPos> cells = wall.cells();
             Vec3 middle = Vec3.atBottomCenterOf(live.site.world(cells.get(cells.size() / 2)));
             if (ticks[0]++ == 0) {
                 check(door + " is shut", !live.level.getBlockState(live.site.world(cells.getFirst())).isAir(), "before the keg");
-                // Beside whichever keg of the room is nearest to it.
-                live.run.teleport(player, live.site.world(live.site.supplies.stream().map(s -> Vec3.atBottomCenterOf(s.pos())).filter(p -> p.closerThan(middle.subtract(Vec3.atLowerCornerOf(live.site.origin)), 24))
-                        .filter(p -> door.startsWith("paper")).findFirst().orElse(live.site.arrivals.get("in").pos())).add(0, 0.5, 0), 0);
+                // By the room's supplies, which are on this side of the wall. The first room has none, and is close to the way in.
+                Vec3 stand = live.site.supplies.stream().filter(p -> wall.id().startsWith(p.id())).map(p -> Vec3.atBottomCenterOf(p.pos().relative(p.facing(), 2))).findFirst()
+                        .orElse(live.site.arrivals.get("in").pos());
+                live.run.teleport(player, live.site.world(stand).add(0, 0.5, 0), 0);
                 return false;
             }
             if (ticks[0] < 60) return false;
