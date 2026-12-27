@@ -128,6 +128,11 @@ public final class PlaygroundSelfTest {
             lab(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=chairlift: the lift plot, up and down once each, and that there is only ever one lift.
+        if ("chairlift".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            chairlift(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=hookshot: the Hookshot range, with the marks, the model and a full crossing.
         if ("hookshot".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             hookshot(buttons);
@@ -303,6 +308,29 @@ public final class PlaygroundSelfTest {
                 press(buttons, b.key(), 40);
             }
         }
+    }
+
+    /** Lets the lift of the playground carry the player to the top and back, then goes to the ones on The Terraces. */
+    private static void chairlift(Map<String, PlacedButton> buttons) {
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("chairlift")).findFirst().orElseThrow();
+        BlockPos front = buttons.get("chairlift/ride").buttonPos().relative(board.facing(), 6);
+        view(80, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), -15, false);
+        BlockPos side = board.plot().at(-14, 8, 14);
+        view(80, side.getX(), side.getY(), side.getZ(), -70, 5, true);
+        double[] from = new double[1];
+        for (String ride : new String[] {"ride", "down"}) {
+            press(buttons, "chairlift/" + ride, 5);
+            then(320, player -> from[0] = player.getY());
+            then(5, player -> {
+                double rise = player.getY() - from[0];
+                boolean there = !player.isPassenger() && Math.abs(Math.abs(rise) - 10) < 1.5 && rise > 0 == ride.equals("ride");
+                int lifts = player.serverLevel().getEntities(com.killclaude.rooms.lift.LiftModule.CHAIRLIFT.get(), e -> true).size();
+                KillClaude.LOGGER.info("[selftest] {} chairlift {}: rose {}, {} lift(s)", there && lifts == 1 ? "ok" : "FAIL", ride, rise, lifts);
+            });
+        }
+        press(buttons, "chairlift/terraces", 400);
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} the button leads to {} {}", player.level().dimension() == KcIds.RUN ? "ok" : "FAIL",
+                player.level().dimension().location(), player.position()));
     }
 
     /** Shoots at each arrangement of targets, and checks that they measure and survive it. */
