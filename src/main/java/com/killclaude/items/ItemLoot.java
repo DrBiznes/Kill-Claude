@@ -5,6 +5,7 @@ import com.killclaude.director.LootRolls.Entry;
 import com.killclaude.director.LootRolls.Kind;
 import com.killclaude.director.LootRolls.Source;
 import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,7 @@ final class ItemLoot {
     static void register() {
         for (Passive passive : Passive.values()) {
             tiered(passive.id, passive.accessory ? Kind.ACCESSORY : Kind.ITEM, passive.tier, 1,
-                    () -> ItemModule.item(passive), passive::useful);
+                    () -> ItemModule.item(passive), passive::useful, passive.tags);
         }
 
         // Chests can make the Hotfix better for good. Enemies, supply crates and deliveries only fill it up.
@@ -32,13 +33,13 @@ final class ItemLoot {
         heart("item/heart_container", EnumSet.of(Source.EXAM), ItemModule.HEART_CONTAINER::get);
     }
 
-    private static void tiered(String id, Kind kind, Tier tier, double weight, Supplier<Item> item, Predicate<ServerPlayer> useful) {
+    private static void tiered(String id, Kind kind, Tier tier, double weight, Supplier<Item> item, Predicate<ServerPlayer> useful, Set<BuildTag> tags) {
         LootRolls.register(new Entry("item/" + id, kind, 1, 3, weight, EnumSet.allOf(Source.class),
-                (player, random) -> new ItemStack(item.get()), false, tier, useful));
+                (player, random) -> new ItemStack(item.get()), false, tier, useful, tags));
     }
 
     private static void healing(String id, double weight, EnumSet<Source> sources, Supplier<ItemStack> make, Predicate<ServerPlayer> useful) {
-        LootRolls.register(new Entry(id, Kind.HEALING, 1, 3, weight, sources, (player, random) -> make.get(), false, null, useful));
+        LootRolls.register(new Entry(id, Kind.HEALING, 1, 3, weight, sources, (player, random) -> make.get(), false, null, useful, Set.of()));
     }
 
     private static void heart(String id, EnumSet<Source> sources, Supplier<? extends Item> item) {
