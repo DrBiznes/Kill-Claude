@@ -89,6 +89,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PHYSICS TOYS** (New things) | **Barrels** puts you on top of the ramp: walk into one. **Tip the stone**: walk against it until it goes, then cross. **Swing**: jump on, hold W, jump off on the way up, double jump. **Bang**: crates fly. **Tokens** puts five where the barrels and the stone come down. **Tool Use**, **Reset**. What to judge: does a barrel go where you want, does the stone take too long, does the swing throw you far enough, and is the camera that tilts with it fun or sickening ([../ROOM_KIT.md](../ROOM_KIT.md) §4g) |
 | **SAND YACHT** (New things) | **Get on** puts you at the winch: right-click it for more sail, sneak for less. **Landing 2** has a bell that calls the yacht. **Reset**. What to judge: is a lap fun, is it more fun with two, is full sail wild enough, do you want to steer ([../ROOM_KIT.md](../ROOM_KIT.md) §4h) |
+| **THE SANDBOX** (New things) | Layer 2's land, on foot: from **the way in**, **the canyon**, **the castle** or **the dunes**. The first press takes a few seconds. Nothing lives there, the buildings are stand-ins and the chests are missing. The green button beside the way in leads back. What to judge: is it too big, do you see where to go, do you want to climb down ([../layers/sandbox/README.md](../layers/sandbox/README.md)) |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **PLAYTEST STATS** | What runs leave behind ([PLAYTEST_STATS.md](PLAYTEST_STATS.md)): **Last run** says the last real one in the chat, **Made-up run** writes one to try it with, and the two **Report page** buttons make the page and give its link, the first from your own runs, the second with made-up ones too |
@@ -318,6 +319,8 @@ the button that leads to The Terraces.
 **Weapons on crates only.** `KC_SELFTEST_ONLY='pushes'` has a real client use a blade, Force Push, a gun and two wands on the crates of the physics toys. About 40 seconds.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
+
+**The Sandbox only.** `KC_SELFTEST_ONLY='sandbox'` has a real client walk from the way in to the castle, fall into the canyon and come back. About a minute and a half.
 
 **Physics toys only.** `KC_SELFTEST_ONLY='toys'` has a real client push a barrel, tip the stone, cross it, ride the swing and let go. About 80 seconds.
 
