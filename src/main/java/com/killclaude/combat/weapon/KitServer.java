@@ -1,5 +1,6 @@
 package com.killclaude.combat.weapon;
 
+import com.killclaude.combat.LooseHits;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.KcIds;
 import com.killclaude.combat.ActionSlot;
@@ -218,6 +219,7 @@ final class KitServer {
 
         ServerLevel level = player.serverLevel();
         List<LivingEntity> hits = KitTargeting.cone(player, range, arc);
+        LooseHits.swing(player, range, arc, cleave ? LooseHits.BLADE_SPIN : LooseHits.BLADE);
         for (LivingEntity target : hits) {
             Vec3 away = KitTargeting.away(player, target);
             DamageEvent event = DamageEvent.of(player, target, KcIds.ATK_BLADE_COMBO,
@@ -321,6 +323,7 @@ final class KitServer {
         KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 1.4f);
 
         List<LivingEntity> targets = KitTargeting.cylinder(player, KitTuning.RISING_RADIUS, KitTuning.RISING_REACH_DOWN, KitTuning.RISING_REACH_UP);
+        LooseHits.swing(player, KitTuning.RISING_RADIUS, 180, LooseHits.RISING);
         for (LivingEntity target : targets) {
             Vec3 impulse;
             if (target instanceof KcEnemy enemy && enemy.isLaunchable()) {
