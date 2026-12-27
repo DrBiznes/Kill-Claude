@@ -1846,6 +1846,10 @@ public final class RunSelfTest {
                 + saw.count(Kind.FIGHT_WON) + " wins");
         if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && saw.count(Kind.CHEST) > 0, "the director missed the finale or the chests");
         check(director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        if (Directors.mode() == Directors.Mode.PRETEND) {
+            check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
+            check(director.money() != null && director.money().run() > 0, "nobody counted the play money");
+        }
         log("director: {}, {} cards played. The last page:", Directors.mode().label(), director.played());
         director.lastPage().forEach(line -> log("  | {}", line));
     }

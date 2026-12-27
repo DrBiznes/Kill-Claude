@@ -1,0 +1,181 @@
+package com.killclaude.ai.model;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.function.UnaryOperator;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Stands in for the real thing on this machine, free, speaking both kinds of API. It answers with something legal, or goes wrong in one of the
+ * ways the real ones do (docs/dev/DIRECTOR_HARNESS.md §5).
+ */
+public final class PretendServer implements AutoCloseable {
+    /** Marked, so that a test can look for it where no key belongs. */
+    public static final String KEY = "sk-pretend-MARKED-0123456789";
+
+    public enum Manner {
+        NORMAL, CHATTY, NO_JSON, NO_USAGE, SLOW, WRONG_KEY, NO_MONEY, LIMIT_ONCE, OVERLOADED, DECLINES, CUT_OFF, WRONG_SHAPE, REDIRECTS, ENDLESS,
+        /** Knows neither a schema nor {@code max_completion_tokens}, as older servers of the other style. */
+        OLD
+    }
+
+    public volatile Manner manner = Manner.NORMAL;
+    /** Bodies it got, newest last. */
+    public final List<JsonObject> got = java.util.Collections.synchronizedList(new ArrayList<>());
+    private final HttpServer server;
+    private final UnaryOperator<String> brain;
+    private int calls;
+
+    /** @param brain turns a page into the text of an answer */
+    public PretendServer(UnaryOperator<String> brain) throws IOException {
+        this.brain = brain;
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.setExecutor(Executors.newCachedThreadPool(work -> {
+            Thread thread = new Thread(work, "pretend claude");
+            thread.setDaemon(true);
+            return thread;
+        }));
+        server.createContext("/", this::handle);
+        server.start();
+    }
+
+    public Address address() {
+        return new Address(URI.create("http://127.0.0.1:" + server.getAddress().getPort()));
+    }
+
+    private void handle(HttpExchange x) throws IOException {
+        try (x) {
+            boolean anthropic = x.getRequestURI().getPath().equals("/v1/messages");
+            JsonObject body = JsonParser.parseString(new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            got.add(body);
+            calls++;
+            String key = anthropic ? x.getRequestHeaders().getFirst("x-api-key") : String.valueOf(x.getRequestHeaders().getFirst("authorization")).replace("Bearer ", "");
+            // A server that is careless enough to repeat the key.
+            if (!KEY.equals(key) || manner == Manner.WRONG_KEY) {
+                error(x, 401, "authentication_error", "invalid key: " + key);
+                return;
+            }
+            String complaint = anthropic ? wrong(body) : null;
+            if (complaint != null) {
+                error(x, 400, "invalid_request_error", complaint);
+                return;
+            }
+            switch (manner) {
+                case NO_MONEY -> error(x, 400, "invalid_request_error", "Your credit balance is too low to access the API.");
+                case OVERLOADED -> error(x, 529, "overloaded_error", "Overloaded");
+                case REDIRECTS -> {
+                    x.getResponseHeaders().set("location", "/elsewhere");
+                    send(x, 307, "");
+                }
+                case SLOW -> {
+                    try {
+                        Thread.sleep(30_000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    send(x, 200, "{}");
+                }
+                case ENDLESS -> {
+                    x.sendResponseHeaders(200, 0);
+                    byte[] spaces = " ".repeat(8192).getBytes(StandardCharsets.UTF_8);
+                    for (int i = 0; i < 1000; i++) x.getResponseBody().write(spaces);
+                }
+                case LIMIT_ONCE -> {
+                    if (calls % 2 == 1) {
+                        x.getResponseHeaders().set("retry-after", "1");
+                        error(x, 429, "rate_limit_error", "Slow down");
+                    } else answer(x, anthropic, body);
+                }
+                case OLD -> {
+                    if (body.has("max_completion_tokens")) error(x, 400, "invalid_request_error", "Unknown parameter: max_completion_tokens");
+                    else if (body.has("response_format")) error(x, 400, "invalid_request_error", "Bad request");
+                    else answer(x, anthropic, body);
+                }
+                default -> answer(x, anthropic, body);
+            }
+        }
+    }
+
+    /** What the real API would have refused. */
+    private static @Nullable String wrong(JsonObject body) {
+        for (String no : new String[] {"temperature", "top_p", "top_k"}) if (body.has(no)) return no + " is not supported";
+        if (!body.has("model") || !body.has("max_tokens") || !body.has("messages")) return "a field is missing";
+        if (body.has("thinking") && !body.get("model").getAsString().startsWith("claude-haiku-")) return "thinking can't be disabled on this model";
+        return null;
+    }
+
+    private void answer(HttpExchange x, boolean anthropic, JsonObject body) throws IOException {
+        String page = body.getAsJsonArray("messages").get(body.getAsJsonArray("messages").size() - 1).getAsJsonObject().get("content").getAsString();
+        String text = switch (manner) {
+            case CHATTY -> "<think>Maybe {\"line\": \"no\"}?</think>Sure! Here you go:\n```json\n" + brain.apply(page) + "\n```\nHope that helps {really}.";
+            case NO_JSON -> "I would rather talk about {sheep}.";
+            default -> brain.apply(page);
+        };
+        String stop = switch (manner) {
+            case DECLINES -> anthropic ? "refusal" : "content_filter";
+            case CUT_OFF -> anthropic ? "max_tokens" : "length";
+            case WRONG_SHAPE -> anthropic ? "schema_enforcement_failed" : "content_filter";
+            default -> anthropic ? "end_turn" : "stop";
+        };
+        JsonObject out = new JsonObject(), usage = new JsonObject();
+        usage.addProperty(anthropic ? "input_tokens" : "prompt_tokens", 1000);
+        usage.addProperty(anthropic ? "output_tokens" : "completion_tokens", 100);
+        if (anthropic) {
+            usage.addProperty("cache_read_input_tokens", 5000);
+            usage.addProperty("cache_creation_input_tokens", 0);
+            JsonArray content = new JsonArray();
+            JsonObject thinking = new JsonObject(), block = new JsonObject();
+            thinking.addProperty("type", "thinking");
+            thinking.addProperty("thinking", "");
+            content.add(thinking);
+            block.addProperty("type", "text");
+            block.addProperty("text", text);
+            content.add(block);
+            out.add("content", content);
+            out.addProperty("stop_reason", stop);
+        } else {
+            JsonObject message = new JsonObject(), choice = new JsonObject();
+            message.addProperty("role", "assistant");
+            message.addProperty("content", text);
+            choice.add("message", message);
+            choice.addProperty("finish_reason", stop);
+            JsonArray choices = new JsonArray();
+            choices.add(choice);
+            out.add("choices", choices);
+        }
+        if (manner != Manner.NO_USAGE) out.add("usage", usage);
+        send(x, 200, out.toString());
+    }
+
+    private static void error(HttpExchange x, int status, String type, String message) throws IOException {
+        JsonObject error = new JsonObject(), out = new JsonObject();
+        error.addProperty("type", type);
+        error.addProperty("message", message);
+        out.addProperty("type", "error");
+        out.add("error", error);
+        send(x, status, out.toString());
+    }
+
+    private static void send(HttpExchange x, int status, String text) throws IOException {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        x.getResponseHeaders().set("content-type", "application/json");
+        x.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
+        if (bytes.length > 0) x.getResponseBody().write(bytes);
+    }
+
+    @Override
+    public void close() {
+        server.stop(0);
+    }
+}

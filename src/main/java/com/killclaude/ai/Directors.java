@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.ai.model.Setup;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.enemy.KcEnemy;
@@ -18,12 +19,17 @@ import org.jetbrains.annotations.Nullable;
 public final class Directors {
     private Directors() {}
 
-    /** Off until his cards do something. The robot picks one with {@code -Pdirector=}. */
+    /**
+     * As the host chose on the Claude page, unless the playground or the robot says otherwise. Until his cards do something (harness §8, D3),
+     * a host who hasn't woken him up gets nobody rather than the stand-in.
+     */
     public enum Mode {
-        OFF, STAND_IN, CHAOS;
+        PAGE, OFF, STAND_IN, CHAOS, PRETEND;
 
         public String label() {
             return switch (this) {
+                case PAGE -> Setup.get().on ? "the real one" : "options: off";
+                case PRETEND -> "pretend Claude";
                 case OFF -> "off";
                 case STAND_IN -> "stand-in";
                 case CHAOS -> "nonsense";
@@ -39,7 +45,7 @@ public final class Directors {
 
     private static Mode start(String name) {
         for (Mode m : Mode.values()) if (m.name().equalsIgnoreCase(name)) return m;
-        return Mode.OFF;
+        return Mode.PAGE;
     }
 
     public static void init() {
@@ -61,14 +67,20 @@ public final class Directors {
             run = now;
             // The last one stays readable until the next run starts.
             if (now != null) {
-                director = new Director(now, switch (mode) {
-                    case OFF -> null;
-                    case STAND_IN -> new StandIn();
-                    case CHAOS -> new Chaos(now.seed());
-                }, layer);
+                director = new Director(now, brain(now), layer);
             }
         }
         if (run != null && director != null) director.tick();
+    }
+
+    private static @Nullable Brain brain(Run run) {
+        return switch (mode) {
+            case PAGE -> !Setup.get().on ? null : Setup.get().complete() ? ModelBrain.host() : new StandIn();
+            case OFF -> null;
+            case STAND_IN -> new StandIn();
+            case CHAOS -> new Chaos(run.seed());
+            case PRETEND -> Pretend.brain();
+        };
     }
 
     private static void chat(ServerPlayer player, String text) {

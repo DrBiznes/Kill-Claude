@@ -2,6 +2,11 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.ai.Pretend;
+import com.killclaude.ai.model.Money;
+import com.killclaude.ai.model.PretendServer;
+import com.killclaude.ai.model.Setup;
+import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.client.menu.MenuMusic;
 import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.rooms.content.hub.HubPlan;
@@ -17,10 +22,13 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -71,6 +79,8 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
             mc.screen.onClose();
         });
+        claudePage();
+        if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("claude")) return;
         // The playground first: a win in there must not count in the game.
         step("playground", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.playground"));
         step("in the playground", MenuSelfTest::inWorld, 120, () -> {
@@ -125,6 +135,61 @@ public final class MenuSelfTest {
         step("play again, by multiplayer", MenuSelfTest::atMenu, 20, () -> press("killclaude.menu.multiplayer"));
         playing("multiplayer", Home.Door.LOBBY);
         step("back at the menu", MenuSelfTest::atMenu, 20, () -> {});
+    }
+
+    /** The Claude page: both kinds of provider, a key typed in, and the Test button against the pretend server. */
+    private static void claudePage() {
+        Minecraft mc = Minecraft.getInstance();
+        BooleanSupplier page = () -> mc.screen instanceof ClaudeScreen;
+        step("settings", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.settings"));
+        step("the way to Claude", () -> mc.screen instanceof OptionsScreen, 10, () -> {
+            shot("settings");
+            press("killclaude.claude.open");
+        });
+        step("Claude's page", page, 10, () -> {
+            check(System.getProperty("killclaude.dev.home") != null, "the test would change the host's own choices");
+            shot("claude");
+            press("killclaude.claude.test");
+        });
+        step("nothing to test yet", page, 5, () -> {
+            check(!status().isEmpty() && !status().contains("works"), "no key, and it says: " + status());
+            shot("claude_no_key");
+            Setup setup = Setup.get();
+            setup.provider = Setup.Provider.OPENAI_STYLE;
+            setup.address = Pretend.address().toString();
+            setup.planModel = "pretend-large";
+            setup.talkModel = "pretend-small";
+            mc.setScreen(new ClaudeScreen(new TitleScreen()));
+        });
+        step("type a key", page, 10, () -> {
+            for (GuiEventListener widget : mc.screen.children()) if (widget instanceof EditBox box && box.getMessage().equals(Component.translatable("killclaude.claude.key"))) box.setValue(PretendServer.KEY);
+            shot("claude_typing");
+        });
+        step("test it", page, 5, () -> press("killclaude.claude.test"));
+        step("he answered", () -> page.getAsBoolean() && !status().isEmpty() && !status().equals(Component.translatable("killclaude.claude.testing").getString()), 10, () -> {
+            check(status().contains("only pretending, Alex"), "the test says: " + status());
+            check(Money.host().run() == 0 && Money.host().total() == 0, "a server on this machine cost money");
+            shot("claude_works");
+            while (Pretend.manner() != PretendServer.Manner.WRONG_KEY) Pretend.nextManner();
+            press("killclaude.claude.test");
+        });
+        step("wrong key", () -> page.getAsBoolean() && status().equals(capital("killclaude.claude.problem.key")), 10, () -> {
+            shot("claude_wrong_key");
+            while (Pretend.manner() != PretendServer.Manner.NORMAL) Pretend.nextManner();
+            press("killclaude.claude.key.forget");
+            Setup.get().provider = Setup.Provider.ANTHROPIC;
+            Setup.get().save();
+            mc.screen.onClose();
+        });
+    }
+
+    private static String status() {
+        return Minecraft.getInstance().screen instanceof ClaudeScreen page ? page.status() : "";
+    }
+
+    private static String capital(String key) {
+        String s = Component.translatable(key).getString();
+        return s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1);
     }
 
     /** Starts a run and is handed the win. */

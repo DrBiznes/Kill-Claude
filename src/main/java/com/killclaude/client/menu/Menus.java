@@ -33,6 +33,7 @@ public final class Menus {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(Menus::onOpening);
+        NeoForge.EVENT_BUS.addListener(ClaudeScreen::onOptions);
         MenuMusic.init();
         Leftovers.init();
     }
