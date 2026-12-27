@@ -44,7 +44,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 | Layer | First | Second | Later |
 |---|---|---|---|
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
-| **The Sandbox** | **The King of the Castle** (§30). Built, on a stand-in model. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
+| **The Sandbox** | **The King of the Castle** (§30). Built. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?
@@ -986,7 +986,7 @@ Hitbox as the High Striker's. It is seen from below most of the time, so the fac
 
 ## 26. The Egg Timer
 
-The Hourglass's boss (`EggTimerEntity`). A round wind-up kitchen timer that taught people to take their time. Now it goes off at everybody. **Built,** on a stand-in model. No person has fought it.
+The Hourglass's boss (`EggTimerEntity`). A round wind-up kitchen timer that taught people to take their time. Now it goes off at everybody. **Built.** No person has fought it.
 
 **The room** (thread 9): the upper glass. The fight stands on high sand, 32 across. A dark ring lies over the neck in the middle and stays on top of the sand at every height. A wheel hangs on the wall to the east and to the west.
 
@@ -1060,11 +1060,11 @@ Hitbox 3.0 × 3.4. About 46 px wide, 54 px high. The belt is what gets stuck, so
 | `happy` | 4.0 s | loop | Ticks calmly, sways |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
 
-Until then it wears the Party Popper's model. When this one is in, the names in `EggTimerEntity.Attack` and `attackNames` change, and `standIn` goes.
+**Made** (`art/scripts/egg_timer.py`). The notches stand on the lower half and the pointer turns past them. The belt sits at 17 to 22 px, because the boss sinks 1.2 blocks and is to hang on it.
 
 ## 28. The Skipper
 
-The Toy Boat's boss (`SkipperEntity`). A roly-poly sailor with a weighted bottom, who taught people to keep their balance. It can't fall over, but it slides. **Built,** on a stand-in model.
+The Toy Boat's boss (`SkipperEntity`). A roly-poly sailor with a weighted bottom, who taught people to keep their balance. It can't fall over, but it slides. **Built.**
 
 **james played the first version** (2026-12-27): "a confusing third phase with the anchor its not really clear and too many tips required in chat". There the thrown anchor set it *free* and a swell came on top. This is the second version. **No person has fought it.**
 
@@ -1124,7 +1124,8 @@ Hitbox 2.8 × 3.6. The bottom about 44 px across, 58 px high in all.
 | `move` | 1.0 s | loop | Rolls along, leaning into it |
 | `spawn` | 2.0 s | once | Lies on its side, swings upright, overshoots, settles |
 | `telegraph_rock` | 0.9 s | hold | Leans far back |
-| `attack_rock` | 1.6 s | once | Down flat in front at 0.1 s, flat behind at 0.8 s, in front again at 1.5 s. Code ends it early in rounds 1 and 2 |
+| `attack_rock` | 1.7 s | once | Down flat in front at 0.1 s, flat behind at 0.8 s, and up again |
+| `attack_rock_thrice` | 2.4 s | once | Round 3: in front again at 1.5 s, and then up |
 | `telegraph_anchor` | 1.1 s | hold | Swings the anchor round over its head |
 | `attack_anchor` | 0.5 s | once | Lets go at 0.05 s, leans after it |
 | `telegraph_balls` | 1.2 s | hold | One arm up, cheeks full |
@@ -1138,11 +1139,11 @@ Hitbox 2.8 × 3.6. The bottom about 44 px across, 58 px high in all.
 | `happy` | 4.0 s | loop | Rocks gently, as if at sea |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
 
-Until then it wears the Hall Monitor's model.
+**Made** (`art/scripts/skipper.py`). It leans on its round edge: the script lifts it by as much as that would go into the deck.
 
 ## 30. The King of the Castle
 
-The Sandbox's first final boss (`CastleKingEntity`, its floor `CastleArena`). A big sand mould that taught people to take turns on top of the heap. Then it got on top and stayed there. **Built** on a stand-in model and in The Sandbox's court. A robot has beaten it, no person has.
+The Sandbox's first final boss (`CastleKingEntity`, its floor `CastleArena`). A big sand mould that taught people to take turns on top of the heap. Then it got on top and stayed there. **Built,** and in The Sandbox's court. A robot has beaten it, no person has.
 
 **Before it:** the bell knocks the castle down (**Decided**, james), and the bare court inside its wall is the arena (`Court`).
 
@@ -1174,7 +1175,7 @@ Numbers (first guess): 160 health a round, buckets and Leap 5, the rest 4. **Sav
 
 ## 31. Model brief: The King of the Castle
 
-GeckoLib Animated Model, object id `castle_king`. Everything technical, and the renovation's look, as in §4 and §6. Until then it wears the High Striker's model.
+GeckoLib Animated Model, object id `castle_king`. Everything technical, and the renovation's look, as in §4 and §6. **Made** (`art/scripts/castle_king.py`).
 
 **Look.**
 - *The helper:* a sand mould come alive: a big upside-down toy bucket for a body, sand-coloured inside and faded terracotta outside, with a rim, castle battlements cut into its lower edge and a birch handle hanging in front like a chain of office. Two dot eyes and a smile under the rim, two mitten
@@ -1321,7 +1322,7 @@ When it is in, the names in `BitBucketEntity.Attack` and `attackNames` change, a
 
 ## 36. Brain Freeze
 
-High Noon's boss (`BrainFreezeEntity`). An ice lolly as big as a door that handed out lollies at noon, so that people took a break. Somebody bolted a cooling unit on it, and now it is frozen in a block of ice. **Claude's call. Built,** on a stand-in model. A robot beats it in 88 s, no person has fought it.
+High Noon's boss (`BrainFreezeEntity`). An ice lolly as big as a door that handed out lollies at noon, so that people took a break. Somebody bolted a cooling unit on it, and now it is frozen in a block of ice. **Claude's call. Built.** A robot beats it in 88 s, no person has fought it.
 
 **The room:** High Noon's last yard, radius 18, four mirrors in the corners of a square, sun on two of them. It burns players as everywhere in the branch, and not the boss.
 
@@ -1349,7 +1350,7 @@ Numbers (first guess): 130 health a round, 2, 2.3 and 2.7 s to melt, Breath and 
 
 ## 37. Model brief: Brain Freeze
 
-GeckoLib Animated Model, object id `brain_freeze`. Everything technical, and the renovation's look, as in §4 and §6. Until then it wears the Party Popper's model. **Code draws the block of ice round it,** so the model has none.
+GeckoLib Animated Model, object id `brain_freeze`. Everything technical, and the renovation's look, as in §4 and §6. **Made** (`art/scripts/brain_freeze.py`). **Code draws the block of ice round it,** so the model has none.
 
 **Look.**
 - *The helper:* an ice lolly standing on its stick: a tall body with a round top, terracotta over cream over sage in three soft wavy bands, a bite out of one upper corner. A birch stick below, which is its one leg; it hops. Two dot eyes, terracotta cheeks, a small smile, two short mitten arms, one holding a little birch tray.
@@ -1362,6 +1363,7 @@ Hitbox 2.4 × 3.6. About 34 px wide, 58 high.
 | `root`, `body` | —, `root` | empty; the lolly with its face |
 | `stick` | `root` | the leg |
 | `arm_left`, `arm_right`, `tray` | `body`, `arm_right` | arms, tray |
+| `treats` | `tray` | three small lollies, for you. Only seen in `freed` and `happy` |
 | `drips` | `body` | drops along its lower edge. Only seen in `stunned` |
 | `box_1` | `body` | the back plate. Gone after round 1 |
 | `box_2` | `stick` | the clamp. Gone after round 2 |
@@ -1379,11 +1381,9 @@ Hitbox 2.4 × 3.6. About 34 px wide, 58 high.
 | `strain`, `yanked`, `break`, `hurt`, `death` | as §29 | |
 | `freed`, `happy` | 3.0 s once, 4.0 s loop | Shakes off the last frost, holds out its tray; sways |
 
-When it is in, the names in `BrainFreezeEntity.Attack` and `attackNames` change, and `standIn` goes.
-
 ## 38. Jack
 
-The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built,** on a stand-in model in a box drawn by code. A robot beats him in 92 s with real grabs and throws, no person has fought him.
+The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built.** A robot beats him in 92 s with real grabs and throws, no person has fought him.
 
 **The room:** The Toy Chest's last one, radius 18, with its six loose crates. Everybody has Tool Use.
 
@@ -1409,7 +1409,7 @@ Numbers (first guess): 130 health a round, Glove 4, Roll 3.
 
 ## 39. Model brief: Jack
 
-GeckoLib Animated Model, object id `jack`. Everything technical, and the renovation's look, as in §4 and §6. Until then he wears the Party Popper's model, and `JackRenderer` draws box, lid, spring and glove. **The model brings all of it** and that drawing goes.
+GeckoLib Animated Model, object id `jack`. Everything technical, and the renovation's look, as in §4 and §6. **Made** (`art/scripts/jack.py`). Box, lid, spring and glove are the model's; code only shows the wheels.
 
 **Look.**
 - *The helper:* a square toy box, sage sides with a cream frame, a spiral painted on the front, a crank with a terracotta knob on the right. A lid on a hinge at the back. Out of it a fat spring, and on the spring a round cheerful figure: cream face, two dot eyes, a big grin, a collar of terracotta and sage points, a soft cap with two brass bells, two mitten arms.
@@ -1421,9 +1421,9 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 | Bone | Parent | Contents |
 |---|---|---|
 | `root`, `box`, `lid`, `crank` | —, `root`, `box`, `box` | empty; the box; its lid; the crank |
-| `spring` (three pieces, one on the other) | `box` | the spring |
-| `body`, `head`, `arm_left`, `arm_right` | last spring piece, `body` | the figure |
-| `glove`, `glove_spring` | `box` | hidden except in Glove. Code scales `glove_spring` along z |
+| `spring_1` to `spring_3` | `box` | the spring. Each is stretched on its own, and the script puts the figure on the top end |
+| `body`, `head`, `arm_left`, `arm_right`, `horn_left`, `horn_right` | `box`, `body`, `head` | the figure |
+| `glove`, `glove_spring` | `box` | only seen in `attack_glove`, which has the glove's 11 blocks and its times from `JackEntity` |
 | `box_1` | `box` | padlock and front plate. Gone after round 1 |
 | `box_2` | `box` | the steel corners. Gone after round 2: wheels come out below |
 | `wheels` | `box` | only from round 3 |
@@ -1440,5 +1440,3 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 | `stunned` | 2.0 s, loop | Hanging over the front edge, arms down, bells swinging |
 | `strain`, `yanked`, `break`, `hurt`, `death` | as §29 | |
 | `freed`, `happy` | 3.0 s once, 4.0 s loop | Pops up as high as he can and says boo with open arms; bobs |
-
-When it is in, the names in `JackEntity.Attack` and `attackNames` change, and `standIn` goes.

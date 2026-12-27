@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
+import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * The Skipper, The Toy Boat's boss (docs/BOSSES.md §28): a roly-poly that slides whenever the deck tips. Slid into the mast, it is
@@ -58,15 +59,17 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
     private static final int ROCK_BEAT = 14, ANCHOR_LANDS = 8, ANCHOR_COMES_BACK = 14, LOOSE_FOR = 160;
     private static final int[] ROCKS = {2, 2, 3}, BALLS = {3, 4, 4};
     private static final int WAVE_BALLS = 3;
+    private static final String ROCK_THRICE = "rock_thrice";
+    private static final RawAnimation ANIM_SLIDE = RawAnimation.begin().thenLoop("slide");
 
-    /** @param anim whose animations of the stand-in model it borrows */
+    /** @param anim its animations are {@code telegraph_<anim>} and {@code attack_<anim>} */
     enum Attack {
         /** Slams down in front, and swings back to slam down behind. */
-        ROCK("sweep", 18),
+        ROCK("rock", 18),
         /** Throws its anchor, which sticks in the deck and holds it. */
-        ANCHOR("charge", 22),
+        ANCHOR("anchor", 22),
         /** Cannonballs roll across the deck from the high side to the low one. */
-        BALLS("whistle", 24);
+        BALLS("balls", 24);
 
         final String anim;
         final int telegraph;
@@ -123,6 +126,8 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
     /** 0 none, 1 coming, 2 passing under; below 0 when the north side goes down. */
     private static final EntityDataAccessor<Byte> DATA_WAVE = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Vector3f> DATA_MAST_AT = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.VECTOR3);
+    /** It is on its way down the deck. */
+    private static final EntityDataAccessor<Boolean> DATA_SLIDES = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SLOPE = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.FLOAT);
     /** The west end of the deck, halfway across: what the lanes are counted from. */
     private static final EntityDataAccessor<Vector3f> DATA_DECK = SynchedEntityData.defineId(SkipperEntity.class, EntityDataSerializers.VECTOR3);
@@ -312,13 +317,15 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
             clientWave = wave();
         }
         if (!(level() instanceof ServerLevel) || !isAlive()) return;
+        boolean slides = false;
         arena();
         tickWave();
         if (isFreed()) return;
         if (isUp() && getEnemyState() != EnemyState.SPAWNING) {
-            slide();
+            slides = slide();
             tickAnchor();
         }
+        entityData.set(DATA_SLIDES, slides);
         Vec3 at = deck(along, across);
         setPos(at.x, at.y, at.z);
         lockTelegraph(aimYaw(), telegraphLength(), at.y);
@@ -389,7 +396,7 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
             case TELEGRAPH -> {
                 if (ticks < telegraphDuration()) return;
                 setEnemyState(EnemyState.ATTACK);
-                triggerAction("attack_" + attackKind().anim);
+                triggerAction("attack_" + (attackKind() == Attack.ROCK && ROCKS[round() - 1] > 2 ? ROCK_THRICE : attackKind().anim));
             }
             case ATTACK -> {
                 switch (attackKind()) {
@@ -719,17 +726,23 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
         builder.define(DATA_MAST_AT, new Vector3f());
         builder.define(DATA_DECK, new Vector3f());
         builder.define(DATA_SLOPE, 0f);
+        builder.define(DATA_SLIDES, false);
         builder.define(DATA_LANES, 0L);
     }
 
     @Override
+    protected @Nullable RawAnimation stateAnimation(EnemyState state) {
+        return entityData.get(DATA_SLIDES) && isUp() ? ANIM_SLIDE : super.stateAnimation(state);
+    }
+
+    @Override
     protected String attackName() {
-        return "sweep";
+        return "rock";
     }
 
     @Override
     protected List<String> attackNames() {
-        return List.of("sweep", "charge", "whistle");
+        return List.of("rock", ROCK_THRICE, "anchor", "balls");
     }
 
     @Override

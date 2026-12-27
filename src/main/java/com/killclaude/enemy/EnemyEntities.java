@@ -140,20 +140,20 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own("sandbox")
             .says("A crab under a bucket. Nothing hurts it until it lifts that to throw wet sand, or a blast knocks it off.").add();
 
-    // ---- Cold Storage's own, and The Cache's. On other enemies' models until they have their own
+    // ---- Cold Storage's own, and The Cache's
 
     public static final Enemy<DriftEntity> DRIFT = Enemy.of("drift", DriftEntity::new)
-            .size(0.7f, 0.9f, 0.6f).shadow(0.4f).health(DriftEntity.MAX_HP).speed(DriftEntity.MOVE_SPEED).standIn("token")
+            .size(0.7f, 0.9f, 0.6f).shadow(0.4f).health(DriftEntity.MAX_HP).speed(DriftEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.FODDER, Tag.CHARGER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cold_storage")
             .says("Drops on its belly and slides along a line, off a wall once. Hit on its way, it slides into its friends.").add();
 
     public static final Enemy<ColdStartEntity> COLD_START = Enemy.of("cold_start", ColdStartEntity::new)
-            .size(0.9f, 1.7f, 1.4f).shadow(0.6f).health(ColdStartEntity.MAX_HP).speed(ColdStartEntity.MOVE_SPEED).standIn("fork_half")
+            .size(0.9f, 1.7f, 1.4f).shadow(0.6f).health(ColdStartEntity.MAX_HP).speed(ColdStartEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).own("cold_storage")
             .says("Stands frozen in a block of ice until somebody comes near or hits it, then jumps at them. Pushed, the block bowls over the others.").add();
 
     public static final Enemy<EvictorEntity> EVICTOR = Enemy.of("evictor", EvictorEntity::new)
-            .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED).standIn("bucket")
+            .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")
             .says("Picks up what lies about, crates and lost Tokens, and throws it at whoever comes near. Hit, it drops it.").add();
 
@@ -218,22 +218,22 @@ public final class EnemyEntities {
     public static final Enemy<BitBucketEntity> BIT_BUCKET = Enemy.boss("bit_bucket", BitBucketEntity::new, BitBucketEntity.HP_PER_ROUND)
             .size(3.4f, 3.6f, 3.0f).shadow(1.7f).standIn("party_popper").add();
 
-    // The Sandbox's. Both on other bosses' models until they have their own.
+    // The Sandbox's.
     public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)
-            .size(3.0f, 3.4f, 2.4f).shadow(1.4f).standIn("party_popper").add();
+            .size(3.0f, 3.4f, 2.4f).shadow(1.4f).add();
 
     public static final Enemy<SkipperEntity> SKIPPER = Enemy.boss("skipper", SkipperEntity::new, SkipperEntity.HP_PER_ROUND)
-            .size(2.8f, 3.6f, 2.6f).shadow(1.4f).standIn("hall_monitor").add();
+            .size(2.8f, 3.6f, 2.6f).shadow(1.4f).add();
 
     public static final Enemy<BrainFreezeEntity> BRAIN_FREEZE = Enemy.boss("brain_freeze", BrainFreezeEntity::new, BrainFreezeEntity.HP_PER_ROUND)
-            .size(2.4f, 3.6f, 2.6f).shadow(1.2f).standIn("party_popper").add();
+            .size(2.4f, 3.6f, 2.6f).shadow(1.2f).add();
 
     public static final Enemy<JackEntity> JACK = Enemy.boss("jack", JackEntity::new, JackEntity.HP_PER_ROUND)
-            .size(2.8f, 4.4f, 3.4f).shadow(1.4f).standIn("party_popper").add();
+            .size(2.8f, 4.4f, 3.4f).shadow(1.4f).add();
 
     /** The Sandbox's last. */
     public static final Enemy<CastleKingEntity> CASTLE_KING = Enemy.boss("castle_king", CastleKingEntity::new, CastleKingEntity.HP_PER_ROUND)
-            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).standIn("high_striker").add();
+            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
     /** The bosses of The Sandbox's two hidden Hookshot branches, on borrowed models until they have their own. */
     public static final Enemy<SweeperEntity> SWEEPER = Enemy.boss("sweeper", SweeperEntity::new, SweeperEntity.HP_PER_ROUND)
             .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();

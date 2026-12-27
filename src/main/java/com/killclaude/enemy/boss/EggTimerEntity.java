@@ -57,16 +57,16 @@ public class EggTimerEntity extends BossEntity implements FloorMarks {
     private static final int BEAT = 18, FLIGHT = 14, HOP_REST = 45;
     private static final float HOP_RADIUS = 3.2f, BUZZ_RADIUS = 4;
 
-    /** @param anim whose animations of the stand-in model it borrows */
+    /** @param anim its animations are {@code telegraph_<anim>} and {@code attack_<anim>} */
     enum Attack {
         /** A clock hand sweeps round the whole room. Jump it. */
-        HAND("mortar", 22),
+        HAND("hand", 22),
         /** The floor strikes like a clock: every other hour, then the hours between. Step across. */
-        TICK("ring", 22),
+        TICK("tick", 22),
         /** Jumps to where somebody stood. */
-        HOP("ring", 24),
+        HOP("hop", 24),
         /** Rings at whoever stays close. */
-        BUZZ("stomp", 16);
+        BUZZ("buzz", 16);
 
         final String anim;
         final int telegraph;
@@ -590,12 +590,17 @@ public class EggTimerEntity extends BossEntity implements FloorMarks {
 
     @Override
     protected String attackName() {
-        return "stomp";
+        return "hand";
     }
 
     @Override
     protected List<String> attackNames() {
-        return List.of("stomp", "ring", "mortar");
+        return List.of("hand", "tick", "hop", "buzz");
+    }
+
+    @Override
+    protected boolean attackAnimLoops(String attack) {
+        return attack.equals("hand") || attack.equals("tick");
     }
 
     @Override

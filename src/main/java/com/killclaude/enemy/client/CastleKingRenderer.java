@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 /** The King of the Castle, the buckets it turns out its towers with, and the ring of its crown at the height of one's own head. */
 public class CastleKingRenderer extends BossRenderer<CastleKingEntity> {
@@ -26,6 +28,15 @@ public class CastleKingRenderer extends BossRenderer<CastleKingEntity> {
     @Override
     public boolean shouldRender(CastleKingEntity boss, Frustum frustum, double x, double y, double z) {
         return boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z);
+    }
+
+    /** Its crown is out there as a ring until the last of them has gone by. */
+    @Override
+    public void preRender(PoseStack pose, CastleKingEntity boss, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
+            boolean isReRender, float partialTick, int light, int overlay, int colour) {
+        boolean thrown = !boss.bowsOut(partialTick).isEmpty();
+        model.getBone("crown").ifPresent(bone -> bone.setHidden(thrown));
+        super.preRender(pose, boss, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
     }
 
     @Override
