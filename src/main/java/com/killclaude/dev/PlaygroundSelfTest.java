@@ -105,6 +105,8 @@ public final class PlaygroundSelfTest {
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
             Map.entry("tubes", TubeScript::tubes),
+            // The same on every line of the hub's new land.
+            Map.entry("hub_tubes", TubeScript::hub),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
