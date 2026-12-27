@@ -1,0 +1,92 @@
+# Roadmap
+
+The one place that says what is happening. Written 2026-12-27, during playtest one. The coordinator, or the thread that lands
+something, updates it in the same pull request.
+
+## 1. Where we are
+
+james is in **playtest one**: the Plateau and Campus version of layer 1, as merged on 2026-12-25.
+
+**What it told us so far** (james, 2026-12-27)
+
+| Liked | To change |
+|---|---|
+| "Pretty fun so far" | The main areas are "really not good right now": one new map, terrain first |
+| How the branches play and are laid out | How they look: palettes, pillars, small flourishes |
+| The Hookshot branch, and the floor that goes at its end | The Hookshot itself: aim, momentum, a real model, a better crosshair |
+| | A boss of its own for every branch, "three times and you win" |
+| | Items come from chests you pay for in the main area, never from branches |
+| | The starting revolver uses ammo |
+| | No survival worlds: a total conversion with its own menu, hubs and invites |
+
+## 2. Now: the build for playtest two
+
+Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/onboarding/README.md).
+
+| Work | Branch | State on 2026-12-27 |
+|---|---|---|
+| Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
+| Revolver ammo | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
+| Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
+| These docs | `claude/project-thread-q1mixc` | Contains PRs 7, 8 and 9 |
+| Main area: one new map | `claude/project-thread-d92x34` | Shaping the ground |
+| The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
+| Branch bosses and the finale | `claude/project-thread-hpc15u` | Stargazer first |
+| Chests, money, shrines, difficulty | `claude/project-thread-xx-loot` | Started |
+| Hookshot | `claude/project-thread-wt9h55` | Nearly done |
+| Invite lobby | `claude/project-thread-uzigto` | Built on PR 7, writing its docs |
+| Hubs | `claude/project-thread-t4zze3` | **Paused by james** |
+
+**Ready for playtest two when** (Claude's call)
+
+1. A run starts from a button, on the new map, with any three of the six branches, and ends in the finale.
+2. No item or weapon chest is left in a branch. Money comes in, chests in the main area take it.
+3. Difficulty rises as decided (GAME_DESIGN §3).
+4. The Stargazer is in. A branch or finale whose boss isn't finished keeps its old wave fight, so nothing waits for the last model.
+5. The detail pass has been over the whole layer once.
+6. The game tests pass, robot runs finish clean, and someone has looked at screenshots of every space.
+7. The Plateau and the Campus are gone from the menu of buttons, so nobody plays the wrong one.
+
+## 3. Next: after playtest two
+
+james wants larger orchestration and independent development from here. In this order (Claude's call):
+
+1. **Fix what playtest two says.** Always first.
+2. **A second world, and a run that crosses two layers.** Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
+   build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
+3. **The hubs,** when james lifts the pause: one place in two states (STORY §6), built with the same method.
+4. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
+5. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
+   beside 2 to 4.
+
+Waiting for its moment: the Tool Use branch, the shop's stock, the minimap, grenades and weapons beyond the current set, new
+enemy species. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
+
+## 4. What agents may decide alone
+
+| Go ahead, and write it down | Ask james first |
+|---|---|
+| Layouts, palettes, enemies, numbers, names, puzzle and boss design inside the story and the pillars | Changing something marked **Decided** |
+| Fixing what a playtest or a test showed | Merging to `main`, unless they have said to |
+| Replacing your own earlier work | A new required mod, or anything that costs money or publishes something |
+| Picking a default for an **Open** question | Resuming something they paused |
+| Refactoring inside a module you own | Real people, real brands, or anything near the parody rules (GAME_DESIGN §2.9) |
+
+When a choice is cheap to undo, make it and go on. Bring james a short list of real questions, not every fork.
+
+## 5. Waiting for james
+
+| Question | Until then we assume |
+|---|---|
+| Is the **story** right: every world is a request Claude granted, Grok "renovates" it and signs Claude's name? | Yes. All of layer 1 is being built on it |
+| Which world comes second? | **The Sandbox** (desert). It is the furthest from layer 1 in look and terrain, so it tests the method best |
+| Do later runs keep the same story once Claude has been saved? | STORY §2, "Later runs" |
+
+## 6. Open, for a playtest to answer
+
+- How long does a layer take? The targets are guesses.
+- Revive when a room is cleared (now), or only when a branch is?
+- Is Double Jump right as something everyone has from the start? Everything so far assumes it.
+- Dodge roll, as in Gungeon, or stay with position and jumps?
+- Is a slow Mecha Grok dull? (COMBAT §5)
+- The final name, and a legal look at the parody before anything is public.
