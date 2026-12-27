@@ -174,7 +174,7 @@ public final class PlaygroundSelfTest {
             Map.entry("yacht", YachtScript::yacht),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
-            // The Play a run console, a starting pedestal and the way out.
+            // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 
     private static void script() {

@@ -352,8 +352,8 @@ Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and witho
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the weapon rolls, a real click on the
 Reroll Shrine, Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
 
-**Runs only.** `KC_SELFTEST_ONLY='run'` presses the four Play a run buttons, takes the revolver from its
-pedestal and leaves by the button, each time. About a minute.
+**Runs only.** `KC_SELFTEST_ONLY='run'` presses the Play a run buttons, with the revolver picked by *Your class*
+on the same board, and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
