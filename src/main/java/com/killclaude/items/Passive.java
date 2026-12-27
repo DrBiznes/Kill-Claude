@@ -36,6 +36,8 @@ public enum Passive {
     TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2), BuildTag.of(BuildTag.SPEED, BuildTag.AIR)),
     ATTENTION_HEAD("attention_head", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.TANKY, BuildTag.SPEED)),
     BACKPROP("backprop", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
+    /** Opens closed pack slots: {@link PackRules}. */
+    SWAP_SPACE("swap_space", Tier.UNCOMMON, false, Stacking.LINEAR, Set.of()),
     ENSEMBLE("ensemble", Tier.LEGENDARY, false, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.WAND)),
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
@@ -66,6 +68,7 @@ public enum Passive {
             case LAZY_LOADING, RETRY -> player.getInventory().contains(GunKit::isGun);
             case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
             case ENSEMBLE -> Ensemble.useful(player);
+            case SWAP_SPACE -> PackRules.closed(player.getInventory()) > 0;
             default -> true;
         };
     }

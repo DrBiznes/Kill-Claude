@@ -217,6 +217,39 @@ public final class PackGameTests {
         });
     }
 
+    /** The three ammo slots, the closed ones, and Swap Space opening them two at a time. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void swapSpaceOpensSlots(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            ItemStack stick = new ItemStack(Items.STICK, 64), swap = passive(Passive.SWAP_SPACE, 1);
+            for (int copies = 0; copies <= 4; copies++) {
+                inv.clearContent();
+                for (int i = 0; i < copies; i++) inv.add(swap.copy());
+                int open = Math.min(24, 18 + 2 * copies) - (copies > 0 ? 1 : 0);
+                check(helper, PackRules.closed(inv) == Math.max(0, 6 - 2 * copies), copies + " Swap Space leave " + PackRules.closed(inv) + " slots closed");
+                int taken = 0;
+                while (inv.add(stick.copy())) taken++;
+                check(helper, taken == 9 + open, copies + " Swap Space: room for " + taken + " stacks, expected " + (9 + open));
+                for (int i = PackRules.AMMO_FROM; i < 36; i++) check(helper, inv.getItem(i).isEmpty(), "an ammo slot took a stick");
+                for (int i = 0; i < 3; i++) check(helper, inv.add(bullets(64)), "no ammo slot for stack " + i);
+                check(helper, !inv.add(bullets(64)), "a full pack took a fourth stack of ammo");
+            }
+            // Ammo goes on into open slots, and a closed slot gives back what is in it but takes nothing.
+            inv.clearContent();
+            for (int i = 0; i < 4; i++) inv.add(bullets(64));
+            check(helper, inv.getItem(PackRules.AMMO_FROM + 2).getCount() == 64 && inv.getItem(9).getCount() == 64, "ammo does not fill its slots first");
+            int closed = PackRules.CLOSED_FROM;
+            inv.setItem(closed, stick.copy());
+            player.inventoryMenu.clicked(closed, 0, ClickType.PICKUP, player);
+            check(helper, player.inventoryMenu.getCarried().getCount() == 64, "a closed slot keeps what was in it");
+            player.inventoryMenu.clicked(closed, 0, ClickType.PICKUP, player);
+            check(helper, inv.getItem(closed).isEmpty() && player.inventoryMenu.getCarried().getCount() == 64, "a closed slot took something");
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+        });
+    }
+
     /** Each starting set: the weapon first, ammo in the pack. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "pack")
