@@ -48,6 +48,7 @@ public final class SandboxGameTests {
         for (int y = 0; y < 2; y++) helper.getLevel().setBlock(at.above(y), SandModule.SAND.get().defaultBlockState().setValue(SinkSandBlock.PARTS, y == 0 ? 4 : 2), 3);
         ItemEntity thing = new ItemEntity(helper.getLevel(), at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, new ItemStack(Items.BRICK), 0, 0, 0);
         helper.getLevel().addFreshEntity(thing);
+        SinkSandBlock.raise(helper.getLevel(), at, thing);
         helper.runAtTickTime(20, () -> {
             double up = thing.getY() - at.getY();
             thing.discard();

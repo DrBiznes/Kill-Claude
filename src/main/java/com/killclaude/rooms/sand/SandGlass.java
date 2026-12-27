@@ -20,6 +20,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -222,6 +224,15 @@ public final class SandGlass {
         show();
         pour(way > 0);
         if (way != 0) fx(way);
+        if (way > 0) items();
+    }
+
+    /** What lies about comes up too. An item stuck in a block asks no block what to do, so it is done here. */
+    private void items() {
+        AABB all = live.site.world(new AABB(shape.x - 17, shape.low, shape.z - 17, shape.x + 17, shape.high, shape.z + 17));
+        for (ItemEntity item : live.level.getEntitiesOfClass(ItemEntity.class, all)) {
+            if (live.level.getBlockState(item.blockPosition()).getBlock() instanceof SinkSandBlock) SinkSandBlock.raise(live.level, item.blockPosition(), item);
+        }
     }
 
     private void show() {

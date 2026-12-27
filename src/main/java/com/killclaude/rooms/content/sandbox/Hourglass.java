@@ -19,6 +19,7 @@ import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Halls;
 import com.killclaude.rooms.style.Look;
+import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
 import com.killclaude.rooms.style.WoolStand;
 import java.util.ArrayList;
@@ -377,11 +378,18 @@ final class Hourglass {
             s.clear(px, TOP_FULL, pz, px, TOP_FULL + 3, pz);
         }
         Halls.gate(site, s, "cage_" + ID, x, TOP_FULL, z + 17, Direction.SOUTH, true);
-        WoolStand.build(site, s, ID, x - 1, TOP_FULL, z + 21, Direction.NORTH);
-        for (int px = x - 5; px <= x + 5; px++) if (px < x + 2 || px > x + 4) s.set(px, TOP_FULL, z + 24, Blocks.DARK_OAK_FENCE);
-        for (int pz = z + 18; pz <= z + 24; pz++) for (int side : new int[] {-5, 5}) if (s.v.isAir(x + side, TOP_FULL, pz)) s.set(x + side, TOP_FULL, pz, Blocks.DARK_OAK_FENCE);
+        WoolStand.build(site, s, ID, x - 1, TOP_FULL, z + 22, Direction.NORTH);
+        // Under glass: no move gets anybody to a wool before a door opens.
+        for (int px = x - 6; px <= x + 6; px++) for (int pz = z + 14; pz <= z + 25; pz++) for (int y = TOP_FULL - 1; y <= TOP_FULL + 8; y++) {
+            boolean shell = Math.abs(px - x) == 6 || pz == z + 25 || y == TOP_FULL + 8;
+            if (shell && s.v.isAir(px, y, pz) && Math.hypot(px - x, pz - z) > 16.3) s.set(px, y, pz, y == TOP_FULL - 1 || y == TOP_FULL + 8 && (Math.abs(px - x) == 6 || pz == z + 25) ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.GLASS);
+        }
+        s.box(x + 7, TOP_FULL - 1, z + 18, x + 9, TOP_FULL - 1, z + 22, Blocks.DARK_OAK_PLANKS);
+        s.clear(x + 6, TOP_FULL, z + 19, x + 9, TOP_FULL + 3, z + 21);
+        s.box(x + 6, TOP_FULL - 1, z + 19, x + 6, TOP_FULL - 1, z + 21, Blocks.DARK_OAK_PLANKS);
+        site.door("off_" + ID, x + 6, TOP_FULL, z + 19, x + 6, TOP_FULL + 3, z + 21, Onb.DOOR, true);
         // And down again on a line, to the way back to the castle.
-        BlockPos post = new BlockPos(x + 4, TOP_FULL + 1, z + 23);
+        BlockPos post = new BlockPos(x + 9, TOP_FULL + 1, z + 20);
         s.set(post.getX(), TOP_FULL, post.getZ(), Blocks.DARK_OAK_FENCE);
         s.set(post.getX(), TOP_FULL + 1, post.getZ(), Blocks.GOLD_BLOCK);
         s.box(post.getX(), TOP_FULL + 2, post.getZ(), post.getX(), TOP_FULL + 4, post.getZ(), Blocks.DARK_OAK_FENCE);
@@ -402,7 +410,7 @@ final class Hourglass {
             spawns.add(k % 2 == 0 ? ground(at.getX(), at.getY(), at.getZ()) : air(at.getX(), at.getY() + 6, at.getZ()));
         }
         // Waves, until the Egg Timer moves in (docs/dev/BRIEFS.md, brief 11).
-        site.fights.add(new Site.Fight(UPPER, box(x - 11, TOP_FULL, z - 12, x + 11, TOP_FULL + 3, z + 12), List.of("glass_top"), List.of("cage_" + ID), spawns, 20, 3, true, null,
+        site.fights.add(new Site.Fight(UPPER, box(x - 11, TOP_FULL, z - 12, x + 11, TOP_FULL + 3, z + 12), List.of("glass_top"), List.of("cage_" + ID, "off_" + ID), spawns, 20, 3, true, null,
                 live -> HourglassSand.of(live).free()));
         site.mapInsides.add(box(x - 15, WELL - 1, z - 15, x + 20, LOW_FULL + 7, z + 15));
         site.mapInsides.add(box(x - 17, TOP, z - 20, x + 17, CEILING, z + 17));

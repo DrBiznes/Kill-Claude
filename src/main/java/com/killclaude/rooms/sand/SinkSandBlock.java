@@ -95,7 +95,11 @@ public final class SinkSandBlock extends Block {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         boolean mine = entity instanceof Player player ? player.isLocalPlayer() : !level.isClientSide && (entity instanceof LivingEntity || entity instanceof ItemEntity);
-        if (!mine || entity.noPhysics || entity.isPassenger()) return;
+        if (mine && !entity.noPhysics && !entity.isPassenger()) raise(level, pos, entity);
+    }
+
+    /** Puts something that is in the sand at this block on top of it. */
+    public static void raise(Level level, BlockPos pos, Entity entity) {
         BlockPos.MutableBlockPos at = pos.mutable();
         for (int i = 0; i < DEEP && level.getBlockState(at.above()).getBlock() instanceof SinkSandBlock; i++) at.move(0, 1, 0);
         double top = at.getY() + level.getBlockState(at).getValue(PARTS) / 4.0, up = top - entity.getY();

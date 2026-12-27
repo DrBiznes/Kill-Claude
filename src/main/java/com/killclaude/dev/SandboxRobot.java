@@ -172,7 +172,7 @@ final class SandboxRobot {
         act(() -> RunSelfTest.click(live, live.site.wools.get("hourglass")));
         waitTicks(100);
         check(on(run::building) == null, "still in it with the wool taken");
-        put(live, cx + 2.6, 112, cz + 23);
+        put(live, cx + 7.6, 112, cz + 20);
         act(() -> RunSelfTest.click(live, live.site.zips.stream().filter(zip -> zip.from().y > 110).findFirst().orElseThrow().handle()));
         waitTicks(30);
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(cx, 95, cz));
@@ -279,10 +279,10 @@ final class SandboxRobot {
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(57, 84.5, cz));
         waitTicks(8);
         quick("boat_6_wool");
-        walk(live, new Vec3(61, 83, cz), 1, 200);
+        walk(live, new Vec3(62, 83, cz), 1, 200);
         act(() -> RunSelfTest.click(live, live.site.wools.get("toy_boat")));
         waitTicks(100);
-        put(live, 57.6, 83, cz + 5);
+        put(live, 52.6, 83, cz + 5);
         act(() -> RunSelfTest.click(live, live.site.zips.stream().filter(zip -> zip.from().x > 50 && zip.from().y > 80).findFirst().orElseThrow().handle()));
         waitTicks(30);
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(82, 80, cz));
