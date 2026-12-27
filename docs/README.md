@@ -29,6 +29,8 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 | How an agent who isn't Claude works here, and asks for what it needs | [dev/OTHER_AGENTS.md](dev/OTHER_AGENTS.md) |
+| Combat branches and room sets that can be built as a job of their own | [layers/BRANCH_JOBS.md](layers/BRANCH_JOBS.md) |
+| The prompts james gives to agents from elsewhere | [dev/HANDOFF_PROMPTS.md](dev/HANDOFF_PROMPTS.md) |
 | The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
 | The brief of each thread in that round, ready to send | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |

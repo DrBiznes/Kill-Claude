@@ -150,8 +150,8 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | 1 | **Layer 1 revisions, The Sandbox,** and the branches, enemies and items under way, with small playtest builds along the way | This round |
 | 2 | **One big playtest with The Sandbox finished** | james |
 | 3 | What james says about it, worked in | This round's threads |
-| 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
-| | **Combat branches as jobs of their own,** handmade ones and room sets for the generator (james: "i think we could also have gemini work on combat branches unique and procedural system too"). The jobs are listed in `docs/layers/BRANCH_JOBS.md`, which arrives with the design | The same. "Build the combat branch generator" keeps the generator itself |
+| 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt ([HANDOFF_PROMPTS.md](HANDOFF_PROMPTS.md)). Drafts are written | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
+| | **Combat branches as jobs of their own,** handmade ones and room sets for the generator (james: "i think we could also have gemini work on combat branches unique and procedural system too"). The jobs are listed in [BRANCH_JOBS.md](../layers/BRANCH_JOBS.md) | The same. "Build the combat branch generator" keeps the generator itself |
 | 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini builds, the trunk keeper merges |
 
 - **The documents can be written before step 2, but not frozen:** The Sandbox shows how a second layer plugs in, and james's words about it change what the next two should be.
