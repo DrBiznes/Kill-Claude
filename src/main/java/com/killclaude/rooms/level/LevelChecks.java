@@ -35,6 +35,10 @@ public final class LevelChecks {
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         for (Site.ChestSpot c : site.chestSpots) loot(out, site, reach, "chest spot " + c.id(), c.pos());
         for (Site.Secret c : site.secrets) stands(out, site, "secret " + c.id(), c.pos());
+        for (Site.Lid lid : site.lids) {
+            for (BlockPos p : lid.cells()) if (!site.volume.isFull(p.getX(), p.getY(), p.getZ())) out.add("lid " + lid.id() + " has a hole at " + p.toShortString());
+            if (lid.cells().stream().noneMatch(p -> site.volume.isOpen(p.getX(), p.getY() - 1, p.getZ()))) out.add("lid " + lid.id() + " has nothing under it");
+        }
         for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());

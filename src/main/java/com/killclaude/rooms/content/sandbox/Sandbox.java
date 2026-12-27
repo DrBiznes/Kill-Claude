@@ -66,8 +66,8 @@ public final class Sandbox {
             plot("door_west", Kind.BRANCH, -108, CANYON, 26, 9, Direction.EAST, -97, 27, 28),
             plot("door_east", Kind.BRANCH, 114, CANYON, 20, 9, Direction.WEST, 103, 27, 20),
             plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
+            plot("big_chest", Kind.CHEST, 20, BEACH + 4, -61, 5, Direction.SOUTH, 20, 65, -55),
             plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
-            plot("big_chest", Kind.LANDMARK, 10, BEACH + 4, -62, 4, Direction.WEST, 5, 65, -62),
             plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
 
     /** Where a visit can start: at the way in, on the canyon's floor, before the castle's gate, in the dunes. */
@@ -100,12 +100,14 @@ public final class Sandbox {
             Massing.build(s, land);
             Hourglass.build(site, s);
             ToyBoat.build(site, s);
-            Doors.build(site);
             Court.build(site);
-            Finds.services(site);
+            BucketShop.build(site, s);
+            DoorFronts.build(site, s);
+            Places.build(site, s);
         }
         handprint(s, land);
         Finds.build(site, land);
+        if (!bare) Works.build(site, s);
         plants(s, land);
         settle(s);
         Plot entry = plot("entry");
@@ -283,6 +285,11 @@ public final class Sandbox {
     }
 
     private static void cameras(Site site) {
+        for (String id : DoorFronts.SLOTS) {
+            Spot p = Spot.of(id);
+            Vec3 eye = p.mid(23, 8, id.equals("door_north") || id.equals("door_west") ? 9 : -7);
+            site.camera("front_" + id, eye.x, eye.y, eye.z, p.plot().x(), p.feet() + 9, p.plot().z());
+        }
         site.camera("map_above", 0, 285, 120, 0, 50, 6);
         site.camera("map_corner", -215, 215, 235, 0, 50, 0);
         site.camera("arrive", 2, 66, 137, 0, 84, 0);

@@ -26,6 +26,9 @@ public final class SandboxStation extends BasicStation {
                 StationButton.action("canyon", "Walk it", "the canyon", player -> SandboxWalk.enter(player, "canyon")),
                 StationButton.action("castle", "Walk it", "the castle", player -> SandboxWalk.enter(player, "castle")),
                 StationButton.action("dunes", "Walk it", "the dunes", player -> SandboxWalk.enter(player, "dunes")),
+                StationButton.command("loot", "Play it", "with 200 Tokens", "killclaude run trial loot sandbox"),
+                StationButton.command("shop", "Play it", "in the bucket", "killclaude run trial shop sandbox"),
+                StationButton.command("moves", "Play it", "with every move", "killclaude run trial moves sandbox"),
                 // From the door, and straight to the last fight.
                 StationButton.action("hourglass", "The Hourglass", "from its door", player -> play(player, "branch/hourglass")),
                 StationButton.action("hourglass_top", "The Egg Timer", "the boss", player -> play(player, "hourglass")),

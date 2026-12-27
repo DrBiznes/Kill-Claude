@@ -7,7 +7,7 @@ The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the 
 
 **In one sentence:** the canyon is where the sand for the castle came from.
 
-**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. **Play it** from the same board: a whole run there, or straight to the bells. The layer itself is `SandboxLayer`, the four lift doors are `Doors`, the monument, the bells and the last fight are `Court`. A run from the hub gets here after The Terraces.
+**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for what isn't built yet in `Massing`. Doors, shop, food, shrines and Claude's works: [PLACES.md](PLACES.md). **Play it** from the same board: a whole run there, or straight to the bells. The layer itself is `SandboxLayer`, the monument, the bells and the last fight are `Court`. A run from the hub gets here after The Terraces.
 
 **The two buildings on the map are playable:** [BRANCHES.md](BRANCHES.md), from the same board.
 
@@ -59,7 +59,7 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 - **From the middle to the frame** is 146 blocks, about 26 seconds at a sprint. From the entry to the castle, 18.
 - **Six secrets,** two for each move (ROOMS §2d), in `Finds.SECRETS`. *Leap:* two needles of rock in the canyon, 18 from the rim, one seen from the bridge. *Wall Kick:* two cracks in the canyon's wall, up to a room 14 above its floor. Its barred
   window shows the chest from below. *Slam:* a lid of red sandstone beside the bridge's south end, another in the north dunes, each over a cellar with a ladder out. The game test `sandboxSecretsTakeAMove` checks that speed alone gets into none of them and
-  that each has a way back. **To come:** the lids don't break yet, and the spots move to `Site.secret` once the new chests are in the combined build.
+  that each has a way back. A Slam breaks a lid for the rest of the run (PLACES §4).
 - **What each wool does:** the first turns the gray tower back to sand and raises a flag in its colour. The second tips the bucket further, so the river below runs twice as wide, raises a flag, and lowers the bell in the castle's hall.
 
 ## 3. The castle comes down
@@ -88,7 +88,7 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 
 - 9 and 10 may find better ideas, as long as one sentence says what is new. **Taken:** see ROOMS §2c, the Firework Shed's kegs, and this table.
 - **Later, by 18.** Tall spot: **The Windmill,** climbing its turning sails. Wide spot: **The Buried Pyramid,** a small dungeon of locks and keys, dug free. One moves and one thinks, where the first two fight.
-- **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is. A shut one has a plank across. There is room for 10 around each.
+- **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is (built, [PLACES.md](PLACES.md) §1). A shut one has a plank across. There is room for 10 around each.
 - A combat branch from a themed set can take any door without changing the map.
 
 ## 5. Things to push, tip and ride
@@ -109,7 +109,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 | Claude is still building | Grok was here |
 |---|---|
 | Scaffolding on the south-east tower | The south-west tower, in flat gray, with cold lamps. *"Replaced sand with concrete. Lasts longer. — Claude"* |
-| A second castle, pegged out with string: *"even bigger"* | Five copies of the same small sandcastle in a row |
+| A second castle, pegged out with string: *"even bigger"* | Four copies of the same small sandcastle in a row |
 | A giant sand turtle without a head: *"head tomorrow"* | A door in a dune that opens on sand |
 | A bridge that is half across the canyon, with its sticks beside it | *"NO DIGING"* |
 
@@ -134,8 +134,8 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
 2. **Done:** it follows The Terraces in every run (`Layers.ROUTE`). Take it out of that list to end runs after layer 1 again.
-3. **On loan until its own come:** the branches Containment and Load Test, the final boss (The Tutorial), its songs. `SandboxLayer` says what to take out.
-4. **Missing:** the shops in the bucket, enemies of its own, the hourglass and the boat as branches (they are scenery), an ambush after the first wool, breaking lids (their two secrets hold no chest), what the entry says.
+3. **In it:** The Hourglass, The Toy Boat, High Noon, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`). The Toy Chest is playable from the playground only, until it is finished.
+4. **Missing:** a boss for High Noon, an ambush after the first wool, what the entry says.
 5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
 6. **Not begun:** noon. The run dimension has one early morning. `client/RunSky` can draw another sky and brighten the light where the player's position is on this map (`renderSky` and `adjustLightmapColors`), with `ViewportEvent.ComputeFogColor` for the haze.
    Then canyon walls with overhangs and running sand, more plants, and the dunes once james has ridden the yacht.
