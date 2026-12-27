@@ -81,7 +81,7 @@ lake with the second wool would have made the third branch impossible. No single
 ## 3. Files
 
 - **One writer per file.** A builder's code is in its own classes. It hooks into someone else's level through one line, such as `StargazerArena.build(site, s)`.
-- **Shared lists take additions only:** `Levels`, `Wings`. Add your lines as one block. Don't sort or reformat.
+- **Shared lists take additions only:** `Wings`, `EnemyEntities`, `Levels`. Add your lines as one block. Don't sort or reformat.
 - **The playground has no shared list.** Write a board class of your own in your own package ([PLAYGROUND.md](PLAYGROUND.md), "Adding a button or a board").
 - To change a file someone else is working in, ask them for the change.
 - `RoomBlocks` is only for blocks every layer uses, `KcIds` only for ids several modules need. A feature's own blocks and ids stay with it.
@@ -95,7 +95,8 @@ lake with the second wool would have made the third branch impossible. No single
 2. **Something levels can place** adds one record and a shorthand to `Site`, one-line calls in `LiveSite` and one line in `LevelChecks`. Its logic lives in its own package.
 3. **A `Site` is shared by every run.** Nothing that changes during a run goes on it. Block changes go through `LiveSite.set`, which puts them back.
 4. **Entities a run spawns** carry `Site.RUN_TAG`, are `noSave`, and survive their chunk unloading.
-5. **Repeating level code** (`live.after` loops) checks `live.playersHere()` first. Reading a block on a map nobody is on loads its chunks.
+5. **An enemy, a boss or a branch** is one entry: `enemy/EnemyEntities` or `layout/Wings`. Renderers, fights, commands and the playground's boards read the list.
+6. **Repeating level code** (`live.after` loops) checks `live.playersHere()` first. Reading a block on a map nobody is on loads its chunks.
 
 ### 3a. Made for the director
 

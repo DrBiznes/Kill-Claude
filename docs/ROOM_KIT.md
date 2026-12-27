@@ -299,7 +299,7 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
 
 - They stand on their own plot, never seen from outside. `Halls.lobby` is the arrival with the way back, `Halls.woolRoom` the end.
 - A window is glass in front of a lit scene.
-- **To add one:** write its class in `rooms/content/<layer>`, register it in `Levels` and `Wings`, add its lang keys, give it cameras, then run §9.
+- **To add one:** write its class in `rooms/content/<layer>`, give it one entry in `layout/Wings` (its level, boss, wool, colour and the sentence for the director), add its text in `src/main/lang/en_us/layers/<layer>/`, give it cameras, then run §9.
 
 **The minimap:** set `site.mapInside = true`, or it shows your roof. A big building or a cave in an open level gets a box in `site.mapInsides` ([HUD_AND_UI.md](HUD_AND_UI.md) §3).
 
