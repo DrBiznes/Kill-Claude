@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Source;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
@@ -79,6 +80,9 @@ public final class Site {
 
     /** What a supply spot holds: ammo and healing for each player, or a few Tokens for everyone. */
     public enum SupplyKind { SUPPLY, MONEY }
+
+    /** One thing for sale: what kind of thing is the level's choice, which one is up to the seed. */
+    public record Goods(String id, BlockPos pos, LootRolls.Kind kind) {}
 
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
@@ -191,6 +195,7 @@ public final class Site {
     public final List<ChestSpot> chestSpots = new ArrayList<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
+    public final List<Goods> goods = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -306,6 +311,11 @@ public final class Site {
 
     public Site supply(String id, int x, int y, int z, Direction facing, SupplyKind kind) {
         supplies.add(new Supply(id, new BlockPos(x, y, z), facing, kind));
+        return this;
+    }
+
+    public Site goods(String id, int x, int y, int z, LootRolls.Kind kind) {
+        goods.add(new Goods(id, new BlockPos(x, y, z), kind));
         return this;
     }
 

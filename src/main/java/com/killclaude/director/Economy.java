@@ -16,6 +16,9 @@ public final class Economy {
     /** This many small chests always stand at the open spots nearest the combat shrine. */
     public static final int STARTERS = 3;
 
+    // The shop: you see what you get, so one thing costs about what a small or large chest does.
+    public static final int SHOP_WEAPON = 20, SHOP_ITEM = 15, SHOP_OTHER = 10;
+
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 16;
 

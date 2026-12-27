@@ -37,12 +37,12 @@ The landmark, and the backdrop of the finale. It answers every question, so it w
 | `mountain_shrine` | The shrine in front of the mountain, one to twelve, with its curled horn |
 | `reroll_shrine` | A small round pavilion |
 | `big_chest` | A plinth on paving |
-| `shop` | Finished building, no trade yet. The sign says *Opening hours: after the renovation* |
+| `shop` | Sells a passive, a weapon and an accessory for Tokens ([../../LOOT.md](../../LOOT.md)) |
 | `keeper_walk` | A ring in the paving, flush, and a bench east of it |
 | `gust_west`, `gust_east` | **Chairlifts** instead of launch pads |
 
-**The shop, for whoever writes the trade.** Goods stand in the empty blocks (56, 58, 8), (56, 58, 12) and (56, 58, 16), over chiseled
-sandstone; `Grounds.SHOP_DISPLAYS` has them. The counter is at x 59, z 9 to 15, front to the west. The sign on it at (58, 57, 12) goes when it opens.
+**The shop.** Goods float in the empty blocks (56, 58, 8), (56, 58, 12) and (56, 58, 16), over chiseled
+sandstone; `Grounds.SHOP_DISPLAYS` has them. The counter is at x 59, z 9 to 15, front to the west. The sign on it is at (58, 57, 12).
 
 **Why chairlifts.** The way up is 70 blocks long. The game sends a player at most 3.9 blocks a tick of push, which carries 43. A zip line
 goes both ways, can't miss, and shows from the shore that there is something up there.
