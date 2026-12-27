@@ -286,7 +286,8 @@ public final class PlaygroundSelfTest {
         swing(List.of(first), 14);
         then(1, player -> holdBack = true);
         then(25, player -> {});
-        then(1, player -> check("hookshot: holding back after letting go brakes", player.getZ() > first.z && player.getZ() < first.z + 7, "z " + player.getZ() + ", anchor " + first.z));
+        // 6.7 blocks as a rule, about 0.4 more when the key lands a tick late, 12 without the brake.
+        then(1, player -> check("hookshot: holding back after letting go brakes", player.getZ() > first.z && player.getZ() < first.z + 9, "z " + player.getZ() + ", anchor " + first.z));
         then(1, player -> holdBack = false);
 
         // The whole range without touching the ground.
