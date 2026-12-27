@@ -4,17 +4,21 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
-import com.killclaude.director.LootRolls.Source;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.Site.SupplyKind;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Halls;
+import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
+import com.killclaude.rooms.style.Props;
+import com.killclaude.rooms.style.Space;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Line of Sight, the idea wing (FIRST_PLAYABLE §3): find the Hookshot, cross one gap with it, swing from
- * anchor to anchor, hook a platform that moves, then free the Stargazer on a floor that falls away and leave by the ceiling.
+ * anchor to anchor, hook a platform that moves, then free the Stargazer on a floor that falls away and leave by the ceiling. It
+ * looks like an observatory cut into a cliff (STORY §5e): the lesson was looking up.
  */
 public final class LineOfSight {
     private LineOfSight() {}
@@ -35,6 +40,7 @@ public final class LineOfSight {
     public static Site build() {
         Site site = new Site("line_of_sight", new BlockPos(1024, 112, 1152), 0x51647L);
         Sculpt s = site.sculpt;
+        s.look = Looks.OBSERVATORY;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.line_of_sight");
         gap(site, s);
         swing(site, s);
@@ -50,18 +56,18 @@ public final class LineOfSight {
         Halls.gate(site, s, "hook_out", 0, 1, 14, Direction.SOUTH, true);
         Halls.gate(site, s, "exam_in", 0, 9, 184, Direction.SOUTH, false);
         Halls.gate(site, s, "exam_out", 0, 23, 240, Direction.SOUTH, true);
-        for (int[] d : new int[][] {{62, 1}, {123, 9}}) Onb.doorFrame(s, -2, d[1], d[0], Direction.SOUTH, 5, 4, 1);
+        for (int[] m : new int[][] {{1, 18, 0}, {1, 58, 1}, {1, 68, 0}, {9, 118, 1}, {9, 128, 0}, {9, 178, 1}}) Halls.mouth(s, 0, m[0], m[1], m[2] == 0 ? Direction.SOUTH : Direction.NORTH);
         pedestal(site, s);
-        site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("gap", -8, 6, 21, 2, 4, 50).camera("swing", 11, 8, 72, -3, 9, 100).camera("moving", -13, 14, 131, 3, 11, 158)
+        site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("gap", -3, 6, 20, 1, 3, 50).camera("swing", 11, 8, 72, -3, 9, 100).camera("moving", -13, 14, 131, 3, 11, 158)
                 .camera("exam", -15, 17, 199, 5, 12, 222).camera("exam_up", 3, 11, 193, 0, 25, 224).camera("door", 0, 3, 64, 0, 5, 100).camera("wool", 6, 27, 248, -2, 24, 258);
         return site;
     }
 
     /** The Hookshot on a stand before the first door. Taking it gives everyone one, and opens the door. */
     private static void pedestal(Site site, Sculpt s) {
-        s.fill(Sdf.cylinder(-3.5, 6.5, 1.8, 0, 0), Onb.PANEL);
-        s.set(-4, 0, 6, Onb.LIGHT);
-        s.set(-4, 1, 6, Blocks.QUARTZ_PILLAR);
+        s.fill(Sdf.cylinder(-3.5, 6.5, 1.8, 0, 0), s.look.dark);
+        s.set(-4, 0, 6, s.look.light);
+        s.set(-4, 1, 6, s.look.stand);
         s.set(-4, 2, 6, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.NORTH).setValue(
                 net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
         site.labels.put("hook", new Vec3(-3.5, 4.1, 6.5));
@@ -85,31 +91,34 @@ public final class LineOfSight {
 
     private static void gap(Site site, Sculpt s) {
         s.depth = 0.12f;
-        Sdf hall = Sdf.slabRound(-13, -24, 18, 13, 16, 58, 4);
-        Halls.hall(s, hall, 1, Halls.STRAIGHT);
-        Halls.pool(s, hall, -24);
+        Sdf hall = Sdf.slabRound(-13, -24, 18, 13, 20, 58, 2);
+        Space.build(s, hall, Space.barrel(-13, 13, 12, 8.5, true), 1, Space.Bays.STRAIGHT);
+        Props.cloud(s, hall, -24);
         Halls.platform(s, hall, Sdf.box(-20, 0, 16, 20, 0, 28), 1);
         Halls.platform(s, hall, Sdf.box(-20, 0, 46, 20, 0, 60), 1);
-        Halls.platform(s, hall, Sdf.slabRound(7, 0, 34, 20, 0, 40, 2), 1);
+        // Three lower than both sides: you can jump down to it, but only the Hookshot gets you on.
+        Halls.platform(s, hall, Sdf.slabRound(7, -3, 34, 20, -3, 40, 2), -2);
         Halls.anchor(s, 0, 7, 49);
         Halls.anchor(s, 0, 7, 25);
         Halls.anchor(s, 10, 6, 37);
         site.hook("gap", Site.mid(0, 1, 28), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
         site.hook("gap_back", Site.mid(0, 1, 46), new BlockPos(0, 1, 27), new BlockPos(0, 7, 25));
-        site.hook("gap_side", Site.mid(3, 1, 27), new BlockPos(10, 1, 36), new BlockPos(10, 6, 37));
-        site.hook("gap_side_on", Site.mid(8, 1, 38), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
-        site.chest("gap", 12, 1, 37, Direction.WEST, Source.CHEST, 1, null);
+        site.hook("gap_side", Site.mid(3, 1, 27), new BlockPos(10, -2, 36), new BlockPos(10, 6, 37));
+        site.hook("gap_side_on", Site.mid(8, -2, 38), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
+        site.supply("gap", 12, -2, 37, Direction.WEST, SupplyKind.MONEY);
         s.sign(4, 1, 24, Direction.NORTH, "killclaude.sign.hook_gap", 4);
-        for (int[] p : new int[][] {{-8, 32}, {-15, 43}}) Halls.pipe(s, new Vec3(-15, p[0], p[1]), new Vec3(15, p[0], p[1] + 4), 1.4);
-        Onb.observationWindow(s, -14, 5, 38, Direction.EAST);
+        Props.telescope(s, -9, 1, 22, Direction.SOUTH);
+        Props.renovation(s, -12, 1, 57, Direction.NORTH, "killclaude.sign.order_sight");
+        Props.telescope(s, 9, 1, 54, Direction.EAST);
+        Props.bench(s, 8, 1, 20, Direction.SOUTH, 3);
         site.pits.add(box(-20, -30, 14, 20, -4, 62));
     }
 
     private static void swing(Site site, Sculpt s) {
         s.depth = 0.3f;
-        Sdf hall = Sdf.slabRound(-16, -24, 68, 16, 25, 118, 5);
-        Halls.hall(s, hall, 1, Halls.STRAIGHT);
-        Halls.pool(s, hall, -24);
+        Sdf hall = Sdf.slabRound(-16, -24, 68, 16, 29, 118, 2);
+        Space.build(s, hall, Space.barrel(-16, 16, 20, 9.5, true), 1, Space.Bays.STRAIGHT);
+        Props.cloud(s, hall, -24);
         Halls.platform(s, hall, Sdf.box(-20, 0, 66, 20, 0, 77), 1);
         Halls.platform(s, hall, Sdf.box(-20, 8, 106, 20, 8, 120), 9);
         Halls.platform(s, hall, Sdf.slabRound(-20, 4, 92, -7, 4, 102, 2), 5);
@@ -120,40 +129,41 @@ public final class LineOfSight {
         site.hook("swing", Site.mid(0, 1, 77), new BlockPos(0, 9, 108), new BlockPos(-4, 11, 87), new BlockPos(7, 14, 97), new BlockPos(0, 16, 109));
         site.hook("island", Site.mid(-5, 1, 76), new BlockPos(-10, 5, 94), new BlockPos(-11, 11, 95));
         site.hook("island_on", Site.mid(-8, 5, 97), new BlockPos(0, 9, 108), new BlockPos(0, 16, 109));
-        site.chest("swing", -14, 5, 96, Direction.EAST, Source.CHEST, 1, null);
+        site.supply("swing", -14, 5, 96, Direction.EAST, SupplyKind.MONEY);
         s.sign(4, 1, 73, Direction.NORTH, "killclaude.sign.hook_swing", 4);
         MovingParts.column(s, 12, 86, -24, -3);
         MovingParts.column(s, -13, 104, -24, 7);
-        for (int[] p : new int[][] {{-9, 84}, {20, 100}}) Halls.pipe(s, new Vec3(-18, p[0], p[1]), new Vec3(18, p[0], p[1] + 4), 1.5);
+        Props.telescope(s, -10, 1, 72, Direction.SOUTH);
+        Props.armillary(s, 10.5, 13.5, 114.5, 3);
+        s.fill(Sdf.cone(10.5, 114.5, 1.6, 0.8, 9, 10), Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD));
         site.pits.add(box(-22, -30, 64, 22, -3, 122));
         Onb.drips(s, -14, 1, 70, 14, 24, 116, 0.015);
     }
 
     private static void moving(Site site, Sculpt s) {
         s.depth = 0.48f;
-        Sdf hall = Sdf.slabRound(-19, -18, 128, 19, 28, 178, 5);
-        Halls.hall(s, hall, 9, Halls.STRAIGHT);
-        Halls.pool(s, hall, -18);
+        Sdf hall = Sdf.slabRound(-19, -18, 128, 19, 31, 178, 2);
+        Space.build(s, hall, Space.barrel(-19, 19, 21, 10.5, true), 9, Space.Bays.STRAIGHT);
+        Props.cloud(s, hall, -18);
         Halls.platform(s, hall, Sdf.box(-24, 8, 126, 24, 8, 137), 9);
         Halls.platform(s, hall, Sdf.box(-24, 8, 163, 24, 8, 180), 9);
         // A deck with a mast: the anchor on it goes where the deck goes.
         int x0 = -12, z0 = 148;
         for (int x = x0; x <= x0 + 4; x++) for (int z = z0; z <= z0 + 4; z++) {
-            s.set(x, 8, z, x == x0 || x == x0 + 4 || z == z0 || z == z0 + 4 ? Blocks.GRAY_CONCRETE.defaultBlockState() : Onb.DECK.at(x, 8, z, s.seed, s.depth));
+            s.set(x, 8, z, x == x0 || x == x0 + 4 || z == z0 || z == z0 + 4 ? s.look.deckRim.at(x, 8, z, s.seed, s.depth) : s.look.deck.at(x, 8, z, s.seed, s.depth));
         }
-        for (int y = 9; y <= 13; y++) s.set(x0 + 2, y, z0 + 2, y == 12 ? Onb.LIGHT : Blocks.QUARTZ_PILLAR.defaultBlockState());
+        for (int y = 9; y <= 13; y++) s.set(x0 + 2, y, z0 + 2, y == 12 ? s.look.light : s.look.shaft);
         s.set(x0 + 2, 14, z0 + 2, Halls.anchorBlock());
         site.body(new Site.Body("mast", new BlockPos(x0, 8, z0), new BlockPos(x0 + 4, 14, z0 + 4), 100,
                 KinematicMover.shuttle(new Vec3(0.2, 0, 0), new Vec3(19.8, 0, 0), 2.6, 1.6), null, null));
         Halls.anchor(s, 0, 16, 167);
         site.hook("mast", Site.mid(-4, 9, 137), new BlockPos(-10, 9, 148), new BlockPos(-10, 14, 150));
         site.hook("mast_on", Site.mid(-8, 9, 152), new BlockPos(0, 9, 166), new BlockPos(0, 16, 167));
-        site.chest("moving", 15, 9, 170, Direction.WEST, Source.CHEST, 1, null);
+        site.supply("moving", 15, 9, 170, Direction.WEST, SupplyKind.MONEY);
         s.sign(4, 9, 133, Direction.NORTH, "killclaude.sign.hook_moving", 4);
         site.fights.add(new Site.Fight("moving", box(-17, 9, 164, 17, 13, 176), List.of(), List.of(), List.of(ground(-11, 9, 172), ground(10, 9, 174), air(-9, 17, 152), air(10, 18, 156)), 9, 2,
                 false, null, null));
-        for (int[] p : new int[][] {{-3, 142}, {-9, 157}}) Halls.pipe(s, new Vec3(-21, p[0], p[1]), new Vec3(21, p[0], p[1] + 3), 1.6);
-        Onb.observationWindow(s, 20, 13, 150, Direction.WEST);
+        Props.telescope(s, 12, 9, 132, Direction.EAST);
         Onb.planter(s, -16, 9, 131, -13, 134);
         site.pits.add(box(-24, -24, 124, 24, 4, 182));
     }
@@ -161,12 +171,12 @@ public final class LineOfSight {
     private static void exam(Site site, Sculpt s) {
         s.depth = 0.65f;
         Sdf hall = Sdf.cylinder(0.5, 212.5, 22, -14, 38);
-        Halls.hall(s, hall, 9, Halls.round(0.5, 212.5, 16));
-        Halls.pool(s, hall, -14);
+        Space.build(s, hall, Space.dome(0.5, 212.5, 22, 28, 10.5), 9, Space.Bays.round(0.5, 212.5, 16));
+        Props.cloud(s, hall, -14);
         Halls.platform(s, hall, Sdf.box(-24, 8, 188, 24, 8, 197), 9);
         Halls.platform(s, hall, Sdf.box(-24, 22, 226, 24, 22, 238), 23);
         StargazerArena.build(site, s);
-        site.chest("exam", 9, 23, 230, Direction.WEST, Source.CHEST, 2, "exam");
+        site.supply("exam", 9, 23, 230, Direction.WEST);
         s.sign(4, 9, 190, Direction.NORTH, "killclaude.sign.hook_exam", 4);
         site.pits.add(box(-24, -20, 186, 24, 3, 238));
     }

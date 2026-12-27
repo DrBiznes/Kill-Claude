@@ -63,6 +63,9 @@ public final class LiveSite {
     private final Set<BlockPos> touched = new HashSet<>();
     private final Set<String> cleared = new HashSet<>();
     private final Map<String, Encounter> battles = new HashMap<>();
+    /** The fights those battles belong to, authored or not. */
+    private final Map<String, Site.Fight> running = new HashMap<>();
+    private final SiteLoot loot;
     private final Map<String, ServerBossEvent> bars = new HashMap<>();
     private final Map<BlockPos, Site.Chest> chests = new HashMap<>();
     private final Set<String> opened = new HashSet<>();
@@ -98,6 +101,7 @@ public final class LiveSite {
         this.run = run;
         this.level = level;
         this.owner = "site/" + site.id;
+        this.loot = new SiteLoot(this);
     }
 
     // ---- What authored code can do --------------------------------------------------------------
@@ -193,9 +197,10 @@ public final class LiveSite {
         return memory;
     }
 
-    /** A wave fight outside the authored list: the final exam. */
+    /** A wave fight outside the authored list: the final exam, a combat shrine. */
     public void fight(Site.Fight fight, Encounter battle, Component title) {
         battles.put(fight.id(), battle);
+        running.put(fight.id(), fight);
         ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.WHITE,
                 battle.title() == null ? BossEvent.BossBarOverlay.PROGRESS : BossEvent.BossBarOverlay.NOTCHED_6);
         bars.put(fight.id(), bar);
@@ -208,7 +213,12 @@ public final class LiveSite {
         for (Site.Fight fight : site.fights) if (fight.id().equals(fightId)) begin(fight, playersHere());
     }
 
-    private void begin(Site.Fight fight, List<ServerPlayer> here) {
+    /** Counts an authored fight as won before it began. */
+    public void skip(String fightId) {
+        cleared.add(fightId);
+    }
+
+    void begin(Site.Fight fight, List<ServerPlayer> here) {
         Site.Boss boss = site.bosses.get(fight.id());
         if (boss != null) {
             BossBattle battle = new BossBattle(this, boss, fight.spawns(), here.size(), run.seed() ^ fight.id().hashCode());
@@ -216,8 +226,12 @@ public final class LiveSite {
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.pressure(), run.seed() ^ fight.id().hashCode()),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), run.seed() ^ fight.id().hashCode()),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
+    }
+
+    public SiteLoot loot() {
+        return loot;
     }
 
     public boolean isCleared(String fight) {
@@ -248,12 +262,16 @@ public final class LiveSite {
             }
         }
         for (var wool : site.wools.entrySet()) if (offered.contains(wool.getKey())) set(wool.getValue(), run.woolBlock(wool.getKey()));
+        loot.setup();
         if (site.onSetup != null) site.onSetup.accept(this);
     }
 
     public void label(String id, Component text, int color) {
         Vec3 at = site.labels.get(id);
-        if (at == null) return;
+        if (at != null) label(id, text, color, at);
+    }
+
+    public void label(String id, Component text, int color, Vec3 at) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:text_display");
         tag.putString("text", Component.Serializer.toJson(text.copy().withStyle(s -> s.withColor(color).withBold(true)), level.registryAccess()));
@@ -410,6 +428,7 @@ public final class LiveSite {
     public void end() {
         battles.values().forEach(Encounter::end);
         battles.clear();
+        running.clear();
         bars.values().forEach(ServerBossEvent::removeAllPlayers);
         bars.clear();
         for (Ride ride : rides.values()) {
@@ -462,7 +481,8 @@ public final class LiveSite {
     }
 
     private void tickBattles(List<ServerPlayer> here) {
-        for (Site.Fight fight : site.fights) {
+        for (Site.Fight fight : List.copyOf(running.values())) {
+            if (fight.id().equals(Run.EXAM)) continue;
             Encounter battle = battles.get(fight.id());
             if (battle == null) continue;
             List<ServerPlayer> fighters = here.stream().filter(p -> !p.isSpectator()).toList();
@@ -472,6 +492,7 @@ public final class LiveSite {
         Encounter exam = battles.get(Run.EXAM);
         if (exam != null && tickBattle(Run.EXAM, exam, here.stream().filter(p -> !p.isSpectator()).toList(), here)) {
             battles.remove(Run.EXAM);
+            running.remove(Run.EXAM);
             bars.remove(Run.EXAM).removeAllPlayers();
             run.examWon(this);
         }
@@ -519,6 +540,7 @@ public final class LiveSite {
 
     private void finish(Site.Fight fight, List<ServerPlayer> here) {
         battles.remove(fight.id());
+        running.remove(fight.id());
         ServerBossEvent bar = bars.remove(fight.id());
         if (bar != null) bar.removeAllPlayers();
         cleared.add(fight.id());
@@ -729,6 +751,7 @@ public final class LiveSite {
             fillChest(player, chest);
             return false;
         }
+        if (loot.use(player, local)) return true;
         for (var wool : site.wools.entrySet()) {
             if (wool.getValue().equals(local)) return run.takeWool(this, wool.getKey(), player);
         }

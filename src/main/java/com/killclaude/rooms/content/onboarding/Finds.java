@@ -1,0 +1,59 @@
+package com.killclaude.rooms.content.onboarding;
+
+import static com.killclaude.rooms.level.Site.air;
+import static com.killclaude.rooms.level.Site.ground;
+
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Onb;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.Direction;
+
+/** Spots for chests and shrines on the ground of a main area (docs/LOOT.md). Placed last, on the land as it turned out. */
+final class Finds {
+    private Finds() {}
+
+    /** A chest spot on the highest ground at or a little below {@code feet}. */
+    static void chest(Site site, Sculpt s, String id, int x, int z, int feet, Direction facing, Site.Reach reach) {
+        int y = s.top(x, z, feet + 4, feet - 8) + 1;
+        s.clear(x, y, z, x, y + 2, z);
+        site.lootChest(id, x, y, z, facing, reach);
+    }
+
+    /** A combat shrine on a round of paving, with its enemies coming from a ring {@code radius} out. */
+    static void combat(Site site, Sculpt s, String id, int x, int z, int feet, int radius, Direction facing) {
+        List<Site.Spawn> spawns = new ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            double a = i / 9.0 * Math.PI * 2 + 0.3;
+            int sx = (int) Math.round(x + Math.cos(a) * radius), sz = (int) Math.round(z + Math.sin(a) * radius), top = s.top(sx, sz, feet + 4, feet - 8);
+            if (top == Integer.MIN_VALUE) continue;
+            s.clear(sx, top + 1, sz, sx, top + 3, sz);
+            if (i % 3 != 2) {
+                spawns.add(ground(sx, top + 1, sz));
+                continue;
+            }
+            int y = top + 5;
+            while (!s.v.isOpen(sx, y, sz) || !s.v.isOpen(sx, y + 1, sz)) y++;
+            spawns.add(air(sx, y, sz));
+        }
+        paved(s, x, z, feet);
+        site.combatShrine(id, x, feet, z, facing, spawns);
+    }
+
+    static void mountain(Site site, Sculpt s, String id, int x, int z, int feet, Direction facing) {
+        paved(s, x, z, feet);
+        site.mountainShrine(id, x, feet, z, facing);
+    }
+
+    private static void paved(Sculpt s, int x, int z, int feet) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (dx * dx + dz * dz > 10) continue;
+                s.clear(x + dx, feet, z + dz, x + dx, feet + 3, z + dz);
+                if (dx * dx + dz * dz > 5) s.box(x + dx, feet - 1, z + dz, x + dx, feet - 1, z + dz, Onb.METAL);
+                else s.box(x + dx, feet - 1, z + dz, x + dx, feet - 1, z + dz, Onb.PATH);
+            }
+        }
+    }
+}

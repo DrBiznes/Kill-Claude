@@ -46,10 +46,10 @@ public class HallMonitorEntity extends BossEntity {
     private static final float SWEEP_HALF_ANGLE = 80;
     private static final int SWEEP_CONTACT = 3, WHISTLE_CONTACT = 2;
     private static final int SKID_TICKS = 20, STUN_TICKS = 140, ROUND_PAUSE = 60;
-    /** Centre to centre, when it runs into a post. */
-    private static final double POST_STOP = 2.6;
+    /** Centre to centre, when it runs into a post: half the post and its gate, held 2.1 out. */
+    private static final double POST_STOP = 3.1;
     /** How far off a post's middle it can pass and still hit it. */
-    private static final double POST_CATCH = 2.1;
+    private static final double POST_CATCH = 1.9;
     private static final double[] WALK = {0.16, 0.2, 0.24};
 
     enum Attack { CHARGE, AGAIN, SWEEP, WHISTLE }
@@ -86,8 +86,10 @@ public class HallMonitorEntity extends BossEntity {
         super(type, level);
     }
 
+    /** @param arena with every post standing */
     public void setArena(Arena arena) {
         this.arena = arena;
+        for (int i = 0; i < arena.posts().size(); i++) this.up.add(i);
     }
 
     /** Spawned without a room, it has a circle round it and no posts: then the edge stops it as a post would. */
@@ -254,7 +256,7 @@ public class HallMonitorEntity extends BossEntity {
         for (int i : this.up) {
             Vec3 post = arena().posts().get(i).subtract(position()).multiply(1, 0, 1);
             double near = post.length();
-            if (near > 3.6 || near < 0.01 || post.dot(dir) <= 0) continue;
+            if (near > POST_STOP + 0.7 || near < 0.01 || post.dot(dir) <= 0) continue;
             Vec3 away = post.scale(-1 / near);
             Vec3 round = new Vec3(-away.z, 0, away.x);
             if (round.dot(dir) < 0) round = round.scale(-1);

@@ -44,7 +44,7 @@ final class StargazerArena {
             for (int z = LEDGE + 1; z <= 233; z++) {
                 double r = Math.hypot(x, z - CZ);
                 // Seams of a darker block show where it will come apart.
-                if (r <= RINGS[0]) s.set(x, FLOOR - 1, z, seam(r) ? Blocks.GRAY_CONCRETE.defaultBlockState() : Onb.FLOOR.at(x, FLOOR - 1, z, s.seed, s.depth));
+                if (r <= RINGS[0]) s.set(x, FLOOR - 1, z, seam(r) ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : s.look.floor.at(x, FLOOR - 1, z, s.seed, s.depth));
             }
         }
         for (int ring = 0; ring < 3; ring++) {
