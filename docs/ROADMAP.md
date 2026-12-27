@@ -49,7 +49,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Fix | A cheap food shop in the main area | Prices in LOOT.md. Every later layer gets one too (ROOMS §2a) |
 | Job | **A chairlift of our own:** a rope with a seat that moves along it | james suggests taking the rope from Create Aeronautics, as MIT. **Read that repository's licence before copying a line:** code and art may differ, and we haven't confirmed it. Write ours if it doesn't allow it. No dependency on Create (TECH §1) |
 | Job | **Is the code ready for many agents?** A review of how blocks, moving parts and other custom pieces are made, then the clean-up it calls for. Easy to maintain, fast, and one clear way to add a block | **Before** the big round of §3. The chairlift is a good test of it |
-| Job | **Tiers and rarity:** one system for weapons, spells, items and chests, and everything sorted into it | james: "you decide how we set that up". **Before** the big round, and before the chest system uses it |
+| Job | **Tiers and rarity:** one system for weapons, spells, items and chests | Designed: [TIERS.md](TIERS.md). Its code changes (§8) are still to do, with the thread that owns the loot code. **Before** the big round, and before the chest system |
 
 **Paused by james** (2026-12-27): the hub worlds, on `claude/project-thread-t4zze3`. Only james resumes them. They come up again after the playtest (§3).
 
@@ -120,7 +120,7 @@ None of it holds up the playtest. Add a row, with what we assume meanwhile, when
 
 | Question | We assume meanwhile |
 |---|---|
-| **Double jump:** james likes the new one but worries that it makes other moves irrelevant. Improve those too, or move the speed to a Rare or Epic item and go back to a plain double jump? | It stays as it is. The secrets (ROOMS §2d) are designed so that speed alone doesn't open them |
+| **Double jump:** james likes the new one but worries that it makes other moves irrelevant. We suggest splitting it: everyone keeps a small push, and the chained bhop becomes a Rare passive (**Proposed**, TIERS §7) | It stays as it is. The secrets (ROOMS §2d) are designed so that speed alone doesn't open them |
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
