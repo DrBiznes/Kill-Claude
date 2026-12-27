@@ -156,31 +156,15 @@ public class HallMonitorEntity extends BossEntity {
         }
     }
 
-    /** The post that stops a run along {@code dir}, and how far off that is; or null and the edge. */
-    private record End(@Nullable Integer post, double distance) {}
-
-    private End endOf(Vec3 dir) {
-        Vec3 from = position();
-        Vec3 out = from.subtract(arena().centre());
-        double along = out.x * dir.x + out.z * dir.z, r = arena().radius();
-        double wall = -along + Math.sqrt(Math.max(0, along * along - (out.x * out.x + out.z * out.z) + r * r));
-        Integer post = null;
-        double best = Math.max(0, wall);
-        for (int i : this.up) {
-            Vec3 to = arena().posts().get(i).subtract(from);
-            double ahead = to.x * dir.x + to.z * dir.z, aside = Math.abs(to.x * dir.z - to.z * dir.x);
-            double stop = ahead - POST_STOP;
-            if (ahead <= 0 || aside > POST_CATCH || stop > best) continue;
-            best = Math.max(0, stop);
-            post = i;
-        }
-        return new End(post, best);
+    /** What stops a run along {@code dir}, and how far off that is. */
+    private Posts.End endOf(Vec3 dir) {
+        return Posts.ahead(position(), dir, arena().centre(), arena().radius(), standingPosts(), POST_STOP, POST_CATCH);
     }
 
     /** From round 2 it no longer falls for a post you hide behind. */
     private boolean postBetween(Player player) {
         Vec3 way = player.position().subtract(position()).multiply(1, 0, 1);
-        End end = endOf(way.normalize());
+        Posts.End end = endOf(way.normalize());
         return end.post() != null && end.distance() + POST_STOP < way.length();
     }
 
@@ -253,15 +237,7 @@ public class HallMonitorEntity extends BossEntity {
         turnTo(yawOf(to.x, to.z), 9);
         if (left < 2.4) return;
         Vec3 dir = to.scale(1 / left);
-        for (int i : this.up) {
-            Vec3 post = arena().posts().get(i).subtract(position()).multiply(1, 0, 1);
-            double near = post.length();
-            if (near > POST_STOP + 0.7 || near < 0.01 || post.dot(dir) <= 0) continue;
-            Vec3 away = post.scale(-1 / near);
-            Vec3 round = new Vec3(-away.z, 0, away.x);
-            if (round.dot(dir) < 0) round = round.scale(-1);
-            dir = (near < POST_STOP + 0.2 ? round.add(away.scale(0.5)) : round).normalize();
-        }
+        dir = Posts.skirt(position(), dir, standingPosts(), POST_STOP);
         step(dir.scale(Math.min(WALK[round() - 1], left - 2.3)));
     }
 
@@ -316,7 +292,7 @@ public class HallMonitorEntity extends BossEntity {
 
     private void charge() {
         Vec3 dir = dirOfYaw(aimYaw());
-        End end = endOf(dir);
+        Posts.End end = endOf(dir);
         double go = Math.min(CHARGE_SPEED, end.distance());
         for (Player player : level().players()) {
             if (!isValidTarget(player) || this.struck.contains(player.getUUID())) continue;
@@ -340,12 +316,11 @@ public class HallMonitorEntity extends BossEntity {
         else enter(EnemyState.RECOVER);
     }
 
-    private void crash(@Nullable Integer post) {
+    private void crash(@Nullable Vec3 post) {
         if (post != null) {
-            this.wanted.remove(post);
+            this.wanted.remove(arena().posts().indexOf(post));
             if (level() instanceof ServerLevel server) {
-                Vec3 at = arena().posts().get(post);
-                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GRAY_CONCRETE.defaultBlockState()), at.x, at.y + 2, at.z, 80, 1.2, 1.4, 1.2, 0.2);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GRAY_CONCRETE.defaultBlockState()), post.x, post.y + 2, post.z, 80, 1.2, 1.4, 1.2, 0.2);
             }
         }
         playEnemySound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, 0.8f);

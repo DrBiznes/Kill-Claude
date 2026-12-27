@@ -2,12 +2,13 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
-import com.killclaude.director.Battle;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
+import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.items.Tokens;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.content.onboarding.TutorialArena;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.show.PlaceShow;
@@ -52,6 +53,8 @@ public final class Run {
     /** Not "exam": wings call their own last fight that. */
     public static final String EXAM = "final_exam";
     public static final int WOOLS_NEEDED = 2;
+    /** Before the branches to practise the finale with, separated by slashes. */
+    static final String FINALE = "finale/";
 
     public enum Outcome { WON, WIPED, QUIT }
 
@@ -68,7 +71,7 @@ public final class Run {
     private final Map<UUID, LiveSite> where = new HashMap<>();
     /** Wings whose wool was taken and not placed yet, and those placed. */
     private final Set<String> held = new LinkedHashSet<>();
-    private final Map<Integer, String> placed = new HashMap<>();
+    private final Map<Integer, String> placed = new java.util.LinkedHashMap<>();
     private final Move prize;
     private boolean bigChestOpen, wingsEntered;
     private int drafts;
@@ -194,22 +197,32 @@ public final class Run {
             });
         } else if (trial == Trial.FINALE) {
             hub.skip("ambush");
-            List<String> wings = List.copyOf(dealt.values());
-            for (int i = 0; i < WOOLS_NEEDED; i++) {
-                // A map still being built may have no branches or no monument yet.
-                boolean real = i < wings.size() && hub.site.dial != null;
-                placed.put(i, i < wings.size() ? wings.get(i) : "trial_" + i);
-                if (real) PlaceShow.skip(hub, wings.get(i), hub.site.dial, i, i + 1);
-                if (hub.site.onWool != null) hub.site.onWool.accept(hub, i + 1);
-            }
-            if (hub.site.examBell == null) return;
-            Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.examBell).with(net.minecraft.core.Direction.Axis.Y, hub.site.examTrigger.minY).add(0, 0, 4));
-            for (ServerPlayer player : party()) {
-                hub.forgetGround(player, at);
-                teleport(player, at, 180);
-            }
+            // A map still being built may have no branches yet.
+            List<String> wings = new ArrayList<>(dealt.values());
+            while (wings.size() < WOOLS_NEEDED) wings.add("trial_" + wings.size());
+            woolsIn(wings.subList(0, WOOLS_NEEDED));
+            toBell();
         } else if (trial == Trial.WOOL) {
             skipToWool();
+        }
+    }
+
+    /** As if the wools of these branches had been placed. */
+    private void woolsIn(List<String> wings) {
+        for (int i = 0; i < wings.size(); i++) {
+            placed.put(i, wings.get(i));
+            if (hub.site.dial != null && !wings.get(i).startsWith("trial_")) PlaceShow.skip(hub, wings.get(i), hub.site.dial, i, i + 1);
+            if (hub.site.onWool != null) hub.site.onWool.accept(hub, i + 1);
+        }
+    }
+
+    /** Everyone to the bell of the last fight, where the level has one. */
+    private void toBell() {
+        if (hub.site.examBell == null) return;
+        Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.examBell).with(net.minecraft.core.Direction.Axis.Y, hub.site.examTrigger.minY).add(0, 0, 4));
+        for (ServerPlayer player : party()) {
+            hub.forgetGround(player, at);
+            teleport(player, at, 180);
         }
     }
 
@@ -272,6 +285,10 @@ public final class Run {
 
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
+        if (wing.startsWith(FINALE)) {
+            practiseFinale(List.of(wing.substring(FINALE.length()).split("/")));
+            return;
+        }
         LiveSite site = sites.getOrDefault(wing, hub);
         // The buildings share the hub, so each has a spot of its own there.
         Site.Arrival at = site.site.arrivals.get(site == hub ? "boss_" + wing : "boss");
@@ -283,6 +300,22 @@ public final class Run {
             where.put(player.getUUID(), site);
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
+        }
+    }
+
+    /** Straight to the layer's last fight, as if these branches were done. */
+    private void practiseFinale(List<String> branches) {
+        wingsEntered = true;
+        hub.skip("ambush");
+        woolsIn(branches);
+        if (hub.site.examBell != null) {
+            toBell();
+            return;
+        }
+        Vec3 spot = hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre().add(0, 0.1, -13));
+        for (ServerPlayer player : party()) {
+            hub.forgetGround(player, spot);
+            teleport(player, spot, 0);
         }
     }
 
@@ -509,16 +542,16 @@ public final class Run {
         examStarted = true;
         hub.callOff();
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
-        if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::examWaves);
-        else examWaves();
+        if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::lastFight);
+        else lastFight();
         party().forEach(p -> title(p, Component.translatable("killclaude.run.exam"), Component.translatable("killclaude.run.exam.sub")));
     }
 
-    private void examWaves() {
+    private void lastFight() {
         if (outcome != null) return;
         int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
-        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, 4, true, null, null);
-        hub.fight(fight, Battle.exam(level, hub.site, Math.max(1, living), mountains, difficulty(), seed ^ 0xE8A3), Component.translatable("killclaude.run.exam.wave1"));
+        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, BossEntity.ROUNDS, false, null, null);
+        hub.fight(fight, TutorialArena.fight(hub, List.copyOf(placed.values()), Math.max(1, living), mountains, seed ^ 0xE8A3), Component.translatable("entity.killclaude.tutorial"));
     }
 
     public void examWon(LiveSite site) {
@@ -533,12 +566,17 @@ public final class Run {
         finish(Outcome.WON);
     }
 
+    /** Ticks from the win to the way home: longer where somebody still has a walk ahead of them. */
+    private int ending() {
+        return hub.site.examFloor != null && hub.site.examFloor.keeperGoes() != null ? 240 : 140;
+    }
+
     void finish(Outcome how) {
         if (outcome != null) return;
         outcome = how;
-        // Until there is a boss, winning the layer is beating the game.
+        // While there is one layer, winning it is beating the game.
         if (how == Outcome.WON) com.killclaude.world.Home.saveClaude(level.getServer());
-        endAt = ticks + (how == Outcome.QUIT ? 0 : how == Outcome.WON ? 140 : 80);
+        endAt = ticks + (how == Outcome.QUIT ? 0 : how == Outcome.WON ? ending() : 80);
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : party()) {
             if (how != Outcome.QUIT) title(player, Component.translatable(key), Component.translatable(key + ".sub"));

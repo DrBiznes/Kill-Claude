@@ -12,6 +12,8 @@ import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
+import com.killclaude.enemy.boss.TutorialEntity;
+import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.killclaude.items.tool.HookEntity;
 import java.util.HashMap;
 import java.util.List;
@@ -493,6 +495,162 @@ public final class BossGameTests {
             helper.assertTrue(needed[1] == 1 && needed[2] >= 2 && needed[3] >= 2, "turns needed: " + java.util.Arrays.toString(needed));
             helper.assertTrue(pulled[0] > 0, "its roots never held a valve");
             boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** From in front the coupling holds; one valve is too few, and so is a hit from the floor beside the spout. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void tutorialRepeatsCouplingAndSpout(GameTestHelper helper) {
+        tutorial(helper, 190, List.of(Lesson.COUPLING, Lesson.SPOUT));
+    }
+
+    /** A crate it reaches for, and a fall onto its bell that starts high enough. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void tutorialRepeatsCrateAndFall(GameTestHelper helper) {
+        tutorial(helper, 206, List.of(Lesson.CRATE, Lesson.FALL));
+    }
+
+    /** Each lesson first the wrong way, which must do nothing, then the right way; round 3 is three hits from the air. */
+    private static void tutorial(GameTestHelper helper, int y, List<Lesson> lessons) {
+        Stage s = new Stage(helper, new BlockPos(-20, y, -10));
+        TutorialEntity boss = EnemyEntities.TUTORIAL.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        Map<String, Vec3> crates = new HashMap<>();
+        java.util.Set<Lesson> shown = new java.util.HashSet<>();
+        boss.setArena(new TutorialEntity.Arena() {
+            @Override
+            public Vec3 centre() {
+                return middle;
+            }
+
+            @Override
+            public double radius() {
+                return 5;
+            }
+
+            @Override
+            public List<Vec3> piers() {
+                return List.of();
+            }
+
+            @Override
+            public List<Vec3> gusts() {
+                return List.of();
+            }
+
+            @Override
+            public Vec3 plate() {
+                return middle;
+            }
+
+            @Override
+            public Map<String, Vec3> crates() {
+                return crates;
+            }
+
+            @Override
+            public void dealCrates() {
+                crates.put("a", middle.add(6, 0.5, 6));
+            }
+
+            @Override
+            public void show(Lesson lesson, boolean there) {
+                if (there) shown.add(lesson);
+                else shown.remove(lesson);
+                if (lesson == Lesson.CRATE && there) dealCrates();
+            }
+
+            @Override
+            public void valve(int valve, boolean turned) {}
+
+            @Override
+            public void say(net.minecraft.network.chat.Component line) {}
+
+            @Override
+            public Vec3 keeperGoes() {
+                return null;
+            }
+        }, lessons);
+        boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        boolean[] wrong = new boolean[4];
+        int[] step = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            if (boss.isFreed()) return;
+            int round = boss.round();
+            EnemyState state = boss.getEnemyState();
+            if (boss.isDown()) {
+                s.check(wrong[round], "round " + round + " was over before anything went wrong");
+                seen[round] = true;
+                step[0] = 0;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end the round");
+                return;
+            }
+            if (state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED || state == EnemyState.IDLE) return;
+            Vec3 front = KcEnemyEntity.dirOfYaw(boss.getYRot());
+            boolean open = state == EnemyState.OPEN;
+            step[0]++;
+            Vec3 stand = boss.position().add(front.scale(4));
+            double up = 0;
+            boolean hit = step[0] % 20 == 0, right = step[0] > 60;
+            switch (boss.lesson()) {
+                case COUPLING -> {
+                    if (open && right) stand = boss.position().add(front.scale(-4));
+                    hit |= open && right;
+                }
+                case SPOUT -> {
+                    if (step[0] == 30) boss.turnValve(0);
+                    if (step[0] == 100) boss.turnValve(1);
+                    s.check(!open || step[0] >= 100, "one valve was enough");
+                    if (open && step[0] > 140) up = 2.5;
+                    hit |= open;
+                }
+                case CRATE -> {
+                    if (step[0] == 80) crates.put("a", middle.add(1, 0.5, -1));
+                    s.check(!open || step[0] >= 80, "it opened without a crate");
+                }
+                case FALL -> {
+                    // Ten ticks of falling, first from a double jump's height, then from a pier's.
+                    int beat = step[0] % 40;
+                    double from = right ? 7 : 3;
+                    if (beat < 16) {
+                        stand = boss.position();
+                        up = Math.max(0, from - beat * 0.3);
+                    }
+                    hit = false;
+                }
+                default -> {
+                    up = right ? 2 : 1.2;
+                    hit = step[0] % 15 == 0;
+                }
+            }
+            s.player.teleportTo(stand.x, middle.y + up, stand.z);
+            s.player.setOnGround(up == 0);
+            if (!hit) {
+                if (step[0] > 50 && !right) wrong[round] = true;
+                return;
+            }
+            float before = boss.getHealth();
+            int lamps = boss.lampsOut();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (!right) s.check(boss.getEnemyState() != EnemyState.YANKED && boss.lampsOut() == lamps, "the wrong way worked in round " + round);
+        });
+        helper.runAtTickTime(2390, () -> KillClaude.LOGGER.error("[bosses] The Tutorial is stuck in round {}, {}, {}, step {}, lamps out {}, at {}, player {}", boss.round(), boss.lesson(), boss.getEnemyState(), step[0],
+                boss.lampsOut(), boss.position().subtract(middle), s.player.position().subtract(middle)));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isDone(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            helper.assertTrue(shown.isEmpty(), "it left things on the floor: " + shown);
+            List<?> keepers = s.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(8));
+            helper.assertTrue(keepers.size() == 1, "Keepers out: " + keepers.size());
+            boss.discard();
+            s.check(s.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(8)).isEmpty(), "the Keeper stayed behind");
             s.player.getServer().getPlayerList().remove(s.player);
         });
     }

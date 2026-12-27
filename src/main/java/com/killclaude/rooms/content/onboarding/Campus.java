@@ -363,6 +363,7 @@ public final class Campus {
             s.box(side * 15, f, 3, side * 15 + 1, f, 4, Onb.BASE);
         }
         site.examTrigger = box(-22, f, -9, 22, f + 10, 23);
+        site.examFloor = new Site.ExamFloor(new Vec3(0.5, f, 0.5), 16, 0, null);
         site.examSpawns.addAll(List.of(ground(16, f, 14), ground(-16, f, 14), ground(8, f, 20), ground(-8, f, 20), ground(0, f, 21), ground(19, f + 3, 3), ground(-19, f + 3, 3), ground(17, f, -8),
                 ground(-17, f, -8), air(12, f + 1, 17), air(-12, f + 1, 17), air(14, f + 1, -11), air(-14, f + 1, -11), turret(19, f + 3, 4), turret(-19, f + 3, 4)));
     }

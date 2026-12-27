@@ -215,7 +215,7 @@ public final class RunManager {
         if (p.sites.size() == 1) {
             // The hub says which slots there are; now the wings behind them are known.
             p.dealt.putAll(Wings.deal(sites.get(p.map).slots, p.seed));
-            if (p.boss != null && !p.dealt.containsValue(p.boss)) {
+            if (p.boss != null && !p.boss.startsWith(Run.FINALE) && !p.dealt.containsValue(p.boss)) {
                 // In place of another, and behind its own door where it has one.
                 String first = p.dealt.keySet().iterator().next();
                 p.dealt.remove(first);

@@ -24,8 +24,8 @@ public final class ItemTuning {
     /** Coins pop out and are visible for a moment before they fly to anyone. */
     public static final int COIN_FREE_TICKS = 12;
 
-    // Passives, per copy
-    public static final int PASSIVE_STACK = 16;
+    // Passives, per copy. Accessories stack in a slot like the others; only their effect falls off.
+    public static final int PASSIVE_STACK = 64;
     public static final double HEADROOM_HP = 2;
     public static final double LOW_LATENCY_SPEED = 0.10;
     public static final int AUTOCOMPLETE_EVERY = 4;
