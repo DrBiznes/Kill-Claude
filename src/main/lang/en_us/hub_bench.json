@@ -1,5 +1,6 @@
 {
   "block.killclaude.dial": "Dial",
+  "block.killclaude.temperature_dial": "Temperature",
   "killclaude.bench.percent": "%s%%",
   "killclaude.bench.dial": "Click: up. Sneak: down.",
   "killclaude.bench.lever": "Click to pull"
