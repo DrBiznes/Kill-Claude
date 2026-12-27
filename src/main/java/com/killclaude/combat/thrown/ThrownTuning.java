@@ -28,7 +28,7 @@ public final class ThrownTuning {
     public static final double GRENADE_THROW_SPEED = 1.1;
     public static final double GRENADE_LOB_SPEED = 0.6;
     public static final int GRENADE_COOLDOWN = 10;
-    public static final int GRENADE_STACK = 8;
+    public static final int GRENADE_STACK = 16;
 
     public static final int FRAG_FUSE = 30;
     public static final int FRAG_BOUNCES = 2;

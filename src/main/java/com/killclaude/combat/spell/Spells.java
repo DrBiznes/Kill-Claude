@@ -4,6 +4,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
@@ -14,6 +15,8 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.net.SpellFxPayload;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
+import com.killclaude.physics.Push;
+import com.killclaude.physics.SableBridge;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -92,7 +95,7 @@ public final class Spells {
         Vec3 eye = p.getEyePosition();
         Vec3 look = p.getLookAngle();
         BlockHitResult block = level.clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        Vec3 end = block.getType() == HitResult.Type.MISS ? eye.add(look.scale(range)) : block.getLocation().subtract(look.scale(0.05));
+        Vec3 end = block.getType() == HitResult.Type.MISS ? eye.add(look.scale(range)) : SableBridge.toWorld(level, block.getLocation()).subtract(look.scale(0.05));
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1), e -> KitTargeting.isValidTarget(p, e)).stream()
                 .filter(e -> e.getBoundingBox().inflate(0.6).clip(eye, end).isPresent())
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).map(Spells::center).orElse(end);
@@ -101,14 +104,14 @@ public final class Spells {
     /** The floor under a point, or the point itself when it hangs over a drop. */
     private static Vec3 floorUnder(ServerLevel level, Entity by, Vec3 at) {
         BlockHitResult down = level.clip(new ClipContext(at.add(0, 0.1, 0), at.subtract(0, 12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
-        return down.getType() == HitResult.Type.MISS ? at : down.getLocation();
+        return down.getType() == HitResult.Type.MISS ? at : SableBridge.toWorld(level, down.getLocation());
     }
 
     /** As far above a floor as a spell can fall from: {@code height}, or just under the ceiling. */
     private static Vec3 above(ServerLevel level, Entity by, Vec3 floor, Vec3 offset) {
         Vec3 from = floor.add(0, 0.5, 0);
         BlockHitResult up = level.clip(new ClipContext(from, floor.add(offset), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
-        return up.getType() == HitResult.Type.MISS ? floor.add(offset) : up.getLocation();
+        return up.getType() == HitResult.Type.MISS ? floor.add(offset) : SableBridge.toWorld(level, up.getLocation());
     }
 
     private static Vec3 center(Entity e) {
@@ -194,6 +197,7 @@ public final class Spells {
         fx(level, Shape.BLAST, School.FIRE, owner, at, Vec3.ZERO, SpellTuning.EMBER_SPLASH_RADIUS, 0);
         KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.8f, 0.9f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.35f, 1.7f);
+        Push.blast(level, at, SpellTuning.EMBER_SPLASH_RADIUS, LooseHits.EMBER * (bolt instanceof SpellBoltEntity b ? b.share() : 1), owner);
         double share = bolt instanceof SpellBoltEntity b ? b.share() : 1;
         for (LivingEntity e : enemiesNear(owner, at, SpellTuning.EMBER_SPLASH_RADIUS)) {
             if (e == except) continue;
@@ -311,6 +315,7 @@ public final class Spells {
             KitFx.sound(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1.2f);
             Vec3 middle = floor.add(0, 1, 0);
             ResourceLocation source = SpellModule.SPARK_WAND.getId();
+            Push.blast(level, middle, SpellTuning.STRIKE_RADIUS, LooseHits.STRIKE, p);
             Set<LivingEntity> struck = new HashSet<>();
             for (LivingEntity e : enemiesNear(p, middle, SpellTuning.STRIKE_RADIUS)) {
                 if (!clear(level, p, middle, center(e))) continue;
@@ -349,6 +354,7 @@ public final class Spells {
             fx(level, Shape.BLAST, School.FIRE, p, floor.add(0, 0.6, 0), Vec3.ZERO, SpellTuning.METEOR_RADIUS, 0);
             KitFx.sound(level, floor, SoundEvents.GENERIC_EXPLODE.value(), 2.0f, 0.7f);
             KitFx.sound(level, floor, SoundEvents.FIRECHARGE_USE, 1.5f, 0.5f);
+            Push.blast(level, middle, SpellTuning.METEOR_RADIUS, LooseHits.METEOR, p);
             for (LivingEntity e : enemiesNear(p, middle, SpellTuning.METEOR_RADIUS)) {
                 if (!clear(level, p, middle, center(e))) continue;
                 double share = 1 - 0.5 * Math.min(1, center(e).distanceTo(middle) / SpellTuning.METEOR_RADIUS);
@@ -371,10 +377,12 @@ public final class Spells {
             if (gone(p, level)) return false;
             Vec3 from = at[0].add(0, 1.2, 0);
             Vec3 to = from.add(dir);
+            // Before the wall check: a crate in the way is thrown, and then stops the wave.
+            Push.blast(level, at[0], SpellTuning.WAVE_HALF_WIDTH, LooseHits.ICE_WAVE, p);
             if (!clear(level, p, from, to)) return false; // a wall two blocks high stops it; a step does not
             BlockHitResult ground = level.clip(new ClipContext(to, to.subtract(0, 4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             if (ground.getType() == HitResult.Type.MISS) return false;
-            at[0] = ground.getLocation();
+            at[0] = SableBridge.toWorld(level, ground.getLocation());
             double grow = 0.55 + 0.45 * i / (SpellTuning.WAVE_LENGTH - 1.0);
             fx(level, Shape.SPIKES, School.FROST, p, at[0], dir, 2.4 * grow, SpellTuning.WAVE_FREEZE);
             if (i % 2 == 0) KitFx.sound(level, at[0], SoundEvents.GLASS_BREAK, 0.8f, 0.7f + 0.04f * i);
@@ -412,6 +420,7 @@ public final class Spells {
                 fx(level, Shape.HIT, School.VOID, p, shot.position(), at.subtract(shot.position()).normalize(), 0.4, 0);
                 shot.discard();
             }
+            LooseHits.pull(level, at, SpellTuning.HOLE_RADIUS, LooseHits.BLACK_HOLE, p);
             for (LivingEntity e : enemiesNear(p, at, SpellTuning.HOLE_RADIUS)) {
                 if (!clear(level, p, at, center(e))) continue;
                 Vec3 in = at.subtract(center(e));
@@ -428,6 +437,7 @@ public final class Spells {
             fx(level, Shape.BLAST, School.VOID, p, at, Vec3.ZERO, SpellTuning.HOLE_BURST_RADIUS, 0);
             KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 0.9f);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.6f);
+            Push.blast(level, at, SpellTuning.HOLE_BURST_RADIUS, LooseHits.BLACK_HOLE_BURST, p);
             for (LivingEntity e : enemiesNear(p, at, SpellTuning.HOLE_BURST_RADIUS)) {
                 if (clear(level, p, at, center(e))) areaHit(p, e, source, SpellTuning.HOLE_BURST_DAMAGE, away(at, e, 0.8, 0.5), 4, 0.6);
             }
@@ -452,12 +462,13 @@ public final class Spells {
             Vec3 look = p.getLookAngle();
             Vec3 far = eye.add(look.scale(SpellTuning.BEAM_RANGE));
             BlockHitResult wall = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-            Vec3 end = wall.getType() == HitResult.Type.MISS ? far : wall.getLocation();
+            Vec3 end = wall.getType() == HitResult.Type.MISS ? far : SableBridge.toWorld(level, wall.getLocation());
             AABB search = new AABB(eye, end).inflate(2);
             for (Entity shot : level.getEntities((Entity) null, search, e -> e instanceof KcEnemyProjectile && e.isAlive())) {
                 if (shot.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH).clip(eye, end).isPresent()) shot.discard();
             }
             if (i % SpellTuning.BEAM_DAMAGE_EVERY == 0) {
+                LooseHits.shot(level, wall, look, LooseHits.BEAM, p);
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, search, e -> KitTargeting.isValidTarget(p, e))) {
                     AABB box = e.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH);
                     if (box.contains(eye) || box.clip(eye, end).isPresent()) {
@@ -573,6 +584,7 @@ public final class Spells {
     }
 
     private static void push(ServerPlayer p, double range, double strength) {
+        Push.blast(p.serverLevel(), p.position().add(0, 0.9, 0), range, LooseHits.PULSE, p);
         for (LivingEntity e : enemiesNear(p, p.position(), range)) {
             Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
             Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(1, 0, 0);

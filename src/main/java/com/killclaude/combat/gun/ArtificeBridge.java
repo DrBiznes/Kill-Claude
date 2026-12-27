@@ -7,8 +7,10 @@ import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
+import io.redspace.irons_artifice.api.BulletImpactEvent;
 import io.redspace.irons_artifice.data.ComponentType;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.data.ValueModifier;
@@ -26,6 +28,7 @@ import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -68,6 +71,7 @@ public final class ArtificeBridge {
     static void register(IEventBus gameBus) {
         // Above ZoneRules (NORMAL), which cancels every non-pipeline damage type in a zone.
         gameBus.addListener(EventPriority.HIGH, ArtificeBridge::onIncomingDamage);
+        gameBus.addListener(ArtificeBridge::onImpact);
         gameBus.addListener(ArtificeBridge::onShootPre);
         gameBus.addListener(ArtificeBridge::onShootPost);
         gameBus.addListener(ArtificeBridge::onContainerOpen);
@@ -111,6 +115,13 @@ public final class ArtificeBridge {
         if (direct instanceof Bullet b && b.getProfile().peek(ALONG)) hit.hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 1);
         // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
         Combat.api().damage(hit);
+    }
+
+    /** A bullet that hits something loose moves it. */
+    private static void onImpact(BulletImpactEvent event) {
+        Bullet bullet = event.getBullet();
+        if (!(bullet.level() instanceof ServerLevel level) || !(bullet.getOwner() instanceof ServerPlayer shooter) || !CombatZones.isCombatZone(shooter)) return;
+        LooseHits.shot(level, event.getRayTraceResult(), bullet.getDeltaMovement(), LooseHits.byDamage(bullet.resolveDamage()), shooter);
     }
 
     private static int hitStopFor(int fireDelayTicks) {
