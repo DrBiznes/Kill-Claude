@@ -106,8 +106,8 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
-3. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-4. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
+4. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
+5. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
