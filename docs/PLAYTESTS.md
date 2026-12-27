@@ -36,7 +36,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | The dummies in the hub take knockback. They should stay in place | | **Open:** "Build the two hub worlds" |
 | You shouldn't lose hunger in the hub | | **Open:** the same |
 | A bit of food in each starter kit | | **Open:** the same |
-| The door of Moving Parts "has some weird slabs across it" | | **Open:** "Shape the layer 1 main terrain" |
+| The door of Moving Parts "has some weird slabs across it" | A window sill was left hanging there. Gone, and a test now fails if anything hangs across a door (`f2c3d9f`) | **Built**, after the build james is playing |
 | The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | | **Open:** "Build custom bosses for layer 1" |
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | | **Open:** the same |
 | "a hole to the void under the first elevator in the boss room" | | **Open:** the same |
