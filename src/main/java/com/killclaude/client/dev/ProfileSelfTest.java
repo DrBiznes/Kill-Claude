@@ -72,6 +72,11 @@ public final class ProfileSelfTest {
                 next("open");
             }
             case 2 -> {
+                // First, because the guest leaves as soon as it has everything.
+                if (serverDone) {
+                    next("given");
+                    return;
+                }
                 if (server.getPlayerCount() < 2 || stepTicks % 20 != 0) return;
                 server.execute(() -> {
                     ServerPlayer guest = guestOn(server);
@@ -81,7 +86,6 @@ public final class ProfileSelfTest {
                     Worlds.beaten(guest.getUUID(), WORLD);
                     Worlds.played(guest.getUUID(), WORLD, GUEST_SECONDS);
                 });
-                if (serverDone) next("given");
             }
             case 3 -> {
                 if (server.getPlayerCount() > 1) return;
