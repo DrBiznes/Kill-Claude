@@ -101,7 +101,7 @@ final class LiveFights {
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, new Cast.Home(run.layer(), run.world().id()), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
 
