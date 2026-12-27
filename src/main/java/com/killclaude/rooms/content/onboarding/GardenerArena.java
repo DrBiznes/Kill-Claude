@@ -73,12 +73,12 @@ final class GardenerArena {
             BlockPos at = at(x, feet, z, angle, 9);
             all.add(air(at.getX(), feet + 6, at.getZ()));
         }
-        site.fights.add(new Site.Fight(GardenLessons.FIGHTS.get(0), Campus.NEVER, List.of(), List.of(), all, 8, 2, false, null, live -> GardenLessons.of(live).breathe())
+        site.fights.add(new Site.Fight(GardenLessons.FIGHTS.get(0), Site.NEVER, List.of(), List.of(), all, 8, 2, false, null, live -> GardenLessons.of(live).breathe())
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER)).wave(Asks.one(Tag.FLYING, Tag.SHOOTER), Asks.many(Tag.GROUND, Tag.FODDER)));
-        site.fights.add(new Site.Fight(GardenLessons.FIGHTS.get(1), Campus.NEVER, List.of(), List.of(), all, 13, 2, false, null, live -> GardenLessons.of(live).breathe()));
+        site.fights.add(new Site.Fight(GardenLessons.FIGHTS.get(1), Site.NEVER, List.of(), List.of(), all, 13, 2, false, null, live -> GardenLessons.of(live).breathe()));
 
         site.arrival("boss_greenhouse", x - 6.5, feet, z + 4.5, -120);
-        site.fights.add(new Site.Fight(GardenLessons.FIGHTS.get(2), Campus.NEVER, List.of(), List.of("bud"), spawns, 0, BossEntity.ROUNDS, false, null, live -> {
+        site.fights.add(new Site.Fight(GardenLessons.FIGHTS.get(2), Site.NEVER, List.of(), List.of("bud"), spawns, 0, BossEntity.ROUNDS, false, null, live -> {
             GardenLessons.of(live).freed();
             live.run.say(Component.translatable("killclaude.boss.gardener.free"));
         }));

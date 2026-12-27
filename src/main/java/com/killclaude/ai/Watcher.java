@@ -163,7 +163,7 @@ public final class Watcher {
         }
         if (!over && run.outcome() != null) {
             over = true;
-            if (run.outcome() == Run.Outcome.WON) tell(Happening.Kind.WON, "", "", "");
+            if (run.outcome() == Run.Outcome.WON || run.outcome() == Run.Outcome.NEXT) tell(Happening.Kind.WON, "", "", "");
             else if (run.outcome() == Run.Outcome.WIPED) tell(Happening.Kind.WIPED, "", "", "");
         }
         return List.copyOf(all.subList(before, all.size()));
