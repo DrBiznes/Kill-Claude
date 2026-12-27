@@ -1,7 +1,12 @@
 package com.killclaude.rooms.sets;
 
+import com.killclaude.KcIds;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.keg.KegEntity;
 import com.killclaude.combat.keg.KegTuning;
+import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
@@ -10,10 +15,11 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Keeps a layout's kegs standing during a run, and tears the paper walls they burst beside. Server thread only. */
+/** Keeps a layout's kegs standing during a run, and tears the paper walls they burst beside. It also sees to who falls into a pit. Server thread only. */
 final class KegRack {
     private static final String KEY = "keg_rack";
     private static final int EVERY = 10;
@@ -62,6 +68,7 @@ final class KegRack {
         ticks += EVERY;
         var here = live.playersHere();
         if (here.isEmpty()) return;
+        pits();
         for (Spot spot : spots) {
             // One whose chunk slept is gone without a burst: it is simply put back.
             if (spot.keg != null && !spot.keg.isRemoved()) continue;
@@ -76,6 +83,15 @@ final class KegRack {
             if (!live.level.isPositionEntityTicking(BlockPos.containing(at))) continue;
             spot.burst = -1;
             spot.keg = put(at, () -> spot.burst = ticks);
+        }
+    }
+
+    /** An enemy knocked into a pit is beaten: nobody could get at it down there. */
+    private void pits() {
+        for (AABB pit : live.site.pits) {
+            for (KcEnemyEntity enemy : live.level.getEntitiesOfClass(KcEnemyEntity.class, live.site.world(pit), e -> e.isAlive() && !(e instanceof BossEntity))) {
+                Combat.api().damage(DamageEvent.of(null, enemy, KcIds.id("pit"), DamageEvent.Kind.STATUS, 1000).noCrit().hitStop(0));
+            }
         }
     }
 

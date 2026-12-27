@@ -13,24 +13,28 @@ do it. Between fights the kegs come back, and a keg beside a paper wall tears it
 | Role | Rooms today | What is special |
 |---|---|---|
 | First, always | `fuse_room` | A paper wall and three kegs, no enemies. It teaches the twist |
-| Fight, three of four | `packing_floor` | A wide floor with tables across it, a keg on both sides |
+| Fight, three of six | `packing_floor` | A wide floor with tables across it, a keg on both sides |
 | | `drying_loft` | Two floors open in the middle, kegs along the upper edge |
 | | `mixing_bowl` | A round room with a sunken floor: what falls in goes off among them |
 | | `test_range` | A long lane with low walls, and something that shoots down it |
-| Breather | `paper_store` | Supplies, and Tokens behind a paper wall |
+| | `chimney_hall` | A chimney fills the middle: nobody sees what comes round it. The way out is up on a terrace |
+| | `rocket_rack` | A trench across the room, two bridges. A keg at the edge sends enemies down, and that beats them. You lose a heart and a half and come back up |
+| Breather, one of two | `paper_store` | Supplies, and Tokens behind a paper wall |
+| | `fuse_gallery` | Eight kegs in a row to a paper wall. Light the first and watch |
 | Before the boss, always | `last_shelf` | Supplies |
-| Boss | `proving_ground` | The Party Popper ([BOSSES.md](../BOSSES.md) §17) |
+| Boss, one of two | `proving_ground` | The Party Popper ([BOSSES.md](../BOSSES.md) §17): bring kegs to it |
+| | `round_yard` | The Catherine Wheel ([BOSSES.md](../BOSSES.md) §18): time a keg as it rolls by |
 
-Still to come: two or three more rooms, and a second boss.
+Twelve rooms with the bosses'. A branch has seven of them.
 
 ## 2. How a layout is made
 
-`rooms/sets/Layout`. The seed picks rooms, their order, whether each is mirrored, and the joint between two rooms: straight on, a passage, a corner, stairs up or down. It places them one after another and takes
+`rooms/sets/Layout`. The seed picks rooms, their order, whether each is mirrored, and the joint between two rooms: straight on, a passage, a corner, a longer corner that gets past a wide room, stairs up or down. It places them one after another and takes
 another joint where two would touch. A fight's strength comes from its place in the branch (`RoomSet.strengths`), not from the room.
 
 - **One layout is held at a time** (`Layouts`), so new ones don't fill the memory. `Levels.get("firework_shed")` gives the held one, and `firework_shed:<seed>` builds one for a look.
 - **Building runs off the server thread.** The blocks replace the last layout's when the run is made.
-- **New layout** never starts or ends its fights with the same room as the last one.
+- **New layout** never starts or ends its fights with the same room as the last one, and never has the same boss.
 
 **What a run must remember:** the set's id, the seed and the boss. The same three give the same branch, unless a room was added to the set since. Kegs and paper walls are not saved: they are set up again.
 Not wired into saving yet; that comes with its door on The Terraces.

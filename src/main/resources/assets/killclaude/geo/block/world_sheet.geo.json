@@ -1,0 +1,59 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.world_sheet",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "sheet",
+					"parent": "root",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-13, 0, -13], "size": [19, 4, 7], "uv": [59, 55]},
+						{"origin": [-13, 0, -6], "size": [26, 4, 19], "uv": [0, 31]},
+						{"origin": [-11, 4, -11], "size": [22, 8, 22], "uv": [0, 0]},
+						{"origin": [-6, 12, -7], "size": [14, 6, 15], "uv": [0, 55]},
+						{"origin": [-2, 18, -4], "size": [6, 2, 6], "uv": [91, 32]},
+						{"origin": [-9, 12, -10], "size": [9, 3, 6], "uv": [89, 12]},
+						{"origin": [6, 0.5, -12], "size": [6, 3, 6], "uv": [91, 22]}
+					]
+				},
+				{
+					"name": "corner",
+					"parent": "sheet",
+					"pivot": [6, 4, -6],
+					"cubes": [
+						{"origin": [6, 0, -13], "size": [7, 4, 7], "uv": [89, 0]}
+					]
+				},
+				{
+					"name": "patch",
+					"parent": "sheet",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-8, 5, -11.08], "size": [6, 6, 0], "uv": [106, 41]}
+					]
+				},
+				{
+					"name": "card",
+					"parent": "sheet",
+					"pivot": [4, 11.5, -11],
+					"cubes": [
+						{"origin": [0, 4, -11.1], "size": [7, 8, 0], "uv": [91, 41]}
+					]
+				}
+			]
+		}
+	]
+}

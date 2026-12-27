@@ -10,7 +10,7 @@ import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-/** Layouts of The Firework Shed: a new one, the same again, one by its number, or straight to the boss. */
+/** Layouts of The Firework Shed: a new one, the same again, one by its number, or straight to either boss. */
 @PlaygroundStation
 public final class SetStation extends BasicStation {
     private static final RoomSet SET = FireworkShed.SET;
@@ -26,7 +26,9 @@ public final class SetStation extends BasicStation {
         List<StationButton> out = new ArrayList<>();
         out.add(StationButton.action("new", "New layout", "other rooms", player -> SetPlay.fresh(player.server, SET)));
         out.add(StationButton.action("again", "Same again", "from the door", player -> play(player, held(), false)));
-        out.add(StationButton.action("boss", "Its boss", "same layout", player -> play(player, held(), true)));
+        for (RoomSet.Room boss : SET.bosses()) {
+            out.add(StationButton.action(boss.id(), "Boss " + (SET.bosses().indexOf(boss) + 1), boss.id().replace('_', ' '), player -> play(player, held().with(boss), true)));
+        }
         out.add(StationButton.toggle("number", "Play number", () -> String.format("%04d", number()), player -> play(player, Layout.plan(SET, number(), null), false)));
         for (int i = 0; i < DIGITS.length; i++) {
             int at = i;

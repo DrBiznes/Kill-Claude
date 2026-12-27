@@ -92,6 +92,7 @@ public final class PlayerPush {
             if (along >= PhysicsTuning.PUSH_MAX_SPEED) continue;
             double gain = Math.min(PhysicsTuning.PUSH_IMPULSE / Math.max(body.mass(), 0.1), PhysicsTuning.PUSH_MAX_SPEED - along);
             SableBridge.addVelocity(level, body.id(), heading.scale(gain));
+            PhysicsDamage.credit(level, body.id(), player);
         }
     }
 }

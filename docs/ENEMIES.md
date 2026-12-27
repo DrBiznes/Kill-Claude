@@ -210,7 +210,33 @@ Blockbench, only somebody who looks at it. It writes the `.bbmodel` as well.
 ## 8. The Blockbench queue
 
 **Blockbench is one program on james's PC,** so there is one queue and one thread working through it. It needs that PC on with Blockbench open.
-Today that thread is "Build custom bosses for layer 1", through its own worktree on the PC. **It keeps the queue** when enemies join, or hands it on whole.
+Today that thread is "Make the new models in Blockbench", through its own worktree on the PC. **It keeps the queue,** or hands it on whole.
+
+**How it works:** a script in `art/scripts/` writes the `.bbmodel` and the textures, Blockbench validates and exports geometry and animations. Change the script, not its output.
+
+| Script | Makes |
+|---|---|
+| `crew_models.py` | Token, Cursor, Spinner |
+| `next_crew.py` | Legacy, Linter, Uploader |
+| `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
+| `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
+| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §6) |
+| `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
+| `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
+
+**What code has to know**
+
+- **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
+- **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
+- **Uploader:** the parcel leaves at 0.1 s of `attack_lob` (0.5 s); the model hides its own from 0.15 s.
+- **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
+- **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
+- **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
+- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). Its fourth, purple ring has no look of its own on the model.
+- **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
+  Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
+- **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).
+- **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
@@ -220,6 +246,7 @@ Today that thread is "Build custom bosses for layer 1", through its own worktree
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
+7. The first branch set's two bosses, the Party Popper and the Catherine Wheel (briefs: BOSSES §19 and §20). Only once james has played the set and likes it: the fights may still change.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

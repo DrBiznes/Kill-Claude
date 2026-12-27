@@ -135,7 +135,14 @@ Outlines first: you see them from the path, six blocks away. No text on any of t
 
 - **Order:** `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
 - **The front faces north** in the file. Nothing may stand out over the size, or it reaches into the path.
-- Stand-ins with these ids and sizes come from the thread that builds the place: H7 for the worlds, sound and music for the jukebox.
+- The places are built by H7 for the worlds, and sound and music for the jukebox.
+
+**For whoever builds with them** (from the Blockbench thread, which made all five):
+
+- Files are under `geo/block`, `animations/block` and `textures/block`. Only the jukebox and `world_terraces` have a glowmask; put no glow layer on the others.
+- **Always play an animation.** The bare rest pose shows the lit and unlit, or finished and unfinished, parts at once.
+- Worlds: `idle` is the finished one, `unfinished` the other. Jukebox: `idle` is dark, `play` and `change` are lit. The record's middle is the bone `record_label`.
+- The worktable's top is at 12 px: put the sheet or the world that much higher. The Terraces is 4 px taller than the sheet, so show the world only from about 0.6 s into `reveal`.
 
 ## 5. One place, two versions
 
