@@ -212,7 +212,7 @@ public final class PlaygroundCommands {
         });
     }
 
-    /** Goes to the hub spawn. From another dimension only in playground dev mode, so a survival inventory can't wander in. */
+    /** Goes to the hub spawn. From another dimension only in playground dev mode, so nobody wanders in from the game's own save. */
     private static int enter(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();

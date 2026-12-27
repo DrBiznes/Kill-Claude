@@ -19,6 +19,7 @@ public final class ItemsStation extends BasicStation {
         return List.of(
                 StationButton.asPlayer("passives", "Passives", "one of each", "killclaude playground items passives"),
                 StationButton.asPlayer("accessories", "Accessories", "one of each", "killclaude playground items accessories"),
+                StationButton.asPlayer("many", "10 of each", "every passive", "killclaude playground items many"),
                 StationButton.asPlayer("healing", "Healing", "Hotfix + Patch", "killclaude playground items healing"),
                 StationButton.asPlayer("container", "Heart", "container", "killclaude playground items container"),
                 StationButton.asPlayer("pieces", "Heart Pieces", "x4", "killclaude playground items pieces"),

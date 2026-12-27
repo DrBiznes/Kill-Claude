@@ -165,8 +165,7 @@ does is in GAME_DESIGN §2.1.
 
 - **Main menu** (`MainMenuScreen`). A column on the left; the Host Tower on the right, drifting slowly.
   Vanilla buttons and font, by the same rule as the HUD (§1).
-- **To change** (**Decided**, STORY §2a): before the win the logo reads *ClaudeCraft* as AI slop and *Ward* plays; after it, *Kill Claude* and *Wait*. The table is what is built now.
-- **Two looks,** picked from the save by `Menus.claudeSaved()`:
+- **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
   | Logo | **ClaudeCraft**, as AI slop: a shiny purple fade, a crooked A, a mirrored E, a T with an extra bar, sparkles | **Kill Claude**, straight and warm |
@@ -192,8 +191,10 @@ does is in GAME_DESIGN §2.1.
 - **Art.** The logos come from `art/logo/make_logo.py`; edit the script, not the PNGs. The background is six
   faces taken in the real level and put in vanilla's own panorama files, so Settings and the other vanilla
   screens show it too:
-  `gradlew roomShots -Proom=level:campus/hero -Ppanorama`.
-- The window is titled Kill Claude (`mixin/client/WindowTitleMixin`).
+  `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
+- The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
+- **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open.
+  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots

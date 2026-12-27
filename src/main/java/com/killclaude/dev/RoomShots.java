@@ -6,6 +6,7 @@ import com.killclaude.rooms.RoomReview;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.rooms.lift.Lifts;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -52,6 +53,8 @@ public final class RoomShots {
     private record Step(int delay, Consumer<ServerPlayer> action) {}
 
     private static final Queue<Step> STEPS = new ArrayDeque<>();
+    /** A level's chairlifts run in its pictures. Nothing else of a run does. */
+    private static final List<Lifts> LIFTS = new ArrayList<>();
     private static boolean started;
     private static int wait;
     private static int shots;
@@ -72,6 +75,7 @@ public final class RoomShots {
             wait = 60;
             KillClaude.LOGGER.info("[roomShots] starting, {} steps", STEPS.size());
         }
+        LIFTS.forEach(Lifts::tick);
         if (wait-- > 0) return;
         Step step = STEPS.poll();
         if (step == null) {
@@ -108,7 +112,12 @@ public final class RoomShots {
         // All of them before anyone looks: a client keeps the chunks it has already been sent.
         STEPS.add(new Step(5, player -> {
             player.setGameMode(GameType.SPECTATOR);
-            ids.forEach(id -> new SiteStamper(server.getLevel(Levels.get(id).join().dimension), Levels.get(id).join()).work(Long.MAX_VALUE));
+            for (String id : ids) {
+                Site site = Levels.get(id).join();
+                ServerLevel level = server.getLevel(site.dimension);
+                new SiteStamper(level, site).work(Long.MAX_VALUE);
+                LIFTS.add(new Lifts(level, site));
+            }
         }));
         for (String id : ids) {
             Site site = Levels.get(id).join();

@@ -529,6 +529,42 @@ public final class RunSelfTest {
             check(at.distanceTo(zip.to()) < 6, "the ride to " + zip.to() + " ends at " + at);
             log("  rode from {} to {}", zip.handle().toShortString(), at);
         }
+        for (com.killclaude.rooms.lift.Lift lift : hub.site.lifts) {
+            var path = new com.killclaude.rooms.lift.LiftPath(lift);
+            for (boolean high : new boolean[] {false, true}) {
+                String name = lift.id() + (high ? " from above" : " from below");
+                act(() -> run.teleport(me(), hub.site.world(path.boarding(high)), high ? 0 : 180));
+                until("a chair of lift " + name, 400, () -> me().isPassenger());
+                int from = on(() -> server.getTickCount());
+                waitTicks(50);
+                if (!high) picture("lift_" + lift.id());
+                until("the end of lift " + name, 1200, () -> !me().isPassenger());
+                int took = on(() -> server.getTickCount()) - from;
+                waitTicks(20);
+                Vec3 at = on(() -> me().position().subtract(hub.site.world(Vec3.ZERO)));
+                check(at.distanceTo(path.landing(!high)) < 2 && !on(() -> me().isPassenger()), "lift " + name + " puts you down at " + at + ", not " + path.landing(!high));
+                log("  lift {}: {} ticks, off at {}", name, took, at);
+            }
+            // Hopping off half way.
+            act(() -> run.teleport(me(), hub.site.world(path.boarding(false)), 180));
+            until("another chair of lift " + lift.id(), 400, () -> me().isPassenger());
+            waitTicks(70);
+            act(() -> me().setShiftKeyDown(true));
+            waitTicks(5);
+            act(() -> me().setShiftKeyDown(false));
+            check(!on(() -> me().isPassenger()), "sneaking does not get you off lift " + lift.id());
+            waitTicks(60);
+            act(() -> run.teleport(me(), hub.site.world(path.boarding(false)), 180));
+            until("a third chair of lift " + lift.id(), 400, () -> me().isPassenger());
+            waitTicks(70);
+            // The real client keeps saying that the key is up, so say it more than once.
+            for (int i = 0; i < 20 && on(() -> me().isPassenger()); i++) {
+                act(() -> me().setPlayerInput(0, 0, true, false));
+                waitTicks(1);
+            }
+            check(!on(() -> me().isPassenger()), "a jump does not get you off lift " + lift.id());
+            waitTicks(60);
+        }
         act(() -> me().setHealth(me().getMaxHealth()));
     }
 

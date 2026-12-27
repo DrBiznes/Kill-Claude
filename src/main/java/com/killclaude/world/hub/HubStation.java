@@ -18,7 +18,7 @@ public final class HubStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("before", "Before", "renovated", player -> Hub.visit(player, false)),
-                StationButton.action("win", "The first win", "before, then after", Hub::showWin),
+                StationButton.action("win", "The first win", "then after", Hub::showWin),
                 StationButton.action("after", "After", "Claude is saved", player -> Hub.visit(player, true)));
     }
 }
