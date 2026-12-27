@@ -189,6 +189,28 @@ public final class LiveSite {
         dropped.add(id);
     }
 
+    /**
+     * Builds a loose one-block body here in the world instead of where it was authored, taking it out of wherever it was.
+     *
+     * @return false if the spot is not free
+     */
+    public boolean putBody(String id, BlockPos at) {
+        Site.Body body = site.bodies.get(id);
+        if (!level.getBlockState(at).isAir()) return false;
+        dropBody(id);
+        dropped.remove(id);
+        level.setBlock(at, site.authored(body.from()), FLAGS);
+        UUID made = SableBridge.assemble(level, at, at, at, bodyName(id));
+        if (made == null) {
+            level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), FLAGS);
+            return false;
+        }
+        SableBridge.setMass(level, made, body.mass());
+        PhysicsRegistry.track(level, owner + "/" + id, made);
+        bodies.put(id, made);
+        return true;
+    }
+
     public @Nullable UUID bodyId(String id) {
         return bodies.get(id);
     }

@@ -6,11 +6,14 @@ import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.items.tool.HookEntity;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -231,6 +234,121 @@ public final class BossGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(foot));
             helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** A crate on a lit plate brings it down; from round 2 one is not enough, and a hit saves a crate from its claw. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void dockhandCantLeaveACrateAlone(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 142, -10));
+        DockhandEntity boss = EnemyEntities.DOCKHAND.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        List<Vec3> plates = List.of(middle.add(0, 0, -7), middle.add(7, 0, 0), middle.add(0, 0, 7), middle.add(-7, 0, 0));
+        Map<String, Vec3> crates = new HashMap<>();
+        boss.setArena(new DockhandEntity.Arena() {
+            @Override
+            public Vec3 middle() {
+                return middle;
+            }
+
+            @Override
+            public double railY() {
+                return middle.y + 19;
+            }
+
+            @Override
+            public double railReach() {
+                return 8;
+            }
+
+            @Override
+            public double floorReach() {
+                return 15;
+            }
+
+            @Override
+            public List<Vec3> plates() {
+                return plates;
+            }
+
+            @Override
+            public void setPlate(int plate, DockhandEntity.Plate look) {}
+
+            @Override
+            public Map<String, Vec3> crates() {
+                return Map.copyOf(crates);
+            }
+
+            @Override
+            public String spare() {
+                return List.of("a", "b", "c").stream().filter(id -> !crates.containsKey(id)).findFirst().orElse(null);
+            }
+
+            @Override
+            public void take(String crate) {
+                crates.remove(crate);
+            }
+
+            @Override
+            public boolean put(String crate, Vec3 at) {
+                crates.put(crate, at);
+                return true;
+            }
+
+            @Override
+            public void push(String crate, Vec3 velocity) {
+                crates.computeIfPresent(crate, (id, at) -> at.add(velocity.scale(0.05)));
+            }
+
+            @Override
+            public void press() {}
+        });
+        boss.moveTo(middle.x, middle.y + 6, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        int[] saved = {0}, alone = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            // Its swings would knock it off the test's small floor.
+            s.player.teleportTo(middle.x + 3, middle.y, middle.z - 3);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed()) return;
+            if (boss.isDown()) {
+                seen[boss.round()] = true;
+                s.hit(boss, 1000);
+                return;
+            }
+            if (boss.isSnatching()) {
+                s.hit(boss, 1);
+                s.check(boss.getEnemyState() == EnemyState.RECOVER, "it held on to the crate through a hit");
+                saved[0]++;
+                return;
+            }
+            if (state != EnemyState.MOVE && state != EnemyState.RECOVER || helper.getTick() % 40 != 0) return;
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (boss.round() == 3 && saved[0] == 0) {
+                crates.putIfAbsent("a", middle.add(10, 0.5, 10));
+                return;
+            }
+            // One plate at a time, with whatever crate is at hand.
+            List<Vec3> lit = boss.litPlates();
+            if (lit.isEmpty()) return;
+            if (boss.round() == 2 && lit.size() == 1) alone[0]++;
+            String free = crates.entrySet().stream().filter(c -> plates.stream().noneMatch(p -> p.distanceTo(c.getValue()) < 2)).map(Map.Entry::getKey).findFirst().orElse(null);
+            if (free != null) crates.put(free, lit.getFirst().add(0, 0.5, 0));
+        });
+        helper.runAtTickTime(2390, () -> KillClaude.LOGGER.error("[bosses] stuck in round {}, {} {}, crates {}, lit {}, saved {}, alone {}, player {}", boss.round(), boss.getEnemyState(), boss.attackShown(), crates,
+                boss.litPlates(), saved[0], alone[0], s.player.position()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", crates " + crates);
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            helper.assertTrue(alone[0] > 0, "one crate was enough in round 2");
+            helper.assertTrue(saved[0] > 0, "it never reached for a crate");
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });

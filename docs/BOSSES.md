@@ -303,27 +303,31 @@ Hitbox 2.6 × 3.0. The pole passes 24 px behind the middle, so nothing but the c
 A toy crane that stacked the crates in Load Test, hanging from the rail over the yard. It taught people to lift with their
 knees. Now a gray counterweight makes it throw things.
 
-**The room:** the yard, 37 by 37, open floor. The press spot is in the middle, under the rail, with a floor plate on each of its four
-sides. Six crates stand by the walls.
+**The room:** the yard, 37 by 37, open floor. The press hangs in the middle, in two halves with the rail between them. On the floor
+there is a plate on each of its four sides, seven blocks out. Six crates stand by the walls. A lit plate is bright, a plate with a crate on it green.
 
-**Shut:** it hangs six blocks up, running along the rail to stay near someone.
+**Shut:** it hangs from the rail on a long chain, six blocks up, and runs along the rail to stay near someone.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Drop** | 1.0 s, white ring where it will land | Lets a crate fall. The crate stays: it is yours now | Step out, then use it |
-| **Swing** | 0.9 s, white line across the yard | Sweeps low along its rail with the claw open | Jump, or stand off the line |
-| **Snatch** (round 3) | 1.2 s, the claw opens over a crate | Takes a crate back, the one nearest a plate | Hit the claw and it lets go |
+| **Drop** | 1.0 s, white disc where it will land, 2.2 across from the middle | Throws a crate at you. The crate stays: it is yours now | Step out, then use it |
+| **Swing** | 0.9 s, white line of 20 blocks through you | Swings low on its chain like a wrecking ball. Any direction, not only along the rail | Step off the line |
+| **Snatch** (round 3) | 1.2 s, the claw opens over a crate | Takes the crate nearest a lit plate, and throws it next | Hit it and it lets go |
 
-**Opening it:** push a crate onto a lit plate. It can't leave a crate alone: it rushes to the middle to grab it, and the press in the
-roof comes down on it. It lies there for 7 seconds. The crate is used up.
+A swing comes once in round 1 and twice in a row after that. It never throws a crate onto a plate: the pushing is yours to do.
 
-| Round | Plates lit | Crates |
-|---|---|---|
-| 1 | All four, one is enough | Six |
-| 2 | Two, both needed | It only drops new ones when fewer than three are left |
-| 3 | One at a time, moving on every 12 seconds | The same, and it takes them back |
+**Opening it:** push a crate onto a lit plate. The plate slides it under the press. It can't leave a crate alone: it rushes there and reaches
+down for it, and the press comes down on it. The press stops well over a player's head, so it never hurts anyone. The Dockhand lies there for
+7 seconds. The crates on the plates are used up.
 
-There is always a crate to be had, so the fight can't get stuck. **Free:** it sets the last crate down very gently.
+| Round | Plates lit |
+|---|---|
+| 1 | All four, one is enough |
+| 2 | Two across from each other, both needed. A plate that has had its crate stays green |
+| 3 | One at a time, moving on every 12 seconds |
+
+It throws a crate that is out of play, or else it fetches the one furthest from everybody. So there is always one to be had, and the fight can't get stuck.
+**Free:** it goes back on its rail by the way out, and waves.
 
 ## 10. Model brief: the Dockhand
 

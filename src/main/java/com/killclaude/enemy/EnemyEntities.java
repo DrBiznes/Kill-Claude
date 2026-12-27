@@ -5,6 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
+import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -53,6 +54,11 @@ public final class EnemyEntities {
                     .sized(2.6f, 3.0f).eyeHeight(1.8f).fireImmune().clientTrackingRange(10).updateInterval(1)
                     .build(KcIds.STATIONMASTER.toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<DockhandEntity>> DOCKHAND = ENTITY_TYPES.register(KcIds.DOCKHAND.getPath(),
+            () -> EntityType.Builder.of(DockhandEntity::new, MobCategory.MISC)
+                    .sized(3.0f, 3.2f).eyeHeight(2.4f).fireImmune().clientTrackingRange(10).updateInterval(1)
+                    .build(KcIds.DOCKHAND.toString()));
+
     // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
     // the flight itself from the spawn packet and is never snapped by position corrections.
     public static final DeferredHolder<EntityType<?>, EntityType<EnemyProjectileEntity>> ENEMY_PROJECTILE = ENTITY_TYPES.register(KcIds.ENEMY_PROJECTILE.getPath(),
@@ -86,6 +92,12 @@ public final class EnemyEntities {
                 .build());
         event.put(STATIONMASTER.get(), Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, StationmasterEntity.HP_PER_ROUND * BossEntity.ROUNDS)
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 64)
+                .build());
+        event.put(DOCKHAND.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, DockhandEntity.HP_PER_ROUND * BossEntity.ROUNDS)
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.FOLLOW_RANGE, 64)

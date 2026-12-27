@@ -22,6 +22,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.STARGAZER.get(), ctx -> new BossRenderer<>(ctx, KcIds.STARGAZER, 1.2f));
         event.registerEntityRenderer(EnemyEntities.HALL_MONITOR.get(), ctx -> new BossRenderer<>(ctx, KcIds.HALL_MONITOR, 1.1f));
         event.registerEntityRenderer(EnemyEntities.STATIONMASTER.get(), ctx -> new BossRenderer<>(ctx, KcIds.STATIONMASTER, 1.2f));
+        event.registerEntityRenderer(EnemyEntities.DOCKHAND.get(), ctx -> new DockhandRenderer(ctx, KcIds.DOCKHAND, 1.4f));
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
     }
 }

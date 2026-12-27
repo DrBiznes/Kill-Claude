@@ -217,7 +217,6 @@ public final class LoadTest {
         Halls.reset(site, s, "p5_", -18, 10, 206, Direction.EAST);
         for (int x : new int[] {-11, 11}) for (int z : new int[] {194, 226}) Props.barrels(s, x - 1, 9, z, Direction.EAST);
         site.supply("yard", 6, 9, 194, Direction.SOUTH);
-        site.fights.add(new Site.Fight("yard", box(-14, 9, 198, 14, 14, 224), List.of("yard_in"), List.of("yard_out"),
-                List.of(ground(-10, 9, 222), ground(10, 9, 222), ground(0, 9, 224), ground(-12, 9, 204), ground(12, 9, 204), air(-8, 18, 212), air(8, 18, 212)), 16, 3, true, null, null));
+        DockhandArena.build(site, s, 0, 210, 9, 28, "p5_");
     }
 }

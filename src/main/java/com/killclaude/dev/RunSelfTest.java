@@ -148,6 +148,7 @@ public final class RunSelfTest {
                 try {
                     if (BOSS.equals("containment")) hallMonitor();
                     else if (BOSS.equals("moving_parts")) stationmaster();
+                    else if (BOSS.equals("load_test")) dockhand();
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -590,6 +591,83 @@ public final class RunSelfTest {
         }
         log("  fought in {} s", (ticks - began) / 20);
         until("the room to be cleared", 100, () -> site.isCleared("shed"));
+        waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Shoves the nearest crates over the floor onto the lit plates, as a player's pushes would, and hits it while it is down. */
+    private static void dockhand() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(x -> x.site.id.equals(BOSS)).findFirst().orElseThrow();
+        waitTicks(40);
+        quick("0_door");
+        Vec3 middle = on(() -> site.site.world(new Vec3(0.5, 9, 210.5)));
+        act(() -> run.teleport(me(), middle.add(13, 0, -9), 0));
+        Supplier<com.killclaude.enemy.boss.DockhandEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.DockhandEntity)
+                .map(e -> (com.killclaude.enemy.boss.DockhandEntity) e).findFirst().orElse(null);
+        until("the Dockhand", 200, () -> find.get() != null);
+        var boss = on(find);
+        // Low enough that what it paints on the floor is in the picture.
+        PlaygroundSelfTest.aimAt = () -> new Vec3(boss.getX(), boss.isFreed() ? boss.getY(0.5) : middle.y + 3, boss.getZ());
+        waitTicks(60);
+        quick("1_enters");
+        int began = ticks, round = 0, attacks = 0, taken = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + boss.position().subtract(middle) + ", lit " + boss.litPlates()));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks, at {} s", round, attacks, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            if (state == com.killclaude.enemy.EnemyState.ATTACK && shot.endsWith("drop") && !shots.contains(shot)) for (int i = 0; i < 5; i++) {
+                quick(shot + i);
+                waitTicks(3);
+            }
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                act(() -> run.teleport(me(), middle.add(3.4, 0, -3.4), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                continue;
+            }
+            // It gets to show what it can do first.
+            boolean shove = attacks >= new int[] {3, 4, 5}[round - 1];
+            if (shove) act(() -> {
+                List<Vec3> lit = boss.litPlates();
+                if (lit.isEmpty() || boss.isSnatching()) return;
+                site.site.bodies.keySet().stream().filter(id -> id.startsWith("p5_")).map(id -> SableBridge.info(site.level, site.bodyId(id))).filter(java.util.Objects::nonNull)
+                        .filter(b -> b.position().y - middle.y < 1.2)
+                        .min(java.util.Comparator.comparingDouble(b -> b.box().getCenter().distanceTo(lit.getFirst()))).ifPresent(b -> {
+                            Vec3 way = lit.getFirst().subtract(b.box().getCenter()).multiply(1, 0, 1);
+                            SableBridge.steer(site.level, b.id(), way.normalize().scale(4.5), 1, false, 0.5);
+                        });
+            });
+            if (on(() -> boss.isSnatching()) && attacks > 2 && taken == 0) {
+                waitTicks(12);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                taken++;
+            }
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 9 : 2);
+            if (shots.add(shot)) quick(shot);
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        until("the room to be cleared", 100, () -> site.isCleared("yard"));
         waitTicks(30);
         quick("4_freed");
         waitTicks(120);

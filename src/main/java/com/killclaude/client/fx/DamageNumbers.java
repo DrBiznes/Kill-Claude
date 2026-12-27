@@ -157,7 +157,10 @@ public final class DamageNumbers {
                     draw(font, n.text, x + ox, y + oy, outline, matrix, buffers);
                 }
             }
+            // Drawn on its own: within one batch the outline is sorted over the number when you see it at an angle.
+            buffers.endBatch();
             draw(font, n.text, x, y, fill, matrix, buffers);
+            buffers.endBatch();
             pose.popPose();
             drew = true;
         }
