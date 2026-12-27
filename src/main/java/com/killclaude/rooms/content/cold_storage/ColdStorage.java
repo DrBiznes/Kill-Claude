@@ -6,6 +6,9 @@ import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Plot.Kind;
 import com.killclaude.rooms.level.Plot.Reach;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Land;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Frost;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -71,10 +74,31 @@ public final class ColdStorage {
     public static Site build(boolean bare) {
         Site site = new Site("cold_storage", ORIGIN, 0xC01D570L);
         site.biome = Biomes.ICE_SPIKES;
-        // Ground (ColdLand), look (Frost), and stand-ins (ColdMassing) are wired here once helpers hand back.
+        Sculpt s = site.sculpt;
+        Land land = ColdLand.shape();
+        land.build(s, Frost.SKIN);
+        ColdLand.surface(s, land);
+        if (bare) site.plots.addAll(PLOTS);
+        else ColdMassing.build(s, land);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
         site.pits.add(box(-400, -48, -400, 400, 12, 400));
+        cameras(site);
         return site;
+    }
+
+    private static void cameras(Site site) {
+        site.camera("map_above", 0, 290, 115, 0, 60, 0);
+        site.camera("map_corner", -215, 220, 230, 0, 60, 0);
+        site.camera("arrive", 0.5, 69.5, 126.5, 0, 74, -40);
+        site.camera("hero", -28, 86, 118, 0, 72, -20);
+        site.camera("ship", 14, 78, -14, 0, 76, -60);
+        site.camera("globe", 44, 82, 26, 92, 82, -14);
+        site.camera("hotel", -44, 88, 12, -100, 88, -34);
+        site.camera("arena", 24, 92, 46, 0, 62, -6);
+        site.camera("glacier", 56, 108, -28, 98, 92, -90);
+        site.camera("door_north", -10, 88, -94, 12, 78, -126);
+        site.camera("snowmen", -14, 76, 10, -42, 70, -22);
+        site.camera("grok", 36, 76, 94, 58, 66, 68);
     }
 }

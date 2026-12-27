@@ -5,6 +5,6 @@ public final class ColdStorageModule {
     private ColdStorageModule() {}
 
     public static void init() {
-        // ColdStorageWalk.init() will be wired here once helpers hand back.
+        ColdStorageWalk.init();
     }
 }
