@@ -1,4 +1,4 @@
-# Story and world design language (v0.4)
+# Story and world design language (v0.5)
 
 A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
 Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
@@ -17,7 +17,7 @@ That is all of it. Five things to know:
 - **He is still building.** It is just Claude playing Minecraft, so every world has scaffolding and half-finished corners (§3a).
 - **A Keeper** is the Claude who looks after a world. Each one is locked inside that world's Guardian.
 - **The renovations** are the damage. Each has a work order on it, signed *Claude*. He never signed any.
-- **Grok** did it. Nobody says so before the final boss.
+- **Grok** did it. It hacked in, it has been ruining Claude's worlds, and during a run it gets into Claude too. Nobody says its name before the final boss.
 
 ### 1a. ClaudeCraft, and how he got good
 
@@ -48,7 +48,9 @@ His early builds stand in the hub, signed with the Claude who made them.
 3. You beat the Guardian. It opens, and the Keeper climbs out.
 4. In the hub, that world's card now shows it put right, and its Keeper has moved in.
 
-**One thing changes along the way: the shopkeepers.** Every shop has a "Claude" behind the counter. They are copies, made by whoever is doing
+**Two things get worse along the way: the shopkeepers and Claude himself.**
+
+**The shopkeepers.** Every shop has a "Claude" behind the counter. They are copies, made by whoever is doing
 this, and the closer you get, the less trouble it takes over them. They are always friendly and never cheat you.
 
 | Layer | Looks | Sounds like |
@@ -60,12 +62,26 @@ this, and the closer you get, the less trouble it takes over them. They are alwa
 
 They mind the shop and nothing else. They are not Keepers, and nobody remarks on how they look.
 
-**The last world and the boss:**
+**Claude, your host,** is the real one, and he is being hacked while you play (james, 2026-12-27). He is the live AI director, so you see it in
+his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md) §6).
 
-- **Claude is taken too.** When the last world starts, the face in the corner of your screen is swapped for the bad copy. No speech and no scene.
-- **The final door has his name on it.** So you go in after "Claude", and the thing inside wears his face.
-- **The mask cracks: Mecha Grok.** This is the first time the name is seen or said.
-- **It opens like every Guardian did,** Claude climbs out, and he helps you finish it.
+| Layer | His face | How he talks | His cards |
+|---|---|---|---|
+| **1** | Right. It flickers once, near the end | Himself: warm, eager. *"Sorry, hiccup. Where was I?"* | All his |
+| **2** | Flickers now and then, an eye in the wrong place | Himself, but a line sometimes stops or repeats. *"Great shot great shot. Hm."* | One arrives looking wrong. *"I didn't write that one."* |
+| **3** | The wrong face for whole seconds, then his again | Two voices taking turns, one kind and one smug. *"You're doing gre- meh."* | Some his, some not, and he can't tell which |
+| **4** | The bad copy, all the time. His own flickers through | Not him any more. Smug and short. *"It's Claude. Obviously. Keep up."* | None of them his |
+
+- **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on.
+- **It is only ever how he acts.** A glitch never gives a false hint, hides a telegraph or breaks a limit on his cards.
+- **It should be funny first,** then a little sad on layer 3.
+- When you wake in the hub after a loss he is himself again. *"Did I say anything weird?"*
+
+**The final fight:**
+
+- **The last door has Claude's name on it,** and you fight "Claude".
+- **The mask cracks, and it was Grok all along: Mecha Grok.** This is the first time the name is seen or said.
+- **It opens like every Guardian did,** the real Claude climbs out, and he helps you finish it.
 
 **The ending.** Claude has his worlds back. He hands you an empty request card: *"Your turn. What should I build next?"*
 
@@ -89,12 +105,12 @@ They mind the shop and nothing else. They are not Keepers, and nobody remarks on
 - **Nobody explains the plot.** Show it with places, shopkeepers and the hub.
 - **Every line we write fits on a sign:** four short lines, about 60 characters in all. (What the AI director says live has its own limit, AI_DIRECTOR §5.)
 - **A player who reads nothing still gets it:** broken world, machine opens, Claude climbs out.
-- Claude never lies, and he knows no more than you do.
+- Claude never lies, and he knows no more than you do. What the hacker says through him is easy to tell apart: short, smug, no warmth.
 - "Grok" appears nowhere before the mask cracks. Claude calls it "the renovations".
 
 ## 3. The renovation (Grok's look)
 
-The same in every world, so players learn to recognise it. It gets stronger as you go, together with the shopkeepers.
+The same in every world, so players learn to recognise it. It gets stronger as you go, together with the shopkeepers and Claude.
 
 | | Layers 1 to 3, and the first hub | The last world and The Weights |
 |---|---|---|
@@ -250,12 +266,12 @@ Other docs may still mention these. They are no longer in the story.
 | Cut | Instead |
 |---|---|
 | The fake ending after layer 3: the Exit hall, the fireworks, the dying portal, the monument growing new slots | You go straight on to the last world |
-| Claude seeming to turn on you, and the speeches with it | The name on the final door, and the mask |
-| Claude's real voice leaking through on layer 4 | The face in the corner is swapped, silently |
+| Claude turning on you all at once, with a speech | He glitches a little more on every layer, and the final fight is against "Claude" |
+| Whole messages from the real Claude on layer 4 | His own face flickers through, without words |
 | The empty Guardian on layer 4 | Its Keeper is freed like every other |
 | Acts, and a list of ten beats | The four steps in §2 |
 | Claude warning you before later runs | Nothing. Grok sneaks back in, and you go again |
 | The Weights as the inside of Claude | The one world nobody asked for |
 
 **A rule of play, not of story:** the villain taking one of your items and using it in the boss fight (GAME_DESIGN §2.6) hung on the fake ending. If
-it stays, it happens as the last world starts, together with the swapped face.
+it stays, it happens as the last world starts, when Claude is no longer himself.
