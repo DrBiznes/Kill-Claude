@@ -39,11 +39,11 @@ and add a site's id to `Terraces.BUILT` when its building is in.
 
 - **What stays:** how they play. james liked it. Layouts may change where that makes them look or play better (**Decided**).
 - **What changes:** palette, pillars, trim, light, a boss arena at the end, and no more item chests.
-- Any branch can be a party's first. So none may need the Hookshot, or a move from the big chest.
+- Any branch can be a party's first. So none may need the Hookshot, or a move it doesn't lend (COMBAT §2.5).
 - **The biome becomes a normal one** (**Decided**, james, 2026-12-27; ROOM_KIT §2f), for The Terraces and for its four sealed branches. Our own `terraces.json` goes, and what it gave the look (a warm haze,
   this green, this water) is found again in the blocks and in `RunSky`. It must look as good as now: compare pictures. The rules for spawning, weather and freezing come first, or the first chunk has sheep on it.
 - **The Hookshot** is kept for the rest of the run in the playtest two build. After it, it **stays in Line of Sight** (**Decided**, james, 2026-12-27; COMBAT §2.7),
-  and secrets opened by the big chest's moves take its place in the main area (ROOMS §2d).
+  and secrets opened by movement items take its place in the main area (ROOMS §2d).
 - **Two more buildings** (**Decided**, james, 2026-12-27; ROOMS §3b): the Drop Tower's spot and the Greenhouse's each get a second one, and a run has one of the two. **A second final boss** too (BOSSES §1a).
 - **No more detail in the four sealed branches** (**Decided**, james, 2026-12-27; ROOM_KIT §3c). What stands there stays. The Drop Tower, the Greenhouse, the fronts and the main area keep theirs, with the works in progress and the scaffolding: Claude is still building.
 - Until a boss is finished its arena keeps the old wave fight.

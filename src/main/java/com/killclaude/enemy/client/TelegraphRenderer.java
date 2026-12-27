@@ -2,6 +2,7 @@ package com.killclaude.enemy.client;
 
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.ParcelEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -47,17 +48,20 @@ final class TelegraphRenderer {
         VertexConsumer buffer = null;
 
         for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof ParcelEntity parcel && parcel.landing().distanceToSqr(camera) <= MAX_DISTANCE * MAX_DISTANCE) {
+                if (buffer == null) buffer = begin(poseStack, camera, buffers);
+                Vec3 at = parcel.landing();
+                float progress = parcel.progress(partial), left = (1 - progress) * ParcelEntity.FLIGHT_TICKS;
+                drawFan(buffer, poseStack.last(), (float) at.x, (float) at.y, (float) at.z, 0, ParcelEntity.RADIUS, 180, progress, left <= FLASH_TICKS && (int) left % 3 != 0);
+                continue;
+            }
             if (!(entity instanceof KcEnemyEntity enemy)) continue;
             if (enemy.getEnemyState() != EnemyState.TELEGRAPH) continue;
             KcEnemyEntity.TelegraphShape shape = enemy.telegraphShape();
             if (shape == KcEnemyEntity.TelegraphShape.NONE) continue;
             if (enemy.distanceToSqr(camera) > MAX_DISTANCE * MAX_DISTANCE) continue;
 
-            if (buffer == null) {
-                poseStack.pushPose();
-                poseStack.translate(-camera.x, -camera.y, -camera.z);
-                buffer = buffers.getBuffer(KcRenderTypes.FLOOR);
-            }
+            if (buffer == null) buffer = begin(poseStack, camera, buffers);
             PoseStack.Pose pose = poseStack.last();
             Vec3 origin = enemy.telegraphOrigin(partial);
             float x = (float) origin.x, z = (float) origin.z;
@@ -78,6 +82,12 @@ final class TelegraphRenderer {
             buffers.endBatch(KcRenderTypes.FLOOR);
             poseStack.popPose();
         }
+    }
+
+    private static VertexConsumer begin(PoseStack poseStack, Vec3 camera, MultiBufferSource buffers) {
+        poseStack.pushPose();
+        poseStack.translate(-camera.x, -camera.y, -camera.z);
+        return buffers.getBuffer(KcRenderTypes.FLOOR);
     }
 
     /** Over the last few ticks the whole shape blinks at full brightness, 2 ticks on / 1 off. */

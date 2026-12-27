@@ -63,9 +63,8 @@ last as long as it deserves?
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
 Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the same way.
 
-**Hookshot elsewhere.** You keep it for the rest of the run, so the other arenas may have one or two
-hook points as a faster way up. The level check must pass without them. In the finale, having finished Line
-of Sight means one round opens by hooking, as the Stargazer's first round does.
+**Tools stay in their branches.** No other arena may need one, and the finale doesn't either: its Line of Sight lesson is a
+handle you run up to and hit.
 
 **Starting the finale.** Two wools of three are enough. The second one makes the monument ready, and the party
 starts the finale there itself, so "one more branch, or go now?" is a real choice. Doing the third branch first gives the
@@ -564,9 +563,9 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 
 | Lesson | What it does | How it opens |
 |---|---|---|
-| Line of Sight | Reaches up, the handle on its back glows | Hook the handle from behind and it is pulled over |
+| Line of Sight | Reaches up for 4.5 s, the handle on its back glows | Get right behind it and hit the handle, from up to 4.8 blocks. A Hookshot works too, but nobody needs one |
 | Containment | Runs at you, 1.1 s line | Let it run into a pier |
-| Moving Parts | Turns round and round and shoots to the front and the sides, never to the back | Hit the coupling on its back as it comes past. With any weapon, from anywhere the coupling can be seen (80 degrees to each side of straight behind) |
+| Moving Parts | Its spin, for longer | Hit the coupling on its back as it comes past. With any weapon, from anywhere the coupling can be seen (80 degrees to each side of straight behind) |
 | Load Test | Two crates and a lit plate appear | Push a crate onto the plate; it runs there, reaches for it and tips over |
 | Drop Tower | Gusts blow up beside the piers. They carry you most of the way to it, and it stands still while you are in the air | Come down on its bell, from a gust or from a pier |
 | Greenhouse | Two valves rise | Turn both within 12 s. A spout comes up beside it: ride it and hit it from up there |
@@ -576,7 +575,20 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 |---|---|---|---|
 | **Stamp** | 0.9 s, white disc, 5.5 blocks | Bangs its foot down | Be further off |
 | **Pointer** | 0.8 s, white line of 18 | Its pointer stabs across the floor | Step aside |
-| **Questions** | 0.9 s, its screen flickers | Two rings of slow shots | Between them |
+| **Questions** | 0.9 s, its screen flickers | Two rings of slow blue question marks | Between them, or a jump |
+| **Do as I say** | 3.3 s, three bells | See below | See below |
+| **Falling keys** | 1.4 s, a filling white square under each | Four to six giant keys drop one after another, onto players and around them. Each sends out a ring of eight blue shots | Out of the squares, then jump |
+| **Spin** | 1.0 s, arms out | Turns for 5.5 s. Orange question marks fly off in a spiral with one gap, which leads to its back. Every 2 s a purple exclamation mark floats at somebody | Follow the gap. Hit the mark |
+
+**Its own three.** Two of three attacks are ones that only it has. Every round starts with an order, then the keys, or the spin in round 2, so that nobody beats it without having seen them. All three are the tutorial itself, gone wrong.
+
+- **Do as I say.** A screen before its belly gives everybody an order, and what you do in the 0.35 s after the last bell counts, for each player alone. *Round 1:* what it says is right:
+  `JUMP`, `STAND STILL`, `GET BEHIND ME` or `GET IN FRONT`. *Round 2:* it lies, and the opposite is right: stay on the ground, keep moving, the other side of it. *Round 3:* the screen is blank and
+  its body tells: a foot up is a jump, looking about is standing still, the pointer drawn back means get behind it, a scraping foot means get in front. In rounds 1 and 2 the pose goes
+  with the words, so round 1 teaches it. Wrong costs 5. **If everybody gets it right, it is dizzy for 3 s.** Its shots vanish when an order starts, so nothing else has to be dodged.
+- **Falling keys** stay for 14 s, up to six. They are solid, they stop shots, and you can stand on them. One of each lot is **Space, which throws up whoever steps on it**, high enough for
+  the lamps, and with a double jump for the bell. It tramples any key it walks into. None lands on what a lesson needs, or on a pier.
+- **Spin.** Any hit sends the exclamation mark back, with any weapon. It ends the spin and leaves it dizzy for 3 s with its back where it was. In the Moving Parts lesson the coupling can be hit then too.
 
 **What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
 is painted on the floor never lies.
@@ -586,7 +598,7 @@ Every level of the Challenge of the Mountain adds half to its health and a quart
 
 **How it is built.** `TutorialEntity` against its `Arena`; `TutorialArena` puts everything a lesson needs on the floor and takes it away again, so a
 level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
-for the fight. With Line of Sight finished, anybody who has lost the Hookshot gets it back. Practice:
+for the fight. Practice:
 `killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every lesson between them.
 
 ## 16. Model brief: The Tutorial
@@ -779,3 +791,35 @@ Code hides the `box_*` bones and nothing else. The faces and the rockets' burnin
 | `freed` | 3.0 s | once | Stands up straight, one slow turn, looks round |
 | `happy` | 4.0 s | loop | Rocks from side to side |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 21. Model brief: The Tutorial's keys and marks
+
+Four small models and a few more animations for The Tutorial itself. Box UV, 16 px a block, front −Z, origin at the bottom middle, no logos. All of them are
+in. **Keep the sizes:** what is solid and what hits is set in code (`KeyCapEntity`, `MarkEntity`). `QuestionShape` draws the question marks standing still, because there can be forty of them.
+
+| Object id | Size (px) | Look | Moving parts and animations |
+|---|---|---|---|
+| `tutorial_key` | 35 × 18 × 35 | A giant key off an old keyboard: a dark warm-gray skirt 35 wide and 7 high, on it a cream cap 29 wide and 11 high with a shallow dish on top. The clean-toy look of the helpers, one chipped corner | Bones `root`, `skirt`, `cap`, `legend`. `land` 0.4 s once: squashes at 0.05 s, springs back. `press` 0.3 s once: `cap` 4 px down and up. `idle` 2.0 s loop: still |
+| `tutorial_mark` | 14 × 22 × 5 | An exclamation mark, thick and rounded in steps. **Purple** (`#B44DFF`): it can be hit back. A light rim, all of it in the glowmask | Bones `root`, `bar`, `dot`. `idle` 1.0 s loop: sways 12° and the dot bobs. `back` 0.4 s loop: spins head over heels |
+| `tutorial_question` | 11 × 15 × 4 | A question mark in the same letters. All of it in the glowmask | Bones `root`, `hook`, `dot`. `idle` 1.0 s loop: sways 14° |
+
+**Textures.** The key needs five: `tutorial_key_w`, `_a`, `_s`, `_d` and `_space`, the same except for the letter in near-black on the top and all four sides
+(SPACE as the long bracket sign or the word, and an amber rim that glows: this one throws you up). The mark needs two: purple, and `tutorial_mark_back` in gold (`#FFD23C`).
+The question mark needs two: orange (`#FF8A1E`, step aside) and blue (`#2E9BFF`, jump over). Colours are the game's language, so no others.
+
+**For `tutorial`, in this order:**
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `telegraph_spin` | 1.0 s | hold | Winds up: body twisted a quarter turn, arms out, screen flickering |
+| `attack_spin` | 1.0 s | loop | Arms out and leaning back. **Don't turn the body:** code turns the whole creature |
+| `dizzy` | 1.0 s | loop | Sways in a circle, head lolling, arms down, eyes as spirals if the screen allows |
+| `telegraph_keys` | 0.7 s | hold | Both arms up, looking at the sky |
+| `attack_keys` | 0.6 s | once | Arms slam down at 0.1 s |
+| `telegraph_order_jump` | 3.3 s | hold | One foot goes higher at each bell (0, 1.1, 2.2 s): the ground is about to shake |
+| `telegraph_order_still` | 3.3 s | hold | Leans in with a hand over its eyes, head going slowly from side to side: it looks for movement |
+| `telegraph_order_behind` | 3.3 s | hold | Pointer drawn back at the shoulder, whole body aimed forward: the front is bad |
+| `telegraph_order_front` | 3.3 s | hold | Looks over its shoulder and scrapes a foot backward: the back is bad |
+| `attack_order` | 0.6 s | once | Stands up straight with a jolt, as a teacher claps |
+
+The four `order` poses must be told apart from 15 blocks away, from in front and from behind: in round 3 they are the only thing players have to go by.

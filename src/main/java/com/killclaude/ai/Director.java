@@ -152,8 +152,8 @@ public final class Director implements SavePart {
             log.write(start);
         }
         run.keep(this);
-        // After that: a new count would wipe out what a run that goes on has already cost.
-        if (money() != null && !loaded) money().newRun(run.seed());
+        // After that: a new count would wipe out what a run that goes on, or crosses into its next layer, has already cost.
+        if (money() != null && !loaded && run.layer() == 1) money().newRun(run.seed());
     }
 
     // ---- Leaving a run and coming back -----------------------------------------------------------

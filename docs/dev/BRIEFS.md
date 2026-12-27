@@ -31,6 +31,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **23** | Redo healing and consumables | Running |
 | **24** | Add difficulty levels like Risk of Rain 2 | Running |
 | **25** | Rework the greenhouse and its boss | Running |
+| **26** | Turn movement unlocks into items | Running |
 | 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
 | 13 | A new thread | A place is free |
@@ -55,7 +56,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
 9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee and gun, from the place you are meant to stand, and **a robot proves it with each.** Both bosses james met had an opening they couldn't hit. A final boss's attacks are its own. A move that carries you goes where the movement keys point. Name the places worth a waypoint in your level's list; the map shows only the zone you are in.
-   **From playtest four:** a boss needs room, never a small platform. What opens him is met earlier in the branch, in safety: james "didnt know how to do this boss at all". When the wool isn't where the boss fell, Claude gives a hint after a while. A fight leaves nothing behind, water included. **Text floats, signs are the exception** (ROOM_KIT §4c). Don't lean on one move per layer: that is an open question (ROADMAP §5). Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
+   **From playtest four:** a boss needs room, never a small platform. What opens him is met earlier in the branch, in safety: james "didnt know how to do this boss at all". When the wool isn't where the boss fell, Claude gives a hint after a while. A fight leaves nothing behind, water included. **Text floats, signs are the exception** (ROOM_KIT §4c). **Movement comes from items** (**Decided**, COMBAT §2.5): no main path and no branch needs Slam, Wall Kick or Leap unless it lends it at the door, and none can be skipped with one, because anybody may have any of them in their first branch. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
 10. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
 
 ## 0. Clean-up
@@ -73,7 +74,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** james has something new to balance all the time while the layers are built.
 - **Read:** TIERS §2, §5, §6, §6a and §9, COMBAT §2 and §3, MAGIC, `docs/m1b/arsenal.md`.
 - **Starts in wave 2.** Until 0 is done, new things go into new classes.
-- **Do:** lots of three to five things, the biggest gaps first: Rare passives, the first Legendary passive, a Rare melee weapon. Then guns, wands and books. For each: a tier, tags, a stacking curve (`items/Stacking`) and what more copies do on its card, a
+- **Do:** lots of three to five things, the biggest gaps first (movement passives are 26's): Rare passives, the first Legendary passive, a Rare melee weapon. Then guns, wands and books. For each: a tier, tags, a stacking curve (`items/Stacking`) and what more copies do on its card, a
   sentence for the director, a button, a place on the weapon range.
 - **First lot:** two Rare passives, one Legendary passive, one Rare melee weapon.
 - **Kinds and grenades:** 22 owns where an item may go, 23 owns healing, grenades and utility. Give each weapon the kind of starting kit it belongs to, so that 6 can favour it.
@@ -135,7 +136,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   1. The normal biome, with the switches for spawning, weather and freezing that every later level needs. Compare pictures: it must look as good as now.
   2. What playtest three showed and is still open (PLAYTESTS). The bosses' rooms, the arena's water and the map have threads of their own.
   3. Tools stay in their branch.
-  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves. The call, from 6: `site.secret(id, x, y, z, facing, move)`, move being `Move.WALL_KICK`, `LEAP` or `SLAM`, the position the empty block the chest stands in, with floor under it. List every spot, two or more for each move. The seed fills two the party can open, one golden and one large chest. With fewer than two spots for the party's move, a `HIDDEN` chest spot holds the golden chest, as today.
+  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves. The call, from 6: `site.secret(id, x, y, z, facing, move)`, move being `Move.WALL_KICK`, `LEAP` or `SLAM`, the position the empty block the chest stands in, with floor under it. List every spot, two or more for each move. The seed fills two spots of two different moves, one golden and one large chest, because nobody knows beforehand which moves a party finds. Go through the six branches for anything a move can now skip.
   5. The director's twists for the six branches, with 4.
   6. Something to push, tip or ride in two places of the main area (GAME_DESIGN §1b), once 14 has the pieces. In the open, not in the hidden branches.
 - **Watch for:** no more decoration in the hidden branches (james). Works in progress and scaffolding stay.
@@ -150,7 +151,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
      pictures of the rough shape before the detail. That is the cheap moment to change it.
   2. **Ground:** dunes and a deep canyon, falling sand as its water. Topography, then biome (`desert`), then plants. A sky of its own, blazing noon.
-  3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings.
+  3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings. **The main path needs only basic movement** (COMBAT §2.5): a world that used to count on a second or third move can't any more. Movement items get shortcuts and faster ways across the dunes and the canyon, and six or more secret spots.
   4. **The way from layer 1 into it,** with everything the party carries. A plain Sandbox a robot can cross is worth more than a pretty one.
   5. **Combine** what 9 to 12 bring, in small steps.
 - **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. The blocks of our own are in ROOM_KIT §2e, The Sandbox's trim included. 11, the arena. 13, its music.
@@ -160,7 +161,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** the two branches everybody remembers, standing on the map with real insides. The Drop Tower was james's favourite: be that for this world.
 - **Read:** 8's brief, ROOMS §2b, §2c, §3b and §6, ROOM_KIT §3b, §3c and §5a, PLAYING_TOGETHER (what it means for a branch).
-- **Do:** two fights, each with one floor idea nobody else has, over about four rooms and five minutes. **Say in one sentence what is new about each before you build it.** At least one room each that isn't a fight. One of the two uses physics as its floor idea (ROOMS §6a): a floor that tips, say. A safe place before the boss.
+- **Do:** two fights, each with one floor idea nobody else has, over about four rooms and five minutes. **Say in one sentence what is new about each before you build it.** At least one room each that isn't a fight. A building may be **about one move** and lend it at the door (COMBAT §2.5); say so in the sentence. One of the two uses physics as its floor idea (ROOMS §6a): a floor that tips, say. A safe place before the boss.
 - **Watch for:** the footprint is shared with a second building that comes later (18). Full detail, inside and out.
 - **Agree with:** 11, the boss of each and its room. 4, the twist. 5, blocks. 2, which enemies suit the floor.
 - **Done when:** a robot wins each from door to wool, both are fun alone, and pictures of every room have been looked at.
@@ -172,7 +173,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Do:** the fight is a **handcrafted** one (ROOMS §3c): one mechanic tied deeply into the fighting, taught, built on and tested in order. A plain row of fights is 20's work, not yours. **The puzzle is the Tool Use branch** (Claude's call): grab, stack, carry, throw. The tool is built and its rooms are designed (ROOMS §5a, COMBAT §2.7a). The tool stays there. Accept every answer that works.
 - **Watch for:** **plain on purpose** (james): good walls, posts, a ceiling and light, then stop. What you must read is never plain.
 - **Agree with:** 9 and 20, so that no two floor ideas or twists are alike. 11, 4, 5 as above. 12 builds the entrances.
-- **Done when:** as 9. The puzzle can't be broken, and one player can do all of it.
+- **Done when:** as 9. The puzzle can't be broken, also not with Slam, Wall Kick or Leap, and one player can do all of it without them.
 
 ## 11. The Sandbox: bosses and the final boss
 
@@ -189,7 +190,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** a main area that is worth walking through.
 - **Read:** 8's brief, ROOMS §2a, §2d and §3b, ROOM_KIT §3c, STORY §3 and §3a, ENEMIES §4 "A world's own".
-- **Do:** the general entrances of the hidden branches with a sign for what is behind them today, the landmark, shop and food with a place behind each counter, shrines, Claude's works in progress, the renovation's marks, six or more secret spots, easter eggs. Then Kite,
+- **Do:** the general entrances of the hidden branches with a sign for what is behind them today, the landmark, shop and food with a place behind each counter, shrines, Claude's works in progress, the renovation's marks, six or more secret spots, two for each movement item, easter eggs. Then Kite,
   Digger and Bucket.
 - **Agree with:** 6 and 7, `site.secret(...)` (how: brief 7, step 4) and the checks. 2 and 3, the enemies. "Add Claude shopkeepers", the counter.
 - **Done when:** the level checks know every secret, and from the entry you can tell where to go without a sign.
@@ -314,7 +315,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Agree with:** 15, before you listen to a run, and that a continued run counts its time once. 19, one clock for time played. H5, H7 and 13, what their part looks like. `Loadouts` may move in later, with whoever owns it.
 - **Done when:** two real clients play in one hub, the guest leaves, opens their own game and has what they earned. A broken file costs nothing but the last change.
 
-## 22 to 25. From playtest four
+## 22 to 26. From playtest four
 
 james's words are in [PLAYTESTS.md](../PLAYTESTS.md), playtest four. They come first; this is what each has to agree with others. Who owns what is in BIG_ROUND §4.
 
@@ -324,6 +325,7 @@ james's words are in [PLAYTESTS.md](../PLAYTESTS.md), playtest four. They come f
 | **23. Healing and consumables** | A page first: what exists, what goes, what stays. Few kinds, each with a use of its own. Then grenades and utility the same way | What is removed also leaves chests, shops, the canteen, starting kits, the director's cards, the texts and old saves. 19 measures afterwards whether there is too much | james can say what each one is for without reading its card |
 | **24. Difficulty levels** | Look up how Risk of Rain 2 does it before choosing numbers, and write the sources down. The design already has a name for this, the **temperature** (AI_DIRECTOR §2, HUB §2): use it, don't add a second dial. Levels, picked by the host on the party screen and at the dial in the hub. The curve for 30 to 45 minutes | **Finished branches and layers raise it, and the clock runs only in the main area** (**Decided**, GAME_DESIGN §3). A level changes start and speed. If matching the other game needs more than that, ask james. More hits to kill must not make bosses dull. Telegraphs never get faster | A table shows enemy health and damage by minute for each level, beside theirs, and robots win on every level |
 | **25. The Greenhouse** | One space: a big central platform where the puzzle, the fights and then the boss happen. The wool alone up top, with Claude's hint. Waterlogged blocks go back. Double jump out of and in water | Its water idea and the boss's look stay, james likes both. The footprint is shared with 16. Each of the boss's openings appears earlier as part of the puzzle | Somebody who doesn't know the boss can say after the second round how to open him. Until james has played it, say that nobody has |
+| **26. Movement as items** | COMBAT §2.5: the rules james agreed to. Three passive items with tier, stacking curve and card. Lending at a branch's door, on the way tools are lent. Something worth it in the big chest: a suggestion is a choice of three items for each player | Everything that asks "which move does the party have" now asks a player: the HUD strip, `Run`, the save, the director's page, secrets, the robot. An old save with a party move must load. More copies never reach further | A robot wins runs with no move, with all three, and in a branch that lends one, and nothing is left behind after |
 
 ## The hub: H2a to H7
 
