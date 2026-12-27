@@ -179,9 +179,10 @@ Copy this, fill it in, leave nothing implied.
 
 ```
 Build:       <the part, in one sentence>
-Read first:  GAME_DESIGN §1 and §1a (our direction), STORY §<n>, layers/<layer>/README.md, ROOM_KIT, PLAYING_TOGETHER, dev/SAVING, <code to copy from>
+Read first:  GAME_DESIGN §1 to §1b (our direction, physics), STORY §<n>, layers/<layer>/README.md, ROOM_KIT, PLAYING_TOGETHER, dev/SAVING, <code to copy from>
 It must:     <three to six things a player will notice>
 Detail:      <full (main area, building on the map) or plain (hidden branch): ROOM_KIT §3c>
+Physics:     <what can be pushed, tipped, ridden or thrown here, or none and why: GAME_DESIGN §1b>
 Biome:       <a normal Minecraft one, ROOM_KIT §2f>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>

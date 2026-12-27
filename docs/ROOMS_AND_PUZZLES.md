@@ -264,7 +264,7 @@ body push it (we apply the impulse; Sable alone doesn't).
 | *Barge* | A raft on water. Push off walls to steer it through a flooded hall *(buoyancy verified in M1c: wood floats, research/SABLE.md §7a)* |
 | *Rolling Release* (combat-pressure variant) | A corridor where boulders roll down at telegraphed intervals. Dodge into side alcoves |
 
-**The Tool Use branch (not built; the tool is, COMBAT §2.7a).** More rooms are listed than a branch uses.
+**The Tool Use branch (not built; the tool is, COMBAT §2.7a). Planned as The Sandbox's puzzle branch** (Claude's call). More rooms are listed than a branch uses.
 
 | Step | Room | Idea |
 |---|---|---|
