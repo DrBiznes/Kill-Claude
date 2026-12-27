@@ -17,10 +17,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
 | **20** | Build the combat branch generator | Running |
-| **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons once 17 has handed over `KitTargeting` and 1 has started |
+| **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons is put in by 1, once 14's call is in the trunk |
 | H2a | Build the new hub's main places | Built, PR 51. The monument fills once 21 keeps finished branches |
 | **H4** | Build the hub's mail tubes | Running |
-| **1** | Add new weapons and items | Running |
+| **1** | Add new weapons and items | Running. First lot handed over (PR 54). Next: weapon hits push loose things, with 14's call |
 | **2** | Add new enemies for the next layers | Running |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
