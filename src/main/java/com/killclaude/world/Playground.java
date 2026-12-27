@@ -1,6 +1,7 @@
 package com.killclaude.world;
 
 import com.killclaude.KcIds;
+import com.killclaude.ai.model.Paid;
 import com.killclaude.playground.PlaygroundBuilder;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -59,6 +60,7 @@ public final class Playground {
         // An arena stash holds the player's real inventory: put it back before going anywhere.
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
         PlaygroundBuilder.ensureBuilt(playground);
+        Paid.inPlayground();
         boolean arriving = !isPlayground(player.level());
         player.stopRiding();
         teleportToSpawn(player, playground);

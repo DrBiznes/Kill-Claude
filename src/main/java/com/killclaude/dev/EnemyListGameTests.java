@@ -2,11 +2,13 @@ package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.director.Battle;
+import com.killclaude.director.FightRules;
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Cast;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
+import com.killclaude.items.Tokens;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -19,6 +21,11 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.minecraft.locale.Language;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -90,6 +97,66 @@ public final class EnemyListGameTests {
         }
         helper.assertTrue(digest == 261092915, "the old fights changed: " + digest);
         helper.succeed();
+    }
+
+    /** The live director's rules change how many come, and his rival is one more in the last wave. */
+    @GameTest(template = "empty")
+    public static void hisRulesChangeAFight(GameTestHelper helper) {
+        FightRules more = new FightRules(1.6, 0.7, 0.6, false, null), fewer = new FightRules(0.65, 1.3, 1.7, false, null);
+        FightRules rival = new FightRules(1, 1, 1, false, new FightRules.Rival("token", Component.literal("Kevin")));
+        int plain = 0, many = 0, few = 0, hard = 0, hardMany = 0;
+        for (int seed = 0; seed < 100; seed++) {
+            plain += size(ruled(helper, 1, 1, seed, FightRules.NONE));
+            many += size(ruled(helper, 1, 1, seed, more));
+            few += size(ruled(helper, 1, 1, seed, fewer));
+            hard += size(ruled(helper, 4, 3, seed, FightRules.NONE));
+            hardMany += size(ruled(helper, 4, 3, seed, more));
+            List<List<String>> with = ruled(helper, 2, 1, seed, rival), without = ruled(helper, 2, 1, seed, FightRules.NONE);
+            List<String> last = new ArrayList<>(without.getLast());
+            last.add("token*");
+            helper.assertTrue(with.getLast().equals(last) && with.subList(0, with.size() - 1).equals(without.subList(0, without.size() - 1)), "a rival changed more than the last wave: " + without + " to " + with);
+        }
+        helper.assertTrue(few < plain && plain < many, "few " + few + ", plain " + plain + ", many " + many);
+        helper.assertTrue(hard == hardMany, "a fight that was big already grew from " + hard + " to " + hardMany);
+        helper.succeed();
+    }
+
+    /** What the rules say about each enemy is true of the ones that come. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void hisRulesReachTheEnemies(GameTestHelper helper) {
+        Site site = new Site("test_rules", helper.absolutePos(BlockPos.ZERO), 1);
+        Site.Fight fight = new Site.Fight("test", Site.box(0, 0, 0, 1, 1, 1), List.of(), List.of(), List.of(Site.air(1, 2, 1)), 3, 1, false, null, null).only("token");
+        Component name = Component.literal("Kevin");
+        Battle battle = Battle.of(helper.getLevel(), site, fight, 1, 1, Cast.everyone(1), 1, new FightRules(1, 0.5, 3, false, new FightRules.Rival("token", name)));
+        ServerPlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
+        player.setPos(helper.absoluteVec(new Vec3(1, 2, 1)));
+        int[] seen = {0, 0};
+        helper.onEachTick(() -> {
+            battle.tick(List.of(player), 0);
+            for (var id : battle.enemies()) {
+                if (!(helper.getLevel().getEntity(id) instanceof LivingEntity living) || living.getTags().contains("counted")) continue;
+                living.addTag("counted");
+                boolean his = name.equals(living.getCustomName());
+                seen[his ? 1 : 0]++;
+                helper.assertTrue(living.getTags().contains(FightRules.DOUBLE) == his, "the wrong one pays double");
+                int worth = Tokens.worth(living);
+                living.removeTag(FightRules.DOUBLE);
+                helper.assertTrue(worth == Tokens.worth(living) * (his ? 2 : 1), "worth " + worth);
+                helper.assertTrue(his || Math.abs(living.getScale() - 0.5) < 0.01, "size " + living.getScale());
+            }
+            if (seen[0] > 0 && seen[1] == 1) {
+                battle.end();
+                helper.succeed();
+            }
+        });
+    }
+
+    private static List<List<String>> ruled(GameTestHelper helper, int party, double difficulty, int seed, FightRules rules) {
+        return Battle.of(helper.getLevel(), new Site("test_list", BlockPos.ZERO, 1), fight(16, 3), party, difficulty, Cast.everyone(1), seed, rules).plan();
+    }
+
+    private static int size(List<List<String>> plan) {
+        return plan.stream().mapToInt(List::size).sum();
     }
 
     private static Enemy<?> named(String id) {

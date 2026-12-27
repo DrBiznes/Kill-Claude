@@ -31,6 +31,8 @@ public interface Model {
         BILL,
         /** Our cap for the run or the month. */
         CAP,
+        /** Switched off, as always in the playground ({@link Paid}). */
+        PLAYGROUND,
         /** Too many requests. */
         LIMIT,
         OVERLOADED,
@@ -47,7 +49,7 @@ public interface Model {
 
         /** Asking again won't help until the host does something. */
         public boolean lasting() {
-            return this == KEY || this == BILL || this == CAP;
+            return this == KEY || this == BILL || this == CAP || this == PLAYGROUND;
         }
 
         public String key() {
