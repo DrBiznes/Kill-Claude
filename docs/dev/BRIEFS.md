@@ -2,7 +2,7 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
-**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15, the hub's land and what already runs go on until then. The hub's briefs (BIG_ROUND §2a) are written once its plan is there.
+**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15, the hub's land and what already runs go on until then, and **19 starts as soon as 0 is done and 15 is connected** (**Decided**, james). The hub's briefs (BIG_ROUND §2a) are written once its plan is there.
 
 **To start a thread,** send it this, with the number and the name filled in:
 
@@ -18,6 +18,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: as soon as the round is open) |
 | 3 | Build custom bosses for layer 1. It has the queue and the worktree on the PC | The PC is on with Blockbench open |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
+| 19 | A new thread | **0 is done and 15 is connected to the run. It doesn't wait for the round** |
 | 6 | A new thread | 0, part 4 |
 | 7 | A new thread | 0 |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5, and 14's yacht has been tried |
@@ -36,6 +37,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
 5. **Say what a run must remember** of it ([SAVING.md](SAVING.md)), and **what the live director sees and can do** with it (ORCHESTRATION §3a). In the design, not afterwards.
+   **If it gives or takes** ammo, health, food or Tokens, announce that as a run event, so the playtest stats (19) count it.
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
@@ -228,3 +230,23 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Do:** one more building for each spot, whatever play that spot doesn't have yet.
 - **Starts late on purpose.** A run through both layers that is fun comes first.
 - **Done when:** as 16.
+
+## 19. Playtest stats
+
+**Starts before the round:** as soon as 0 is done and 15 is connected to the run (**Decided**, james, 2026-12-27). Until The Sandbox exists, a run is The Terraces alone; layers are a list in the file from the start.
+
+- **Goal** (**Decided,** james): "after completeing the two layer run and being taken back to the hub it saves the stats and info for analysis [...] to see if we had too much ammo or health", then to adjust spawn rates, what the live director is told, buffs and nerfs. The rest of this section is **Claude's call**.
+- **Read:** DIRECTOR_HARNESS §2 and §6, AI_DIRECTOR §2 (the Pacer's telemetry), SAVING, LOOT, TIERS §3 and §4. `ai/Watcher`, `ai/DirectorLog` and `Run.end` as they are now.
+- **Do,** in this order:
+  1. **The record.** One file per run in `logs/runs/` in the game's folder, written by the host's side, so a party's run is one file. **Runs that end in death, by quitting or in a crash count too,** or we only learn from the runs that went well: write as the run goes, and close the file when it ends.
+     - **The run:** build, seed, map and building of each spot, party size, difficulty, starting kits, how it ended, whether the director was live, a stand-in or off, and the name of his log.
+     - **Per player, layer and site:** time, damage dealt by weapon, damage taken by enemy or cause, downs, deaths and revives, healing by source, food eaten, kills by kind.
+     - **Too much or too little:** ammo, health, food and Tokens as found, used, wasted (picked up when full, left lying) and held, sampled every few seconds and on entering and leaving each fight.
+     - **Choices:** chests opened and left shut, bought and not bought, items and weapons picked up, dropped and never used.
+  2. **The report.** `./gradlew playtestReport` reads the files, needs no game, and writes one page: what was plentiful and what ran out, where and when; which weapons did the work; what killed people; how long each place took; how this build compares with the one before. Every conclusion names its number of runs, because three runs prove nothing.
+  3. **A short summary for the players** once they are back in the hub, in place of today's lines in chat.
+  4. **A playground button** that writes a made-up run, and one that shows the last real one.
+- **Watch for:** it changes nothing in the game and never slows a tick: written off the server thread, and a failed write is one line in the log. Files stay on the host's machine, nothing is sent anywhere, and players appear as P1 to P4, without names, ids or chat. Robot, playground and practice runs are marked, and left out of the report unless asked for.
+- **What it is not:** it doesn't change any number by itself. It shows, james and the owner of the number decide: 1 for weapons, 6 for loot and prices, 2 for enemies, 4 for what the director is told.
+- **Agree with:** 4, so that the Watcher and this count each thing once. 15, so that a run left and continued ends as one record. 1, 2 and 6, what they need to see to balance.
+- **Done when:** a robot's won run (through both layers once there are two), one that wipes, one that is quit and one that is left and continued each leave one correct file, checked against what the robot did, and the report of ten robot runs answers james's question about ammo and health.
