@@ -37,6 +37,7 @@ The **hub** is the place between runs.
 ./gradlew build          # compile + jar -> build/libs/killclaude-<version>.jar
 ./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
+./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client

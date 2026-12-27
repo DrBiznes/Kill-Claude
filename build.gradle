@@ -286,6 +286,8 @@ tasks.register('roomSim') {
     dependsOn 'runGameTestServer'
 }
 
+apply from: 'gradle/playtest-pack.gradle'  // gradlew playtestPack
+
 // The menu robot tests a first launch, so it starts without saves.
 tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
     def saves = file('build/selftest/menu/saves')
