@@ -16,12 +16,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Minecraft's inventory with your stats where the crafting grid was (HUD_AND_UI §2g). Every other slot is where it
- * always is. Point at an item to see which part of a stat it is responsible for.
+ * Minecraft's inventory with your stats where the crafting grid was, and no armour slots (HUD_AND_UI §2g). Every other
+ * slot is where it always is. Point at an item to see which part of a stat it is responsible for.
  */
 public final class KcInventoryScreen extends InventoryScreen {
-    /** The crafting result and its four squares, which still exist but are never drawn or clicked. */
-    private static final int CRAFTING_SLOTS = 5;
+    /** The crafting result, its four squares and the four for armour, which still exist but are never drawn or clicked. */
+    private static final int GONE_SLOTS = 9;
     private static final int LEFT = 99, TOP = 9, WIDTH = 69, ROW = 12;
 
     public KcInventoryScreen(Player player) {
@@ -40,14 +40,21 @@ public final class KcInventoryScreen extends InventoryScreen {
     }
 
     @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        g.blit(INVENTORY_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        // In the middle of the room the armour slots left.
+        renderEntityInInventoryFollowsMouse(g, leftPos + 7, topPos + 8, leftPos + 75, topPos + 78, 30, 0.0625f, mouseX, mouseY, minecraft.player);
+    }
+
+    @Override
     protected void renderSlot(GuiGraphics g, Slot slot) {
-        if (slot.index >= CRAFTING_SLOTS) super.renderSlot(g, slot);
+        if (slot.index >= GONE_SLOTS) super.renderSlot(g, slot);
     }
 
     @Override
     protected boolean isHovering(int x, int y, int w, int h, double mouseX, double mouseY) {
-        // The only slots up there.
-        if (w == 16 && h == 16 && x >= 97 && y < 60) return false;
+        // The only slots up there: crafting on the right, armour on the left.
+        if (w == 16 && h == 16 && (x >= 97 && y < 60 || x == 8 && y < 80)) return false;
         return super.isHovering(x, y, w, h, mouseX, mouseY);
     }
 

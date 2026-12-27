@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
@@ -11,6 +12,7 @@ import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.SproutEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
@@ -169,6 +171,10 @@ public final class EnemyEntities {
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
             .size(0.6f, 0.9f, 0.6f).speed(0.25).sight(64).add();
 
+    /** What the Greenhouse's lessons are given on. Not an enemy either. */
+    public static final Enemy<SproutEntity> SPROUT = Enemy.of("sprout", SproutEntity::new)
+            .size(2.2f, 5.6f, 4.4f).shadow(0.8f).immovable().add();
+
     // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
     // the flight itself from the spawn packet and is never snapped by position corrections.
     public static final DeferredHolder<EntityType<?>, EntityType<EnemyProjectileEntity>> ENEMY_PROJECTILE = ENTITY_TYPES.register(KcIds.ENEMY_PROJECTILE.getPath(),
@@ -202,6 +208,11 @@ public final class EnemyEntities {
             () -> EntityType.Builder.<MarkEntity>of(MarkEntity::new, MobCategory.MISC).sized(1.1f, 1.4f)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.ATK_TUTORIAL_MARK.toString()));
 
+    /** A boss that was freed and helps against The Tutorial. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FriendEntity>> TUTORIAL_FRIEND = ENTITY_TYPES.register("tutorial_friend",
+            () -> EntityType.Builder.<FriendEntity>of(FriendEntity::new, MobCategory.MISC).sized(2.6f, 3.2f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("tutorial_friend").toString()));
+
     static void add(Enemy<?> enemy) {
         ALL.put(enemy.id(), enemy);
     }
@@ -223,5 +234,6 @@ public final class EnemyEntities {
     static void registerAttributes(EntityAttributeCreationEvent event) {
         for (Enemy<?> enemy : ALL.values()) event.put(enemy.get(), enemy.attributes());
         event.put(TUTORIAL_MARK.get(), Mob.createMobAttributes().build());
+        event.put(TUTORIAL_FRIEND.get(), Mob.createMobAttributes().build());
     }
 }

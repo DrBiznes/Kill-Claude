@@ -1,4 +1,4 @@
-"""Draws the run's loot blocks (docs/LOOT.md): chests, supplies and shrines. Textures, models and blockstates.
+"""Draws the run's loot blocks (docs/LOOT.md): Token stash and shrines. The chests are models: art/scripts/chest_models.py. Textures, models and blockstates.
 
 Every model is a few boxes over one 16x16 sheet per colour. Run from the repo root; needs Pillow. Edit here and
 re-run, never the output.
@@ -86,45 +86,8 @@ def states(name, ready, used):
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": f"killclaude:block/{ready}"}, indent=2) + "\n")
 
 
-def chest(name, inset, body, lid, extra=()):
-    """The front looks north. Open, the lid leans back on its hinge and the inside glows."""
-    a, b = inset, 16 - inset
-    tex = {"body": f"{name}_side", "lid": f"{name}_lid", "glow": f"{name}_glow"}
-    latch = [6.5, body - 2, a - 0.8], [9.5, body + 1.5, a]
-    model(name, tex, [box([a, 0, a], [b, body, b], "body"), box([a - 0.5, body, a - 0.5], [b + 0.5, lid, b + 0.5], "lid"),
-                      box(*latch, "glow", glow=True), *extra])
-    hinge = {"origin": [8, body, b + 0.5], "axis": "x", "angle": 45}
-    model(f"{name}_open", tex, [box([a, 0, a], [b, body - 1, b], "body"),
-                                box([a, body - 1, a], [b, body, a + 1], "body"), box([a, body - 1, b - 1], [b, body, b], "body"),
-                                box([a, body - 1, a], [a + 1, body, b], "body"), box([b - 1, body - 1, a], [b, body, b], "body"),
-                                box([a - 0.5, body, a - 0.5], [b + 0.5, lid, b + 0.5], "lid", rotation=hinge), *extra])
-    states(name, name, f"{name}_open")
-
-
-WHITE, TEAL, DARK, GOLD, DEEP, RED = (226, 230, 234), (31, 208, 190), (54, 58, 70), (240, 194, 66), (150, 98, 24), (208, 48, 48)
-MOSS, SNOW, STONE, SKY = (76, 128, 66), (240, 248, 255), (112, 116, 128), (110, 190, 250)
-SPARK = ["...#...", "...#...", ".#.#.#.", "..###..", ".#.#.#.", "...#...", "...#..."]
-
-panel("small_chest_side", WHITE, (158, 166, 176), TEAL, ["##", "##"])
-panel("small_chest_lid", WHITE, (134, 142, 154), TEAL, ["#" * 6, "#" * 6])
-panel("small_chest_glow", TEAL, (150, 250, 240))
-chest("small_chest", 2, 8, 11)
-
-panel("large_chest_side", DARK, TEAL, TEAL, SPARK)
-panel("large_chest_lid", (70, 76, 90), TEAL, TEAL, ["#" * 8, "#......#", "#" * 8])
-panel("large_chest_glow", (120, 250, 236), (220, 255, 250))
-chest("large_chest", 1, 9, 13.5)
-
-panel("golden_chest_side", GOLD, DEEP, WHITE, SPARK)
-panel("golden_chest_lid", (250, 212, 92), DEEP, WHITE, ["#" * 8, "#.####.#", "#" * 8])
-panel("golden_chest_glow", (255, 250, 214), (255, 226, 130))
-chest("golden_chest", 1, 10, 15, [box([0.5, 0, 0.5], [2.5, 10, 2.5], "lid"), box([13.5, 0, 0.5], [15.5, 10, 2.5], "lid"),
-                                  box([0.5, 0, 13.5], [2.5, 10, 15.5], "lid"), box([13.5, 0, 13.5], [15.5, 10, 15.5], "lid")])
-
-panel("supply_crate_side", (214, 218, 208), MOSS, RED, ["..##..", "..##..", "######", "######", "..##..", "..##.."])
-panel("supply_crate_lid", (236, 238, 230), MOSS, RED, ["..##..", "..##..", "######", "######", "..##..", "..##.."])
-panel("supply_crate_glow", (250, 120, 110), RED)
-chest("supply_crate", 2, 7, 10)
+GOLD, DEEP, RED = (240, 194, 66), (150, 98, 24), (208, 48, 48)
+SNOW, STONE, SKY = (240, 248, 255), (112, 116, 128), (110, 190, 250)
 
 # A small heap of Tokens on a dish.
 panel("token_stash_side", GOLD, DEEP, (255, 244, 190), [".##.", "####", "####", ".##."])

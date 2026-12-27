@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 import software.bernie.geckolib.util.Color;
@@ -18,7 +19,11 @@ import software.bernie.geckolib.util.Color;
  */
 public class KcEnemyRenderer<T extends KcEnemyEntity> extends GeoEntityRenderer<T> {
     public KcEnemyRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
-        super(context, new DefaultedEntityGeoModel<>(id));
+        this(context, new DefaultedEntityGeoModel<>(id), shadowRadius);
+    }
+
+    protected KcEnemyRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
+        super(context, model);
         this.shadowRadius = shadowRadius;
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
