@@ -46,6 +46,12 @@ public class CursorEntity extends KcEnemyEntity {
     private static final double MUZZLE_OFFSET = 0.6;
 
     private int hoverTicks;
+    /** A floor this much lower than the target's is no floor to hover over. */
+    private static final double DEEP = 2.5;
+
+    /** Where the target last stood, and whether it hovers level with that instead of over a floor of its own. */
+    private double footing = Double.NaN;
+    private boolean aloft;
     private double hoverFloorY = Double.NaN;
     private int shotsFired;
 
@@ -85,7 +91,7 @@ public class CursorEntity extends KcEnemyEntity {
     public void travel(Vec3 travelVector) {
         if (isControlledByLocalInstance()) {
             this.hoverTicks++;
-            if (Double.isNaN(this.hoverFloorY) || this.hoverTicks % 10 == 0) {
+            if (Double.isNaN(this.hoverFloorY) || !this.aloft && this.hoverTicks % 10 == 0) {
                 double floor = findFloorY(getX(), getY() + 0.5, getZ(), 8);
                 if (!Double.isNaN(floor)) this.hoverFloorY = floor;
             }
@@ -147,6 +153,7 @@ public class CursorEntity extends KcEnemyEntity {
     }
 
     private void blinkThenAim(Player player) {
+        if (player.onGround() || Double.isNaN(this.footing) || player.getY() < this.footing) this.footing = player.getY();
         Vec3 spot = findBlinkSpot(player);
         if (spot != null) blinkTo(spot);
         setEnemyState(EnemyState.AIM);
@@ -156,7 +163,7 @@ public class CursorEntity extends KcEnemyEntity {
         double dx = player.getX() - getX();
         double dz = player.getZ() - getZ();
         float yaw = (dx * dx + dz * dz) < 1.0e-6 ? getYRot() : yawOf(dx, dz);
-        double floor = floorBelow();
+        double floor = this.aloft ? this.hoverFloorY : floorBelow();
         this.hoverFloorY = floor;
 
         Vec3 dir = dirOfYaw(yaw);
@@ -184,7 +191,7 @@ public class CursorEntity extends KcEnemyEntity {
 
     // ---------------------------------------------------------------- blink
 
-    /** A hover spot 8-12 blocks from the target: loaded, over solid floor, free of blocks, with line of sight. */
+    /** A hover spot 8-12 blocks from the target: loaded, over solid floor or level with the target where that is far below, free of blocks, with line of sight. */
     private @Nullable Vec3 findBlinkSpot(Player player) {
         Vec3 eye = player.getEyePosition();
         for (int i = 0; i < BLINK_ATTEMPTS; i++) {
@@ -194,13 +201,16 @@ public class CursorEntity extends KcEnemyEntity {
             double z = player.getZ() + Math.sin(angle) * dist;
             if (!level().isLoaded(BlockPos.containing(x, player.getY(), z))) continue;
             double floor = findFloorY(x, player.getY() + 2.5, z, 8);
-            if (Double.isNaN(floor)) continue;
+            // High up on decks and ledges its shots would pass under everybody's feet.
+            boolean high = Double.isNaN(floor) || this.footing - floor > DEEP;
+            if (high) floor = this.footing;
             Vec3 spot = new Vec3(x, floor + HOVER_HEIGHT, z);
             AABB box = getDimensions(getPose()).makeBoundingBox(spot);
             if (!level().noCollision(this, box)) continue;
             // Line of sight from the body and along the shot height, so the line is not painted into a wall.
             if (blocked(spot.add(0, getBbHeight() * 0.5, 0), eye)) continue;
             if (blocked(new Vec3(x, floor + SHOT_HEIGHT, z), new Vec3(player.getX(), floor + SHOT_HEIGHT, player.getZ()))) continue;
+            this.aloft = high;
             return spot;
         }
         return null;

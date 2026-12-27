@@ -85,6 +85,8 @@ public final class RunSelfTest {
     private static Vec3 friendBefore;
     /** Makes the client press the left mouse button once. */
     public static volatile boolean clickAttack;
+    /** Keeps it down, as weapons want it. */
+    public static volatile boolean holdAttack;
     private static final float TICK_RATE = 80;
 
     private static final class Failed extends RuntimeException {
@@ -1029,8 +1031,28 @@ public final class RunSelfTest {
         quick("1_enters");
         hop(run, site, foot, 105, 7);
         hop(run, site, foot, 195, 13);
+        // Up here until its helpers come: they must be level with us, not over the floor far below.
+        Supplier<com.killclaude.enemy.CursorEntity> helper = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.CursorEntity).map(e -> (com.killclaude.enemy.CursorEntity) e)
+                .findFirst().orElse(null);
+        until("a Cursor", 700, () -> helper.get() != null);
+        var cursor = on(helper);
+        PlaygroundSelfTest.aimAt = () -> cursor.getBoundingBox().getCenter();
+        Vec3 last = on(cursor::position);
+        int blinks = 0, level = 0;
+        for (int i = 0; i < 80; i++) {
+            waitTicks(3);
+            Vec3 now = on(cursor::position);
+            if (now.distanceTo(last) > 3) {
+                blinks++;
+                if (on(() -> Math.abs(cursor.getY() - me().getY())) < 3.5) level++;
+                if (blinks == 2) quick("1_cursor");
+            }
+            last = now;
+        }
+        log("  the Cursor teleported {} times in 12 s, {} of them level with me", blinks, level);
+        check(blinks > 1 && level * 2 > blinks, "the Cursor is no help up here");
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
-        int began = ticks, round = 0, rides = 0, longest = 0, since = 0;
+        int began = ticks, round = 0, rides = 0, longest = 0, since = 0, swings = 0;
         boolean aboard = false;
         java.util.Set<String> shots = new java.util.HashSet<>();
         while (!on(boss::isFreed)) {
@@ -1045,6 +1067,7 @@ public final class RunSelfTest {
             String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT);
             if (state == com.killclaude.enemy.EnemyState.STUNNED) {
                 aboard = false;
+                holdAttack = false;
                 act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(4.5)).add(0, 0.1, 0), 0));
                 waitTicks(9);
                 if (shots.add(shot)) quick(shot);
@@ -1075,7 +1098,19 @@ public final class RunSelfTest {
                 longest = Math.max(longest, ticks - since);
                 if (shots.add(shot)) quick(shot);
                 if (on(() -> SableBridge.bodyUnder(me()) == null && Math.abs(me().getY() - boss.getY()) > 3.5)) aboard = false;
-                else if (ticks - since > 25 && on(() -> boss.wellPlaced(me()))) act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                else if (on(() -> boss.wellPlaced(me()))) {
+                    // The sword itself, from wherever the deck carries us.
+                    if (shots.add("r" + round + "_behind")) quick("r" + round + "_behind");
+                    holdAttack = true;
+                    swings++;
+                    waitTicks(2);
+                    if (on(() -> boss.getEnemyState() == com.killclaude.enemy.EnemyState.YANKED)) {
+                        log("  uncoupled after {} ticks of swinging, {} from the pole", swings * 2, on(() -> String.format("%.1f", Math.hypot(me().getX() - foot.x, me().getZ() - foot.z))));
+                        swings = 0;
+                    }
+                } else {
+                    holdAttack = false;
+                }
                 waitTicks(2);
             } else {
                 waitTicks(3);

@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * The Stationmaster, Moving Parts' boss (docs/BOSSES.md §7): clamped to a pole, up where the decks go round. It
  * comes down when someone level with it, and behind it, hits the coupling on its back.
  */
-public class StationmasterEntity extends BossEntity {
+public class StationmasterEntity extends BossEntity implements KitTargeting.WeakSpot {
     public static final double HP_PER_ROUND = 120;
     /** From the pole to its middle. */
     public static final double POLE = 1.5;
@@ -45,10 +47,12 @@ public class StationmasterEntity extends BossEntity {
     private static final float STEAM_HALF_ANGLE = 35;
     private static final int STEAM_FROM = 2, STEAM_TO = 16, STEAM_TICKS = 20, LUGGAGE_TICKS = 10, WHISTLE_TICKS = 12;
     /** It can't turn while it gets its breath back: time to ride round behind it. */
-    private static final int RECOVER_TICKS = 30, STUN_TICKS = 140, ROUND_PAUSE = 50;
+    private static final int RECOVER_TICKS = 45, STUN_TICKS = 140, ROUND_PAUSE = 50;
     private static final int HURRY_TICKS = 120;
-    /** How far above or below still counts as level with it. */
-    private static final double LEVEL = 3;
+    /** A jump off a deck may go this far up, and a step down this far, and still be level with it. */
+    private static final double ABOVE = 3, BELOW = 0.75;
+    /** So that a sword reaches the coupling from most of a deck. */
+    private static final double SPOT_RADIUS = 2.6;
     private static final double TRUNK_FALL = 9;
 
     enum Attack { STEAM, LUGGAGE, WHISTLE }
@@ -60,6 +64,9 @@ public class StationmasterEntity extends BossEntity {
 
         /** How far up the pole its stops are, lowest first. */
         double[] stops();
+
+        /** On a deck, for someone standing here at a stop's height. A ledge by the wall is none. */
+        boolean onDeck(Vec3 at);
 
         /** How fast the decks go round, in radians a second. Negative is the other way. */
         void ride(double speed);
@@ -76,6 +83,8 @@ public class StationmasterEntity extends BossEntity {
     private double riding = Double.NaN;
     private final List<Vec3> marks = new ArrayList<>();
     private final Set<UUID> struck = new HashSet<>();
+    /** Who last stood on a deck at its height, and has not stood anywhere else since. */
+    private final Set<UUID> aboard = new HashSet<>();
 
     public StationmasterEntity(EntityType<? extends StationmasterEntity> type, Level level) {
         super(type, level);
@@ -99,6 +108,11 @@ public class StationmasterEntity extends BossEntity {
                 @Override
                 public double[] stops() {
                     return new double[] {1.5, 1.5};
+                }
+
+                @Override
+                public boolean onDeck(Vec3 at) {
+                    return true;
                 }
 
                 @Override
@@ -138,6 +152,11 @@ public class StationmasterEntity extends BossEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide || getEnemyState() == EnemyState.SPAWNING) return;
+        for (Player player : level().players()) {
+            if (!player.onGround()) continue;
+            if (Math.abs(player.getY() - stopY()) < 1 && arena().onDeck(player.position())) this.aboard.add(player.getUUID());
+            else this.aboard.remove(player.getUUID());
+        }
         double speed = isFreed() ? 0.35 : this.way * new double[] {0.6, 0.75, 0.9}[round() - 1] * (tickCount < this.hurryUntil ? 1.5 : 1);
         if (speed != this.riding) {
             this.riding = speed;
@@ -293,9 +312,20 @@ public class StationmasterEntity extends BossEntity {
         };
     }
 
-    /** Level with it, and not in front of it. */
+    @Override
+    public @Nullable Vec3 weakSpot(LivingEntity attacker) {
+        return attacker instanceof Player player && offering(getEnemyState()) && wellPlaced(player) ? coupling() : null;
+    }
+
+    @Override
+    public double weakSpotRadius() {
+        return SPOT_RADIUS;
+    }
+
+    /** On one of the decks at its height or in a jump off one, and not in front of it. */
     public boolean wellPlaced(Player player) {
-        return Math.abs(player.getY() - getY()) <= LEVEL && Mth.degreesDifferenceAbs(yawTo(player), getYRot()) > 80;
+        double up = player.getY() - getY();
+        return this.aboard.contains(player.getUUID()) && up <= ABOVE && up >= -BELOW && Mth.degreesDifferenceAbs(yawTo(player), getYRot()) > 80;
     }
 
     @Override
