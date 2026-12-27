@@ -58,7 +58,8 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories: jewellery 3, armour 1.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
-- **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Scroll of Pulse 30, Hard Reset 28, Interrupt 21, Blink 21.
+- **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
+- **Healing** from a chest is an Update for your Hotfix (4 in 10) or three Patches (6 in 10), and always Patches once it is version 5 (COMBAT §2.9).
 
 **Fewer weapons once you have some.** At a steady 45% a small chest, someone who opens every chest of layer 1 would find 8 weapons (simulated), out of a pool of 13. COMBAT §2.8 aims for 3 a layer, and a second
 layer would run dry. So from 4 carried weapons on, a small chest rolls one 15% of the time instead of 45%, and a large chest gives a
@@ -101,7 +102,7 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 | Passive, accessory | 64 |
 | Weapon, spell, armour | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
 | Scroll, grenade | 16 |
-| Healing | 8 |
+| Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
 
 **Carry as many as you find, and copies add up as in Risk of Rain 2** (**Decided**, james, 2026-12-27). The curves and limits below are **Claude's call**, awaiting playtest.
 There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/Item_Stacking)):
@@ -132,6 +133,9 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
 | Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
+| Backport, hearts over 4 s | Linear | 2 | 4 | 10 | 20 | no limit |
+| Hot Reload, how long | Up to 4 | 5 s | 8 s | 12.5 s | 15.4 s | 20 s |
+| Rollback, hearts for each charge | Linear | 2 | 4 | 10 | 20 | no limit |
 
 **Rules for a new item**
 
@@ -166,8 +170,9 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Low Latency** | **Air Gap** | **Tail Call** (§7) | **Ensemble** |
 | **Stack Trace** | **Gradient Descent** | **Attention Head** | Bottomless Context |
 | **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
-| **Lazy Loading** | Chain of Thought | Recursion | |
-| **Retry** (was Uncommon) | Overfit, Fork, Ricochet Policy | Last Token | |
+| **Lazy Loading** | **Hot Reload** | **Rollback** | |
+| **Retry** (was Uncommon) | Chain of Thought | Recursion | |
+| **Backport** | Overfit, Fork, Ricochet Policy | Last Token | |
 | Bigger Context | Rubber Duck (was Common) | | |
 
 **Accessories and armour**
@@ -177,7 +182,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | Jewellery | **Checksum Ring**, **Rate Limit Bracelet** | **Heartbeat Pendant**, Sandbox Bracelet, Firewall Bracelet, Warm Standby Locket (was Rare) | Failover Necklace |
 | Armour | **Chainmail** | **Iron**, Sandbox Set | Diamond, Overclocked Set, Legacy Set |
 
-**No tier:** **Scrolls of Pulse, Interrupt and Blink**, *Snapshot*; **Hard Reset**, *Rate Limiter*; **Hotfix**, **Patch**, Rollback, Hot Reload, **Golden Apple**; **Heart Piece**, **Heart Container**;
+**No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
 
 **What moved, and why**
@@ -197,8 +202,8 @@ Chests and shops don't use them. Whether an item does anything at all for you is
 
 | Tag | Means | Weapons | Passives and accessories |
 |---|---|---|---|
-| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Ensemble |
-| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Ensemble |
+| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Ensemble |
+| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload, Ensemble |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
@@ -207,8 +212,8 @@ Chests and shops don't use them. Whether an item does anything at all for you is
 | Crit | Better with crits | Full Stop | Zero-Shot |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
 | Speed | For moving fast |  | Tail Call, Attention Head |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
-| Healing | Gives health back |  | Heartbeat Pendant |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
+| Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
 

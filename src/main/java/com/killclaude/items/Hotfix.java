@@ -9,6 +9,7 @@ import com.killclaude.run.RunEvents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -104,9 +105,15 @@ public final class Hotfix {
         HotfixPassives.used(player);
     }
 
+    /** Friends see it round your head. You see it at your feet, where it doesn't cover what you are fighting. */
+    private static void show(ServerPlayer player, ParticleOptions particle, int count) {
+        KitFx.particlesExcept(player.serverLevel(), player, particle, player.position().add(0, 1.4, 0), count, 0.4, 0);
+        player.serverLevel().sendParticles(player, KitFx.TEAL_SMALL, false, player.getX(), player.getY() + 0.1, player.getZ(), 16, 0.7, 0.05, 0.7, 0);
+    }
+
     private static void heal(ServerPlayer player, int version) {
         Combat.api().heal(player, hearts(version) * 2);
-        player.serverLevel().sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.4, player.getZ(), 4, 0.4, 0.3, 0.4, 0);
+        show(player, ParticleTypes.HEART, 4);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.4f);
     }
 
@@ -120,7 +127,7 @@ public final class Hotfix {
     }
 
     /** Takes every charge out. @return how many there were */
-    static int drain(ServerPlayer player) {
+    public static int drain(ServerPlayer player) {
         ItemStack stack = find(player);
         if (stack.isEmpty()) return 0;
         State now = of(stack);
@@ -154,7 +161,7 @@ public final class Hotfix {
         int next = now.version() + 1;
         set(stack, next, capacity(next));
         player.displayClientMessage(Component.translatable("killclaude.hotfix.updated", next, hearts(next), capacity(next)), true);
-        player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 12, 0.5, 0.6, 0.5, 0);
+        show(player, ParticleTypes.HAPPY_VILLAGER, 12);
         KitFx.sound(player, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.6f);
         return true;
     }

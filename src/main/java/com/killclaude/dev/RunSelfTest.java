@@ -757,11 +757,14 @@ public final class RunSelfTest {
         check(run.hub().loot().offers().size() == run.hub().site.goods.size(), "the shop has empty stands");
         shopPhoto(run, "shop");
         run.hub().loot().offers().forEach((pos, offer) -> {
+            boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
             act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
             waitTicks(20);
             act(() -> party().forEach(p -> {
                 BlockPos at = run.hub().site.world(pos);
                 if (offer.goods().meal() == null) check(!used(run, at), offer.stack() + " shows sold out before everyone had one");
+                // Nobody is sold a Patch they can't use.
+                if (patch) com.killclaude.items.Hotfix.drain(p);
                 int had = com.killclaude.items.Tokens.balance(p);
                 run.hub().use(p, at);
                 run.hub().use(p, at);
@@ -769,7 +772,7 @@ public final class RunSelfTest {
             }));
             waitTicks(60);
             for (ServerPlayer p : on(RunSelfTest::party)) {
-                check(on(() -> p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                check(on(() -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
             }
             if (offer.goods().meal() != null) {
                 act(() -> {

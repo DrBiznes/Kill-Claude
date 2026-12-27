@@ -100,7 +100,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   (win, wipe, disconnect, crash). The snapshot is written to disk immediately so a crash cannot lose it.
 - Vanilla damage and XP are disabled in the run dimension; combat uses our own pipeline.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
-- Vanilla potions are removed from run loot. Our healing items call `CombatApi.heal`.
+- Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
 - **Armour:** worn armour points become a `DAMAGE_REDUCTION` modifier on the `StatSheet`. Our damage
   type still bypasses vanilla armour maths. Our armour sets add their stat modifiers and set bonuses
   the same way.

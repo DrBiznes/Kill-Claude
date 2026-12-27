@@ -18,7 +18,7 @@ can pick it up. A chest stays shut until everyone in the party has opened it.
 
 | Chest | Price | Gives |
 |---|---|---|
-| Small | 10 | A weapon (45%, or 15% once you carry four) or a passive item, and an accessory, a consumable or healing |
+| Small | 10 | A weapon (45%, or 15% once you carry four) or a passive item, and an accessory, a consumable or healing (an Update or three Patches, COMBAT §2.9) |
 | Large | 25 | A weapon (from four carried on, half the time a second passive), a passive and an accessory or consumable, at grade 2 |
 | Golden | 60 | A Rare or Legendary weapon, two passives and a Heart Piece, at grade 3. Nothing Common |
 
@@ -57,7 +57,9 @@ buy as often as they like.
 |---|---|
 | Bread x4 | 2 |
 | Steak x3 | 4 |
-| Golden Carrot x3 | 6 |
+| Patch: one charge for your Hotfix | 5 |
+
+It won't sell you a Patch you can't use.
 
 A branch pays about 100, so food should never cost you a chest. **A new layer** calls `rooms/style/Canteen.build` with
 its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
@@ -88,7 +90,7 @@ matters once there is a second layer.
 
 A branch should come to about 100. Everyone in the party is paid in full.
 
-**Supply crates** in a branch give each player healing, plus ammo if they carry a gun or food if they don't.
+**Supply crates** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
 
 ## Difficulty
 
