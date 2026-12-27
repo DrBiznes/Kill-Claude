@@ -839,6 +839,16 @@ public final class Run {
         finish(goingBack ? Outcome.LEFT : Outcome.WIPED);
     }
 
+    /** A real run, which is kept until it is over. Practice and the playground's shortcuts are not. */
+    public boolean counts() {
+        return saving.keeps();
+    }
+
+    /** Everyone who dropped out, or has not come back since the run was left, and still can. */
+    public Set<UUID> away() {
+        return Set.copyOf(away.keySet());
+    }
+
     /** Whether there is a save to come back to. */
     boolean kept() {
         return saving.exists();

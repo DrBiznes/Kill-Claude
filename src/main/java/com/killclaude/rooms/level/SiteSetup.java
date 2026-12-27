@@ -2,6 +2,7 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.level.show.IdleWool;
+import com.killclaude.rooms.level.show.TakeShow;
 import com.killclaude.run.Run;
 import java.util.Set;
 import net.minecraft.world.level.block.Blocks;
@@ -31,11 +32,12 @@ final class SiteSetup {
         }
         for (var wool : site.wools.entrySet()) {
             if (!offered.contains(wool.getKey())) continue;
+            Site.Stand stand = site.stands.get(wool.getKey());
             if (run.isDone(wool.getKey())) {
                 live.set(wool.getValue(), Blocks.AIR.defaultBlockState());
+                if (stand != null) TakeShow.bloomed(live, stand, wool.getKey());
                 continue;
             }
-            Site.Stand stand = site.stands.get(wool.getKey());
             live.set(wool.getValue(), stand == null ? run.woolBlock(wool.getKey()) : RoomBlocks.WOOL_SPOT.get().defaultBlockState());
             if (stand != null) live.idle(new IdleWool(live, wool.getKey(), stand));
         }

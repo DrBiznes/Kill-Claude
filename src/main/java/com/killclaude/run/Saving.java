@@ -59,7 +59,7 @@ final class Saving {
         written = run.changes();
         writtenAt = run.ticks();
         String version = ModList.get().getModContainerById(com.killclaude.KillClaude.MODID).map(m -> m.getModInfo().getVersion().toString()).orElse("");
-        file.write(new RunSave(version, run.map(), run.seed(), run.dealt(), RunSave.collect(parts, registries), run.packs()));
+        file.write(new RunSave(version, run.layer(), run.map(), run.seed(), run.dealt(), RunSave.collect(parts, registries), run.packs()));
         return true;
     }
 

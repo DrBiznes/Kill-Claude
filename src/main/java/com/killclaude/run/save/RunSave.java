@@ -21,7 +21,7 @@ import net.minecraft.nbt.Tag;
  * @param dealt   entrance to branch, as dealt: the save keeps them, so new branches in the pool don't change an old run
  * @param players each player's pack, also of those who are away
  */
-public record RunSave(String modVersion, String map, long seed, Map<String, String> dealt, Map<String, Part> parts, Map<UUID, CompoundTag> players) {
+public record RunSave(String modVersion, int layer, String map, long seed, Map<String, String> dealt, Map<String, Part> parts, Map<UUID, CompoundTag> players) {
     /** Of the file itself. Goes up only if a build can't read what an older one wrote. */
     public static final int FORMAT = 1;
 
@@ -67,6 +67,7 @@ public record RunSave(String modVersion, String map, long seed, Map<String, Stri
         CompoundTag tag = new CompoundTag(), partTag = new CompoundTag(), playerTag = new CompoundTag();
         tag.putInt("Format", FORMAT);
         tag.putString("ModVersion", modVersion);
+        tag.putInt("Layer", layer);
         tag.putString("Map", map);
         tag.putLong("Seed", seed);
         // A list, because the order of the entrances counts and a compound has none.
@@ -103,6 +104,6 @@ public record RunSave(String modVersion, String map, long seed, Map<String, Stri
         Map<UUID, CompoundTag> players = new LinkedHashMap<>();
         CompoundTag playerTag = tag.getCompound("Players");
         for (String id : playerTag.getAllKeys()) players.put(UUID.fromString(id), playerTag.getCompound(id));
-        return new RunSave(tag.getString("ModVersion"), tag.getString("Map"), tag.getLong("Seed"), dealt, parts, players);
+        return new RunSave(tag.getString("ModVersion"), tag.getInt("Layer"), tag.getString("Map"), tag.getLong("Seed"), dealt, parts, players);
     }
 }

@@ -61,7 +61,7 @@ public final class RunSaveGameTests {
         dealt.put("drop_tower", "drop_tower");
         CompoundTag pack = new CompoundTag();
         pack.putInt("Tokens", 37);
-        return new RunSave("test", "terraces", seed, dealt, RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
+        return new RunSave("test", 1, "terraces", seed, dealt, RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
     }
 
     /** A folder of its own, gone afterwards. */

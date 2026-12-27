@@ -61,6 +61,19 @@ final class RunCommands {
                     for (Move move : Move.values()) MoveServer.grant(player, move);
                     return 1;
                 }))
+                .then(Commands.literal("leave").executes(ctx -> {
+                    if (RunManager.current() == null) {
+                        ctx.getSource().sendFailure(Component.translatable("killclaude.run.none"));
+                        return 0;
+                    }
+                    RunManager.leave();
+                    return 1;
+                }))
+                .then(Commands.literal("continue").executes(ctx -> {
+                    Component problem = RunManager.resume(ctx.getSource().getServer(), here(ctx.getSource()));
+                    if (problem != null) ctx.getSource().sendFailure(problem);
+                    return problem == null ? 1 : 0;
+                }))
                 .then(Commands.literal("quit").executes(ctx -> {
                     RunManager.quit();
                     ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.quit"), true);
@@ -68,9 +81,13 @@ final class RunCommands {
                 }))));
     }
 
+    private static List<ServerPlayer> here(CommandSourceStack source) {
+        return source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+    }
+
     private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
         CommandSourceStack source = ctx.getSource();
-        List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+        List<ServerPlayer> players = here(source);
         Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
@@ -82,7 +99,7 @@ final class RunCommands {
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed, @Nullable String boss) {
         CommandSourceStack source = ctx.getSource();
-        List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+        List<ServerPlayer> players = here(source);
         Component problem = RunManager.start(source.getServer(), players, map, seed, null, boss);
         if (problem != null) {
             source.sendFailure(problem);

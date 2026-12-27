@@ -42,7 +42,8 @@ final class Ground implements SavePart {
 
     void left(ItemEntity item) {
         Entity.RemovalReason why = item.getRemovalReason();
-        if (why == null || why.shouldDestroy()) lying.remove(item.getUUID());
+        // Without a reason its chunk only fell asleep.
+        if (why != null && why.shouldDestroy()) lying.remove(item.getUUID());
         else lying.computeIfPresent(item.getUUID(), (id, was) -> new Lying(was.owner(), item.getItem().copy()));
     }
 

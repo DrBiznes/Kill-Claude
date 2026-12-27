@@ -115,7 +115,7 @@ public final class RunManager {
         // Last, so that what others turn away is not counted.
         bus.addListener(EventPriority.LOWEST, RunManager::onJoinLevel);
         bus.addListener((EntityLeaveLevelEvent event) -> {
-            if (current != null && event.getLevel().dimension() == KcIds.RUN && event.getEntity() instanceof ItemEntity item) current.leftLevel(item);
+            if (current != null && !event.getLevel().isClientSide() && event.getLevel().dimension() == KcIds.RUN && event.getEntity() instanceof ItemEntity item) current.leftLevel(item);
         });
         Home.onArrive(Home.Door.CONTINUE, RunManager::goOn);
         // Before the stash restore, which moves the player out.

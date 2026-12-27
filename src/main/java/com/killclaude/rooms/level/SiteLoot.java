@@ -202,8 +202,9 @@ public final class SiteLoot implements SavePart {
         CompoundTag tag = new CompoundTag();
         tag.putString("Theme", plan.theme().name().toLowerCase(Locale.ROOT));
         if (plan.aside() != null) tag.putString("Aside", plan.aside());
-        if (plan.asideFor() != null) tag.putUUID("PlannedFor", plan.asideFor());
-        if (asideFor != null) tag.putUUID("AsideFor", asideFor);
+        // Whom it really went to counts, also if the party is another one next time.
+        UUID whose = asideFor != null ? asideFor : plan.asideFor();
+        if (whose != null) tag.putUUID("AsideFor", whose);
         ListTag lines = new ListTag();
         plan.lines().forEach(line -> lines.add(StringTag.valueOf(line)));
         tag.put("Lines", lines);
@@ -215,9 +216,7 @@ public final class SiteLoot implements SavePart {
         ShopPlan.Theme theme = ShopPlan.Theme.valueOf(tag.getString("Theme").toUpperCase(Locale.ROOT));
         List<String> lines = new ArrayList<>();
         for (Tag line : tag.getList("Lines", Tag.TAG_STRING)) lines.add(line.getAsString());
-        // Whom it really went to counts, also if the party is another one now.
-        UUID whose = tag.hasUUID("AsideFor") ? tag.getUUID("AsideFor") : tag.hasUUID("PlannedFor") ? tag.getUUID("PlannedFor") : null;
-        plan = new ShopPlan(theme, tag.contains("Aside") ? tag.getString("Aside") : null, whose, lines);
+        plan = new ShopPlan(theme, tag.contains("Aside") ? tag.getString("Aside") : null, tag.hasUUID("AsideFor") ? tag.getUUID("AsideFor") : null, lines);
     }
 
     /** @param whose the player it was put aside for, or null */
