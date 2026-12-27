@@ -30,7 +30,7 @@ public final class RoomBlocks {
     public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = loot("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, 11, 1, 16);
 
     private static DeferredBlock<LootBlock> loot(String id, MapColor color, int light, int inset, int height) {
-        return BLOCKS.register(id, () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion()
+        return BLOCKS.register(id, () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn() // or water washes it away
                 .sound(SoundType.COPPER).lightLevel(state -> state.getValue(LootBlock.USED) ? 0 : light), inset, height));
     }
 
