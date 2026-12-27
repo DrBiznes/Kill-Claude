@@ -7,6 +7,7 @@
   "death.attack.killclaude.combat": "%1$s was deleted",
   "death.attack.killclaude.combat.player": "%1$s was deleted while fighting %2$s",
   "death.attack.killclaude.combat.item": "%1$s was deleted by %2$s using %3$s",
+  "killclaude.home.foreign_world": "This world was not made by Kill Claude. The game keeps its own world and leaves yours alone.\n\nPress Play on the main menu instead.",
   "hud.killclaude.damage.crit": "%s!",
   "killclaude.arena.enter": "%s entered the test arena. Inventory stashed.",
   "killclaude.arena.leave": "%s left the test arena. Inventory restored.",

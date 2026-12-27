@@ -84,7 +84,7 @@ final class ArenaCommands {
 
     /**
      * Operators, plus the owner of a singleplayer world even with cheats off: the arena is a playtest
-     * tool and must be reachable from an ordinary survival world.
+     * tool, and the game's own world has cheats off.
      */
     static boolean mayUse(CommandSourceStack source) {
         if (source.hasPermission(2)) return true;
