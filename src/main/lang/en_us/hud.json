@@ -1,4 +1,6 @@
 {
+  "killclaude.big_map.title": "Map",
+  "killclaude.big_map.help": "Drag to move, scroll to zoom, %s to close",
   "killclaude.hud.party": "Party",
   "killclaude.hud.down": "Down",
   "killclaude.hud.mood.0": "Hi!",
