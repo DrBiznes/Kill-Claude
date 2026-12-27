@@ -48,6 +48,8 @@ public final class Levels {
         // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.
         ALL.put("homestead", () -> Homestead.build(false));
         ALL.put("homestead_before", () -> Homestead.build(true));
+        ALL.put(com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers.WING.id(),
+                com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers.WING.level());
     }
 
     public static List<String> ids() {
