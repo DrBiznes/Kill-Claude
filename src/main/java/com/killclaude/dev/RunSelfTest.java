@@ -25,6 +25,7 @@ import com.killclaude.rooms.level.SiteStamper;
 import com.killclaude.run.Locator;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
@@ -77,6 +78,7 @@ public final class RunSelfTest {
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
     /** Instead of whole runs: one that is left and opened again at every stage. */
+    private static final Temperature TEMPERATURE = Temperature.byId(System.getProperty("killclaude.dev.runSelfTest.temperature", ""));
     private static final boolean SAVE = Boolean.getBoolean("killclaude.dev.runSelfTest.save");
     /**
      * Two players: waits for a second client ({@code gradlew runRunGuest}) and takes it along. The friend stands wherever the
@@ -213,6 +215,7 @@ public final class RunSelfTest {
         try {
             waitTicks(60);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+            act(() -> Temperature.choose(server, TEMPERATURE));
             if (LAPS > 0) laps();
             if (!BOSS.isEmpty()) {
                 try {
@@ -280,6 +283,26 @@ public final class RunSelfTest {
         }
     }
 
+    /** What an enemy does to a player at the start of a run is what the temperature says, and what a player does to an enemy is left alone. */
+    private static void hits(Run run) {
+        check(run.temperature() == TEMPERATURE, "the run started with the temperature " + run.temperature());
+        double[] got = on(() -> {
+            var token = com.killclaude.enemy.EnemyEntities.TOKEN.get().create(me().serverLevel());
+            token.setPos(me().position().add(3, 0, 0));
+            DamageEvent bite = DamageEvent.of(token, me(), KcIds.id("test"), DamageEvent.Kind.MELEE, 1).noCrit().hitStop(0);
+            DamageEvent blow = DamageEvent.of(me(), token, KcIds.id("test"), DamageEvent.Kind.MELEE, 1).noCrit().hitStop(0);
+            double guard = 1 - Combat.api().stats(me()).get(com.killclaude.combat.Stat.DAMAGE_REDUCTION), strength = Combat.api().stats(me()).get(com.killclaude.combat.Stat.DAMAGE);
+            double expected = run.hits();
+            Combat.api().damage(bite);
+            Combat.api().damage(blow);
+            token.discard();
+            return new double[] {bite.amount / guard, expected, blow.amount / strength};
+        });
+        log("  {}: an enemy's hit of 1 does {}", run.temperature(), got[0]);
+        check(Math.abs(got[0] - got[1]) < 1e-6 && Math.abs(got[0] - TEMPERATURE.hits) < 0.05, "an enemy's hit of 1 did " + got[0] + " and not " + got[1]);
+        check(got[2] < 1.001, "a player's hit of 1 did " + got[2]);
+    }
+
     private static void run(String map, long seed, int number) {
         ItemStack marker = new ItemStack(Items.DIAMOND, 7);
         marker.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("run " + number));
@@ -302,11 +325,13 @@ public final class RunSelfTest {
             check(on(() -> friend().getInventory().countItem(Items.EMERALD)) == 0, "the friend's outside items came along");
             check(on(() -> !friend().getInventory().getItem(0).isEmpty()), "the friend has no starting set");
         }
+        hits(run);
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
         if (photos) shot("hub_start");
         goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
+        if (GUEST && number == 0) apart(run);
 
         combatShrine(run, photos);
 
@@ -354,7 +379,8 @@ public final class RunSelfTest {
         fights(run, run.hub(), f -> f.poi() != null && run.livePoi(f.poi()));
         chests(run, run.hub());
         check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
-        check(on(run::difficulty) > 1.3, "two branches did not raise the difficulty: " + run.difficulty());
+        log("difficulty {} after two branches, hits times {}", on(run::difficulty), on(run::hits));
+        check(on(run::difficulty) > 1 + 0.15 * run.temperature().pace, "two branches did not raise the difficulty: " + run.difficulty());
         act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
         int bought = 0;
         java.util.Set<com.killclaude.rooms.level.SiteLoot.Size> seen = new java.util.HashSet<>();
@@ -763,11 +789,14 @@ public final class RunSelfTest {
         check(run.hub().loot().offers().size() == run.hub().site.goods.size(), "the shop has empty stands");
         shopPhoto(run, "shop");
         run.hub().loot().offers().forEach((pos, offer) -> {
+            boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
             act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
             waitTicks(20);
             act(() -> party().forEach(p -> {
                 BlockPos at = run.hub().site.world(pos);
                 if (offer.goods().meal() == null) check(!used(run, at), offer.stack() + " shows sold out before everyone had one");
+                // Nobody is sold a Patch they can't use.
+                if (patch) com.killclaude.items.Hotfix.drain(p);
                 int had = com.killclaude.items.Tokens.balance(p);
                 run.hub().use(p, at);
                 run.hub().use(p, at);
@@ -775,7 +804,7 @@ public final class RunSelfTest {
             }));
             waitTicks(60);
             for (ServerPlayer p : on(RunSelfTest::party)) {
-                check(on(() -> p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                check(on(() -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : p.getInventory().contains(i -> i.is(offer.stack().getItem()))), offer.stack() + " did not reach " + p.getGameProfile().getName());
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
@@ -989,6 +1018,18 @@ public final class RunSelfTest {
             until("round " + round, 400, () -> boss.round() == now && boss.getEnemyState() == com.killclaude.enemy.EnemyState.MOVE);
             if (round > 1) waitTicks(100); // its floor goes
             quick("r" + round + "_floor");
+            // Too long at it: the words come, and who joins it.
+            if (round < 3) {
+                waitTicks(round == 1 ? 420 : 130);
+                quick("r" + round + "_told");
+                log("  with it: {}", on(() -> enemies(site.level).stream().filter(e -> e != boss).map(e -> e.getType().toShortString()).sorted().toList()));
+                if (round == 2) {
+                    PlaygroundSelfTest.aimAt = () -> new Vec3(boss.getX(), centre.y, boss.getZ()).subtract(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(3));
+                    waitTicks(8);
+                    quick("r2_where");
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                }
+            }
             int misses = 0;
             while (!on(boss::isDown)) {
                 if (misses++ > 6) throw new Failed("round " + round + ": the hook never brought it down; " + on(() -> boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", me " + me().position().subtract(centre)));
@@ -1831,6 +1872,7 @@ public final class RunSelfTest {
         });
         PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
+        if (round == 1) quick("r1_open");
         PlaygroundSelfTest.holdUse = true;
         waitTicks(12);
         quick("r" + round + "_hooked");
@@ -1845,6 +1887,9 @@ public final class RunSelfTest {
         waitTicks(10);
         BlockPos anchor = on(() -> boss.anchors().stream().filter(a -> site.level.getBlockState(a).is(com.killclaude.items.tool.HookshotItem.ANCHORS))
                 .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElseThrow());
+        PlaygroundSelfTest.aimAt = boss::aimPoint;
+        waitTicks(6);
+        quick("r3_from_the_floor");
         PlaygroundSelfTest.aimAt = () -> Vec3.atCenterOf(anchor);
         waitTicks(6);
         PlaygroundSelfTest.holdUse = true;
@@ -2224,6 +2269,38 @@ public final class RunSelfTest {
             return new Belongings(items, com.killclaude.items.Tokens.balance(p),
                     java.util.Arrays.stream(com.killclaude.combat.Move.values()).filter(m -> com.killclaude.combat.weapon.MoveServer.has(p, m)).toList());
         }
+    }
+
+    /** One in a branch, one outside: each still sees where the other is. */
+    private static void apart(Run run) {
+        String slot = run.dealt().entrySet().stream().filter(e -> !Wings.get(e.getValue()).building()).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+        if (slot == null) return;
+        follow = false;
+        Vec3 door = run.hub().site.world(run.hub().site.labels.get("gate_" + slot));
+        check(friendSeen(me(), friend(), false).distanceTo(on(() -> friend().position())) < 3, "a friend next to you is marked somewhere else");
+        act(() -> run.travel(run.hub(), "wing:" + slot, List.of(friend())));
+        waitTicks(20);
+        check(friendSeen(me(), friend(), true).distanceTo(door) < 0.1, "a friend in a branch is not shown at its door");
+        check(friendSeen(friend(), me(), true).distanceTo(on(() -> friend().position())) < 200, "from inside a branch the way to the friend is not one of its doors");
+        act(() -> me().teleportTo(me().serverLevel(), door.x, door.y, door.z + 14, java.util.Set.of(), 180, 0));
+        waitTicks(60);
+        picture("apart");
+        RoomShots.bigMap = true;
+        waitTicks(40);
+        picture("apart_map");
+        RoomShots.bigMap = false;
+        waitTicks(5);
+        act(() -> run.travel(run.siteOf(friend()), "back", List.of(friend())));
+        waitTicks(20);
+        friendSeen(me(), friend(), false);
+        follow = true;
+        log("  apart and together again");
+    }
+
+    private static Vec3 friendSeen(ServerPlayer by, ServerPlayer who, boolean away) {
+        var entry = on(() -> com.killclaude.run.Locator.entriesFor(by).stream().filter(e -> who.getUUID().equals(e.profile())).findFirst().orElse(null));
+        if (entry == null || entry.away() != away) throw new Failed("a friend " + (away ? "elsewhere" : "here") + " is marked as " + entry);
+        return new Vec3(entry.x(), entry.y(), entry.z());
     }
 
     /** The friend's connection goes, and they join again: everything they had, next to the party, and paid for what they missed. */
@@ -2651,6 +2728,8 @@ public final class RunSelfTest {
     private static void leaveAndReturn() {
         List<ProgressCheck> progress = progressNow();
         Run run = startToLeave(SEED);
+        // The next run would be another one. This one must not care.
+        act(() -> Temperature.choose(server, Temperature.values()[(TEMPERATURE.ordinal() + 1) % Temperature.values().length]));
         check(!kept(), "a run is kept before anything happened");
         combatShrine(run, false);
         chests(run, run.hub());
@@ -2665,6 +2744,7 @@ public final class RunSelfTest {
         });
         waitTicks(40);
         run = again(run, "after shopping");
+        check(run.temperature() == TEMPERATURE, "the run came back with the temperature " + run.temperature());
 
         List<String> slots = new ArrayList<>(run.dealt().keySet());
         java.util.Map<String, String> dealt = run.dealt();

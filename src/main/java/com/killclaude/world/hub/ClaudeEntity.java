@@ -93,6 +93,11 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         return entityData.get(SKIN);
     }
 
+    /** On the ground, legs out. */
+    public boolean sits() {
+        return false;
+    }
+
     public boolean stuck() {
         return entityData.get(STUCK);
     }

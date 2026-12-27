@@ -1,0 +1,61 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.physics.yacht.Rut;
+import com.killclaude.physics.yacht.Sailing;
+import com.killclaude.physics.yacht.YachtPlot;
+import com.killclaude.playground.Plot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The numbers of the sand yacht, on the playground's loop, without a world. A robot rides the real one: {@code YachtScript}. */
+@GameTestHolder(KillClaude.MODID)
+@PrefixGameTestTemplate(false)
+public final class YachtGameTests {
+    private YachtGameTests() {}
+
+    private static final double DT = 1 / 60.0;
+
+    private static void check(GameTestHelper helper, boolean ok, String message) {
+        if (!ok) helper.fail(message);
+    }
+
+    /** Every step of the sail gets round and is faster than the last, only a full one flies, and from anywhere it comes home. */
+    @GameTest(template = "empty")
+    public static void yachtSails(GameTestHelper helper) {
+        Rut rut = YachtPlot.rut(new Plot(BlockPos.ZERO, new YachtPlot().ground()));
+        double steep = 0;
+        for (double s = 0; s < rut.length(); s += 0.5) steep = Math.max(steep, Math.abs(rut.slope(s)));
+        check(helper, steep < 0.45, "the rut is too steep: " + steep);
+        double last = 1e9;
+        for (int sail = 1; sail <= Sailing.FULL; sail++) {
+            Sailing yacht = new Sailing(rut);
+            yacht.sail(sail);
+            double way = 0, seconds = 0, fastest = 0, air = 0;
+            int jumps = 0;
+            boolean flew = false;
+            while (way < rut.length() * 3 && seconds < 400) {
+                double from = yacht.along();
+                yacht.step(DT);
+                way += (yacht.along() - from + rut.length()) % rut.length();
+                seconds += DT;
+                fastest = Math.max(fastest, yacht.speed());
+                if (yacht.flies()) air += DT;
+                if (yacht.flies() && !flew) jumps++;
+                flew = yacht.flies();
+            }
+            double lap = seconds / 3;
+            KillClaude.LOGGER.info("[yacht] rut {} long, steepest {}; sail {}: a lap in {} s, fastest {}, {} jumps, {} s in the air", rut.length(), steep, sail, lap, fastest, jumps, air);
+            check(helper, lap < last, "more sail isn't faster: " + lap + " after " + last);
+            check(helper, sail == Sailing.FULL ? jumps > 0 : sail > 1 || jumps == 0, "sail " + sail + " jumps " + jumps + " times");
+            last = lap;
+            yacht.send(0);
+            for (double t = 0; t < 90 && !yacht.liesAt(0); t += DT) yacht.step(DT);
+            check(helper, yacht.liesAt(0), "it doesn't come home, but lies at " + yacht.along());
+        }
+        helper.succeed();
+    }
+}

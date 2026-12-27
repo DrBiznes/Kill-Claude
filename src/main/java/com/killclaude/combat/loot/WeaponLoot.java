@@ -140,10 +140,9 @@ public final class WeaponLoot {
         for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
             entry("weapons", grade, chests, WEAPONS);
             entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN));
-            supply("scroll_of_pulse", grade, 30, SpellModule.SCROLL_OF_PULSE, 2 + grade);
-            supply("scroll_of_interrupt", grade, 21, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
-            supply("scroll_of_blink", grade, 21, SpellModule.SCROLL_OF_BLINK, 2 + grade);
-            supply("hard_reset", grade, 28, ThrownModule.HARD_RESET, 3 + grade);
+            supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
+            supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
+            supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
                 EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));

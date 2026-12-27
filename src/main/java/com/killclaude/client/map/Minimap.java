@@ -54,6 +54,8 @@ public final class Minimap {
     /** How far from the edge a goal beyond it is held. */
     private static final int PIN = 6;
     private static final long BLINK_MS = 400;
+    /** The face of somebody in another part of the layer. */
+    static final float AWAY_SHADE = 0.6f;
 
     private static final MapFeed.View[] VIEWS = MapFeed.View.values();
     private static MapFeed.View view = MapFeed.View.NONE;
@@ -89,6 +91,13 @@ public final class Minimap {
     /** What the level wants to be found again. On the locator bar and the big map, not on the minimap: they are too many for it. */
     public static List<MapViewPayload.Place> places() {
         return places;
+    }
+
+    /** Clicks a place on the open big map, as a player would, for the robot. @return false while it can't be clicked */
+    public static boolean click(int place) {
+        if (!(Minecraft.getInstance().screen instanceof LevelMapScreen map)) return false;
+        double[] at = map.clickable(place);
+        return at != null && (map.mouseClicked(at[0], at[1], 0) | map.mouseReleased(at[0], at[1], 0));
     }
 
     private static void forget() {
@@ -191,7 +200,7 @@ public final class Minimap {
             Locator.Kind kind = LocatorBar.kind(entry);
             Vec3 target = new Vec3(entry.x(), entry.y(), entry.z());
             boolean teammate = kind == Locator.Kind.TEAMMATE;
-            if (teammate && entry.profile() != null && mc.level.getPlayerByUUID(entry.profile()) instanceof Player p) target = p.getPosition(partialTick);
+            if (teammate && !entry.away() && entry.profile() != null && mc.level.getPlayerByUUID(entry.profile()) instanceof Player p) target = p.getPosition(partialTick);
             double dx = (Projection.u(target.x, target.z) - Projection.u(centre.x, centre.z)) * zoom;
             double dy = (Projection.v(target.x, target.y, target.z) - Projection.v(centre.x, centre.y, centre.z)) * zoom;
             // You are there: it would only hide your own arrow.
@@ -202,11 +211,14 @@ public final class Minimap {
                 dx /= over;
                 dy /= over;
             }
+            int beside = teammate ? LocatorBar.beside(entry) : 0;
+            dx += dx + beside > reach ? -beside : beside;
             g.pose().pushPose();
             g.pose().translate(Ui.snap(x + size / 2.0 + dx), Ui.snap(y + size / 2.0 + dy), 0);
             if (teammate) {
                 boolean blink = entry.downed() && Util.getMillis() / BLINK_MS % 2 == 0;
-                dot(g, !entry.downed() ? Ui.HEALTH : blink ? Ui.RED : 0xFF701818);
+                if (entry.profile() == null) dot(g, Ui.HEALTH);
+                else Ui.friend(g, entry.profile(), !entry.downed() ? Ui.HEALTH : blink ? Ui.RED : 0xFF701818, entry.away() ? AWAY_SHADE : 1);
             } else {
                 g.pose().translate(-4.5f, -4.5f, 0);
                 LocatorBar.icon(g, kind, entry.colour(), 0, 0, 1, 1);

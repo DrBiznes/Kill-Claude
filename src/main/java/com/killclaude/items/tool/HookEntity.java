@@ -8,7 +8,6 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.items.ItemModule;
-import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,8 +41,8 @@ import org.jetbrains.annotations.Nullable;
  * The hook on its rope. The server decides what it bites and where the grip is now; the entity's
  * position is the grip, so the owner's client reels toward wherever a moving platform takes it.
  *
- * <p>Anchors and heavy things (platforms, big enemies) pull the player over. Light bodies and light
- * enemies come to the player. Anything else: the hook clinks off. Fired at something
+ * <p>Anchors, also those on a platform, and heavy enemies pull the player over. Small loose bodies and
+ * light enemies come to the player. Anything else, a platform without an anchor included: the hook clinks off. Fired at something
  * {@link HookAim} found, it homes in and cannot miss.
  */
 public final class HookEntity extends Entity {
@@ -222,7 +221,7 @@ public final class HookEntity extends Entity {
         BlockState state = level.getBlockState(pos);
         this.body = SableBridge.bodyAt(level, pos);
         boolean anchor = state.is(HookshotItem.ANCHORS);
-        if (!anchor && this.body == null) {
+        if (!anchor && !HookLoose.comes(level, this.body)) {
             KitFx.sound(level, position(), SoundEvents.CHAIN_HIT, 0.8f, 1.6f);
             setMode(Mode.RETURNING);
             return;
@@ -231,9 +230,7 @@ public final class HookEntity extends Entity {
         this.entityData.set(ANCHOR, anchor);
         // An anchor always holds, whatever it is mounted on; its grip is the middle of the face that was hit.
         this.gripPoint = anchor ? Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)) : at;
-        boolean light = !anchor && !KinematicMover.isPlatform(level, this.body)
-                && SableBridge.mass(level, this.body) <= HookMotion.LIGHT_MASS;
-        attach(level, player, light ? Mode.PULL_TARGET : Mode.REEL_PLAYER);
+        attach(level, player, anchor ? Mode.REEL_PLAYER : Mode.PULL_TARGET);
     }
 
     private void biteEntity(ServerPlayer player, LivingEntity target) {

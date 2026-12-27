@@ -27,8 +27,6 @@ public final class HudTuning {
     public static final int MOBILITY_FROM_BOTTOM = 22;
     public static final float MOBILITY_IDLE_SHADE = 0.75f;
     public static final float MOBILITY_SPENT_SHADE = 0.3f;
-    public static final long MOBILITY_POP_MS = 160;
-    public static final float MOBILITY_POP_SCALE = 0.25f;
 
     // ---- Locator bar (XP bar slot, §2a) -----------------------------------------------------
     /** Bar top above the screen bottom; same as the vanilla XP bar. */

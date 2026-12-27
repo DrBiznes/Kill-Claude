@@ -4,13 +4,13 @@ package com.killclaude.items;
 public final class ItemTuning {
     private ItemTuning() {}
 
-    // Healing (COMBAT §2.9). HP on the 20-HP scale.
-    public static final int HEAL_STACK = 8;
-    public static final int HOTFIX_USE_TICKS = 10;
-    public static final double HOTFIX_HEAL = 5;
-    public static final int PATCH_USE_TICKS = 20;
-    /** One HP a second for this many seconds. */
-    public static final int PATCH_SECONDS = 8;
+    // The Hotfix (COMBAT §2.9): what version 1 has. Each version adds a heart, every second one a charge (Hotfix).
+    public static final int HOTFIX_CHARGES = 3;
+    public static final int HOTFIX_HEARTS = 3;
+    public static final int HOTFIX_VERSIONS = 5;
+    public static final int HOTFIX_USE_TICKS = 12;
+    public static final int HOTFIX_COOLDOWN = 10;
+    public static final int SUPPLY_STACK = 16;
 
     // Hearts (COMBAT §2.10)
     public static final double CONTAINER_HP = 4;
@@ -23,6 +23,11 @@ public final class ItemTuning {
     public static final double COIN_COLLECT_RANGE = 1.3;
     /** Coins pop out and are visible for a moment before they fly to anyone. */
     public static final int COIN_FREE_TICKS = 12;
+
+    // The pack: 27 slots, first the open ones, then the closed ones Swap Space opens, then those only for ammo.
+    public static final int PACK_OPEN = 18;
+    public static final int PACK_AMMO = 3;
+    public static final int SWAP_SPACE_SLOTS = 2;
 
     // Passives and accessories: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;
@@ -68,6 +73,17 @@ public final class ItemTuning {
     /** The most one copy stores: three or four hits taken. */
     public static final double BACKPROP_MAX = 60;
     public static final double BACKPROP_RADIUS = 3.5;
+    // Backport: HP a second, for so long, to everybody this near.
+    public static final double BACKPORT_HP = 1;
+    public static final int BACKPORT_SECONDS = 4;
+    public static final double BACKPORT_RANGE = 10;
+    // Hot Reload: how long one copy's haste lasts. All the cooldown of any wand is gone.
+    public static final int HOT_RELOAD_TICKS = 100;
+    public static final double HOT_RELOAD_SPEED = 0.30;
+    public static final int HOT_RELOAD_COOLS = 72_000;
+    // Rollback: HP you come back with for each charge, and a moment in which nothing hurts.
+    public static final double ROLLBACK_HP = 4;
+    public static final int ROLLBACK_MERCY_TICKS = 20;
     // Ensemble
     public static final double ENSEMBLE_SHARE = 0.25;
     public static final double ENSEMBLE_RANGE = 48;

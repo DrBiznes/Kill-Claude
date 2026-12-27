@@ -38,5 +38,7 @@
   "killclaude.playground.items.tokens": "You have %s Tokens.",
   "killclaude.playground.items.hookshot": "Hookshot granted. It can't be dropped, and comes back if you lose it.",
   "killclaude.playground.items.chest": "Rolled a tier %s chest.",
+  "killclaude.playground.items.sorted": "A mixed kit: open the inventory to see what went where.",
+  "killclaude.playground.items.full": "Your pack is full and an item lies at your feet. Swap Space makes room, Reset clears the sticks.",
   "killclaude.playground.items.reset": "Hearts, Tokens and granted tools reset, and items taken away."
 }

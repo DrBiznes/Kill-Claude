@@ -1,4 +1,4 @@
-"""Builds the wands' and spellbooks' 3D models, their shared texture, and the scroll icons (docs/MAGIC.md §3).
+"""Builds the wands' and spellbooks' 3D models, their shared texture, and the scroll icon (docs/MAGIC.md §3).
 
     python art/items/spell_models.py
 
@@ -139,30 +139,26 @@ def books():
 SCROLL = ["................", "...kkkkkkkkk....", "..kWwwwwwwwWk...", "..kkWWWWWWWkk...", "...kwwwwwwwk....", "...kw.....wk....",
           "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kwwwwwwwk....", "..kkWWWWWWWkkk..",
           "..kWwwwwwwwWkck.", "...kkkkkkkkkkCk.", "............ckc.", "................"]
-GLYPH = {  # 5 x 5, set into the sheet
-    "interrupt": ("c...c", ".c.c.", "..C..", ".c.c.", "c...c"), "pulse": (".ccc.", "c...c", "c.C.c", "c...c", ".ccc."), "blink": ("c.c..", ".c.c.", "..c.C", ".c.c.", "c.c.."),
-}
-INK = {"interrupt": ((214, 46, 74), (255, 150, 160)), "pulse": (M["light"][4], M["light"][2]), "blink": ((40, 120, 214), (130, 200, 255))}
+GLYPH = ("c...c", ".c.c.", "..C..", ".c.c.", "c...c")  # 5 x 5, set into the sheet
+INK = ((214, 46, 74), (255, 150, 160))
 
 
-def scrolls():
-    for name, glyph in GLYPH.items():
-        dark, bright = INK[name]
-        colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": dark, "C": bright}
-        img = Image.new("RGBA", (16, 16))
-        for y, row in enumerate(SCROLL):
-            for x, ch in enumerate(row):
-                if 5 <= y <= 9 and 5 <= x <= 9:
-                    ch = glyph[y - 5][x - 5]
-                    ch = "w" if ch == "." else ch
-                if ch != ".":
-                    img.putpixel((x, y), colours[ch] + (255,))
-        img.save(ASSETS / f"textures/item/scroll_of_{name}.png")
-        (ASSETS / f"models/item/scroll_of_{name}.json").write_text(json.dumps(
-            {"parent": "minecraft:item/generated", "textures": {"layer0": f"killclaude:item/scroll_of_{name}"}}, indent=2) + "\n")
+def scroll():
+    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": INK[0], "C": INK[1]}
+    img = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(SCROLL):
+        for x, ch in enumerate(row):
+            if 5 <= y <= 9 and 5 <= x <= 9:
+                ch = GLYPH[y - 5][x - 5]
+                ch = "w" if ch == "." else ch
+            if ch != ".":
+                img.putpixel((x, y), colours[ch] + (255,))
+    img.save(ASSETS / "textures/item/scroll_of_interrupt.png")
+    (ASSETS / "models/item/scroll_of_interrupt.json").write_text(json.dumps(
+        {"parent": "minecraft:item/generated", "textures": {"layer0": "killclaude:item/scroll_of_interrupt"}}, indent=2) + "\n")
 
 
 texture()
 wands()
 books()
-scrolls()
+scroll()

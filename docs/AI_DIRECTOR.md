@@ -53,7 +53,7 @@ and the finale. Each runs like a room, with its own budget, waves and a room cle
 | Chest contents | Rolls what a paid chest gives (`LOOT.md` has the odds); leans toward kinds the player lacks (a second weapon before a fifth) |
 | Shop stock and Reroll Shrine rolls | Rolled here, so all loot comes from one place |
 
-**Inputs.** Difficulty sets the ceiling of the threat budget and the enemies' health. It goes up a step with each finished branch and layer, and slowly with time
+**Inputs.** Difficulty sets the ceiling of the threat budget, the enemies' health and how hard they hit. It goes up a step with each finished branch and layer, and slowly with time
 spent in the main area (GAME_DESIGN §3). Temperature, party size and layer scale it. The Pacer shapes *inside* the budget and never exceeds it.
 
 **Fairness floors.** Nothing can cross these, including Claude's cards and the taken-over layer:
