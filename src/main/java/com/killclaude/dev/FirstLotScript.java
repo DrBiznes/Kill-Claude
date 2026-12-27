@@ -82,6 +82,37 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 10);
     }
 
+    /** The defensive accessories: Tokens thrown back, the golden hearts, and all four worn. */
+    static void defence(Map<String, PlacedButton> buttons) {
+        ItemStack[] four = {new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.CIRCUIT_BREAKER).getDefaultInstance(), ItemModule.item(Passive.FAILOVER_NECKLACE).getDefaultInstance(),
+                ItemModule.item(Passive.FIREWALL_BRACELET).getDefaultInstance(), ItemModule.item(Passive.BACKOFF_ANKLET).getDefaultInstance()};
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "items/defence", 10);
+        then(1, player -> check("the button gives four", ItemModule.passives(true).stream().filter(i -> player.getInventory().contains(i)).count() >= 4, "carried"));
+        then(1, player -> closeUp = true);
+        then(20, player -> stage(player, EnemyEntities.TOKEN.get(), 6, false, java.util.Arrays.stream(four).map(ItemStack::copy).toArray(ItemStack[]::new)));
+        Vec3[] from = new Vec3[1];
+        then(10, player -> {
+            from[0] = CROWD.getFirst().position();
+            blow(player, 2);
+        });
+        then(8, player -> check("Circuit Breaker throws them back", CROWD.stream().anyMatch(e -> e.position().distanceTo(player.position()) > 5.5), "from " + from[0] + " to " + CROWD.getFirst().position()));
+        then(20, player -> {
+            player.setHealth(8);
+            blow(player, 4);
+        });
+        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() == 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden"));
+        then(30, player -> frontCamera = true);
+        then(20, player -> frontCamera = false);
+        then(1, player -> closeUp = false);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    private static void blow(ServerPlayer player, double damage) {
+        com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(CROWD.getFirst(), player, com.killclaude.KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.MELEE, damage).noCrit());
+    }
+
     private static void input(ServerPlayer player, boolean secondary, boolean down) {
         ActionServer.onInput(new ArsenalInputPayload(secondary, down), player);
     }

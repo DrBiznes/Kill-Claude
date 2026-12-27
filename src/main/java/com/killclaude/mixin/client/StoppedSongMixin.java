@@ -1,6 +1,6 @@
 package com.killclaude.mixin.client;
 
-import com.killclaude.client.menu.OneSong;
+import com.killclaude.sound.client.OneSong;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import org.spongepowered.asm.mixin.Mixin;

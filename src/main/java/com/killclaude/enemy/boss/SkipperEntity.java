@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The Skipper, The Toy Boat's boss (docs/BOSSES.md §24): a roly-poly that slides whenever the deck tips. Slid into the mast, it is
+ * The Skipper, The Toy Boat's boss (docs/BOSSES.md §28): a roly-poly that slides whenever the deck tips. Slid into the mast, it is
  * down. From round 2 its anchor holds it in place, except while it has thrown it. In round 3 a swell rolls the deck as well.
  * It lives in the deck's own coordinates: {@code along} the ship (x) and {@code across} it (z), from the middle.
  */

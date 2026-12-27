@@ -3,7 +3,6 @@ package com.killclaude.enemy.client;
 import com.killclaude.KcIds;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,8 +35,10 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
         event.registerEntityRenderer(EnemyEntities.PARCEL.get(), ParcelRenderer::new);
         event.registerEntityRenderer(EnemyEntities.CRAWLER.get(), ctx -> new CrawlerRenderer(ctx, EnemyEntities.CRAWLER.model(), EnemyEntities.CRAWLER.shadow()));
-        // Drawn with the telegraphs.
-        event.registerEntityRenderer(EnemyEntities.PATCH.get(), NoopRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.RACE_CONDITION.get(), ctx -> new RaceConditionRenderer(ctx, EnemyEntities.RACE_CONDITION.model(), EnemyEntities.RACE_CONDITION.shadow()));
+        event.registerEntityRenderer(EnemyEntities.CAPTCHA.get(), ctx -> new CaptchaRenderer(ctx, EnemyEntities.CAPTCHA.model(), EnemyEntities.CAPTCHA.shadow()));
+        event.registerEntityRenderer(EnemyEntities.BARRIER.get(), BarrierRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.PATCH.get(), GhostRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

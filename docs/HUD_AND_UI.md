@@ -9,7 +9,7 @@ The games james named for it: GAME_DESIGN §1a. What we made of them, and what n
 **Decided** (user, 2026-12-26): our own UI, still pixel art at Minecraft's size, still clearly Minecraft underneath. It replaces
 the rule from the first playtest that everything must look vanilla.
 
-1. **Vanilla shapes, our skin.** Hearts, food, armour, air, hotbar, cooldown sweeps, item bars and stack counts stay and
+1. **Vanilla shapes, our skin.** Hearts, food, air, hotbar, cooldown sweeps, item bars and stack counts stay and
    sit where they always do. Our skin replaces the pictures under `assets/minecraft`, which the game loads by itself like a
    resource pack: every vanilla menu gets it without being rebuilt, and a player's own pack still goes on top.
 2. **Three surfaces.**
@@ -108,8 +108,8 @@ Movement state sits beside the items, not at the crosshair (user call): a row of
 4 px to its right, in our box. For a left-handed player holding an offhand item, the strip
 moves past the offhand slot.
 
-**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap once
-owned. Each slot has three looks:
+**Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap while
+you carry their item or a branch lends them. Each slot has three looks:
 
 | Look | Meaning |
 |---|---|
@@ -157,6 +157,8 @@ first time ever an item goes off, its name stands above it. Sent by `PassiveTrig
 Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
+
+There are no armour slots (COMBAT §2.9), and the figure has their room.
 
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 In the bottom row of the pack (COMBAT §2), closed slots are bare paper with four corners and a dot, and empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
@@ -247,9 +249,9 @@ does is in GAME_DESIGN §2.1.
 - **Why ClaudeCraft** (user, 2026-12-27). It is the name of the place where Claude shows off what he has
   built, and Grok has redone the sign. After the win Claude renames it Kill Claude (STORY §2a).
   The window title and the mod name are Kill Claude throughout.
-- **Music** (user, 2026-12-27). `MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
+- **Music** (user, 2026-12-27). `sound/client/MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
   everywhere outside a world and in the invite lobby, under the Music slider. The song carries on from the
-  menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
+  menu into the lobby, through the loading screen, and stops when the party leaves for the game, where [SOUND.md](SOUND.md) §3 takes over. (Minecraft stops music when a world loads and
   when you change dimension; two mixins hold it back for our songs only.) Coming
   back from a game starts it over.
 - **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again

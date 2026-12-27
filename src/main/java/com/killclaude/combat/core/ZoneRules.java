@@ -93,23 +93,23 @@ public final class ZoneRules {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (CombatZones.isCombatZone(player)) {
             // Also the safety net for any entry route the events below do not cover.
-            syncMaxHealth(player);
+            syncMaxHealth(core, player);
         } else {
             leave(player);
         }
     }
 
     private void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && CombatZones.isCombatZone(player)) syncMaxHealth(player);
+        if (event.getEntity() instanceof ServerPlayer player && CombatZones.isCombatZone(player)) syncMaxHealth(core, player);
     }
 
     private void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && CombatZones.isCombatZone(player)) syncMaxHealth(player);
+        if (event.getEntity() instanceof ServerPlayer player && CombatZones.isCombatZone(player)) syncMaxHealth(core, player);
     }
 
     private void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (CombatZones.isCombatZone(player)) syncMaxHealth(player);
+        if (CombatZones.isCombatZone(player)) syncMaxHealth(core, player);
         else leave(player);
     }
 
@@ -124,7 +124,7 @@ public final class ZoneRules {
      * Makes max health equal Stat.MAX_HEALTH. When the modifier was absent the player has just
      * entered the zone, so they are also set to full health.
      */
-    private void syncMaxHealth(ServerPlayer player) {
+    static void syncMaxHealth(CombatCore core, ServerPlayer player) {
         AttributeInstance attribute = player.getAttribute(Attributes.MAX_HEALTH);
         if (attribute == null) return;
         double wanted = core.sheets.get(player).get(Stat.MAX_HEALTH) - attribute.getBaseValue();

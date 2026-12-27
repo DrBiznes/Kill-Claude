@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The Egg Timer, The Hourglass's boss (docs/BOSSES.md §22). It is too fat for the neck of the glass: whoever has it standing on the
+ * The Egg Timer, The Hourglass's boss (docs/BOSSES.md §26). It is too fat for the neck of the glass: whoever has it standing on the
  * ring in the middle when the sand runs out has it stuck. In rounds 1 and 2 players run the glass out themselves, with a wheel on
  * the wall. In round 3 it runs out by itself, again and again.
  */

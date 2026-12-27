@@ -35,6 +35,8 @@ public final class PlaygroundSelfTestClient {
 
     private static void walk(Minecraft mc, String keys) {
         if (keys.isEmpty() && walking.isEmpty()) return;
+        // Pressed once and let go, as a click is.
+        if (keys.contains("k") && !walking.contains("k")) net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
         walking = keys;
         mc.options.keyUp.setDown(keys.contains("w"));
         mc.options.keyLeft.setDown(keys.contains("a"));
@@ -77,6 +79,7 @@ public final class PlaygroundSelfTestClient {
     }
 
     public static void init() {
+        if (PlaygroundSelfTest.ENABLED || Integer.getInteger("killclaude.dev.runSelfTest", 0) > 0) MusicCheck.init();
         if (!PlaygroundSelfTest.ENABLED) return;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();

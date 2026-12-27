@@ -22,7 +22,7 @@
   - See [research/SABLE.md](research/SABLE.md).
 - **Diorama** (client only) draws the minimap and the big map ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
-- **Sound Physics Remastered** (planned, client only): installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
+- **Sound Physics Remastered** (client only, optional): echo, and walls that muffle. Installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys and Diorama's map key are the allowed exceptions (COMBAT §2).
 - Mod id: `killclaude`.
@@ -96,14 +96,12 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   Ask `Playground.owns(server)` which of the two a world is, never `Playground.DEV_MODE`: that only says the client was started with `runPlayground`.
 - **Entering a run:** snapshot inventory, armour, offhand, XP, health, hunger, effects → player data
   attachment → clear → give run kit. The run inventory is a full vanilla inventory (hotbar, main,
-  armour, offhand) that players use freely. The hub state is put back on leaving the run by any route
+  offhand) that players use freely. The hub state is put back on leaving the run by any route
   (win, wipe, disconnect, crash). The snapshot is written to disk immediately so a crash cannot lose it.
 - Vanilla damage and XP are disabled in the run dimension; combat uses our own pipeline.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
 - Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
-- **Armour:** worn armour points become a `DAMAGE_REDUCTION` modifier on the `StatSheet`. Our damage
-  type still bypasses vanilla armour maths. Our armour sets add their stat modifiers and set bonuses
-  the same way.
+- **No armour** (COMBAT §2.9). Our damage type bypasses vanilla armour maths. Less damage taken comes from items, as `DAMAGE_REDUCTION` on the `StatSheet`.
 - **Inventory passives** (accessories and passive items) are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
   with the item's own curve for more copies (`items/Stacking`, TIERS §5).
@@ -199,7 +197,9 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 | `rooms/level/SiteStamper` | Puts a site into `killclaude:run`, a slice per tick |
 | `rooms/level/LiveSite` | One site during one run, and what a level's code may do with it. Remembers every change and puts it back. The work is in its parts: `SiteSetup`, `LiveFights`, `LiveBodies`, `LiveGround`, `LivePortals`, `ZipRides`, `SiteChests`, `SiteLoot` |
 | `rooms/level/LevelChecks`, `Reachable` | What must hold before anyone plays it. Runs as game tests |
-| `layout/Wings` | The pool of branches and the pick |
+| `layout/Layers`, `Layer` | Every layer as one definition: its map, landmark spots, branches and final bosses, and how the seed picks from them. `Layers.ROUTE` is what a run crosses |
+| `layout/Wings` | The branches, one entry each |
+| `run/RunChoices` | Everything settled before a layer begins. Whoever wants to choose instead of the seed, replaces it here |
 | `run/Run` | The run: wools, finale, revive, win and wipe |
 
 - **Levels are not baked.** There is no `.nbt` and no metadata file for them: the code is the level, and it is seeded and pure, so it comes out the same every time.
@@ -208,8 +208,8 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 - **Playtests use the playground** ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Commands are only wiring: `/killclaude run start|again|quit|moves|set`,
   `/killclaude arena ...`, `/killclaude room load|markers|reset|wave`.
 
-**What a second world will hit** (none of this is built): `Levels.MAPS` and `Wings` know one layer; `Run` ends after one finale; `RunSky` paints one sky; and plots
-for the next layer have to be found close to the origin (§5b).
+**A new world** is one `Layer` in its own package, named in `Layers`, and put on `ROUTE` once runs should go there. Until then "Start" by its map name plays it alone. **What it will still hit:** `RunSky` paints one sky,
+and plots for the next layer have to be found close to the origin (§5b).
 
 ## 7. AI integration (not built, except the Pacer)
 

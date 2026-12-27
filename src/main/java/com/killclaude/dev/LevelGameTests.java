@@ -2,10 +2,13 @@ package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.director.Economy;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.sets.Layouts;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.level.ChestDeal;
@@ -55,10 +58,20 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** Whoever comes in with Leap, Wall Kick and Slam still has to open a door before they get to a wool. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void noMoveSkipsAWing(GameTestHelper helper) {
+        List<String> open = new ArrayList<>();
+        for (String id : Levels.ids()) for (String wool : LevelChecks.unguarded(Levels.get(id).join())) open.add(id + ": " + wool);
+        KillClaude.LOGGER.info("[levels] with every move and no door open, in reach: {}", open);
+        helper.assertTrue(open.isEmpty(), "moves alone reach " + open);
+        helper.succeed();
+    }
+
     /** The minimap can't tell a glass roof from the sky: every level with a roof has to say so (HUD_AND_UI §3). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void minimapLooksInside(GameTestHelper helper) {
-        for (String wing : Wings.sealed()) helper.assertTrue(Levels.get(wing).join().mapInside, wing + " would show its roof on the minimap: set mapInside");
+        for (Wings.Wing wing : Wings.all()) helper.assertTrue(wing.building() || Levels.get(wing.id()).join().mapInside, wing.id() + " would show its roof on the minimap: set mapInside");
         Site hub = Levels.get("terraces").join();
         helper.assertTrue(hub.mapInside(hub.arrivals.get("boss_greenhouse").pos()), "the map shows the Greenhouse's roof");
         helper.assertTrue(!hub.mapInside(hub.arrivals.get("gate_greenhouse").pos()) && !hub.mapInside(hub.arrivals.get("in").pos()), "the map looks inside out on The Terraces");
@@ -104,18 +117,21 @@ public final class LevelGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsThreeWings(GameTestHelper helper) {
         for (String map : Levels.mainAreas()) {
+            Layer layer = Layers.ofMap(map);
             Site hub = Levels.get(map).join();
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 2000; seed++) {
-                Map<String, String> dealt = Wings.deal(hub.slots, seed);
+                Map<String, String> dealt = layer.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
+                long made = dealt.values().stream().filter(w -> Wings.get(w).made()).count();
+                helper.assertTrue(made == (hub.slots.stream().anyMatch(Layouts::has) ? 1 : 0), map + " seed " + seed + " deals " + made + " branches made from sets");
                 seen.addAll(dealt.values());
             }
             for (String wing : seen) {
                 Site home = Wings.get(wing).building() ? hub : Levels.get(wing).join();
                 helper.assertTrue(home.wools.containsKey(wing), wing + " has no wool");
             }
-            helper.assertTrue(seen.containsAll(Wings.sealed()), map + " never deals some sealed wing: " + seen);
+            helper.assertTrue(seen.containsAll(layer.sealed()), map + " never deals some sealed wing: " + seen);
         }
         helper.succeed();
     }
@@ -295,7 +311,7 @@ public final class LevelGameTests {
     /** Hunger is on, so every layer sells food. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everyMapSellsFood(GameTestHelper helper) {
-        for (String map : Levels.MAPS) {
+        for (String map : Levels.mainAreas()) {
             Set<com.killclaude.director.Meal> menu = new HashSet<>();
             Levels.get(map).join().goods.forEach(g -> menu.add(g.meal()));
             helper.assertTrue(menu.containsAll(List.of(com.killclaude.director.Meal.values())), map + " has no canteen (rooms/style/Canteen)");

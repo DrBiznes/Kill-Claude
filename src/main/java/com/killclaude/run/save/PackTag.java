@@ -21,7 +21,7 @@ public record PackTag(RunPack pack, boolean ghost) {
         tag.putInt("Tokens", pack.items().tokens());
         tag.putInt("Hearts", pack.items().containers());
         tag.put("Tools", names(pack.items().tools()));
-        tag.put("Moves", names(pack.moves()));
+        if (!pack.oldMoves().isEmpty()) tag.put("Moves", names(pack.oldMoves()));
         tag.putFloat("Health", pack.health());
         tag.putBoolean("Ghost", ghost);
         return tag;

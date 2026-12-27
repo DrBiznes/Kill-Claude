@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The Sandbox's bosses (docs/BOSSES.md §22 on), without their rooms: a glass and a deck that only do the sums. */
+/** The Sandbox's bosses (docs/BOSSES.md §26 on), without their rooms: a glass and a deck that only do the sums. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class SandboxBossGameTests {

@@ -28,9 +28,6 @@ public final class RunStats implements SavePart {
     /** What belongs to nobody in particular. */
     @Saved(PART)
     Tally party = new Tally();
-    /** Ticks in the layers before this one. A run's own clock starts over in each. */
-    @Saved(PART)
-    int before;
 
     RunStats(String file) {
         this.file = file;
@@ -89,8 +86,13 @@ public final class RunStats implements SavePart {
         });
         tag.put("Players", list);
         tag.put("Party", party.toTag());
-        tag.putInt("Before", before);
         return tag;
+    }
+
+    /** The totals are of the whole run. */
+    @Override
+    public CompoundTag carry(HolderLookup.Provider registries) {
+        return save(registries);
     }
 
     @Override
@@ -108,6 +110,5 @@ public final class RunStats implements SavePart {
         players.clear();
         players.putAll(read);
         party = shared;
-        before = tag.getInt("Before");
     }
 }

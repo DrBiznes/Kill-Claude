@@ -1,6 +1,5 @@
 package com.killclaude.playground.stations;
 
-import com.google.common.collect.Iterables;
 import com.killclaude.layout.Wings;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
@@ -22,7 +21,7 @@ public final class BossStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
-        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.sandbox())) {
+        for (Wings.Wing wing : Wings.all()) {
             out.add(StationButton.command(wing.boss().getPath(), words(wing.boss().getPath()), words(wing.id()), "killclaude run boss " + wing.id()));
         }
         // Its flowers teach the fight, so it is worth playing from the start.

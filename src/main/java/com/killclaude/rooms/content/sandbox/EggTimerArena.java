@@ -13,7 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the Egg Timer's fight needs of the upper glass (docs/BOSSES.md §22): its sand, and its wheels. Glass, ring, wheels and
+ * What the Egg Timer's fight needs of the upper glass (docs/BOSSES.md §26): its sand, and its wheels. Glass, ring, wheels and
  * fight belong to the Hourglass.
  */
 public final class EggTimerArena {

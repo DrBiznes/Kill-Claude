@@ -144,6 +144,18 @@ item("tail_call", [  # a winged heel that loops back to its own start
     "..kTk....kTtk...", "..kTk.....kk....", "..kGGk..........", "..kGGGkkkkkk....",
     "..kGGGGGGGGGk...", "..kggggggggGk...", "..kskkskkskkk...", "...k..k..k......"])
 
+item("drop_table", [  # a table on its way down, and the floor cracking under it
+    "......k..k......", ".....ktkktk.....", ".....ktkktk.....", "......k..k......", ".kkkkkkkkkkkkkk.", "kbooooooooooookk",
+    "kBbbbbbbbbbbbbBk", ".kkkkkkkkkkkkkk.", "..kbk......kbk..", "..kbk.kttk.kbk..", "..kBk.kttk.kBk..", "...k.kttttk.k...",
+    "......kttk......", ".kkkkkkkkkkkkkk.", "kgGgskgGkgGsgGgk", ".kkkk.kk.kk.kkk."])
+item("bounce_buffer", [  # a spring on a wall, and the arrow that bounces off it
+    "kkkk............", "kggk......kkkk..", "ksskk....kttttk.", "kkkkyk....kktTk.", "kggkokk...ktTtk.", "kggkkyyk.ktTkk..",
+    "ksskkoyk.kTk....", "kkkkyokkktk.....", "ksskkoyk.kTk....", "kggkkyyk.ktTkk..", "kggkokk...ktTk..", "kkkkyk.....kttk.",
+    "ksskk.......ktk.", "kggk.........k..", "kggk............", "kkkk............"])
+item("skip_connection", [  # an arc that jumps over the block in between
+    "................", ".....kkkkkk.....", "...kkTTTTTTkk...", "..kTttkkkkttTk..", ".kTtkk....kktTk.", ".kTk........kTk.",
+    ".kTk.......kkTkk", ".kTk......kTTTTk", ".ktk.......kTTk.", "kkkkkk.kkkk.kkkk", "kaaAak.kssk.kaAk", "kaaaak.kssk.kaak",
+    "kaaaak.kssk.kaak", "kqqqqk.kSSk.kqqk", "kkkkkk.kkkk.kkkk", "................"])
 # What makes the Hotfix better.
 item("backport", [  # a big heart that hands a small one on
     "................", "..kkk...kkk.....", ".krrrk.krrrk....", "krRRrrkrrrrrk...", "krRrrrrrrrrrk...", "krrrrrrrrrrrk...", "krrrrrrrrrrmk...",
@@ -182,6 +194,19 @@ item("rate_limit_bracelet", [
 item("heartbeat_pendant", [
     "..k.....", ".kGk....", "..kGk...", "..kgk...", "...kgk..", "....kgk.", ".....kgk", "...kkkky",
     "..krrkkk", ".krRRrkr", ".krRrrrr", ".krrrrrr", "..krrrrr", "...krrrr", "....kkrr", "......kk"])
+
+item("firewall_bracelet", [  # a brick band with a flame on it
+    ".......k........", "......kak.......", ".....kaak.k.....", "....kaAak.kk....", "....kaAAakak....", "...kaAYAaaak....", "..kkaAYYAakkk...", ".kqqkaYYakqqqk..",
+    "kqAkkkkkkkkkqqk.", "kqk..........kqk", "kqWk........kWqk", "kqqWkkkkkkkkWqqk", ".kqqWqqqWqqqWqk.", "..kkqqqWqqqWkk..", "....kkkkkkkk....", "................"])
+item("backoff_anklet", [  # a band, and hits that shrink
+    "................", ".kkk............", ".krk............", ".krk.kkk........", ".krk.krk........", ".krk.krk.kkk....", ".krk.krk.krk....", ".kkk.kkk.kkk....",
+    "..kkkkkkkkkkkk..", ".kGGGGwwwwGGGGk.", "kGgkkkkkkkkkkgGk", "kGk..........kGk", "kgGkkkkkkkkkkGgk", ".kggttggggttggk.", "..kkkkkkkkkkkk..", "................"])
+item("circuit_breaker", [  # a switch that has flipped, with sparks
+    "..........k..k..", ".kkkkkkkkkYkkYk.", ".kGGGGGGGkYYkk..", ".kGkkkkkGkkYYk..", ".kGkrrRkGk.kYk..", ".kGkrrrkGkkYk...", ".kGkkkkkGkYk....", ".kGksSskGkk.....",
+    ".kGksSskGkkkk...", ".kGksSskGkyyk...", ".kGkkkkkGkoyk...", ".kGGtGGGGkyyk...", ".kgggggggkoyk...", ".kkkkkkkkkyyk...", ".........kkkk...", "................"])
+item("failover_necklace", [  # two gems on one chain: the first is out, the second is on
+    ".k............k.", "kyk..........kyk", ".kyk........kyk.", ".kyk........kyk.", "..kyk......kyk..", "..kykkkkkkkkyk..", "...kysSSskkyk...", "...ksSkkSsktk...",
+    "...kSkssktTtk...", "...kSkskttTttk..", "...ksSkkttttdk..", "....ksskdttdk...", ".....kkkkddk....", "..........kk....", "................", "................"])
 
 # The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
 def mark(name, main, light, inner):

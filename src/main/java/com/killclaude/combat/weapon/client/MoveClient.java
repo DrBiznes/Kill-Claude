@@ -21,7 +21,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Predicted movement upgrades (COMBAT_AND_ITEMS §2.5): Wall Kick, Slam, Leap. Same model as the
+ * The predicted moves that come from items (COMBAT_AND_ITEMS §2.5): Wall Kick, Slam, Leap. Same model as the
  * double jump: the client moves itself at once and tells the server, which checks ownership and
  * deals the landing damage. Each tick it also works out which moves the inputs would perform right
  * now, for the HUD's mobility strip. Client thread only.
@@ -129,7 +129,7 @@ final class MoveClient {
         ClientCombatState.slamReady = slam;
         ClientCombatState.leapReady = leap;
         ClientCombatState.heightAboveFloor = height;
-        ClientCombatState.leapCooldown = leapLeft / (float) Tuning.LEAP_COOLDOWN;
+        ClientCombatState.leapCooldown = Math.min(1, leapLeft / (float) ClientCombatState.leapCooldownTicks);
 
         if (blocked) return false;
         // Leap: a sprint jump. The vanilla jump already left the ground this tick; turn it into a lunge.
@@ -182,7 +182,7 @@ final class MoveClient {
     }
 
     private static void leap(LocalPlayer player) {
-        leapReadyTick = ticks + Tuning.LEAP_COOLDOWN;
+        leapReadyTick = ticks + ClientCombatState.leapCooldownTicks;
         Vec3 look = player.getLookAngle().multiply(1, 0, 1);
         Vec3 dir = look.lengthSqr() < 1.0e-4 ? Vec3.ZERO : look.normalize();
         player.setDeltaMovement(dir.x * Tuning.LEAP_SPEED, Tuning.LEAP_UP, dir.z * Tuning.LEAP_SPEED);
