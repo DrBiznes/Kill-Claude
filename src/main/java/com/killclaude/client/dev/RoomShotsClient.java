@@ -19,20 +19,24 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class RoomShotsClient {
     private RoomShotsClient() {}
 
-    /** {@code gradlew roomShots -Proom=level:campus/hero -Ppanorama} */
+    /** {@code gradlew roomShots -Proom=level:terraces/shore -Ppanorama} */
     private static final boolean PANORAMA = Boolean.getBoolean("killclaude.dev.panorama");
+    /** Ticks spent on each side before a panorama: the game only builds the chunks it has looked at. */
+    private static final int SIDE_TICKS = 260;
+    private static int sideTicks, oldDistance;
     private static int afterTicks;
     private static Boolean pauseOnLostFocus;
 
     public static void init() {
         if (!RoomShots.ENABLED && !com.killclaude.dev.RunSelfTest.enabled()) return;
+        if (RoomShots.MAP) MapProbe.init();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || !RoomShots.started() && !com.killclaude.dev.RunSelfTest.enabled() && !Playground.isPlayground(mc.player.level())) return;
             // The script must not stall when the window loses focus. Put back before options are saved on exit.
             if (pauseOnLostFocus == null) pauseOnLostFocus = mc.options.pauseOnLostFocus;
             mc.options.pauseOnLostFocus = false;
-            mc.options.hideGui = RoomShots.ENABLED;
+            mc.options.hideGui = RoomShots.ENABLED && !RoomShots.MAP;
             var aim = com.killclaude.dev.PlaygroundSelfTest.aimAt;
             if (aim != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.get());
             if (com.killclaude.dev.RunSelfTest.clickAttack) {
@@ -56,10 +60,12 @@ public final class RoomShotsClient {
             Path path = RoomShots.pendingShot;
             if (path == null) return;
             if (PANORAMA) {
+                if (!lookedAround(mc)) return;
                 // Six square faces for the main menu's background, into <camera>/screenshots/panorama_<0-5>.png.
                 Path dir = path.resolveSibling(path.getFileName().toString().replace(".png", ""));
                 dir.toFile().mkdirs();
                 mc.grabPanoramixScreenshot(dir.toFile(), 1024, 1024);
+                mc.options.renderDistance().set(oldDistance);
                 RoomShots.pendingShot = null;
                 return;
             }
@@ -71,5 +77,17 @@ public final class RoomShotsClient {
             }
             RoomShots.pendingShot = null;
         });
+    }
+
+    /** Turns once all the way round, so that every side of a panorama is built. True when back at the start. */
+    private static boolean lookedAround(Minecraft mc) {
+        if (sideTicks == 0) {
+            oldDistance = mc.options.renderDistance().get();
+            mc.options.renderDistance().set(16);
+        }
+        if (sideTicks++ % SIDE_TICKS == 0 && sideTicks > 1) mc.player.setYRot(mc.player.getYRot() + 90);
+        if (sideTicks <= SIDE_TICKS * 4) return false;
+        sideTicks = 0;
+        return true;
     }
 }

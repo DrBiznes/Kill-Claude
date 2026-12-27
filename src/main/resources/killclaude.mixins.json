@@ -5,13 +5,20 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DisplayAccess",
+    "JumpKeyAccess",
     "OpenModifierMenuMixin"
   ],
   "client": [
+    "client.ActionLineMixin",
     "client.ChatComponentMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
-    "client.WindowTitleMixin"
+    "client.WindowTitleMixin",
+    "client.map.DioramaClientMixin",
+    "client.map.MapSessionMixin",
+    "client.map.MinimapHudMixin",
+    "client.map.ServerRulesMixin",
+    "client.map.WorldKeyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

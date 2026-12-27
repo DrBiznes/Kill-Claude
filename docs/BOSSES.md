@@ -19,7 +19,7 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 5. **It shows how.** The part to use glows orange-white and faces you when it can be used. If nobody has opened it for 25
    seconds, Claude gives a hint in chat.
 6. **Only tools the player must have.** Two of three open branches are finished in any order, so a boss can rely on:
-   the double jump, the starting set, and what its own branch hands out. Anything else makes it easier, never possible.
+   the double jump, the starting items, and what its own branch hands out. Anything else makes it easier, never possible.
 7. **Falling costs a heart and a half and a few seconds**, not the fight. Losing is losing to the boss.
 8. 90 seconds to 2½ minutes for one player. Health +60% per extra player.
 

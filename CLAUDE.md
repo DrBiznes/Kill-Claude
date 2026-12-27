@@ -18,6 +18,7 @@ base package `com.killclaude`.
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | Waves, drops, difficulty, Claude as a director | `docs/AI_DIRECTOR.md`, `docs/GAME_DESIGN.md` §3 |
+| The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
 | **Working beside other agents** | `docs/dev/ORCHESTRATION.md` |
@@ -68,8 +69,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
 | `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
-| `lobby` | The invite lobby: lineup, fixed camera, starting sets, opening the world through e4mc |
-| `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
+| `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
+| `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Which branches a run gets (`Wings`) |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |

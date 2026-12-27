@@ -5,6 +5,8 @@ import com.killclaude.director.LootRolls.Source;
 import com.killclaude.director.Meal;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.lift.Lift;
+import com.killclaude.rooms.lift.LiftPath;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
 import java.util.ArrayList;
@@ -199,6 +201,8 @@ public final class Site {
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
+    /** The dimension it stands in. */
+    public net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension = com.killclaude.KcIds.RUN;
     public final Volume volume = new Volume();
     public final Sculpt sculpt;
 
@@ -224,6 +228,7 @@ public final class Site {
     public it.unimi.dsi.fastutil.longs.LongSet traps = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;
     public final List<Launch> launches = new ArrayList<>();
     public final List<Zip> zips = new ArrayList<>();
+    public final List<Lift> lifts = new ArrayList<>();
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
@@ -259,6 +264,15 @@ public final class Site {
     public @Nullable Consumer<LiveSite> onExamStart, onExamWon;
     /** Called once when the site is set up for a run. */
     public @Nullable Consumer<LiveSite> onSetup;
+
+    /**
+     * How the minimap looks at the level (docs/HUD_AND_UI.md §3): {@code true} cuts it off just above the player's head and shows only
+     * what they have seen, for anything with a roof; {@code false} looks down from the sky. The level says so because the map can't
+     * tell by itself: most of our roofs are glass.
+     */
+    public boolean mapInside;
+    /** Parts of an open level where the map looks inside all the same: a building big enough to get lost in, a cave. */
+    public final List<AABB> mapInsides = new ArrayList<>();
 
     /** Ground kept free for buildings that are not there yet, or that stand there now. */
     public final List<Plot> plots = new ArrayList<>();
@@ -300,6 +314,11 @@ public final class Site {
         // The authored state is what the door starts as.
         for (BlockPos p : cells) volume.set(p.getX(), p.getY(), p.getZ(), startsShut ? closed : null);
         return this;
+    }
+
+    /** Whether the minimap looks inside for somebody whose feet are at {@code feet}, in level coordinates. */
+    public boolean mapInside(Vec3 feet) {
+        return mapInside || mapInsides.stream().anyMatch(box -> box.contains(feet.x, feet.y + 0.1, feet.z));
     }
 
     public Site chest(String id, int x, int y, int z, Direction facing, Source source, int tier, @Nullable String after) {
@@ -353,6 +372,16 @@ public final class Site {
 
     public Site body(Body body) {
         bodies.put(body.id(), body);
+        return this;
+    }
+
+    /** A chairlift, ridden both ways. The level builds the stations and towers round it; rope, wheels and chairs come by themselves. */
+    public Site lift(Lift lift) {
+        lifts.add(lift);
+        LiftPath path = new LiftPath(lift);
+        for (boolean high : new boolean[] {false, true}) {
+            routes.add(new Route(BlockPos.containing(path.boarding(high).add(0, 0.1, 0)), BlockPos.containing(path.landing(!high).add(0, 0.1, 0))));
+        }
         return this;
     }
 

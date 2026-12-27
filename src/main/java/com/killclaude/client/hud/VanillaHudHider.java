@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Hides the parts of the vanilla HUD that mean nothing in a combat zone (XP only; hearts, food,
+ * Hides the parts of the vanilla HUD that mean nothing in a combat zone (XP, and the player list, which ours replaces; hearts, food,
  * armour and air stay, HUD_AND_UI §1): whole layers are cancelled by id. The
  * attack-cooldown indicator has no layer of its own (it is drawn inside the crosshair and hotbar
  * layers), so for exactly those two layers the attack-indicator option is switched to OFF before
@@ -22,7 +22,8 @@ final class VanillaHudHider {
 
     private static final Set<ResourceLocation> HIDDEN = Set.of(
             VanillaGuiLayers.EXPERIENCE_BAR,
-            VanillaGuiLayers.EXPERIENCE_LEVEL);
+            VanillaGuiLayers.EXPERIENCE_LEVEL,
+            VanillaGuiLayers.TAB_LIST);
 
     /** Non-null only between a Pre and its Post for the crosshair/hotbar layer. */
     private static AttackIndicatorStatus savedIndicator;

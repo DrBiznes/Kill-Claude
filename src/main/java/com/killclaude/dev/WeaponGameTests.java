@@ -26,6 +26,7 @@ import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemServer;
 import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import java.util.EnumMap;
@@ -65,11 +66,20 @@ public final class WeaponGameTests {
             player.hasChangedDimension();
             Combat.api().stats(player).setModifier(KcIds.id("test"), Stat.CRIT_CHANCE, StatSheet.Op.ADD, -1);
             Vec3 spot = Vec3.atBottomCenterOf(base.offset(0, 1, distance));
+            return new Range(level, base, player, golem(level, spot), spot);
+        }
+
+        private static IronGolem golem(ServerLevel level, Vec3 spot) {
             IronGolem golem = EntityType.IRON_GOLEM.create(level);
             golem.setNoAi(true);
             golem.moveTo(spot.x, spot.y, spot.z, 180f, 0f);
             level.addFreshEntity(golem);
-            return new Range(level, base, player, golem, spot);
+            return golem;
+        }
+
+        Range withNewTarget() {
+            target.discard();
+            return new Range(level, base, player, golem(level, spot), spot);
         }
 
         void reset() {
@@ -230,6 +240,39 @@ public final class WeaponGameTests {
         });
     }
 
+    /** Guns still work for someone carrying a full slot of every item. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 300)
+    public static void gunsWorkWithEverything(GameTestHelper helper) {
+        Range range = Range.at(helper, new BlockPos(16, 90, -10), 5);
+        for (Passive passive : Passive.values()) range.player().getInventory().add(new ItemStack(ItemModule.item(passive), 64));
+        Range[] fresh = {range};
+        List<GunBuild> pool = GunBuilds.pool();
+        for (int i = 0; i < pool.size(); i++) {
+            GunBuild build = pool.get(i);
+            helper.runAtTickTime(25 + i * 22, () -> {
+                ItemServer.tick(range.player());
+                fresh[0] = fresh[0].withNewTarget(); // the last shot may have killed the old one
+                range.player().setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build));
+                check(helper, fresh[0].fire(), build.id() + " did not fire");
+            });
+            helper.runAtTickTime(25 + i * 22 + 6, () -> check(helper, fresh[0].dealt() > 0, build.id() + " did no damage"));
+        }
+        // Lazy Loading at its fastest: a reload still ends, with rounds in the gun.
+        int end = 25 + pool.size() * 22;
+        helper.runAtTickTime(end, () -> {
+            GunKit.bullets(64).forEach(range.player().getInventory()::add);
+            range.player().setItemInHand(InteractionHand.MAIN_HAND, ArtificeBridge.loadedForTest(GunBuilds.create("hot_path"), 0));
+            ArtificeBridge.reloadForTest(range.player());
+        });
+        for (int t = 1; t < 40; t++) helper.runAtTickTime(end + t, range.player()::doTick);
+        helper.runAtTickTime(end + 40, () -> {
+            check(helper, ArtificeBridge.magazineCount(range.player().getMainHandItem()) > 0, "the fastest reload loaded nothing");
+            fresh[0].done(helper);
+        });
+    }
+
     private static void checkShares(GameTestHelper helper, String what, Map<Tier, Integer> counts, int rolls, double[] odds) {
         for (Tier tier : Tier.values()) {
             double share = 100.0 * counts.getOrDefault(tier, 0) / rolls;
@@ -306,6 +349,8 @@ public final class WeaponGameTests {
         for (WeaponLoot.Entry entry : WeaponLoot.all()) {
             check(helper, !entry.stack().get().isEmpty(), entry.id() + " makes no stack");
             check(helper, seen.contains(entry.id()), entry.id() + " never drops");
+            var tags = com.killclaude.items.BuildTag.of(entry.stack().get());
+            check(helper, tags.size() > 1 && tags.equals(entry.tags()), entry.id() + " has the tags " + tags);
         }
 
         ServerPlayer player = fakePlayer(helper.getLevel());

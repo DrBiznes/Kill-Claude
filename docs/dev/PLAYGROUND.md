@@ -42,7 +42,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds ([HUB.md](../HUB.md)) |
 
 ### Testing weapons
 
@@ -69,14 +69,15 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **PLAY A RUN** | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
-| **ITEMS** | Passives (one of each), Accessories (one of each): both also show on your body, press F5 or open the inventory to see them. Healing, Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
+| **ITEMS** | Passives (one of each), Accessories (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. Healing, Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
 | **ONE ITEM** | Every passive and accessory on a button of its own. Fills itself |
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **MOVES** | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **LOCATOR** | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
+| **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
 **The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A button stamps a baked room north of
@@ -270,6 +271,8 @@ how far they slipped), counts the cargo crates still on the shuttle, stands on t
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
 
+**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the Token, Cursor and Spinner side by side, then lets each attack and die, with close-up shots.
+
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 This is the one to run after adding a board. About two minutes.
 
@@ -285,6 +288,9 @@ each load it logs `[selftest] PASS rooms/<button>` if the right room is on the p
 skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
+
+**Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
+the button that leads to The Terraces.
 
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a

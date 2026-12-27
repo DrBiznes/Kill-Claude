@@ -3,18 +3,27 @@ package com.killclaude.client.hud;
 import com.killclaude.KcIds;
 import com.killclaude.client.fx.DamageNumbers;
 import com.killclaude.client.fx.ImpactFx;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.net.KcNetwork;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.AdvancementToast;
+import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,12 +39,25 @@ public final class HudClient {
 
         KcNetwork.onHitFeedback = HudClient::onHitFeedback;
         KcNetwork.onLocator = LocatorBar::accept;
+        KcNetwork.onHud = HudState::accept;
+        KcNetwork.onBuilds = HudState::accept;
+        KcNetwork.onProc = ProcHud::accept;
 
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(RenderGuiLayerEvent.Pre.class, VanillaHudHider::onLayerPre);
         bus.addListener(RenderGuiLayerEvent.Post.class, VanillaHudHider::onLayerPost);
         bus.addListener(RenderGuiEvent.Post.class, VanillaHudHider::onGuiPost);
+        bus.addListener(CustomizeGuiOverlayEvent.BossEventProgress.class, FightBars::onBar);
+        // Last, so that nobody can cancel the layer after we have moved it.
+        bus.addListener(EventPriority.LOWEST, RenderGuiLayerEvent.Pre.class, HudClient::makeRoom);
+        bus.addListener(EventPriority.HIGHEST, RenderGuiLayerEvent.Post.class, HudClient::madeRoom);
+        bus.addListener(RenderTooltipEvent.Color.class, HudClient::tooltip);
         bus.addListener(RenderLevelStageEvent.class, DamageNumbers::render);
+        bus.addListener(RenderLevelStageEvent.class, ScreenPoint::capture);
+        // No recipes or advancements in this game, and they would cover the map.
+        bus.addListener(ToastAddEvent.class, e -> {
+            if (e.getToast() instanceof RecipeToast || e.getToast() instanceof AdvancementToast) e.setCanceled(true);
+        });
         bus.addListener(ViewportEvent.ComputeCameraAngles.class, ImpactFx::onCameraAngles);
         bus.addListener(ViewportEvent.ComputeFov.class, ImpactFx::onComputeFov);
         bus.addListener(ClientTickEvent.Pre.class, e -> ImpactFx.preTick());
@@ -47,6 +69,28 @@ public final class HudClient {
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, KcIds.id("hurt_vignette"), CombatHud::renderVignette);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, KcIds.id("combat_hud"), CombatHud::renderHud);
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, KcIds.id("locator_bar"), CombatHud::renderLocator);
+        event.registerAbove(VanillaGuiLayers.TAB_LIST, KcIds.id("party_list"), CombatHud::renderPartyList);
+    }
+
+    /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. */
+    private static void makeRoom(RenderGuiLayerEvent.Pre event) {
+        if (!event.getName().equals(VanillaGuiLayers.EFFECTS)) return;
+        event.getGuiGraphics().pose().pushPose();
+        if (!CombatHud.active(Minecraft.getInstance())) return;
+        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
+        event.getGuiGraphics().pose().translate(0, down, 0);
+    }
+
+    private static void madeRoom(RenderGuiLayerEvent.Post event) {
+        if (event.getName().equals(VanillaGuiLayers.EFFECTS)) event.getGuiGraphics().pose().popPose();
+    }
+
+    private static void tooltip(RenderTooltipEvent.Color event) {
+        ItemStack stack = event.getItemStack();
+        int edge = stack.isEmpty() || stack.getRarity() == Rarity.COMMON ? Ui.EDGE : Ui.rarity(stack);
+        event.setBackground(0xF01F1E1D);
+        event.setBorderStart(edge);
+        event.setBorderEnd(edge);
     }
 
     /** Runs on the client main thread (KcNetwork contract). */
@@ -73,6 +117,9 @@ public final class HudClient {
         ImpactFx.reset();
         CombatHud.reset();
         LocatorBar.reset();
+        HudState.reset();
+        ProcHud.reset();
+        DifficultyFace.reset();
         VanillaHudHider.restoreIndicator();
     }
 }

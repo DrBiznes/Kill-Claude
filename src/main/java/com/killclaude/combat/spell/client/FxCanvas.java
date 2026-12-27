@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * What spell effects draw with: textured quads in world space, unlit, in three layers painted in this
  * order. SOLID writes depth (ice, rock). ALPHA covers what is behind it, so colour survives a bright
  * wall or sky. ADD is light on top. A frame is {@link #begin}, any number of shapes, {@link #end}.
+ * Everything has about 16 pixels to a block, like the rest of the game: see {@link Cut}.
  */
 final class FxCanvas {
     enum Layer { SOLID, ALPHA, ADD }
@@ -30,12 +31,47 @@ final class FxCanvas {
         GLOW, WAVE, RUNE_SHOCK, RUNE_FIRE, RUNE_FROST, RUNE_VOID, FLAME0, FLAME1, FLAME2, FLAME3, STAR, SMOKE, SWIRL, CRACKS, BEAM,
         WHITE, ICE, ROCK, RUNE_LIGHT;
 
-        // Half a texel in from the edge, so neighbours never bleed in.
-        final float u0 = (ordinal() % 4 * 64 + 0.5f) / 256f, u1 = (ordinal() % 4 * 64 + 63.5f) / 256f;
-        final float v0 = (ordinal() / 4 * 64 + 0.5f) / 320f, v1 = (ordinal() / 4 * 64 + 63.5f) / 320f;
+        /** Soft shapes that turn into a plain square when they are only a few pixels wide. */
+        private boolean square() {
+            return switch (this) {
+                case GLOW, STAR, SMOKE, BEAM, FLAME0, FLAME1, FLAME2, FLAME3 -> true;
+                default -> false;
+            };
+        }
+
+        private boolean rune() {
+            return this == RUNE_SHOCK || this == RUNE_FIRE || this == RUNE_FROST || this == RUNE_VOID || this == RUNE_LIGHT;
+        }
 
         static Cell flame(int frame) {
             return values()[FLAME0.ordinal() + (frame & 3)];
+        }
+    }
+
+    /** The sheet holds every cell at four sizes. This picks the one with 16 pixels to a block, or the nearest below it. */
+    private enum Cut {
+        LARGE(64, 0, 0), MIDDLE(32, 256, 0), SMALL(16, 256, 160), TINY(8, 256, 240);
+
+        final int size, left, top;
+
+        Cut(int size, int left, int top) {
+            this.size = size;
+            this.left = left;
+            this.top = top;
+        }
+
+        static Cut of(double blocks) {
+            for (Cut cut : values()) if (blocks * 16 >= cut.size * 0.75) return cut;
+            return TINY;
+        }
+
+        // A little in from the edge, so neighbours never bleed in.
+        float u(Cell cell, int side) {
+            return (left + (cell.ordinal() % 4 + side) * size + (side == 0 ? 0.05f : -0.05f)) / 384f;
+        }
+
+        float v(Cell cell, int side) {
+            return (top + (cell.ordinal() / 4 + side) * size + (side == 0 ? 0.05f : -0.05f)) / 320f;
         }
     }
 
@@ -70,6 +106,9 @@ final class FxCanvas {
                         .createCompositeState(false));
     }
 
+    /** Effects fade in this many visible steps. */
+    private static final int FADES = 6;
+
     private final BufferBuilder[] builders = new BufferBuilder[3];
     Vec3 eye = Vec3.ZERO;
     Vec3 look = Vec3.ZERO;
@@ -96,15 +135,29 @@ final class FxCanvas {
 
     private void vertex(Layer layer, Vec3 p, float u, float v, int rgb, float alpha) {
         builders[layer.ordinal()].addVertex((float) (p.x - eye.x), (float) (p.y - eye.y), (float) (p.z - eye.z)).setUv(u, v)
-                .setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) (Mth.clamp(alpha, 0f, 1f) * 255f));
+                .setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, Math.round(Mth.clamp(alpha, 0f, 1f) * FADES) * 255 / FADES);
     }
 
     /** a and b along the bottom of the cell, c and d along the top. */
     void quad(Layer layer, Cell cell, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int bottom, float bottomAlpha, int top, float topAlpha) {
-        vertex(layer, a, cell.u0, cell.v1, bottom, bottomAlpha);
-        vertex(layer, b, cell.u1, cell.v1, bottom, bottomAlpha);
-        vertex(layer, c, cell.u1, cell.v0, top, topAlpha);
-        vertex(layer, d, cell.u0, cell.v0, top, topAlpha);
+        quad(layer, cell, Math.max(a.distanceTo(b), c.distanceTo(d)), a, b, c, d, bottom, bottomAlpha, top, topAlpha);
+    }
+
+    /** {@code blocks} is how wide the drawing ends up, which decides how many pixels it gets. */
+    private void quad(Layer layer, Cell cell, double blocks, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int bottom, float bottomAlpha, int top, float topAlpha) {
+        if (cell.square() && blocks * 16 < 4.5) cell = Cell.WHITE;
+        // A rune circle needs 16 pixels to be one at all, so a small one is finer than the rest.
+        Cut cut = Cut.of(cell.rune() ? Math.max(1, blocks) : blocks);
+        float u0 = cut.u(cell, 0), u1 = cut.u(cell, 1), v0 = cut.v(cell, 0), v1 = cut.v(cell, 1);
+        vertex(layer, a, u0, v1, bottom, bottomAlpha);
+        vertex(layer, b, u1, v1, bottom, bottomAlpha);
+        vertex(layer, c, u1, v0, top, topAlpha);
+        vertex(layer, d, u0, v0, top, topAlpha);
+    }
+
+    /** Half a width, rounded to whole pixels; never less than one pixel across. */
+    static double pixels(double half) {
+        return Math.max(1, Math.round(half * 32)) / 32.0;
     }
 
     /** A square lying in the plane of two unit vectors. {@code half} is half its width. */
@@ -139,7 +192,7 @@ final class FxCanvas {
     void light(Vec3 at, double half, Palette p, float alpha) {
         sprite(Layer.ALPHA, Cell.GLOW, at, half, 0, p.edge, alpha * 0.55f);
         sprite(Layer.ADD, Cell.GLOW, at, half * 0.8, 0, p.body, alpha * 0.8f);
-        sprite(Layer.ADD, Cell.GLOW, at, half * 0.4, 0, p.core, alpha);
+        sprite(Layer.ADD, Cell.GLOW, at, half * 0.4, 0, p.core, alpha * 0.7f);
     }
 
     /** A four-sided crystal from its base to its tip. */
@@ -168,7 +221,7 @@ final class FxCanvas {
         random.nextLong();
         double length = a.distanceTo(b);
         if (length < 0.05) return;
-        int n = Mth.clamp((int) (length * 1.4), 4, 28);
+        int n = Mth.clamp((int) length, 3, 20); // few, long, straight pieces
         Vec3 dir = b.subtract(a).scale(1 / length);
         Vec3 x = dir.cross(Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
         Vec3 y = dir.cross(x);
@@ -191,10 +244,12 @@ final class FxCanvas {
         }
     }
 
+    /** A white line of whole pixels with a coloured pixel or more on both sides. */
     private void bolt(Vec3 a, Vec3 b, double w, Palette p, float alpha) {
-        strip(Layer.ALPHA, Cell.BEAM, a, b, w * 2.2, w * 2.2, p.edge, alpha * 0.75f, p.edge, alpha * 0.75f);
-        strip(Layer.ADD, Cell.BEAM, a, b, w * 1.3, w * 1.3, p.body, alpha, p.body, alpha);
-        strip(Layer.ALPHA, Cell.BEAM, a, b, w * 0.55, w * 0.55, p.core, alpha, p.core, alpha);
+        double core = pixels(w * 0.6), body = core + pixels(w * 0.6), edge = body + pixels(w * 0.6);
+        strip(Layer.ALPHA, Cell.WHITE, a, b, edge, edge, p.edge, alpha * 0.5f, p.edge, alpha * 0.5f);
+        strip(Layer.ALPHA, Cell.WHITE, a, b, body, body, p.body, alpha, p.body, alpha);
+        strip(Layer.ALPHA, Cell.WHITE, a, b, core, core, p.core, alpha, p.core, alpha);
     }
 
     // --- colour ---------------------------------------------------------------------------------

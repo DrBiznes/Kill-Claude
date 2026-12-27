@@ -1,23 +1,26 @@
 # The invite lobby
 
-Main menu > Multiplayer opens the game's world with everyone standing in a row in front of a fixed camera.
-The host sends friends an address, everybody picks a starting set, and the party leaves for the hub together.
+Main menu > Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
+The host sends friends an address, everybody picks their starting items, and the party walks into the hub together.
 There is no server of ours in it: the host's own game is the server, and [e4mc](https://modrinth.com/mod/e4mc)
 gives it an address the internet can reach.
 
 ## 1. How it plays
 
-1. **Host:** Multiplayer on the main menu. The lobby opens and starts e4mc by itself.
-2. e4mc prints its address in chat, and the lobby adds what to do with it. The address is also at the top of
+1. **Host:** Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
+2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
-4. Everyone picks one of the four starting sets. The weapon shows in their hand. Friends press **Ready up**.
-5. The host's button reads "Waiting for 2" until all friends are ready, then **Go to the hub**. Alone, the
-   host can go at once.
-6. Whoever joins after that lands in the hub, with the set they used last or the Blade.
+4. Everyone picks one of four starting items. It shows in their hand. Friends press **Ready up**.
+5. The host's button reads "Waiting for 2" until all friends are ready, then **Start**. Alone, the
+   host can start at once.
+6. **Start changes nothing but the view:** the party turns round to the hub, the camera flies into each player's own
+   eyes, and they walk off. No loading, nobody is moved.
+7. Whoever joins after that lands in the hub, with the items they used last or the Blade.
 
 Decisions:
 
+- **A real place in the hub, not a stage of its own** (**Decided**, user, 2026-12-26), so that the invite runs straight into the game.
 - **Up to four players**, because the levels are. A fifth is turned away at the door.
 - **The host starts; there is no countdown.** A lone host who readied up would otherwise leave before
   their friends arrive.
@@ -62,10 +65,10 @@ the game ends for all.
 
 | Class | Job |
 |---|---|
-| `lobby.Lobby` | Server: the lineup, sets, ready, start. Registers behind `Home.Door.LOBBY` |
-| `lobby.LobbyStage` | The set in `killclaude:lobby`, the places in the row, the camera's position |
-| `lobby.client.LobbyClient` | The camera and hiding the HUD |
-| `lobby.client.LobbyScreen` | Name cards, set buttons, Ready / Go, the address |
+| `lobby.Lobby` | Server: the row, starting items, ready, start. Registers behind `Home.Door.LOBBY`; the hub itself comes from `Hub.enter` |
+| `lobby.LobbyStage` | The places in the row and the camera's, at the hub's way in |
+| `lobby.client.LobbyClient` | The camera, its flight into the player's eyes, and hiding the HUD |
+| `lobby.client.LobbyScreen` | Cards, item buttons, Ready / Start, the address ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
 | `lobby.client.InviteLink` | The only class that knows e4mc |
 
 - **e4mc has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that. It reports only

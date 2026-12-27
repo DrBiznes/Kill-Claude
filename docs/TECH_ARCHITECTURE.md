@@ -20,6 +20,7 @@
   - Every call goes through `physics/SableBridge`.
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
+- **Diorama** (client only) draws the minimap ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys are the allowed exception (COMBAT §2).
@@ -32,7 +33,7 @@
 | `world` | The game's own save and its doors (`Home`), the run stash, the test arena |
 | `playground` | The dev test world: boards that fill themselves, weapon range, enemy lab ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)) |
 | `lobby` | The invite lobby ([LOBBY.md](LOBBY.md)) |
-| `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
+| `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Which branches a run gets (`Wings`) |
 | `rooms` | Sculpting toolkit, layer styles, levels and their life in a run, and the older baked test rooms (§6) |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |
@@ -70,7 +71,7 @@
 - `killclaude:lobby` — the invite lobby.
 - `killclaude:run` — void world the levels are stamped into, a slice per tick, before the party arrives (ROOM_KIT §1). One active run per server.
 - `killclaude:playground` and `killclaude:arena` — for testing.
-- The hub gets its own with the hub work. Until then the playground stands in for it.
+- `killclaude:hub_before` and `killclaude:hub` — the hub before and after the first win ([HUB.md](HUB.md)).
 
 Adventure mode everywhere, no mob spawns of vanilla's own.
 
@@ -81,11 +82,10 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
 - **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
   it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
-  A door with no arrival falls back to the hub, and the hub to the playground, which stands in for it
-  until the hub worlds are built. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
+  A door with no arrival falls back to the hub, and the hub to the playground. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
-  which is only written to a brand-new world. In any other world a release build turns players away at
-  login with a message. A dev build only logs a warning.
+  which is only written to a brand-new world. In any other world a release build turns players away a
+  second after login with a message. A dev build only logs a warning.
 - **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
   menu both follow it.
 - **No compatibility with other mods.** We don't plan for Curios, backpacks or outside gear. Iron's Arms' modifier screen is closed everywhere.
@@ -102,7 +102,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   the same way.
 - **Inventory passives** (accessories and passive items) are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
-  with diminishing returns per duplicate.
+  with the item's own curve for more copies (`items/Stacking`, TIERS §5).
 - **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
   `can_break` / `can_place_on` item components with our block tags. Room reset tracks placed blocks.
 

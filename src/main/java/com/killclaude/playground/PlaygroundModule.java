@@ -15,5 +15,6 @@ public final class PlaygroundModule {
         PlayerSwitches.register(gameBus);
         EnemyLab.register(gameBus);
         TargetRange.register(gameBus);
+        com.killclaude.playground.stations.HudStation.init();
     }
 }

@@ -27,6 +27,8 @@ public final class PlaygroundGameTests {
     public static void playgroundLayout(GameTestHelper helper) {
         BoardLayout layout = BoardLayout.of(Stations.all());
         List<String> problems = layout.check(Yards.taken());
+        // The runner's summary only names the test.
+        problems.forEach(p -> KillClaude.LOGGER.error("[playground] {}", p));
         if (!problems.isEmpty()) helper.fail("The playground's boards: " + String.join("; ", problems));
         // A station that breaks while it is made is only logged in the game.
         if (layout.boards().size() < 18) helper.fail("Only " + layout.boards().size() + " boards: a station was not found");

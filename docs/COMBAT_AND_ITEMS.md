@@ -374,7 +374,7 @@ that turns your speed with a small push, and keeping speed through landings is a
 | | Everyone | One Tail Call | More copies |
 |---|---|---|---|
 | A double jump adds up to | 0.12 | 0.22 | 0.22 |
-| but never past | 0.5 | 0.65 | 0.675, 0.6875 and so on, never 0.7 |
+| but never past | 0.5 | 0.65 | 0.667, 0.675 and so on, never 0.7 (TIERS §5) |
 | Jump within 3 ticks of a fast landing | An ordinary jump | Keeps the landing speed, up to 0.9. Holding Space does it too | The same |
 
 - **A double jump turns all your speed** to where the keys point. Turning back the way you came keeps half. The height is 2 blocks, whatever you carry.
@@ -399,7 +399,7 @@ The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy
 room (all colours) and pushes nearby enemies back. It deals no damage.
 - It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
   items under pressure, so there's no dedicated key.
-- Every starting set includes 1. Claude hands each player 1 more at the start of every layer ("in case you
+- All starting items include 1. Claude hands each player 1 more at the start of every layer ("in case you
   need a break"). Shops sell more, and they are an uncommon chest roll.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
 - An Interrupt also resets timed puzzle hazards.
@@ -589,8 +589,7 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 | **Warm Standby Locket** | Necklace | Uncommon | The room-clear heal tick is doubled |
 
 Rules:
-- Duplicates stack with diminishing returns: each extra copy of the same accessory gives 70% of the one
-  before. Total damage reduction is still capped by the pipeline.
+- Every copy adds a little less than the one before, up to a limit of its own ([TIERS](TIERS.md) §5). Total damage reduction is still capped by the pipeline.
 - Copies share one inventory slot, like every passive (playtest two; they used to take a slot each).
 - In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
 - The Rebalance (fake-out) can take an accessory, and the boss wears it.

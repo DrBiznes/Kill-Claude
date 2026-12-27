@@ -1,9 +1,9 @@
 {
-  "type": "killclaude:lobby",
+  "type": "killclaude:hub_before",
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "minecraft:the_void",
+      "biome": "minecraft:windswept_hills",
       "lakes": false,
       "features": false,
       "layers": [

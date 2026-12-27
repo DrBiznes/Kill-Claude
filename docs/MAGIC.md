@@ -58,7 +58,9 @@ exist by id but nothing gives them and no button does. Bring one back only with 
 | `FxSparks` | Loose sparks, flames and smoke; follows Minecraft's particle setting |
 | `FxCanvas` | Quads in three layers. SOLID writes depth, ALPHA covers, ADD is light on top |
 
-All of it uses one texture, `textures/fx/spell.png`, drawn by `art/fx/spell_atlas.py`. **Nothing is copied from Iron's Spells:** its
+All of it uses one texture, `textures/fx/spell.png`, drawn by `art/fx/spell_atlas.py`. **About 16 pixels to a block, like everything
+else in the game** (Decided): the sheet holds every shape at 64, 32, 16 and 8 pixels and `FxCanvas` picks by size. Flat colour steps,
+one-pixel lines, no soft glows, fades in six steps, sparks and lightning in whole pixels, and few big sparks over many small ones. **Nothing is copied from Iron's Spells:** its
 licence forbids using its art or code, so we took ideas only (rune circles, layered lightning, spells that leave smoke).
 
 Rules, learned from the screenshots:

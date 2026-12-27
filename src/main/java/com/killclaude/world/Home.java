@@ -19,6 +19,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +33,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Home {
     private Home() {}
+
+    private static final int REFUSE_AFTER_TICKS = 20;
 
     /** Save folder of the game's one world. */
     public static final String SAVE_ID = "kill_claude";
@@ -96,6 +99,7 @@ public final class Home {
         gameBus.addListener(Home::onServerStarted);
         // LOWEST, and registered after ArenaEvents: whatever a run changed is undone before we move anyone.
         gameBus.addListener(EventPriority.LOWEST, Home::onLoggedIn);
+        gameBus.addListener(Home::onPlayerTick);
     }
 
     private static boolean ignores(MinecraftServer server) {
@@ -118,18 +122,23 @@ public final class Home {
         if (!(event.getEntity() instanceof ServerPlayer player) || ignores(player.server)) return;
         if (isHome(player.server)) {
             send(player, door);
-        } else if (FMLEnvironment.production) {
-            player.connection.disconnect(Component.translatable("killclaude.home.foreign_world"));
-        } else {
+        } else if (!FMLEnvironment.production) {
             KillClaude.LOGGER.warn("This world was not made by Kill Claude; a released build would turn players away");
         }
+    }
+
+    /** Turns players away from a world that is not ours. Not at login itself: the client is still loading then and never sees the reason. */
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!FMLEnvironment.production || event.getEntity().tickCount != REFUSE_AFTER_TICKS) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || ignores(player.server) || isHome(player.server)) return;
+        player.connection.disconnect(Component.translatable("killclaude.home.foreign_world"));
     }
 
     private static boolean send(ServerPlayer player, Door to) {
         Arrival arrival = ARRIVALS.get(to);
         if (arrival != null && arrival.arrive(player)) return true;
         if (to != Door.HUB) return send(player, Door.HUB);
-        // Until the hub worlds are built (docs/GAME_DESIGN.md §2.2), the playground stands in for them.
+        // If the hub cannot be reached, the playground is better than an empty overworld.
         if (Playground.enter(player)) return true;
         KillClaude.LOGGER.error("Nowhere to send {}", player.getGameProfile().getName());
         return false;

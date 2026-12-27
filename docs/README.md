@@ -25,6 +25,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Who builds what when several agents make one layer | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
+| How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
 | Inviting friends | [LOBBY.md](LOBBY.md) |
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
@@ -35,7 +36,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 [m1b/](m1b/arsenal.md) (guns, weapons, spells), [m2b/](m2b/items.md) (items, Hookshot). Read the one for the module you change.
 Plans mentioned in them may be old.
 
-**Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md),
+**Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md), [Diorama](research/DIORAMA.md),
 [CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
 
 **[archive/](archive/README.md) is history.** Never build from it.

@@ -1,16 +1,17 @@
 package com.killclaude.rooms.content.onboarding;
 
 import com.killclaude.director.LootRolls;
-import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Canteen;
 import com.killclaude.rooms.style.Cottage;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Halls;
+import com.killclaude.rooms.style.LiftStation;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -54,8 +54,7 @@ final class Grounds {
         keeperWalk(s);
         Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
         Cottage.lawn(s, free.x(), free.z(), free.radius(), free.y(), Blocks.CORNFLOWER);
-        lift(site, s, "gust_west", -62, -84, Direction.EAST);
-        lift(site, s, "gust_east", 56, -90, Direction.WEST);
+        lifts(site, s);
         Traces.build(site, s);
         site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("canteen", -7, 48.7, 76, -9, 48.4, 69).camera("canteen_far", 2, 48.7, 90, -8, 48, 69).camera("ring", 17, 53, 102, 32, 47, 88);
     }
@@ -330,54 +329,22 @@ final class Grounds {
         Cottage.bench(s, 7, y + 1, -45, Direction.SOUTH);
     }
 
-    /** A chairlift: a post to hold on to below and above, and a rope between them. It goes both ways. */
-    private static void lift(Site site, Sculpt s, String plot, int x1, int z1, Direction side) {
-        Plot p = Terraces.plot(plot);
-        int top = s.top(x1, z1, 110, 60);
-        // Ground to land on.
-        s.fill(Sdf.cylinder(x1 + 0.5, z1 + 0.5, 3.4, top - 2, top), Cottage.PAVING);
-        Cottage.ring(s, x1 + 0.5, z1 + 0.5, 2.6, 3.5, top, Mix.of(Blocks.CUT_SANDSTONE));
-        s.carve(Sdf.cylinder(x1 + 0.5, z1 + 0.5, 3.4, top + 1, top + 6));
-        s.fill(Sdf.cylinder(p.x() + 0.5, p.z() + 0.5, 2.4, p.y(), p.y()), Cottage.PAVING);
-        Vec3 low = new Vec3(p.x() + 0.5, p.y() + 1, p.z() + 0.5), high = new Vec3(x1 + 0.5, top + 1, z1 + 0.5);
-        // You ride well off the ground and are let go two blocks up. Branches and rims in the way are cut back.
-        Vec3 up = new Vec3(0, 2.4, 0);
-        s.carve(Sdf.capsule(low.add(up).add(0, 0.9, 0), high.add(up).add(0, 0.9, 0), 1.7));
-        for (double d = 0; d <= 1; d += 0.02) {
-            Vec3 at = low.lerp(high, d);
-            for (int x = (int) at.x - 3; x <= at.x + 3; x++) for (int z = (int) at.z - 3; z <= at.z + 3; z++) {
-                int y = s.top(x, z, (int) at.y + 5, (int) at.y - 2);
-                if (y != Integer.MIN_VALUE && s.v.at(x, y, z).is(Blocks.ROOTED_DIRT)) s.set(x, y, z, Garden.GROUND);
-            }
-        }
-        BlockPos below = post(s, p.x(), p.y() + 1, p.z(), side), above = post(s, x1, top + 1, z1, side);
-        s.cable(low.add(0, 6.5, 0), high.add(0, 6.5, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z));
-        // The rope comes back down on the other side of the masts, with a chair on it that never stops for long.
-        Vec3 back = new Vec3(-side.getStepX() * 5, 0, 0), run = high.subtract(low);
-        s.carve(Sdf.capsule(low.add(back).add(0, 4, -3.5), high.add(back).add(0, 4, -3.5), 2.3));
-        s.cable(low.add(back).add(0, 6.5, 0), high.add(back).add(0, 6.5, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z));
-        int cx = p.x() - side.getStepX() * 5, cy = p.y() + 4;
-        for (int i = 0; i <= 1; i++) {
-            s.set(cx, cy, p.z() - 3 - i, Sculpt.stairs(Blocks.BIRCH_STAIRS, side.getOpposite(), false));
-            s.set(cx, cy + 1, p.z() - 3 - i, Blocks.CHAIN);
-        }
-        site.body(new Site.Body("chair_" + plot, new BlockPos(cx, cy, p.z() - 4), new BlockPos(cx, cy + 1, p.z() - 3), 100, KinematicMover.shuttle(Vec3.ZERO, run.scale(0.92), 3.5, 5), null, null));
-        site.zips.add(new Site.Zip(below, low.add(up), high.add(up)));
-        site.zips.add(new Site.Zip(above, high.add(up), low.add(up)));
-        site.link(p.x(), p.y() + 1, p.z(), x1, top + 1, z1);
-        // The sign turns its back on the post, so you read it while you walk up.
-        s.wallSign(below.getX() - side.getStepX() * -1, below.getY() + 1, below.getZ(), side, "killclaude.sign.lift", 3);
+    // ---- Chairlifts ----------------------------------------------------------------------------
+
+    /** Both go north: one to the observatory over the shoulder's edge, one to the station over the pond. Numbers are feet heights. */
+    private static void lifts(Site site, Sculpt s) {
+        lift(site, s, Lift.between("west", new Vec3(-50.5, 57, -5.5), new Vec3(-61.5, 91, -84.5), new Vec3(-53.5, 74, -24.5)));
+        // No tower on this one: it would stand in front of the smile on the cliff (Traces).
+        lift(site, s, Lift.between("east", new Vec3(54.5, 57, -32.5), new Vec3(56.5, 83, -80.5)));
+        site.camera("lift_low", -44, 61, 8, -52, 62, -14).camera("lift_mat", -47, 58.7, 1, -51, 60, -8).camera("lift_chair", -45.5, 59.6, -10.5, -49, 59.2, -6.5).camera("lift_line", -34, 88, -34, -58, 82, -50)
+                .camera("lift_high", -54, 95, -72, -62, 93, -86).camera("lift_east", 42, 66, -26, 55, 72, -52).camera("lift_east_high", 47, 87, -68, 57, 86, -80);
     }
 
-    /** The mast stands two blocks beside the landing, with an arm over it. Returns the block to press. */
-    private static BlockPos post(Sculpt s, int x, int y, int z, Direction side) {
-        int px = x - side.getStepX() * 2;
-        s.set(px, y, z, Blocks.LODESTONE);
-        for (int i = 1; i <= 6; i++) s.set(px, y + i, z, Blocks.STRIPPED_BIRCH_LOG);
-        for (int i = -4; i <= 3; i++) s.set(px + side.getStepX() * i, y + 7, z, Cottage.TRIM);
-        for (int i = -4; i <= 3; i++) s.set(px + side.getStepX() * i, y + 8, z, Sculpt.slab(Blocks.BRICK_SLAB, false));
-        for (int dz = -1; dz <= 1; dz += 2) s.set(px, y + 7, z + dz, Blocks.TERRACOTTA);
-        s.set(px + side.getStepX() * 3, y + 6, z, Cottage.HANGING);
-        return new BlockPos(px, y, z);
+    private static void lift(Site site, Sculpt s, Lift lift) {
+        LiftStation.build(s, lift, (x, z) -> {
+            int y = s.top(x, z, 110, 40);
+            if (y != Integer.MIN_VALUE && s.v.at(x, y, z).is(Blocks.ROOTED_DIRT)) s.set(x, y, z, Garden.GROUND);
+        });
+        site.lift(lift);
     }
 }

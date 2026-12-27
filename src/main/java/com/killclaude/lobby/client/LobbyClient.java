@@ -1,26 +1,28 @@
 package com.killclaude.lobby.client;
 
-import com.killclaude.KcIds;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.Hub;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
-
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Marker;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -35,6 +37,10 @@ public final class LobbyClient {
     private static List<LobbyPayload.Member> members = List.of();
     /** Client-only entity the game looks through. While it is the camera, vanilla ignores movement keys. */
     private static @Nullable Entity camera;
+    /** How long the camera takes from its place into the player's own eyes, and how long they take to turn round. */
+    private static final int FLIGHT_TICKS = 36, TURN_TICKS = 16;
+    /** Ticks since the party was let go; 0 while it waits. */
+    private static int flight;
 
     public static void init() {
         KcNetwork.onLobby = payload -> members = payload.members();
@@ -43,13 +49,19 @@ public final class LobbyClient {
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             members = List.of();
             camera = null;
+            flight = 0;
             InviteLink.reset();
         });
         bus.addListener((ViewportEvent.ComputeFov event) -> {
-            if (filming()) event.setFOV(LobbyStage.CAMERA_FOV);
+            if (filming()) event.setFOV(Mth.lerp(ease((float) (flight + event.getPartialTick()) / FLIGHT_TICKS), LobbyStage.CAMERA_FOV, event.getFOV()));
         });
         bus.addListener((RenderHandEvent event) -> {
             if (filming()) event.setCanceled(true);
+        });
+        // Or the last thing on the way in is the inside of their own head.
+        bus.addListener((RenderPlayerEvent.Pre event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (flight > 0 && camera != null && event.getEntity() == mc.player && camera.position().distanceTo(mc.player.getEyePosition()) < 1.4) event.setCanceled(true);
         });
         // The screen writes the names.
         bus.addListener((RenderNameTagEvent event) -> {
@@ -70,14 +82,21 @@ public final class LobbyClient {
         return camera != null;
     }
 
+    /** True while this player waits with their party. */
+    public static boolean waiting() {
+        return !members.isEmpty();
+    }
+
     private static void tick() {
         InviteLink.tick();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (members.isEmpty() || mc.level.dimension() != KcIds.LOBBY) {
-            leave(mc);
+        if (members.isEmpty() || !Hub.isHub(mc.level)) {
+            if (members.isEmpty() && camera != null && camera.level() == mc.level && flight < FLIGHT_TICKS) fly(mc);
+            else leave(mc);
             return;
         }
+        flight = 0;
         if (camera == null || camera.level() != mc.level) camera = makeCamera(mc);
         // Arriving in a dimension hands the view back to the player.
         if (mc.getCameraEntity() != camera) mc.setCameraEntity(camera);
@@ -86,7 +105,28 @@ public final class LobbyClient {
         if (InviteLink.canHost() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
     }
 
+    /** From the place where it filmed the party into the player's eyes, while they turn from it to the hub. */
+    private static void fly(Minecraft mc) {
+        if (mc.screen instanceof LobbyScreen) mc.setScreen(null);
+        flight++;
+        double way = ease((float) flight / FLIGHT_TICKS);
+        Vec3 at = LobbyStage.CAMERA.lerp(mc.player.getEyePosition(), way);
+        camera.setOldPosAndRot();
+        camera.setPos(at);
+        camera.setXRot((float) Mth.lerp(way, LobbyStage.CAMERA_PITCH, 0));
+        float yaw = (float) Mth.lerp(ease((float) flight / TURN_TICKS), LobbyStage.WAIT_YAW, LobbyStage.GO_YAW);
+        mc.player.setXRot(0);
+        mc.player.setYRot(yaw);
+        mc.player.setYHeadRot(yaw);
+        mc.player.setYBodyRot(yaw);
+    }
+
+    private static double ease(float t) {
+        return Mth.smoothstep(Mth.clamp(t, 0, 1));
+    }
+
     private static void leave(Minecraft mc) {
+        flight = 0;
         if (camera == null) return;
         camera = null;
         mc.setCameraEntity(mc.player);

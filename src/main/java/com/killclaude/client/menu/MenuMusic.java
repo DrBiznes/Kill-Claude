@@ -29,7 +29,7 @@ public final class MenuMusic {
     /** Minecraft has Taswell only as one of the creative-mode tracks, so sounds.json gives it a name of its own. */
     public static final Music LOOP = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(KcIds.id("music.taswell"))), 0, 0, true);
 
-    /** A world starts in some other dimension and moves you to the lobby a moment later. */
+    /** A world starts in some other dimension, and a moment later you stand with your party. */
     private static final int ARRIVING_TICKS = 100;
 
     /** The first song has been heard to start; once nothing plays after that, it is over. */
@@ -97,7 +97,7 @@ public final class MenuMusic {
             inWorld = 0;
             return true;
         }
-        if (mc.level.dimension().location().equals(KcIds.id("lobby"))) {
+        if (com.killclaude.lobby.client.LobbyClient.waiting()) {
             inWorld = ARRIVING_TICKS;
             return true;
         }

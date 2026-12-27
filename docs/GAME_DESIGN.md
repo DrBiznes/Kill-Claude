@@ -35,7 +35,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   | Button | Does |
   |---|---|
   | Play | Opens the game's one save and puts you in the hub |
-  | Multiplayer | Opens the same save in the invite lobby ([LOBBY.md](LOBBY.md)) |
+  | Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
 - **One save.** There are no worlds to manage. Progress lives in it; friends join yours.
@@ -45,7 +45,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
-- **Not in the game yet** (ROADMAP §2). Until it is, Play lands in the playground.
+- How it is built, and which of the places below stand in it so far: [HUB.md](HUB.md).
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
 - One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
 - You leave by quitting. Nothing holds you there.

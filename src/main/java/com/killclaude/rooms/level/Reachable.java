@@ -7,8 +7,12 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -30,7 +34,9 @@ public final class Reachable {
     private final int range;
     private final boolean rides;
     private Long2ObjectOpenHashMap<LongArrayList> links;
-    private final LongOpenHashSet doors = new LongOpenHashSet();
+    private final Grid open, wet, ladder;
+    /** Where a way down a column can end or be stopped: every cell that is not open, and every spot to stand. */
+    private final Grid stops;
     private final Long2LongOpenHashMap from = new Long2LongOpenHashMap();
 
     public Reachable(Site site) {
@@ -44,22 +50,123 @@ public final class Reachable {
         this.rides = rides;
         this.v = site.volume;
         this.floor = v.bounds()[1];
-        for (Site.Door door : site.doors.values()) for (BlockPos cell : door.cells()) doors.add(cell.asLong());
+        this.open = new Grid(v.bounds(), true);
+        this.wet = new Grid(v.bounds(), false);
+        this.ladder = new Grid(v.bounds(), false);
+        read();
+        for (Site.Door door : site.doors.values()) for (BlockPos cell : door.cells()) open.set(cell.getX(), cell.getY(), cell.getZ(), true);
+        this.stops = new Grid(v.bounds(), false);
+        findStops();
+    }
+
+    /**
+     * One yes or no for every cell of the level, a bit each. The search asks about the same cells hundreds of times, and
+     * working out a block's shape each time took most of the game tests' time.
+     */
+    private static final class Grid {
+        private final int x0, y0, z0, wide, high, deep, words;
+        private final long[] bits;
+        private final boolean outside;
+
+        Grid(int[] box, boolean outside) {
+            x0 = box[0];
+            y0 = box[1];
+            z0 = box[2];
+            wide = box[3] - x0 + 1;
+            // Room to stand on the topmost block.
+            high = box[4] - y0 + 1 + 3;
+            deep = box[5] - z0 + 1;
+            words = high + 63 >> 6;
+            bits = new long[Math.multiplyExact(Math.multiplyExact(wide, deep), words)];
+            this.outside = outside;
+            if (outside) java.util.Arrays.fill(bits, -1L);
+        }
+
+        boolean at(int x, int y, int z) {
+            x -= x0;
+            y -= y0;
+            z -= z0;
+            if (x < 0 || y < 0 || z < 0 || x >= wide || y >= high || z >= deep) return outside;
+            return (bits[(z * wide + x) * words + (y >> 6)] >>> (y & 63) & 1) != 0;
+        }
+
+        /** The highest cell that is set, from {@code y} down to {@code low}, or less than {@code low} if none is. */
+        int down(int x, int y, int z, int low) {
+            x -= x0;
+            z -= z0;
+            if (x < 0 || z < 0 || x >= wide || z >= deep) return low - 1;
+            int top = Math.min(y - y0, high - 1), column = (z * wide + x) * words;
+            if (top < 0) return low - 1;
+            int word = top >> 6;
+            long some = bits[column + word] & -1L >>> (63 - (top & 63));
+            while (some == 0) {
+                if (--word < 0 || (word << 6) + 63 + y0 < low) return low - 1;
+                some = bits[column + word];
+            }
+            return (word << 6) + 63 - Long.numberOfLeadingZeros(some) + y0;
+        }
+
+        void set(int x, int y, int z, boolean value) {
+            x -= x0;
+            y -= y0;
+            z -= z0;
+            if (x < 0 || y < 0 || z < 0 || x >= wide || y >= high || z >= deep) return;
+            int word = (z * wide + x) * words + (y >> 6);
+            if (value) bits[word] |= 1L << (y & 63);
+            else bits[word] &= ~(1L << (y & 63));
+        }
+    }
+
+    private void read() {
+        // Not through the volume: it remembers its last section, so two searches at once would trip each other up.
+        Map<BlockState, Boolean> shapeless = new IdentityHashMap<>();
+        v.forEachSection((key, states) -> {
+            int sx = SectionPos.x(key) << 4, sy = SectionPos.y(key) << 4, sz = SectionPos.z(key) << 4;
+            for (int i = 0; i < 4096; i++) {
+                BlockState state = states[i];
+                if (state == null || state.isAir()) continue;
+                int x = sx + (i & 15), y = sy + (i >> 8), z = sz + (i >> 4 & 15);
+                if (!shapeless.computeIfAbsent(state, k -> k.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty())) open.set(x, y, z, false);
+                if (!state.getFluidState().isEmpty()) wet.set(x, y, z, true);
+                if (state.getBlock() instanceof LadderBlock) ladder.set(x, y, z, true);
+            }
+        });
     }
 
     /** Doors count as open: whether a fight or a puzzle opens them is not this check's business. */
+    private void findStops() {
+        for (int z = 0; z < open.deep; z++) {
+            for (int x = 0; x < open.wide; x++) {
+                int column = (z * open.wide + x) * open.words;
+                // Below the lowest cell it is open.
+                long under = 1;
+                for (int w = 0; w < open.words; w++) {
+                    long free = open.bits[column + w];
+                    // What standable() asks of the cell itself and of the one below, 64 cells at a time.
+                    long maybe = (free | ladder.bits[column + w]) & (~(free << 1 | under) | wet.bits[column + w] | ladder.bits[column + w]);
+                    under = free >>> 63;
+                    long found = ~free;
+                    while (maybe != 0) {
+                        int bit = Long.numberOfTrailingZeros(maybe);
+                        maybe &= maybe - 1;
+                        if (standable(x + open.x0, (w << 6) + bit + open.y0, z + open.z0)) found |= 1L << bit;
+                    }
+                    stops.bits[column + w] = found;
+                }
+            }
+        }
+    }
+
     private boolean open(int x, int y, int z) {
-        return v.isOpen(x, y, z) || doors.contains(BlockPos.asLong(x, y, z));
+        return open.at(x, y, z);
     }
 
     private boolean wet(int x, int y, int z) {
-        BlockState state = v.get(x, y, z);
-        return state != null && !state.getFluidState().isEmpty();
+        return wet.at(x, y, z);
     }
 
     private boolean ladder(int x, int y, int z) {
-        BlockState state = v.get(x, y, z);
-        return state != null && state.getBlock() instanceof LadderBlock;
+        return ladder.at(x, y, z);
     }
 
     public boolean standable(int x, int y, int z) {
@@ -100,8 +207,8 @@ public final class Reachable {
             for (int dx = -widest; dx <= widest; dx++) {
                 for (int dz = -widest; dz <= widest; dz++) {
                     if ((dx == 0 && dz == 0) || dx * dx + dz * dz > (widest + 0.5) * (widest + 0.5)) continue;
-                    for (int y = ay + UP; y >= Math.max(floor, ay - MAX_DROP); y--) {
-                        int x = ax + dx, z = az + dz;
+                    int x = ax + dx, z = az + dz, low = Math.max(floor, ay - MAX_DROP);
+                    for (int y = stops.down(x, ay + UP, z, low); y >= low; y = stops.down(x, y - 1, z, low)) {
                         if (!open(x, y, z)) {
                             // Coming down this column, the first thing met is where you land.
                             if (y <= ay) break;

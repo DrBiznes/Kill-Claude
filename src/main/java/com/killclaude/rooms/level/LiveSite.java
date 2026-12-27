@@ -12,6 +12,7 @@ import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.lift.Lifts;
 import com.killclaude.rooms.level.show.IdleWool;
 import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.Show;
@@ -70,6 +71,7 @@ public final class LiveSite {
     /** The fights those battles belong to, authored or not. */
     private final Map<String, Site.Fight> running = new HashMap<>();
     private final SiteLoot loot;
+    private final Lifts lifts;
     private final Map<String, ServerBossEvent> bars = new HashMap<>();
     private final Map<BlockPos, Site.Chest> chests = new HashMap<>();
     private final Set<String> opened = new HashSet<>();
@@ -110,6 +112,7 @@ public final class LiveSite {
         this.level = level;
         this.owner = "site/" + site.id;
         this.loot = new SiteLoot(this);
+        this.lifts = new Lifts(level, site);
     }
 
     // ---- What authored code can do --------------------------------------------------------------
@@ -532,6 +535,7 @@ public final class LiveSite {
             if (seat != null) seat.discard();
         }
         rides.clear();
+        lifts.end();
         PhysicsRegistry.remove(level, owner);
         for (BlockPos local : touched) {
             BlockPos world = site.world(local);
@@ -568,6 +572,7 @@ public final class LiveSite {
             tickPads(player);
         }
         tickRides();
+        lifts.tick();
         tickPortals(here);
         if (ticks % 5 == 0) {
             startFights(here);
@@ -604,6 +609,8 @@ public final class LiveSite {
         ServerBossEvent bar = bars.get(id);
         if (bar != null) {
             bar.setProgress(done ? 0 : battle.remaining());
+            com.killclaude.run.HudFeed.fight(level.getServer(), new com.killclaude.net.HudPayload.Fight(bar.getId(), battle.title() != null,
+                    battle.wave(), battle.waveCount(), battle.left(), battle.waveSize()));
             Set<ServerPlayer> near = new HashSet<>();
             for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < FIGHT_RANGE * FIGHT_RANGE) near.add(p);
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);

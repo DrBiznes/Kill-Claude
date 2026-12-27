@@ -2,5 +2,31 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "killclaude:item/token_coin"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "killclaude:letter": 0.2
+      },
+      "model": "killclaude:item/token_coin_e"
+    },
+    {
+      "predicate": {
+        "killclaude:letter": 0.4
+      },
+      "model": "killclaude:item/token_coin_and"
+    },
+    {
+      "predicate": {
+        "killclaude:letter": 0.6
+      },
+      "model": "killclaude:item/token_coin_what"
+    },
+    {
+      "predicate": {
+        "killclaude:letter": 0.8
+      },
+      "model": "killclaude:item/token_coin_bang"
+    }
+  ]
 }

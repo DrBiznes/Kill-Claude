@@ -32,6 +32,7 @@ public final class MovingParts {
 
     public static Site build() {
         Site site = new Site("moving_parts", new BlockPos(1024, 112, 0), 0x30F1A9L);
+        site.mapInside = true;
         Sculpt s = site.sculpt;
         s.look = Looks.RAILWAY;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.moving_parts");

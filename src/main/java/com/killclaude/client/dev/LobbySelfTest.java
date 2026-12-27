@@ -1,13 +1,15 @@
 package com.killclaude.client.dev;
 
-import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.client.menu.MenuMusic;
 import com.killclaude.lobby.client.InviteLink;
+import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyActionPayload.Action;
 import com.killclaude.net.LobbyPayload;
+import com.killclaude.world.hub.Hub;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -18,6 +20,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -89,7 +92,8 @@ public final class LobbySelfTest {
         if (!entered) throughMenu(mc);
         if (mc.player == null || mc.level == null) return;
         stepTicks++;
-        boolean inLobby = mc.level.dimension() == KcIds.LOBBY;
+        if (step == 3 && stepTicks < 60 && stepTicks % 6 == 0) Screenshot.grab(mc.gameDirectory, "lobby_" + ROLE + "_flight_" + stepTicks / 6 + ".png", mc.getMainRenderTarget(), message -> {});
+        boolean inLobby = LobbyClient.waiting();
         switch (step) {
             case 0 -> {
                 if (!inLobby || members.isEmpty() || stepTicks <= 100) return;
@@ -120,7 +124,9 @@ public final class LobbySelfTest {
             }
             case 3 -> {
                 if (inLobby || stepTicks < 60 || !members.isEmpty()) return;
-                if (mc.getCameraEntity() != mc.player) finish(mc, "FAIL: the camera was not given back");
+                if (!Hub.isHub(mc.level) || Math.abs(mc.player.getZ() - LobbyStage.spot(0, 1).z) > 0.1 || Math.abs(Mth.wrapDegrees(mc.player.getYRot() - LobbyStage.GO_YAW)) > 1)
+                    finish(mc, "FAIL: not where they waited, facing the hub: " + mc.player.position() + ", yaw " + mc.player.getYRot());
+                else if (mc.getCameraEntity() != mc.player) finish(mc, "FAIL: the camera was not given back");
                 else if (MenuMusic.track() != null) finish(mc, "FAIL: the menu music plays on after the lobby");
                 else next(mc, "released");
             }
