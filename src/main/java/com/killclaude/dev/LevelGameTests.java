@@ -153,4 +153,24 @@ public final class LevelGameTests {
         helper.assertTrue(Economy.difficulty(6, 1_000_000) == Economy.MAX_DIFFICULTY, "no cap");
         helper.succeed();
     }
+
+    /** Whatever the seed: no empty stand in a shop, the same goods for the same seed, and not the same goods every time. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void everySeedStocksTheShop(GameTestHelper helper) {
+        for (String map : Levels.ids()) {
+            Site site = Levels.get(map).join();
+            if (site.goods.isEmpty()) continue;
+            Set<String> seen = new HashSet<>();
+            for (long seed = 0; seed < 200; seed++) {
+                var stock = SiteLoot.stock(helper.getLevel(), site, seed);
+                helper.assertTrue(stock.size() == site.goods.size(), map + " seed " + seed + " leaves a stand empty");
+                String names = stock.values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString();
+                helper.assertTrue(names.equals(SiteLoot.stock(helper.getLevel(), site, seed).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
+                        map + " seed " + seed + " stocks two ways");
+                seen.add(names);
+            }
+            helper.assertTrue(seen.size() > 20, map + " has only " + seen.size() + " different shops");
+        }
+        helper.succeed();
+    }
 }

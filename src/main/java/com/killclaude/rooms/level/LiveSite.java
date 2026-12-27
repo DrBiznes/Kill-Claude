@@ -314,6 +314,8 @@ public final class LiveSite {
         tag.putString("id", "minecraft:item_display");
         tag.put("item", stack.save(level.registryAccess()));
         tag.putString("billboard", "vertical");
+        // The way it looks in a slot: a gun shows its side and not its end.
+        tag.putString("item_display", "gui");
         spawnDisplay(tag, "kc_show_" + id, local);
     }
 

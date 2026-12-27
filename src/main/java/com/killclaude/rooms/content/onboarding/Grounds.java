@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.onboarding;
 
+import com.killclaude.director.LootRolls;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 final class Grounds {
     private Grounds() {}
 
-    /** Where the shop's three goods will stand: the empty block over each display. */
+    /** Where the shop's three goods float: the empty block over each display. */
     static final List<BlockPos> SHOP_DISPLAYS = List.of(new BlockPos(56, 58, 8), new BlockPos(56, 58, 12), new BlockPos(56, 58, 16));
 
     /** Everything on the map that belongs to no branch: these, the {@link HostTower} and the {@link Traces}. Before the chests and shrines. */
@@ -41,7 +42,7 @@ final class Grounds {
         practice(s);
         mountain(s);
         reroll(site, s);
-        shop(s);
+        shop(site, s);
         keeperWalk(s);
         Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
         Cottage.lawn(s, free.x(), free.z(), free.radius(), free.y(), Blocks.CORNFLOWER);
@@ -232,7 +233,7 @@ final class Grounds {
 
     // ---- The shop ------------------------------------------------------------------------------
 
-    private static void shop(Sculpt s) {
+    private static void shop(Site site, Sculpt s) {
         Plot p = Terraces.plot("shop");
         int g = p.y(), f = g + 1, x0 = p.x() - 3, x1 = p.x() + 6, z0 = p.z() - 6, z1 = p.z() + 6, cz = p.z();
         s.fill(Sdf.slabRound(x0 - 4, g, z0, x0, g, z1, 2), Mix.of(Blocks.SMOOTH_SANDSTONE));
@@ -264,10 +265,15 @@ final class Grounds {
             BlockState pane = d > 1.5 ? Cottage.TRIM : w == 0 || h == 0 ? Blocks.BIRCH_PLANKS.defaultBlockState() : Blocks.WHITE_STAINED_GLASS.defaultBlockState();
             for (int z : new int[] {z0, z1}) s.set(p.x() + 1 + w, f + 2 + h, z, pane);
         }
-        // Three stands with nothing on them, a counter, and shelves that have not been stocked.
+        // Three stands for what is on sale, a counter, and shelves that have not been stocked.
         for (BlockPos d : SHOP_DISPLAYS) {
             s.set(d.getX(), f, d.getZ(), Blocks.CHISELED_SANDSTONE);
             s.set(d.getX(), g, d.getZ(), Blocks.CUT_SANDSTONE);
+        }
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        for (int i = 0; i < kinds.length; i++) {
+            BlockPos d = SHOP_DISPLAYS.get(i);
+            site.goods("shop_" + (i + 1), d.getX(), d.getY(), d.getZ(), kinds[i]);
         }
         int bar = x1 - 3;
         for (int z = cz - 3; z <= cz + 3; z++) s.set(bar, f, z, Math.abs(z - cz) == 3 ? Cottage.TRIM : Sculpt.slab(Blocks.BIRCH_SLAB, true));

@@ -37,6 +37,10 @@ public final class RoomBlocks {
     public static final DeferredBlock<LootBlock> COMBAT_SHRINE = loot("combat_shrine", MapColor.COLOR_RED, 11, 2, 16);
     public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = loot("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, 11, 1, 16);
 
+    /** Where one of the shop's goods floats: takes the click, draws nothing. */
+    public static final DeferredBlock<LootBlock> SHOP_SPOT = BLOCKS.register("shop_spot", () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
+            .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.WOOL).lightLevel(state -> state.getValue(LootBlock.USED) ? 0 : 10), 2, 16, false));
+
     private static DeferredBlock<LootBlock> loot(String id, MapColor color, int light, int inset, int height) {
         // Solid however low it is, or flowing water washes it away: there is a stash on the bottom of the Greenhouse's basin.
         return BLOCKS.register(id, () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn()

@@ -251,6 +251,7 @@ public final class RunSelfTest {
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size + "_open");
         }
         log("  opened {} of {} chests", bought, run.hub().loot().dealt().size());
+        shop(run);
         if (number % 2 == 0) {
             Site.Shrine mountain = shrine(run, Site.ShrineKind.MOUNTAIN);
             act(() -> {
@@ -452,6 +453,36 @@ public final class RunSelfTest {
             check(com.killclaude.items.Tokens.balance(me()) == had - paid, "chest " + chest.id() + " was paid for twice");
             return paid > 0;
         });
+    }
+
+    /** Buys one of each, and tries to buy it again. */
+    private static void shop(Run run) {
+        if (run.hub().site.goods.isEmpty()) return;
+        check(run.hub().loot().offers().size() == run.hub().site.goods.size(), "the shop has empty stands");
+        shopPhoto(run, "shop");
+        run.hub().loot().offers().forEach((pos, offer) -> {
+            act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
+            waitTicks(20);
+            act(() -> {
+                int had = com.killclaude.items.Tokens.balance(me());
+                click(run.hub(), pos);
+                click(run.hub(), pos);
+                check(com.killclaude.items.Tokens.balance(me()) == had - offer.price(), "the shop took " + (had - com.killclaude.items.Tokens.balance(me())) + " for " + offer.stack());
+            });
+            waitTicks(60);
+            check(on(() -> me().getInventory().items.stream().anyMatch(i -> i.is(offer.stack().getItem())) || me().getOffhandItem().is(offer.stack().getItem())), offer.stack() + " did not arrive");
+            log("  bought {} for {}", offer.stack().getHoverName().getString(), offer.price());
+        });
+        shopPhoto(run, "shop_sold");
+    }
+
+    private static void shopPhoto(Run run, String name) {
+        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping", s.site.id));
+        act(() -> {
+            me().setXRot(4);
+            run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(run.hub().site.goods.get(1).pos().offset(-6, -1, 0))), -90);
+        });
+        shot(name);
     }
 
     private static void laps() {
