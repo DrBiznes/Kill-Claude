@@ -54,7 +54,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
-- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), which isn't in the trunk yet and which 4, 19 and 21 wait for; the robot that plays runs, split by feature; Plateau and Campus go.
+- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), which comes first, as a pull request of its own, because 4, 19 and 21 wait for it; the robot that plays runs, split by feature; Plateau and Campus go.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
@@ -98,6 +98,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the most important feature of the game. A friend watching can tell that he did it, and it is funny.
 - **Read:** your own [AI_DIRECTOR.md](../AI_DIRECTOR.md) and [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md). STORY §2 for how he is hacked, layer by layer.
 - **Do:** D2 and D3 now, D4 after the clean-up, D5, then D6 with james on layer 1.
+- **Two hooks are yours** (0 leaves them to you): `FightRules`, handed to a fight, which touches `director/Battle` and so is agreed with 2; and `RunChoices`, for which 0 leaves a place in the layer definition.
 - **New in this round:** four more things he may pick when a run is made, through the same path as the seed: the building at each landmark spot, the final boss, the shop's theme, and the set and boss of a generated combat branch (20).
 - **Agree with:** every design thread. They send you their "For the director" part before they build. Answer quickly, or they go on without you.
 - **Done when:** james has played whole runs with him on both layers, and with him switched off nothing is missing.
