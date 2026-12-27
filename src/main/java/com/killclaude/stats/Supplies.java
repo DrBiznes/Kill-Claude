@@ -31,7 +31,8 @@ final class Supplies {
         if (HEALS.contains(id)) return HEALING;
         if (id.equals("bullet")) return BULLETS;
         if (id.equals("token_coin")) return TOKENS;
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.withDefaultNamespace(id)).filter(item -> item.components().has(DataComponents.FOOD)).map(item -> FOOD).orElse(null);
+        ResourceLocation at = ResourceLocation.tryBuild(ResourceLocation.DEFAULT_NAMESPACE, id);
+        return at == null ? null : BuiltInRegistries.ITEM.getOptional(at).filter(item -> item.components().has(DataComponents.FOOD)).map(item -> FOOD).orElse(null);
     }
 
     /** How many of a kind somebody carries. For bullets with the loaded ones. */

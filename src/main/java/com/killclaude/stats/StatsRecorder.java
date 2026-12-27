@@ -36,6 +36,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -82,6 +83,7 @@ public final class StatsRecorder {
         final Map<UUID, String> hurtBy = new HashMap<>();
         final Map<UUID, Integer> hungerBefore = new HashMap<>();
         float healthBefore;
+        boolean failed;
 
         Recording(Run run, RunStats stats) {
             this.run = run;
@@ -141,33 +143,25 @@ public final class StatsRecorder {
     public static void init() {
         RunEvents.listen(StatsRecorder::told);
         IEventBus bus = NeoForge.EVENT_BUS;
-        bus.addListener(EventPriority.LOWEST, (ServerTickEvent.Post event) -> tick());
+        bus.addListener(EventPriority.LOWEST, (ServerTickEvent.Post event) -> safely(StatsRecorder::tick));
         bus.addListener((ServerStoppedEvent event) -> {
             now = null;
             Stats.clear();
             StatsFile.flush();
         });
         // Last, so that it is what really happens.
-        bus.addListener(EventPriority.LOWEST, StatsRecorder::healed);
+        bus.addListener(EventPriority.LOWEST, (LivingHealEvent event) -> safely(() -> healed(event)));
         bus.addListener(EventPriority.LOWEST, (LivingDamageEvent.Pre event) -> {
             if (now != null) now.healthBefore = event.getEntity().getHealth();
         });
-        bus.addListener(EventPriority.LOWEST, StatsRecorder::hurtOtherwise);
+        bus.addListener(EventPriority.LOWEST, (LivingDamageEvent.Post event) -> safely(() -> hurtOtherwise(event)));
         bus.addListener((LivingEntityUseItemEvent.Tick event) -> {
             if (event.getEntity() instanceof ServerPlayer player && on(player)) now.hungerBefore.put(player.getUUID(), player.getFoodData().getFoodLevel());
         });
-        bus.addListener(StatsRecorder::usedUp);
-        bus.addListener(StatsRecorder::pickedUp);
-        bus.addListener(EventPriority.LOWEST, (EntityJoinLevelEvent event) -> {
-            if (now == null || now.closed || event.loadedFromDisk() || event.getLevel().dimension() != KcIds.RUN || !(event.getEntity() instanceof ItemEntity item)) return;
-            String kind = Supplies.kind(item.getItem());
-            if (kind != null && item.getTarget() == null && item.getOwner() == null) now.stats.party.add(Measure.FELL, kind, item.getItem().getCount());
-        });
-        bus.addListener(EventPriority.LOWEST, (ItemTossEvent event) -> {
-            if (!(event.getPlayer() instanceof ServerPlayer player) || !on(player)) return;
-            ItemStack stack = event.getEntity().getItem();
-            if (Supplies.kind(stack) == null) now.at(player).add(Measure.DROPPED, RunEvent.Thing.of(stack).id(), stack.getCount());
-        });
+        bus.addListener((LivingEntityUseItemEvent.Finish event) -> safely(() -> usedUp(event)));
+        bus.addListener((ItemEntityPickupEvent.Post event) -> safely(() -> pickedUp(event)));
+        bus.addListener(EventPriority.LOWEST, (EntityJoinLevelEvent event) -> safely(() -> fell(event)));
+        bus.addListener(EventPriority.LOWEST, (ItemTossEvent event) -> safely(() -> thrownAway(event)));
         for (TriggerType attack : new TriggerType[] {TriggerType.ON_SHOT, TriggerType.ON_CAST, TriggerType.ON_SWING}) {
             Combat.api().registerTrigger(attack, ctx -> {
                 if (!(ctx.owner() instanceof ServerPlayer player) || !on(player)) return;
@@ -175,6 +169,16 @@ public final class StatsRecorder {
                 now.at(player).add(Measure.USES, with.isEmpty() ? "nothing" : RunEvent.Thing.of(with).id(), 1);
                 if (attack == TriggerType.ON_SHOT) now.at(player).add(Measure.USED, Supplies.BULLETS, 1);
             });
+        }
+    }
+
+    /** Nothing that goes wrong in here may reach the game. The log hears of the first time in a run. */
+    private static void safely(Runnable work) {
+        try {
+            work.run();
+        } catch (RuntimeException e) {
+            if (now == null || !now.failed) KillClaude.LOGGER.error("[stats] something wasn't counted", e);
+            if (now != null) now.failed = true;
         }
     }
 
@@ -439,7 +443,7 @@ public final class StatsRecorder {
     // ---- Tokens ----------------------------------------------------------------------------------
 
     static void earned(ServerPlayer player, int tokens, String source) {
-        if (on(player)) earned(player.getUUID(), tokens, source);
+        if (on(player)) safely(() -> earned(player.getUUID(), tokens, source));
     }
 
     private static void earned(UUID id, int tokens, String source) {
@@ -471,7 +475,10 @@ public final class StatsRecorder {
     // ---- Damage and healing ----------------------------------------------------------------------
 
     static void hit(Stats.Strike strike) {
-        if (now == null || now.closed) return;
+        if (now != null && !now.closed) safely(() -> count(strike));
+    }
+
+    private static void count(Stats.Strike strike) {
         DamageEvent hit = strike.hit;
         if (hit.target instanceof ServerPlayer player) {
             if (on(player)) now.at(player).add(Measure.TAKEN, cause(hit), strike.takes);
@@ -499,7 +506,18 @@ public final class StatsRecorder {
     /** Who and with what. */
     private static String cause(DamageEvent hit) {
         String what = hit.sourceId.getPath();
-        return hit.attacker == null || hit.attacker instanceof ServerPlayer ? what : type(hit.attacker) + "/" + what;
+        if (hit.attacker instanceof ServerPlayer) return what;
+        String who = hit.attacker == null ? shooter(what) : type(hit.attacker);
+        return who.isEmpty() ? what : who + "/" + what;
+    }
+
+    /** A shot whose enemy is dead by now only has its own id, which begins with the enemy's: {@code cursor_beam}. */
+    private static String shooter(String attack) {
+        String found = "";
+        for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            if (id.getNamespace().equals(KillClaude.MODID) && attack.startsWith(id.getPath() + "_") && id.getPath().length() > found.length()) found = id.getPath();
+        }
+        return found;
     }
 
     /** A gun is known by its build, like everywhere else. A hit only knows the frame, so it is the one in the hand or else in the pack. */
@@ -534,6 +552,18 @@ public final class StatsRecorder {
     }
 
     // ---- Supplies and things ---------------------------------------------------------------------
+
+    private static void fell(EntityJoinLevelEvent event) {
+        if (now == null || now.closed || event.loadedFromDisk() || event.getLevel().dimension() != KcIds.RUN || !(event.getEntity() instanceof ItemEntity item)) return;
+        String kind = Supplies.kind(item.getItem());
+        if (kind != null && item.getTarget() == null && item.getOwner() == null) now.stats.party.add(Measure.FELL, kind, item.getItem().getCount());
+    }
+
+    private static void thrownAway(ItemTossEvent event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player) || !on(player)) return;
+        ItemStack stack = event.getEntity().getItem();
+        if (Supplies.kind(stack) == null) now.at(player).add(Measure.DROPPED, RunEvent.Thing.of(stack).id(), stack.getCount());
+    }
 
     private static void usedUp(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !on(player)) return;

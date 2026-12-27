@@ -40,6 +40,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | What a player keeps between runs: how to add to it | [dev/PROFILE.md](dev/PROFILE.md) |
+| What a played run records for balancing, and the report | [dev/PLAYTEST_STATS.md](dev/PLAYTEST_STATS.md) |
 | The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
 | Sending a build to a friend | [dev/PLAYTEST_PACK.md](dev/PLAYTEST_PACK.md) |
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |

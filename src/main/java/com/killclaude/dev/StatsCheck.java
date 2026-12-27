@@ -1,6 +1,12 @@
 package com.killclaude.dev;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
@@ -13,7 +19,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.event.EventHooks;
 
 /** For the robot: reads the file a run left behind ({@code stats}) and compares it with how the run really went. */
 final class StatsCheck {
@@ -21,13 +32,46 @@ final class StatsCheck {
 
     /** Counted here a second time, since the run last began: that is all a run played in one go has. */
     private static int fights, paid;
+    /** Whether {@link #tryOut} was called in this run. */
+    private static boolean tried;
 
     static void init() {
         RunEvents.listen((run, event) -> {
-            if (event instanceof RunEvent.Began) fights = paid = 0;
+            if (event instanceof RunEvent.Began) {
+                fights = paid = 0;
+                tried = false;
+            }
             if (event instanceof RunEvent.FightBegan) fights++;
             if (event instanceof RunEvent.Got got) paid += got.price();
         });
+    }
+
+    /** What the robot never does by itself, since its hits are magic and nothing hurts it: shooting, eating, healing. All in one tick. */
+    static void tryOut(ServerPlayer player) {
+        tried = true;
+        ItemStack held = player.getMainHandItem().copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.SIX_SHOOTER));
+        if (!ArtificeBridge.fireForTest(player, player.getLookAngle())) KillClaude.LOGGER.error("[runtest] PROBLEM the robot's gun didn't fire");
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        Combat.api().damage(DamageEvent.of(null, player, KcIds.id("cursor_beam"), DamageEvent.Kind.RANGED, 3).noCrit().hitStop(0));
+        player.setHealth(player.getMaxHealth() - 6);
+        Combat.api().heal(player, 4, "robot");
+        Combat.api().heal(player, 5, "robot");
+        int hunger = player.getFoodData().getFoodLevel();
+        player.getFoodData().setFoodLevel(18);
+        ItemStack bread = new ItemStack(Items.BREAD);
+        EventHooks.onItemUseTick(player, bread, 1);
+        EventHooks.onItemUseFinish(player, bread.copy(), 0, bread.finishUsingItem(player.level(), player));
+        player.getFoodData().setFoodLevel(hunger);
+        player.setHealth(player.getMaxHealth());
+    }
+
+    private static void tried(RunRecord stats, List<String> out) {
+        String tag = "P1";
+        if (stats.get(tag, "used", "bullets") != 1 || stats.get(tag, "uses", "six_shooter") != 1) out.add("one shot counts as " + stats.of(tag, "used") + " and " + stats.of(tag, "uses"));
+        if (stats.get(tag, "taken", "cursor/cursor_beam") < 1) out.add("a hit without its enemy counts as " + stats.of(tag, "taken"));
+        if (stats.get(tag, "healed", "robot") != 6 || stats.get(tag, "wasted", "health") < 3) out.add("6 health back and 3 too many count as " + stats.of(tag, "healed") + " and " + stats.of(tag, "wasted"));
+        if (stats.get(tag, "eaten", "bread") != 1 || stats.get(tag, "wasted", "food") != 3) out.add("a bread with 2 points to fill counts as " + stats.of(tag, "eaten") + " and " + stats.of(tag, "wasted"));
     }
 
     /**
@@ -72,6 +116,7 @@ final class StatsCheck {
                     .map(measure -> measure + " " + stats.of(tag, measure)).toList());
         }
         if (breaks == 0 && Math.abs(spent - paid) > 0.5) out.add("spent " + spent + " Tokens on what cost " + paid);
+        if (tried) tried(stats, out);
         if (dealt <= 0) out.add("nobody did any damage");
         double downs = stats.sum("downs");
         if (run.outcome() == Run.Outcome.WIPED && downs < 1) out.add("everybody died and nobody went down");

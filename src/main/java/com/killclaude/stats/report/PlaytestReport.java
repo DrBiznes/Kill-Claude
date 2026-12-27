@@ -137,6 +137,19 @@ public final class PlaytestReport {
         String builds = runs.stream().map(r -> r.build).distinct().reduce((a, b) -> b).orElse("");
         note(runs.size() + (runs.size() == 1 ? " run" : " runs") + ", " + runs.getFirst().at.replace('T', ' ') + " to " + runs.getLast().at.replace('T', ' ') + ". Newest build: " + builds + "."
                 + leftOutText(leftOut));
+        // Never mixed: the same difficulty number comes with harder hits on another level.
+        Map<String, List<RunRecord>> levels = new TreeMap<>();
+        for (RunRecord run : runs) levels.computeIfAbsent(run.level, k -> new ArrayList<>()).add(run);
+        for (Map.Entry<String, List<RunRecord>> level : levels.entrySet()) {
+            if (levels.size() > 1) page.append("<h1 class=\"level\">").append(level.getKey().isEmpty() ? "No level" : "Level: " + esc(name(level.getKey()))).append("</h1>");
+            PlaytestReport part = new PlaytestReport(level.getValue());
+            if (!part.people.isEmpty()) part.about();
+            page.append(part.page);
+        }
+        page.append("</main><div id=\"tip\" hidden></div><script>").append(SCRIPT).append("</script></body></html>");
+    }
+
+    private void about() {
         if (runs.size() < ENOUGH) page.append("<p class=\"warn\">⚠ Only ").append(runs.size()).append(runs.size() == 1 ? " run" : " runs").append(". Take everything here as a hint: it needs at least ")
                 .append(ENOUGH).append(" to mean something.</p>");
         tiles();
@@ -152,7 +165,6 @@ public final class PlaytestReport {
         tokens();
         builds();
         list();
-        page.append("</main><div id=\"tip\" hidden></div><script>").append(SCRIPT).append("</script></body></html>");
     }
 
     private static String leftOutText(Map<String, Integer> leftOut) {
@@ -567,7 +579,7 @@ public final class PlaytestReport {
             @media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--grid:#303030;--base:#474747;--mark:#338ced}}
             body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
             main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
-            h1{font-size:28px;margin:0}h2{font-size:19px;margin:40px 0 4px}
+            h1{font-size:28px;margin:0}.level{margin-top:56px}h2{font-size:19px;margin:40px 0 4px}
             .note{color:var(--soft);margin:4px 0 12px;max-width:75ch}
             .warn{border:1px solid var(--base);border-radius:6px;padding:8px 12px}
             .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0}

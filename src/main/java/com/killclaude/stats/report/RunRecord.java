@@ -31,8 +31,6 @@ public final class RunRecord {
 
     /** For a run that never said how it ended: it is still going on, or the game crashed. */
     public static final String UNFINISHED = "unfinished";
-    /** Ticks somebody can lose by quitting and still have lost nothing worth telling. */
-    private static final int NOTHING = 200;
 
     public final String file;
     public String id = "", build = "", kind = "", from = "", level = "", at = "", director = "", outcome = UNFINISHED;
@@ -102,11 +100,11 @@ public final class RunRecord {
         if (layers.stream().noneMatch(l -> l.get("layer").equals(layer.get("layer")))) layers.add(layer);
         if (!line.get("again").getAsBoolean()) return;
         breaks++;
-        if (ticks - t > NOTHING) {
-            Look last = looks.stream().filter(l -> l.tick() > t && (l.fight() || !mainArea(l.place()))).reduce((a, b) -> b).orElse(null);
-            Fight cut = fights.stream().filter(f -> f.end().equals("left")).reduce((a, b) -> b).orElse(null);
-            if (last != null) abandoned.add(new Abandoned(last.place(), cut == null ? "" : cut.id(), ticks - t));
-        }
+        // Where they were when it broke off. The last look is from that moment, or up to five seconds older after a crash.
+        int end = looks.isEmpty() ? 0 : looks.getLast().tick();
+        Look last = looks.stream().filter(l -> l.tick() == end && end > t && (l.fight() || !mainArea(l.place()))).findFirst().orElse(null);
+        Fight cut = fights.stream().filter(f -> f.end().equals("left") && f.over() > t).reduce((a, b) -> b).orElse(null);
+        if (last != null || cut != null) abandoned.add(new Abandoned(cut != null ? cut.place() : last.place(), cut == null ? "" : cut.id(), ticks - t));
         // Everything after the save never happened.
         looks.removeIf(l -> l.tick() > t);
         fights.removeIf(f -> f.over() > t);

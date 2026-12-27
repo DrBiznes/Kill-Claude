@@ -308,6 +308,7 @@ public final class RunSelfTest {
         goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
 
+        act(() -> StatsCheck.tryOut(me()));
         combatShrine(run, photos);
 
         // The last run ends in the middle, on its last legs.

@@ -21,6 +21,16 @@ public final class Summary {
     private Summary() {}
 
     public static List<Component> lines(Run run, ServerPlayer player) {
+        try {
+            return made(run, player);
+        } catch (RuntimeException e) {
+            // The way home matters more than a few numbers.
+            KillClaude.LOGGER.error("[stats] no summary", e);
+            return List.of();
+        }
+    }
+
+    private static List<Component> made(Run run, ServerPlayer player) {
         RunStats stats = RunStats.of(run);
         PlayerStats mine = stats == null ? null : stats.player(player.getUUID());
         if (mine == null) return List.of();
@@ -54,14 +64,17 @@ public final class Summary {
     private static Component weapon(String id) {
         for (WeaponLoot.Entry entry : WeaponLoot.all()) if (entry.id().equals(id)) return entry.stack().get().getHoverName();
         for (String mod : List.of(KillClaude.MODID, "irons_artifice")) {
-            var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(mod, id));
+            // Null for what can't be an id, like Minecraft's own genericKill.
+            ResourceLocation at = ResourceLocation.tryBuild(mod, id);
+            var item = at == null ? java.util.Optional.<net.minecraft.world.item.Item>empty() : BuiltInRegistries.ITEM.getOptional(at);
             if (item.isPresent()) return item.get().getDescription();
         }
         return other(id);
     }
 
     private static Component cause(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath(KillClaude.MODID, id)).map(type -> type.getDescription()).orElseGet(() -> other(id));
+        ResourceLocation at = ResourceLocation.tryBuild(KillClaude.MODID, id);
+        return at == null ? other(id) : BuiltInRegistries.ENTITY_TYPE.getOptional(at).map(type -> type.getDescription()).orElseGet(() -> other(id));
     }
 
     /** What is neither an item nor an enemy. A new one without a text shows its id in words. */
