@@ -255,9 +255,24 @@ public class Sculpt {
         }
     }
 
-    // ---- Signs ------------------------------------------------------------------------------
+    // ---- Text and signs ---------------------------------------------------------------------
 
-    /** A sign on a post; {@code lines} translated lines from {@code key.1} on. */
+    /** Text in the air at eye level, over the spot you would stand on: the game explains something. {@code lines} translated lines from {@code key.1} on. */
+    public void text(int x, int feet, int z, String key, int lines) {
+        text(x, feet, z, key, lines, false);
+    }
+
+    /** The same on ivory paper: somebody who lives here wrote it. */
+    public void note(int x, int feet, int z, String key, int lines) {
+        text(x, feet, z, key, lines, true);
+    }
+
+    private void text(int x, int feet, int z, String key, int lines, boolean paper) {
+        set(x, feet + 1, z, com.killclaude.rooms.text.TextModule.BLOCK.get().defaultBlockState());
+        v.blockEntity(x, feet + 1, z, com.killclaude.rooms.text.FloatingTextEntity.data(key, lines, paper));
+    }
+
+    /** A real sign, only where the sign itself is the thing (ROOM_KIT §4c). On a post; {@code lines} translated lines from {@code key.1} on. */
     public void sign(int x, int y, int z, Direction faces, String key, int lines) {
         set(x, y, z, Blocks.BIRCH_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION,
                 net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));

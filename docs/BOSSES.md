@@ -102,8 +102,14 @@ there: a round floor in three rings over a drop, anchors in the ceiling, the way
 - **Down, it is solid.** You ride it down standing on its lid. When the last piece bursts it pushes you off, so it can lift.
 - **Round 3 asks for level with it, not far above it** (built 2026-12-27): a robot letting go beside it missed four out of
   five times when it had to be above, because you fall while the hook flies.
-- **Hooked wrong**, the hook clinks off and the right spot flashes.
-- After each round a piece of the box comes off, a few Tokens drop in (they carry ammo and healing), and the next ring of
+- **Hooked wrong**, the hook clinks off, the right spot flashes, and a line says what to do instead.
+- **What to do is shown on it** (james, playtest four: "telegraphing for what you need to do with the hookshot to beat him could be better"). Teal is always your turn.
+  *When it can be hooked from where you are,* a teal ring sits round the eye or handle, with "Hook the eye!" over it. Round the eye the ring closes in as the time runs out.
+  *Round 2:* a teal fan on the floor turns with it and shows where "behind it" is. *Round 3:* the lit anchors sparkle. *After 8 seconds in a round without bringing it down,* words over it say
+  what to do next. Claude explains each round 7 seconds into it, instead of after 25.
+- **The anchors:** six in a ring and one higher up in the middle of the room, which can be reached from anywhere on the floor.
+- **Who joins it:** round 1 two Tokens and a Ping, round 2 a Cursor and two Pop-ups, round 3 two Pings and a Pop-up. All of them can drop ammo and healing. One more for each friend. Any boss can name its own crowd (`Site.Boss.crowd`).
+- After each round a piece of the box comes off, the next few enemies drop in, and the next ring of
   floor cracks, then goes. It does nothing for those four seconds.
 - **Free:** the last piece falls through the middle of the floor and takes it along. The Stargazer wakes up, floats to the
   way out and lights it for you. It stays there and watches you go. You leave by the ceiling anchors, as before.

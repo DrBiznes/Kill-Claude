@@ -2,6 +2,7 @@ package com.killclaude.combat.thrown;
 
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.ItemKind;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -11,6 +12,11 @@ import net.minecraft.world.item.ItemStack;
 public class GrenadeItem extends ActionItem {
     public GrenadeItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public ItemKind kind() {
+        return ItemKind.CONSUMABLE;
     }
 
     @Override

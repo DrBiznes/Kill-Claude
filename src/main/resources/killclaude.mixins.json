@@ -5,8 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DisplayAccess",
+    "InventoryMixin",
     "JumpKeyAccess",
+    "MenuSwapMixin",
     "OpenModifierMenuMixin",
+    "SlotMixin",
     "UnloadQueueMixin"
   ],
   "client": [

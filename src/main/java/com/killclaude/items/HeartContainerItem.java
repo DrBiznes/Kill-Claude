@@ -9,9 +9,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** RMB: two more hearts for the rest of the run, and a full heal (COMBAT §2.10). */
-public final class HeartContainerItem extends DescribedItem {
+public final class HeartContainerItem extends DescribedItem implements ItemKind.Kinded {
     public HeartContainerItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public ItemKind kind() {
+        return ItemKind.CONSUMABLE;
     }
 
     @Override

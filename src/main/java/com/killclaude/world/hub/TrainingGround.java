@@ -3,6 +3,7 @@ package com.killclaude.world.hub;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.PackRules;
 import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRange;
@@ -135,7 +136,7 @@ public final class TrainingGround {
             return;
         }
         Inventory inv = player.getInventory();
-        int slot = inv.getFreeSlot();
+        int slot = PackRules.freeSlot(inv, weapon);
         if (slot < 0) return;
         boolean gun = GunKit.isGun(weapon);
         inv.setItem(slot, marked(weapon, rack));

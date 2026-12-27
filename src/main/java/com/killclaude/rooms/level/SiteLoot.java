@@ -340,6 +340,10 @@ public final class SiteLoot implements SavePart {
             Integer last = ordered.put(player.getUUID(), now);
             if (last != null && now - last < HOLD_TICKS) return;
         }
+        if (meal && !offer.goods().meal().useful(player)) {
+            refuse(player, Component.translatable("killclaude.hotfix.full"));
+            return;
+        }
         ShopkeeperEntity keeper = staff.of(offer.goods());
         if (live.facts().has(GOODS, offer.goods().id(), player)) {
             refuse(player, Component.translatable("killclaude.loot.bought"));

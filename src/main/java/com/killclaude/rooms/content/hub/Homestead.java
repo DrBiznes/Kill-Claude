@@ -153,6 +153,7 @@ public final class Homestead {
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
         HubStorage.build(site, before);
+        HubPeople.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
@@ -191,7 +192,7 @@ public final class Homestead {
 
     private static void place(Site site, String id, Item icon) {
         Plot plot = plot(id);
-        site.place(id, plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5, icon);
+        site.place(id, Vec3.atBottomCenterOf(plot.feet()), icon, Vec3.atBottomCenterOf(plot.approach()));
     }
 
     // ---- Topography ----------------------------------------------------------------------------

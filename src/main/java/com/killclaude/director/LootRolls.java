@@ -55,9 +55,9 @@ public final class LootRolls {
         ACCESSORY,
         /** Heart Container and Heart Piece. */
         HEART,
-        /** Hotfix, Patch. */
+        /** Patches and Updates for the Hotfix ({@link com.killclaude.items.Hotfix}). */
         HEALING,
-        /** Scrolls, grenades: used up. */
+        /** Grenades and the Scroll of Interrupt: used up. */
         CONSUMABLE,
         FOOD,
         AMMO
@@ -256,8 +256,6 @@ public final class LootRolls {
         fallback("book_attention", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
         fallback("whistle", Kind.WEAPON, 1.0, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
         fallback("interrupt", Kind.CONSUMABLE, 2.0, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 2));
-        fallback("pulse", Kind.CONSUMABLE, 1.0, () -> new ItemStack(SpellModule.SCROLL_OF_PULSE.get(), 2));
-        fallback("blink", Kind.CONSUMABLE, 1.0, () -> new ItemStack(SpellModule.SCROLL_OF_BLINK.get(), 2));
         fallback("hard_reset", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 3));
         fallback("rate_limiter", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));
         // Vanilla stand-ins: armour is damage reduction in a zone, golden apples are absorption.
@@ -266,7 +264,6 @@ public final class LootRolls {
         fallback("iron_leggings", Kind.ITEM, 1.0, () -> new ItemStack(Items.IRON_LEGGINGS));
         fallback("iron_boots", Kind.ITEM, 1.0, () -> new ItemStack(Items.IRON_BOOTS));
         fallback("shield", Kind.ACCESSORY, 1.0, () -> new ItemStack(Items.SHIELD));
-        fallback("golden_apple", Kind.HEALING, 1.0, () -> new ItemStack(Items.GOLDEN_APPLE));
         fallback("golden_apples", Kind.HEART, 1.0, () -> new ItemStack(Items.GOLDEN_APPLE, 2));
         fallback("beef", Kind.FOOD, 1.0, () -> new ItemStack(Items.COOKED_BEEF, 4));
         fallback("bread", Kind.FOOD, 1.0, () -> new ItemStack(Items.BREAD, 5));

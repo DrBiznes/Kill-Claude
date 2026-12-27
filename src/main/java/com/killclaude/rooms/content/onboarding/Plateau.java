@@ -215,7 +215,7 @@ public final class Plateau {
         s.set(37, FEET, 20, Blocks.CHISELED_TUFF_BRICKS);
         site.shrine = new BlockPos(37, FEET + 1, 20);
         s.set(37, FEET + 1, 20, com.killclaude.rooms.style.Halls.shrine());
-        s.sign(35, FEET, 21, Direction.WEST, "killclaude.sign.shrine", 3);
+        s.text(35, FEET, 21, "killclaude.sign.shrine", 3);
 
         // The dome, west: a specimen house with one tree in it.
         level(s, Sdf.cylinder(-39, 19, 14, TOP, TOP), Onb.PATH);
@@ -293,7 +293,7 @@ public final class Plateau {
         s.set(-1, TOP, 49, Onb.LIGHT);
         site.arrival("in", 0, FEET, 51, 180);
         StartingPedestals.place(site, s, -7, FEET, 52, 7);
-        s.sign(3, FEET, 43, Direction.SOUTH, "killclaude.sign.plateau", 4);
+        s.note(3, FEET, 43, "killclaude.sign.plateau", 4);
     }
 
     private static void chestLedge(Site site, Sculpt s) {

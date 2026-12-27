@@ -3,6 +3,7 @@ package com.killclaude.items.tool;
 import com.killclaude.KcIds;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.ItemKind;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -27,6 +28,11 @@ public final class HookshotItem extends ActionItem {
 
     public HookshotItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public ItemKind kind() {
+        return ItemKind.TOOL;
     }
 
     @Override
