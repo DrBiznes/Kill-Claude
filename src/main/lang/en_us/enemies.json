@@ -5,6 +5,12 @@
   "entity.killclaude.ping": "Ping",
   "entity.killclaude.pop_up": "Pop-up",
   "entity.killclaude.scraper": "Scraper",
+  "entity.killclaude.linter": "Linter",
+  "entity.killclaude.uploader": "Uploader",
+  "entity.killclaude.speculator": "Speculator",
+  "entity.killclaude.daemon": "Daemon",
+  "entity.killclaude.legacy": "Legacy",
+  "entity.killclaude.parcel": "Parcel",
   "entity.killclaude.enemy_projectile": "Projectile",
   "killclaude.elite": "Big %s"
 }

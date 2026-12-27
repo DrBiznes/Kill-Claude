@@ -30,11 +30,16 @@ public final class KcNetwork {
     public static volatile BiConsumer<LobbyActionPayload, ServerPlayer> onLobbyAction = (payload, player) -> {};
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
-
     /** Wired by world.hub.Hub. */
     public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
+    /** Wired by world.hub.study.Study. */
+    public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
 
     // Client-side hooks. Assigned only from client entry code.
+    /** Wired by world.hub.study.client.StudyClient. */
+    public static volatile Consumer<StudyPayload> onStudy = payload -> {};
+    /** Wired by world.hub.study.client.StudyClient. */
+    public static volatile Consumer<StudyOfferPayload> onStudyOffer = payload -> {};
     /** OWNER: HUD agent (damage numbers, hit-stop). */
     public static volatile Consumer<HitFeedbackPayload> onHitFeedback = payload -> {};
     /** Wired by KillClaudeClient into ClientCombatState. */
@@ -84,6 +89,11 @@ public final class KcNetwork {
         registrar.playToServer(LobbyActionPayload.TYPE, LobbyActionPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onLobbyAction.accept(payload, player);
         });
+        registrar.playToServer(StudyAnswerPayload.TYPE, StudyAnswerPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onStudyAnswer.accept(payload, player);
+        });
+        registrar.playToClient(StudyPayload.TYPE, StudyPayload.CODEC, (payload, ctx) -> onStudy.accept(payload));
+        registrar.playToClient(StudyOfferPayload.TYPE, StudyOfferPayload.CODEC, (payload, ctx) -> onStudyOffer.accept(payload));
         registrar.playToClient(LobbyPayload.TYPE, LobbyPayload.CODEC, (payload, ctx) -> onLobby.accept(payload));
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);

@@ -241,7 +241,9 @@ Every such line is a promise nobody checks, so try it in the game.
 
 ### 4c. Text
 
-Signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+**Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
+
+Texts, signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
 
 ### 4e. Chairlifts
 

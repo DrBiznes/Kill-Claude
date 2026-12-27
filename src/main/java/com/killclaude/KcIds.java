@@ -91,4 +91,7 @@ public final class KcIds {
     public static final ResourceLocation ATK_TUTORIAL_POINTER = id("tutorial_pointer");
     public static final ResourceLocation ATK_TUTORIAL_QUESTION = id("tutorial_question");
     public static final ResourceLocation ATK_TUTORIAL_CHARGE = id("tutorial_charge");
+    public static final ResourceLocation ATK_TUTORIAL_ORDER = id("tutorial_order");
+    public static final ResourceLocation ATK_TUTORIAL_KEY = id("tutorial_key");
+    public static final ResourceLocation ATK_TUTORIAL_MARK = id("tutorial_mark");
 }
