@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -292,6 +293,20 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /**
+     * The body is drawn the way it faces. Minecraft's own lets the body of a mob that turns on the spot trail far behind,
+     * and then the back a player sees isn't the back that counts.
+     */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                yBodyRot = getYRot();
+            }
+        };
+    }
 
     protected void faceYaw(float yaw) {
         setYRot(yaw);

@@ -71,6 +71,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | Board | Buttons |
 |---|---|
 | **SHOPKEEPERS** | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
+| **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
 | **PLAY A RUN** | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
@@ -297,6 +298,8 @@ each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
+
+**Building blocks only.** `KC_SELFTEST_ONLY='blocks'` takes pictures of the BLOCKS plot from near and far. About a minute.
 
 **Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
 the button that leads to The Terraces.

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -96,6 +97,7 @@ public final class HubPlan {
         garden();
         if (off) renovations();
         cameras();
+        places();
         return site;
     }
 
@@ -823,6 +825,18 @@ public final class HubPlan {
         BlockState d = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, faces);
         s.set(x, y, z, d.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
         s.set(x, y + 1, z, d.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+    }
+
+    /** The same ids as the plots of the new land (docs/HUB.md §2), where there is one. */
+    private void places() {
+        site.place("gate", 0.5, TERRACE, GATE_Z + 0.5, Items.ENDER_EYE);
+        site.place("class_hall", 35.5, F, 0.5, Items.IRON_SWORD);
+        site.place("range", 35.5, F, 26.5, Items.TARGET);
+        site.place("claude_house", -35.5, F, 0.5, Items.RED_BED);
+        site.place("old_town", site.labels.get("archivist").x, F, site.labels.get("archivist").z, Items.COBBLESTONE);
+        site.place("pond", site.labels.get("fisher").x, F, site.labels.get("fisher").z, Items.FISHING_ROD);
+        site.place("lookout", site.labels.get("stargazer").x, site.labels.get("stargazer").y, site.labels.get("stargazer").z, Items.SPYGLASS);
+        site.place("landing", MEET.x, MEET.y, MEET.z, Items.OAK_BOAT);
     }
 
     private void cameras() {

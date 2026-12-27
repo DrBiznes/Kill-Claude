@@ -330,6 +330,17 @@ public final class Site {
     /** Parts of an open level where the map looks inside all the same: a building big enough to get lost in, a cave. */
     public final List<AABB> mapInsides = new ArrayList<>();
 
+    /**
+     * Somewhere worth finding again, marked on the locator bar and named on the map (HUD_AND_UI §2a). No sign stands over it.
+     *
+     * @param id   its name is {@code killclaude.hub.place.<id>}
+     * @param icon stands for it on the bar and the map
+     */
+    public record Place(String id, Vec3 pos, net.minecraft.world.item.Item icon) {}
+
+    /** The first one is always on the bar, the others while they are among the nearest. */
+    public final List<Place> places = new ArrayList<>();
+
     /** Ground kept free for buildings that are not there yet, or that stand there now. */
     public final List<Plot> plots = new ArrayList<>();
     /** The biome its chunks get: colours of grass, water, sky and haze. Null leaves the dimension's own. */
@@ -370,6 +381,18 @@ public final class Site {
         // The authored state is what the door starts as.
         for (BlockPos p : cells) volume.set(p.getX(), p.getY(), p.getZ(), startsShut ? closed : null);
         return this;
+    }
+
+    /** @param y feet, in level coordinates */
+    public Site place(String id, double x, double y, double z, net.minecraft.world.item.Item icon) {
+        places.add(new Place(id, new Vec3(x, y, z), icon));
+        return this;
+    }
+
+    /** All of it, in world coordinates. */
+    public AABB zone() {
+        int[] b = volume.bounds();
+        return new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1).move(origin);
     }
 
     /** Whether the minimap looks inside for somebody whose feet are at {@code feet}, in level coordinates. */
