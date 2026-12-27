@@ -253,5 +253,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
   - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
-- **Agree with:** 4, so that the Watcher and this count each thing once. 15, on the points above. 1, 2 and 6, what they need to see to balance.
+- **With the live director** (4's answer):
+  - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.
+  - "Short of" health, food or bullets means the same for both: one set of thresholds in one place, taken from the Watcher.
+  - What 4 needs from past runs, most useful first: **each fight** with its id, how long it took, damage taken, and everyone's health and rounds before and after; **the share of time** each player was short of something; **Tokens** earned and spent, by source. His cards are in his own log, so the run's id in both files is enough. His 45 second bet and his 35 Tokens a layer are guesses until then.
+- **Agree with:** 4 and 15, on the points above. 1, 2 and 6, what they need to see to balance.
 - **Done when:** a robot's won run (through both layers once there are two), one that wipes, one that is quit and one that is left and continued each leave one correct file, checked against what the robot did, and the report of ten robot runs answers james's question about ammo and health.
