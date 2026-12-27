@@ -17,7 +17,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
 | **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
-| **14** | Add more physics to play with | Running. First slice in the trunk: Push, a rolling barrel, a stone that tips into a bridge, a swing for two. No person has played it; frame rate and two players are unchecked. Next: one line for a level to place them, then the yacht. The push from weapons is put in by 1, once 14's call is in the trunk |
+| **14** | Add more physics to play with | Running. The toys and Push are in the trunk. The sand yacht is built in the playground (`e79f98c`, not merged yet) and stays **Proposed** until james has ridden it. Its sizes and the calls that place it, which 8 needs, are in ROOM_KIT §4h on that branch. Next: the bellows, one line for a level to place toys and yacht, then a model for the yacht if james likes it. No person has played any of it |
 | H2a | Build the new hub's main places | Done, in the trunk |
 | H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |
 | **H3** | Fill the hub with characters. The settings house: Build Claude's settings house in the hub | Running |
@@ -34,7 +34,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **26** | Turn movement unlocks into items | Running |
 | **27** | Build harder Hookshot branches | Running. The bug with moving platforms first |
 | 7 | A new thread | 0 is done |
-| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
+| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The yacht's numbers are there (14); james should ride it before the dunes are shaped around it |
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
