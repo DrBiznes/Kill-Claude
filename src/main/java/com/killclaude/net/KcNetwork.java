@@ -26,6 +26,11 @@ public final class KcNetwork {
     /** OWNER: player-kit agent (movement upgrades). */
     public static volatile BiConsumer<MovePayload, ServerPlayer> onMove = (payload, player) -> {};
 
+    /** Wired by lobby.Lobby. */
+    public static volatile BiConsumer<LobbyActionPayload, ServerPlayer> onLobbyAction = (payload, player) -> {};
+    /** Wired by RunManager: a wool or a socket was clicked. */
+    public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
+
     // Client-side hooks. Assigned only from client entry code.
     /** OWNER: HUD agent (damage numbers, hit-stop). */
     public static volatile Consumer<HitFeedbackPayload> onHitFeedback = payload -> {};
@@ -35,6 +40,13 @@ public final class KcNetwork {
     public static volatile Consumer<MovesPayload> onMoves = payload -> {};
     /** OWNER: HUD agent (locator bar). */
     public static volatile Consumer<LocatorPayload> onLocator = payload -> {};
+    /** Wired by combat.spell.client.SpellFx. */
+    public static volatile Consumer<SpellFxPayload> onSpellFx = payload -> {};
+    /** Wired by lobby.client.LobbyClient. */
+    public static volatile Consumer<LobbyPayload> onLobby = payload -> {};
+
+    /** Wired by ClickClient. */
+    public static volatile Consumer<FireworkPayload> onFirework = payload -> {};
 
     /**
      * Sends a payload to one player, skipping connections that never negotiated our channels
@@ -57,9 +69,18 @@ public final class KcNetwork {
         registrar.playToServer(MovePayload.TYPE, MovePayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onMove.accept(payload, player);
         });
+        registrar.playToServer(LobbyActionPayload.TYPE, LobbyActionPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onLobbyAction.accept(payload, player);
+        });
+        registrar.playToClient(LobbyPayload.TYPE, LobbyPayload.CODEC, (payload, ctx) -> onLobby.accept(payload));
+        registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);
+        });
+        registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
+        registrar.playToClient(SpellFxPayload.TYPE, SpellFxPayload.CODEC, (payload, ctx) -> onSpellFx.accept(payload));
         registrar.playToClient(CooldownPayload.TYPE, CooldownPayload.CODEC, (payload, ctx) -> onCooldown.accept(payload));
     }
 }

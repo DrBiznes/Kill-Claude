@@ -71,6 +71,8 @@ public final class HookEntity extends Entity {
     private @Nullable Vec3 gripPoint;
     private @Nullable UUID body;
     private @Nullable LivingEntity victim;
+    /** The anchor block it holds. If that stops being one (a boss can put them out), the hook lets go. */
+    private @Nullable BlockPos anchor;
 
     public HookEntity(EntityType<? extends HookEntity> type, Level level) {
         super(type, level);
@@ -91,6 +93,12 @@ public final class HookEntity extends Entity {
         hook.setPos(eye.x, eye.y, eye.z);
         owner.level().addFreshEntity(hook);
         LIVE.put(owner.getUUID(), hook);
+    }
+
+    /** This player's hook has hold of that. */
+    public static boolean holds(ServerPlayer owner, Entity target) {
+        HookEntity hook = live(owner);
+        return hook != null && hook.victim == target && (hook.mode() == Mode.REEL_PLAYER || hook.mode() == Mode.PULL_TARGET);
     }
 
     public static @Nullable HookEntity live(ServerPlayer owner) {
@@ -219,6 +227,7 @@ public final class HookEntity extends Entity {
             setMode(Mode.RETURNING);
             return;
         }
+        if (anchor) this.anchor = pos.immutable();
         this.entityData.set(ANCHOR, anchor);
         // An anchor always holds, whatever it is mounted on; its grip is the middle of the face that was hit.
         this.gripPoint = anchor ? Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)) : at;
@@ -228,6 +237,17 @@ public final class HookEntity extends Entity {
     }
 
     private void biteEntity(ServerPlayer player, LivingEntity target) {
+        if (target instanceof HookTarget answers) {
+            HookTarget.Answer answer = answers.hooked(player, this.target != null);
+            if (answer == HookTarget.Answer.SLIP) {
+                KitFx.sound(player.serverLevel(), position(), SoundEvents.CHAIN_HIT, 0.8f, 1.6f);
+                setMode(Mode.RETURNING);
+                return;
+            }
+            this.victim = target;
+            attach(player.serverLevel(), player, answer == HookTarget.Answer.REEL ? Mode.REEL_PLAYER : Mode.PULL_TARGET);
+            return;
+        }
         this.victim = target;
         // Bitten first, so a kill leaves nothing to hold on to.
         Combat.api().damage(DamageEvent.of(player, target, ATTACK, DamageEvent.Kind.RANGED, HookMotion.HOOK_DAMAGE).direct(this).hitStop(0));
@@ -256,6 +276,9 @@ public final class HookEntity extends Entity {
 
     /** Where the thing it bit is now, or null if it is gone. */
     private @Nullable Vec3 grip(ServerLevel level) {
+        if (this.victim instanceof HookTarget target && !target.holdsHook()) return null;
+        if (this.anchor != null && !level.getBlockState(this.anchor).is(HookshotItem.ANCHORS)) return null;
+        if (this.victim instanceof HookTarget target) return this.victim.isAlive() ? target.hookPoint() : null;
         if (this.victim != null) return this.victim.isAlive() ? this.victim.getBoundingBox().getCenter() : null;
         if (this.gripPoint == null || (this.body != null && !SableBridge.exists(level, this.body))) return null;
         return this.body == null ? this.gripPoint : SableBridge.toWorld(level, this.gripPoint);
@@ -285,7 +308,9 @@ public final class HookEntity extends Entity {
         }
         setPos(grip.x, grip.y, grip.z);
         Vec3 wanted = to.scale(HookMotion.PULL_SPEED / distance);
-        if (this.victim != null) {
+        if (this.victim instanceof HookTarget) {
+            // Moves itself.
+        } else if (this.victim != null) {
             this.victim.setDeltaMovement(wanted.add(0, 0.08, 0));
             this.victim.hasImpulse = true;
             this.victim.hurtMarked = true;

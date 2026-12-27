@@ -55,9 +55,8 @@ Verified in its 1.21.1 source (commit e03c78c):
   call behind one bridge class (`combat/gun/ArtificeBridge`) so an API change touches few files. 1.2.0
   already shipped soft-breaking changes (`ValueModifier`, deprecated registries).
 - **Survival-world content.** Illificer gunmen replace patrol leaders, drowned pirates ambush treasure
-  chests, and drowned and skeletons can carry guns. That is Iron's Arms' survival content, and the
-  player's modpack config controls it. Isolation already strips outside gear at the Gate, which
-  includes guns crafted in survival and gun-attribute enchantments and armour.
+  chests, and drowned and skeletons can carry guns. That is Iron's Arms' survival content. Since the
+  total conversion (2026-12-27) there is no survival world for it to appear in.
 - **Its mixins touch the crosshair and attack input.** Our M1 input suppression and HUD were written
   without it. The first M1b task is to load it next to the M1 slice and check Blade, Repeater and HUD
   still behave.
@@ -76,6 +75,13 @@ Verified in its 1.21.1 source (commit e03c78c):
 4. **Damage leaks.** It uses its own damage types, and several AoE entities bypass its own
    `SpellDamageEvent`.
 5. **Untested on GeckoLib 4.9.** It is built against 4.7.5.
+
+**Checked again on 2026-12-27** (james asked, with changed behaviour and our own spells in mind). The answer stands.
+- It does run on 1.21.1 (latest `1.21.1-3.16.5`, 2026-12-19) next to Iron's Arms, which it shares a library with.
+- The game has no mana (james), and mana, spell levels and the spellbook slot are what its casting is built on.
+- Its licence lets our code depend on it but not reuse its art. Our own spells would need our own effects either way, so the
+  mod would save us little and add Curios, playeranimator and its survival content.
+- What james wants from it is the look: rune circles, layered lightning, beams. We drew our own ([../MAGIC.md](../MAGIC.md)).
 
 **Ideas we keep from it:**
 - Cast types: Instant, Wind-up, Channel.

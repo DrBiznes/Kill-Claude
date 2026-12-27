@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -49,12 +50,21 @@ public final class HookAim {
     public record Target(Kind kind, @Nullable LivingEntity entity, BlockPos pos, Direction face, Vec3 grip) {
         /** Where that is in the world now. */
         public Vec3 point(Level level) {
-            return entity != null ? entity.getBoundingBox().getCenter() : SableBridge.toWorld(level, grip);
+            return entity != null ? middle(entity) : SableBridge.toWorld(level, grip);
         }
     }
 
     public static boolean isLight(LivingEntity entity) {
+        if (entity instanceof HookTarget target) return target.comesToYou();
         return entity instanceof KcEnemy enemy && enemy.isLaunchable();
+    }
+
+    private static Vec3 middle(LivingEntity entity) {
+        return entity instanceof HookTarget target ? target.aimPoint() : entity.getBoundingBox().getCenter();
+    }
+
+    private static boolean hookable(Player player, Entity entity) {
+        return KitTargeting.isValidTarget(player, entity) && !(entity instanceof HookTarget target && !target.canHook(player));
     }
 
     /** @param anchors from {@link #anchorsNear}; the client keeps the list between ticks */
@@ -76,8 +86,8 @@ public final class HookAim {
             bestScore = angle;
         }
         for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HookMotion.RANGE),
-                e -> KitTargeting.isValidTarget(player, e))) {
-            Vec3 centre = enemy.getBoundingBox().getCenter();
+                e -> hookable(player, e))) {
+            Vec3 centre = middle(enemy);
             double angle = angle(eye, look, centre);
             if (angle >= bestScore || angle > cone(ENEMY_CONE, eye, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
             if (clip(player, eye, centre).getType() != HitResult.Type.MISS) continue;
@@ -158,7 +168,7 @@ public final class HookAim {
         Vec3 at = solid ? SableBridge.toWorld(level, hit.getLocation()) : end;
         if (enemies) {
             EntityHitResult entity = ProjectileUtil.getEntityHitResult(level, player, eye, at,
-                    new AABB(eye, at).inflate(1), e -> KitTargeting.isValidTarget(player, e), 0.3f);
+                    new AABB(eye, at).inflate(1), e -> hookable(player, e), 0.3f);
             if (entity != null && entity.getEntity() instanceof LivingEntity target) return enemy(target);
         }
         if (!solid) return null;

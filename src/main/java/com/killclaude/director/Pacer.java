@@ -7,7 +7,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -17,10 +20,21 @@ import net.minecraft.world.item.ItemStack;
  * of it. {@link Battle} reads {@link #intensity} to time its waves.
  */
 public final class Pacer {
-    private static final int HEAL_PITY = 14, AMMO_PITY = 9;
+    private static final int HEAL_PITY = 14, AMMO_PITY = 6;
+    /** With this many rounds, loaded and carried, a gun user is well stocked and sees no ammo drops. */
+    public static final int WELL_STOCKED = 96;
+    /** Enemy drops hold this many bullets. */
+    private static final int AMMO_DROP = 16;
+    /** A gun user this low is resupplied without a kill: a sealed room must never need bullets nobody has. */
+    public static final int NEARLY_OUT = 6;
+    private static final int RESUPPLY = 24, RESUPPLY_AFTER = 40, RESUPPLY_COOLDOWN = 300;
+    /** Kills feed the gun user nearest to running dry within this many blocks, whoever made the kill. */
+    private static final double SHARE_RANGE = 48;
 
     private final Map<UUID, Double> pressed = new HashMap<>();
+    private final Map<UUID, Integer> dryTicks = new HashMap<>();
     private final Random random;
+    private Collection<ServerPlayer> party = java.util.List.of();
     private int sinceHeal, sinceAmmo;
     private double intensity;
 
@@ -33,6 +47,7 @@ public final class Pacer {
     }
 
     public void tick(Collection<ServerPlayer> party) {
+        this.party = party;
         double max = 0, sum = 0;
         for (ServerPlayer player : party) {
             double now = pressed.merge(player.getUUID(), 0.0, (a, b) -> a * 0.992);
@@ -40,8 +55,27 @@ public final class Pacer {
             double felt = Math.min(1, now + low * 0.6);
             max = Math.max(max, felt);
             sum += felt;
+            resupply(player);
         }
         intensity = party.isEmpty() ? 0 : max * 0.7 + sum / party.size() * 0.3;
+    }
+
+    private void resupply(ServerPlayer player) {
+        if (player.isSpectator() || !player.isAlive() || !GunKit.hasGun(player) || GunKit.rounds(player) >= NEARLY_OUT) {
+            // A cooldown still running carries on; a wait that had started does not.
+            dryTicks.computeIfPresent(player.getUUID(), (id, t) -> t < 0 ? t + 1 : null);
+            return;
+        }
+        if (dryTicks.merge(player.getUUID(), 1, Integer::sum) < RESUPPLY_AFTER) return;
+        dryTicks.put(player.getUUID(), -RESUPPLY_COOLDOWN);
+        for (ItemStack bullets : GunKit.bullets(RESUPPLY)) drop(player, bullets);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 0.7f);
+        player.displayClientMessage(Component.translatable("killclaude.pacer.resupply"), true);
+    }
+
+    /** 0 stocked or no gun, 1 empty. */
+    public static double ammoNeed(ServerPlayer player) {
+        return GunKit.hasGun(player) ? Math.max(0, 1 - GunKit.rounds(player) / (double) WELL_STOCKED) : 0;
     }
 
     /** 0 calm, 1 about to go down. */
@@ -59,28 +93,28 @@ public final class Pacer {
             sinceHeal = 0;
             drop(killer, enemy, hurt > hungry ? LootRolls.Kind.HEALING : LootRolls.Kind.FOOD);
         }
-        int guns = 0, bullets = 0;
-        for (ItemStack stack : killer.getInventory().items) {
-            if (GunKit.isGun(stack) && !GunKit.isStarter(stack)) guns++;
-            for (ItemStack bullet : GunKit.bullets(1)) if (ItemStack.isSameItem(stack, bullet)) bullets += stack.getCount();
+        double need = ammoNeed(killer);
+        for (ServerPlayer mate : party) {
+            if (!mate.isSpectator() && mate.level() == killer.level() && mate.distanceToSqr(killer) < SHARE_RANGE * SHARE_RANGE) need = Math.max(need, ammoNeed(mate));
         }
-        if (guns > 0) {
-            double need = Math.max(0, 1 - bullets / 60.0);
-            if (random.nextDouble() < need * 0.3 || (sinceAmmo >= AMMO_PITY && need > 0.3)) {
-                sinceAmmo = 0;
-                drop(killer, enemy, LootRolls.Kind.AMMO);
-            }
+        if (random.nextDouble() < need * 0.5 || (sinceAmmo >= AMMO_PITY && need > 0.3)) {
+            sinceAmmo = 0;
+            drop(killer, enemy, LootRolls.Kind.AMMO);
         }
     }
 
     private void drop(ServerPlayer killer, Entity enemy, LootRolls.Kind kind) {
         ItemStack stack = LootRolls.one(killer, kind, 1, random.nextLong());
         if (stack.isEmpty()) return;
-        if (kind == LootRolls.Kind.AMMO) stack.setCount(Math.min(stack.getCount(), 16));
+        if (kind == LootRolls.Kind.AMMO) stack.setCount(Math.min(stack.getCount(), AMMO_DROP));
         if (kind == LootRolls.Kind.FOOD) stack.setCount(1);
-        ItemEntity item = new ItemEntity(enemy.level(), enemy.getX(), enemy.getY() + 0.4, enemy.getZ(), stack);
+        drop(enemy, stack);
+    }
+
+    private static void drop(Entity at, ItemStack stack) {
+        ItemEntity item = new ItemEntity(at.level(), at.getX(), at.getY() + 0.4, at.getZ(), stack);
         item.addTag(Site.RUN_TAG);
         item.setGlowingTag(true);
-        enemy.level().addFreshEntity(item);
+        at.level().addFreshEntity(item);
     }
 }

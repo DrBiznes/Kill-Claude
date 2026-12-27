@@ -1,0 +1,80 @@
+package com.killclaude.client.menu;
+
+import com.killclaude.KillClaude;
+import com.killclaude.world.Home;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Swaps Minecraft's menus for ours and opens the game's one world ({@link Home}). */
+public final class Menus {
+    private Menus() {}
+
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(Menus::onOpening);
+    }
+
+    /** Exact classes only: ours extend them, so that whatever looks for a title or pause screen still finds one. */
+    private static void onOpening(ScreenEvent.Opening event) {
+        Screen next = event.getNewScreen();
+        if (next == null) return;
+        if (next.getClass() == TitleScreen.class) {
+            event.setNewScreen(new MainMenuScreen());
+        } else if (next.getClass() == PauseScreen.class && ((PauseScreen) next).showsPauseMenu()) {
+            event.setNewScreen(new KcPauseScreen());
+        } else if (next.getClass() == JoinMultiplayerScreen.class) {
+            // Vanilla goes to the server list after leaving a friend's game. We have none.
+            event.setNewScreen(new MainMenuScreen());
+        }
+    }
+
+    /** Opens the save through this door, making it the first time. */
+    static void play(Home.Door door) {
+        Minecraft mc = Minecraft.getInstance();
+        Home.setDoor(door);
+        if (mc.getLevelSource().levelExists(Home.SAVE_ID)) {
+            mc.createWorldOpenFlows().openWorld(Home.SAVE_ID, () -> mc.setScreen(new MainMenuScreen()));
+            return;
+        }
+        KillClaude.LOGGER.info("Creating the game's world '{}'", Home.SAVE_ID);
+        GameRules rules = new GameRules();
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        rules.getRule(GameRules.RULE_KEEPINVENTORY).set(true, null);
+        rules.getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, null);
+        LevelSettings settings = new LevelSettings("Kill Claude", GameType.ADVENTURE, false, Difficulty.NORMAL, false, rules,
+                WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(Home.SAVE_ID, settings, new WorldOptions(0L, false, false),
+                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(Home.PRESET).value().createWorldDimensions(),
+                mc.screen);
+    }
+
+    /** {@link Home#claudeSaved} without a world open. */
+    static boolean claudeSaved() {
+        Path file = Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve("data").resolve(Home.DATA_NAME + ".dat");
+        if (!Files.exists(file)) return false;
+        try {
+            return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompound("data").getBoolean(Home.CLAUDE_SAVED);
+        } catch (IOException e) {
+            KillClaude.LOGGER.warn("Could not read {}", file, e);
+            return false;
+        }
+    }
+}

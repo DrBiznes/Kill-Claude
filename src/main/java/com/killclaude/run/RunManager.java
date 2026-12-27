@@ -12,6 +12,7 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -54,14 +55,18 @@ public final class RunManager {
     /** Levels checked against their code since the server started. */
     private static final Set<String> STANDING = new HashSet<>();
     private static @Nullable String lastMap;
+    private static @Nullable String lastBoss;
     private static long lastSeed;
 
     /** Waiting for levels to be sculpted and stamped. */
     private static final class Preparing {
         final String map;
         final long seed;
-        final StartingSet set;
+        /** One set for everybody (dev checks), or null for each player's own. */
+        final @Nullable StartingSet set;
         Run.Trial trial = Run.Trial.NONE;
+        /** The branch whose boss to go straight to, or null for a normal run. */
+        final @Nullable String boss;
         final List<UUID> players = new ArrayList<>();
         final Map<String, String> dealt = new LinkedHashMap<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
@@ -70,10 +75,11 @@ public final class RunManager {
         @Nullable Deque<SiteStamper> stampers;
         int count;
 
-        Preparing(String map, long seed, StartingSet set) {
+        Preparing(String map, long seed, @Nullable StartingSet set, @Nullable String boss) {
             this.map = map;
             this.seed = seed;
             this.set = set;
+            this.boss = boss;
         }
     }
 
@@ -89,6 +95,7 @@ public final class RunManager {
         // Before anything that treats a cancelled death as survival.
         bus.addListener(EventPriority.HIGH, RunManager::onDeath);
         bus.addListener(RunManager::onUse);
+        com.killclaude.net.KcNetwork.onClick = RunManager::onClick;
         bus.addListener(RunManager::onJoinLevel);
         // Before the stash restore, which moves the player out.
         bus.addListener(EventPriority.HIGH, (PlayerEvent.PlayerLoggedOutEvent event) -> {
@@ -117,6 +124,10 @@ public final class RunManager {
         return lastSeed;
     }
 
+    public static @Nullable String lastBoss() {
+        return lastBoss;
+    }
+
     public static @Nullable String lastMap() {
         return lastMap;
     }
@@ -126,9 +137,15 @@ public final class RunManager {
      *
      * @param map  null for one that is not the last one played
      * @param seed null for a new one
+     * @param set  null for each player's own ({@link Loadouts})
      * @return a problem to show, or null if it is on its way
      */
-    public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, StartingSet set) {
+    public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set) {
+        return start(server, players, map, seed, set, null);
+    }
+
+    /** @param boss a branch whose boss to go straight to, for practice, or null */
+    public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set, @Nullable String boss) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null) return Component.translatable("killclaude.arena.error.no_dimension");
@@ -141,7 +158,7 @@ public final class RunManager {
             if (maps.size() > 1) maps.remove(lastMap);
             useMap = maps.get(new Random(useSeed).nextInt(maps.size()));
         }
-        Preparing p = new Preparing(useMap, useSeed, set);
+        Preparing p = new Preparing(useMap, useSeed, set, boss);
         for (ServerPlayer player : players) {
             p.players.add(player.getUUID());
             p.bar.addPlayer(player);
@@ -150,11 +167,19 @@ public final class RunManager {
         preparing = p;
         lastMap = useMap;
         lastSeed = useSeed;
+        lastBoss = boss;
         return null;
     }
 
+    /** A click on a {@link com.killclaude.rooms.block.ClickBlock}. */
+    private static void onClick(com.killclaude.net.ClickPayload payload, ServerPlayer player) {
+        if (current == null || player.level().dimension() != KcIds.RUN || player.isSpectator() || !player.canInteractWithBlock(payload.pos(), 1)) return;
+        LiveSite site = current.siteOf(player);
+        if (site != null) site.use(player, payload.pos());
+    }
+
     /** A run on a map with some of it already done, for playtests. */
-    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, StartingSet set, Run.Trial trial) {
+    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, @Nullable StartingSet set, Run.Trial trial) {
         Component problem = start(server, players, map, null, set);
         if (problem == null && preparing != null) preparing.trial = trial;
         return problem;
@@ -190,6 +215,7 @@ public final class RunManager {
         if (p.sites.size() == 1) {
             // The hub says which slots there are; now the wings behind them are known.
             p.dealt.putAll(Wings.deal(sites.get(p.map).slots, p.seed));
+            if (p.boss != null && !p.dealt.containsValue(p.boss)) p.dealt.put(p.dealt.keySet().iterator().next(), p.boss);
             boolean more = false;
             for (String wing : p.dealt.values()) {
                 if (Wings.get(wing).building()) continue;
@@ -222,10 +248,11 @@ public final class RunManager {
         int joined = 0;
         for (UUID id : p.players) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player != null && run.join(player, p.set.startingItems())) joined++;
+            if (player != null && run.join(player, (p.set != null ? p.set : Loadouts.get(player)).startingItems())) joined++;
         }
         KillClaude.LOGGER.info("[run] started on {} seed {} with {} players; wings {}", p.map, p.seed, joined, p.dealt);
         if (joined == 0) close(server);
+        else if (p.boss != null) run.practise(p.boss);
         else run.trial(p.trial);
     }
 

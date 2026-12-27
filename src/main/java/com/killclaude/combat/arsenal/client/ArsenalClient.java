@@ -26,6 +26,7 @@ public final class ArsenalClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(ArsenalClient::registerRenderers);
         modBus.addListener(ArsenalClient::setup);
+        com.killclaude.combat.spell.client.SpellFx.init();
         modBus.addListener(BladeHandClient::register);
         NeoForge.EVENT_BUS.addListener((InputEvent.InteractionKeyMappingTriggered e) -> ActionInputClient.onInteractionKey(e));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ActionInputClient.postTick());
@@ -45,7 +46,7 @@ public final class ArsenalClient {
         event.registerEntityRenderer(ThrownModule.GRENADE_ENTITY.get(), ThrownItemRenderer::new);
         // The companion wolf is a vanilla wolf to look at (teal collar from CompanionWolf).
         event.registerEntityRenderer(com.killclaude.combat.summon.SummonModule.COMPANION_WOLF.get(), WolfRenderer::new);
-        // Spell bolts are particle trails only.
+        // Spell bolts have no renderer: combat.spell.client draws them with the other effects.
         event.registerEntityRenderer(SpellModule.BOLT_ENTITY.get(), NoopRenderer::new);
     }
 }

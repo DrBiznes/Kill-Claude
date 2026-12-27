@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,7 +22,7 @@ public final class GunKit {
         return stack(id, 1);
     }
 
-    /** A gun that never uses ammo (class starting weapon, COMBAT §2.1). */
+    /** A set's starting gun (COMBAT §2.1). It uses ammo like any other; the shrine just won't take it. */
     public static ItemStack starterGun(ResourceLocation id) {
         ItemStack stack = gun(id);
         if (!stack.isEmpty()) stack.set(GunModule.STARTER.get(), Unit.INSTANCE);
@@ -34,6 +35,25 @@ public final class GunKit {
 
     public static boolean isGun(ItemStack stack) {
         return !stack.isEmpty() && ArtificeBridge.isGun(stack);
+    }
+
+    public static boolean isBullet(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(item(GunTuning.BULLET));
+    }
+
+    /** Every round this player could still fire: bullets carried, and what is loaded in each gun. */
+    public static int rounds(Player player) {
+        int rounds = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (isBullet(stack)) rounds += stack.getCount();
+            else if (isGun(stack)) rounds += Math.max(0, ArtificeBridge.magazineCount(stack));
+        }
+        return rounds;
+    }
+
+    public static boolean hasGun(Player player) {
+        return player.getInventory().contains(GunKit::isGun);
     }
 
     /** Rounds a full magazine holds; 0 for anything that isn't a gun. */

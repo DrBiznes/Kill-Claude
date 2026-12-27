@@ -27,7 +27,6 @@ final class TelegraphRenderer {
     private static final double MAX_DISTANCE = 96;
     private static final float FLASH_TICKS = 5f;
 
-    private static final float LINE_HALF_WIDTH = 0.25f;
     private static final float LINE_EDGE = 0.08f;
 
     private static final float RING_INNER = 1.0f;
@@ -67,7 +66,9 @@ final class TelegraphRenderer {
             boolean flash = isFlashing(enemy, partial);
 
             if (shape == KcEnemyEntity.TelegraphShape.LINE) {
-                drawLine(buffer, pose, x, y, z, enemy.aimYaw(), enemy.telegraphLength(), progress, flash);
+                drawLine(buffer, pose, x, y, z, enemy.aimYaw(), enemy.telegraphLength(), enemy.telegraphHalfWidth(), progress, flash);
+            } else if (shape == KcEnemyEntity.TelegraphShape.FAN) {
+                drawFan(buffer, pose, x, y, z, enemy.aimYaw(), enemy.telegraphLength(), enemy.telegraphHalfWidth(), progress, flash);
             } else {
                 drawRing(buffer, pose, x, y, z, progress, flash);
             }
@@ -87,14 +88,23 @@ final class TelegraphRenderer {
     }
 
     private static void drawLine(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
-                                 float yaw, float length, float progress, boolean flash) {
+                                 float yaw, float length, float half, float progress, boolean flash) {
         float rad = yaw * Mth.DEG_TO_RAD;
         float dx = -Mth.sin(rad);
         float dz = Mth.cos(rad);
-        strip(buffer, pose, x, y + 0.020f, z, dx, dz, -LINE_EDGE, length + LINE_EDGE, LINE_HALF_WIDTH + LINE_EDGE, 12, 12, 20, 125);
-        strip(buffer, pose, x, y + 0.025f, z, dx, dz, 0f, length, LINE_HALF_WIDTH, 255, 255, 255, 60);
-        strip(buffer, pose, x, y + 0.030f, z, dx, dz, 0f, length * progress, LINE_HALF_WIDTH, 255, 255, 255, 175);
-        if (flash) strip(buffer, pose, x, y + 0.035f, z, dx, dz, 0f, length, LINE_HALF_WIDTH, 255, 255, 255, 255);
+        strip(buffer, pose, x, y + 0.020f, z, dx, dz, -LINE_EDGE, length + LINE_EDGE, half + LINE_EDGE, 12, 12, 20, 125);
+        strip(buffer, pose, x, y + 0.025f, z, dx, dz, 0f, length, half, 255, 255, 255, 60);
+        strip(buffer, pose, x, y + 0.030f, z, dx, dz, 0f, length * progress, half, 255, 255, 255, 175);
+        if (flash) strip(buffer, pose, x, y + 0.035f, z, dx, dz, 0f, length, half, 255, 255, 255, 255);
+    }
+
+    private static void drawFan(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
+                                float yaw, float length, float halfAngle, float progress, boolean flash) {
+        float middle = (yaw + 90) * Mth.DEG_TO_RAD, half = halfAngle * Mth.DEG_TO_RAD;
+        arc(buffer, pose, x, y + 0.020f, z, middle - half, middle + half, 0, length + RING_EDGE, 12, 12, 20, 125);
+        arc(buffer, pose, x, y + 0.025f, z, middle - half, middle + half, 0, length, 255, 255, 255, 60);
+        arc(buffer, pose, x, y + 0.030f, z, middle - half, middle + half, 0, length * progress, 255, 255, 255, 175);
+        if (flash) arc(buffer, pose, x, y + 0.035f, z, middle - half, middle + half, 0, length, 255, 255, 255, 255);
     }
 
     /** A flat strip along (dx, dz) from distance s0 to s1, {@code half} wide on each side. */
@@ -124,13 +134,18 @@ final class TelegraphRenderer {
 
     private static void annulus(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float r0, float r1,
                                 int r, int g, int b, int a) {
+        arc(buffer, pose, x, y, z, 0, Mth.TWO_PI, r0, r1, r, g, b, a);
+    }
+
+    private static void arc(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float from, float to, float r0, float r1,
+                            int r, int g, int b, int a) {
         if (r1 <= r0) return;
-        float step = Mth.TWO_PI / RING_SEGMENTS;
-        float c0 = 1f;
-        float s0 = 0f;
+        float step = (to - from) / RING_SEGMENTS;
+        float c0 = Mth.cos(from);
+        float s0 = Mth.sin(from);
         for (int i = 1; i <= RING_SEGMENTS; i++) {
-            float c1 = Mth.cos(step * i);
-            float s1 = Mth.sin(step * i);
+            float c1 = Mth.cos(from + step * i);
+            float s1 = Mth.sin(from + step * i);
             KcRenderTypes.quad(buffer, pose,
                     x + c0 * r0, y, z + s0 * r0,
                     x + c0 * r1, y, z + s0 * r1,

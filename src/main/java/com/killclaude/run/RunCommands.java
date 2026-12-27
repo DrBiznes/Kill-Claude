@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -20,9 +21,6 @@ import org.jetbrains.annotations.Nullable;
 final class RunCommands {
     private RunCommands() {}
 
-    /** The set the next run starts with; the console's set buttons change it. */
-    private static StartingSet set = StartingSet.BLADE;
-
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
         for (String map : Stream.concat(Levels.MAPS.stream(), Levels.DRAFTS.stream()).toList()) {
@@ -39,16 +37,19 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
         for (StartingSet s : StartingSet.values()) {
             sets.then(Commands.literal(s.id()).executes(ctx -> {
-                set = s;
+                Loadouts.choose(ctx.getSource().getPlayerOrException(), s);
                 ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.set", s.displayName()), true);
                 return 1;
             }));
         }
+        LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
+        for (String wing : List.of("line_of_sight", "containment")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "plateau", null, wing)));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)
                 .then(sets)
-                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed())))
+                .then(bosses)
+                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     for (Move move : Move.values()) MoveServer.grant(player, move);
@@ -64,15 +65,19 @@ final class RunCommands {
     private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.startTrial(source.getServer(), players, map, set, trial);
+        Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
     }
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {
+        return start(ctx, map, seed, null);
+    }
+
+    private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed, @Nullable String boss) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.start(source.getServer(), players, map, seed, set);
+        Component problem = RunManager.start(source.getServer(), players, map, seed, null, boss);
         if (problem != null) {
             source.sendFailure(problem);
             return 0;

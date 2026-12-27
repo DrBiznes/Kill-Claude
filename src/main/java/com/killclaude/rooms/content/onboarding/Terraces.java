@@ -14,6 +14,7 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Garden;
+import com.killclaude.rooms.style.Monument;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -93,7 +94,7 @@ public final class Terraces {
             chest(16, Reach.HIDDEN, 86, DOORSTEP - 6, 122, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final Set<String> BUILT = Set.of("entry");
+    private static final Set<String> BUILT = Set.of("entry", "combat_shrine", "mountain_shrine");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -110,8 +111,10 @@ public final class Terraces {
         stacks(s);
         grotto(s);
         lake(site, s);
+        Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
+        finds(site, s);
         BranchFronts.build(site, s);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Plot entry = plot("entry");
@@ -123,6 +126,16 @@ public final class Terraces {
         cameras(site);
         BranchFronts.cameras(site);
         return site;
+    }
+
+    /** Chests and shrines (docs/LOOT.md): a run fills some of the chest spots, and always both shrines. */
+    private static void finds(Site site, Sculpt s) {
+        for (Plot p : PLOTS) {
+            if (p.kind() == Kind.CHEST) Finds.chest(site, s, p.id(), p.x(), p.z(), p.y() + 1, p.faces(), Site.Reach.valueOf(p.reach().name()));
+        }
+        Plot fight = plot("combat_shrine"), mountain = plot("mountain_shrine");
+        Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces());
+        Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces());
     }
 
     // ---- Topography ----------------------------------------------------------------------------
@@ -480,6 +493,6 @@ public final class Terraces {
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)
                 .camera("east", 40, 62, 10, 106, 78, -40).camera("harbour", -34, 66, 104, -78, 48, 74).camera("lookout", -36, 41, 112, -58, 46, 122).camera("greenhouse", 34, 56, 60, 90, 50, 74)
-                .camera("spill", -112, 40, 146, -80, 34, 108).camera("island", -190, 70, 190, 0, 60, -20);
+                .camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
     }
 }

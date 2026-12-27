@@ -4,7 +4,12 @@
   "package": "com.killclaude.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "DisplayAccess",
     "OpenModifierMenuMixin"
+  ],
+  "client": [
+    "client.ChatComponentMixin",
+    "client.WindowTitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

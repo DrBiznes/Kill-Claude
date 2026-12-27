@@ -5,7 +5,6 @@ import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunBuilds.Tier;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.director.LootRolls;
@@ -25,17 +24,17 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Every weapon, gun build and spell item that can drop, and how one is rolled (arsenal §12). An item's
+ * The pool: every weapon, gun and spell item that can drop, and how one is rolled (arsenal §12). An item's
  * loot tier is its own rarity, so the colour of its name always tells the truth. A roll picks the
- * rarity first (by loot tier), then the kind, then the item, so 40 guns don't crowd out 5 wands.
+ * rarity first (by loot tier), then the kind, then the item, so a long list of one kind doesn't crowd out another.
  */
 public final class WeaponLoot {
     private WeaponLoot() {}
 
     /** What an entry is, and how often that kind is rolled relative to the others. */
     public enum Kind {
-        GUN(50, true, true), MELEE_THROWN(12, true, true), WAND(20, true, true), SUMMON(8, true, true),
-        BOOK(10, false, true), SCROLL(60, false, false), GRENADE(40, false, false);
+        GUN(45, true, true), MELEE_THROWN(12, true, true), WAND(30, true, true), SUMMON(8, true, true),
+        BOOK(13, false, true), SCROLL(60, false, false), GRENADE(40, false, false);
 
         final double weight;
         /** Something you fight with all the time, as opposed to one you use up or save. */
@@ -61,7 +60,7 @@ public final class WeaponLoot {
     public static synchronized List<Entry> all() {
         if (entries != null) return entries;
         List<Entry> out = new ArrayList<>();
-        for (GunBuild build : GunBuilds.all()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), () -> GunBuilds.create(build)));
+        for (GunBuild build : GunBuilds.pool()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), () -> GunBuilds.create(build)));
 
         add(out, Kind.MELEE_THROWN, () -> new ItemStack(KitRegistry.BLADE.get()));
         add(out, Kind.MELEE_THROWN, () -> new ItemStack(ThrownModule.CHAKRAM.get()));
@@ -69,23 +68,17 @@ public final class WeaponLoot {
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.SPARK_WAND.get()));
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.ECHO_WAND.get()));
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.STATIC_WAND.get()));
 
-        add(out, Kind.SUMMON, () -> new ItemStack(SummonModule.TAGGING_WHIP.get()));
-        add(out, Kind.SUMMON, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
+        // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON), and the Rate Limiter grenade.
 
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FORK_BOMB.get()));
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FIREWALL.get()));
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_COLD_STORAGE.get()));
+        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
+        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
 
         add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_PULSE.get(), 3));
         add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 1));
         add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_BLINK.get(), 3));
-        add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_SNAPSHOT.get(), 2));
 
         add(out, Kind.GRENADE, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 4));
-        add(out, Kind.GRENADE, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));
         entries = List.copyOf(out);
         return entries;
     }
@@ -155,9 +148,12 @@ public final class WeaponLoot {
             }
         }
         boolean books = player == null || weapons > LootTuning.FEW_WEAPONS;
-        // A tier with nothing to offer (every wand owned, no Legendary scrolls) falls to the one below.
-        for (int t = rolled.ordinal(); t >= 0; t--) {
-            Tier tier = Tier.values()[t];
+        // A tier with nothing left to offer passes to the one above, then to the ones below: a small pool should never punish a roll.
+        Tier[] tiers = Tier.values();
+        List<Tier> order = new ArrayList<>();
+        for (int t = rolled.ordinal(); t < tiers.length; t++) order.add(tiers[t]);
+        for (int t = rolled.ordinal() - 1; t >= 0; t--) order.add(tiers[t]);
+        for (Tier tier : order) {
             Entry entry = draw(random, e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK)
                     && (!e.kind().unique || !carried.contains(e.id())));
             if (entry != null) return entry;
@@ -223,9 +219,13 @@ public final class WeaponLoot {
         }
         String old = GunBuilds.buildId(offered);
         List<GunBuild> pool = new ArrayList<>();
-        for (GunBuild build : GunBuilds.all()) {
-            if (build.tier() == tier && !build.id().equals(old)) pool.add(build);
+        // The only gun of its tier goes one up instead.
+        for (int t = tier.ordinal(); t < tiers.length && pool.isEmpty(); t++) {
+            for (GunBuild build : GunBuilds.pool()) {
+                if (build.tier() == tiers[t] && !build.id().equals(old)) pool.add(build);
+            }
         }
+        if (pool.isEmpty()) pool.addAll(GunBuilds.pool());
         return pool.get(random.nextInt(pool.size()));
     }
 }

@@ -204,21 +204,17 @@ public final class LootRolls {
 
     /** What already exists, at equal chances, until the items and weapons modules register the real tables. */
     public static void registerFallbacks() {
-        for (GunBuilds.GunBuild build : GunBuilds.all()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
+        for (GunBuilds.GunBuild build : GunBuilds.pool()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
         fallback("chakram", Kind.WEAPON, 1.0, () -> new ItemStack(ThrownModule.CHAKRAM.get()));
         fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        fallback("echo_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.ECHO_WAND.get()));
-        fallback("static_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.STATIC_WAND.get()));
-        fallback("book_cold", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_COLD_STORAGE.get()));
-        fallback("book_fork", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FORK_BOMB.get()));
-        fallback("book_fire", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FIREWALL.get()));
+        fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
+        fallback("book_attention", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
         fallback("whistle", Kind.WEAPON, 1.0, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
         fallback("interrupt", Kind.CONSUMABLE, 2.0, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 2));
         fallback("pulse", Kind.CONSUMABLE, 1.0, () -> new ItemStack(SpellModule.SCROLL_OF_PULSE.get(), 2));
         fallback("blink", Kind.CONSUMABLE, 1.0, () -> new ItemStack(SpellModule.SCROLL_OF_BLINK.get(), 2));
-        fallback("snapshot", Kind.CONSUMABLE, 1.0, () -> new ItemStack(SpellModule.SCROLL_OF_SNAPSHOT.get(), 1));
         fallback("hard_reset", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 3));
         fallback("rate_limiter", Kind.CONSUMABLE, 1.0, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));
         // Vanilla stand-ins: armour is damage reduction in a zone, golden apples are absorption.

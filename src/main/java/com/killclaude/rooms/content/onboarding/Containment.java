@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Containment, the combat wing (FIRST_PLAYABLE §3): a pit of Tokens, a pillar hall with a Spinner in the
- * middle, two floors with Cursors on the upper one, then the test chamber. It winds up and back until
+ * middle, two floors with Cursors on the upper one, then the Hall Monitor in the test chamber. It winds up and back until
  * the chamber stands over the lobby you came in by. It looks like a walled playground (STORY §5e): the lesson was sharing it.
  */
 public final class Containment {
@@ -214,11 +214,8 @@ public final class Containment {
         s.fill(Sdf.cylinder(10.5, -21.5, 10, 12, 12).cut(Sdf.cylinder(10.5, -21.5, 9, 12, 12)), Mix.of(Blocks.BIRCH_PLANKS));
         s.fill(Sdf.cylinder(10.5, -21.5, 3, 12, 12), Mix.of(Blocks.YELLOW_TERRACOTTA));
         s.fill(Sdf.cylinder(10.5, -21.5, 2, 12, 12), Mix.of(Blocks.SMOOTH_SANDSTONE));
-        for (int i = 0; i < POSTS.size(); i++) Props.toyPost(s, POSTS.get(i).getX(), 13, POSTS.get(i).getZ(), 7, i);
         s.fill(Sdf.torus(10.5, 28, -21.5, 9, 1), (x, y, z, seed, depth) -> Math.floorMod(x + z, 3) == 0 ? Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState() : s.look.light);
         for (int[] c : new int[][] {{19, -22}, {1, -22}, {10, -13}, {10, -31}}) for (int y = 29; s.v.isAir(c[0], y, c[1]) && y < 40; y++) s.set(c[0], y, c[1], Blocks.CHAIN);
-        List<Site.Spawn> spawns = List.of(ground(10, 13, -36), ground(10, 13, -7), ground(-2, 13, -30), ground(-3, 13, -10), ground(22, 13, -31), ground(22, 13, -12), ground(10, 13, -22), air(10, 22, -34), air(10, 22, -9),
-                air(0, 21, -22), turret(10, 13, -29), turret(10, 13, -15));
-        site.fights.add(new Site.Fight("chamber", box(-7, 13, -39, 27, 20, -5), Halls.ids("chamber_in"), Halls.ids("chamber_out"), spawns, 24, 3, true, null, null));
+        HallMonitorArena.build(site, s);
     }
 }

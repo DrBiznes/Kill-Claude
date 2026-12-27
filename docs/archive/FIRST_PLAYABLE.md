@@ -1,9 +1,13 @@
 # First Playable: Layer 1 (v0.2)
 
+> **History.** The build spec for the version james played in playtest one (2026-12-27): two maps, the Plateau and
+> the Campus, and six wings. Both maps are being replaced by one. The current brief for layer 1 is
+> [../layers/onboarding/README.md](../layers/onboarding/README.md). Code comments that say "FIRST_PLAYABLE §n" mean this file.
+
 Written 2026-12-25 from the user's ask: a basic single-layer version of the game to run through a
 few times, levels first, with variations, plus items and weapons. This is the build spec for
-**M2b** (TECH §9). Level rules are in [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §2, the building
-method in [ROOM_KIT.md](ROOM_KIT.md). Names and numbers are first guesses.
+**M2b** (TECH §9). Level rules are in [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §2, the building
+method in [ROOM_KIT.md](../ROOM_KIT.md). Names and numbers are first guesses.
 
 > **Status 2026-12-25: built and robot-tested, not yet played by a person.** Both maps, all six
 > wings, the run loop and the exam exist. Start one from the white **Play a run** console in the
@@ -101,8 +105,8 @@ Each part has a fallback, so nothing waits for anything else.
 | Work | Needed for the first playable | Until it lands |
 |---|---|---|
 | **Levels** | Everything in §2–§4, the run loop, Pacer v0 (waves, need-based health and ammo), `PlayerPush` | — |
-| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency. **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)) | Chests give weapons, spells, vanilla food and ammo, which exist |
-| **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus. **Built 2026-12-25** ([m1b/arsenal.md](m1b/arsenal.md) §12) | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
+| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency. **Built 2026-12-25, awaiting playtest** ([m2b/items.md](../m2b/items.md)) | Chests give weapons, spells, vanilla food and ammo, which exist |
+| **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus. **Built 2026-12-25** ([m1b/arsenal.md](../m1b/arsenal.md) §12) | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
 | **Enemies** | Elite versions without a new model | Plain enemies with more HP |
 
 **Where they meet.** These are the only shared points, so the work can go on side by side:
@@ -151,7 +155,7 @@ Design calls made while building. All are easy to change.
 | The Greenhouse is flooded and drained | Three valves, each raises the water | Draining can strand a player |
 | Host Tower lifts | They take you there at once, like the wing lifts | A moving lift through a 90-block tower was not worth the wait |
 | Campus: 10 points of interest | 12, about 60% live per run | |
-| Line of Sight ends in a room whose floor falls away | You fight three waves on that floor first. Then it goes, ring by ring from the outside, and you leave by the ceiling anchors. Falling puts you back on the entrance ledge | The floor has to matter before it is worth losing. The Hookshot stays with you for the rest of the run |
+| Line of Sight ends in a room whose floor falls away | A boss, **the Stargazer** ([BOSSES.md](BOSSES.md) §3): hook it down three times, and a ring of floor goes each round. You leave by the ceiling anchors. Falling puts you back on the entrance ledge | james asked for the Hookshot to run through the whole fight (2026-12-27). The Hookshot stays with you for the rest of the run |
 | Shop | A place for it, no shop | M3 |
 | Shrine | The Reroll Shrine block, priced in Tokens | Built by the weapons work |
 
@@ -173,4 +177,5 @@ wing do not have alternates yet.
 4. The Campus: is crossing it fun or a walk? Do the zip lines and launch pads land you well?
 5. Line of Sight: is going from anchor to anchor fun, or is letting go and firing again too fast?
 6. Fights: too few, too many, or too long? Token, Cursor and Spinner carry the whole layer.
-7. Frame rate on the Campus with your usual shaders and view distance.
+7. The Stargazer: do you work out where to hook it by yourself, and is round 3 (from the air) exciting or annoying?
+8. Frame rate on the Campus with your usual shaders and view distance.

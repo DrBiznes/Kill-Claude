@@ -31,9 +31,9 @@ different game, and take inspiration from classic and modern **Complete the Monu
 
 | CTM convention | Kill Claude version | Doc |
 |---|---|---|
-| Victory Monument with wool slots | **The Monument.** Each layer's central hall has one. Wools come from the ends of wings, and two wake the Guardian. The Lobby monument has a slot per wing type. The fake-out adds more slots (updated 2026-11-30) | GAME_DESIGN §2.3a |
+| Victory Monument with wool slots | **The Monument.** Each main area has one. Wools come from the ends of branches; with two in, the party can start the finale. The hub's has a slot per branch. The fake-out adds more slots | GAME_DESIGN §2.3a |
 | Optional objectives and gems | **Bonus objectives:** 1–2 hidden per layer. They never gate the win; they unlock challenges and Logbook entries | ROOMS §7 |
-| Big branching areas | **A centre and wings:** every layer has a massive centre with wings branching off it, each ending in a wool. Since 2026-12-25 some layers are open fields whose branches are large buildings and cave mouths | ROOMS §2 |
+| Big branching areas | **A main area and branches:** every layer has a large main area with branches off it, each ending in a boss and a wool | ROOMS §2 |
 | Spawner-heavy halls | **Spawner Hall:** a combat variant whose enemies come from breakable spawner constructs until you destroy them, instead of from waves | ROOMS §6 |
 | Hidden loot chests | Vanilla chests tucked into normal rooms, not only Treasure rooms | ROOMS §6 |
 | Signs for hints and jokes; modern written-book lore | Claude's signs and books: authored text Claude can rephrase, plus Claude's "rules" sign at the Gate | GAME_DESIGN §2.2, AI doc |
@@ -44,8 +44,8 @@ different game, and take inspiration from classic and modern **Complete the Monu
 ## 3. What we don't take
 
 - **Racing between players.** We're co-op, and loot is per-player.
-- **Endless open worlds.** Open layers (2026-12-25) are one authored field about 256 blocks across that
-  you can see from end to end. Everything is still hand-designed; runs shuffle what is open.
+- **Endless open worlds.** A main area is one authored place
+  you can cross on foot. Everything is still hand-designed; runs shuffle what is open.
 - **Unfair one-shot traps.** Rule 1 of combat (telegraphs) applies to traps too.
 
 ## Sources
