@@ -240,6 +240,13 @@ public final class LiveSite {
         return loot;
     }
 
+    /** For the self-test's log. */
+    public String describeFights() {
+        StringBuilder out = new StringBuilder();
+        battles.forEach((id, battle) -> out.append('[').append(id).append(": ").append(battle.describe()).append(']'));
+        return out.toString();
+    }
+
     public boolean isCleared(String fight) {
         return cleared.contains(fight);
     }

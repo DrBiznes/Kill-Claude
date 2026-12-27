@@ -1168,7 +1168,7 @@ public final class RunSelfTest {
         int start = ticks;
         int[] seen = {0};
         while (!on(done::getAsBoolean)) {
-            if (ticks - start > 3000) throw new Failed(what + " never ends; alive: " + on(() -> describe(site)));
+            if (ticks - start > 3000) throw new Failed(what + " never ends; alive: " + on(() -> describe(site) + " fights " + site.describeFights() + ", player at " + me().position().subtract(site.site.world(Vec3.ZERO))));
             act(() -> {
                 for (Entity e : List.copyOf(enemies(site.level))) {
                     if (e.tickCount < 40) continue;
