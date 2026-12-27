@@ -33,7 +33,7 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Fill the flower's crown with water and swim up to its bloom | It takes more valves, and roots hold them shut |
-| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It stops announcing its attacks. The last hit opens it and the Keeper climbs out |
+| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
 Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the same way.
@@ -519,3 +519,97 @@ Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of th
 | `freed` | 3.0 s | once | Straightens, sniffs, waters itself with the can |
 | `happy` | 4.0 s | loop | Sways, waters left and right |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 15. The Tutorial
+
+The world's own greeter, who told every new arrival what to press. Now the Keeper is locked inside it, and you can see them through a window.
+
+**The room:** the finale arena (layers/onboarding/TERRAIN.md §4): a round floor with four piers. The fight needs only a middle, a radius and
+the piers, so any final exam will do for it. It takes the slot of the four waves.
+
+**It gives lessons.** Rounds 1 and 2 each repeat the lesson of a branch you finished, in the order you finished them. A bright part shows on it, or a
+prop rises from the floor. Round 3 is always the first lesson anybody gets, double jump and hit, so nobody can be missing something for it. If you finished
+the third branch as well, its lesson works in round 3 too, as an easier way in.
+
+| Lesson | What it does | How it opens |
+|---|---|---|
+| Line of Sight | Reaches up, the handle on its back glows | Hook the handle from behind and it is pulled over |
+| Containment | Runs at you, 1.1 s line | Let it run into a pier |
+| Moving Parts | The floor plate under it turns it round and round | Hit the coupling on its back as it comes past |
+| Load Test | Throws crates | Push a crate onto the lit plate; it reaches for it and tips over |
+| Drop Tower | Holds out its pad | Land on it from a pier or higher |
+| Greenhouse | Two valves rise by the piers | Turn both. A spout comes up beside it: ride it and hit its lamp from the air |
+| Round 3, for everybody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Stamp** | 0.9 s, white disc, 5.5 blocks | Bangs its foot down | Be further off |
+| **Pointer** | 0.8 s, white line of 18 | Its pointer stabs across the floor | Step aside |
+| **Questions** | 0.9 s, its screen flickers | Two rings of slow shots | Between them |
+
+**What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
+is painted on the floor never lies.
+
+**The end.** The last hit opens the window's door and the Keeper climbs out. The Tutorial is itself again and says hello to you by name.
+Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
+
+## 16. Model brief: The Tutorial
+
+GeckoLib Animated Model, object id `tutorial`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a big friendly greeter, like a round wooden wardrobe that learned to stand. A cream egg-shaped body with terracotta trim on two short
+  birch legs with big feet, and a wide cream head with a screen for a face: two dot eyes and a smile on it. A brass bell on top. Two long arms with mitten hands, the
+  right one holds a birch pointer as long as the body. In its belly a big round window with a birch frame, a small dim lit room behind it.
+- *In the window:* the Keeper, 14 px tall: a small round soft figure in terracotta orange with two dot eyes and a tiny work apron. Our own shape: no logo and no
+  letter anywhere.
+- *The renovation:* gray bars over the window, gray steel boots, a gray cabinet with three cold lamps round the head like a helmet, open at the
+  face. Work order on the cabinet's back. A gray handle on the back between the shoulders with an amber ring, and a coupling below it with an amber pin.
+
+Hitbox 3.4 × 5.0. Up to 92 px high without the bell. It must read from 25 blocks away.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,14,0 | belly, window frame, back |
+| `leg_left`, `leg_right` | `root` | at the hips | legs and feet |
+| `head` | `body` | 0,58,0 | head and screen |
+| `bell` | `head` | 0,80,0 | the bell |
+| `arm_left`, `arm_right` | `body` | at the shoulders | arms; the pointer is on the right one |
+| `keeper` | `body` | 0,24,−8 | the Keeper in the window |
+| `door` | `body` | at the window's left edge | the window's glass and frame, swings open |
+| `handle` | `body` | 0,52,16 | handle on the back. Shown only in the lesson that uses it |
+| `coupling` | `body` | 0,32,16 | coupling and pin. The same |
+| `lamp_1`, `lamp_2`, `lamp_3` | `head` | front left, front right, back | the cabinet's lamps. Go out one by one |
+| `box_1a`, `box_1b` | `leg_left`, `leg_right` | at the feet | the boots. Gone after round 1 |
+| `box_2` | `head` | 0,66,0 | the cabinet, without the lamps |
+| `box_3` | `door` | at the window | the bars. Gone at the end |
+
+The cabinet goes at the end of round 3 with the bars, because its lamps are round 3's lesson; put a gray shutter over the right half of the screen on
+`box_2` that is gone after round 2, and the cabinet itself on `box_3b` under `head`, the bars on `box_3a` under `door`.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Stands, sways, the Keeper knocks on the glass |
+| `move` | 1.0 s | loop | Walks, heavy, the Keeper wobbles |
+| `spawn` | 3.0 s | once | Rises out of the floor, waves, then the lamps come on and the wave stops halfway |
+| `telegraph_stamp` | 0.9 s | hold | One foot up high |
+| `attack_stamp` | 0.6 s | once | Down at 0.1 s |
+| `telegraph_pointer` | 0.8 s | hold | Pointer drawn back at the shoulder |
+| `attack_pointer` | 0.6 s | once | Stabs forward at 0.1 s |
+| `telegraph_questions` | 0.9 s | hold | Arms spread, head back |
+| `attack_questions` | 0.6 s | once | Head snaps forward |
+| `telegraph_charge` | 1.1 s | hold | Head down, scraping a foot |
+| `attack_charge` | 0.6 s | loop | Runs, head down |
+| `strain` | 1.0 s | loop | Reaching up with both arms, back exposed |
+| `yanked` | 0.5 s | loop | Tipping over backward, arms wheeling |
+| `stunned` | 2.0 s | loop | Sat down hard, legs out, the Keeper waving at you from the window |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 5.0 s | once | The door swings open at 1.0 s, the Keeper climbs out to the floor in front by 3.0 s, both look at each other, then wave |
+| `happy` | 4.0 s | loop | Stands and waves, door open, `keeper` gone: from here the Keeper is its own entity |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+**Also needed:** the Keeper as a model of its own, object id `keeper`, the same figure at 14 px, hitbox 0.6 × 0.9, with `idle` 2.0 s, `move` 0.6 s, `wave` 2.0 s and
+`sit` 2.0 s loop. It walks off to the Host Tower after the fight, and later it lives in the hub.
+
