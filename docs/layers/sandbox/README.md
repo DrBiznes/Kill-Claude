@@ -134,19 +134,11 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
 2. **Done:** it follows The Terraces in every run (`Layers.ROUTE`). Take it out of that list to end runs after layer 1 again.
-<<<<<<< HEAD
-3. **In it:** The Hourglass, The Toy Boat, High Noon, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`). The Toy Chest is playable from the playground only, until it is finished.
-4. **Missing:** a boss for High Noon, an ambush after the first wool, what the entry says.
+3. **In it:** The Hourglass, The Toy Boat, High Noon, The Toy Chest, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`).
+4. **Missing:** bosses for High Noon and The Toy Chest, an ambush after the first wool, what the entry says.
 5. **Done:** the castle's fall (`CastleFall`). The top bucket drops into the middle one, both drop into the lowest, and that one breaks up from its rim down, with heaps left on the wall. The court stays flat. It takes about 8 seconds.
 6. **Done:** noon (`client/WorldTimes`: each world of the run dimension can have its own time and sky colour), weathered canyon walls and running sand (`Canyon`), and plants with giant grass and daisies along the boards (`Sandbox.plants`).
    Left: the dunes, once james has ridden the yacht.
-=======
-3. **In it:** The Hourglass, The Toy Boat, High Noon, The Toy Chest, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`).
-4. **Missing:** bosses for High Noon and The Toy Chest, an ambush after the first wool, what the entry says.
-5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
-6. **Not begun:** noon. The run dimension has one early morning. `client/RunSky` can draw another sky and brighten the light where the player's position is on this map (`renderSky` and `adjustLightmapColors`), with `ViewportEvent.ComputeFogColor` for the haze.
-   Then canyon walls with overhangs and running sand, more plants, and the dunes once james has ridden the yacht.
->>>>>>> ae682c78b531ab98e0f34823cedeb2e60d660705
 7. Combining, detail pass, review by somebody who built none of it.
 
 **Checked so far:** a robot walked from the way in over the bridge into the castle's hall, fell into the canyon unhurt, and was put back after leaving through the gap in the frame. The level's own checks find nothing wrong, and there is no spot without a
