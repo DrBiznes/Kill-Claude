@@ -49,6 +49,10 @@ public final class PhysicsTuning {
     public static final int LAUNCHER_SAFE_TICKS = 10;
     public static final double DAMAGE_KNOCKBACK = 0.5;
 
+    // ---- Being hit (Push) -----------------------------------------------------------------------
+    /** Hits never drive a body faster than this along their own direction. */
+    public static final double HIT_MAX_SPEED = 18.0;
+
     // ---- Walking into things --------------------------------------------------------------------
     /** Impulse per game tick (mass x blocks per second) a walking player puts into a body in the way. */
     public static final double PUSH_IMPULSE = 1.2;

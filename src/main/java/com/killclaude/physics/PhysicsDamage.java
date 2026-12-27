@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Turns a fast body hitting an entity into a capped hit through the combat pipeline (COMBAT §2.7a,
- * kind {@code PHYSICS}). The last player who launched or shoved the body within three seconds is
+ * kind {@code PHYSICS}). The last player who set the body moving, until three seconds after it has slowed down, is
  * the attacker, so a thrown crate gets stats, crits, triggers and the kill like any other hit.
  *
  * <p>What counts is the body's speed relative to the entity, and only while it is coming at it: a
@@ -37,7 +37,7 @@ public final class PhysicsDamage {
     /** Body id xor entity id, to the game time the pair may hit again. */
     private static final Map<Long, Long> REHIT = new HashMap<>();
 
-    /** Records who set a body moving. Called by the grab tool on a launch and a shove. */
+    /** Records who set a body moving. A launch, a shove, a hit, or walking into it. */
     public static void credit(ServerLevel level, UUID body, ServerPlayer player) {
         long now = level.getGameTime();
         CREDITS.put(body, new Credit(player.getUUID(), now + PhysicsTuning.CREDIT_TICKS, now + PhysicsTuning.LAUNCHER_SAFE_TICKS));
@@ -62,6 +62,8 @@ public final class PhysicsDamage {
             if (body.pinned() || KinematicMover.isPlatform(level, body.id())) continue;
             Credit credit = CREDITS.get(body.id());
             if (credit != null && credit.until < now) credit = null;
+            // Still flying or rolling from that push, however long the ramp.
+            if (credit != null) CREDITS.put(body.id(), new Credit(credit.player, now + PhysicsTuning.CREDIT_TICKS, credit.safeUntil));
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, body.box().inflate(0.15), LivingEntity::isAlive)) {
                 if (target.isSpectator() || GrabController.isHolding(target, body.id())) continue;
                 if (credit != null && now < credit.safeUntil && target.getUUID().equals(credit.player)) continue;

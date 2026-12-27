@@ -58,17 +58,26 @@ public final class SableBridge {
      * {@code pivot} (a block of the body), free to turn around {@code axis}.
      */
     public static @Nullable UUID assembleHinged(ServerLevel level, BlockPos from, BlockPos to, BlockPos pivot, Vec3 axis, @Nullable String name) {
-        ServerSubLevel body = assembleBody(level, from, to, pivot, name);
+        return assembleHinged(level, from, to, pivot, Vec3.atCenterOf(pivot), axis, name);
+    }
+
+    /**
+     * The same with the hinge through any point, such as the bottom edge a pillar tips over.
+     *
+     * @param anchor a block of the body, best the one nearest to {@code hinge}
+     */
+    public static @Nullable UUID assembleHinged(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, Vec3 hinge, Vec3 axis, @Nullable String name) {
+        ServerSubLevel body = assembleBody(level, from, to, anchor, name);
         if (body == null) return null;
         try {
-            // The pivot block was the assembly anchor, so it now sits on the body's centre block.
+            // The anchor now sits on the body's centre block.
             BlockPos local = body.getPlot().getCenterBlock();
-            Vector3d onBody = new Vector3d(local.getX() + 0.5, local.getY() + 0.5, local.getZ() + 0.5);
-            Vector3d inWorld = new Vector3d(pivot.getX() + 0.5, pivot.getY() + 0.5, pivot.getZ() + 0.5);
+            Vector3d onBody = new Vector3d(local.getX() + hinge.x - anchor.getX(), local.getY() + hinge.y - anchor.getY(), local.getZ() + hinge.z - anchor.getZ());
+            Vector3d inWorld = new Vector3d(hinge.x, hinge.y, hinge.z);
             Vector3d normal = new Vector3d(axis.x, axis.y, axis.z).normalize();
-            PhysicsConstraintHandle hinge = container(level).physicsSystem().getPipeline()
+            PhysicsConstraintHandle made = container(level).physicsSystem().getPipeline()
                     .addConstraint(body, null, new RotaryConstraintConfiguration(onBody, inWorld, normal, new Vector3d(normal)));
-            if (hinge == null) KillClaude.LOGGER.warn("Sable returned no hinge for body {}", body.getUniqueId());
+            if (made == null) KillClaude.LOGGER.warn("Sable returned no hinge for body {}", body.getUniqueId());
             else PINNED.add(body.getUniqueId());
         } catch (RuntimeException e) {
             KillClaude.LOGGER.warn("Could not hinge body {}; leaving it loose", body.getUniqueId(), e);
@@ -355,6 +364,41 @@ public final class SableBridge {
         // Sable takes impulses in the body's own frame (its /sable physics impulse command converts the same way).
         handle.applyLinearImpulse(body.logicalPose().orientation().transformInverse(new Vector3d(impulse.x, impulse.y, impulse.z)));
         return true;
+    }
+
+    /** Pushes a body at a point of the world with an impulse, so that it turns as well unless that is its middle. {@link Push} is for gameplay. */
+    static boolean push(ServerLevel level, UUID id, Vec3 point, Vec3 impulse) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return false;
+        var pose = body.logicalPose();
+        // Both in the body's own frame, as for applyImpulse.
+        handle.applyImpulseAtPoint(pose.transformPositionInverse(point), pose.transformNormalInverse(impulse));
+        return true;
+    }
+
+    /** A point of the world in the body's own block grid, where its blocks stand upright. Null if it is gone. */
+    public static @Nullable Vec3 toBody(ServerLevel level, UUID id, Vec3 point) {
+        ServerSubLevel body = body(level, id);
+        return body == null ? null : body.logicalPose().transformPositionInverse(point);
+    }
+
+    /** The box around a body's blocks in its own block grid, or null if it is gone. */
+    public static @Nullable AABB blocks(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        if (body == null) return null;
+        BoundingBox3ic b = body.getPlot().getBoundingBox();
+        return new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1, b.maxY() + 1, b.maxZ() + 1);
+    }
+
+    /** How fast the part of a body at this point of the world moves, blocks per second, or null if it is gone. */
+    public static @Nullable Vec3 velocityAt(ServerLevel level, UUID id, Vec3 point) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return null;
+        Vector3d arm = new Vector3d(point.x, point.y, point.z).sub(body.logicalPose().position());
+        Vector3d v = handle.getAngularVelocity(new Vector3d()).cross(arm).add(handle.getLinearVelocity(new Vector3d()));
+        return new Vec3(v.x, v.y, v.z);
     }
 
     /**
