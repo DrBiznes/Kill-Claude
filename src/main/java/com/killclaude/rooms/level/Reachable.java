@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
  */
 public final class Reachable {
     private static final int UP = 2, MAX_DROP = 40;
-    /** One more than the widest level gap: 4 for everyone, 15 for someone chaining double jumps at full speed (combat/Momentum). */
+    /** One more than the widest level gap: 4 for everyone, 15 for someone chaining double jumps with any number of Tail Calls (combat/Momentum). */
     public static final int EVERYONE = 5, FASTEST = 16;
     private static final int FALL_EXTRA = 5;
 

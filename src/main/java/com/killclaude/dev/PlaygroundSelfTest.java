@@ -340,7 +340,7 @@ public final class PlaygroundSelfTest {
         for (String[] t : tries) {
             then(15, player -> {
                 setUp(player, t);
-                player.teleportTo(player.serverLevel(), 28.5, Playground.STAND_Y + (t[0].equals("slamfar") ? 12 : 0), -17.5, 0f, 10f);
+                player.teleportTo(player.serverLevel(), 28.5, Playground.STAND_Y + (t[0].equals("slamfar") ? 20 : 0), -17.5, 0f, 10f);
             });
             then(70, player -> jumping = t[0]);
             then(3, player -> jumping = null);

@@ -42,7 +42,7 @@ anchor in reach. A grey mark with a number is an anchor that is too far, up to 4
 | Late release | Up to 6 ticks after arriving, letting go still throws you. After that you drop straight down |
 | Jump off | The same with more height (0.6 at least), and it doesn't use up an air jump |
 | Sneak | Just lets go |
-| Double jump | Keeps the rope's speed and turns it to the keys; landing and jumping at once keeps it going too (COMBAT §2.5) |
+| Double jump | Keeps the rope's speed and turns it to the keys; with a Tail Call, landing and jumping at once keeps it going too (COMBAT §2.5) |
 | Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes, also after bumping into something |
 
 You hang 1.15 blocks under an anchor's grip and just short of it, and flying on takes you under the
@@ -83,6 +83,7 @@ inventory become a container.
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
 | Retry | Uncommon | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits (+50% damage per extra copy) |
+| Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. Extra copies raise the top speed a little (COMBAT §2.5). Runs on the client: `MovesPayload` carries the count |
 
 **Accessories.** The same, and they stack in a slot the same way, but each extra copy is worth 70% of the one before.
 

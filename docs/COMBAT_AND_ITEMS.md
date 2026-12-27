@@ -325,10 +325,10 @@ and later rooms are built around them.
 
 | Move | Input | Effect | How you get it |
 |---|---|---|---|
-| **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with more speed. Jump again as you land to keep it | Always |
-| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
-| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
-| **Leap** | Jump while sprinting, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
+| **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with a small push | Always |
+| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors. Jump as you land and you shoot off | Upgrade |
+| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Keeps your speed along the wall and gives the double jump back | Upgrade |
+| **Leap** | Jump while sprinting, on the ground | Forward lunge that you can steer; damages on landing. Clears long gaps | Upgrade |
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
 **Upgrades (Slam, Wall Kick, Leap).**
@@ -356,34 +356,43 @@ plain sprint-jumping didn't get in the way. Keep it.
 show. The playground grants them; the big chest comes with the run module. Client-predicted like
 Double Jump (`combat/weapon/client/MoveClient`); the server checks ownership and deals the landing
 damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first guesses.
-- **Wall Kick:** a wall within 0.2 blocks of your side. Kicks up and away, with a slow fall for
+- **Wall Kick:** a wall within 0.3 blocks of your side. Kicks up and away, with a slow fall for
   8 ticks. Not the same wall face twice in a row until you land, so a two-wall shaft is climbable
-  by alternating sides but one wall is not. It takes the jump press, so it never also spends the air jump.
+  by alternating sides but one wall is not. It takes the jump press, so it never also spends the air jump,
+  and it refills it. Speed along the wall is kept, up to 0.5.
 - **Slam:** a fresh sneak press, 2+ blocks above the floor. Drops at 1.6 blocks/tick. Shockwave
-  damage 10 + 2 per block fallen, radius 2 + 0.25 per block, both capped at 12 blocks of fall.
-- **Leap:** a ground jump while sprinting becomes a lunge in the look direction. **1.5 s cooldown**
+  damage 10 + 2 per block fallen, radius 2 + 0.25 per block, both capped at 12 blocks of fall. Jump within 6 ticks of
+  landing and the height becomes speed: 0.35 + 0.03 per block, at most 0.65. The shockwave comes either way.
+- **Leap:** a ground jump while sprinting becomes a lunge in the look direction. For 20 ticks it holds most of its
+  speed and bends to the keys; holding back brakes. **1.5 s cooldown**
   (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
   damage in a 2-block radius.
 - Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
 
-**Double Jump carries speed (2026-12-27).** james hardly used it in playtest one: "maybe some minor tweaks to double jump to feel more fun and
-momentum speed game like a bhop". The height is as it was, so nothing new can be climbed. What changed, awaiting playtest (`combat/Momentum`, numbers in blocks a tick):
-- **A double jump turns all your speed** to where the keys point and adds up to 0.22, to at most 0.65. Turning back the way you came keeps half.
+**Double Jump, and Tail Call** (**Decided**, james, 2026-12-27: "Split it"). The bhop of playtest two was good but made the other moves pointless. So everyone keeps a double jump
+that turns your speed with a small push, and keeping speed through landings is a Rare passive, **Tail Call**. Numbers in blocks a tick (`combat/Momentum`), awaiting playtest:
+
+| | Everyone | One Tail Call | More copies |
+|---|---|---|---|
+| A double jump adds up to | 0.12 | 0.22 | 0.22 |
+| but never past | 0.5 | 0.65 | 0.675, 0.6875 and so on, never 0.7 |
+| Jump within 3 ticks of a fast landing | An ordinary jump | Keeps the landing speed, up to 0.9. Holding Space does it too | The same |
+
+- **A double jump turns all your speed** to where the keys point. Turning back the way you came keeps half. The height is 2 blocks, whatever you carry.
 - **For 20 ticks after it the speed holds up** while you hold a direction, and the keys bend the flight 5° a tick at no cost. Holding back brakes.
-- **Jump within 3 ticks of a fast landing and you keep the landing speed,** up to 0.9. Holding Space through the landing does it too. The hop alone
-  adds nothing: double jumps build the speed, hops keep it. A plain sprint jump is exactly the vanilla one.
 - **A press just before the ground waits for the ground** (2 ticks, or 4 with no double jump left), so a slightly early tap doesn't waste the double jump.
-- **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it; a landing
-  can run on into hops.
+- **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it. Running on into hops needs a Tail Call.
 - The view widens a little with speed, and the jump sounds higher the faster you go.
 
-| Measured in the game | Before | Now |
-|---|---|---|
-| Sprint, jump, double jump | about 8 blocks | 10 |
-| The same, chained | about 9 | 13.4 to 14.5 |
-| Height | 2 blocks | 2 blocks |
+| Measured with a robot, centre to centre | Blocks |
+|---|---|
+| Sprint, jump, double jump | 9 |
+| The same, chained without a Tail Call | 10.6 |
+| The same with one Tail Call: first jump, then chained | 10, then 13.4 to 14.5 |
+| Leap | 13.5 |
+| Leap and a double jump | 20 |
 
-(The "before" figures are calculated.) **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**.
+**For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**, whatever they carry, and only Leap clears it.
 
 ### 2.6 Interrupt (our "blank", a scroll)
 
@@ -613,7 +622,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
-Zero-Shot; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
+Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
 Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
@@ -639,6 +648,7 @@ Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine siz
 | Rare | Last Token | The last shot in a magazine deals triple damage |
 | Rare | Attention Head | An orb that fires at whatever you are looking at |
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
+| Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
 | Rare | Backprop | Stores 30% of damage taken, releases it on your next spell |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Your tool is used twice |

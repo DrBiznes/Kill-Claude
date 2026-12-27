@@ -77,7 +77,7 @@ boss, chests, magic and movement. The details are Claude's call.
 4. The Stargazer is in. A branch or finale whose boss isn't finished keeps its old wave fight, so nothing waits for the last model.
 5. The detail pass has been over the whole layer once.
 6. The game tests pass, robot runs finish clean, and someone has looked at screenshots of every space.
-7. The new magic is in, and Double Jump carries momentum and rewards chaining jumps.
+7. The new magic is in, Double Jump turns your speed, and the Rare item Tail Call rewards chaining jumps.
 8. A run gives an exciting weapon early.
 9. **Start** always opens The Terraces. The Plateau and the Campus keep a button each, only to compare, and go after the playtest.
 

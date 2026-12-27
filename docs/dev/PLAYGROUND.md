@@ -50,7 +50,7 @@ player, purple physics, orange platforms, pink items.
 | **Physics** (right of spawn, at the yard) | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **Items** (ahead, left, one row past Enemies; pink) | Passives (one of each), Accessories (one of each), Healing, Heart container, Heart pieces (4), Tokens (+25), Hookshot (and takes you to its range), Chest loot (one tier-3 roll), Reset (hearts, Tokens and items) |
 | **Platforms** (far left of spawn, on the hub's east edge) | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1), Air jumps (1 → 2 → 3), Jump course (takes you there) |
+| **Moves** (behind the spawn, left; cyan) | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1 → 2 → 3), Tail Call (none → 1 → 3), Jump course (takes you there) |
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
 | **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
@@ -124,13 +124,13 @@ watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
 | Piece | Where | Try |
 |---|---|---|
 | Wall-kick shaft | Left: two quartz walls 2 apart, 12 high, lantern floor | Jump in, then jump against alternate walls to climb. The Wall Kick slot lights while you touch a wall |
-| Slam tower | Middle: stone bricks, 10 high, ladder on the south face | Climb, jump off, sneak in the air. Watch the height bar fill; spawn enemies in the arena to feel the shockwave |
+| Slam tower | Middle: stone bricks, 10 high, ladder on the south face | Climb, jump off, sneak in the air, and jump as you land to shoot off. Watch the height bar fill; spawn enemies in the arena to feel the shockwave |
 | Leap gap | Right: two raised pads with a 6-block gap (terracotta floor) | Sprint along the near pad and jump. The Leap slot shows the cooldown veil afterwards |
 
 **The jump course** is east of the arena; the Moves console's **Jump course** button takes you there. A loop of stone pads two blocks up, with
-gaps of 8, 9, 8, 9 and 10, spaced so that jumping again the moment you land carries you round without a stop. The lantern lane beside it is flat, for
-building speed. Sprint, jump, double jump late, then hold or press jump as you land and turn in the air.
-- What to judge: do you *want* to jump now, does the speed build too fast or too slowly, can you steer it, does a landing ever kill your speed when you
+gaps of 8. Everyone can get round, one sprint and late double jump at a time. With a **Tail Call**, hold or press jump as you land and you go round without a stop.
+The lantern lane beside it is flat, for building speed.
+- What to judge: is the plain double jump still fun, does the Tail Call feel worth a Rare item, does the speed build too fast or too slowly, can you steer it, does a landing ever kill your speed when you
   felt you pressed in time, and does it run on nicely from a Hookshot throw.
 
 **The locator marks:** teammate A stands in the physics yard and teammate B on top of the lift tower
@@ -232,8 +232,8 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
 at speed and takes five screenshots a second, for looking at the marks and the model.
 
-**Jumps only.** `KC_SELFTEST_ONLY='jumps'` has a robot press the real movement keys: single, double and chained jumps down the lane, then the jump
-course. It logs how far and how fast each one went. About 40 seconds.
+**Jumps only.** `KC_SELFTEST_ONLY='jumps'` has a robot press the real movement keys: single, double and chained jumps down the lane with 0, 1, 3 and 64
+Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and without a Tail Call. It logs how far and how fast each one went. About two minutes.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
 Reroll Shrine, Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
