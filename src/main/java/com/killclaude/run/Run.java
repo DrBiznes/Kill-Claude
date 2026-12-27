@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Economy;
+import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
@@ -102,6 +103,8 @@ public final class Run {
     private final Facts facts;
     @Saved("progress")
     private final Progress progress;
+    @NotSaved("whoever set it does so again")
+    private @Nullable NextFight nextFight;
     @NotSaved("writes the save")
     private final Saving saving;
     /** What lies on the ground and is somebody's. */
@@ -223,6 +226,27 @@ public final class Run {
     /** Goes into the save as it is now, if this is a moment to come back to. Called right before the party goes where nothing is saved. */
     public boolean saveNow() {
         return saving.now();
+    }
+
+    /** Told which fight got the rules. */
+    public interface Begun {
+        void begun(LiveSite site, String fight);
+    }
+
+    private record NextFight(FightRules rules, Begun begun) {}
+
+    /** The next ordinary fight goes by these rules, wherever it is. Null takes them back. */
+    public void nextFight(@Nullable FightRules rules, @Nullable Begun begun) {
+        nextFight = rules == null || begun == null ? null : new NextFight(rules, begun);
+    }
+
+    /** For a fight that begins now: each set of rules is for one fight. */
+    public FightRules takeRules(LiveSite site, String fight) {
+        NextFight next = nextFight;
+        nextFight = null;
+        if (next == null) return FightRules.NONE;
+        next.begun().begun(site, fight);
+        return next.rules();
     }
 
     /** A fight is about to begin: whoever quits in the middle of it comes back to this moment. */

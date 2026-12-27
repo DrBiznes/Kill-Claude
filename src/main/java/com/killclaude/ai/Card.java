@@ -10,8 +10,8 @@ import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * His cards (docs/AI_DIRECTOR.md §4). Only those that are {@link #built} are dealt, so nobody gets one that does nothing. House rules
- * and twists join once fights and branches can take them (harness §6, D4).
+ * His cards (docs/AI_DIRECTOR.md §4). Only those that are {@link #built} are dealt, so nobody gets one that does nothing. The
+ * note on a chest comes with the new chests, twists once branches can take them (harness §6, D4).
  */
 public enum Card {
     DARE(Mood.FAIR, "A bet against one player on the next fight. Won: Tokens. Lost: you get the point and they lose nothing.",
@@ -22,6 +22,7 @@ public enum Card {
     DELIVERY(Mood.KIND, "A crate lands beside whoever is short of something.", Opening.LOW, Opening.OUTSIDE),
     RIVAL(Mood.RISKY, "One elite in the next fight, with a name you give it. It pays double. Everybody has to say yes.",
             Opening.OUTSIDE, Opening.DOOR, Opening.AFTER_FIGHT),
+    HOUSE_RULE(Mood.RISKY, "A rule of yours for the next fight. Everybody has to say yes.", Opening.OUTSIDE, Opening.DOOR, Opening.AFTER_FIGHT),
     LAST_BET(Mood.RISKY, "Before the finale: a harder last fight for better pay. Everybody has to say yes.", Opening.BELL);
 
     enum Mood { KIND, FAIR, RISKY }
@@ -55,7 +56,7 @@ public enum Card {
 
     /** Whether playing it does something. The others come with harness job D4. */
     public boolean built() {
-        return this == DARE || this == SWAP || this == DELIVERY;
+        return this != CHEST_NOTE;
     }
 
     public static List<Card> allBuilt() {
