@@ -125,6 +125,28 @@ public final class LevelGameTests {
     }
 
     /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    /** Text in the air says something on every line it promises (rooms/text). */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void floatingTextIsWritten(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        int texts = 0;
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+                net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
+                if (!site.authored(at).is(com.killclaude.rooms.text.TextModule.BLOCK.get())) continue;
+                texts++;
+                String key = entry.getValue().getString("key");
+                for (int i = 1; i <= entry.getValue().getInt("lines"); i++) {
+                    check(problems, net.minecraft.locale.Language.getInstance().has(key + "." + i), id + ": the text at " + at.toShortString() + " has no line " + key + "." + i);
+                }
+            }
+        }
+        check(problems, texts > 0, "no level has any text");
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void woolsAndMonumentsAreWhole(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();

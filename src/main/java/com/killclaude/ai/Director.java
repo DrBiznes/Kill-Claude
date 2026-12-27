@@ -57,7 +57,7 @@ public final class Director implements SavePart {
     /** An event is an opening for this long: they may still be in the air when it happens. */
     private static final int FRESH = 10 * 20;
     private static final int HICCUP = 6 * 20;
-    private static final double NEAR = 8;
+    private static final double NEAR = 8, TOGETHER = 32;
 
     private record Pending(Ask ask, Situation situation, CompletableFuture<Decision> answer, long started, boolean fallback) {}
 
@@ -482,14 +482,14 @@ public final class Director implements SavePart {
     private void react(Happening happening) {
         // How his own card ended is always worth a word.
         boolean card = switch (happening.kind()) {
-            case BET_WON, BET_LOST, TRADED, LET_GO -> true;
+            case BET_WON, BET_LOST, TRADED, RIVAL_DOWN, RULES_DONE, LET_GO -> true;
             default -> false;
         };
         if (!card && run.ticks() - lastLine < LINE_GAP || watcher.fightingABoss() && run.outcome() == null) return;
         Decision.Line line = plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().equals(happening.who())).findFirst()
                 .or(() -> plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().isEmpty()).findFirst()).orElse(null);
         if (line == null) {
-            String ours = card ? StandIn.say(act.voice(asked), "on." + happening.kind().id(), watcher.name(happening.who()), slips) : null;
+            String ours = card ? StandIn.say(act.voice(asked), "on." + happening.kind().id(), called(happening.who()), slips) : null;
             if (ours != null) say(ours);
             return;
         }
@@ -556,7 +556,17 @@ public final class Director implements SavePart {
             if (!play.who().equals(Legal.ALL) && !play.who().equals(watcher.tag(player)) || player.isSpectator()) continue;
             if (!player.onGround() || !between && run.siteOf(player) != run.hub()) return false;
         }
+        // What everybody is asked, they are asked together.
+        if (play.who().equals(Legal.ALL)) {
+            List<ServerPlayer> all = run.party().stream().filter(p -> !p.isSpectator()).toList();
+            return !all.isEmpty() && all.stream().allMatch(p -> run.siteOf(p) == run.siteOf(all.getFirst()) && p.closerThan(all.getFirst(), TOGETHER));
+        }
         return true;
+    }
+
+    private String called(String tag) {
+        String name = watcher.name(tag);
+        return name.isEmpty() ? "everybody" : name;
     }
 
     /** Puts a card on the table if that is still right. */
@@ -564,11 +574,11 @@ public final class Director implements SavePart {
         if (!purse.ready(run.ticks()) || !calm(play)) return false;
         Legal legal = Referee.still(play, Moves.find(watcher, purse));
         if (legal == null) return false;
-        ServerPlayer player = watcher.player(legal.who());
-        if (player == null) return false;
+        boolean all = legal.who().equals(Legal.ALL);
+        List<ServerPlayer> beside = all ? run.party().stream().filter(p -> !p.isSpectator()).toList() : run.party().stream().filter(p -> legal.who().equals(watcher.tag(p))).toList();
         // First, because a crate is done as soon as it is on its way.
         purse.play(legal, run.ticks());
-        if (!table.put(legal, player)) {
+        if (beside.stream().noneMatch(p -> table.put(legal, p))) {
             purse.takeBack();
             return false;
         }
@@ -577,8 +587,7 @@ public final class Director implements SavePart {
         rest.remove(play);
         plan = new Decision(plan.note(), List.copyOf(rest), plan.lines(), null);
         write("played", legal.card().id() + " " + legal.option() + " " + legal.who());
-        String name = legal.who().equals(Legal.ALL) ? "" : watcher.name(legal.who());
-        String other = strange ? StandIn.say(Act.Voice.COPY, "card." + legal.card().id(), name.isEmpty() ? "everybody" : name, slips) : null;
+        String other = strange ? StandIn.say(Act.Voice.COPY, "card." + legal.card().id(), called(legal.who()), slips) : null;
         say(other == null ? play.line() : other);
         if (other != null) written(Act.Voice.CLAUDE, "not_mine");
         return true;
@@ -590,7 +599,7 @@ public final class Director implements SavePart {
         run.party().forEach(this::prepare);
         for (Legal legal : Moves.find(watcher, purse)) {
             if (!legal.now() || slips.nextInt(3) == 0) continue;
-            String line = StandIn.say(act.voice(played), "card." + legal.card().id(), watcher.name(legal.who()), slips);
+            String line = StandIn.say(act.voice(played), "card." + legal.card().id(), called(legal.who()), slips);
             if (line != null && play(new Decision.Play(Opening.NOW, legal.card(), legal.option(), legal.who(), line))) return;
         }
     }
@@ -608,7 +617,7 @@ public final class Director implements SavePart {
         purse.done(how == Table.End.WON, run.ticks());
         write("ended", card.card().id() + " " + card.option() + " " + card.who() + " " + how);
         Happening.Kind kind = switch (how) {
-            case WON -> Happening.Kind.BET_WON;
+            case WON -> card.card() == Card.RIVAL ? Happening.Kind.RIVAL_DOWN : card.card() == Card.HOUSE_RULE ? Happening.Kind.RULES_DONE : Happening.Kind.BET_WON;
             case LOST -> Happening.Kind.BET_LOST;
             case LEFT -> Happening.Kind.LET_GO;
             case DONE -> card.card() == Card.SWAP ? Happening.Kind.TRADED : null;
@@ -616,7 +625,7 @@ public final class Director implements SavePart {
         };
         if (kind == null) return;
         counts.merge(kind, 1, Integer::sum);
-        react(watcher.card(kind, card.who(), card.option()));
+        react(watcher.card(kind, card.who().equals(Legal.ALL) ? "" : card.who(), card.option()));
     }
 
     /** How often a card has ended this way. */

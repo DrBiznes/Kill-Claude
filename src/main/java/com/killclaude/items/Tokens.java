@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.director.FightRules;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.net.KcNetwork;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +55,7 @@ public final class Tokens {
 
     /** What an enemy is worth. By max HP, so elite versions pay more without a table. */
     public static int worth(LivingEntity enemy) {
-        return Math.max(1, (int) Math.round(enemy.getMaxHealth() / ItemTuning.HP_PER_TOKEN));
+        return Math.max(1, (int) Math.round(enemy.getMaxHealth() / ItemTuning.HP_PER_TOKEN)) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
     }
 
     static void dropFrom(LivingEntity enemy) {

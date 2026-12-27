@@ -79,8 +79,9 @@ public final class Money {
         stored().inRun = run;
     }
 
-    /** Asks and pays. Doesn't ask at all, and says {@link Model.Problem#CAP}, if that could cross a cap. */
+    /** Asks and pays. Doesn't ask at all, and says {@link Model.Problem#CAP}, if that could cross a cap. Real money also needs {@link Paid}. */
     public CompletableFuture<Model.Answer> ask(Model model, Model.Request request, Prices.Price price, double capRun, double capMonth) {
+        if (kept && !Paid.allowed()) return CompletableFuture.completedFuture(Model.Answer.failed(Model.Problem.PLAYGROUND, null, false, ""));
         double worst = price.worst(request);
         Aside put = put(worst, capRun, capMonth);
         if (put == null) return CompletableFuture.completedFuture(Model.Answer.failed(Model.Problem.CAP, null, false, ""));

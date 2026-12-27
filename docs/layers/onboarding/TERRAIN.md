@@ -149,7 +149,7 @@ Done 2026-12-27, in `rooms/content/onboarding/Details.java` unless named otherwi
 |---|---|
 | Roads have a pale kerb (`Garden.PATH_EDGE`), go on under the WELCOM arch, and have a path to the shrines, the shop, the big chest and both chairlifts | `Details.paths` |
 | A lawn no longer grows over paths: `Cottage.lawn` leaves packed mud alone. That had eaten the practice ring's floor | `Cottage`, `BranchFronts` |
-| Signposts at the four forks: (8, 73), (-10, 47), (-47, 9), (47, -4), or the nearest free lawn. They name all six branches, open or not | `Details.signposts` |
+| No signposts at the forks: the tracker and the map show the way (ROOM_KIT §4c) | |
 | Beds of one colour between lake and ring road, azalea over the cliff rims, benches with a lantern | `Details` |
 | The arch has a round opening, a timber beam and something growing up its good side | `Grounds.arch` |
 | **Moving:** the carousel turns and can be ridden; the chairlifts run all the time | `BranchFronts.carousel`, `Grounds.lifts` |
