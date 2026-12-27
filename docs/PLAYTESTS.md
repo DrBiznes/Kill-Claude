@@ -40,7 +40,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | Players see each other: on the locator bar, and as a head on the minimap and the map | | **Open:** the same |
 | The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
 | "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
-| **A question:** should all movement come from passive items instead of being unlocked layer by layer? "it does limit our design freedom in later layers but what do you think the benefits are?" | The advice was yes, with main paths that need only basic movement and branches that lend a move | **Open:** james (ROADMAP §5) |
+| Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 
 ## Playtest three, 2026-12-27
 
@@ -70,7 +70,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | A sword reaches it from the decks (`343ad57`) | **Built**, for playtest four |
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, for playtest four |
 | "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, for playtest four |
-| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point, and forward when none is held (`bcb1677`) | **Built**, for playtest four |
+| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point (`bcb1677`). In playtest four: "if you are not holding a movement key it shouldnt leap anywhere". Now it doesn't | **Built**, for the build after playtest four |
 | Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | A thread of its own, with a brief (dev/BRIEFS §19). It starts right after the clean-up and run saving, before the big round | **Open:** thread 19, "Playtest stats" |
 | The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | A starburst with free rays, everywhere the squished one was | **Built**, for playtest four |
 | Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | They are our own marks; Diorama's are off. They were rounded to coarse pixels, now they stay on their spot (HUD_AND_UI §2a) | **Built**, for playtest four |

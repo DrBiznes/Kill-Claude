@@ -14,6 +14,7 @@ public final class EnemyClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(EnemyClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(TelegraphRenderer::onRenderStage);
+        NeoForge.EVENT_BUS.addListener(CableRenderer::onRenderStage);
     }
 
     /** Everything on the list is drawn from its entry. Only what needs more than its model has a renderer of its own here. */
@@ -24,7 +25,10 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.SPROUT.get(), SproutRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.TUTORIAL_KEY.get(), KeyCapRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.TUTORIAL_MARK.get(), MarkRenderer::new);
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.PARCEL.get(), ParcelRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -15,6 +15,7 @@ import com.killclaude.playground.Yards;
 import com.killclaude.playground.lab.EnemyLab;
 import com.killclaude.playground.lab.TargetRange;
 import com.killclaude.world.Playground;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -111,7 +112,26 @@ final class LabScripts {
         view(50, 0.5, floor, -20.5, 0, 16, false);
         view(45, 0.5, floor, -14.0, 180, 22, false);
         press(buttons, "fight/clear", 5);
-        for (String kind : new String[] {"token", "cursor", "spinner", "ping", "pop_up", "scraper"}) {
+        // A Daemon plugs itself into the others, and an Uploader's circle appears at your feet.
+        then(20, player -> {
+            pose(player, com.killclaude.enemy.EnemyEntities.LEGACY.get(), 0.5, 0, -12.5);
+            pose(player, com.killclaude.enemy.EnemyEntities.SCRAPER.get(), -2.5, 0, -13.5);
+            pose(player, com.killclaude.enemy.EnemyEntities.LINTER.get(), 3.5, 0, -13.5);
+            for (var type : List.of(com.killclaude.enemy.EnemyEntities.DAEMON.get(), com.killclaude.enemy.EnemyEntities.UPLOADER.get())) {
+                var e = type.create(player.serverLevel());
+                e.moveTo(type == com.killclaude.enemy.EnemyEntities.DAEMON.get() ? 0.5 : -5.5, floor + 1, -9.5, 180, 0);
+                player.serverLevel().addFreshEntity(e);
+            }
+        });
+        for (int i = 0; i < 3; i++) {
+            view(30, 0.5, floor, -20.5, 0, 5, false);
+            view(12, 0.5, floor, -20.5, 0, 55, false);
+        }
+        press(buttons, "fight/clear", 5);
+        // KC_SELFTEST_ENEMIES=linter,legacy looks at those only: there is an end to how many pictures one run takes.
+        String only = System.getenv("KC_SELFTEST_ENEMIES");
+        List<String> kinds = only != null ? List.of(only.split(",")) : com.killclaude.enemy.EnemyEntities.forSale().stream().map(e -> e.id().getPath()).toList();
+        for (String kind : kinds) {
             KcEnemy[] one = {null};
             then(5, player -> {
                 player.setGameMode(GameType.ADVENTURE);
@@ -122,7 +142,7 @@ final class LabScripts {
                 one[0] = (KcEnemy) e;
                 closeUp = true;
             });
-            for (int i = 0; i < 50; i++) {
+            for (int i = 0; i < (only != null ? 110 : 50); i++) {
                 then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
             }
             then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],

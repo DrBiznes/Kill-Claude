@@ -39,11 +39,11 @@ public final class MomentumGameTests {
 
     @GameTest(template = "empty")
     public static void bladeLeapsWhereTheKeysPoint(GameTestHelper helper) {
-        near(helper, "no keys: forward", KitTargeting.cleaveStep(Vec3.ZERO, SOUTH).z, KitTuning.BLADE_CLEAVE_STEP);
-        Vec3 side = KitTargeting.cleaveStep(EAST.scale(0.3), SOUTH);
+        near(helper, "no keys: nowhere", KitTargeting.cleaveStep(Vec3.ZERO).length(), 0);
+        Vec3 side = KitTargeting.cleaveStep(EAST.scale(0.3));
         near(helper, "sideways, a full step even while sneaking", side.x, KitTuning.BLADE_CLEAVE_STEP);
         near(helper, "and none of it forward", side.z, 0);
-        near(helper, "backwards", KitTargeting.cleaveStep(SOUTH.scale(-1), SOUTH).z, -KitTuning.BLADE_CLEAVE_STEP);
+        near(helper, "backwards", KitTargeting.cleaveStep(SOUTH.scale(-1)).z, -KitTuning.BLADE_CLEAVE_STEP);
         helper.succeed();
     }
 

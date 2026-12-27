@@ -2,9 +2,12 @@ package com.killclaude.combat.thrown;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.physics.Push;
+import com.killclaude.physics.SableBridge;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
@@ -68,11 +71,11 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         if (isStasis()) {
-            stick(result.getLocation());
+            stick(SableBridge.toWorld(level(), result.getLocation()));
             return;
         }
         Vec3 v = getDeltaMovement();
-        Vec3 n = Vec3.atLowerCornerOf(result.getDirection().getNormal());
+        Vec3 n = SableBridge.toWorldDirection(level(), result.getLocation(), Vec3.atLowerCornerOf(result.getDirection().getNormal()));
         Vec3 reflected = v.subtract(n.scale(2 * v.dot(n))).scale(ThrownTuning.FRAG_BOUNCE_KEEP);
         if (v.length() > 0.15 && bounces++ < ThrownTuning.FRAG_BOUNCES) {
             playSound(SoundEvents.CHAIN_PLACE, 0.6f, 1.6f);
@@ -129,6 +132,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
         server.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
         KitFx.particles(server, KitFx.TEAL_BIG, c, 24, r * 0.4, 0.2);
         KitFx.sound(server, c, SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 1.3f);
+        Push.blast(server, c, r, LooseHits.GRENADE, owner);
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r), e -> KitTargeting.isValidTarget(owner, e))) {
             double d = e.position().add(0, e.getBbHeight() / 2, 0).distanceTo(c);
             if (d > r + e.getBbWidth() / 2) continue;

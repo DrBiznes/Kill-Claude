@@ -66,7 +66,10 @@ public final class EnemyLab {
         }
     }
 
-    private static final int LAYER = 1;
+    /** Whose enemies a mixed fight draws from. */
+    private static final int LAYERS = 2;
+    private static int layer = 1;
+    private static @Nullable Cast cast;
 
     private static Group group = Group.ONE;
     private static Size size = Size.MIDDLE;
@@ -87,6 +90,8 @@ public final class EnemyLab {
             forget();
             group = Group.ONE;
             size = Size.MIDDLE;
+            layer = 1;
+            cast = null;
             elite = frozen = false;
         });
     }
@@ -107,6 +112,15 @@ public final class EnemyLab {
 
     public static void nextSize(ServerPlayer player) {
         size = Size.values()[(size.ordinal() + 1) % Size.values().length];
+    }
+
+    public static String layerLabel() {
+        return "layer " + layer;
+    }
+
+    public static void nextLayer(ServerPlayer player) {
+        layer = layer % LAYERS + 1;
+        cast = null;
     }
 
     public static boolean isElite() {
@@ -155,7 +169,8 @@ public final class EnemyLab {
         Site.Fight fight = new Site.Fight("mixed", new AABB(0, 0, 0, 1, 1, 1), List.of(), List.of(), spawns, size.budget, size.waves, false, null, null);
         ServerLevel level = player.serverLevel();
         int here = (int) level.players().stream().filter(p -> !p.isSpectator()).count();
-        battle = Battle.of(level, new Site("enemy_lab", BlockPos.ZERO, 1), fight, Math.max(1, here), 1, Cast.of(EnemyLab.class, LAYER, 0), level.random.nextLong());
+        if (cast == null) cast = Cast.everyone(layer);
+        battle = Battle.of(level, new Site("enemy_lab", BlockPos.ZERO, 1), fight, Math.max(1, here), 1, cast, level.random.nextLong());
         startedAt = level.getGameTime();
         for (int i = 0; i < battle.plan().size(); i++) {
             Map<String, Long> kinds = battle.plan().get(i).stream().collect(Collectors.groupingBy(id -> id, TreeMap::new, Collectors.counting()));

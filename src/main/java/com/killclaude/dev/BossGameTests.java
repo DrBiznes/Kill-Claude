@@ -24,6 +24,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -40,6 +41,8 @@ public final class BossGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stargazerIsHookedDownThreeTimes(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-20, 78, -10));
+        // The last hook is fired from higher than a stage is cleared, and depending on the order other tests have left stone and barriers there.
+        for (BlockPos at : BlockPos.betweenClosed(s.base.offset(-9, 1, -6), s.base.offset(9, 13, 18))) s.level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
         StargazerEntity boss = EnemyEntities.STARGAZER.get().create(s.level);
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.setArena(new StargazerEntity.Arena() {
@@ -522,14 +525,77 @@ public final class BossGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
+    public static void tutorialOrdersAreTrue(GameTestHelper helper) {
+        orders(helper, 222, 1);
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
+    public static void tutorialOrdersAreLies(GameTestHelper helper) {
+        orders(helper, 238, 2);
+    }
+
+    /** Two players at one order: one does what counts and is left alone, the other does the opposite and is hit. In round 2 the first does the opposite of what it says. */
+    private static void orders(GameTestHelper helper, int y, int round) {
+        Stage s = new Stage(helper, new BlockPos(-20, y, -10));
+        net.minecraft.server.level.ServerPlayer wrong = com.killclaude.dev.TestKit.fakePlayer(helper.getLevel());
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        wrong.teleportTo(s.level, middle.x, middle.y, middle.z, java.util.Set.of(), 0, 0);
+        wrong.hasChangedDimension();
+        wrong.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+        TutorialEntity boss = EnemyEntities.TUTORIAL.get().create(s.level);
+        boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
+        boss.prepare(1, round);
+        s.level.addFreshEntity(boss);
+        java.util.Set<TutorialEntity.Order> seen = java.util.EnumSet.noneOf(TutorialEntity.Order.class);
+        TutorialEntity.Order[] last = {null};
+        int[] at = {0};
+        helper.onEachTick(() -> {
+            TutorialEntity.Order order = boss.orderNow();
+            if (order != null && last[0] == null) {
+                // What was still in the air a moment ago doesn't count.
+                for (var player : List.of(s.player, wrong)) player.setHealth(player.getMaxHealth());
+                s.check(boss.says() != null && (boss.says() == order) == (round == 1), "it says " + boss.says() + " and means " + order + " in round " + round);
+            }
+            if (order == null) {
+                if (last[0] != null) {
+                    s.check(s.player.getHealth() == s.player.getMaxHealth(), "hit for doing right at " + last[0]);
+                    s.check(wrong.getHealth() < wrong.getMaxHealth(), "not hit for doing wrong at " + last[0]);
+                    seen.add(last[0]);
+                }
+                last[0] = null;
+                for (var player : List.of(s.player, wrong)) player.setHealth(player.getMaxHealth());
+                return;
+            }
+            last[0] = order;
+            at[0]++;
+            stand(boss, s.player, middle.y, order, true, at[0]);
+            stand(boss, wrong, middle.y, order, false, at[0]);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seen.size() >= 2, "orders seen: " + seen);
+            boss.discard();
+            for (var player : List.of(s.player, wrong)) s.level.getServer().getPlayerList().remove(player);
+        });
+    }
+
+    private static void stand(TutorialEntity boss, net.minecraft.server.level.ServerPlayer player, double floor, TutorialEntity.Order order, boolean right, int at) {
+        boolean behind = order == TutorialEntity.Order.BEHIND && right || order == TutorialEntity.Order.FRONT && !right;
+        boolean up = order == TutorialEntity.Order.JUMP && right || order == TutorialEntity.Order.GROUND && !right;
+        boolean moves = order == TutorialEntity.Order.MOVE && right || order == TutorialEntity.Order.STILL && !right;
+        Vec3 spot = boss.position().add(KcEnemyEntity.dirOfYaw(boss.aimYaw() + (behind ? 180 : 0)).scale(moves ? 3 + at % 10 * 0.2 : 4));
+        player.teleportTo(spot.x, floor + (up ? 1 : 0), spot.z);
+        player.setOnGround(!up);
+    }
+
     /** From in front the coupling holds; one valve is too few, and so is a hit from the floor beside the spout. */
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
     public static void tutorialRepeatsCouplingAndSpout(GameTestHelper helper) {
         tutorial(helper, 190, List.of(Lesson.COUPLING, Lesson.SPOUT));
     }
 
     /** A crate it reaches for, and a fall onto its bell that starts high enough. */
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
     public static void tutorialRepeatsCrateAndFall(GameTestHelper helper) {
         tutorial(helper, 206, List.of(Lesson.CRATE, Lesson.FALL));
     }
@@ -664,7 +730,7 @@ public final class BossGameTests {
             s.check(boss.getHealth() == before, "hurt while shut");
             if (!right) s.check(boss.getEnemyState() != EnemyState.YANKED && boss.lampsOut() == lamps, "the wrong way worked in round " + round);
         });
-        helper.runAtTickTime(2390, () -> KillClaude.LOGGER.error("[bosses] The Tutorial is stuck in round {}, {}, {}, step {}, lamps out {}, at {}, player {}", boss.round(), boss.lesson(), boss.getEnemyState(), step[0],
+        helper.runAtTickTime(3990, () -> KillClaude.LOGGER.error("[bosses] The Tutorial is stuck in round {}, {}, {}, step {}, lamps out {}, at {}, player {}", boss.round(), boss.lesson(), boss.getEnemyState(), step[0],
                 boss.lampsOut(), boss.position().subtract(middle), s.player.position().subtract(middle)));
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isDone(), "round " + boss.round() + ", " + boss.getEnemyState());

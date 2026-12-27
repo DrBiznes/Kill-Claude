@@ -148,6 +148,7 @@ public final class Homestead {
         HubClassHall.build(site, before);
         HubRange.build(site, before);
         HubClaudeHouse.build(site, before);
+        HubStudy.build(site, before);
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
