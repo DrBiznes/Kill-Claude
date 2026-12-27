@@ -39,6 +39,7 @@ public enum Passive {
     /** Opens closed pack slots: {@link PackRules}. */
     SWAP_SPACE("swap_space", Tier.UNCOMMON, false, Stacking.LINEAR, Set.of()),
     ENSEMBLE("ensemble", Tier.LEGENDARY, false, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.WAND)),
+    CASCADING_FAILURE("cascading_failure", Tier.LEGENDARY, false, Stacking.LINEAR, BuildTag.of(BuildTag.AREA)),
     // What makes the Hotfix better: HotfixPassives
     BACKPORT("backport", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
     HOT_RELOAD("hot_reload", Tier.UNCOMMON, false, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.WAND)),
@@ -48,6 +49,8 @@ public enum Passive {
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
     HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
     // What answers a hit: Defences
+    ROUNDING_RING("rounding_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
+    GRACE_PERIOD("grace_period", Tier.COMMON, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.SPEED)),
     FIREWALL_BRACELET("firewall_bracelet", Tier.UNCOMMON, true, Stacking.upTo(3), BuildTag.of(BuildTag.TANKY)),
     BACKOFF_ANKLET("backoff_anklet", Tier.UNCOMMON, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
     CIRCUIT_BREAKER("circuit_breaker", Tier.RARE, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.AREA)),

@@ -59,7 +59,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
   Passives and accessories with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
-  Today there is one Legendary passive, the Ensemble. Without this rule it would be every Legendary passive anyone finds. With it, grade 1 gives it about once in 400.
+  Today there are two Legendary passives, the Ensemble and Cascading Failure. Without this rule they would be every Legendary passive anyone finds. With it, grade 1 gives one of them about once in 200.
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories share a tier equally.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
@@ -137,8 +137,11 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Attention Head, damage a shot at full focus | Linear | 8 | 16 | 40 | 80 | no limit |
 | Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
 | Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
+| Cascading Failure, share of full health | Linear | 60% | 120% | 300% | 600% | no limit |
 | Swap Space, pack slots opened | Linear | 2 | 4 | 6 | 6 | 6, all there are |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
+| Rounding Ring, hearts off every hit | Up to 4 | 0.25 | 0.4 | 0.63 | 0.77 | 1 |
+| Grace Period, off the first hit | Up to 2.5 | 30% | 43% | 58% | 65% | 75% |
 | Firewall Bracelet, off enemy shots | Up to 3 | 15% | 22% | 32% | 38% | 45% |
 | Backoff Anklet, off each next hit | Up to 2.5 | 8% | 11% | 15% | 17% | 20% |
 | Circuit Breaker, ready after | Up to 2.5 | 10 s | 7 s | 5.2 s | 4.6 s | 4 s |
@@ -182,14 +185,14 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
 | **Lazy Loading** | **Hot Reload** | **Rollback** | |
 | **Retry** (was Uncommon) | **Swap Space**, Chain of Thought | Recursion | |
-| **Backport** | Overfit, Fork, Ricochet Policy | Last Token | |
+| **Backport** | Overfit, Fork, Ricochet Policy | Last Token | **Cascading Failure** |
 | Bigger Context | Rubber Duck (was Common) | | |
 
 **Accessories** (no armour: **Decided**, COMBAT §2.9)
 
 | | Common | Uncommon | Rare |
 |---|---|---|---|
-| Jewellery | **Checksum Ring**, **Rate Limit Bracelet** | **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet**, Sandbox Bracelet, Warm Standby Locket (was Rare) | **Failover Necklace**, **Circuit Breaker** |
+| Jewellery | **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period** | **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet**, Sandbox Bracelet, Warm Standby Locket (was Rare) | **Failover Necklace**, **Circuit Breaker** |
 
 **No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
@@ -202,7 +205,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: more Common accessories (still only the Ring and the Rate Limit Bracelet), a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
+**Gaps** the next items should fill, in this order: more Uncommon passives, a Legendary melee weapon.
 
 ## 6a. Whom an item suits
 
@@ -217,11 +220,11 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop, Backoff Anklet |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Circuit Breaker |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker |
 | Crit | Better with crits | Full Stop | Zero-Shot |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
-| Speed | For moving fast |  | Tail Call, Attention Head |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace |
+| Speed | For moving fast |  | Tail Call, Attention Head, Grace Period |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
@@ -279,9 +282,9 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 |---|---|---|---|---|
 | Weapons and spells: now | 4 | 3 | 4 | 3 |
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
-| Passives: now | 6 | 4 | 4 | 1 |
+| Passives: now | 6 | 4 | 4 | 2 |
 | Passives: first complete run | 10 | 12 | 8 | 4 |
-| Accessories: now | 2 | 3 | 2 | 0 |
+| Accessories: now | 4 | 3 | 2 | 0 |
 | Accessories: first complete run | 4 | 5 | 3 | 0 |
 
 **Strength, for later.** When numbers are tuned, compare each weapon's damage over ten seconds in the same fight with the Blade's. Yardstick: Common 1, Uncommon 1.15, Rare 1.3, Legendary 1.5. Measured, not applied.

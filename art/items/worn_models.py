@@ -180,6 +180,13 @@ MODELS = {
         box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", 45, (0, 0, 0))), box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", -45, (0, 0, 0))),
         box(-0.5, -0.5, -0.5, 0.5, 0.4, 0, "y")]
         + pixels([".rr.rr.", "rRrrrrr", "rRrrrrr", ".rrrrr.", "..rrr..", "...r..."], 0.62, -1, 0, y=-2.1),
+    # A warning sign that floats beside the head, across from the Attention Head.
+    "cascading_failure": pixels([".....y.....", "....yYy....", "....yky....", "...yYkYy...", "...yYkYy...", "..yYYkYYy..", "..yYYYYYy..", ".yYYYkYYYy.", "yyyyyyyyyyy"], 0.55, -0.4, 0.4)
+        + [box(-0.35, 3.2, -0.35, 0.35, 3.9, 0.35, "r"), box(-3, -3.6, -0.3, -2.4, -3, 0.3, "a"), box(2, -3.9, -0.3, 2.6, -3.3, 0.3, "a")],
+    # An earring.
+    "rounding_ring": pixels([".g.", "yyy", "y.y", "y.y", "yyy"], 0.55, -0.6, 0) + [box(-0.3, -2, -0.5, 0.3, -1.4, -0.1, "t")],
+    # An umbrella pinned to the chest.
+    "grace_period": pixels(["..ttt..", ".ttttt.", "ttttttt", "t..G..t", "...G...", ".b.G...", ".bbb..."], 0.42, -0.6, 0),
     # A brick band with a flame that stands on it.
     "firewall_bracelet": band(2.3, 2.3, -0.9, 0.9, 0.45, "o") + band(2.3, 2.3, -0.15, 0.15, 0.55, "W")
         + pixels(["..a..", ".aa.a", ".aAaa", "aAYAa", "aYYYa", ".aYa."], 0.5, -3.3, -2.8, y=0.6),

@@ -196,6 +196,16 @@ item("failover_necklace", [  # two gems on one chain: the first is out, the seco
     ".k............k.", "kyk..........kyk", ".kyk........kyk.", ".kyk........kyk.", "..kyk......kyk..", "..kykkkkkkkkyk..", "...kysSSskkyk...", "...ksSkkSsktk...",
     "...kSkssktTtk...", "...kSkskttTttk..", "...ksSkkttttdk..", "....ksskdttdk...", ".....kkkkddk....", "..........kk....", "................", "................"])
 
+item("cascading_failure", [  # a warning sign that has blown its top, and set off the next
+    ".......kk.......", "......kYYk...k..", "......kyyk..kak.", ".....kYyyyk.kk..", ".....kykkyk....k", "....kYykkyyk..ka", "....kyykkyyk...k", "...kYyykkyyyk...",
+    "...kyyyyyyyyk.k.", "..kYyyykkyyyykak", "..kyyyykkyyyykk.", ".kYyyyyyyyyyyyk.", ".kooooooooooook.", ".kkkkkkkkkkkkkk.", "..rk..kr..rk....", "................"])
+item("rounding_ring", [  # an earring with a flat cut at the bottom
+    ".....kkkkk......", "....kGgggGk.....", "....kgkkkgk.....", "....kgk.kgk.....", "...kkk...kkk....", "..kYyk....kyyk..", ".kYyk......kyyk.", ".kyk........kyk.",
+    ".kyk........kyk.", ".kyk........kyk.", ".kyykkkkkkkkyyk.", ".kooooooooooook.", ".kkkkkkkkkkkkkk.", "...ktk.ktk.ktk..", "....k...k...k...", "................"])
+item("grace_period", [  # an umbrella on a pin
+    ".......kk.......", "......kGGk......", "....kkttttkk....", "..kkTTttttddkk..", ".kTTttttttttddk.", ".kTtttttttttddk.", "kTttkttkkttktddk", "kttk.kk.kk.kk.kk",
+    "kk.....kGk....k.", ".......kGk......", ".......kGk......", ".......kGk......", "....kk.kGk......", "...kbk.kbk......", "....kbbbk.......", ".....kkk........"])
+
 # The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
 def mark(name, main, light, inner):
     """Four corner brackets, 21 px, and a sign in the middle."""
