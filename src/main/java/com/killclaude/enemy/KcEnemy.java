@@ -10,6 +10,11 @@ public interface KcEnemy {
         return false;
     }
 
+    /** Going along the floor by a rule of its own right now. Whatever else makes enemies slide leaves it alone. */
+    default boolean slidesByItself() {
+        return false;
+    }
+
     /** Beaten without dying: nothing aims at it any more. */
     default boolean isSpent() {
         return false;

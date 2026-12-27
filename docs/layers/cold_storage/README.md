@@ -286,7 +286,7 @@ james: few, and shared between layers (ENEMIES). Eight from the list, two of its
 | **Drift** | `GROUND` `FODDER` `CHARGER` `LAUNCHABLE` | 2 | 14 | A tin penguin. Locks a line for 0.8 s, drops on its belly and slides 12, off a wall once. Then it lies there for 1.5 s. 2.4 | Step aside. Hit it while it slides and it goes the other way, into its friends |
 | **Cold Start** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands frozen in a block of ice, and you can see it. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, 3, and is slow for its first 3 s | Wake it when you want to. Or push it, block and all, into the others |
 
-They belong to "Add new enemies for the next layers". Until they are there, a Scraper and a Token stand in.
+Built, on borrowed models (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LISTS`.
 
 ## 8. Models Claude makes
 

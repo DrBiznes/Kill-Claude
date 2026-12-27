@@ -25,7 +25,8 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
     private final Set<Tag> tags = EnumSet.noneOf(Tag.class);
     private float width = 0.6f, height = 0.6f, eye = 0.4f, shadow = 0.3f;
     private double health = 20, speed, knockbackResistance, sight = 48;
-    private boolean everyTick, boss, first, own;
+    private boolean everyTick, boss, first;
+    private @Nullable String own;
     private int cost, perWave = Integer.MAX_VALUE;
     private Set<Integer> layers = Set.of();
     private String model, says;
@@ -101,9 +102,9 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return this;
     }
 
-    /** Belongs to one world and nowhere else: a fight there always knows it. */
-    Enemy<T> own() {
-        this.own = true;
+    /** Belongs to one world, by its id, and nowhere else: a fight there always knows it. */
+    Enemy<T> own(String world) {
+        this.own = world;
         return this;
     }
 
@@ -172,8 +173,8 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return boss;
     }
 
-    /** Of one world only. */
-    public boolean isOwn() {
+    /** The only world it lives in, or null for most. */
+    public @Nullable String ownWorld() {
         return own;
     }
 
@@ -197,9 +198,9 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return layers.contains(layer);
     }
 
-    /** Whether a run meets it on this layer for the first time. */
+    /** Whether no layer before this one has it. */
     public boolean isNewOn(int layer) {
-        return isOn(layer) && layers.stream().noneMatch(l -> l < layer);
+        return layers.stream().noneMatch(l -> l < layer);
     }
 
     public int perWave() {
