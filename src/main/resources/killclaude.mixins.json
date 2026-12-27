@@ -8,6 +8,7 @@
     "OpenModifierMenuMixin"
   ],
   "client": [
+    "client.ActionLineMixin",
     "client.ChatComponentMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",

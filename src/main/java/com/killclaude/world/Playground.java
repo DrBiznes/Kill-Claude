@@ -34,6 +34,10 @@ public final class Playground {
     public static final Vec3 SPAWN = new Vec3(0.0, STAND_Y, -36.0);
     public static final float SPAWN_YAW = 0.0f;
 
+    public static void init() {
+        PlaygroundHud.init();
+    }
+
     public static boolean isPlayground(Level level) {
         return level != null && level.dimension() == KcIds.PLAYGROUND;
     }

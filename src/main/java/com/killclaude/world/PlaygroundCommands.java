@@ -56,6 +56,7 @@ final class PlaygroundCommands {
                 .then(Commands.literal("bodies").executes(PlaygroundCommands::bodies))
                 .then(moves())
                 .then(PlaygroundItems.branch())
+                .then(PlaygroundHud.branch())
                 .then(locator());
     }
 

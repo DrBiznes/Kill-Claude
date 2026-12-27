@@ -71,7 +71,8 @@ final class PlaygroundMarkers {
 
     static void objective(ServerLevel level, String name, Locator.Kind kind, BlockPos at) {
         level.setBlock(at, Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_ALL);
-        Locator.put(PREFIX + name, new Locator.Mark(kind, level.dimension(), Vec3.atBottomCenterOf(at.above()), null, null, false));
+        Locator.put(PREFIX + name, Locator.Mark.goal(kind, level.dimension(), Vec3.atBottomCenterOf(at.above()),
+                Component.translatable("killclaude.playground.btn.loc_" + name), 0xFFFFFF));
     }
 
     /** Removes every playground mark, its armour stand and its lodestone. */

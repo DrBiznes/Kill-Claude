@@ -150,6 +150,7 @@ public final class PlaygroundBuilder {
         fillGround(level, -13, -41, 12, -29, HUB_FLOOR);
         // The items console's strip, in front of the first row.
         fillGround(level, 3, -28, 13, -25, HUB_FLOOR);
+        fillGround(level, -6, -28, 2, -25, HUB_FLOOR);
         // Path to the arena, and a lantern under the spawn point.
         fillGround(level, -2, -28, 1, ArenaLayout.MIN - 1, PATH);
         fillGround(level, -1, -37, 0, -36, MARK);
@@ -383,6 +384,17 @@ public final class PlaygroundBuilder {
                         buttonSub("loot_tier1", "execute as @p run killclaude arena give loot 1"),
                         buttonSub("loot_tier2", "execute as @p run killclaude arena give loot 2"),
                         buttonSub("loot_tier3", "execute as @p run killclaude arena give loot 3"))),
+                // Across the path to the arena, beside the items: the HUD with made-up numbers (docs/HUD_AND_UI.md §2).
+                new Console(new BlockPos(2, Y, -26), Direction.WEST, Direction.NORTH, "hud", Blocks.BROWN_CONCRETE.defaultBlockState(),
+                        ChatFormatting.DARK_RED, List.of(
+                        buttonSub("hud_party", "execute as @p run killclaude playground hud party"),
+                        buttonSub("hud_down", "execute as @p run killclaude playground hud down"),
+                        buttonSub("hud_boss", "execute as @p run killclaude playground hud boss"),
+                        buttonSub("hud_wave", "execute as @p run killclaude playground hud wave"),
+                        buttonSub("hud_difficulty", "execute as @p run killclaude playground hud difficulty"),
+                        buttonSub("hud_clock", "execute as @p run killclaude playground hud clock"),
+                        buttonSub("hud_procs", "execute as @p run killclaude playground hud procs"),
+                        buttonSub("hud_clear", "execute as @p run killclaude playground hud clear"))),
                 // To the left of the spawn (east).
                 new Console(new BlockPos(6, Y, -38), Direction.SOUTH, Direction.WEST, "player", Blocks.GREEN_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_GREEN, List.of(

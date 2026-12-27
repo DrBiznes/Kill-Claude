@@ -1,0 +1,91 @@
+package com.killclaude.client.hud;
+
+import com.killclaude.KcIds;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import java.util.UUID;
+
+/**
+ * The look every part of our UI shares (HUD_AND_UI §1): the palette, the dark box with its one-pixel edge, the
+ * ivory page, thin bars and the little star. Shapes are sprites, so a resource pack can change them.
+ */
+public final class Ui {
+    private Ui() {}
+
+    public static final int SLATE = 0xFF1F1E1D, SLATE_2 = 0xFF30302E, SLATE_3 = 0xFF4D4C48;
+    public static final int IVORY = 0xFFFAF9F5, OAT = 0xFFE3DACC, OAT_DARK = 0xFFC9BFAE;
+    public static final int CLAY = 0xFFD97757, CLAY_LIGHT = 0xFFF0A283;
+    public static final int HEALTH = 0xFF8FC4B3, HEALTH_ON_IVORY = 0xFF4F9C87, RED = 0xFFE5484D, PLATE = 0xFF8E8D94;
+    /** The colour of the world's edges. One per layer once there is a second one. */
+    public static final int EDGE = CLAY;
+
+    private static final ResourceLocation PANEL = KcIds.id("hud/ui/panel"), EDGES = KcIds.id("hud/ui/edge"), PAGE = KcIds.id("hud/ui/page");
+    private static final ResourceLocation[] STARS = {KcIds.id("hud/ui/star_0"), KcIds.id("hud/ui/star_1"), KcIds.id("hud/ui/star_2"), KcIds.id("hud/ui/star_3")};
+
+    /** The HUD's dark box. */
+    public static void panel(GuiGraphics g, int x, int y, int w, int h, int edge) {
+        RenderSystem.enableBlend();
+        g.blitSprite(PANEL, x, y, w, h);
+        tint(g, edge);
+        g.blitSprite(EDGES, x, y, w, h);
+        g.setColor(1, 1, 1, 1);
+        RenderSystem.disableBlend();
+    }
+
+    /** The ivory page of anything you stop to read. */
+    public static void page(GuiGraphics g, int x, int y, int w, int h) {
+        g.blitSprite(PAGE, x, y, w, h);
+    }
+
+    /** @param step 0 a dot, 3 the full star */
+    public static void star(GuiGraphics g, int x, int y, int step, int colour) {
+        tint(g, colour);
+        g.blitSprite(STARS[step], x, y, 7, 7);
+        g.setColor(1, 1, 1, 1);
+    }
+
+    /** The star that means "wait": it opens and closes. */
+    public static void thinking(GuiGraphics g, int x, int y, int colour) {
+        int beat = (int) (Util.getMillis() / 130 % 6);
+        star(g, x, y, beat < 4 ? beat : 6 - beat, colour);
+    }
+
+    /** A thin line, {@code share} of it filled. */
+    public static void line(GuiGraphics g, int x, int y, int w, int h, float share, int full, int empty) {
+        g.fill(x, y, x + w, y + h, empty);
+        int filled = share <= 0 ? 0 : Math.max(1, Math.round(w * Math.min(1, share)));
+        g.fill(x, y, x + filled, y + h, full);
+    }
+
+    public static void face(GuiGraphics g, UUID player, int x, int y, int size) {
+        Minecraft mc = Minecraft.getInstance();
+        PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(player);
+        PlayerFaceRenderer.draw(g, info != null ? info.getSkin() : DefaultPlayerSkin.get(player), x, y, size);
+    }
+
+    /** As much of the text as fits. */
+    public static String fit(Font font, String text, int width) {
+        return font.width(text) <= width ? text : font.plainSubstrByWidth(text, width);
+    }
+
+    public static int rarity(ItemStack stack) {
+        Rarity rarity = stack.getRarity();
+        if (rarity == Rarity.COMMON) return IVORY;
+        return rarity == Rarity.UNCOMMON ? 0xFF5FE36B : rarity == Rarity.RARE ? 0xFF4FA3FF : 0xFFFFC83D;
+    }
+
+    private static void tint(GuiGraphics g, int colour) {
+        g.setColor(FastColor.ARGB32.red(colour) / 255f, FastColor.ARGB32.green(colour) / 255f, FastColor.ARGB32.blue(colour) / 255f,
+                FastColor.ARGB32.alpha(colour) / 255f);
+    }
+}
