@@ -108,6 +108,19 @@ Later worlds add one card of their own each.
 - **Yes and no** are given in the world: use the floating note, or walk away. It goes after 30 seconds. No screen, no key.
 - **Whatever a card changes is put back** when it ends, and on every way out of the run.
 
+### The shopkeeper
+**Decided** (james, 2026-12-27): every shop in a layer has a small Claude behind the counter, with set lines and set behaviour. The shop is adjusted beforehand, **never live and never by talking to him**, so he costs nothing
+while you play. The details below are Claude's call.
+
+- **Who he is:** a little helper who minds the shop and is very proud of it. Not the world's Keeper: those are locked up (STORY). On layer 4 he hides under the counter and still sells. He looks like the
+  residents of the hub worlds and is built from the same parts.
+- **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
+  Eight or so lines for each, in `en_us.json`, never the same twice in a row.
+- **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
+  their name on the sign, though anyone may still buy it, and up to three lines for him to say. They pass the same check as every line.
+- **Code decides the rest:** which items fit a theme, their tiers, the prices and the odds stay as in LOOT and TIERS. No answer in time, no key, or switched off: the seed picks, and he uses our lines.
+- It isn't a card, and it uses up none of his plays. A saved run keeps the choice.
+
 ## 5. When he speaks
 
 | Kind | Where it comes from | How fast |

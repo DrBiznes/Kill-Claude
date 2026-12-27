@@ -189,7 +189,7 @@ Kept in code beside the thing itself, so his catalogue fills itself and can't go
 | **D1** | Watcher, catalogue, situation, referee, stand-in, chaos, log, playground station. **Built:** six cards can be dealt and picked, but playing one only says his line and shows what it would do. He is off unless the playground board CLAUDE or `-Pdirector=` turns him on | Nothing | Robot runs with `-Pdirector=chaos` leave nothing behind |
 | **D2** | `ModelBrain`, `ClaudeApi`, key, the page "Claude" in the options, money, the fake server. He talks, and has lines for events. The bench. **D2b:** `OpenAiStyleApi` | D1 | james can talk to him in the playground with their own key |
 | **D3** | Dare, delivery, swap. Notes in the world, faces, the score | D1, the UI thread for the look | They work with the stand-in and with Claude, on layer 1 |
-| **D4** | Choice of branches, twists for the six branches, note on a chest, rival, house rules, last bet | Clean-up parts 3 to 5 | Every option tested in every place that allows it |
+| **D4** | Choice of branches, the shop's theme, put-aside shelf and lines (AI_DIRECTOR §4, "The shopkeeper"), twists for the six branches, note on a chest, rival, house rules, last bet | Clean-up parts 3 to 5 | Every option tested in every place that allows it |
 | **D5** | Memory, the page where players read and delete it, the letter | D2 | He brings up last run, correctly |
 | **D6** | james plays with him. What isn't fun goes | D3, better D4 | Then The Sandbox's branches are designed in detail |
 
