@@ -280,30 +280,35 @@ public final class SableBridge {
     }
 
     /**
-     * Steers a body so that it is at {@code target}, level and turned {@code targetYaw} around Y, when
-     * the coming substep ends. Sable has no kinematic bodies for world-space platforms (its
+     * Steers a body so that it is at {@code target}, turned {@code targetYaw} around Y and with its z+ end
+     * raised by {@code targetPitch}, when the coming substep ends. Sable has no kinematic bodies for world-space platforms (its
      * {@code KinematicContraption} is a collider carried inside another body), so a platform is a
      * normal body whose velocity we replace every substep: it still carries riders and loose bodies
      * by contact, and nothing that lands on it can push it off its path for longer than a substep.
      *
+     * @param own      the point of the body's own grid that goes to {@code target}, or null for its centre of mass
      * @param seconds  length of the coming substep
      * @param maxSpeed cap on the speed used to catch up, blocks per second
      * @param maxSpin  cap on the turn rate used to catch up, radians per second
      * @return false if the body is gone
      */
-    public static boolean drive(ServerLevel level, UUID id, Vec3 target, double targetYaw, double seconds, double maxSpeed, double maxSpin) {
+    public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, double targetYaw, double targetPitch, double seconds,
+            double maxSpeed, double maxSpin) {
         ServerSubLevel body = body(level, id);
         RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
         if (handle == null || !handle.isValid()) return false;
         var pose = body.logicalPose();
 
-        Vector3d linear = new Vector3d(target.x, target.y, target.z).sub(pose.position()).div(seconds);
+        Quaterniond goal = new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch);
+        Vector3d linear = new Vector3d(target.x, target.y, target.z);
+        if (own != null) linear.add(goal.transform(new Vector3d(pose.rotationPoint()).sub(own.x, own.y, own.z)));
+        linear.sub(pose.position()).div(seconds);
         if (linear.length() > maxSpeed) linear.normalize(maxSpeed);
         // The solver adds gravity to the velocity before it moves the body: take it out first.
         linear.fma(-seconds, DimensionPhysicsData.getGravity(level));
 
         // World-space rotation that takes the current orientation to the goal, as axis * angle.
-        Quaterniond turn = new Quaterniond().rotateY(targetYaw).mul(pose.orientation().conjugate(new Quaterniond()));
+        Quaterniond turn = new Quaterniond(goal).mul(pose.orientation().conjugate(new Quaterniond()));
         if (turn.w < 0.0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
         Vector3d angular = new Vector3d(turn.x, turn.y, turn.z);
         double sin = angular.length();

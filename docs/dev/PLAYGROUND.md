@@ -82,6 +82,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PHYSICS TOYS** (New things) | **Barrels** puts you on top of the ramp: walk into one. **Tip the stone**: walk against it until it goes, then cross. **Swing**: jump on, hold W, jump off on the way up, double jump. **Bang**: crates fly. **Tokens** puts five where the barrels and the stone come down. **Tool Use**, **Reset**. What to judge: does a barrel go where you want, does the stone take too long, does the swing throw you far enough, and is the camera that tilts with it fun or sickening ([../ROOM_KIT.md](../ROOM_KIT.md) §4g) |
+| **SAND YACHT** (New things) | **Get on** puts you at the winch: right-click it for more sail, sneak for less. **Landing 2** has a bell that calls the yacht. **Reset**. What to judge: is a lap fun, is it more fun with two, is full sail wild enough, do you want to steer ([../ROOM_KIT.md](../ROOM_KIT.md) §4h) |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
@@ -303,6 +304,8 @@ shop of a real run, visits the food stand and checks that nobody is left behind.
 
 **Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
 the button that leads to The Terraces.
+
+**Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
 
 **Physics toys only.** `KC_SELFTEST_ONLY='toys'` has a real client push a barrel, tip the stone, cross it, ride the swing and let go. About 80 seconds.
 
