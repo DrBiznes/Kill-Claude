@@ -11,15 +11,22 @@ import com.killclaude.world.tube.TubeNets;
 import com.killclaude.world.tube.TubePlot;
 import com.killclaude.world.tube.TubeRideEntity;
 import com.killclaude.world.tube.Tubes;
+import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -106,12 +113,17 @@ public final class TubeGameTests {
         ServerLevel level = helper.getLevel();
         TubeNet net = TubePlot.LOCAL.moved(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO).above(60)));
         TubeNets.onTrial = net;
+        // They ride out of the test's own ground. Nobody is there to keep that awake.
+        ChunkPos at = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        ChunkPos.rangeClosed(at, 5).forEach(c -> level.setChunkForced(c.x, c.z, true));
+        // Not in the level: Sable can't greet a player without a client. A carrier takes them all the same.
         List<ServerPlayer> party = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            ServerPlayer player = helper.makeMockServerPlayerInLevel();
-            Vec3 out = net.stops().get(0).out();
-            player.setNoGravity(true);
-            player.teleportTo(level, out.x, out.y, out.z, 0, 0);
+            GameProfile name = new GameProfile(UUID.randomUUID(), "tube" + i);
+            // A FakePlayer never rides anything, but its connection to nobody is what we need.
+            ServerPlayer player = new ServerPlayer(level.getServer(), level, name, ClientInformation.createDefault());
+            player.connection = new FakePlayer(level, name).connection;
+            player.setPos(net.stops().get(0).out());
             party.add(player);
         }
         helper.runAfterDelay(40, () -> {
@@ -122,16 +134,17 @@ public final class TubeGameTests {
             helper.assertTrue(party.stream().allMatch(p -> p.getVehicle() instanceof TubeRideEntity), "somebody fell out");
             party.get(0).setShiftKeyDown(true);
             ServerPlayer gone = party.get(1);
-            level.getServer().getPlayerList().remove(gone);
+            // What the game calls before it saves them.
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(gone));
             helper.assertTrue(gone.position().distanceTo(net.stops().get(2).out()) < 0.1, "whoever drops out wakes up at " + gone.position());
         });
         helper.runAfterDelay(300, () -> {
             for (int i : new int[] {0, 2, 3}) {
-                double off = party.get(i).position().distanceTo(net.stops().get(i == 0 ? 1 : 2).out());
+                double off = party.get(i).position().distanceTo(net.stops().get(i == 0 ? 1 : 2).feet());
                 helper.assertTrue(!party.get(i).isPassenger() && off < 3, "rider " + i + " ends " + off + " blocks from the stop");
             }
             helper.assertTrue(level.getEntities(TubeModule.RIDE.get(), e -> true).isEmpty(), "a carrier is left over");
-            for (int i : new int[] {0, 2, 3}) level.getServer().getPlayerList().remove(party.get(i));
+            ChunkPos.rangeClosed(at, 5).forEach(c -> level.setChunkForced(c.x, c.z, false));
             TubeNets.onTrial = null;
             helper.succeed();
         });
