@@ -1,7 +1,7 @@
-# Story and world design language (v0.3)
+# Story and world design language (v0.4)
 
 A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
-Trimmed 2026-12-27 because james asked for that. What was approved before and still fits is kept: ClaudeCraft, the
+Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
 early builds, the two menus and their music, the two hubs. What was cut is in §7. Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
@@ -10,10 +10,11 @@ Parody rules (GAME_DESIGN §2.9) apply to all of it.
 **Somebody broke into ClaudeCraft, ruined Claude's worlds and signed his name on it.
 Beat each world, free its Keeper, and find out who did it.**
 
-That is all of it. Four things to know:
+That is all of it. Five things to know:
 
 - **ClaudeCraft** is everything Claude has built in Minecraft. People ask, he builds. So a desert, a volcano and a town made of
   cake all belong in one game.
+- **He is still building.** It is just Claude playing Minecraft, so every world has scaffolding and half-finished corners (§3a).
 - **A Keeper** is the Claude who looks after a world. Each one is locked inside that world's Guardian.
 - **The renovations** are the damage. Each has a work order on it, signed *Claude*. He never signed any.
 - **Grok** did it. Nobody says so before the final boss.
@@ -98,16 +99,32 @@ The same in every world, so players learn to recognise it. It gets stronger as y
 | | Layers 1 to 3, and the first hub | The last world and The Weights |
 |---|---|---|
 | Feels like | A joke about AI slop | The same joke, but it is winning |
-| Shapes | Stairs into a wall, a door on the second floor, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
-| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Those, plus blackstone and sculk (ROOMS §8) |
+| Shapes | Stairs into a wall, a door on the second floor with no way to it, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
+| Blocks | Flat gray concrete poured over something finished, tuff bricks, a texture that stops mid-wall | Those, plus blackstone and sculk (ROOMS §8) |
 | Light | A cold white lamp where a warm one belongs | Most lights out |
 | Words | Work orders. Almost-words: *"WELCOM TO TO"* | The same, and smugger |
 
 - **About one thing in ten is wrong** on layer 1, a little more on each layer after it.
 - **Wrong on purpose must look deliberate.** Every wrong thing stands beside a right one, or has
-  scaffolding or a work order on it.
+  a work order on it.
 - **Never where it matters for play.** Jumps, doors, hook points, crates and telegraphs are always honest.
 - Placing wool undoes some of it in the centre.
+
+### 3a. Claude's building sites
+
+**Works in progress are Claude's own, and they stay** (james, 2026-12-27). They are part of the charm: you are walking round a world that somebody is
+still playing in.
+
+| | Claude is still building | Grok was here |
+|---|---|---|
+| What you see | Scaffolding, a wall half up, a frame with no roof yet, a chest and a crafting table beside it, a stack of the right blocks | Gray slabs over something that was finished, cold lamps, copies |
+| Makes sense? | Yes. You can see what it is going to be | No |
+| Blocks | The world's own | Gray concrete, tuff bricks |
+| Sign | None, or a note to himself: *"roof tomorrow"* | A work order signed *Claude* |
+
+- **Scaffolding is not a sign of damage.** The work order, the gray and the cold lamp are.
+- A work order pinned to Claude's scaffolding is fine: the culprit left notes on his sites too. So what stands on layer 1 can stay.
+- After the win the gray and the work orders go. The building sites don't: he is never finished.
 
 ## 4. The worlds
 
@@ -161,9 +178,9 @@ campus in the sky, with a garden, a view and a lesson in every building.
 
 ### 5b. The renovation here
 
-Every lesson was changed to be "more efficient". Scaffolding on one face of each building, a gray slab poured
+Every lesson was changed to be "more efficient". A gray slab poured
 over part of a flower bed, five identical trees in a row, a welcome arch reading *WELCOM*, cold lamps.
-Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
+The scaffolding round the buildings is Claude's own (§3a). Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
 
 ### 5c. The map
 
@@ -182,9 +199,20 @@ One map, garden terraces round a lake with the Host Tower on its shore: [layers/
 
 ### 5e. The branches
 
-Same rooms and routes. Each was one lesson in Claude's first-day course and gets its own version of the palette.
+Each was one lesson in Claude's first-day course and has its own version of the palette.
 
-| Branch | The lesson was | Give it | Pillars |
+**How much detail** (james, 2026-12-27, after playtesting):
+
+| | Sealed branches | Branches built into the world |
+|---|---|---|
+| Which | Moving Parts, Containment, Load Test, Line of Sight | The Drop Tower, The Greenhouse, and **every entrance** |
+| Do | Good walls, floors, pillars and light in the branch's palette. Then stop | The full theme, with one-off pieces and flourishes |
+| Don't | One-off props and set pieces. They added little in play | Hold back |
+
+The theme below tells a sealed branch which materials to use. It is not a list of props. The entrance outside carries the theme.
+The same split holds for every later world.
+
+| Branch | The lesson was | Theme | Pillars |
 |---|---|---|---|
 | **Moving Parts** | "Getting around" | A garden railway: copper track, birch platforms, a station clock | Signal posts with lamps |
 | **Containment** | "Sharing the playground" | A round walled playground with gates that now lock from outside | Fat painted posts, like toy blocks |
@@ -211,7 +239,7 @@ It is one place in two states, so each room is designed once.
 - **Before.** Section 3 at half strength. Cold evening light that never changes. Almost empty: Claude, and a few residents who say one line
   and repeat it. They are copies too, like the shopkeepers.
 - **After.** Morning, layer 1's warm palette, something growing on every wall. The mistakes are fixed in ways that
-  show they were there: the stair to nowhere now leads to a reading nook.
+  show they were there: the stair to nowhere now leads to a reading nook. Something is always still being built.
 - **Keepers.** Each one you free moves in, even before the win, and brings a corner of its world: a sandpit, a cake stand, a snow globe.
 - **Starting a run.** You ask Claude. *"Hi! Would you like to play a game?"* *"Are you sure?"* He hands you a card.
 
