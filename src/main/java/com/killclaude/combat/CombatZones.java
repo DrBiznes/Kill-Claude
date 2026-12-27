@@ -14,12 +14,12 @@ public final class CombatZones {
     private CombatZones() {}
 
     public static boolean isCombatZone(Level level) {
-        return level != null && (level.dimension() == KcIds.ARENA || level.dimension() == KcIds.RUN || level.dimension() == KcIds.PLAYGROUND
-                || level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE);
+        return level != null && isCombatZone(level.dimension().location());
     }
 
     public static boolean isCombatZone(ResourceLocation dimension) {
-        return dimension.equals(KcIds.ARENA.location()) || dimension.equals(KcIds.RUN.location()) || dimension.equals(KcIds.PLAYGROUND.location());
+        return dimension.equals(KcIds.ARENA.location()) || dimension.equals(KcIds.RUN.location()) || dimension.equals(KcIds.PLAYGROUND.location())
+                || dimension.equals(KcIds.HUB.location()) || dimension.equals(KcIds.HUB_BEFORE.location());
     }
 
     public static boolean isCombatZone(Entity entity) {
