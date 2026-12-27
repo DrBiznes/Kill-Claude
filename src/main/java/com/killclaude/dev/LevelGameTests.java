@@ -42,9 +42,6 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
-    /** The Greenhouse's middle island is 14 blocks from the rim, just inside a perfect chained jump, which skips its valves. Until its new layout. */
-    private static final Set<String> SKIPS_WE_KNOW = Set.of("wool greenhouse");
-
     /** Speed alone never gets anyone to a wool that is meant to need rides or the Hookshot. Smaller skips are only logged. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void speedSkipsNoWing(GameTestHelper helper) {
@@ -52,7 +49,7 @@ public final class LevelGameTests {
         for (String id : Levels.ids()) {
             List<String> skips = LevelChecks.skips(Levels.get(id).join());
             if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", id, skips);
-            skips.stream().filter(s -> s.startsWith("wool") && SKIPS_WE_KNOW.stream().noneMatch(s::startsWith)).forEach(s -> whole.add(id + ": " + s));
+            skips.stream().filter(s -> s.startsWith("wool")).forEach(s -> whole.add(id + ": " + s));
         }
         helper.assertTrue(whole.isEmpty(), "speed alone reaches " + whole);
         helper.succeed();

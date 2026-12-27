@@ -44,11 +44,11 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | james said | What was done | Now |
 |---|---|---|
 | The base blade: "if you are not holding a movement key it shouldnt leap anywhere" | It stands still then (`5e43824`) | **Built**, for playtest five |
-| **The Greenhouse "needs some major work".** The boss "up top in the tiny arena is no good and really constricts the fight", its mechanics "are also not clear you need to introduce them earlier", "I just didnt know how to do this boss at all". Idea: one space for boss, fight and puzzle, the boss "just spawns in on a big central platform", and only the wool stays up top | | **Open:** "Rework the greenhouse and its boss" |
-| Its "water valve system is unclear or at least needs block models not just the lights thats super unclear" | | **Open:** the same |
-| After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | | **Open:** the same |
-| Blocks round the wool stay waterlogged after the fight | | **Open:** the same |
-| "double jump interaction with water is weird" | | **Open:** the same |
+| **The Greenhouse "needs some major work".** The boss "up top in the tiny arena is no good and really constricts the fight", its mechanics "are also not clear you need to introduce them earlier", "I just didnt know how to do this boss at all". Idea: one space for boss, fight and puzzle, the boss "just spawns in on a big central platform", and only the wool stays up top | One garden in a pond, 28 across, for flowers, fights and boss. Three thirsty flowers teach its three rounds first. Valves are wheels with a shape for each state, and react with a weapon in hand, which the old ones did not (BOSSES §13) | **Waiting:** "Rework the greenhouse and its boss" |
+| "the water valve system is unclear or at least needs block models not just the lights thats super unclear" | Models: red wheel ready, gray one resting, roots across it when held | **Waiting:** "Rework the greenhouse and its boss" |
+| After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | The leaves light up and Claude says it, then again after 35 s | **Waiting:** "Rework the greenhouse and its boss" |
+| Blocks round the wool stay waterlogged after the fight | Every block goes back as it was, and the wool is out of the water | **Waiting:** "Rework the greenhouse and its boss" |
+| "double jump interaction with water is weird" | Water gives the double jump back, and you can jump off its surface | **Waiting:** "Rework the greenhouse and its boss" |
 | Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | It does (`5bca6e8f`) | **Waiting** |
 | A song for the playground | It has one (`5bca6e8f`). It moves to the music thread later | **Waiting** |
 | **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | Every item has a kind that says where it may go, and there are slots for ammo (`3883b4fb`) | **Waiting** |

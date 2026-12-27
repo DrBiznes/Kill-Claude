@@ -11,6 +11,7 @@ import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.SproutEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
@@ -144,6 +145,10 @@ public final class EnemyEntities {
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
             .size(0.6f, 0.9f, 0.6f).speed(0.25).sight(64).add();
+
+    /** What the Greenhouse's lessons are given on. Not an enemy either. */
+    public static final Enemy<SproutEntity> SPROUT = Enemy.of("sprout", SproutEntity::new)
+            .size(2.2f, 5.6f, 4.4f).shadow(0.8f).immovable().add();
 
     // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
     // the flight itself from the spawn packet and is never snapped by position corrections.

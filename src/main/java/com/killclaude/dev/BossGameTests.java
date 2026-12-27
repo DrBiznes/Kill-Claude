@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
+import com.killclaude.enemy.boss.Waterworks;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
@@ -473,7 +474,7 @@ public final class BossGameTests {
             }
 
             @Override
-            public void showValve(int valve, GardenerEntity.Valve look) {}
+            public void showValve(int valve, Waterworks.Valve look) {}
 
             @Override
             public void water(int layer, boolean in) {}
@@ -501,15 +502,15 @@ public final class BossGameTests {
             s.hit(boss, 50);
             s.check(boss.getHealth() == before, "hurt while shut");
             if (state == EnemyState.OPEN) {
-                s.check(boss.waterNow() >= GardenerEntity.FULL - 1, "it drinks from a bowl that isn't full");
+                s.check(boss.waterNow() >= Waterworks.FULL - 1, "it drinks from a bowl that isn't full");
                 s.check(busy[0]++ > 5 || !boss.isDown(), "a hit from the floor swamped it");
                 return;
             }
-            if (helper.getTick() % 30 != 0 || boss.waterNow() == GardenerEntity.FULL) return;
+            if (helper.getTick() % 30 != 0 || boss.waterNow() == Waterworks.FULL) return;
             for (int i = 0; i < 3; i++) {
-                GardenerEntity.Valve was = boss.valve(i);
-                if (was == GardenerEntity.Valve.RESTING || !boss.turn(i)) continue;
-                if (was == GardenerEntity.Valve.ROOTED) pulled[0]++;
+                Waterworks.Valve was = boss.valve(i);
+                if (was == Waterworks.Valve.RESTING || !boss.turn(i)) continue;
+                if (was == Waterworks.Valve.ROOTED) pulled[0]++;
                 else turns[0]++;
                 break;
             }

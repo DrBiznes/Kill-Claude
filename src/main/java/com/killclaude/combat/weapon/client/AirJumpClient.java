@@ -11,6 +11,7 @@ import com.killclaude.net.AirJumpPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -44,6 +45,8 @@ final class AirJumpClient {
     /** A press just above the ground, waiting for it. */
     private static int buffered;
     private static float rush;
+    /** Ticks since the player was in water, 0 while in it, and since the last jump off its surface. */
+    private static int sinceWater = 100, sinceHop = 100;
 
     static void reset() {
         jumpWasDown = false;
@@ -144,6 +147,19 @@ final class AirJumpClient {
             carry = leaping = buffered = 0;
             return;
         }
+        // Water is as good as ground: it gives the double jump back, and a press at its surface jumps off it.
+        boolean wet = player.isInWater();
+        sinceWater = wet ? 0 : Math.min(100, sinceWater + 1);
+        sinceHop = Math.min(100, sinceHop + 1);
+        if (wet) ClientCombatState.airJumpsLeft = ClientCombatState.airJumpsMax;
+        double depth = player.getFluidHeight(FluidTags.WATER);
+        // Standing in a puddle, the ordinary jump works.
+        boolean puddle = groundedAtTickStart && depth <= player.getFluidJumpThreshold();
+        if (freshPress && !pressTaken && !usedByRope && !puddle && !player.getAbilities().flying && !player.isSpectator() && !player.isPassenger() && !player.onClimbable()
+                && (wet || !player.onGround()) && Momentum.offWater(sinceWater, deep(player), player.getDeltaMovement().y, sinceHop)) {
+            offWater(player, depth);
+            return;
+        }
         if (player.onGround()) {
             ClientCombatState.airJumpsLeft = ClientCombatState.airJumpsMax;
             if (!groundedAtTickStart) {
@@ -190,6 +206,20 @@ final class AirJumpClient {
             if (!player.level().noCollision(player, box.move(v.x * i, 0, v.z * i).expandTowards(0, dy, 0))) return true;
         }
         return false;
+    }
+
+    private static boolean deep(LocalPlayer player) {
+        return player.isUnderWater() && player.level().getFluidState(net.minecraft.core.BlockPos.containing(player.getX(), player.getEyeY() + 0.5, player.getZ())).is(FluidTags.WATER);
+    }
+
+    private static void offWater(LocalPlayer player, double depth) {
+        sinceHop = 0;
+        buffered = 0;
+        Vec3 wish = wish(player), flat = Momentum.flat(player.getDeltaMovement());
+        if (wish.length() > 1.0e-3) flat = wish.normalize().scale(Math.max(flat.length(), Momentum.SURFACE_SPEED));
+        player.setDeltaMovement(flat.x, Momentum.offWaterUp(depth) + player.getJumpBoostPower(), flat.z);
+        player.hasImpulse = true;
+        player.playSound(SoundEvents.PLAYER_SPLASH, 0.25f, 1.6f);
     }
 
     private static void jump(LocalPlayer player) {

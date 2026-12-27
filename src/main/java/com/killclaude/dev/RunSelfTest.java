@@ -17,6 +17,7 @@ import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.content.onboarding.GardenLessons;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Reachable;
@@ -954,8 +955,7 @@ public final class RunSelfTest {
                 if (!site.facts().has("plate", sensor.id())) sensor.on().accept(site);
             });
         }
-        // The main area has the greenhouse's valves, whichever building this is.
-        if (!building || wing.equals("greenhouse")) for (Site.Interact i : site.site.interacts) if (i.id().startsWith("valve")) valve(run, site, i);
+        if (wing.equals("greenhouse")) garden(run, site);
         fights(run, site, f -> building ? f.id().startsWith(wing.substring(0, 4)) : true);
         if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);
@@ -1403,6 +1403,16 @@ public final class RunSelfTest {
     /** Clicks the valves, swims up on real keys while the bowl fills, and hits the bloom from the water. */
     private static void gardener() {
         act(() -> server.tickRateManager().setTickRate(20));
+        // First the playground's button for the whole branch: at its door, and the first flower wants water.
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(2), "killclaude run branch greenhouse"));
+        until("the branch from its door", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run whole = RunManager.current();
+        until("the first flower to be thirsty", 200, () -> GardenLessons.of(whole.hub()) != null && GardenLessons.of(whole.hub()).thirsty() != null);
+        check(on(() -> !whole.hub().isCleared(GardenLessons.FIGHTS.get(0))), "the branch from its door starts with a fight already won");
+        quick("whole_branch");
+        act(RunManager::quit);
+        until("the run to be over", 400, () -> RunManager.current() == null);
+        waitTicks(20);
         Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
@@ -1415,7 +1425,19 @@ public final class RunSelfTest {
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         waitTicks(60);
         quick("1_enters");
-        List<Site.Interact> valves = site.site.interacts.stream().filter(i -> i.id().startsWith("crown_valve") && i.id().endsWith("_1")).toList();
+        List<Site.Interact> valves = site.site.interacts.stream().filter(i -> i.id().startsWith("garden_valve")).toList();
+        // A real click with the Blade in hand, on the rim of the wheel: weapons used to swallow it.
+        BlockPos wheel = valves.get(0).pos();
+        act(() -> run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(wheel.below())).add(boss.position().subtract(site.site.world(Vec3.atBottomCenterOf(wheel))).multiply(1, 0, 1).normalize().scale(3)), 0));
+        PlaygroundSelfTest.aimAt = () -> site.site.world(Vec3.atCenterOf(wheel)).add(0, 0.65, 0.5);
+        waitTicks(20);
+        quick("0_wheel");
+        clickUse = true;
+        waitTicks(10);
+        check(on(() -> boss.valve(0) == com.killclaude.enemy.boss.Waterworks.Valve.RESTING || boss.waterNow() > 0), "a click on the wheel with a weapon in hand did nothing");
+        waitTicks(40);
+        quick("0_wheel_turned");
+        until("the water to run out again", 1200, () -> boss.waterNow() == 0 && boss.valve(0) == com.killclaude.enemy.boss.Waterworks.Valve.READY);
         int began = ticks, round = 0, turns = 0, attacks = 0, gulps = 0, clicked = 0;
         var last = com.killclaude.enemy.EnemyState.IDLE;
         java.util.Set<String> shots = new java.util.HashSet<>();
@@ -1457,10 +1479,10 @@ public final class RunSelfTest {
             PlaygroundSelfTest.holdForward = false;
             PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
             // It gets to show what it can do first.
-            if (attacks >= 3 && ticks - clicked >= 12 && water < com.killclaude.enemy.boss.GardenerEntity.FULL) {
+            if (attacks >= 3 && ticks - clicked >= 12 && water < com.killclaude.enemy.boss.Waterworks.FULL) {
                 for (int i = 0; i < valves.size(); i++) {
                     int valve = i;
-                    if (on(() -> boss.valve(valve) == com.killclaude.enemy.boss.GardenerEntity.Valve.RESTING)) continue;
+                    if (on(() -> boss.valve(valve) == com.killclaude.enemy.boss.Waterworks.Valve.RESTING)) continue;
                     act(() -> {
                         Vec3 at = site.site.world(Vec3.atBottomCenterOf(valves.get(valve).pos().below()));
                         run.teleport(me(), at.add(boss.position().subtract(at).multiply(1, 0, 1).normalize().scale(1.6)).add(0, boss.waterNow(), 0), 0);
@@ -1481,17 +1503,14 @@ public final class RunSelfTest {
         waitTicks(40);
         BlockPos wool = site.site.wools.get("greenhouse");
         check(on(() -> site.level.getBlockState(site.site.world(wool.above())).isAir()), "the bud is still shut");
-        int wet = on(() -> {
-            int n = 0;
-            for (BlockPos p : BlockPos.betweenClosed(wool.offset(-12, -14, -18), wool.offset(12, 6, 6))) if (site.level.getBlockState(site.site.world(p)).is(net.minecraft.world.level.block.Blocks.WATER)) n++;
-            return n;
-        });
+        List<BlockPos> wet = on(() -> GardenLessons.of(site).leftWet());
         check(on(() -> !site.level.getBlockState(site.site.world(wool)).isAir()), "the wool is gone");
-        check(wet == 0, wet + " blocks of water are left in or under the crown");
+        check(wet.isEmpty(), wet.size() + " blocks are still wet, first " + (wet.isEmpty() ? "" : wet.get(0).toShortString()));
         quick("4_freed");
         waitTicks(120);
         quick("5_door");
         PlaygroundSelfTest.aimAt = null;
+        offWater(run, site);
         act(RunManager::quit);
         waitTicks(20);
     }
@@ -2007,12 +2026,90 @@ public final class RunSelfTest {
         return new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(body.from()), Vec3.atLowerCornerOf(body.to().offset(1, 1, 1))).contains(Vec3.atCenterOf(pos));
     }
 
-    private static void valve(Run run, LiveSite site, Site.Interact valve) {
-        act(() -> {
-            stand(site, valve.pos());
-            click(site, valve.pos());
-        });
-        waitTicks(90);
+    /** The Greenhouse's three flowers: finds the lit valves, swims to the bloom on real keys, hits it, and wins the fight that follows. */
+    private static void garden(Run run, LiveSite site) {
+        var garden = GardenLessons.of(site);
+        List<Site.Interact> valves = site.site.interacts.stream().filter(i -> i.id().startsWith("garden_valve")).toList();
+        act(() -> run.teleport(me(), site.site.world(site.site.arrivals.get("boss_greenhouse").pos()), 0));
+        for (int lesson = 0; lesson < 3; lesson++) {
+            int n = lesson;
+            until("flower " + (n + 1) + " to be thirsty", 400, () -> garden.thirsty() != null && !garden.thirsty().isSpent());
+            var flower = on(garden::thirsty);
+            act(() -> {
+                run.teleport(me(), flower.position().add(0, 2.2, 1), 0);
+                Combat.api().damage(DamageEvent.of(me(), flower, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 50).noCrit().hitStop(0));
+            });
+            check(on(() -> garden.thirsty() == flower), "a flower opened without water");
+            PlaygroundSelfTest.aimAt = () -> flower.position().add(0, 4, 0);
+            act(() -> run.teleport(me(), garden.lookOut(n), 0));
+            waitTicks(60);
+            quick("lesson_" + (n + 1) + "_dry");
+            int turns = 0, began = ticks;
+            boolean shown = false;
+            while (on(() -> garden.thirsty() == flower)) {
+                if (ticks - began > 1600) throw new Failed("flower " + (n + 1) + " never opens: " + on(() -> flower.getEnemyState() + ", me " + me().position().subtract(flower.position())));
+                if (on(flower::getEnemyState) == com.killclaude.enemy.EnemyState.OPEN) {
+                    PlaygroundSelfTest.aimAt = flower::heart;
+                    // The game runs faster than the robot swims here. The whole way is swum at the Gardener.
+                    if (on(() -> me().position().distanceTo(flower.heart()) > 6)) {
+                        act(() -> run.teleport(me(), flower.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(flower.getYRot()).scale(5)).add(0, 2.5, 0), 0));
+                    }
+                    PlaygroundSelfTest.holdJump = on(() -> me().getY() < flower.getY() + 2.6);
+                    PlaygroundSelfTest.holdForward = on(() -> me().getEyePosition().distanceTo(flower.heart()) > 2.6);
+                    waitTicks(2);
+                    if (on(() -> me().getY() >= flower.getY() + 2 && me().getEyePosition().distanceTo(flower.heart()) < 3.2)) {
+                        if (!shown) quick("lesson_" + (n + 1));
+                        shown = true;
+                        act(() -> Combat.api().damage(DamageEvent.of(me(), flower, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                    }
+                    continue;
+                }
+                for (int i = 0; i < valves.size(); i++) {
+                    int valve = i;
+                    if (on(() -> garden.valve(valve) == com.killclaude.enemy.boss.Waterworks.Valve.RESTING)) continue;
+                    act(() -> {
+                        stand(site, valves.get(valve).pos().above());
+                        click(site, valves.get(valve).pos());
+                    });
+                    turns++;
+                    break;
+                }
+                waitTicks(20);
+            }
+            PlaygroundSelfTest.holdJump = PlaygroundSelfTest.holdForward = false;
+            PlaygroundSelfTest.aimAt = null;
+            log("  flower {} opened after {} clicks, in {} s", n + 1, turns, (ticks - began) / 20);
+            check(turns >= (n == 0 ? 1 : 2), "flower " + (n + 1) + " opened after " + turns + " clicks");
+            if (n == 2) return;
+            until("the water to run out", 200, () -> garden.leftWet().isEmpty());
+            String fight = com.killclaude.rooms.content.onboarding.GardenLessons.FIGHTS.get(n);
+            slay("terraces/" + fight, run, site, () -> site.isCleared(fight));
+        }
+    }
+
+    /** A tap at the surface of the pond jumps off it, and the next one in the air is the double jump. Needs the game at its own speed. */
+    private static void offWater(Run run, LiveSite site) {
+        Vec3 bank = site.site.world(site.site.arrivals.get("boss_greenhouse").pos());
+        double[] high = new double[3];
+        for (int time = 0; time < 3; time++) {
+            act(() -> run.teleport(me(), bank.add(6.5, -1.3, 12), 0));
+            waitTicks(10);
+            PlaygroundSelfTest.holdJump = true;
+            until("the pond's surface", 100, () -> me().getY() > bank.y - 1.6);
+            waitTicks(30);
+            PlaygroundSelfTest.holdJump = false;
+            waitTicks(3);
+            for (int t = 0; t < 34; t++) {
+                PlaygroundSelfTest.holdJump = t < 4 || time > 0 && t >= 9 && t < 13;
+                waitTicks(1);
+                high[time] = Math.max(high[time], on(() -> me().getY()) - bank.y);
+            }
+            PlaygroundSelfTest.holdJump = false;
+        }
+        log("  off the water: feet {} above the bank, with a double jump {} and {}", String.format(java.util.Locale.ROOT, "%.2f", high[0]),
+                String.format(java.util.Locale.ROOT, "%.2f", high[1]), String.format(java.util.Locale.ROOT, "%.2f", high[2]));
+        check(high[0] > 0.4, "a jump off the water doesn't reach the bank: " + high[0]);
+        check(Math.min(high[1], high[2]) > high[0] + 0.5, "no double jump after a jump off the water: " + java.util.Arrays.toString(high));
     }
 
     /** Pushes a crate onto the first plate with the same shove a walking player gives it. */
@@ -2633,8 +2730,6 @@ public final class RunSelfTest {
                     new SiteStamper(site.level, site.site).differences().forEach((pos, state) -> {
                         // A machine is built out of its blocks when somebody comes near.
                         if (state.isAir() && site.site.bodies.values().stream().anyMatch(b -> net.minecraft.world.phys.AABB.encapsulatingFullBlocks(b.from(), b.to()).contains(Vec3.atCenterOf(pos)))) return;
-                        // What the Gardener's roots left on its valves.
-                        if (state.is(net.minecraft.world.level.block.Blocks.MUDDY_MANGROVE_ROOTS)) return;
                         // The tower's eyes look at whoever is nearest.
                         if (state.is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT) || state.is(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)) return;
                         world.put(site.site.id + " block " + pos.toShortString(), state + " for " + site.site.authored(pos));
