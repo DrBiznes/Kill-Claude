@@ -19,16 +19,22 @@ public record LocatorPayload(List<Entry> entries) implements CustomPacketPayload
     public static final StreamCodec<RegistryFriendlyByteBuf, LocatorPayload> CODEC = StreamCodec.ofMember(LocatorPayload::write, LocatorPayload::new);
 
     public static final int FLAG_DOWNED = 1;
+    /** A teammate in another part of the layer. The position is the way there, and the label says where they are. */
+    public static final int FLAG_AWAY = 2;
 
     /**
      * @param kind    {@code Locator.Kind.ordinal()}
      * @param profile whose face to draw (teammates only); null otherwise
-     * @param label   what it is called; null for a teammate
+     * @param label   what it is called; for a teammate, null unless they are away
      * @param colour  tints the icon
      */
     public record Entry(int kind, int flags, double x, double y, double z, @Nullable UUID profile, @Nullable Component label, int colour) {
         public boolean downed() {
             return (flags & FLAG_DOWNED) != 0;
+        }
+
+        public boolean away() {
+            return (flags & FLAG_AWAY) != 0;
         }
     }
 

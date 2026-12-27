@@ -373,7 +373,7 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
 
 **The minimap:** set `site.mapInside = true`, or it shows your roof. A big building or a cave in an open level gets a box in `site.mapInsides` ([HUD_AND_UI.md](HUD_AND_UI.md) §3).
 
-**Places to find again:** `site.place(id, x, y, z, item)`, the most important first, marks one on the locator bar and names it on the big map. Its name is `killclaude.hub.place.<id>`. For the hub; in a run the bar is for goals.
+**Places to find again:** `site.place(id, x, y, z, item)`, the most important first, marks one on the locator bar and names it on the big map. Its name is `killclaude.hub.place.<id>`. For the hub; in a run the bar is for goals. A click on it on the big map takes you there: for a building pass where to arrive as well, in front of its door.
 The big map shows a level up to the edge of its blocks, and the game test `mapsShowOneLevel` fails if two levels of a run stand so close that one shows on the other's map.
 
 ## 9. Checks

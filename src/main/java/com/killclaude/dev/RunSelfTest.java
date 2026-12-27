@@ -330,6 +330,7 @@ public final class RunSelfTest {
         if (photos) shot("hub_start");
         goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
+        if (GUEST && number == 0) apart(run);
 
         combatShrine(run, photos);
 
@@ -2230,6 +2231,38 @@ public final class RunSelfTest {
             return new Belongings(items, com.killclaude.items.Tokens.balance(p),
                     java.util.Arrays.stream(com.killclaude.combat.Move.values()).filter(m -> com.killclaude.combat.weapon.MoveServer.has(p, m)).toList());
         }
+    }
+
+    /** One in a branch, one outside: each still sees where the other is. */
+    private static void apart(Run run) {
+        String slot = run.dealt().entrySet().stream().filter(e -> !Wings.get(e.getValue()).building()).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+        if (slot == null) return;
+        follow = false;
+        Vec3 door = run.hub().site.world(run.hub().site.labels.get("gate_" + slot));
+        check(friendSeen(me(), friend(), false).distanceTo(on(() -> friend().position())) < 3, "a friend next to you is marked somewhere else");
+        act(() -> run.travel(run.hub(), "wing:" + slot, List.of(friend())));
+        waitTicks(20);
+        check(friendSeen(me(), friend(), true).distanceTo(door) < 0.1, "a friend in a branch is not shown at its door");
+        check(friendSeen(friend(), me(), true).distanceTo(on(() -> friend().position())) < 200, "from inside a branch the way to the friend is not one of its doors");
+        act(() -> me().teleportTo(me().serverLevel(), door.x, door.y, door.z + 14, java.util.Set.of(), 180, 0));
+        waitTicks(60);
+        picture("apart");
+        RoomShots.bigMap = true;
+        waitTicks(40);
+        picture("apart_map");
+        RoomShots.bigMap = false;
+        waitTicks(5);
+        act(() -> run.travel(run.siteOf(friend()), "back", List.of(friend())));
+        waitTicks(20);
+        friendSeen(me(), friend(), false);
+        follow = true;
+        log("  apart and together again");
+    }
+
+    private static Vec3 friendSeen(ServerPlayer by, ServerPlayer who, boolean away) {
+        var entry = on(() -> com.killclaude.run.Locator.entriesFor(by).stream().filter(e -> who.getUUID().equals(e.profile())).findFirst().orElse(null));
+        if (entry == null || entry.away() != away) throw new Failed("a friend " + (away ? "elsewhere" : "here") + " is marked as " + entry);
+        return new Vec3(entry.x(), entry.y(), entry.z());
     }
 
     /** The friend's connection goes, and they join again: everything they had, next to the party, and paid for what they missed. */

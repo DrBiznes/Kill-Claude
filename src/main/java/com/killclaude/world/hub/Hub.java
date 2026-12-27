@@ -3,6 +3,7 @@ package com.killclaude.world.hub;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.net.KcNetwork;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -144,6 +145,7 @@ public final class Hub {
                     .add(Attributes.MOVEMENT_SPEED, 0).build());
         });
         Home.onArrive(Home.Door.HUB, Hub::enter);
+        KcNetwork.onTravel = (payload, player) -> travel(player, payload.place());
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         LandWalk.init(bus);
@@ -251,6 +253,25 @@ public final class Hub {
         player.hurtMarked = true;
         player.resetFallDistance();
         player.clearFire();
+    }
+
+    /** To one of the places on the map ({@link Site#places}). @return true once they are there */
+    public static boolean travel(ServerPlayer player, int index) {
+        if (!isHub(player.level()) || !player.isAlive()) return false;
+        Site site = Levels.at(player.level().dimension(), player.position());
+        if (site == null || index < 0 || index >= site.places.size()) return false;
+        Site.Place place = site.places.get(index);
+        BlockPos feet = site.standNear(place.way());
+        if (feet == null) return false;
+        Vec3 at = site.world(Vec3.atBottomCenterOf(feet)), look = site.world(place.pos()).subtract(at);
+        float yaw = look.horizontalDistance() < 1 ? player.getYRot() : (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        player.stopRiding();
+        player.teleportTo(player.serverLevel(), at.x, at.y, at.z, Set.of(), yaw, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.4f, 1.3f);
+        return true;
     }
 
     // ---- Ticking --------------------------------------------------------------------------------

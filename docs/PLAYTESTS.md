@@ -35,8 +35,8 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | | **Open:** "Add difficulty levels like Risk of Rain 2" |
 | Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | | **Open:** "Build the new run chests" |
 | Item rarity and chest rarity "should be paired better and matter more and chest type" | | **Open:** the same |
-| Click a place on the hub's big map to teleport there. Only on the big map | | **Open:** "Add the Diorama minimap" |
-| Players see each other: on the locator bar, and as a head on the minimap and the map | | **Open:** the same |
+| Click a place on the hub's big map to teleport there. Only on the big map | A click on its icon or name takes you there (`f27509d`, HUD_AND_UI §3) | **Built**, for the build after playtest four |
+| Players see each other: on the locator bar, and as a head on the minimap and the map | Heads on all three. A friend in another branch is a dimmed head at its gate (`f27509d`) | **Built**, for the build after playtest four |
 | The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
 | "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
 | "the hookshot is really fun now we should def have more harder hookshot branches for the later layers", one or two of them "as hidden options in layer 2" | Two are planned for The Sandbox, and harder ones for later worlds (ROOMS §2c) | **Open:** "Build harder Hookshot branches" |

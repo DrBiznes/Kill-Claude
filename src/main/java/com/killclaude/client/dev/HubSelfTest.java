@@ -1,6 +1,7 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.model.Address;
 import com.killclaude.ai.model.Keys;
@@ -88,6 +89,8 @@ public final class HubSelfTest {
         });
         people(KcIds.HUB_BEFORE, 7);
         tour("hub_before");
+        travel(Levels.get("hub_before").join(), "claude_house");
+        travel(Levels.get("hub_before").join(), "gate");
         server("back to the start", player -> check(Home.toHub(player), "could not go back to the arrival"));
         StartingSet pick = StartingSet.values()[2];
         walk(new Vec3(0.5, 0, 20));
@@ -198,8 +201,13 @@ public final class HubSelfTest {
             check(n == at.dummies().size(), n + " practice dummies");
         });
         step("show the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = false);
-        server("back to the landing", player -> {
+        server("on foot", player -> {
             player.setGameMode(GameType.ADVENTURE);
+            Hub.toLand(player, after);
+        });
+        travel(site, "lighthouse");
+        travel(site, "gate");
+        server("back to the landing", player -> {
             Hub.toLand(player, after);
         });
         step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 40, () -> {});
@@ -479,6 +487,20 @@ public final class HubSelfTest {
             mc.options.keySprint.setDown(false);
             mc.options.keyJump.setDown(false);
             stuck = 0;
+        });
+    }
+
+    /** M, and a click on one of the places on the map. */
+    private static void travel(Site site, String id) {
+        Minecraft mc = Minecraft.getInstance();
+        int place = site.places.stream().map(Site.Place::id).toList().indexOf(id);
+        step("open the map", HubSelfTest::inWorld, 5, () -> net.minecraft.client.KeyMapping.click(dev.diorama.DioramaClient.OPEN_MAP.getKey()));
+        step("the map", () -> mc.screen != null, 40, () -> shot("map_" + id));
+        step("click " + id, () -> mc.screen != null, 5, () -> check(Minimap.click(place), id + " can't be clicked on the map"));
+        step("at " + id, HubSelfTest::inWorld, 40, () -> {
+            double off = site.world(site.places.get(place).way()).distanceTo(mc.player.position());
+            check(off < 6, "a click on " + id + " led " + off + " blocks from it");
+            shot("travel_" + id);
         });
     }
 
