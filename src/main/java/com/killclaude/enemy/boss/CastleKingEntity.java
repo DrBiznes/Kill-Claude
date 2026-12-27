@@ -297,7 +297,8 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
     @Override
     public void forceDown() {
-        if (isDown() || isFreed()) return;
+        // Asked again while it sinks, it would start sinking anew and never get there.
+        if (isDown() || isFreed() || getEnemyState() == EnemyState.YANKED) return;
         enter(EnemyState.YANKED);
     }
 
