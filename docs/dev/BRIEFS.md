@@ -88,7 +88,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 2. New enemies
 
-- **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants.
+- **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants. **Fifteen is enough** (james): layers share them, and not every enemy is on every layer (ENEMIES, top).
 - **Read:** [ENEMIES.md](../ENEMIES.md), all of it. COMBAT §1 on telegraphs.
 - **First, the rest of E1.** The clean-up made the list of enemies (PR 49), but not what uses it: **fights that ask for tags, a layer's cast, and an empty `Modifier` with its hooks** (ENEMIES §2, §3 and §5). Old fights must play as before. Hand it over by itself: 20's sets wait for the tags.
 - **Do:** jobs E2 to E6, on stand-in models. Order: Ping and Pop-up, then Scraper, because layer 1 needs them. Then the ones from layer 2, for The Sandbox. Modifiers after the first six enemies.

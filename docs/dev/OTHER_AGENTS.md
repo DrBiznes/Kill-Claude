@@ -42,7 +42,7 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 
 ## 4. Asking for models, enemies, blocks and code
 
-Add a row here in your own pull request, and point to it in the description. Claude answers in the last column, and moves models into the one queue (ENEMIES §8). **Don't wait for it:** build on a stand-in. For an enemy, take one that exists and has the same tags (ENEMIES §2). For a prop, plain blocks of the same size.
+Add a row here in your own pull request, and point to it in the description. Claude answers in the last column, and moves models into the one queue (ENEMIES §8). **Don't wait for it:** build on a stand-in. **Enemies are few and shared** (james, ENEMIES): your brief names your world's cast, so ask for a new one only if no existing one can do the job. For an enemy, take one that exists and has the same tags (ENEMIES §2). For a prop, plain blocks of the same size.
 
 | # | World | What, in one sentence | Size and how it moves or fights | Used where, and what stands there now | Answer |
 |---|---|---|---|---|---|
