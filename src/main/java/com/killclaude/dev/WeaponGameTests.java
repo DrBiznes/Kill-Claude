@@ -19,6 +19,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.gun.OwnModifiers;
 import com.killclaude.combat.gun.OwnTuning;
+import com.killclaude.combat.gun.Signatures;
 import com.killclaude.combat.loot.RerollShrine;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponLootModule;
@@ -69,7 +70,7 @@ public final class WeaponGameTests {
 
         void reset() {
             // A failed run never reaches done(), and its target is saved with the test world, on this very spot.
-            level.getEntitiesOfClass(IronGolem.class, target.getBoundingBox().inflate(3), other -> other != target).forEach(IronGolem::discard);
+            level.getEntitiesOfClass(IronGolem.class, target.getBoundingBox().inflate(3), other -> other != target && !BYSTANDERS.contains(other)).forEach(IronGolem::discard);
             target.setHealth(target.getMaxHealth());
             target.setDeltaMovement(Vec3.ZERO);
             target.moveTo(spot.x, spot.y, spot.z, 180f, 0f);
@@ -122,7 +123,8 @@ public final class WeaponGameTests {
             check(helper, !magazineModifier || GunKit.magazineCapacity(GunBuilds.create(build)) > 2, build.id() + ": a magazine modifier on a tiny magazine");
         }
         Range range = Range.at(helper, new BlockPos(0, 78, -10), 4);
-        ItemStack gun = GunBuilds.create("full_stop"); // 4 rounds: x2, x1, x1, x3
+        ItemStack gun = GunKit.gun(GunTuning.ARQUEBUS); // 4 rounds: x2, x1, x1, x3
+        check(helper, ArtificeBridge.bakeModifiers(gun, List.of(OwnModifiers.FIRST_TOKEN.getId(), OwnModifiers.STOP_SEQUENCE.getId())), "not baked");
         range.player().setItemInHand(InteractionHand.MAIN_HAND, gun);
         float[] dealt = new float[4];
         for (int i = 0; i < 4; i++) {
@@ -241,7 +243,6 @@ public final class WeaponGameTests {
                 seen.add(WeaponLoot.pick(null, tier, random, WeaponLoot.SUPPLIES).id());
             }
             KillClaude.LOGGER.info("[weapons] loot tier {}: {} {}", tier, counts, kinds);
-            if (tier == 1) check(helper, !counts.containsKey(Tier.LEGENDARY), "a Legendary at loot tier 1");
             if (tier == 3) check(helper, !counts.containsKey(Tier.COMMON), "a Common weapon at loot tier 3");
         }
         for (WeaponLoot.Entry entry : WeaponLoot.all()) {
@@ -250,16 +251,18 @@ public final class WeaponGameTests {
         }
 
         ServerPlayer player = fakePlayer(helper.getLevel());
-        player.getInventory().add(GunBuilds.create("hello_world"));
+        player.getInventory().add(GunBuilds.create("hot_path"));
         player.getInventory().add(new ItemStack(com.killclaude.combat.spell.SpellModule.EMBER_WAND.get()));
         int gunsWithAmmo = 0;
         for (int i = 0; i < 1500; i++) {
             String id = WeaponLoot.pick(player, 1, random, WeaponLoot.WEAPONS).id();
-            check(helper, !id.equals("hello_world") && !id.equals("ember_wand"), "offered " + id + " twice");
+            check(helper, !id.equals("hot_path") && !id.equals("ember_wand"), "offered " + id + " twice");
             List<ItemStack> shrine = LootRolls.roll(player, LootRolls.Source.SHRINE, 1, i);
             check(helper, shrine.size() == 1 && GunBuilds.isBuild(shrine.get(0)), "shrine source gave " + shrine);
             List<ItemStack> chest = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, i);
             check(helper, !chest.isEmpty(), "empty big chest");
+            Tier found = WeaponLoot.tierOf(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
+            check(helper, found.ordinal() >= Tier.RARE.ordinal(), "the first chest gave a " + found);
             if (GunKit.isGun(chest.get(0))) {
                 check(helper, chest.get(1).is(GunKit.bullets(1).get(0).getItem()), "a gun without bullets: " + chest);
                 gunsWithAmmo++;
@@ -309,6 +312,175 @@ public final class WeaponGameTests {
         });
     }
 
+    // --- Signatures: what each gun of the pool does that no other does (arsenal §2). Floors in the x+32 column.
+
+    /** Token Stream: hits in a row climb. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void streamingClimbs(GameTestHelper helper) {
+        Range range = Range.at(helper, new BlockPos(32, 70, -10), 3);
+        range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("token_stream"));
+        float[] dealt = new float[2];
+        for (int i = 0; i < 12; i++) {
+            int shot = i;
+            helper.runAtTickTime(5 + i * 3, () -> {
+                range.reset();
+                check(helper, range.fire(), "shot " + shot);
+            });
+            if (i == 0 || i == 11) helper.runAtTickTime(7 + i * 3, () -> dealt[shot == 0 ? 0 : 1] = range.dealt());
+        }
+        helper.runAtTickTime(45, () -> {
+            KillClaude.LOGGER.info("[weapons] token_stream: first hit {}, twelfth {}", dealt[0], dealt[1]);
+            check(helper, dealt[0] > 0 && dealt[1] > dealt[0] * (1 + OwnTuning.STREAM_PER_HIT * 8), "hits " + dealt[0] + " then " + dealt[1]);
+            range.done(helper);
+        });
+    }
+
+    /** Hot Path: a kill flares, which hurts and lights the one beside it; that one keeps burning. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void wildfireSpreads(GameTestHelper helper) {
+        Range range = Range.at(helper, new BlockPos(32, 78, -10), 5);
+        IronGolem beside = golem(range, 2, 5);
+        range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path"));
+        float[] afterFlare = {0};
+        helper.runAtTickTime(5, () -> {
+            range.reset();
+            range.target().setHealth(3);
+            check(helper, range.fire(), "did not fire");
+        });
+        helper.runAtTickTime(9, () -> {
+            check(helper, !range.target().isAlive(), "the target survived");
+            afterFlare[0] = beside.getMaxHealth() - beside.getHealth();
+            check(helper, near(afterFlare[0], (float) OwnTuning.FLARE_DAMAGE, 1), "flare dealt " + afterFlare[0]);
+            check(helper, Signatures.isBurning(beside), "the neighbour isn't burning");
+        });
+        helper.runAtTickTime(40, () -> {
+            float burned = beside.getMaxHealth() - beside.getHealth() - afterFlare[0];
+            check(helper, burned >= 2 * OwnTuning.BURN_DAMAGE, "burned for " + burned);
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
+    /** Breaking Change: down in the air lifts, speed is kept, and a shot along the ground only nudges. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void kickbackThrows(GameTestHelper helper) {
+        Vec3 falling = Signatures.kick(new Vec3(0.4, -1.5, 0), new Vec3(0, -1, 0), false);
+        check(helper, Math.abs(falling.y - OwnTuning.KICK_AIR) < 1e-6 && Math.abs(falling.x - 0.4) < 1e-6, "falling: " + falling);
+        Vec3 fast = Signatures.kick(new Vec3(0, 0, 2), new Vec3(0, 0, -1), false);
+        check(helper, Math.abs(fast.z - 2) < 1e-6, "speed above the cap was changed: " + fast);
+        Vec3 ground = Signatures.kick(Vec3.ZERO, new Vec3(0, 0, -1), true);
+        check(helper, Math.abs(ground.z - OwnTuning.KICK_GROUND) < 1e-6 && ground.y == 0, "on the ground: " + ground);
+        helper.succeed();
+    }
+
+    /** Full Stop: three even shots, a triple one that also hurts the bystander, and a full gun after a kill with it. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void punctuationEndsIt(GameTestHelper helper) {
+        Range range = Range.at(helper, new BlockPos(32, 86, -10), 5);
+        IronGolem beside = golem(range, 2, 5);
+        ItemStack gun = GunBuilds.create("full_stop");
+        range.player().setItemInHand(InteractionHand.MAIN_HAND, gun);
+        float[] dealt = new float[4];
+        for (int i = 0; i < 4; i++) {
+            int shot = i;
+            helper.runAtTickTime(5 + i * 20, () -> {
+                range.reset();
+                check(helper, range.fire(), "shot " + shot + " did not fire");
+            });
+            helper.runAtTickTime(10 + i * 20, () -> dealt[shot] = range.dealt());
+        }
+        helper.runAtTickTime(75, () -> {
+            KillClaude.LOGGER.info("[weapons] full_stop shots: {}", java.util.Arrays.toString(dealt));
+            check(helper, near(dealt[0], dealt[1], 1) && near(dealt[2], dealt[1], 1), "plain shots differ");
+            check(helper, near(dealt[3], dealt[1], OwnTuning.PUNCTUATION_LAST), "last shot " + dealt[3]);
+            check(helper, near(beside.getMaxHealth() - beside.getHealth(), (float) OwnTuning.PUNCTUATION_WAVE, 1), "wave dealt " + (beside.getMaxHealth() - beside.getHealth()));
+            range.reset();
+            range.target().setHealth(5);
+            range.player().setItemInHand(InteractionHand.MAIN_HAND, ArtificeBridge.loadedForTest(gun, 1));
+        });
+        helper.runAtTickTime(90, () -> check(helper, range.fire(), "killing shot did not fire"));
+        helper.runAtTickTime(95, () -> {
+            int rounds = ArtificeBridge.magazineCount(range.player().getMainHandItem());
+            check(helper, !range.target().isAlive() && rounds == 4, "rounds after the kill: " + rounds);
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
+    /** Edge Case: a shot at a wall comes back for the enemy behind the shooter, stronger. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void bankShotFindsEnemy(GameTestHelper helper) {
+        Range range = Range.at(helper, new BlockPos(32, 94, -10), -4);
+        BlockPos wall = range.base().offset(0, 1, 4);
+        BlockPos.betweenClosed(wall.offset(-2, 0, 0), wall.offset(2, 3, 0)).forEach(p -> range.level().setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3));
+        range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("edge_case"));
+        helper.runAtTickTime(5, () -> {
+            range.reset();
+            check(helper, ArtificeBridge.fireForTest(range.player(), new Vec3(0.2, 0, 1).normalize()), "did not fire");
+        });
+        helper.runAtTickTime(15, () -> {
+            KillClaude.LOGGER.info("[weapons] edge_case off a wall: {}", range.dealt());
+            check(helper, range.dealt() >= 14, "dealt " + range.dealt());
+            BlockPos.betweenClosed(wall.offset(-2, 0, 0), wall.offset(2, 3, 0)).forEach(p -> range.level().removeBlock(p, false));
+            range.done(helper);
+        });
+    }
+
+    /** Long Context: one shot through three, each hit harder than the one before. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void longContextReadsTheLine(GameTestHelper helper) {
+        Range range = Range.at(helper, new BlockPos(32, 102, -10), 4);
+        IronGolem second = golem(range, 0, 7), third = golem(range, 0, 10);
+        range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("long_context"));
+        helper.runAtTickTime(5, () -> {
+            check(helper, ArtificeBridge.fireForTest(range.player(), new Vec3(0, 0, 1)), "did not fire");
+        });
+        helper.runAtTickTime(12, () -> {
+            float a = range.dealt(), b = second.getMaxHealth() - second.getHealth(), c = third.getMaxHealth() - third.getHealth();
+            KillClaude.LOGGER.info("[weapons] long_context line: {} {} {}", a, b, c);
+            check(helper, a > 0 && near(b, a, 1 + OwnTuning.LINE_PER_ENEMY) && near(c, a, 1 + 2 * OwnTuning.LINE_PER_ENEMY), "line " + a + " " + b + " " + c);
+            second.discard();
+            third.discard();
+            range.done(helper);
+        });
+    }
+
+    /** Golems this run put beside a target, so clearing strays leaves them. */
+    private static final Set<IronGolem> BYSTANDERS = new java.util.HashSet<>();
+
+    /** Another still target, {@code dx} and {@code dz} blocks from the shooter. */
+    private static IronGolem golem(Range range, int dx, int dz) {
+        IronGolem golem = EntityType.IRON_GOLEM.create(range.level());
+        golem.setNoAi(true);
+        Vec3 at = Vec3.atBottomCenterOf(range.base().offset(dx, 1, dz));
+        range.level().getEntitiesOfClass(IronGolem.class, net.minecraft.world.phys.AABB.ofSize(at, 2, 3, 2), g -> g != range.target()).forEach(IronGolem::discard);
+        golem.moveTo(at.x, at.y, at.z, 180f, 0f);
+        range.level().addFreshEntity(golem);
+        BYSTANDERS.add(golem);
+        return golem;
+    }
+
+    /** The shrine never comes back empty-handed: the only gun of a rarity goes one up, and benched guns never appear. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void rerollStaysInPool(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(3);
+        for (GunBuild offered : GunBuilds.all()) {
+            for (int i = 0; i < 20; i++) {
+                GunBuild got = WeaponLoot.reroll(GunBuilds.create(offered), 1 + i % 4, random);
+                check(helper, GunBuilds.pool().contains(got) && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
+                check(helper, got.tier().ordinal() >= offered.tier().ordinal(), offered.id() + " went down to " + got.id());
+            }
+        }
+        helper.succeed();
+    }
+
     /** The Pacer feeds gun users who are short, leaves everyone else alone, and rescues one who is nearly out without a kill. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
@@ -336,7 +508,7 @@ public final class WeaponGameTests {
         for (int i = 0; i < 100; i++) pacer.tick(List.of(player));
         check(helper, takeBullets(level, base) == 0, "a rescue with six rounds loaded");
         player.getInventory().clearContent();
-        player.getInventory().add(ArtificeBridge.emptyForTest(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER)));
+        player.getInventory().add(ArtificeBridge.loadedForTest(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER), 0));
         for (int i = 0; i < 200; i++) pacer.tick(List.of(player));
         int rescue = takeBullets(level, base);
         check(helper, rescue == 24, "rescue gave " + rescue);

@@ -127,7 +127,7 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 |---|---|
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
 | `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
-| `combat/spell/**` | Wands, spellbooks, scrolls: `Spells` casts them, `SpellItems` are the items, numbers in `SpellTuning` |
+| `combat/spell/**` | Wands, spellbooks, scrolls: `Spells` casts them, `SpellItems` are the items, numbers in `SpellTuning`, effects in `client` ([MAGIC.md](MAGIC.md)) |
 | `run/kits` | Starting item sets (`StartingSet`). There are no classes (COMBAT §2.1) |
 | `combat/arsenal/**` | Shared input path for our own weapons and spell items (`ActionItem`), delayed-hit queue |
 | `combat/thrown/**` | Chakram and grenades |

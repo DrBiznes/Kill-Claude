@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * One room's or camp's fight: waves paid for from a threat budget (AI_DIRECTOR §2). The next wave comes
  * when the last one is nearly dead, a little later if the party is hurting. Owns its enemies.
  */
-public final class Battle {
+public final class Battle implements Encounter {
     private static final ResourceLocation ELITE = KcIds.id("elite");
     private static final double MIN_DISTANCE = 7;
     /** A spot is marked this long before something appears on it. */
@@ -59,6 +59,8 @@ public final class Battle {
     private final List<Spawn> spawns;
     private final List<List<Order>> waves = new ArrayList<>();
     private final Random random;
+    /** Every enemy's health is multiplied by this. */
+    private final double health;
     private final List<Pending> pending = new ArrayList<>();
     private final List<UUID> alive = new ArrayList<>();
     private final java.util.Map<UUID, BlockPos> lastSeen = new java.util.HashMap<>();
@@ -70,20 +72,24 @@ public final class Battle {
     private int waveStarted;
     private final Vec3 centre;
 
-    private Battle(ServerLevel level, Site site, List<Spawn> spawns, long seed) {
+    private Battle(ServerLevel level, Site site, List<Spawn> spawns, double difficulty, long seed) {
         this.level = level;
         this.site = site;
         this.spawns = spawns;
         this.random = new Random(seed);
+        this.health = Economy.health(difficulty);
         Vec3 sum = Vec3.ZERO;
         for (Spawn spawn : spawns) sum = sum.add(spawn.pos());
         this.centre = site.world(sum.scale(1.0 / Math.max(1, spawns.size())));
     }
 
-    /** @param party how many players are in it; each one after the first adds 60% */
-    public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double pressure, long seed) {
-        Battle battle = new Battle(level, site, fight.spawns(), seed);
-        double budget = fight.budget() * (1 + 0.6 * (party - 1)) * pressure;
+    /**
+     * @param party      how many players are in it; each one after the first adds 60%
+     * @param difficulty the run's, from 1 up: more enemies, and tougher ones
+     */
+    public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, long seed) {
+        Battle battle = new Battle(level, site, fight.spawns(), difficulty, seed);
+        double budget = fight.budget() * (1 + 0.6 * (party - 1)) * difficulty;
         double share = 0;
         for (int i = 1; i <= fight.waves(); i++) share += 1 + 0.35 * i;
         for (int i = 1; i <= fight.waves(); i++) {
@@ -94,10 +100,14 @@ public final class Battle {
         return battle;
     }
 
-    /** The final exam: three waves, each with its own lesson, then two elites at once (FIRST_PLAYABLE §4). */
-    public static Battle exam(ServerLevel level, Site site, int party, long seed) {
-        Battle battle = new Battle(level, site, site.examSpawns, seed);
-        int more = party - 1;
+    /**
+     * The final exam: three waves, each with its own lesson, then two elites at once (FIRST_PLAYABLE §4).
+     *
+     * @param mountains mountain shrines used: each brings what one more player would, and another elite in every wave
+     */
+    public static Battle exam(ServerLevel level, Site site, int party, int mountains, double difficulty, long seed) {
+        Battle battle = new Battle(level, site, site.examSpawns, difficulty, seed);
+        int more = party - 1 + mountains;
         battle.waves.add(battle.order(6 + 3 * more, 0, 0));
         battle.waves.add(battle.order(3 + more, 2 + more, 0));
         battle.waves.add(battle.order(4 + 2 * more, 1 + more, 1));
@@ -105,6 +115,7 @@ public final class Battle {
         last.add(new Order(Kind.TOKEN, true));
         last.add(new Order(Kind.CURSOR, true));
         battle.waves.add(last);
+        for (List<Order> wave : battle.waves) for (int i = 0; i < mountains; i++) wave.add(battle.elite());
         return battle;
     }
 
@@ -143,28 +154,34 @@ public final class Battle {
         return out;
     }
 
+    @Override
     public int wave() {
         return wave;
     }
 
+    @Override
     public int waveCount() {
         return waves.size();
     }
 
     /** How much of the current wave is still standing, 0 to 1. */
+    @Override
     public float remaining() {
         return waveSize == 0 ? 0 : Math.min(1f, (alive.size() + pending.size()) / (float) waveSize);
     }
 
+    @Override
     public int killed() {
         return killed;
     }
 
+    @Override
     public Vec3 centre() {
         return centre;
     }
 
     /** @return true once every wave is dead */
+    @Override
     public boolean tick(Collection<ServerPlayer> fighters, double intensity) {
         ticks++;
         for (Pending p : List.copyOf(pending)) {
@@ -225,6 +242,11 @@ public final class Battle {
         if (!(entity instanceof LivingEntity living)) return;
         entity.addTag(Site.RUN_TAG);
         entity.moveTo(p.at().x, p.at().y, p.at().z, random.nextFloat() * 360, 0);
+        var hp = living.getAttribute(Attributes.MAX_HEALTH);
+        if (hp != null) {
+            hp.setBaseValue(hp.getBaseValue() * health);
+            living.setHealth(living.getMaxHealth());
+        }
         if (p.order().elite()) makeElite(living);
         if (!level.addFreshEntity(entity)) return;
         alive.add(entity.getUUID());
@@ -283,11 +305,25 @@ public final class Battle {
         }
     }
 
+    @Override
+    public String describe() {
+        StringBuilder out = new StringBuilder("wave " + wave + "/" + waves.size() + ", " + pending.size() + " to come, next in " + (nextWaveAt - ticks));
+        for (UUID id : alive) {
+            Entity entity = level.getEntity(id);
+            BlockPos seen = lastSeen.get(id);
+            out.append("; ").append(entity == null ? "not loaded" : entity.toString()).append(", last seen ").append(seen == null ? "never" : seen.subtract(site.origin).toShortString())
+                    .append(seen != null && level.isPositionEntityTicking(seen) ? "" : " asleep");
+        }
+        return out.toString();
+    }
+
+    @Override
     public List<UUID> enemies() {
         return Collections.unmodifiableList(alive);
     }
 
     /** Takes whatever is left out of the world. */
+    @Override
     public void end() {
         for (UUID id : alive) {
             Entity entity = level.getEntity(id);

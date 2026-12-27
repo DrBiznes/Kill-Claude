@@ -1,4 +1,4 @@
-# M1b — The arsenal: locked guns, 40 builds, thrown weapons, spells, Blade feel
+# M1b — The arsenal: locked guns, the playtest pool, benched builds, thrown weapons, spells, Blade feel
 
 Started 2026-11-30. Claude directs this part (user's call). Design source: COMBAT_AND_ITEMS §2.2–2.4.
 Where this page and an older plan disagree, this page wins and COMBAT has been updated to match.
@@ -39,7 +39,30 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
 The old `PlayerContainerEvent.Open` "room clear" rule is removed. `arena give modifiers` stays as a
 dev command only; no kit or button hands out modifier items.
 
-## 2. Gun builds
+## 2. The gun pool and the benched builds
+
+**Only six guns drop (2026-12-27).** After playtest one the user asked for fewer weapons with more work in
+each. Each pool gun has one *signature*: a trick no other gun has (`combat/gun/Signatures`, numbers in
+`OwnTuning`), with its own effects, sounds and glow. The list is the `pool(...)` lines in `GunBuilds`.
+
+| Gun | Rarity | Frame | Signature | Also baked |
+|---|---|---|---|---|
+| Token Stream | Common | **ours**, SMG | **Streaming**: each hit in a row adds 3% damage, up to +75% after 25; the pitch climbs with it. 25 ticks without a hit ends the row | |
+| Hot Path | Uncommon | Six Shooter | **Wildfire**: hits burn (1.5 every half second for 3 s). What dies burning flares: 8 damage within 4 blocks, and it lights its neighbours | Hair Trigger |
+| Breaking Change | Rare | Blunderbuss | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Speed you already have is kept | Blackpowder Charge, Lead Core |
+| Full Stop | Rare | Arquebus | **Punctuation**: four shots, clicks count them down, the last does triple damage with a shockwave. A kill with the last one fills the magazine | Steel Core |
+| Edge Case | Legendary | Blackpowder Revolver | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
+| Long Context | Legendary | Musket | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
+
+- **Glow** (`combat/gun/client/GunGlowLayer`): five of them use Iron's Arms models, so each is drawn again in
+  its own colour over the bright parts of the texture: blue, gold, white, green, teal. The highlight map is
+  made in memory from the installed texture; we still ship none of their files.
+- **Kickback runs on the shooter's client**, which keeps the speed it has. The server only forgives the fall.
+- **Pool rarity is set by hand.** The count of modifiers below is for the benched builds.
+- **To bring a gun back**, turn its `build(...)` line into a `pool(...)` line. Give it a signature first.
+
+The rest of this section is the **benched** list: still built and tested, but no chest, shrine or playground
+button gives them (`/killclaude arena give benched` does).
 
 A build = an Iron's Arms frame + modifiers baked into its slots + our name, lore line and rarity.
 Baking fills the gun's own modifier container exactly the way the screen does (same component, same
@@ -63,14 +86,12 @@ rarity colour (white, yellow, aqua, magenta).
 | 9 | Deep Copy | Musket | Steel Core, Lead Core | Uncommon | One slow shot through a whole line |
 | 10 | Air Gapped | Six Shooter | Wind Chamber, Gun Oil | Uncommon | Accurate in the air, quick reload |
 | 11 | Cold Cache | Flintlock Pistol | Frozen Jacket, Gun Oil | Uncommon | Freezing shrapnel burst |
-| 12 | Hot Path | Six Shooter | Incendiary Tip, Hair Trigger | Uncommon | Fast burning rounds |
 | 13 | Linked List | Arquebus | Chain Shot, Steel Core | Uncommon | Hit enemies get chained together |
 | 14 | Pull Request | Musket | Hook Shot, Scope | Uncommon | Reels the target in |
 | 15 | Spray and Pray | Clockwork Rifle | Scattershot, Gas Vent | Uncommon | Auto shotgun |
 | 16 | Bounce Rate | Blackpowder Revolver | Trick Bullet, Antigravity Powder | Uncommon | Ricochets off walls |
 | 17 | Heuristic | Six Shooter | Seeking Powder, Gun Oil | Uncommon | Homing revolver |
 | 18 | Autopilot | Arquebus | Mechanical Repeater, Gun Oil | Uncommon | The 4-shot rifle, made automatic |
-| 19 | Breaking Change | Blunderbuss | Blackpowder Charge, Overcharged Powder, Lead Core | Rare | Pellets that explode |
 | 20 | Garbage Collector | Musket | Singularity Charge, Scope, Steel Core | Rare | Gravity well on hit |
 | 21 | Spin Up | Clockwork Rifle | Mechanical Accelerator, Hair Trigger, Gas Vent | Rare | Damage ramps while you hold fire |
 | 22 | Ghost in the Machine | Blackpowder Revolver | Soulfire Coin, Trick Bullet, Gun Oil | Rare | Soul coins to shoot for bonus damage |
@@ -80,9 +101,7 @@ rarity colour (white, yellow, aqua, magenta).
 | 26 | Infinite Loop | Six Shooter | Enchanted Bullet ×2, Hair Trigger | Rare | Rarely uses ammo |
 | 27 | Zero Day | Arquebus | Seeking Powder, Steel Core, Overcharged Powder, Scope, Voltaic Core | Legendary | Homing, piercing, chaining |
 | 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Legendary | Pull them in, then blow them up |
-| 29 | Edge Case | Blackpowder Revolver | Trick Bullet ×2, Voltaic Core, Hair Trigger | Legendary | Six ricochets, each chaining |
 | 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Legendary | Everything, at full auto |
-| 31 | Token Stream | **Token Stream** | none | Common | The plain SMG (§2a) |
 | 32 | Verbose Mode | **Token Stream** | Scattershot, Buffer Spring | Uncommon | Even more bullets |
 | 33 | Keep-Alive | **Token Stream** | **Cache Hit** | Uncommon | Kills keep it firing |
 | 34 | Remote Call | Musket | **Far Lookup** | Uncommon | Better the farther away you are |
@@ -91,7 +110,6 @@ rarity colour (white, yellow, aqua, magenta).
 | 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Rare | Wildly uneven damage |
 | 38 | Edge Network | Arquebus | **Far Lookup**, Scope | Rare | Four long shots |
 | 39 | Stream of Consciousness | **Token Stream** | **Cache Hit**, **High Temperature**, Voltaic Core | Legendary | Chaining, uneven, rarely stops |
-| 40 | Full Stop | Arquebus | **First Token**, **Stop Sequence**, Steel Core | Legendary | Four shots: ×2, ×1, ×1, ×3 |
 
 Bold = ours.
 
@@ -112,10 +130,13 @@ in `OwnTuning`. Weak, fast and wide.
 | Modifier slots | 6, for our builds only |
 | Hit-stop | None. A stop on every hit at this rate would freeze the target for good |
 
-The model, texture and animations are **placeholders written by `art/scripts/token_stream.py`**: a white
-body with a teal vent. No Blockbench was used. Replace the generated files with a real model later.
+The model, texture, glow map and animations are written by `art/scripts/token_stream.py`: a white body, a
+glowing barrel in an open cage, a line of text scrolling along each side and tokens stacked in the magazine.
+No Blockbench was used.
 
 ## 2b. Our own modifiers (2026-12-25)
+
+The six signatures are in §2. These are only on benched builds now.
 
 `GunModifier`s registered by us in `combat/gun/OwnModifiers`. Like the others they are only ever baked
 into builds: their items (`killclaude:<id>_modifier`) are in no loot table. Bullets carrying one leave a
@@ -210,38 +231,12 @@ Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never whit
 
 ## 5. Spells
 
-As COMBAT §2.4. Built in this pass:
+Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges
+refill on `ON_ROOM_CLEAR` and from the playground's Refill button, statuses don't exist yet (Frost is vanilla Slowness, burns
+are delayed hits in `combat/arsenal/DelayedHits`).
 
-| Item | Kind | Numbers |
-|---|---|---|
-| Spark Wand | Wand, Shock | 7 ticks. Seeking spark, 5 dmg, 15% chain to a second enemy for 3 |
-| Ember Wand | Wand, Ignite | 20 ticks. Firebolt 8 dmg + 2 splash in 2 blocks; burn 3 ticks of 1 |
-| Frost Wand | Wand, Frost | 24 ticks. Cone of 5 shards, 3 dmg each, slow 2 s |
-| Echo Wand | Wand, Echo | 30 ticks. Orb 7 dmg; the hit repeats 1 s later |
-| Static Wand | Wand, Shock, Channel | Hold LMB: every 5 ticks arcs to up to 3 enemies in 10 blocks for 2; you move at 60% |
-| Book of Cold Storage | Book, 1 charge | Every enemy projectile in 24 blocks freezes for 2 s, then shatters |
-| Book of Fork Bomb | Book, 2 charges | Wind-up 0.5 s. Orb splits 1 → 2 → 4 → 8 explosions, 4 dmg each |
-| Book of Firewall | Book, 3 charges | A 7-wide wall of fire 4 blocks ahead for 5 s; deletes orange projectiles, 2 dmg/0.5 s to walkers |
-| Scroll of Interrupt | Scroll | Deletes every enemy projectile in 32 blocks, pushes enemies within 6 back. No damage |
-| Scroll of Pulse | Scroll | Knockback ring 5 blocks; deletes orange projectiles in 5 |
-| Scroll of Blink | Scroll | Teleport up to 8 blocks along your look, stopping before walls |
-| Scroll of Snapshot | Scroll | Marks position and HP; 4 s later snaps you back to both |
-
-- Spellbook charges are a data component shown as the item bar; they refill on `ON_ROOM_CLEAR`
-  (and, until rooms exist, from the playground's Heal button).
-- Statuses (Ignite, Shock, Frost, Echo) don't exist yet. Spells use plain pipeline hits, a vanilla
-  Slowness stand-in for Frost, and a delayed-hit queue (`combat/arsenal/DelayedHits`) for Echo and burns.
-- Every cast fires `ON_CAST`.
-- Later: Book of Turrets, Book of Decoys, Scroll of Overclock, Scroll of Garbage Collect.
-
-**Range (2026-12-25, for the Campus).** Wand bolts live 60 ticks instead of 40 and reach about 66 blocks
-(was 44). Guns needed no change: an Iron's Arms bullet keeps full damage for hundreds of blocks, and its
-spread is what limits it. **Enemies answer back:** they notice players at 48 blocks, but one hurt by a
-player targets out to 96 for 10 s, so a camp can't be cleared from outside its sight
-(`KcEnemyEntity.PROVOKED_RANGE`).
-
-**Rarities:** Common: Pulse. Uncommon: Interrupt, Blink. Rare: Snapshot. (Wands and books are set on
-their items in `SpellModule`.)
+**Enemies answer back.** They notice players at 48 blocks, but one hurt by a player targets out to 96 for 10 s, so a camp can't
+be cleared from outside its sight (`KcEnemyEntity.PROVOKED_RANGE`).
 
 ## 6. Blade combo feel (Zelda-style)
 
@@ -324,13 +319,14 @@ so chests get it with no code of their own.
 
 | Loot tier | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| 1 | 58% | 33% | 9% | 0 |
-| 2 | 25% | 45% | 26% | 4% |
-| 3 | 0 | 35% | 48% | 17% |
+| 1 | 30% | 45% | 22% | 3% |
+| 2 | 10% | 40% | 38% | 12% |
+| 3 | 0 | 15% | 57% | 28% |
+| First chest you pay for ([../LOOT.md](../LOOT.md)) | 0 | 0 | 85% | 15% |
 
-- The rarity is rolled first, then the kind, then an item evenly within the kind. Kind weights: guns 50,
-  wands 20, melee and thrown 12, books 10, summon 8. Supplies: scrolls 60, grenades 40.
-- A rarity with nothing to offer falls to the one below.
+- The rarity is rolled first, then the kind, then an item evenly within the kind. Kind weights: guns 45,
+  wands 30, books 13, melee and thrown 12. Summon items and the Rate Limiter are benched with the other guns. Supplies: scrolls 60, grenades 40.
+- A rarity with nothing to offer goes to the one above, then to the one below.
 - You are not offered a weapon or book you already carry.
 - No spellbooks while you carry one weapon or fewer: a book can't carry a fight.
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
@@ -338,12 +334,13 @@ so chests get it with no code of their own.
 **Reroll Shrine** (COMBAT §2.2a), block `killclaude:reroll_shrine`, code `RerollShrine`:
 - Use it holding a gun. It takes the gun, shows others above itself for 3 s, and hands back a different
   one of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%). Starting guns are refused.
+  The only gun of its tier always comes back one tier higher, and a Legendary as the other Legendary.
 - Price: 10 Tokens, +5 for each use, per player, reset by `RerollShrine.newLayer(n)`.
 - Payment goes through `RerollShrine.setWallet`, which the items module sets to its Token purse
   ([../m2b/items.md](../m2b/items.md)).
 - If the player is gone when it finishes, the gun drops at the shrine, inside the run.
 
-**Checked** (`dev/WeaponGameTests`): all 40 builds fire and do damage; the first, middle and last shots of
-Full Stop; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
+**Checked** (`dev/WeaponGameTests`): all 41 builds fire and do damage; each signature does what §2 says; the shrine
+turns every gun into another pool gun; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
 range. In a real client (`KC_SELFTEST_ONLY=weapons`): the console, the shrine through a real click, and
-Token Stream held, firing and reloading. **Not checked:** feel, sound, balance in a real fight, co-op.
+every pool gun held, fired and seen from the front. **Not checked:** feel, sound, balance in a real fight, co-op.

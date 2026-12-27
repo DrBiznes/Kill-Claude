@@ -24,12 +24,18 @@ public final class LevelChecks {
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
+        for (Site.ChestSpot c : site.chestSpots) loot(out, site, reach, "chest spot " + c.id(), c.pos());
+        for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
+        for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
+        for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
+        for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
         site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
         for (BlockPos p : site.monument) touch(out, reach, "monument", p);
         if (site.bigChest != null) touch(out, reach, "big chest", site.bigChest);
         if (site.shrine != null) touch(out, reach, "shrine", site.shrine);
         for (Site.Interact i : site.interacts) touch(out, reach, "interact " + i.id(), i.pos());
         for (Site.Zip z : site.zips) touch(out, reach, "zip", z.handle());
+        for (Site.Zip z : site.zips) ride(out, site, z);
         for (Site.Portal p : site.portals) if (!reach.touches(p.volume())) out.add("portal " + p.id() + " is out of reach");
         for (Site.Fight f : site.fights) if (f.trigger().minX > -900 && !reach.touches(f.trigger())) out.add("fight " + f.id() + " never starts");
         for (Site.Fight f : site.fights) f.spawns().forEach(s -> spawn(out, site, reach, "fight " + f.id(), s));
@@ -42,16 +48,75 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        for (Plot plot : site.plots) plot(out, site, reach, plot);
+        for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());
         for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
 
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.
         if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
-        for (Site.Chest c : site.chests) {
-            boolean safe = false;
-            for (BlockPos p : BlockPos.betweenClosed(c.pos().offset(-2, -2, -2), c.pos().offset(2, 2, 2))) safe |= reach.reached(p) && !site.traps.contains(p.asLong());
-            if (!safe) out.add("chest " + c.id() + " is a trap");
+        for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
+        return out;
+    }
+
+    /** Nobody may be pulled through rock: a head inside a solid block gets hurt. The two ends are the posts' own business. */
+    private static void ride(List<String> out, Site site, Site.Zip zip) {
+        double far = zip.from().distanceTo(zip.to());
+        for (double d = 2; d < far - 2; d += 0.5) {
+            BlockPos head = BlockPos.containing(zip.from().lerp(zip.to(), d / far).add(0, 1.6, 0));
+            if (!site.volume.isFull(head.getX(), head.getY(), head.getZ()) || !site.authored(head).canOcclude()) continue;
+            out.add("zip at " + zip.handle().toShortString() + " goes through " + site.authored(head).getBlock() + " at " + head.toShortString());
+            return;
         }
+    }
+
+    /** Ground still kept for a builder is flat, empty and at the end of a way you can walk. */
+    private static void plot(List<String> out, Site site, Reachable reach, Plot plot) {
+        stand(out, reach, "plot " + plot.id() + ", its approach", plot.approach());
+        stand(out, reach, "plot " + plot.id(), plot.feet());
+        int r = plot.radius(), bad = 0;
+        BlockPos first = null;
+        for (int x = plot.x() - r; x <= plot.x() + r; x++) {
+            for (int z = plot.z() - r; z <= plot.z() + r; z++) {
+                if (Math.hypot(x - plot.x(), z - plot.z()) > r) continue;
+                boolean fine = site.volume.isFull(x, plot.y(), z);
+                for (int up = 1; up <= 3; up++) fine &= site.volume.isOpen(x, plot.y() + up, z);
+                if (fine || bad++ > 0) continue;
+                first = new BlockPos(x, plot.y(), z);
+            }
+        }
+        if (first != null) out.add("plot " + plot.id() + " is not free and flat in " + bad + " places, first " + first.toShortString());
+    }
+
+    /** Something the run puts on an empty spot: free, standing on something, in reach, and no trap. */
+    private static void loot(List<String> out, Site site, Reachable reach, String what, BlockPos pos) {
+        touch(out, reach, what, pos);
+        if (!site.volume.isOpen(pos.getX(), pos.getY(), pos.getZ())) out.add(what + " at " + pos.toShortString() + " is inside " + site.authored(pos).getBlock());
+        if (site.volume.isOpen(pos.getX(), pos.getY() - 1, pos.getZ())) out.add(what + " at " + pos.toShortString() + " floats");
+        if (!safe(site, reach, pos)) out.add(what + " is a trap");
+    }
+
+    private static boolean safe(Site site, Reachable reach, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) if (reach.reached(p) && !site.traps.contains(p.asLong())) return true;
+        return false;
+    }
+
+    /**
+     * What speed alone can reach that is meant to need a ride or the Hookshot. Not a mistake by itself: a shortcut for
+     * an expert is fine, a whole branch skipped is not. It ignores the runway the speed needs, so it says too much, never too little.
+     */
+    public static List<String> skips(Site site) {
+        Site.Arrival in = site.arrivals.get("in");
+        if (in == null) return List.of();
+        BlockPos start = BlockPos.containing(in.pos());
+        Reachable slow = new Reachable(site, Reachable.EVERYONE, false).flood(start), fast = new Reachable(site, Reachable.FASTEST, false).flood(start);
+        List<String> out = new ArrayList<>();
+        for (Site.Route r : site.routes) if (!slow.reached(r.to()) && fast.reached(r.to())) out.add("ride to " + r.to().toShortString() + " by jumping " + fast.bigJumps(r.to()));
+        for (Site.Hook h : site.hooks) if (!slow.reached(h.land()) && fast.reached(h.land())) out.add("hook " + h.id() + " by jumping " + fast.bigJumps(h.land()));
+        for (Site.Chest c : site.chests) if (!slow.canTouch(c.pos()) && fast.canTouch(c.pos())) out.add("chest " + c.id());
+        site.wools.forEach((id, pos) -> {
+            if (!slow.canTouch(pos) && fast.canTouch(pos)) out.add("wool " + id + " by jumping " + fast.bigJumps(pos));
+        });
         return out;
     }
 
@@ -112,13 +177,27 @@ public final class LevelChecks {
                     double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, z = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
                     BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) + offset.y,
                             middle.z + offset.z - x * sin + z * cos);
-                    if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ())) {
+                    if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ()) && !hasLeft(site, body, at, t)) {
                         out.add("platform " + body.id() + " runs into " + site.volume.at(at.getX(), at.getY(), at.getZ()).getBlock() + " at " + at.toShortString() + " after " + Math.round(t) + " s");
                         return;
                     }
                 }
             }
         }
+    }
+
+    /** What was authored there is another platform, which has moved on by now: two that follow each other round. */
+    private static boolean hasLeft(Site site, Site.Body self, BlockPos at, double seconds) {
+        for (Site.Body other : site.bodies.values()) {
+            if (other == self || other.path() == null || other.path().topSpin() > 0 || !within(other, at)) continue;
+            return !within(other, BlockPos.containing(Vec3.atCenterOf(at).subtract(other.path().offset(seconds))));
+        }
+        return false;
+    }
+
+    private static boolean within(Site.Body body, BlockPos at) {
+        return at.getX() >= body.from().getX() && at.getY() >= body.from().getY() && at.getZ() >= body.from().getZ()
+                && at.getX() <= body.to().getX() && at.getY() <= body.to().getY() && at.getZ() <= body.to().getZ();
     }
 
     private static void stand(List<String> out, Reachable reach, String what, BlockPos pos) {

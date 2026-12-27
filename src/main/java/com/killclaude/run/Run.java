@@ -3,11 +3,15 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Battle;
+import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
+import com.killclaude.items.Tokens;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.show.PlaceShow;
+import com.killclaude.rooms.level.show.TakeShow;
 import com.killclaude.world.ArenaSession;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -45,7 +49,8 @@ import org.jetbrains.annotations.Nullable;
  * (docs/FIRST_PLAYABLE.md). Made by {@link RunManager} once the levels stand. Server thread only.
  */
 public final class Run {
-    public static final String EXAM = "exam";
+    /** Not "exam": wings call their own last fight that. */
+    public static final String EXAM = "final_exam";
     public static final int WOOLS_NEEDED = 2;
 
     public enum Outcome { WON, WIPED, QUIT }
@@ -68,8 +73,14 @@ public final class Run {
     private boolean bigChestOpen, wingsEntered;
     private int drafts;
     private boolean examStarted;
+    private int rungAt;
     private int ticks;
     private int kills, chests, rooms;
+    /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
+    private int branches, clock;
+    private int mountains;
+    /** Who has paid for a chest this run. */
+    private final Set<UUID> bought = new HashSet<>();
     private final List<Component> finds = new ArrayList<>();
     private @Nullable Outcome outcome;
     private int endAt;
@@ -136,9 +147,70 @@ public final class Run {
         return Wings.get(wing).wool().defaultBlockState();
     }
 
-    /** Threat goes up slowly with time (RoR2). */
-    public double pressure() {
-        return Math.min(1.6, 1 + ticks / 1200.0 * 0.025);
+    /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one (GAME_DESIGN §3). */
+    public double difficulty() {
+        return Economy.difficulty(branches, clock);
+    }
+
+    /** How often the layer's final fight was made harder at a mountain shrine. */
+    public int mountains() {
+        return mountains;
+    }
+
+    /** @return false if the final fight has begun and it is too late */
+    public boolean raiseMountain() {
+        if (examStarted) return false;
+        mountains++;
+        party().forEach(p -> title(p, Component.translatable("killclaude.loot.mountain"), Component.translatable("killclaude.loot.mountain.sub")));
+        return true;
+    }
+
+    /** @return true the first time a player opens a chest they paid for */
+    public boolean firstChest(ServerPlayer player) {
+        return bought.add(player.getUUID());
+    }
+
+    /** Tokens for everyone in the party, ghosts too. */
+    public void pay(int tokens, Component why) {
+        for (ServerPlayer player : party()) {
+            Tokens.add(player, tokens);
+            player.sendSystemMessage(Component.translatable("killclaude.loot.pay", tokens, why).withStyle(ChatFormatting.GOLD));
+            player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 0.8f);
+        }
+    }
+
+    /** Playtest shortcuts, from the playground's Loot run console. */
+    public enum Trial { NONE, LOOT, FINALE, WOOL }
+
+    void trial(Trial trial) {
+        if (trial == Trial.LOOT) {
+            party().forEach(p -> Tokens.add(p, 200));
+            hub.site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> {
+                Vec3 at = hub.site.world(shrine.spawns().stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos());
+                for (ServerPlayer player : party()) {
+                    hub.forgetGround(player, at);
+                    teleport(player, at, player.getYRot());
+                }
+            });
+        } else if (trial == Trial.FINALE) {
+            hub.skip("ambush");
+            List<String> wings = List.copyOf(dealt.values());
+            for (int i = 0; i < WOOLS_NEEDED; i++) {
+                // A map still being built may have no branches or no monument yet.
+                boolean real = i < wings.size() && hub.site.dial != null;
+                placed.put(i, i < wings.size() ? wings.get(i) : "trial_" + i);
+                if (real) PlaceShow.skip(hub, wings.get(i), hub.site.dial, i, i + 1);
+                if (hub.site.onWool != null) hub.site.onWool.accept(hub, i + 1);
+            }
+            if (hub.site.examBell == null) return;
+            Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.examBell).with(net.minecraft.core.Direction.Axis.Y, hub.site.examTrigger.minY).add(0, 0, 4));
+            for (ServerPlayer player : party()) {
+                hub.forgetGround(player, at);
+                teleport(player, at, 180);
+            }
+        } else if (trial == Trial.WOOL) {
+            skipToWool();
+        }
     }
 
     public @Nullable LiveSite siteOf(ServerPlayer player) {
@@ -198,6 +270,21 @@ public final class Run {
         return true;
     }
 
+    /** Straight to a branch's boss, holding what that needs. */
+    void practise(String wing) {
+        LiveSite site = sites.getOrDefault(wing, hub);
+        Site.Arrival at = site.site.arrivals.get("boss");
+        if (at == null) return;
+        wingsEntered = true;
+        for (ServerPlayer player : party()) {
+            site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
+            Vec3 spot = site.site.world(at.pos());
+            where.put(player.getUUID(), site);
+            site.forgetGround(player, spot);
+            teleport(player, spot, at.yaw());
+        }
+    }
+
     /** Takes players through a gate, or back out of a wing. */
     public void travel(LiveSite from, String to, List<ServerPlayer> players) {
         LiveSite site;
@@ -237,13 +324,52 @@ public final class Run {
     public boolean takeWool(LiveSite site, String wing, ServerPlayer player) {
         if (held.contains(wing) || placed.containsValue(wing) || !dealt.containsValue(wing) || player.isSpectator()) return true;
         held.add(wing);
+        branches++;
+        pay(Economy.WOOL_PAY, Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
+        Site.Stand stand = site.site.stands.get(wing);
+        if (stand != null) {
+            site.play(new TakeShow(site, wing, stand, player, () -> handOver(wing, player)));
+        } else {
+            woolTitle(Wings.get(wing));
+            handOver(wing, player);
+        }
+        return true;
+    }
+
+    public void woolTitle(Wings.Wing wing) {
+        party().forEach(p -> title(p, Component.translatable("killclaude.wool", wing.title()), Component.translatable("killclaude.wool.sub")));
+    }
+
+    /** The wool itself, to whoever took it or, if they have left, to someone who hasn't. Not once it is on the monument. */
+    private void handOver(String wing, ServerPlayer taker) {
+        if (!held.contains(wing)) return;
+        ServerPlayer to = has(taker) && !taker.hasDisconnected() ? taker : party().stream().findFirst().orElse(null);
+        if (to == null) return;
         ItemStack stack = new ItemStack(Wings.get(wing).wool());
         stack.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.wool", Wings.get(wing).title()));
-        player.getInventory().add(stack);
-        party().forEach(p -> title(p, Component.translatable("killclaude.wool", Wings.get(wing).title()), Component.translatable("killclaude.wool.sub")));
-        site.sound(site.site.wools.get(wing), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
-        return true;
+        to.getInventory().add(stack);
+        level.playSound(null, to.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
+        level.playSound(null, to.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
+    }
+
+    /** For looking at the wools without playing for them: to the first sealed wing's stand, with the other wools in hand. */
+    private void skipToWool() {
+        LiveSite site = sites.values().stream().filter(s -> s != hub && !s.site.stands.isEmpty()).findFirst().orElse(null);
+        if (site == null) return;
+        ServerPlayer first = party().get(0);
+        for (String wing : dealt.values()) {
+            if (wing.equals(site.site.id)) continue;
+            held.add(wing);
+            handOver(wing, first);
+        }
+        Site.Stand stand = site.site.stands.get(site.site.id);
+        Vec3 at = site.site.world(Vec3.atBottomCenterOf(stand.wool().below().relative(stand.front(), 4)));
+        for (ServerPlayer player : party()) {
+            where.put(player.getUUID(), site);
+            site.forgetGround(player, at);
+            teleport(player, at, stand.front().getOpposite().toYRot());
+        }
     }
 
     /** What counts is that the party took it, not who carries the item: a lost wool can never end a run. */
@@ -259,12 +385,8 @@ public final class Run {
         held.remove(wing);
         placed.put(slot, wing);
         for (ServerPlayer p : party()) removeWool(p.getInventory(), wing);
-        BlockPos at = site.site.monument.get(slot);
-        site.set(at, woolBlock(wing));
-        Vec3 fx = site.site.world(Vec3.atCenterOf(at));
-        level.sendParticles(ParticleTypes.END_ROD, fx.x, fx.y, fx.z, 40, 0.3, 0.5, 0.3, 0.08);
-        site.sound(at, SoundEvents.BEACON_ACTIVATE, 1f, 1f);
         int count = placed.size();
+        site.play(new PlaceShow(site, wing, site.site.dial, slot, count, player));
         say(Component.translatable("killclaude.run.wool" + Math.min(3, count)));
         if (site.site.onWool != null) site.site.onWool.accept(site, count);
         return true;
@@ -312,6 +434,7 @@ public final class Run {
 
     public void roomCleared(LiveSite site, List<ServerPlayer> here) {
         rooms++;
+        if (site != hub) pay(Economy.ROOM_PAY, Component.translatable("killclaude.run.clear"));
         reviveAll();
         RoomClear.fire(here);
         here.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.clear"), true));
@@ -354,6 +477,25 @@ public final class Run {
     }
 
     private void tryExam() {
+        if (hub.site.examBell == null) startExam();
+    }
+
+    /** The bell that starts the last fight, where a level has one. It takes two rings: there is no way back up. */
+    public void ringBell(ServerPlayer player) {
+        if (examStarted || outcome != null || player.isSpectator()) return;
+        if (placed.size() < WOOLS_NEEDED) {
+            player.displayClientMessage(Component.translatable("killclaude.finale.locked", placed.size(), WOOLS_NEEDED), true);
+        } else if (!held.isEmpty()) {
+            player.displayClientMessage(Component.translatable("killclaude.finale.holding"), true);
+        } else if (rungAt == 0 || ticks - rungAt > 100) {
+            rungAt = ticks;
+            party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.sure"), true));
+        } else if (ticks - rungAt > 5) {
+            startExam();
+        }
+    }
+
+    private void startExam() {
         if (examStarted || placed.size() < WOOLS_NEEDED || hub.site.examTrigger == null) return;
         var box = hub.site.world(hub.site.examTrigger);
         List<ServerPlayer> living = party().stream().filter(p -> !p.isSpectator()).toList();
@@ -364,21 +506,37 @@ public final class Run {
             return;
         }
         examStarted = true;
+        hub.callOff();
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
-        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, 4, true, null, null);
-        hub.fight(fight, Battle.exam(level, hub.site, Math.max(1, living.size()), seed ^ 0xE8A3), Component.translatable("killclaude.run.exam.wave1"));
+        if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::examWaves);
+        else examWaves();
         party().forEach(p -> title(p, Component.translatable("killclaude.run.exam"), Component.translatable("killclaude.run.exam.sub")));
+    }
+
+    private void examWaves() {
+        if (outcome != null) return;
+        int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
+        Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, 4, true, null, null);
+        hub.fight(fight, Battle.exam(level, hub.site, Math.max(1, living), mountains, difficulty(), seed ^ 0xE8A3), Component.translatable("killclaude.run.exam.wave1"));
     }
 
     public void examWon(LiveSite site) {
         if (site.site.onExamWon != null) site.site.onExamWon.accept(site);
         reviveAll();
+        for (ServerPlayer p : party()) {
+            List<ItemStack> loot = new ArrayList<>();
+            for (int i = 0; i <= mountains; i++) loot.addAll(LootRolls.roll(p, LootRolls.Source.EXAM, 1, seed ^ p.getUUID().getLeastSignificantBits() ^ i * 0x5EEDL));
+            finds(loot);
+            loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
+        }
         finish(Outcome.WON);
     }
 
     void finish(Outcome how) {
         if (outcome != null) return;
         outcome = how;
+        // Until there is a boss, winning the layer is beating the game.
+        if (how == Outcome.WON) com.killclaude.world.Home.saveClaude(level.getServer());
         endAt = ticks + (how == Outcome.QUIT ? 0 : how == Outcome.WON ? 140 : 80);
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : party()) {
@@ -398,6 +556,10 @@ public final class Run {
 
     public void countChest(List<ItemStack> loot) {
         chests++;
+        finds(loot);
+    }
+
+    private void finds(List<ItemStack> loot) {
         for (ItemStack stack : loot) if (!stack.isStackable() && finds.size() < 12) finds.add(stack.getHoverName().copy());
     }
 
@@ -409,6 +571,7 @@ public final class Run {
         List<ServerPlayer> party = party();
         if (party.isEmpty()) return true;
         pacer.tick(party);
+        if (party.stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub)) clock++;
         for (LiveSite site : sites.values()) site.tick();
         if (outcome != null) return ticks >= endAt;
         if (ticks % 5 == 0) tryExam();
@@ -427,7 +590,7 @@ public final class Run {
         Locator.removeAll("run/");
         if (examStarted) return;
         if (placed.size() >= WOOLS_NEEDED && hub.site.examTrigger != null) {
-            mark("exam", Locator.Kind.GUARDIAN, hub.site.examTrigger.getCenter());
+            mark("exam", Locator.Kind.GUARDIAN, hub.site.examBell == null ? hub.site.examTrigger.getCenter() : Vec3.atCenterOf(hub.site.examBell));
         } else if (!held.isEmpty()) {
             mark("monument", Locator.Kind.EXIT, Vec3.atCenterOf(hub.site.monument.get(1)));
         } else {

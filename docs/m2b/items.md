@@ -15,6 +15,7 @@ COMBAT_AND_ITEMS §2.7, §2.9, §2.10, §3. Code: `items/**`. Numbers live in `I
 | Any other enemy | 2 damage, and you go to it |
 | A loose physics body of mass 3 or less | It comes to you |
 | A heavier body, or a moving platform | You go to it, wherever it has moved to |
+| A boss with a handle (`HookTarget`) | The boss decides: it slips, you go to it, or it comes to you. The mark sits on the handle and shows only while it would hold ([../BOSSES.md](../BOSSES.md) §3) |
 | Any other block | It slips off |
 
 **Rebuilt 2026-12-27** after james's first playtest: more momentum, easier to use, a real model and a
@@ -41,7 +42,8 @@ anchor in reach. A grey mark with a number is an anchor that is too far, up to 4
 | Late release | Up to 6 ticks after arriving, letting go still throws you. After that you drop straight down |
 | Jump off | The same with more height (0.6 at least), and it doesn't use up an air jump |
 | Sneak | Just lets go |
-| Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes |
+| Double jump | Keeps the rope's speed and turns it to the keys; landing and jumping at once keeps it going too (COMBAT §2.5) |
+| Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes, also after bumping into something |
 
 You hang 1.15 blocks under an anchor's grip and just short of it, and flying on takes you under the
 block, never into it. On anything else you stop 1.2 blocks away. At most 3.5 s on one grip: a vanilla

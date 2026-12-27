@@ -408,6 +408,9 @@ public final class ItemGameTests {
                 s.check(!stack.is(ItemModule.HEART_CONTAINER.get()), "a plain chest gave a container");
             }
             piece |= LootRolls.roll(s.player, LootRolls.Source.HIDDEN_CHEST, 1, seed).stream().anyMatch(i -> i.is(ItemModule.HEART_PIECE.get()));
+            s.check(LootRolls.roll(s.player, LootRolls.Source.SMALL_CHEST, 1, seed).size() >= 2, "a small chest gave too little");
+            s.check(LootRolls.roll(s.player, LootRolls.Source.LARGE_CHEST, 1, seed).size() >= 3, "a large chest gave too little");
+            s.check(LootRolls.roll(s.player, LootRolls.Source.GOLDEN_CHEST, 1, seed).size() >= 4, "a golden chest gave too little");
             s.check(LootRolls.roll(s.player, LootRolls.Source.EXAM, 1, seed).stream().anyMatch(i -> i.is(ItemModule.HEART_CONTAINER.get())),
                     "an exam without a container");
         }
@@ -419,7 +422,7 @@ public final class ItemGameTests {
     // --- helpers --------------------------------------------------------------------------------
 
     /** A floor in the arena dimension with a player standing on it, facing +Z. */
-    private static final class Stage {
+    static final class Stage {
         final GameTestHelper helper;
         final ServerLevel level;
         final BlockPos base;

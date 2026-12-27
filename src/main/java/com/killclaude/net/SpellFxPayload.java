@@ -1,0 +1,67 @@
+package com.killclaude.net;
+
+import com.killclaude.KcIds;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * S2C: draw one spell effect. Looks only: damage was already decided on the server. What {@code a},
+ * {@code b} and {@code size} mean depends on the {@link Shape}.
+ *
+ * @param caster entity id of who cast it, or -1; shapes that start at the hand follow this entity
+ * @param ticks  how long the shape lasts, for shapes whose length the server decides
+ */
+public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec3 b, float size, int ticks) implements CustomPacketPayload {
+    public enum School { SHOCK, FIRE, FROST, VOID, LIGHT }
+
+    public enum Shape {
+        /** A rune circle at the caster's hand for {@code ticks}, {@code size} wide. */
+        CAST,
+        /** A rune circle on the floor at a, radius size: this is where it lands in {@code ticks}. */
+        MARK,
+        /** A lightning arc from a to b. */
+        ARC,
+        /** A bolt out of the sky: from a (top) to b (floor), radius size. */
+        STRIKE,
+        /** A small hit at a; b is the direction it came from. */
+        HIT,
+        /** An explosion at a, radius size. */
+        BLAST,
+        /** A rock falling from a to b in {@code ticks}. */
+        METEOR,
+        /** Ice crystals breaking out of the floor at a, leaning along b, size tall. */
+        SPIKES,
+        /** A black hole at a, pull radius size, for {@code ticks}. */
+        HOLE,
+        /** A beam from the caster's hand along their look, up to size blocks, for {@code ticks}. */
+        BEAM,
+        /** An expanding ring on the floor at a, radius size. */
+        RING,
+        /** A streak from a to b where someone teleported. */
+        STREAK
+    }
+
+    public static final Type<SpellFxPayload> TYPE = new Type<>(KcIds.id("spell_fx"));
+    public static final StreamCodec<FriendlyByteBuf, SpellFxPayload> CODEC = StreamCodec.ofMember(SpellFxPayload::write, SpellFxPayload::new);
+
+    private SpellFxPayload(FriendlyByteBuf buf) {
+        this(buf.readEnum(Shape.class), buf.readEnum(School.class), buf.readVarInt(), buf.readVec3(), buf.readVec3(), buf.readFloat(), buf.readVarInt());
+    }
+
+    private void write(FriendlyByteBuf buf) {
+        buf.writeEnum(shape);
+        buf.writeEnum(school);
+        buf.writeVarInt(caster);
+        buf.writeVec3(a);
+        buf.writeVec3(b);
+        buf.writeFloat(size);
+        buf.writeVarInt(ticks);
+    }
+
+    @Override
+    public Type<SpellFxPayload> type() {
+        return TYPE;
+    }
+}

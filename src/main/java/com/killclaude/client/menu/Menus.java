@@ -21,6 +21,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
 /** Swaps Minecraft's menus for ours and opens the game's one world ({@link Home}). */
 public final class Menus {
@@ -28,6 +29,26 @@ public final class Menus {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(Menus::onOpening);
+        MenuMusic.init();
+    }
+
+    /** Which look the menus have. Null until first asked. */
+    private static @Nullable Boolean saved;
+
+    static boolean saved() {
+        if (saved == null) refresh();
+        return saved;
+    }
+
+    /** Reads the save again; the main menu does it each time it opens. */
+    static void refresh() {
+        saved = claudeSaved();
+    }
+
+    /** Dev button: look at the other version without winning. Lasts until the menu is opened anew. */
+    static void flip() {
+        saved = !saved();
+        MenuMusic.restart();
     }
 
     /** Exact classes only: ours extend them, so that whatever looks for a title or pause screen still finds one. */
@@ -67,7 +88,7 @@ public final class Menus {
     }
 
     /** {@link Home#claudeSaved} without a world open. */
-    static boolean claudeSaved() {
+    private static boolean claudeSaved() {
         Path file = Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve("data").resolve(Home.DATA_NAME + ".dat");
         if (!Files.exists(file)) return false;
         try {

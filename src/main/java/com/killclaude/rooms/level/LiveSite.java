@@ -5,10 +5,16 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.director.Battle;
+import com.killclaude.director.BossBattle;
+import com.killclaude.director.Encounter;
 import com.killclaude.director.LootRolls;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.level.show.IdleWool;
+import com.killclaude.rooms.level.show.PlaceShow;
+import com.killclaude.rooms.level.show.Show;
 import com.killclaude.run.Run;
 import com.killclaude.run.RoomClear;
 import com.killclaude.world.ArenaSpawner;
@@ -60,7 +66,10 @@ public final class LiveSite {
 
     private final Set<BlockPos> touched = new HashSet<>();
     private final Set<String> cleared = new HashSet<>();
-    private final Map<String, Battle> battles = new HashMap<>();
+    private final Map<String, Encounter> battles = new HashMap<>();
+    /** The fights those battles belong to, authored or not. */
+    private final Map<String, Site.Fight> running = new HashMap<>();
+    private final SiteLoot loot;
     private final Map<String, ServerBossEvent> bars = new HashMap<>();
     private final Map<BlockPos, Site.Chest> chests = new HashMap<>();
     private final Set<String> opened = new HashSet<>();
@@ -83,6 +92,8 @@ public final class LiveSite {
     private final Map<String, Integer> readyFor = new HashMap<>();
     /** Platforms off their path, and for how many passes. */
     private final Map<String, Integer> offPath = new HashMap<>();
+    private final List<IdleWool> wools = new ArrayList<>();
+    private final List<Show> shows = new ArrayList<>();
     private boolean awake;
     private int emptyFor;
     private int ticks;
@@ -96,6 +107,7 @@ public final class LiveSite {
         this.run = run;
         this.level = level;
         this.owner = "site/" + site.id;
+        this.loot = new SiteLoot(this);
     }
 
     // ---- What authored code can do --------------------------------------------------------------
@@ -191,10 +203,12 @@ public final class LiveSite {
         return memory;
     }
 
-    /** A wave fight outside the authored list: the final exam. */
-    public void fight(Site.Fight fight, Battle battle, Component title) {
+    /** A wave fight outside the authored list: the final exam, a combat shrine. */
+    public void fight(Site.Fight fight, Encounter battle, Component title) {
         battles.put(fight.id(), battle);
-        ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+        running.put(fight.id(), fight);
+        ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.WHITE,
+                battle.title() == null ? BossEvent.BossBarOverlay.PROGRESS : BossEvent.BossBarOverlay.NOTCHED_6);
         bars.put(fight.id(), bar);
         for (String lock : fight.locks()) shutDoor(lock);
     }
@@ -205,9 +219,32 @@ public final class LiveSite {
         for (Site.Fight fight : site.fights) if (fight.id().equals(fightId)) begin(fight, playersHere());
     }
 
-    private void begin(Site.Fight fight, List<ServerPlayer> here) {
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.pressure(), run.seed() ^ fight.id().hashCode()),
+    /** Counts an authored fight as won before it began. */
+    public void skip(String fightId) {
+        cleared.add(fightId);
+    }
+
+    void begin(Site.Fight fight, List<ServerPlayer> here) {
+        Site.Boss boss = site.bosses.get(fight.id());
+        if (boss != null) {
+            BossBattle battle = new BossBattle(this, boss, fight.spawns(), here.size(), run.seed() ^ fight.id().hashCode());
+            fight(fight, battle, battle.title());
+            here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
+            return;
+        }
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), run.seed() ^ fight.id().hashCode()),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
+    }
+
+    public SiteLoot loot() {
+        return loot;
+    }
+
+    /** For the self-test's log. */
+    public String describeFights() {
+        StringBuilder out = new StringBuilder();
+        battles.forEach((id, battle) -> out.append('[').append(id).append(": ").append(battle.describe()).append(']'));
+        return out.toString();
     }
 
     public boolean isCleared(String fight) {
@@ -216,6 +253,23 @@ public final class LiveSite {
 
     public boolean fighting() {
         return !battles.isEmpty();
+    }
+
+    public boolean fighting(String fightId) {
+        return battles.containsKey(fightId);
+    }
+
+    /** Ends every fight somebody walked away from, unpaid, and starts no other: the finale has the map to itself. */
+    public void callOff() {
+        for (Site.Fight fight : List.copyOf(running.values())) {
+            Encounter battle = battles.remove(fight.id());
+            running.remove(fight.id());
+            if (battle != null) battle.end();
+            ServerBossEvent bar = bars.remove(fight.id());
+            if (bar != null) bar.removeAllPlayers();
+            for (String lock : fight.locks()) openDoor(lock);
+        }
+        site.fights.forEach(fight -> cleared.add(fight.id()));
     }
 
     public List<ServerPlayer> playersHere() {
@@ -237,13 +291,38 @@ public final class LiveSite {
                 if (site.doors.containsKey("gate_" + slot)) openDoor("gate_" + slot);
             }
         }
-        for (var wool : site.wools.entrySet()) if (offered.contains(wool.getKey())) set(wool.getValue(), run.woolBlock(wool.getKey()));
+        for (var wool : site.wools.entrySet()) {
+            if (!offered.contains(wool.getKey())) continue;
+            Site.Stand stand = site.stands.get(wool.getKey());
+            set(wool.getValue(), stand == null ? run.woolBlock(wool.getKey()) : RoomBlocks.WOOL_SPOT.get().defaultBlockState());
+            if (stand != null) wools.add(new IdleWool(this, wool.getKey(), stand));
+        }
+        loot.setup();
         if (site.onSetup != null) site.onSetup.accept(this);
+    }
+
+    /** Plays from now on, next to whatever else is playing. */
+    public void play(Show show) {
+        shows.add(show);
+    }
+
+    /** Ends a wool's placing show and takes the names off the placed wools. Call it before the monument itself goes. */
+    public void clearMonument() {
+        for (Show show : List.copyOf(shows)) {
+            // A wool on its way to a player still has to get there.
+            if (!(show instanceof PlaceShow)) continue;
+            show.end();
+            shows.remove(show);
+        }
+        for (int i = 0; i < site.monument.size(); i++) hide("wool_" + i);
     }
 
     public void label(String id, Component text, int color) {
         Vec3 at = site.labels.get(id);
-        if (at == null) return;
+        if (at != null) label(id, text, color, at);
+    }
+
+    public void label(String id, Component text, int color, Vec3 at) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:text_display");
         tag.putString("text", Component.Serializer.toJson(text.copy().withStyle(s -> s.withColor(color).withBold(true)), level.registryAccess()));
@@ -259,6 +338,8 @@ public final class LiveSite {
         tag.putString("id", "minecraft:item_display");
         tag.put("item", stack.save(level.registryAccess()));
         tag.putString("billboard", "vertical");
+        // The way it looks in a slot: a gun shows its side and not its end.
+        tag.putString("item_display", "gui");
         spawnDisplay(tag, "kc_show_" + id, local);
     }
 
@@ -271,14 +352,16 @@ public final class LiveSite {
         gone.forEach(Entity::discard);
     }
 
-    private void spawnDisplay(CompoundTag tag, String name, Vec3 local) {
+    /** @param tag with the entity's {@code id}; it goes with the run */
+    public @Nullable Entity spawnDisplay(CompoundTag tag, String name, Vec3 local) {
         Entity entity = EntityType.loadEntityRecursive(tag, level, e -> e);
-        if (entity == null) return;
+        if (entity == null) return null;
         Vec3 world = site.world(local);
         entity.moveTo(world.x, world.y, world.z);
         entity.addTag(Site.RUN_TAG);
         entity.addTag(name);
         level.addFreshEntity(entity);
+        return entity;
     }
 
     private void placeChest(Site.Chest chest) {
@@ -398,8 +481,13 @@ public final class LiveSite {
 
     /** Takes everything this run did out again. */
     public void end() {
-        battles.values().forEach(Battle::end);
+        shows.forEach(Show::end);
+        shows.clear();
+        wools.forEach(IdleWool::hide);
+        wools.clear();
+        battles.values().forEach(Encounter::end);
         battles.clear();
+        running.clear();
         bars.values().forEach(ServerBossEvent::removeAllPlayers);
         bars.clear();
         for (Ride ride : rides.values()) {
@@ -433,6 +521,8 @@ public final class LiveSite {
             later.remove(l);
             l.work().run();
         }
+        for (Show show : List.copyOf(shows)) if (show.tick()) shows.remove(show);
+        for (IdleWool wool : wools) wool.tick(ticks);
         tickBattles(here);
         if (here.isEmpty()) return;
         for (ServerPlayer player : here) {
@@ -452,22 +542,24 @@ public final class LiveSite {
     }
 
     private void tickBattles(List<ServerPlayer> here) {
-        for (Site.Fight fight : site.fights) {
-            Battle battle = battles.get(fight.id());
+        for (Site.Fight fight : List.copyOf(running.values())) {
+            if (fight.id().equals(Run.EXAM)) continue;
+            Encounter battle = battles.get(fight.id());
             if (battle == null) continue;
             List<ServerPlayer> fighters = here.stream().filter(p -> !p.isSpectator()).toList();
             if (!tickBattle(fight.id(), battle, fighters, here)) continue;
             finish(fight, here);
         }
-        Battle exam = battles.get(Run.EXAM);
+        Encounter exam = battles.get(Run.EXAM);
         if (exam != null && tickBattle(Run.EXAM, exam, here.stream().filter(p -> !p.isSpectator()).toList(), here)) {
             battles.remove(Run.EXAM);
+            running.remove(Run.EXAM);
             bars.remove(Run.EXAM).removeAllPlayers();
             run.examWon(this);
         }
     }
 
-    private boolean tickBattle(String id, Battle battle, List<ServerPlayer> fighters, List<ServerPlayer> here) {
+    private boolean tickBattle(String id, Encounter battle, List<ServerPlayer> fighters, List<ServerPlayer> here) {
         int before = battle.wave();
         int killed = battle.killed();
         boolean done = battle.tick(fighters, run.pacer().intensity());
@@ -480,7 +572,7 @@ public final class LiveSite {
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
             near.forEach(bar::addPlayer);
         }
-        if (battle.wave() != before) {
+        if (battle.wave() != before && battle.title() == null) {
             if (bar != null) {
                 bar.setName(id.equals(Run.EXAM) ? Component.translatable("killclaude.run.exam.wave" + battle.wave())
                         : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
@@ -509,6 +601,7 @@ public final class LiveSite {
 
     private void finish(Site.Fight fight, List<ServerPlayer> here) {
         battles.remove(fight.id());
+        running.remove(fight.id());
         ServerBossEvent bar = bars.remove(fight.id());
         if (bar != null) bar.removeAllPlayers();
         cleared.add(fight.id());
@@ -719,10 +812,13 @@ public final class LiveSite {
             fillChest(player, chest);
             return false;
         }
+        if (loot.use(player, local)) return true;
         for (var wool : site.wools.entrySet()) {
             if (wool.getValue().equals(local)) return run.takeWool(this, wool.getKey(), player);
         }
-        if (site.monument.contains(local)) return run.placeWool(this, site.monument.indexOf(local), player);
+        if (site.dial != null) {
+            for (int i = 0; i < site.dial.sockets().size(); i++) if (site.dial.sockets().get(i).cells().contains(local)) return run.placeWool(this, i, player);
+        }
         if (local.equals(site.bigChest)) return run.openBigChest(this, player);
         for (Site.Zip zip : site.zips) {
             if (zip.handle().equals(local)) {

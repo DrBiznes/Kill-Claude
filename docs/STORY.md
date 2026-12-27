@@ -32,7 +32,7 @@ the hub, and it makes the good worlds feel earned.
 
 | Signed | The build | Its sign |
 |---|---|---|
-| **Opus 3** | A dirt hut with the door on the roof | *"My first house. I wrote a poem about it. The poem is better."* |
+| **Opus 3** | A dirt cube with the door on the roof | *"My first house. I wrote a poem about it. The poem is better."* |
 | **Sonnet 3.5** | A cobblestone cube, one torch, perfectly square | *"You asked for a castle. This is a castle."* |
 | **Opus 3.5** | A plot roped off under a white wool sheet. It is never uncovered | *"Coming later this year."* |
 | **Opus 4** | A real house with a real roof, and no way up to the second floor | *"I have been told about stairs."* |

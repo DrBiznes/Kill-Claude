@@ -9,4 +9,9 @@ public interface KcEnemy {
     default boolean isLaunchable() {
         return false;
     }
+
+    /** Beaten without dying: nothing aims at it any more. */
+    default boolean isSpent() {
+        return false;
+    }
 }

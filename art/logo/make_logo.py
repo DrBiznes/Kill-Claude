@@ -1,7 +1,8 @@
 """Draws the main menu logo in its two looks. Run: python3 art/logo/make_logo.py  (needs Pillow)
 
 Blocky letters like Minecraft's own title: a lit face over a deep dark side. "after" is straight and warm.
-"before" is the same sign, redone by something that did not look closely: colder, one letter crooked and one mirrored.
+"after" says KILL CLAUDE. "before" says CLAUDECRAFT, made by something that did not look closely: a shiny purple fade
+over everything, one letter crooked, one mirrored, one with a bar too many, and sparkles.
 """
 import random
 from pathlib import Path
@@ -16,6 +17,10 @@ FONT = {
     "A": [".####.", "######", "##..##", "######", "######", "##..##", "##..##"],
     "U": ["##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
     "D": ["#####.", "######", "##..##", "##..##", "##..##", "######", "#####."],
+    "R": ["#####.", "######", "##..##", "#####.", "##.##.", "##..##", "##..##"],
+    "F": ["######", "######", "##....", "####..", "##....", "##....", "##...."],
+    "T": ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##.."],
+    "t": ["######", "######", "..##..", ".####.", "..##..", "..##..", "..###."],  # the slop T
     "E": ["######", "######", "##....", "####..", "##....", "######", "######"],
 }
 CELL, DEPTH = 7, 7
@@ -54,38 +59,76 @@ def letter(ch, face, side, rng):
     return out
 
 
-def logo(name, kill, claude, wrong):
+def mix(a, b, t):
+    return tuple(int(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def clean():
     rng = random.Random(7)
     img = Image.new("RGBA", (512, 128))
     x = 4
-    for word, (face, side) in (("KILL", kill), ("CLAUDE", claude)):
-        for i, ch in enumerate(word):
-            glyph = letter(ch, face, side, rng)
-            y = 30
-            if wrong and word == "CLAUDE" and i == 2:
-                glyph = glyph.rotate(-9, Image.NEAREST, expand=True)
-                y += 5
-            if wrong and word == "CLAUDE" and i == 5:
-                glyph = ImageOps.mirror(glyph)
-            img.alpha_composite(glyph, (x, y))
+    for word, face, side in (("KILL", (240, 236, 226), (120, 112, 108)), ("CLAUDE", (222, 128, 88), (120, 58, 40))):
+        for ch in word:
+            img.alpha_composite(letter(ch, face, side, rng), (x, 30))
             x += len(FONT[ch][0]) * CELL + 4
         x += 16
-    assert x - 20 <= 512, x
-    OUT.mkdir(parents=True, exist_ok=True)
-    img.save(OUT / f"logo_{name}.png")
+    return img
+
+
+def sparkle(img, cx, cy, r):
+    px = img.load()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if (abs(dx) + 1) * (abs(dy) + 1) <= r + 1:
+                px[cx + dx, cy + dy] = (255, 250, 214, 255)
+
+
+def slop():
+    global CELL
+    CELL = 6
+    rng = random.Random(7)
+    img = Image.new("RGBA", (512, 128))
+    x = 4
+    word = "CLAUDECRAFt"
+    for i, ch in enumerate(word):
+        t = i / (len(word) - 1)
+        face = mix((236, 142, 104), (150, 96, 236), t)
+        side = mix((112, 52, 60), (58, 30, 112), t)
+        glyph = letter(ch, face, side, rng)
+        # A plastic shine across the middle, the same on every letter.
+        px = glyph.load()
+        for gy in range(9, 15):
+            for gx in range(glyph.width):
+                c = px[gx, gy]
+                if c[3] and sum(c[:3]) > 200:
+                    px[gx, gy] = mix(c[:3], (255, 255, 255), 0.38) + (255,)
+        y = 34
+        if i == 2:
+            glyph, y = glyph.rotate(-10, Image.NEAREST, expand=True), y + 4
+        if i == 5:
+            glyph = ImageOps.mirror(glyph)
+        if i == 7:  # An R that came out a size too big.
+            glyph, y = glyph.resize((glyph.width, int(glyph.height * 1.18)), Image.NEAREST), y - 8
+        img.alpha_composite(glyph, (x, y))
+        x += len(FONT[ch][0]) * CELL + (4 if i != 9 else -2)  # the F runs into the T
+    for cx, cy, r in ((x + 12, 36, 9), (x + 24, 56, 5), (180, 26, 5)):
+        sparkle(img, cx, cy, r)
+    print("ClaudeCraft ends at", x)
+    return img
 
 
 def vanilla_slot():
     """Our logo where Minecraft keeps its own, for the vanilla screens that draw it (the first-launch one)."""
     out = OUT.parents[3] / "minecraft/textures/gui/title"
     out.mkdir(parents=True, exist_ok=True)
-    ours = Image.open(OUT / "logo_before.png").crop((0, 20, 436, 108))
+    ours = Image.open(OUT / "logo_before.png").crop((0, 20, 500, 108))
     img = Image.new("RGBA", (512, 128))
-    img.alpha_composite(ours, (38, 0))  # 256x64 in the game, of which the top 44 rows are drawn
+    img.alpha_composite(ours, (6, 0))  # 256x64 in the game, of which the top 44 rows are drawn
     img.save(out / "minecraft.png")
     Image.new("RGBA", (128, 16)).save(out / "edition.png")
 
 
-logo("after", ((240, 236, 226), (120, 112, 108)), ((222, 128, 88), (120, 58, 40)), False)
-logo("before", ((206, 204, 216), (92, 90, 110)), ((190, 118, 104), (84, 48, 66)), True)
+OUT.mkdir(parents=True, exist_ok=True)
+clean().save(OUT / "logo_after.png")
+slop().save(OUT / "logo_before.png")
 vanilla_slot()

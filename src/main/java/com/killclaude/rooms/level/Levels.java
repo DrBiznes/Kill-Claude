@@ -7,12 +7,14 @@ import com.killclaude.rooms.content.onboarding.LineOfSight;
 import com.killclaude.rooms.content.onboarding.LoadTest;
 import com.killclaude.rooms.content.onboarding.MovingParts;
 import com.killclaude.rooms.content.onboarding.Plateau;
+import com.killclaude.rooms.content.onboarding.Terraces;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 
 /**
@@ -22,7 +24,15 @@ import net.minecraft.Util;
 public final class Levels {
     private Levels() {}
 
-    public static final List<String> MAPS = List.of("plateau", "campus");
+    public static final List<String> MAPS = List.of("terraces");
+
+    /** The maps The Terraces replaced. No run picks one by itself; the playground still starts them, to compare. */
+    public static final List<String> OLD_MAPS = List.of("plateau", "campus");
+
+    /** Every main area a run can start on. */
+    public static List<String> mainAreas() {
+        return Stream.concat(MAPS.stream(), OLD_MAPS.stream()).toList();
+    }
 
     private static final Map<String, Supplier<Site>> ALL = new LinkedHashMap<>();
     private static final Map<String, CompletableFuture<Site>> BUILT = new ConcurrentHashMap<>();
@@ -30,6 +40,8 @@ public final class Levels {
     static {
         ALL.put("plateau", Plateau::build);
         ALL.put("campus", Campus::build);
+        // Layer 1's main area (docs/layers/onboarding/TERRAIN.md).
+        ALL.put("terraces", Terraces::build);
         ALL.put("moving_parts", MovingParts::build);
         ALL.put("containment", Containment::build);
         ALL.put("load_test", LoadTest::build);

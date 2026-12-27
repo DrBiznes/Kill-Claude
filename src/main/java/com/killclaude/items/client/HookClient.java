@@ -45,6 +45,7 @@ final class HookClient {
     private static Vec3 carried = Vec3.ZERO;
     private static int hanging;
     private static int glide;
+    private static boolean pulling;
     /** The anchor just let go of, while the block is still in the way, and the upward speed waiting until it is not. */
     private static @Nullable Vec3 passing;
     private static double owed;
@@ -105,6 +106,12 @@ final class HookClient {
 
     /** Before the player moves this tick. */
     static void preTick() {
+        pulling = false;
+        move();
+        ClientCombatState.roped = pulling || glide > 0;
+    }
+
+    private static void move() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (mc.isPaused() || player == null) return;
@@ -148,6 +155,7 @@ final class HookClient {
             }
             return;
         }
+        pulling = true;
         HookMotion.reel(player, hook.position(), hook.onAnchor(), wish);
         Vec3 now = player.getDeltaMovement();
         // The last tick before the grip is cut short; the speed worth keeping is the one before it.
@@ -187,15 +195,16 @@ final class HookClient {
     private static void glide(LocalPlayer player, Vec3 wish) {
         if (glide <= 0) return;
         glide--;
-        if (player.onGround() || player.isInWater() || player.getAbilities().flying || player.horizontalCollision) {
+        if (player.onGround() || player.isInWater() || player.getAbilities().flying) {
             glide = 0;
             return;
         }
         Vec3 v = player.getDeltaMovement();
+        // Grazing something ends the boost, not the brake: that is when you most want to stop.
         double with = v.x * wish.x + v.z * wish.z;
         if (with < 0) {
             player.setDeltaMovement(v.x * HookMotion.BRAKE, v.y, v.z * HookMotion.BRAKE);
-        } else if (with > 0 && v.horizontalDistance() < HookMotion.RELEASE_MAX_SIDE) {
+        } else if (with > 0 && !player.horizontalCollision && v.horizontalDistance() < HookMotion.RELEASE_MAX_SIDE) {
             player.setDeltaMovement(v.x * HookMotion.GLIDE, v.y, v.z * HookMotion.GLIDE);
         }
     }

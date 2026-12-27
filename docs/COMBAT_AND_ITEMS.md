@@ -12,6 +12,7 @@ and builds that feel different in the hands, not just in the numbers.
    - **Blue** — ground wave, jump it.
    - **Purple** — can be reflected or parried.
    - **White outline on floor** — area about to be hit.
+   - Your own spells may be fire, ice or lightning, but never look like these four (MAGIC §4).
 4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
@@ -126,10 +127,11 @@ We ship none of its files. Players install it, and we only reference its registr
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**Target for v1 (revised 2026-11-30): 30 builds from Iron's Arms' own modifiers first**, listed in
-[m1b/arsenal.md](m1b/arsenal.md) §2, then our own guns and modifiers on top. Token Stream, 5 modifiers
-of ours and 10 more builds were added on 2026-12-25 (40 in all, §2a and §2b there). The examples below are
-in that list.
+**The playtest pool (user call, 2026-12-27): few weapons, each worked on.** Six guns drop, one per frame, and
+each has a trick no other gun has ([m1b/arsenal.md](m1b/arsenal.md) §2): Token Stream (Common), Hot Path
+(Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Beside them: Blade,
+Chakram, the magic pool and the Hard Reset grenade. The other 35 builds are benched, not deleted. A gun joins
+the pool only with a trick of its own.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -144,7 +146,7 @@ first guess, tune in playtest):
 | Arquebus | Rare | 4 shots; the most modifier slots, so the frame for our biggest builds |
 | Clockwork Rifle | Rare | The only AUTO gun, 10 rounds |
 
-**Example builds** (names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
+**Example builds** (Breaking Change is in the pool with a new set, the rest are benched; names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
 
 | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|
@@ -163,7 +165,7 @@ our name and lore. Only guns we register ourselves need our own art.
 
 | Gun | Rarity | Base | Behaviour |
 |---|---|---|---|
-| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, placeholder art |
+| **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, model redone 2026-12-27 |
 | **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
@@ -171,7 +173,7 @@ our name and lore. Only guns we register ourselves need our own art.
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
 | **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy |
-| **Long Context** | Uncommon | *own code* (charge) | Rail shot. Pierces everything. Damage grows with distance |
+| **Long Context** | Legendary | Musket build | One huge shot through everything in line, stronger for each enemy. **Built 2026-12-27** |
 | **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
 
 **Guns and passives.** A gun is fixed: what it does is decided when it drops. Passive items are the
@@ -285,37 +287,31 @@ weapon class. It is also how companions come in.
 
 ### 2.4 Spells (items, no spell button)
 
-To cast, you switch to a spell item and press LMB (RMB for an alt-cast where listed). There are three
-kinds:
+Our own magic, with **no mana** (**Decided**, james, 2026-12-27). A spell should look like the biggest thing in the room.
+Few spells, a lot of work in each. Numbers and how effects are drawn: [MAGIC.md](MAGIC.md).
 
-| Kind | Uses | Recharge | Role |
+To cast, you switch to a spell item and press a button. There are three kinds:
+
+| Kind | Buttons | Recharge | Role |
 |---|---|---|---|
-| **Wand** | Unlimited | Short cooldown per wand (vanilla item cooldown, shown as the hotbar sweep) | Spell "guns": your main attack if you build around spells |
-| **Spellbook** | 1–3 charges | Charges refill on room clear (shown as the item bar) | Big, swingy spells you save for a bad room |
-| **Scroll** | Single use, stacks to 16 | None | Cheap panic or utility buttons, mostly from shops and chests |
+| **Wand** | LMB: a quick attack, unlimited, hold to repeat. RMB: the wand's **big spell** | The big spell comes back in 6 to 10 s, also while you hold something else. The item bar shows it | Your main weapon if you build around spells. Carry two and juggle the big spells |
+| **Spellbook** | LMB | 1 or 2 charges, back on room clear (item bar) | One huge spell you save for a bad fight |
+| **Scroll** | LMB | Single use, stacks to 16 | Cheap panic buttons |
 
-Every wand and book casts **one** spell. Each spell belongs to a **school** that is one of the four
-status families (Ignite, Shock, Frost, Echo), or none. Items can boost a school ("Frost spells +1
-charge"). Cast types are Instant, Wind-up (short, player-side telegraph) and Channel (hold LMB; it
-ticks and slows you).
+| Spell item | Kind | School | What it does |
+|---|---|---|---|
+| **Spark Wand** | Wand | Shock | Seeking sparks. Big spell: **Thunderstrike**, lightning where you aim that jumps on through the crowd. Wand set |
+| **Ember Wand** | Wand | Ignite | Fireballs that burst and burn. Big spell: **Meteor** |
+| **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
+| **Book of Garbage Collection** | Book, 2 | Void | A black hole drags enemies together, swallows their shots, then bursts |
+| **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
+| **Scroll of Pulse** | Scroll | None | Knockback ring, clears orange projectiles near you |
+| **Scroll of Blink** | Scroll | None | Teleport a short way where you look |
+| **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 
-| Spell item | Kind | School | Cast | Effect |
-|---|---|---|---|---|
-| **Spark Wand** | Wand | Shock | Instant, 0.35 s | Seeking sparks; 15% chain to a second enemy. Wand set |
-| **Ember Wand** | Wand | Ignite | Instant, 1 s | Firebolt that ignites and splashes small fire |
-| **Frost Wand** | Wand | Frost | Instant, 1.2 s | Cone of 5 ice shards; frosted enemies slow |
-| **Echo Wand** | Wand | Echo | Instant, 1.5 s | Orb that repeats its hit 1 s later |
-| **Static Wand** | Wand | Shock | Channel | Arcs to up to 3 enemies while held; you move at 60% |
-| **Book of Cold Storage** | Book, 1 | Frost | Instant | Freezes every enemy projectile in the room for 2 s, then they shatter |
-| **Book of Fork Bomb** | Book, 2 | Echo | Wind-up | An orb that splits into 2, then 4, then 8 small explosions |
-| **Book of Turrets** | Book, 2 | Echo | Instant | Deploys a turret that copies your on-hit effects at 30% |
-| **Book of Decoys** | Book, 2 | — | Instant | A copy of you that enemies target for 4 s, then explodes |
-| **Book of Firewall** | Book, 3 | Ignite | Wind-up | A short wall of fire that blocks orange projectiles and burns walkers |
-| **Scroll of Pulse** | Scroll | — | Instant | Knockback ring, clears orange projectiles near you |
-| **Scroll of Snapshot** | Scroll | Echo | Instant | Marks your position and HP; after 4 s you snap back to both |
-| **Scroll of Overclock** | Scroll | — | Instant | 5 s of +50% attack speed and reload speed |
-| **Scroll of Garbage Collect** | Scroll | — | Instant | Pulls in every Token and ammo pickup in the room; heals 1 HP (half a heart) per 5 enemy projectiles deleted within 6 blocks, up to 4 HP |
-| **Scroll of Interrupt** | Scroll | — | Instant | Our "blank", §2.6 |
+They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
+
+**Later, one at a time and with the same care:** an echo wand whose hits repeat, turrets, decoys, Overclock.
 
 Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
 never swap items to dodge. Extra mobility can be an item, though, such as a Blink scroll or the
@@ -329,7 +325,7 @@ and later rooms are built around them.
 
 | Move | Input | Effect | How you get it |
 |---|---|---|---|
-| **Double Jump** | Space in the air | Second jump | Always |
+| **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with more speed. Jump again as you land to keep it | Always |
 | **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
 | **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
 | **Leap** | Jump while sprinting, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
@@ -369,6 +365,25 @@ damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first 
   (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
   damage in a 2-block radius.
 - Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
+
+**Double Jump carries speed (2026-12-27).** james hardly used it in playtest one: "maybe some minor tweaks to double jump to feel more fun and
+momentum speed game like a bhop". The height is as it was, so nothing new can be climbed. What changed, awaiting playtest (`combat/Momentum`, numbers in blocks a tick):
+- **A double jump turns all your speed** to where the keys point and adds up to 0.22, to at most 0.65. Turning back the way you came keeps half.
+- **For 20 ticks after it the speed holds up** while you hold a direction, and the keys bend the flight 5° a tick at no cost. Holding back brakes.
+- **Jump within 3 ticks of a fast landing and you keep the landing speed,** up to 0.9. Holding Space through the landing does it too. The hop alone
+  adds nothing: double jumps build the speed, hops keep it. A plain sprint jump is exactly the vanilla one.
+- **A press just before the ground waits for the ground** (2 ticks, or 4 with no double jump left), so a slightly early tap doesn't waste the double jump.
+- **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it; a landing
+  can run on into hops.
+- The view widens a little with speed, and the jump sounds higher the faster you go.
+
+| Measured in the game | Before | Now |
+|---|---|---|
+| Sprint, jump, double jump | about 8 blocks | 10 |
+| The same, chained | about 9 | 13.4 to 14.5 |
+| Height | 2 blocks | 2 blocks |
+
+(The "before" figures are calculated.) **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**.
 
 ### 2.6 Interrupt (our "blank", a scroll)
 

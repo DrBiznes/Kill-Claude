@@ -1,0 +1,202 @@
+package com.killclaude.director;
+
+import com.killclaude.KcIds;
+import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Site;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * A fight with a {@link Site.Boss}: brings it in, tells the room when a round is lost, and sends a few
+ * Tokens now and then, because they carry ammo and healing. Won when the boss is free.
+ */
+public final class BossBattle implements Encounter {
+    private static final int ENTER_AT = 20;
+    private static final int HINT_AFTER = 500;
+    private static final int MINIONS_EVERY = 500;
+
+    private final LiveSite live;
+    private final Site.Boss spec;
+    private final List<Site.Spawn> spawns;
+    private final int party;
+    private final Random random;
+    private final List<UUID> minions = new ArrayList<>();
+    private UUID boss;
+    /** The object that knows the room. A boss reloaded with its chunk is a new one that doesn't. */
+    private BossEntity wired;
+    private Vec3 lastSeen;
+    private int missing;
+    private int round = 1;
+    private int ticks;
+    private int nextMinions = MINIONS_EVERY;
+    private int hintAt = HINT_AFTER;
+    private int killed;
+    private float left = 1;
+
+    public BossBattle(LiveSite live, Site.Boss spec, List<Site.Spawn> spawns, int party, long seed) {
+        this.live = live;
+        this.spec = spec;
+        this.spawns = spawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).toList();
+        this.party = Math.max(1, party);
+        this.random = new Random(seed);
+        this.lastSeen = live.site.world(spec.at());
+    }
+
+    @Override
+    public boolean tick(Collection<ServerPlayer> fighters, double intensity) {
+        ticks++;
+        if (ticks < ENTER_AT) return false;
+        if (ticks == ENTER_AT) enter();
+        tickMinions();
+        BossEntity entity = live.level.getEntity(boss) instanceof BossEntity b && !b.isRemoved() ? b : null;
+        if (entity == null) {
+            // Asleep with its chunk is not gone. Really gone, it is put back in the round it was in.
+            if (live.level.isPositionEntityTicking(BlockPos.containing(lastSeen)) && ++missing > 40) enter();
+            return false;
+        }
+        missing = 0;
+        if (entity != wired) {
+            wired = entity;
+            spec.onEnter().accept(live, entity);
+        }
+        lastSeen = entity.position();
+        left = entity.fightLeft();
+        if (entity.isFreed()) {
+            clearMinions();
+            return true;
+        }
+        if (entity.round() != round) {
+            int lost = round;
+            round = entity.round();
+            hintAt = ticks + HINT_AFTER;
+            nextMinions = ticks + 110;
+            spec.onRound().accept(live, lost);
+        }
+        if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
+        if (ticks >= hintAt) {
+            hintAt = ticks + HINT_AFTER;
+            live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".hint" + round));
+        }
+        if (ticks >= nextMinions) {
+            nextMinions = ticks + MINIONS_EVERY;
+            if (minions.isEmpty()) sendMinions();
+        }
+        return false;
+    }
+
+    private void enter() {
+        missing = 0;
+        if (!(BuiltInRegistries.ENTITY_TYPE.get(spec.entity()).create(live.level) instanceof BossEntity entity)) throw new IllegalStateException(spec.entity() + " is no boss");
+        Vec3 at = live.site.world(spec.at());
+        entity.addTag(Site.RUN_TAG);
+        entity.moveTo(at.x, at.y, at.z, 180, 0);
+        entity.prepare(1 + 0.6 * (party - 1), round);
+        if (boss == null) live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
+        wired = entity;
+        spec.onEnter().accept(live, entity);
+        live.level.addFreshEntity(entity);
+        boss = entity.getUUID();
+        lastSeen = at;
+    }
+
+    private void sendMinions() {
+        List<Vec3> spots = new ArrayList<>();
+        // Only where there is still a floor.
+        for (Site.Spawn spawn : spawns) {
+            Vec3 at = live.site.world(spawn.pos());
+            if (!live.level.getBlockState(BlockPos.containing(at).below()).isAir()) spots.add(at);
+        }
+        if (spots.isEmpty()) return;
+        for (int i = 0; i < 2 + party; i++) {
+            Vec3 at = spots.get(random.nextInt(spots.size())).add(random.nextDouble() - 0.5, 0, random.nextDouble() - 0.5);
+            Entity token = BuiltInRegistries.ENTITY_TYPE.get(KcIds.TOKEN).create(live.level);
+            if (token == null) return;
+            token.addTag(Site.RUN_TAG);
+            token.moveTo(at.x, at.y, at.z, random.nextFloat() * 360, 0);
+            live.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.4, at.z, 12, 0.3, 0.4, 0.3, 0.05);
+            live.level.playSound(null, BlockPos.containing(at), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.HOSTILE, 0.7f, 1.3f);
+            if (live.level.addFreshEntity(token)) minions.add(token.getUUID());
+        }
+    }
+
+    private void tickMinions() {
+        minions.removeIf(id -> {
+            Entity entity = live.level.getEntity(id);
+            if (entity != null && entity.isAlive()) {
+                // It went with the floor.
+                if (entity.getY() > centre().y - 12) return false;
+                entity.discard();
+                return true;
+            }
+            if (entity != null) killed++;
+            return true;
+        });
+    }
+
+    private void clearMinions() {
+        for (UUID id : minions) {
+            Entity entity = live.level.getEntity(id);
+            if (entity == null) continue;
+            live.level.sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 0.3, entity.getZ(), 8, 0.2, 0.2, 0.2, 0.02);
+            entity.discard();
+        }
+        minions.clear();
+    }
+
+    @Override
+    public int wave() {
+        return round;
+    }
+
+    @Override
+    public int waveCount() {
+        return BossEntity.ROUNDS;
+    }
+
+    @Override
+    public float remaining() {
+        return left;
+    }
+
+    @Override
+    public int killed() {
+        return killed;
+    }
+
+    @Override
+    public Vec3 centre() {
+        return live.site.world(spec.at());
+    }
+
+    @Override
+    public List<UUID> enemies() {
+        List<UUID> out = new ArrayList<>(minions);
+        if (boss != null) out.add(boss);
+        return out;
+    }
+
+    @Override
+    public void end() {
+        clearMinions();
+        Entity entity = boss == null ? null : live.level.getEntity(boss);
+        if (entity != null) entity.discard();
+    }
+
+    @Override
+    public Component title() {
+        return Component.translatable("entity." + spec.entity().getNamespace() + "." + spec.entity().getPath());
+    }
+}
