@@ -11,11 +11,13 @@ from PIL import Image
 from crew_models import ROOT, TEX, ON, OFF, S1, S2, S3, IV, OAT, OAT2, OR, ORL, GO, GOD, CL, CLD, MAT, Bone, Cube, bbmodel, face_img, grid, h, hold, places, show
 
 BL,BLL=h('2E9BFF'),h('A9D6FF')
+WH,WHL=h('FFFDF2'),h('FFFFFF')   # the white light of what neither shoots nor makes waves
 KR,KRL,KRD,STR=h('C79A5E'),h('DDB883'),h('9A7040'),h('F4EBDA')
 MAT['kraft']=(KR,KRL,KRD,KRL,KRD)
 MAT['red']=(h('C8402F'),h('E56A55'),h('932B20'),h('E56A55'),h('932B20'))
 MAT['wood']=(h('E2BE8C'),h('F0D6AE'),h('BF9762'),h('F0D6AE'),h('BF9762'))
 MAT['blue']=(BL,BLL,BL,BL,BL)
+MAT['white']=(WH,WHL,WH,WH,WH)
 S='easeInOutSine'; OUT,IN,Q='easeOutCubic','easeInQuad','easeOutQuad'; B1='easeOutBack'
 Z=(0,0,0)
 
@@ -54,8 +56,8 @@ def legacy():
         im.putpixel((W-1,0),OAT); im.putpixel((W-1,H-1),OAT)
     def lamps(im):
         W,H=im.size
-        for i,c in enumerate((S2,GO,S2,S2,CLD)): im.paste(c,(W-14+i*2,3,W-13+i*2,5))
-        for y in range(8,H-2,2): [im.putpixel((x,y),OAT2) for x in range(W-14,W-4)]
+        for i,c in enumerate((S2,GO,S2,S2,CLD)): im.paste(c,(4+i*2,3,5+i*2,5))
+        for y in range(8,H-2,2): [im.putpixel((x,y),OAT2) for x in range(4,14)]
     def knuckles(im):
         W,H=im.size
         for x in range(1,W-1):
@@ -117,7 +119,7 @@ def linter():
                 if im.getpixel((x,y))!=GO: im.putpixel((x,y),(0,0,0,0))
     def lead(im): W,H=im.size; im.paste(S1,(0,H-1,W,H)); 
     return [Bone('root',None,Z),
-     Bone('leg_left','root',(-2,8,1),[Cube((-3,0,0),(2,8,2),'slate'),Cube((-3.5,0,-2),(3,1,4),'dark')]),Bone('leg_right','root',(2,8,1),[Cube((1,0,0),(2,8,2),'slate'),Cube((.5,0,-2),(3,1,4),'dark')]),
+     Bone('leg_left','root',(-2,8,1),[Cube((-3,0,0),(2,8,2),'slate'),Cube((-3.5,0,-1.95),(3,1,4),'dark')]),Bone('leg_right','root',(2,8,1),[Cube((1,0,0),(2,8,2),'slate'),Cube((.5,0,-1.95),(3,1,4),'dark')]),
      Bone('body','root',(0,8,1),[Cube((-3,8,-1),(6,12,4),'slate'),Cube((-4,18,-2),(8,3,6),'oat'),Cube((-1,21,0),(2,2,2),'dark'),Cube((-1,18,-2.5),(2,1,1),'red')]),
      Bone('head','body',(0,23,1),[Cube((-4,23,-2),(8,6,6),'ivory')]),
      face('face','head',(0,26,-2),(-3,24,-2.06),calm,{'i':IV}),face('face_mad','head',(0,26,-2),(-3,24,-2.12),mad,{'b':BL}),
@@ -175,11 +177,11 @@ def uploader_anims():
      'idle':(2,'loop',{**tr(body=(wag(2,(0,0,-1),(0,0,1)),wag(2,(0,-.5,0))),lid=[(0,Z),(1.2,Z),(1.3,(14,0,0),Q),(1.4,Z,IN),(1.5,(6,0,0)),(1.6,Z),(2,Z)]),**F(2)}),
      'move':(.6,'loop',{**tr(legs_1=hop(0),legs_2=hop(2),legs_3=hop(4),body=([(0,(-3,0,-3)),(.3,(-3,0,3),S),(.6,(-3,0,-3),S)],[(0,Z),(.15,(0,1,0),S),(.3,Z,S),(.45,(0,1,0),S),(.6,Z,S)]),lid=[(0,Z),(.15,(7,0,0)),(.3,Z),(.45,(7,0,0)),(.6,Z)]),**F(.6)}),
      'telegraph_lob':(.8,'hold',{**tr(body=([(0,Z),(.4,(4,0,0),OUT),(.8,(6,0,0))],[(0,Z),(.4,(0,-2.5,0),OUT),(.8,(0,-3,0))],[(0,ON),(.4,(1.06,.92,1.06),OUT),(.8,(1.08,.88,1.08))]),
-          lid=[(0,Z),(.15,Z),(.45,(98,0,0),B1),(.8,(104,0,0))],parcel=(None,[(0,Z),(.45,(0,2,0),OUT),(.8,(0,1,0))])),
+          lid=[(0,Z),(.15,Z),(.45,(98,0,0),B1),(.8,(104,0,0))],parcel=(None,[(0,Z),(.45,(0,2.4,0),OUT),(.8,(0,1.4,0))])),
           **legs(lambda i:[(0,Z),(.4,squat(i,1),OUT),(.8,squat(i,1.15))],lambda i:[(0,Z),(.8,Z)]),**F(.8,.15)}),
      'attack_lob':(.5,'once',{**tr(body=([(0,(6,0,0)),(.1,(-6,0,0),Q),(.5,Z,S)],[(0,(0,-3,0)),(.1,(0,4,0),Q),(.25,Z,IN),(.35,(0,-.8,0)),(.5,Z)],[(0,(1.08,.88,1.08)),(.1,(.92,1.14,.92),Q),(.25,(1.05,.94,1.05)),(.5,ON)]),
           # The parcel leaves at 0.1 s: there the real one takes over.
-          parcel=(None,[(0,(0,1,0)),(.1,(0,12,0),Q),(.15,(0,12,0)),(.2,Z),(.5,Z)],[(0,ON),(.1,ON),(.15,OFF),(.35,OFF),(.5,ON)]),lid=[(0,(104,0,0)),(.1,(118,0,0)),(.3,(100,0,0)),(.45,(-3,0,0),IN),(.5,Z)]),
+          parcel=(None,[(0,(0,1.4,0)),(.1,(0,12,0),Q),(.15,(0,12,0)),(.2,Z),(.5,Z)],[(0,ON),(.1,ON),(.15,OFF),(.35,OFF),(.5,ON)]),lid=[(0,(104,0,0)),(.1,(118,0,0)),(.3,(100,0,0)),(.45,(-3,0,0),IN),(.5,Z)]),
           **legs(lambda i:[(0,squat(i,1.15)),(.1,Z,Q),(.5,Z)],lambda i:[(0,Z),(.1,(0,2,0),Q),(.25,Z,IN),(.5,Z)]),**F(.5,0,.4)}),
      'hurt':HURT,
      'spawn':(.8,'once',{**SPAWN(),**tr(lid=[(0,Z),(.35,Z),(.45,(50,0,0)),(.65,Z,IN),(.8,Z)]),**F(.8)}),
@@ -201,7 +203,7 @@ def layout(bones,size):
 def paint(bones,size):
     tex,glow=Image.new('RGBA',size),Image.new('RGBA',size)
     for b in bones:
-        lit={OR,ORL,BL,BLL}|({IV} if b.n.startswith('face') else set())
+        lit={OR,ORL,BL,BLL,WH,WHL}|({IV} if b.n.startswith('face') else set())
         for c in b.c:
             for f,(x,y,w,k) in places(c).items():
                 if not w or not k or (c.faces and f not in c.faces): continue
@@ -211,8 +213,8 @@ def paint(bones,size):
                         if im.getpixel((i,j)) in lit: glow.putpixel((x+i,y+j),im.getpixel((i,j)))
     return tex,glow
 MODELS={'legacy':(legacy,legacy_anims,[7,6,2],(128,256)),'linter':(linter,linter_anims,[3,3,1],(64,64)),'uploader':(uploader,uploader_anims,[3,3,.75],(128,64))}
-def main():
-    for name,(build,anims,box,size) in MODELS.items():
+def main(models=MODELS):
+    for name,(build,anims,box,size) in models.items():
         bones=build(); layout(bones,size); tex=paint(bones,size)
         tex[0].save(TEX/f'{name}.png'); tex[1].save(TEX/f'{name}_glowmask.png')
         (ROOT/f'art/models/{name}.bbmodel').write_text(json.dumps(bbmodel(name,bones,anims(),box,tex,size)),newline='\n')
