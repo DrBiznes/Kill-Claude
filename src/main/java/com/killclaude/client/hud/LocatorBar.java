@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  * its distance where the XP level number would be. Hidden when there is nothing to show.
  * Client thread only.
  */
-final class LocatorBar {
+public final class LocatorBar {
     private LocatorBar() {}
 
     private static final ResourceLocation BAR = KcIds.id("hud/locator/bar");
@@ -53,6 +53,15 @@ final class LocatorBar {
         entries = List.copyOf(payload.entries());
     }
 
+    /** For the minimap, which marks the same things. */
+    public static List<LocatorPayload.Entry> entries() {
+        return entries;
+    }
+
+    public static Locator.Kind kind(LocatorPayload.Entry e) {
+        return e.kind() >= 0 && e.kind() < KINDS.length ? KINDS[e.kind()] : Locator.Kind.EXIT;
+    }
+
     static void reset() {
         entries = List.of();
     }
@@ -70,7 +79,7 @@ final class LocatorBar {
         float yaw = player.getViewYRot(partialTick);
         List<Placed> placed = new ArrayList<>();
         for (LocatorPayload.Entry e : entries) {
-            Locator.Kind kind = e.kind() >= 0 && e.kind() < KINDS.length ? KINDS[e.kind()] : Locator.Kind.EXIT;
+            Locator.Kind kind = kind(e);
             Vec3 target = new Vec3(e.x(), e.y(), e.z());
             // A teammate the client can see: use its smooth position rather than the last update.
             if (kind == Locator.Kind.TEAMMATE && e.profile() != null && player.level().getPlayerByUUID(e.profile()) instanceof Player p) {
@@ -136,7 +145,7 @@ final class LocatorBar {
         g.drawString(font, text, x + 5, y + 4, Ui.IVORY, false);
     }
 
-    private static void icon(GuiGraphics g, Locator.Kind kind, int colour, int x, int y, float shade, float alpha) {
+    public static void icon(GuiGraphics g, Locator.Kind kind, int colour, int x, int y, float shade, float alpha) {
         ResourceLocation icon = switch (kind) {
             case GUARDIAN -> GUARDIAN;
             case CHEST -> CHEST;

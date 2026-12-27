@@ -79,7 +79,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
-| **LOCATOR** | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
+| **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
@@ -273,6 +273,8 @@ and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the 
 how far they slipped), counts the cargo crates still on the shuttle, stands on the shuttle with
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
+
+**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the Token, Cursor and Spinner side by side, then lets each attack and die, with close-up shots.
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 This is the one to run after adding a board. About two minutes.

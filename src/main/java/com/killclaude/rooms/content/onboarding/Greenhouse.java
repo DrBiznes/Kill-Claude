@@ -52,6 +52,7 @@ final class Greenhouse {
         s.depth = 0.2f;
         Greenhouse house = new Greenhouse(site, s, x, z, floor);
         house.shell();
+        site.mapInsides.add(Site.box(x - 27, floor - 9, z - 27, x + 27, floor + 38, z + 27));
         house.entrance();
         house.basin();
         house.flower();

@@ -36,7 +36,13 @@ public final class Ui {
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int edge) {
         RenderSystem.enableBlend();
         g.blitSprite(PANEL, x, y, w, h);
-        tint(g, edge);
+        edge(g, x, y, w, h, edge);
+    }
+
+    /** Only the box's edge. */
+    public static void edge(GuiGraphics g, int x, int y, int w, int h, int colour) {
+        RenderSystem.enableBlend();
+        tint(g, colour);
         g.blitSprite(EDGES, x, y, w, h);
         g.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
