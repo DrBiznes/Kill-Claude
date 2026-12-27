@@ -41,7 +41,7 @@ and e4mc's config (`config/e4mc/e4mc.toml`: `useBroker`, `relayHost`) can point 
 our own is the way out if we ever need it.
 
 Other limits: the address changes every time; friends need a real Minecraft account; when the host quits,
-the game ends for all. Picking the run up again later is planned (GAME_DESIGN §2.4a).
+the game ends for all.
 
 ## 3. How it is built
 

@@ -85,8 +85,9 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 
 | | Main areas | Branches |
 |---|---|---|
-| Layer 1 | 1 | 6 |
-| First complete run | 4 worlds and The Weights | At least 18 |
+| Layer 1 | 1 | 6, then 8 with the second building at each landmark spot (§3b) |
+| The Sandbox | 1 | 4 to start, then 6 the same way |
+| First complete run | 4 worlds and The Weights | 18, and the second buildings on top |
 | Full | 8 worlds and The Weights | About 32 |
 
 **The mix for the first 18** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
@@ -95,9 +96,10 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
 | | Combat | Puzzle | Movement | Tool first |
 |---|---|---|---|---|
 | Layer 1, as built | Containment | Load Test, The Greenhouse | Moving Parts, The Drop Tower | Line of Sight |
-| Each of the next three worlds | 3 | 1 | | |
+| Each of the next three worlds, to start | 3 | 1 | | |
 | **Total** | **10** | **5** | **2** | **1** |
 
+- **The second building of a spot** comes on top: on The Terraces two more fights, in The Sandbox whatever that spot doesn't have yet.
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
   one or two of a world's four, so that a tool stays a treat.
 - **No combat branch is a row of plain fights.** Each has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
@@ -155,20 +157,31 @@ The rules are in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), with a list of **wh
 - It counts for every branch, also those that stand on the map, and for the finale.
 - **The dead come back at the boss fight and when the branch is cleared** (**Decided**), not after each room. So a branch takes about five minutes and has a safe place before its boss.
 
-### 3b. Entrances (Proposed)
+### 3b. Landmark spots and entrances
 
-**Today,** on The Terraces: six fixed entrances, three open. The Drop Tower and the Greenhouse stand on the map, the other four are fronts that take you to rooms out of sight.
-
-**james's idea** (2026-12-27, a question and not a decision): they like the branches built into the map, but not that those never change.
+**Decided** (james, 2026-12-27): the branches built into the map are good, but the map shouldn't have the same ones every run. So **a layer has two landmark spots, and each has two buildings that can stand there.** One of the two is
+picked per run.
 
 | On the map | What is random |
 |---|---|
-| Two landmark plots | Each holds one of two buildings: the Drop Tower or another tower, the Greenhouse or another house |
-| A few general entrances | Which are open, and which hidden branch is behind each |
+| **Two landmark spots** | Which of its two buildings stands there. Each is a whole branch with a boss of its own and full detail (ROOM_KIT §3c) |
+| **Entrances to the hidden branches** | Which are open, and in a new world also which branch is behind each |
 
-- **It can be done.** `Wings.deal` already puts any hidden branch behind an entrance that isn't named after one, and `DropTower.build` and `Greenhouse.build` take a
-  position. New: two buildings that fit one plot, choosing one before the map is built, and general fronts whose sign shows what is behind them today.
-- **What it costs:** two buildings per plot instead of one, and fronts that no longer look like their branch.
+How, all **Claude's call**:
+
+- **A run opens three branches,** from what this map holds: its two buildings and its hidden ones. At least one of the three is a building.
+- **One spot, one footprint.** Both buildings fit the same ground, door side and floor height, and nothing outside it may lean on which one it is. But they differ in outline, so you see from the entry that today is different.
+- **They differ in play too.** If one is about movement, the other is a fight.
+- **On The Terraces** the four fronts of the hidden branches keep their own look and their branch. **From The Sandbox on** an entrance is a general one of that world, and a sign shows what is behind it today.
+- **One building per spot is enough to start.** A layer works with that, and the second comes in without changing the map.
+
+| The Terraces | Stands today | The second building (**Proposed**, the builder may find something better) |
+|---|---|---|
+| Tower spot, 15 each way and 33 to the south, 8 below, 68 above | The Drop Tower: movement | **The Clock Tower,** "being on time". A fight up through the works of a clock. The floors are gear wheels that turn, and mesh: stand in the wrong place and you are carried off the edge |
+| House spot, 31 each way, 13 below, 40 above | The Greenhouse: water puzzle | **The Playhouse,** "speaking up". A round theatre with a fight in every act. Trapdoors drop you under the stage, where another fight waits, and scenery comes down as cover |
+
+- **In code:** a map with a choice in it is one level for each combination, four for two spots, under ids of their own (`terraces/clock/greenhouse`), or everything that keeps levels by id would hand out the wrong one. All of them go through
+  `LevelChecks` and `Reachable`. The seed picks, or the director through the same path, before the map is built, and the save keeps the pick.
 
 ## 4. Puzzle design rules
 

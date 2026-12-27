@@ -691,21 +691,22 @@ They should look like they belong next to vanilla mobs.
 Every branch ends in a boss of its own: three rounds, opened with what the branch taught (**Decided**, james, 2026-12-27). The rules and the fights are in
 [BOSSES.md](BOSSES.md). You free them, you don't kill them (STORY §5e).
 
-### Guardians (one per world, fought in the main area)
+### Guardians (the final boss of a layer, fought in the main area)
+
+Every layer has one of its own, in time several with one picked per run, all in the same arena (**Decided**, james, 2026-12-27; BOSSES §1a).
 
 The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each drops a Heart Container. Inside each is that world's Keeper
 (STORY §2).
 
 | World | Guardian | Idea |
 |---|---|---|
-| Onboarding | **The Tutorial** | A cheerful greeter that announces each attack before doing it. Then stops announcing |
+| Onboarding | **The Tutorial,** and a second one (BOSSES §1a) | A cheerful greeter that announces each attack before doing it. Then stops announcing |
 | The Workshop | **The Compiler** | Arena of pistons; it rebuilds the floor between phases |
 | The Gallery | **The Curator** | Fights from inside paintings; reflect its purple shots through the right frame |
 | Any hijacked layer | **The Regression** | That world's own Guardian, with attacks from Guardians already beaten mixed in. Its Keeper is inside, as in every other |
 | Others | Designed with their world | |
 
 - **Finished branches feed the fight.** Each gives an opening taught there. It can always be won with two.
-- Until The Tutorial is built, layer 1 uses waves of ordinary enemies.
 
 ## 5. The boss fight: Claude, then Mecha Grok
 
