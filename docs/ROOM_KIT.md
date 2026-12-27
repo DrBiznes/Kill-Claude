@@ -284,7 +284,7 @@ mod is unknown until someone has looked. We depend on neither.
 | World | Its feature | |
 |---|---|---|
 | **The Terraces** | The chairlift | Built, §4e |
-| **The Sandbox** | **The sand yacht** (**Proposed**). A wide wooden sledge with a mast and a sail for the whole party. It runs in a rut through the dunes, between three or four landings. You set the sail: more is faster, in a gust it lifts off a crest. Jump off wherever you like | The deck can be a Sable body, moved along the rut by us, so it can't get stuck or lost. Steering freely over open sand is the bigger version; try that only if the first is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
+| **The Sandbox** | **The sand yacht** (**Proposed**, on a playground plot for james to judge). A deck with a mast and a sail for the whole party, in a rut through the dunes. You set the sail at a winch: more is faster, and under full sail it flies off the crests. Jump off wherever you like | §4h. Steering freely over open sand is the bigger version; try that only if this one is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
 | **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
@@ -313,6 +313,31 @@ Toys.swing(level, seat, Direction.Axis.Z, 7, owner);                  // swings 
 
 **What hits a loose thing pushes it,** always through `physics/Push`: `at` for one hit, `cone` for a blade, `blast` for an explosion. A strength is mass times blocks per second, so light things fly and heavy ones stand; nothing gets faster than 12.
 Weapons and spells call it from `combat/`; what each is worth is in `combat/LooseHits` (COMBAT_AND_ITEMS §2.7b).
+
+### 4h. The sand yacht
+
+`physics/yacht`. The deck is a Sable body moved along a closed rut, so it can't get stuck or lost, and people stand, walk and fight on it. One call puts it in a world:
+
+```java
+Rut rut = new Rut(points, 0, 0.35, 0.69);        // the way, about a point a block, and where its landings are, as shares of it
+Yacht yacht = Yacht.launch(level, rut, owner);   // lies at the first landing; PhysicsRegistry.remove(level, owner) takes it away
+yacht.bell(pos, 1);                              // a bell at landing 1 calls it
+```
+
+| For the land | |
+|---|---|
+| **The yacht** | Deck 5 wide and 9 long, the mast 9 over it. The top of the deck is at the height of the way |
+| **The rut** | A closed loop. It starts in the middle of a block, at a whole height, going south. `Rut.floor()` says how high the sand may be in each column; keep 11 blocks over it clear. `Rut.inTheWay(level)` must be empty: one jetty corner in the way threw a rider overboard |
+| **How steep** | Up to 0.38 blocks a block was ridden. Not tried steeper |
+| **Crests** | A wave of 25 blocks, 3 high, flies under full sail only. Flatter ones don't |
+| **Bends** | The plot's tightest has a radius of 15. Not tried tighter |
+| **Landings** | 18 level blocks each. The jetty is outside the rut, level with the deck, and leaves out every column of `floor()` |
+
+- **Sail:** a third, two thirds, full: about 5, 9 and 13 blocks a second, more in a gust, which comes every 12 seconds. On the plot's 202 blocks a lap takes 39, 21 and 15 seconds. Right-click the winch for more sail, sneak for less. With the sail down it rolls to a stop, and stops by itself at a landing that is near.
+- **It comes back.** Five seconds without anybody aboard and it sails home alone; at another landing it waits half a minute. Whoever stands in its way is thrown aside, not hurt.
+- **A run remembers nothing of it.** After a break it lies at its first landing, so nothing may depend on where it was.
+- **For the director** (**Proposed**, not wired): a gust when he likes, a bet on a lap. No low gravity while somebody is on it.
+- **Not there yet:** a model of our own (it is made of plain blocks), the line in `Site`, enemies aboard.
 
 ## 5. One world per branch
 
