@@ -356,6 +356,8 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 **Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: built (`client/NightSky`). It hangs over this map only, and `scripts/cloud-client.sh roomShots -Proom=level:cold_storage` shows it. Seen there: paths and doors can be found by their lamps, and the stripes of the glacier are still busy at night.
 
+**If you rework `IceSliding`,** keep its check for `KcEnemy.slidesByItself`: Drift and a frozen Cold Start move on ice in their own way.
+
 **Then,** once james has walked the land: step 3. Don't start it before.
 
 ## 13. What has to happen before this is final
