@@ -10,7 +10,7 @@ This doc says what the game is. What we are working on is in [ROADMAP.md](ROADMA
 
 **Words we use.** A **run** is one attempt. A run crosses several **layers**. Each layer is one **world** with a **main area** and
 **branches** ("wings" in code and older notes). A branch ends in a boss and a piece of **wool** for the **monument**. The **Guardian** is the boss
-of the layer, fought in the main area; its fight is the **finale**.
+of the layer, fought in the main area; its fight is the **finale**. A layer can have several, one per run.
 
 ## 1. Pillars
 

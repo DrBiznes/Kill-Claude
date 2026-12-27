@@ -1,0 +1,221 @@
+# The big round: a brief for each thread
+
+Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
+
+**To start a thread,** send it this, with the number and the name filled in:
+
+> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
+
+**The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
+
+| # | Send it to | Can start when |
+|---|---|---|
+| 0 | Review the mod's code structure | Playtest three is out, and multiplayer, total conversion and the director's first part are merged |
+| 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
+| 14 | A new thread | Any time |
+| 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: any time) |
+| 3 | Build custom bosses for layer 1. It has the queue and the worktree on the PC | The PC is on with Blockbench open |
+| 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
+| 6 | A new thread | 0, part 4 |
+| 7 | A new thread | 0 |
+| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5, and 14's yacht has been tried |
+| 16 | A new thread | 0, part 5; 7 has changed the biome |
+| 17 | A new thread | 0, part 3 |
+| 9, 10, 11, 12 | New threads | 8 has pushed its site list |
+| 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
+
+## For every thread
+
+**The goal of the round** (james): two whole layers, The Terraces and The Sandbox, with branches, two buildings for each landmark spot, enemies, bosses and final bosses, played together in multiplayer.
+
+1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything.
+2. **Before you build,** send your numbers to the threads your section names (ORCHESTRATION §2). Then go on without waiting for a yes.
+3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
+4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
+5. **Say what a run must remember** of it ([SAVING.md](SAVING.md)), and **what the live director sees and can do** with it (ORCHESTRATION §3a). In the design, not afterwards.
+6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
+7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
+8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
+9. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
+
+## 0. Clean-up
+
+- **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
+- **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
+- **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
+- **Watch for:** in part 3, a final boss is an entry in a list as well, and a layer names several. In part 5, a map can have a choice in it (two buildings for one spot), made from the seed before the map is built, with an id for each combination.
+- **Agree with:** 15 on the order in `Run`, `RunManager`, `LiveSite`, `SiteLoot`. 4 on events and choices.
+- **Done when:** the same seed gives the same run as before, a robot wins it, all game tests pass, and a second, empty layer can be entered from the first.
+
+## 1. Weapons and items
+
+- **Goal:** james has something new to balance all the time while the layers are built.
+- **Read:** TIERS §2, §5, §6, §6a and §9, COMBAT §2 and §3, MAGIC, `docs/m1b/arsenal.md`.
+- **Do:** lots of three to five things, the biggest gaps first: Rare passives, the first Legendary passive, a Rare melee weapon. Then guns, wands and books. For each: a tier, tags, a stacking curve (`items/Stacking`) and what more copies do on its card, a
+  sentence for the director, a button, a place on the weapon range.
+- **First lot:** two Rare passives, one Legendary passive, one Rare melee weapon.
+- **Balance:** james says what is off in the playground, you change the numbers, then comes the next lot. Old weapon damage changes only when james says so.
+- **Agree with:** 2, which new enemy is a good test for what. 6, prices and odds are theirs. 13, name your sounds and point them at Minecraft ones.
+- **Done when:** the pool is near TIERS §9's numbers for the first complete run, and james has tried every lot.
+
+## 2. New enemies
+
+- **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants.
+- **Read:** [ENEMIES.md](../ENEMIES.md), all of it. COMBAT §1 on telegraphs.
+- **Do:** jobs E2 to E6, on stand-in models. Order: Ping and Pop-up, then Scraper, because layer 1 needs them. Then the ones from layer 2, for The Sandbox. Modifiers after the first six enemies.
+- **First lot:** Ping, Pop-up and Scraper in the enemy lab, one, three, six and a crowd.
+- **Agree with:** 3, the queue. 1, as above. 12, The Sandbox's own three: you give the frame, they are built there. 17 and 11, base classes.
+- **Done when:** a robot fights every cast on both layers, and somebody who built none of it has looked at the mix.
+
+## 3. Blockbench, on james's PC
+
+- **Goal:** the models everybody else waits for, in the order that unblocks most.
+- **Read:** ENEMIES §8 (the queue; you keep it), `docs/m1/models.md`, CHESTS §6. The `blockbench-use` skill before you drive the program.
+- **Do:** one model after another. Model and texture first, handed over at once, then the animations.
+- **Watch for:** Blockbench is one program and james's PC. Leave projects you didn't open alone, work in a worktree, and never touch the folder james plays in.
+- **Done when:** the queue is empty. Say in each hand-over what code has to know.
+
+## 4. The live AI director
+
+- **Goal:** the most important feature of the game. A friend watching can tell that he did it, and it is funny.
+- **Read:** your own [AI_DIRECTOR.md](../AI_DIRECTOR.md) and [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md). STORY §2 for how he is hacked, layer by layer.
+- **Do:** D2 and D3 now, D4 after the clean-up, D5, then D6 with james on layer 1.
+- **New in this round:** three more things he may pick when a run is made, through the same path as the seed: the building at each landmark spot, the final boss, the shop's theme.
+- **Agree with:** every design thread. They send you their "For the director" part before they build. Answer quickly, or they go on without you.
+- **Done when:** james has played whole runs with him on both layers, and with him switched off nothing is missing.
+
+## 5. Building blocks
+
+- **Goal:** blocks of our own for moving parts, borders and puzzles, early, because 7 to 12 and 16 build with them.
+- **Read:** ROOM_KIT §2e and §2a.
+- **Do:** the hazard stripe and the edge strip first, then the panel, the trim, the inset light, the puzzle tile. Drawn by a script in `art/blocks`. A wall of them all in the playground, beside the materials of both worlds.
+- **Watch for:** the stripe always means "this part moves", and it is not overused (james).
+- **Done when:** every block works from `Mix` and `Props`, and The Sandbox's colours are in. Short: then this thread ends.
+
+## 6. Chests
+
+- **Goal:** opening a chest is a small event, and each player gets their own loot.
+- **Read:** [CHESTS.md](../CHESTS.md), all of it. TIERS §3, §4 and §10, LOOT, SAVING.
+- **Do:** in the order of CHESTS §7. Push the call `secret(...)` in the first days, because 7 and 12 build on it.
+- **Agree with:** 3, seven models. 4, the director's note on a chest. 15, what is saved, and that loot lying about isn't lost.
+- **Done when:** CHESTS §8.
+
+## 7. Layer 1 revisions
+
+- **Goal:** The Terraces after three playtests: what james asked for, and nothing that makes it busier.
+- **Read:** `docs/layers/onboarding/`, ROOM_KIT §2f and §3c, ROOMS §2a, §2d and §3a, COMBAT §2.7. **What james said in playtest three:** ROADMAP §1.
+- **Do,** in this order:
+  1. The normal biome, with the switches for spawning, weather and freezing that every later level needs. Compare pictures: it must look as good as now.
+  2. What playtest three showed.
+  3. Tools stay in their branch.
+  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves.
+  5. The director's twists for the six branches, with 4.
+- **Watch for:** no more decoration in the hidden branches (james). Works in progress and scaffolding stay.
+- **Not yours:** the second buildings (16), final bosses (17), chests (6), shopkeepers.
+- **Done when:** a robot wins runs with every combination of branches, and all level checks pass with the new biome.
+
+## 8. The Sandbox: terrain, then integrator
+
+- **Goal:** the second world, *"the biggest sandcastle ever"*, somewhere else entirely than The Terraces. Then one run through both.
+- **Read:** STORY §2 to §4, ORCHESTRATION §1, ROOM_KIT §1 to §4f, ROOMS §2 and §3b, `docs/layers/onboarding/TERRAIN.md` §7 for what the first one taught.
+- **Do:**
+  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), the arena, the yacht's rut, three or more works in progress, the shopkeeper's place. Show james a page with
+     pictures of the rough shape before the detail. That is the cheap moment to change it.
+  2. **Ground:** dunes and a deep canyon, falling sand as its water. Topography, then biome (`desert`), then plants. A sky of its own, blazing noon.
+  3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings.
+  4. **The way from layer 1 into it,** with everything the party carries. A plain Sandbox a robot can cross is worth more than a pretty one.
+  5. **Combine** what 9 to 12 bring, in small steps.
+- **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. 11, the arena. 13, its music.
+- **Done when:** a robot goes from The Terraces' entry through The Sandbox's final boss, and a party can. Then the detail pass and a review by somebody who built none of it.
+
+## 9. The Sandbox: the first building at each landmark spot
+
+- **Goal:** the two branches everybody remembers, standing on the map with real insides. The Drop Tower was james's favourite: be that for this world.
+- **Read:** 8's brief, ROOMS §2b, §2c, §3b and §6, ROOM_KIT §3b, §3c and §5a, PLAYING_TOGETHER (what it means for a branch).
+- **Do:** two fights, each with one floor idea nobody else has, over about four rooms and five minutes. **Say in one sentence what is new about each before you build it.** At least one room each that isn't a fight. A safe place before the boss.
+- **Watch for:** the footprint is shared with a second building that comes later (18). Full detail, inside and out.
+- **Agree with:** 11, the boss of each and its room. 4, the twist. 5, blocks. 2, which enemies suit the floor.
+- **Done when:** a robot wins each from door to wool, both are fun alone, and pictures of every room have been looked at.
+
+## 10. The Sandbox: two hidden branches
+
+- **Goal:** one fight and one puzzle that are good because of what you do in them.
+- **Read:** as 9, and ROOMS §4 and §5 for the puzzle.
+- **Do:** the fight with its own floor idea, the puzzle with one family built up from "introduce" to "exam". It may have a tool, which stays there.
+- **Watch for:** **plain on purpose** (james): good walls, posts, a ceiling and light, then stop. What you must read is never plain.
+- **Agree with:** 9, so that no two floor ideas are alike. 11, 4, 5 as above. 12 builds the entrances.
+- **Done when:** as 9. The puzzle can't be broken, and one player can do all of it.
+
+## 11. The Sandbox: bosses and the final boss
+
+- **Goal:** four helpers to free, and a final boss worthy of ending a layer.
+- **Read:** [BOSSES.md](../BOSSES.md) §1, §1a and one boss as an example (§3 and §4), STORY §5e on helpers and Keepers, COMBAT §1.
+- **Do:** one page for each in BOSSES: idea, three rounds, attacks, model brief. Then the fights on stand-in models. The final boss uses only the arena's middle, radius and piers, so that a second one can follow without new ground.
+- **Watch for:** it must fight differently from The Tutorial and from whatever 17 designs.
+- **Agree with:** 17, the shared shape of a final boss: use it, don't write another. 9 and 10, what each branch teaches. 3, order of models. 8, the arena.
+- **Done when:** a robot beats each, each has a button on the boss board, and nobody can get stuck without an opening.
+
+## 12. The Sandbox: places, secrets and its three enemies
+
+- **Goal:** a main area that is worth walking through.
+- **Read:** 8's brief, ROOMS §2a, §2d and §3b, ROOM_KIT §3c, STORY §3 and §3a, ENEMIES §4 "A world's own".
+- **Do:** the general entrances of the hidden branches with a sign for what is behind them today, the landmark, shop and food with a place behind each counter, shrines, Claude's works in progress, the renovation's marks, six or more secret spots, easter eggs. Then Kite,
+  Digger and Bucket.
+- **Agree with:** 6 and 7, `secret(...)` and the checks. 2 and 3, the enemies. "Add Claude shopkeepers", the counter.
+- **Done when:** the level checks know every secret, and from the entry you can tell where to go without a sign.
+
+## 13. Sound and music
+
+- **Goal:** one direction for everything you hear, and Minecraft's own music that answers what happens.
+- **Read:** [SOUND.md](../SOUND.md), all of it.
+- **Do:** its jobs in order. Sound Physics Remastered first, that needs nobody.
+- **Watch for:** nothing can be heard in a cloud session. Bring james short lots to listen to, with buttons.
+- **Agree with:** everybody names their own sounds; you make them good.
+- **Done when:** both layers have their music, and each lot of weapons, enemies and chests has had its pass.
+
+## 14. World features
+
+- **Goal:** the thing each world is remembered for and that players use, as the chairlift on The Terraces.
+- **Read:** ROOM_KIT §4e and §4f, §5a on physics, research/SABLE. `rooms/lift` as the example.
+- **Do:** **the sand yacht,** on a playground plot: a rut through dunes, three landings, a deck for four, a sail you set. Then ask james whether it is fun. Then the bellows for The Workshop.
+- **Watch for:** draw everything yourself. Create and Aeronautics are for looking at; code only after reading the licence, with its notice. No flying.
+- **Agree with:** 8, its size and how steep it may be, before the dunes are shaped.
+- **Done when:** a robot rides it with others aboard, falls off, and it comes back for the next player. A level places it with one line.
+
+## 15. Saving a run and playing together
+
+- **Goal:** a party can leave and come back, and stays a party.
+- **Read:** your own SAVING and PLAYING_TOGETHER.
+- **Do:** the rules into the game before 0 splits the run's files, then the save's hooks after it.
+- **New in this round:** the save keeps which building stands at each landmark spot, which final boss it is, and which layer the party is on.
+- **Done when:** two real clients leave and return on both layers, in the main area, in a branch, and in a final fight, with nothing lost or doubled.
+
+## 16. Second buildings on The Terraces
+
+- **Goal:** the map isn't the same every run (james). The tower's spot and the greenhouse's spot each get another building, a whole branch.
+- **Read:** ROOMS §2b, §2c and §3b, STORY §5a and §5e, ROOM_KIT §3b, §3c and §5a, `docs/layers/onboarding/BRANCHES.md` §5 for the footprints. `DropTower` and `Greenhouse` as examples.
+- **Do:** **The Clock Tower** and **The Playhouse** are suggestions in ROOMS §3b. Keep them or find something better, and tell james in one line each before you build. Both are fights, because layer 1 has only one. First the choice itself, with a gray box
+  on each spot, so that the rest of the game learns to live with it. Then one building, then the other.
+- **Watch for:** any branch can be a party's first, so no move and no tool from elsewhere. Everything on the map that points at the Drop Tower or the Greenhouse must follow the choice: signs, minimap, the director's list, cameras, tests, the practice buttons.
+- **Agree with:** 17, the two bosses. 7, who works on the same map. 4 and 15, who picks and who remembers.
+- **Done when:** level checks pass on all four combinations, a robot wins runs on each, and from the entry you can see which two stand there today.
+
+## 17. Final bosses
+
+- **Goal:** the end of layer 1 feels like an end (james: "make sure in the layer 1 revisions it gets a custom layer 1 final boss"), and a layer can have several.
+- **Read:** BOSSES §1, §1a, §15 and §16, STORY §2 and §5d, `TutorialEntity`, `TutorialArena`, `FinaleArena`.
+- **Do,** in this order:
+  1. **What every final boss shares:** the arena's promise, lessons that belong to their branch, the Keeper, the mountain shrine, how a run picks one. The Tutorial moves onto it and plays the same.
+  2. **The Tutorial,** with what james says after fighting it, held against the questions at the end of BOSSES §1a.
+  3. **The bosses of 16's two buildings.** A branch can't open without one.
+  4. **A second final boss for The Terraces.** The Welcome Party is a suggestion.
+- **Agree with:** 11, before they start: they build on step 1. 16, 3, 2.
+- **Done when:** each final boss can be won with any two finished branches, in the arenas of both layers, and has its buttons on the boss board.
+
+## 18. The Sandbox's second buildings
+
+- **Goal:** the same for The Sandbox as 16 did for The Terraces, with bosses.
+- **Read:** as 9, and what james said about the first two.
+- **Do:** one more building for each spot, whatever play that spot doesn't have yet.
+- **Starts late on purpose.** A run through both layers that is fun comes first.
+- **Done when:** as 16.
