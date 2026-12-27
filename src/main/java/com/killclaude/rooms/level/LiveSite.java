@@ -16,7 +16,9 @@ import com.killclaude.rooms.lift.Lifts;
 import com.killclaude.rooms.level.show.IdleWool;
 import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.Show;
+import com.killclaude.layout.Wings;
 import com.killclaude.run.Run;
+import com.killclaude.run.together.Gather;
 import com.killclaude.run.RoomClear;
 import com.killclaude.world.ArenaSpawner;
 import java.util.ArrayList;
@@ -27,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -265,6 +268,7 @@ public final class LiveSite {
     void begin(Site.Fight fight, List<ServerPlayer> here) {
         Site.Boss boss = site.bosses.get(fight.id());
         if (boss != null) {
+            run.reviveAll();
             BossBattle battle = new BossBattle(this, boss, fight.spawns(), here.size(), run.seed() ^ fight.id().hashCode());
             fight(fight, battle, battle.title());
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
@@ -326,7 +330,7 @@ public final class LiveSite {
         for (String slot : site.slots) {
             if (run.wingAt(slot) != null) {
                 openGates.add(slot);
-                if (site.doors.containsKey("gate_" + slot)) openDoor("gate_" + slot);
+                if (site.doors.containsKey("gate_" + slot) && !site.buildings.containsKey(slot)) openDoor("gate_" + slot);
             }
         }
         for (var wool : site.wools.entrySet()) {
@@ -574,10 +578,9 @@ public final class LiveSite {
         tickRides();
         lifts.tick();
         tickPortals(here);
-        if (ticks % 5 == 0) {
-            startFights(here);
-            if (awake) tickSensors(here);
-        }
+        tickBuildings();
+        startFights(here);
+        if (ticks % 5 == 0 && awake) tickSensors(here);
         if (awake) removeStrays();
         if (awake && ticks % 10 == 0) bodiesNearby();
         if (awake && ticks % 20 == 0) tickPitBodies();
@@ -624,18 +627,26 @@ public final class LiveSite {
         return done;
     }
 
+    /** A room that locks, or a boss: the whole party is in it or it doesn't begin. */
+    private boolean gathers(Site.Fight fight) {
+        return !fight.locks().isEmpty() || site.bosses.containsKey(fight.id());
+    }
+
     private void startFights(List<ServerPlayer> here) {
         for (Site.Fight fight : site.fights) {
+            if (!gathers(fight) && ticks % 5 != 0) continue;
             if (cleared.contains(fight.id()) || battles.containsKey(fight.id())) continue;
             if (fight.poi() != null && !run.livePoi(fight.poi())) continue;
             AABB trigger = site.world(fight.trigger());
-            if (here.stream().noneMatch(p -> !p.isSpectator() && trigger.contains(p.position().add(0, 0.1, 0)))) continue;
-            // A locked room locks everyone in: whoever is still outside comes along.
-            if (!fight.locks().isEmpty()) {
-                ServerPlayer first = here.stream().filter(p -> trigger.contains(p.position().add(0, 0.1, 0))).findFirst().orElseThrow();
-                for (ServerPlayer p : here) {
-                    if (!p.isSpectator() && !trigger.contains(p.position().add(0, 0.1, 0))) run.teleport(p, first.position(), p.getYRot());
-                }
+            Predicate<ServerPlayer> inside = p -> run.siteOf(p) == this && trigger.contains(p.position().add(0, 0.1, 0));
+            if (gathers(fight)) {
+                ServerPlayer leader = run.countdowns().tick("fight/" + site.id + "/" + fight.id(), Gather.Kind.FIGHT, inside,
+                        Component.translatable("killclaude.together.fight"), true);
+                if (leader == null) continue;
+                run.bring(this, leader, inside.negate());
+                here = playersHere();
+            } else if (here.stream().noneMatch(p -> !p.isSpectator() && inside.test(p))) {
+                continue;
             }
             begin(fight, here);
         }
@@ -753,23 +764,24 @@ public final class LiveSite {
             AABB box = site.world(portal.volume());
             List<ServerPlayer> inside = here.stream().filter(p -> box.contains(p.position().add(0, 0.1, 0))).toList();
             inside.forEach(p -> onAny.add(p.getUUID()));
-            List<ServerPlayer> waiting = inside.stream().filter(p -> !arrived.contains(p.getUUID())).toList();
-            if (waiting.isEmpty() || fighting() && !portal.to().startsWith("wing:")) continue;
+            boolean stays = fighting() && !portal.to().startsWith("wing:");
             if (portal.party()) {
-                // Ghosts count wherever they are: they come along.
-                List<ServerPlayer> party = run.party();
-                long living = party.stream().filter(p -> !p.isSpectator()).count();
-                long ready = inside.stream().filter(p -> !p.isSpectator()).count();
-                if (ready < living) {
-                    if (ticks % 10 == 0) inside.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", ready, living), true));
+                String place = "door/" + site.id + "/" + portal.id();
+                if (stays) {
+                    run.countdowns().forget(place);
                     continue;
                 }
-                ServerPlayer first = waiting.get(0);
-                if (inPortal.merge(first.getUUID(), 1, Integer::sum) < 15) continue;
+                Component where = portal.to().startsWith("wing:") ? Wings.get(run.wingAt(portal.to().substring(5))).title() : Component.translatable("killclaude.together.main");
+                ServerPlayer leader = run.countdowns().tick(place, Gather.Kind.DOOR,
+                        p -> run.siteOf(p) == this && !arrived.contains(p.getUUID()) && box.contains(p.position().add(0, 0.1, 0)), where, true);
+                if (leader == null) continue;
                 inPortal.clear();
-                run.travel(this, portal.to(), party);
+                // Ghosts come along.
+                run.travel(this, portal.to(), run.party());
                 return;
             }
+            List<ServerPlayer> waiting = inside.stream().filter(p -> !arrived.contains(p.getUUID())).toList();
+            if (waiting.isEmpty() || stays) continue;
             for (ServerPlayer player : waiting) {
                 if (inPortal.merge(player.getUUID(), 1, Integer::sum) < 10) continue;
                 inPortal.remove(player.getUUID());
@@ -778,6 +790,39 @@ public final class LiveSite {
         }
         arrived.removeIf(id -> !onAny.contains(id));
         inPortal.keySet().removeIf(id -> !onAny.contains(id));
+    }
+
+    // ---- Branches on the map --------------------------------------------------------------------
+
+    /** The door of a branch that stands here: in together, and out together once the host has walked out. */
+    private void tickBuildings() {
+        for (Site.Building building : site.buildings.values()) {
+            String id = building.id(), in = "door/" + id + "/in", out = "door/" + id + "/out";
+            if (!openGates.contains(id) || run.isDone(id)) continue;
+            Predicate<ServerPlayer> atDoor = p -> run.siteOf(p) == this && site.world(building.door()).contains(p.position().add(0, 0.1, 0));
+            if (run.building() == null) {
+                if (run.countdowns().tick(in, Gather.Kind.DOOR, atDoor, Wings.get(id).title(), true) != null) {
+                    run.enterBuilding(id);
+                    return;
+                }
+                continue;
+            }
+            if (!id.equals(run.building())) continue;
+            // Whoever fell out of it goes back in alone, and at once.
+            for (ServerPlayer player : playersHere()) {
+                if (!player.isSpectator() && atDoor.test(player)) run.arrive(this, "in_" + id, List.of(player));
+            }
+            boolean fight = battles.values().stream().anyMatch(battle -> building.inside().stream().anyMatch(box -> site.world(box).contains(battle.centre())));
+            if (fight) {
+                run.countdowns().forget(out);
+                continue;
+            }
+            Predicate<ServerPlayer> left = p -> run.siteOf(p) == this && building.inside().stream().noneMatch(box -> site.world(box).contains(p.position().add(0, 0.1, 0)));
+            if (run.countdowns().tick(out, Gather.Kind.DOOR, left, Component.translatable("killclaude.together.main"), false) != null) {
+                run.leaveBuilding();
+                return;
+            }
+        }
     }
 
     // ---- Zip lines ------------------------------------------------------------------------------

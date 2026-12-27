@@ -80,7 +80,6 @@ public final class Gather {
         left = left < 0 ? most : Math.min(left - 1, most);
         if (left > 0) return State.COUNTING;
         left = -1;
-        leader = null;
         return State.GO;
     }
 
@@ -97,6 +96,11 @@ public final class Gather {
         }
         // Whoever began it has stepped away: that calls it off, also with others still standing here.
         return left >= 0 ? null : first;
+    }
+
+    /** Who is leading, while it counts. */
+    public @Nullable UUID leader() {
+        return leader;
     }
 
     /** Whole seconds to show, from the last {@link #tick}. */

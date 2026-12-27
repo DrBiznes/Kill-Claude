@@ -285,11 +285,15 @@ public final class RunSelfTest {
         if (number % 2 == 1) java.util.Collections.reverse(slots);
         if (number == 0 && !WING.isEmpty()) slots.sort(java.util.Comparator.comparing(s -> !WING.equals(run.dealt().get(s))));
         for (int w = 0; w < 2; w++) {
-            // The second branch: the living go in alone, and its first cleared room brings the ghost along.
-            if (GUEST && w == 1) ghost(run);
+            // The second branch: the friend goes down in it, and its boss brings them back.
+            if (GUEST && w == 1) {
+                ghost(run);
+                until("the friend to stand up again in the quiet main area", 300, () -> !friend().isSpectator());
+                ghostInside = true;
+            }
             wing(run, slots.get((w + number) % 3));
             goals(run, "with a wool", Locator.Kind.MONUMENT);
-            if (GUEST && w == 1) check(on(() -> !friend().isSpectator() && run.siteOf(friend()) == run.siteOf(me())), "no cleared room brought the ghost back");
+            if (GUEST && w == 1) check(on(() -> !friend().isSpectator() && run.siteOf(friend()) == run.siteOf(me())), "neither the boss nor the wool brought the ghost back");
             int placed = w;
             until("the wool on the monument", 200, () -> {
                 LiveSite hub = run.hub();
@@ -366,6 +370,7 @@ public final class RunSelfTest {
         waitTicks(20);
         check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
         act(() -> click(hub, bell));
+        until("the finale's countdown", 300, hub.run::finaleBegan);
     }
 
     /** Into the last fight, by walking in or by the bell, and through it. */
@@ -766,10 +771,59 @@ public final class RunSelfTest {
         return site.examSpawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos();
     }
 
+    private static boolean doorTried, ghostInside;
+
+    /** The host alone at a door: it counts, stepping away stops it, and staying brings the friend along. */
+    private static void countdown(Run run, Vec3 door, java.util.function.BooleanSupplier outside) {
+        doorTried = true;
+        Vec3 start = on(() -> run.entryOf(run.hub()));
+        follow = false;
+        act(() -> {
+            // Looking somewhere else, or they count as idle and nobody waits.
+            run.teleport(friend(), start, 37);
+            run.teleport(me(), door, 0);
+        });
+        waitTicks(150);
+        check(on(outside::getAsBoolean), "the door did not wait for the friend");
+        act(() -> run.teleport(me(), start, 0));
+        waitTicks(120);
+        check(on(outside::getAsBoolean), "stepping away did not stop the countdown");
+        act(() -> run.teleport(friend(), door, 0));
+        waitTicks(120);
+        check(on(outside::getAsBoolean), "the friend went without the host");
+        act(() -> {
+            run.teleport(friend(), start, 52);
+            run.teleport(me(), door, 0);
+        });
+        until("the door to take the friend along", 300, () -> !outside.getAsBoolean());
+        check(on(() -> friend().position().distanceTo(me().position())) < 3, "the friend was left behind");
+        follow = true;
+        log("  the host's countdown waits, stops and takes everyone along");
+    }
+
+    /** Through the door of a branch that stands on the map, out again and back in. */
+    private static void enterBuilding(Run run, String wing) {
+        LiveSite hub = run.hub();
+        Site.Building building = hub.site.buildings.get(wing);
+        Vec3 door = hub.site.world(building.door().getBottomCenter().with(net.minecraft.core.Direction.Axis.Y, hub.site.arrivals.get("in_" + wing).pos().y));
+        check(on(() -> !hub.level.getBlockState(hub.site.world(hub.site.doors.get("gate_" + wing).cells().get(0))).isAir()), wing + ": its door is open before anyone went in");
+        if (GUEST && !doorTried) countdown(run, door, () -> run.building() == null);
+        else act(() -> run.teleport(me(), door, 0));
+        until("the way into " + wing, 200, () -> wing.equals(run.building()));
+        act(() -> run.teleport(me(), hub.site.world(hub.site.arrivals.get("gate_" + wing).pos()), 0));
+        until("the way out of " + wing, 300, () -> run.building() == null);
+        waitTicks(20);
+        act(() -> run.teleport(me(), door, 0));
+        until("the way back into " + wing, 200, () -> wing.equals(run.building()));
+        waitTicks(20);
+    }
+
     private static void enter(Run run, String slot, LiveSite wing) {
         LiveSite hub = run.hub();
         Site.Portal gate = hub.site.portals.stream().filter(p -> p.to().equals("wing:" + slot)).findFirst().orElseThrow();
-        act(() -> run.teleport(me(), hub.site.world(gate.volume().getBottomCenter()), 0));
+        Vec3 door = hub.site.world(gate.volume().getBottomCenter());
+        if (GUEST && !doorTried) countdown(run, door, () -> run.siteOf(me()) == hub);
+        act(() -> run.teleport(me(), door, 0));
         until("the lift to " + wing.site.id, 200, () -> run.siteOf(me()) == wing);
         waitTicks(40);
     }
@@ -781,6 +835,14 @@ public final class RunSelfTest {
         LiveSite site = building ? hub : run.sites().stream().filter(s -> s.site.id.equals(wing)).findFirst().orElseThrow();
         if (!building) {
             enter(run, slot, site);
+            ghostInside(run);
+            // Visiting its platforms may start the boss already.
+            platforms(site);
+        } else {
+            // Those of the main area first: out there the party isn't in the branch any more.
+            platforms(site);
+            enterBuilding(run, wing);
+            ghostInside(run);
         }
         if (wing.equals("load_test")) crate(site);
         if (wing.equals("line_of_sight")) {
@@ -793,7 +855,6 @@ public final class RunSelfTest {
             check(on(() -> site.level.getBlockState(site.site.world(door)).isAir()), "taking the Hookshot opens no door");
             check(on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.HOOKSHOT.get())) == 1, "the stand gave no Hookshot");
         }
-        platforms(site);
         for (Site.Sensor sensor : site.site.sensors) {
             act(() -> {
                 if (!site.memory().containsKey(sensor.id())) sensor.on().accept(site);
@@ -816,6 +877,7 @@ public final class RunSelfTest {
             act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
             until("the lift back from " + wing, 300, () -> run.siteOf(me()) == hub);
         }
+        check(on(run::building) == null, "still in " + wing + " with its wool taken");
         log("  {} done", wing);
     }
 
@@ -1796,7 +1858,13 @@ public final class RunSelfTest {
                     run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spot)), 0);
                 });
                 try {
-                    until(site.site.id + "/" + fight.id() + " to start", 600, () -> site.fighting() || site.isCleared(fight.id()));
+                    until(site.site.id + "/" + fight.id() + " to start", 600, () -> {
+                        // Something else may have moved the player first: a platform, or the end of another fight.
+                        Vec3 spot = site.site.world(Vec3.atBottomCenterOf(spotIn(site.site, fight)));
+                        boolean on = site.fighting(fight.id()) || site.isCleared(fight.id());
+                        if (!on && ticks % 40 == 0) run.teleport(me(), spot, 0);
+                        return on;
+                    });
                 } catch (Failed e) {
                     throw new Failed(e.getMessage() + "; standing at " + on(() -> me().position().subtract(site.site.world(Vec3.ZERO))) + ", trigger " + fight.trigger());
                 }
@@ -1917,6 +1985,14 @@ public final class RunSelfTest {
     }
 
     /** One of two dies: no Second Draft, no end, a ghost that can't use anything. */
+    private static void ghostInside(Run run) {
+        if (!ghostInside) return;
+        ghostInside = false;
+        ghost(run);
+        waitTicks(200);
+        check(on(() -> friend().isSpectator()), "the ghost came back before the boss");
+    }
+
     private static void ghost(Run run) {
         down(friend());
         waitTicks(20);
@@ -2031,8 +2107,13 @@ public final class RunSelfTest {
         slay("the fight they missed", run, site, () -> site.isCleared(second.id()));
         turnAway = false;
         waitForFriend(run);
-        check(together(run) && !friend().isSpectator(), "a ghost missed the cleared room and stayed one");
-        log("  out as a ghost, back alive after a cleared room");
+        check(on(() -> friend().isSpectator()), "a cleared room brought back a ghost");
+        Site.Fight boss = fights.stream().filter(f -> site.site.bosses.containsKey(f.id())).findFirst().orElseThrow();
+        act(() -> run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spotIn(site.site, boss))), 0));
+        until("the boss", 600, () -> site.fighting(boss.id()));
+        waitTicks(5);
+        check(together(run) && !friend().isSpectator(), "the boss did not bring the ghost back");
+        log("  out as a ghost, still one after a cleared room, back alive for the boss");
         act(RunManager::quit);
         until("the way home", 400, () -> RunManager.current() == null);
         waitTicks(20);
@@ -2080,7 +2161,8 @@ public final class RunSelfTest {
         until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
         waitTicks(20);
         check(run.outcome() == null && on(() -> !friend().isSpectator()), "the friend came back too late or as a ghost");
-        // Never back: ghosts are not left waiting for ever.
+        // Never back: ghosts are not left waiting for ever. The main area may have brought the host back meanwhile.
+        if (on(() -> !me().isSpectator())) down(me());
         turnAway = true;
         cut();
         until("the end of a run with only ghosts", 20 * 60, () -> run.outcome() == Run.Outcome.WIPED);

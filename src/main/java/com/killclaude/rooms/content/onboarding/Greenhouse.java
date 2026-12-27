@@ -130,6 +130,9 @@ final class Greenhouse {
         Halls.gate(site, s, "gate_greenhouse", x0 + 16, rim, z, Direction.WEST, true);
         site.slots.add("greenhouse");
         site.arrival("gate_greenhouse", x0 + 1.5, f, z + 0.5, 90);
+        site.arrival("in_greenhouse", x - 21.5, rim, z + 0.5, -90);
+        site.buildings.put("greenhouse", new Site.Building("greenhouse", List.of(Site.box(x - 25, bottom - 2, z - 26, x + 26, rim + 45, z + 26)),
+                Site.box(x0 + 12, rim - 2, z - 2, x0 + 15, rim + 2, z + 2)));
         site.labels.put("gate_greenhouse", new Vec3(x0 + 14.5, rim + 6, z + 0.5));
         s.sign(x0 + 20, rim, z + 3, Direction.WEST, "killclaude.sign.greenhouse", 4);
     }

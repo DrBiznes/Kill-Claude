@@ -2,7 +2,7 @@
 
 How a party stays one party: entering, staying together, dying, dropping out. For everyone who designs a branch, a boss or a main area. **Decided** means james said so on 2026-12-27; the times and what is marked **Claude's call** may change after a playtest with two people.
 
-**Status:** the countdown exists and is tested (`run/together/Gather`). **The game doesn't use it yet.** It still waits for everyone without a limit, and brings the dead back after every room.
+**Status:** in the game, on `claude/project-thread-tt3obl`. Two robots went through it; no two people have. **Not built yet:** saving, and what is marked so below.
 
 ## The rules
 
@@ -30,7 +30,7 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 **Dead** (**Decided**)
 
 - You are a ghost until the branch's **boss fight** starts, or the branch is **cleared**. Not after each room: branches take about five minutes.
-- In the main area you come back once no fight is going on (**Claude's call**: there is no boss to wait for).
+- If you went down in the main area, you come back five seconds after the last fight there (**Claude's call**: there is no boss to wait for). Leaving a branch unfinished doesn't bring back those who went down in it.
 - In the finale nobody comes back until it is won.
 - Everyone dead: the run is over and its save is deleted.
 - Alone, the first death is forgiven (Second Draft), as before.
@@ -39,8 +39,8 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 
 - Nobody waits for you, and your things are kept.
 - You come back at once, or as a ghost until the fight is over if one is going.
-- **Dropping out never beats dying** (**Claude's call**): who was a ghost comes back as a ghost, and who dropped out of a fight with less than a third of their health counts as dead.
-- If the last one alive drops out, the fight stops for up to a minute. If they don't return, the party goes back to before the branch, the same as when the host quits.
+- **Dropping out never beats dying** (**Claude's call**): who was a ghost comes back as a ghost, and who dropped out of a fight with less than a third of their health counts as dead, as long as somebody else still stands.
+- If the last one alive drops out, the run waits 45 seconds for them. Then it is over. Once saving is built, the party goes back to before the branch instead, the same as when the host quits (not built).
 
 **Saving** (**Decided**): the main area saves as you go. Quitting in a branch, a shrine fight or the finale goes back to just before it. That someone can quit a losing fight and do the branch again is allowed.
 
@@ -54,3 +54,14 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 6. **Being pulled into a fight** lands you at the room's entrance and never on a trap, a platform or an enemy. Name that spot.
 7. **About five minutes** for the whole branch, because a ghost waits until the boss.
 8. **Nothing in it is saved half done.** Only the finished branch is a fact ([dev/SAVING.md](dev/SAVING.md)).
+
+## In code
+
+| | |
+|---|---|
+| `run/together/Gather` | The countdown itself: who leads, how long. Knows no world. Tests: `TogetherGameTests` |
+| `run/together/Countdowns` | All of a run's countdowns, who is idle, and what players see |
+| A locked room or a boss | Nothing to do: `LiveSite` gathers for every `Fight` with `locks` or a `Boss` |
+| A branch behind a lift | A `Portal` with `party` set |
+| A branch that stands on the map | `site.buildings.put(id, new Site.Building(id, inside, door))`, a door `gate_<id>` and the arrivals `in_<id>` and `gate_<id>`. `inside` is everywhere the branch leads, also outside its walls. `gate_<id>` must not lie in it. The door stays shut until the wool is taken. Whoever falls out goes back in by standing at the door; with the host outside, the way out starts counting |
+| The dead | `Run.reviveAll` at a boss and at the wool, `Run.quiet` in the main area |

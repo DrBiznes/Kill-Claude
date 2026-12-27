@@ -15,6 +15,8 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.TakeShow;
+import com.killclaude.run.together.Countdowns;
+import com.killclaude.run.together.Gather;
 import com.killclaude.world.ArenaSession;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -58,6 +60,10 @@ public final class Run {
     public static final int WOOLS_NEEDED = 2;
     /** Ticks between two calls of a bell that waits to be rung. */
     private static final int BELL_CALL = 60;
+    /** Ticks without a fight before the dead of the main area come back. */
+    private static final int QUIET = 100;
+    /** Whoever drops out of a fight with less than this share of their health counts as dead, if somebody else still stands. */
+    private static final float NEARLY_DEAD = 1 / 3f;
     /** Before the branches to practise the finale with, separated by slashes. */
     static final String FINALE = "finale/";
     /** How long a party of ghosts waits for someone whose connection dropped. */
@@ -87,6 +93,21 @@ public final class Run {
     private final Move prize;
     private boolean bigChestOpen, wingsEntered;
     private int drafts;
+    private final Countdowns countdowns = new Countdowns();
+    /** The branch on the main area's own map that the party is in, or null. */
+    private @Nullable String building;
+    /** Ghosts who went down in the main area. They stand up again once it is quiet there; the others wait for a boss or a finished branch. */
+    private final Set<UUID> fellInMain = new HashSet<>();
+    /** Came back in the middle of the fight they had dropped out of: ghosts until it is over, and not until the boss. */
+    private final Map<UUID, Benched> benched = new HashMap<>();
+
+    private record Benched(LiveSite site, Set<String> fights, float health) {}
+
+    /** How often the dead have come back. */
+    private int revivals;
+    private int quietSince;
+    /** The bell was rung and the last fight is on its way. */
+    private boolean rung;
     private boolean examStarted;
     private int rungAt;
     private int ticks;
@@ -100,9 +121,9 @@ public final class Run {
     private @Nullable Outcome outcome;
     private int endAt;
 
-    private record Away(RunPack pack, boolean ghost, LiveSite site, Vec3 spot, Set<String> fights, int cleared, int since) {
+    private record Away(RunPack pack, boolean ghost, LiveSite site, Vec3 spot, Set<String> fights, int revivals, int since) {
         Away paid(int tokens) {
-            return new Away(pack.paid(tokens), ghost, site, spot, fights, cleared, since);
+            return new Away(pack.paid(tokens), ghost, site, spot, fights, revivals, since);
         }
     }
 
@@ -170,7 +191,20 @@ public final class Run {
 
     /** Whether the difficulty's clock is ticking: somebody is up and in the main area. */
     boolean clockRunning() {
-        return party().stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub);
+        return building == null && party().stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub);
+    }
+
+    public Countdowns countdowns() {
+        return countdowns;
+    }
+
+    public @Nullable String building() {
+        return building;
+    }
+
+    /** Whether this branch's wool was taken. */
+    public boolean isDone(String wing) {
+        return held.contains(wing) || placed.containsValue(wing);
     }
 
     /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one (GAME_DESIGN §3). */
@@ -369,6 +403,43 @@ public final class Run {
             arrival = to;
         }
         wingsEntered |= wing != null;
+        arrive(site, arrival, players);
+        if (wing != null) for (ServerPlayer player : players) announce(player, wing);
+    }
+
+    private void announce(ServerPlayer player, Wings.Wing wing) {
+        title(player, wing.title(), Component.translatable("killclaude.wing." + wing.id() + ".sub"));
+    }
+
+    /** The whole party into a branch that stands on the map. */
+    public void enterBuilding(String wing) {
+        building = wing;
+        wingsEntered = true;
+        List<ServerPlayer> all = party();
+        arrive(hub, "in_" + wing, all);
+        all.forEach(player -> announce(player, Wings.get(wing)));
+    }
+
+    /** The whole party out of it again, with the branch not done. */
+    public void leaveBuilding() {
+        String wing = building;
+        building = null;
+        arrive(hub, "gate_" + wing, party());
+    }
+
+    /** Everyone this is true for comes to the side of a player. Ghosts follow by themselves. */
+    public void bring(LiveSite site, ServerPlayer to, java.util.function.Predicate<ServerPlayer> who) {
+        Vec3 spot = footing(site, to);
+        for (ServerPlayer player : party()) {
+            if (player == to || player.isSpectator() || !who.test(player)) continue;
+            where.put(player.getUUID(), site);
+            site.forgetGround(player, spot);
+            teleport(player, spot, to.getYRot());
+        }
+    }
+
+    /** Puts these players at one of a level's arrivals. */
+    public void arrive(LiveSite site, String arrival, List<ServerPlayer> players) {
         Site.Arrival at = site.site.arrivals.get(arrival);
         if (at == null) throw new IllegalStateException(site.site.id + " has no arrival " + arrival);
         Vec3 world = site.site.world(at.pos());
@@ -381,7 +452,6 @@ public final class Run {
             where.put(player.getUUID(), site);
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
-            if (wing != null) title(player, wing.title(), Component.translatable("killclaude.wing." + wing.id() + ".sub"));
         }
     }
 
@@ -391,6 +461,9 @@ public final class Run {
         if (held.contains(wing) || placed.containsValue(wing) || !dealt.containsValue(wing) || player.isSpectator()) return true;
         held.add(wing);
         branches++;
+        if (wing.equals(building)) building = null;
+        if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
+        reviveAll();
         pay(Economy.WOOL_PAY, Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
@@ -506,17 +579,23 @@ public final class Run {
     public void roomCleared(LiveSite site, List<ServerPlayer> here) {
         rooms++;
         if (site != hub) pay(Economy.ROOM_PAY, Component.translatable("killclaude.run.clear"));
-        reviveAll();
         RoomClear.fire(here);
         here.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.clear"), true));
         here.forEach(p -> level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.3f));
     }
 
-    private void reviveAll() {
+    /** The dead stand up again beside the living: when a branch's boss begins, when the branch is done, and after the last fight. */
+    public void reviveAll() {
+        revivals++;
+        fellInMain.clear();
+        revive(p -> true);
+    }
+
+    private void revive(java.util.function.Predicate<ServerPlayer> who) {
         List<ServerPlayer> all = party();
         ServerPlayer standing = all.stream().filter(p -> !p.isSpectator()).findFirst().orElse(null);
         for (ServerPlayer player : all) {
-            if (!player.isSpectator() || standing == null) continue;
+            if (!player.isSpectator() || standing == null || !who.test(player)) continue;
             LiveSite site = where.get(standing.getUUID());
             where.put(player.getUUID(), site);
             site.forgetGround(player, standing.position());
@@ -542,11 +621,15 @@ public final class Run {
             return;
         }
         ghosts.add(player.getUUID());
+        if (where.get(player.getUUID()) == hub && building == null) {
+            fellInMain.add(player.getUUID());
+            quietSince = ticks;
+        }
         player.setGameMode(GameType.SPECTATOR);
         player.setHealth(player.getMaxHealth());
         party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.downed", player.getDisplayName())));
         if (nobodyLeft()) finish(Outcome.WIPED);
-        else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable("killclaude.run.ghost.sub"));
+        else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.ghost.main" : "killclaude.run.ghost.sub"));
     }
 
     /** Only ghosts, and nobody on the way back who could still save them. */
@@ -555,8 +638,34 @@ public final class Run {
                 && away.values().stream().allMatch(gone -> gone.ghost() || ticks - gone.since() > WAIT_FOR_THE_LIVING);
     }
 
+    /** In the main area there is no boss to wait for: whoever went down there is back once nothing has fought for a while. */
+    private void quiet() {
+        if (hub.fighting() || building != null || examStarted || !clockRunning()) quietSince = ticks;
+        if (fellInMain.isEmpty() || ticks - quietSince < QUIET) return;
+        revive(p -> fellInMain.contains(p.getUUID()));
+        fellInMain.removeIf(id -> !ghosts.contains(id) && !away.containsKey(id));
+    }
+
+    /** The fight they left is over, so they play on with the health they had. */
+    private void unbench() {
+        for (var entry : List.copyOf(benched.entrySet())) {
+            Benched bench = entry.getValue();
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            if (player == null || !has(player) || bench.fights().stream().anyMatch(bench.site()::fighting)) continue;
+            benched.remove(entry.getKey());
+            if (!player.isSpectator()) continue;
+            revive(p -> p == player);
+            if (!player.isSpectator()) player.setHealth(Math.clamp(bench.health(), 1, player.getMaxHealth()));
+        }
+    }
+
+    /** The last fight has begun, or the ride down to it. */
+    public boolean finaleBegan() {
+        return examStarted;
+    }
+
     private void tryExam() {
-        if (hub.site.examBell == null) startExam();
+        if (hub.site.examBell == null || rung) startExam();
     }
 
     /** The bell that starts the last fight, where a level has one. It takes two rings: there is no way back up. */
@@ -570,23 +679,24 @@ public final class Run {
             rungAt = ticks;
             party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.sure"), true));
         } else if (ticks - rungAt > 5) {
-            startExam();
+            rung = true;
         }
     }
 
     private void startExam() {
         if (examStarted || placed.size() < WOOLS_NEEDED || hub.site.examTrigger == null) return;
         var box = hub.site.world(hub.site.examTrigger);
-        List<ServerPlayer> living = party().stream().filter(p -> !p.isSpectator()).toList();
-        List<ServerPlayer> in = living.stream().filter(p -> box.contains(p.position().add(0, 0.1, 0))).toList();
-        if (in.isEmpty()) {
-            if (hub.site.examBell != null) living.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.come"), true));
+        java.util.function.Predicate<ServerPlayer> in = p -> where.get(p.getUUID()) == hub && box.contains(p.position().add(0, 0.1, 0));
+        if (rung && party().stream().noneMatch(p -> !p.isSpectator() && in.test(p))) {
+            // Rung from outside, or everyone walked off again.
+            rung = false;
+            countdowns.forget(EXAM);
+            party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.come"), true));
             return;
         }
-        if (in.size() < living.size()) {
-            in.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", in.size(), living.size()), true));
-            return;
-        }
+        ServerPlayer leader = countdowns.tick(EXAM, Gather.Kind.DOOR, in, Component.translatable("killclaude.run.exam"), true);
+        if (leader == null) return;
+        bring(hub, leader, in.negate());
         examStarted = true;
         hub.callOff();
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
@@ -661,6 +771,7 @@ public final class Run {
         List<ServerPlayer> party = party();
         if (party.isEmpty()) return true;
         pacer.tick(party);
+        countdowns.begin(party);
         if (clockRunning()) clock++;
         for (LiveSite site : sites.values()) site.tick();
         if (outcome != null) return ticks >= endAt;
@@ -669,7 +780,9 @@ public final class Run {
             finish(Outcome.WIPED);
             return false;
         }
-        if (ticks % 5 == 0) tryExam();
+        tryExam();
+        quiet();
+        unbench();
         if (ticks % BELL_CALL == 0) callToBell();
         for (ServerPlayer player : party) {
             // Ghosts fly near the living, not off through the rock.
@@ -740,11 +853,17 @@ public final class Run {
     void dropped(ServerPlayer player) {
         LiveSite site = where.get(player.getUUID());
         if (outcome == null && site != null && player.level() == level) {
-            away.put(player.getUUID(), new Away(RunPack.of(player), player.isSpectator(), site, footing(site, player),
-                    site.fightsAround(player.position()), rooms, ticks));
+            away.put(player.getUUID(), new Away(RunPack.of(player), player.isSpectator() || gaveUp(site, player), site, footing(site, player),
+                    site.fightsAround(player.position()), revivals, ticks));
         }
         leave(player);
         party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.dropped", player.getDisplayName())));
+    }
+
+    /** Leaving a fight must not be better than dying in it. */
+    private boolean gaveUp(LiveSite site, ServerPlayer player) {
+        return player.getHealth() < player.getMaxHealth() * NEARLY_DEAD && !site.fightsAround(player.position()).isEmpty()
+                && party().stream().anyMatch(p -> p != player && !p.isSpectator());
     }
 
     /** Where someone can be put who should be with this player, or back where they were. */
@@ -780,9 +899,10 @@ public final class Run {
         for (String wing : dealt.values()) if (!held.contains(wing)) removeWool(player.getInventory(), wing);
         if (bigChestOpen) bigChestFor(player);
         boolean midFight = standing != null && !Collections.disjoint(had.fights(), had.site().fightsAround(had.spot()));
-        // A ghost would have stood up again with a room that was cleared in the meantime.
-        boolean ghost = had.ghost() && rooms == had.cleared() || midFight;
+        // A ghost would have stood up again with the others in the meantime.
+        boolean ghost = had.ghost() && revivals == had.revivals() || midFight;
         if (ghost) {
+            if (!had.ghost() || revivals != had.revivals()) benched.put(player.getUUID(), new Benched(had.site(), had.fights(), had.ghost() ? player.getMaxHealth() * 0.5f : had.pack().health()));
             ghosts.add(player.getUUID());
             player.setGameMode(GameType.SPECTATOR);
         }
