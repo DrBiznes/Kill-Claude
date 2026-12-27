@@ -399,9 +399,9 @@ final class Hourglass {
             BlockPos at = around(Math.toRadians(22.5 + k * 45), 11, TOP_FULL);
             spawns.add(k % 2 == 0 ? ground(at.getX(), at.getY(), at.getZ()) : air(at.getX(), at.getY() + 6, at.getZ()));
         }
-        // Waves, until the Egg Timer moves in (docs/dev/BRIEFS.md, brief 11).
         site.fights.add(new Site.Fight(UPPER, box(x - 11, TOP_FULL, z - 12, x + 11, TOP_FULL + 3, z + 12), List.of("glass_top"), List.of("cage_" + ID), spawns, 20, 3, true, null,
                 live -> HourglassSand.of(live).free()));
+        EggTimerArena.build(site, UPPER, "top", new Vec3(cx, TOP, cz), 16, new Vec3(cx + 5, TOP_FULL, cz + 9));
         site.mapInsides.add(box(x - 15, WELL - 1, z - 15, x + 20, LOW_FULL + 7, z + 15));
         site.mapInsides.add(box(x - 17, TOP, z - 20, x + 17, CEILING, z + 17));
         // Whoever falls off the stair is put back on it: a band round the glass between the foot and the first step.

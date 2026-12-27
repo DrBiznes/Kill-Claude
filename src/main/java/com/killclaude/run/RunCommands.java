@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.layout.Wings;
@@ -47,12 +48,12 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> temperatures = Commands.literal("temperature");
         for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (Wings.Wing wing : Wings.all()) {
-            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.sandbox())) {
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, Wings.mapOf(wing.id()), null, wing.id())));
         }
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
-        for (Wings.Wing wing : Wings.all()) {
-            branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, Run.BRANCH + wing.id())));
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.sandbox())) {
+            branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, Wings.mapOf(wing.id()), null, Run.BRANCH + wing.id())));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse").entrySet()) {

@@ -79,6 +79,16 @@ public final class Wings {
         return List.copyOf(ALL.values());
     }
 
+    /** The Sandbox's, for practice: no run is dealt them yet. */
+    public static List<Wing> sandbox() {
+        return MADE.values().stream().filter(Wing::building).sorted(java.util.Comparator.comparing(Wing::id)).toList();
+    }
+
+    /** The main area to practise a branch from: a building stands on its own layer's. */
+    public static String mapOf(String wing) {
+        return sandbox().stream().anyMatch(w -> w.id().equals(wing)) ? "sandbox" : "terraces";
+    }
+
     /** Whether this build still has it: a saved run may be older. */
     public static boolean exists(String id) {
         return ALL.containsKey(id);

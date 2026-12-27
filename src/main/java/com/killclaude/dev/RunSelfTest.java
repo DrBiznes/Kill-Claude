@@ -225,6 +225,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("load_test")) dockhand();
                     else if (BOSS.equals("drop_tower")) highStriker();
                     else if (BOSS.equals("greenhouse")) gardener();
+                    else if (BOSS.equals("hourglass")) eggTimer();
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else stargazer();
                 } catch (RuntimeException e) {
@@ -1512,6 +1513,106 @@ public final class RunSelfTest {
         quick("5_door");
         PlaygroundSelfTest.aimAt = null;
         offWater(run, site);
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Leads it onto the ring, turns a wheel with the weapon in hand, and hits it while it is stuck. In round 3 it only has to be there in time. */
+    private static void eggTimer() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "sandbox", SEED, SET, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        waitTicks(60);
+        quick("0_door");
+        Vec3 middle = on(() -> site.site.world(new Vec3(-91.5, 112, -55.5)));
+        act(() -> run.teleport(me(), middle.add(0, 0, -8), 0));
+        PlaygroundSelfTest.aimAt = () -> middle.add(0, 2, 0);
+        Supplier<com.killclaude.enemy.boss.EggTimerEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.EggTimerEntity)
+                .map(e -> (com.killclaude.enemy.boss.EggTimerEntity) e).findFirst().orElse(null);
+        until("the Egg Timer", 400, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(50);
+        quick("1_enters");
+        int began = ticks, round = 0, attacks = 0, turned = 0, clicks = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 5000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", on the ring " + boss.isOnRing() + ", floor " + (boss.arena().floor() - boss.arena().centre().y)
+                    + ", me " + me().position().subtract(boss.position())));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks and {} wheels, at {} s", round, attacks, turned, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+                turned = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.2);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add(shot)) quick(shot);
+                    attack();
+                }
+                waitTicks(1);
+                continue;
+            }
+            holdAttack = false;
+            // It gets to show what it can do first.
+            var cue = on(boss::shownCue);
+            if (attacks >= 5 && cue == com.killclaude.enemy.boss.EggTimerEntity.Cue.TURN) {
+                PlaygroundSelfTest.holdForward = false;
+                if (shots.add("r" + round + "_turn")) quick("r" + round + "_turn");
+                Vec3 wheel = on(() -> site.level.getEntitiesOfClass(com.killclaude.rooms.sand.SandWheel.class, boss.getBoundingBox().inflate(20)).stream()
+                        .min(java.util.Comparator.comparingDouble(w -> w.distanceToSqr(me()))).orElseThrow().getBoundingBox().getCenter());
+                double floor = on(() -> boss.arena().floor());
+                act(() -> run.teleport(me(), wheel.add(middle.subtract(wheel).multiply(1, 0, 1).normalize().scale(2)).with(net.minecraft.core.Direction.Axis.Y, floor + 0.1), 0));
+                PlaygroundSelfTest.aimAt = () -> wheel;
+                waitTicks(3);
+                for (int i = 0; i < 30 && on(() -> boss.shownCue() == com.killclaude.enemy.boss.EggTimerEntity.Cue.TURN); i++) {
+                    attack();
+                    waitTicks(1);
+                }
+                holdAttack = false;
+                clicks++;
+                if (on(() -> boss.shownCue() != com.killclaude.enemy.boss.EggTimerEntity.Cue.TURN)) turned++;
+                if (shots.add("r" + round + "_turned")) quick("r" + round + "_turned");
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                continue;
+            }
+            // Opposite of it, with the ring between them: it walks over the ring, or hops onto it.
+            Vec3 lead = on(() -> {
+                Vec3 away = middle.subtract(boss.position()).multiply(1, 0, 1);
+                return middle.add((away.lengthSqr() < 1 ? new Vec3(0, 0, -1) : away.normalize()).scale(2.5));
+            });
+            PlaygroundSelfTest.aimAt = () -> lead.with(net.minecraft.core.Direction.Axis.Y, me().getEyeY());
+            PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(lead).horizontalDistance() > 1);
+            PlaygroundSelfTest.holdJump = state == com.killclaude.enemy.EnemyState.ATTACK && on(() -> boss.sweepingHands() > 0);
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 10 : 2);
+            if (shots.add(shot)) {
+                PlaygroundSelfTest.holdForward = false;
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                waitTicks(3);
+                quick(shot);
+            }
+        }
+        holdAttack = false;
+        PlaygroundSelfTest.holdJump = false;
+        PlaygroundSelfTest.holdForward = false;
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        log("  fought in {} s with the {}, {} tries at wheels", (ticks - began) / 20, SET.id(), clicks);
+        until("the room to be cleared", 600, () -> site.isCleared("hourglass_top"));
+        check(on(() -> com.killclaude.rooms.sand.SandGlass.of(site, "top").height()) >= 9.9, "the glass isn't full again");
+        waitTicks(60);
+        quick("4_freed");
+        check(on(() -> boss.isRemoved() || boss.position().distanceTo(middle) < 20), "it went off somewhere");
+        PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);
     }

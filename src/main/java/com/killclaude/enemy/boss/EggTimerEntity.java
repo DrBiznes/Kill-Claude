@@ -136,7 +136,7 @@ public class EggTimerEntity extends BossEntity implements FloorMarks {
     }
 
     /** Spawned without a room, its floor stays where it is and only the glass's clock runs. */
-    private Arena arena() {
+    public Arena arena() {
         if (arena == null) {
             Vec3 here = new Vec3(getX(), floorBelow(), getZ());
             arena = new Arena() {
