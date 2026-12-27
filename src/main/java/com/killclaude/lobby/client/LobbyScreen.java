@@ -1,33 +1,34 @@
 package com.killclaude.lobby.client;
 
+import com.killclaude.client.hud.Ui;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyActionPayload.Action;
 import com.killclaude.net.LobbyPayload;
 import com.killclaude.run.kits.StartingSet;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Over the lobby's camera: a name card under each player, the starting sets, and Ready or Go. The host also
- * gets the invite address. The world stays visible behind it, and so does the chat.
+ * Over the lobby's camera: a card under each player, the starting items, and Ready or Start. The host also gets the
+ * invite address. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
-    private static final int SET_WIDTH = 84, GAP = 4, ROW = 20, MARGIN = 8;
-    private static final int WHITE = 0xFFFFFFFF, MUTED = 0xFFC9C2B8, GOOD = 0xFF9BE38A, PANEL = 0xA0181512;
+    private static final int ITEMS_WIDTH = 96, GO_WIDTH = 196, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8;
+    private static final int CARD_WIDTH = 92, CARD_HEIGHT = 26;
     private static final int COPIED_TICKS = 30;
+    static final int CHAT_LIFT = 26;
 
-    private final Map<StartingSet, Button> sets = new EnumMap<>(StartingSet.class);
     private Button go, invite;
     private int copied;
 
@@ -38,16 +39,17 @@ final class LobbyScreen extends Screen {
     @Override
     protected void init() {
         StartingSet[] all = StartingSet.values();
-        int left = (width - (all.length * (SET_WIDTH + GAP) - GAP)) / 2;
-        int y = height - MARGIN - 2 * ROW - GAP;
-        for (int i = 0; i < all.length; i++) {
-            StartingSet set = all[i];
-            sets.put(set, addRenderableWidget(Button.builder(set.displayName(), b -> send(new LobbyActionPayload(Action.CHOOSE, set.id())))
-                    .bounds(left + i * (SET_WIDTH + GAP), y, SET_WIDTH, ROW).build()));
-        }
-        go = addRenderableWidget(Button.builder(Component.empty(), b -> pressGo()).bounds(width / 2 - 75, y + ROW + GAP, 150, ROW).build());
-        invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(width - MARGIN - 90, MARGIN + 14, 90, ROW).build());
+        int each = Math.min(ITEMS_WIDTH, (width - 2 * MARGIN + GAP) / all.length - GAP);
+        int left = (width - (all.length * (each + GAP) - GAP)) / 2;
+        int y = itemsY();
+        for (int i = 0; i < all.length; i++) addRenderableWidget(new ItemsButton(all[i], left + i * (each + GAP), y, each));
+        go = addRenderableWidget(Button.builder(Component.empty(), b -> pressGo()).bounds((width - GO_WIDTH) / 2, y + ROW + GAP, GO_WIDTH, ROW).build());
+        invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(width - MARGIN - INVITE_WIDTH, MARGIN + 20, INVITE_WIDTH, ROW).build());
         refresh();
+    }
+
+    private int itemsY() {
+        return height - MARGIN - 2 * ROW - GAP;
     }
 
     @Override
@@ -59,7 +61,6 @@ final class LobbyScreen extends Screen {
     private void refresh() {
         LobbyPayload.Member me = me();
         if (me == null) return;
-        sets.forEach((set, button) -> button.active = !me.ready() && !set.id().equals(me.set()));
         if (me.host()) {
             long waiting = LobbyClient.members().stream().filter(member -> !member.host() && !member.ready()).count();
             go.active = waiting == 0;
@@ -106,32 +107,42 @@ final class LobbyScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         List<LobbyPayload.Member> members = LobbyClient.members();
         for (int i = 0; i < members.size(); i++) card(graphics, members.get(i), LobbyStage.spot(i, members.size()));
-        graphics.drawCenteredString(font, Component.translatable("killclaude.lobby.pick"), width / 2, height - MARGIN - 2 * ROW - GAP - 12, WHITE);
-        if (InviteLink.canHost()) {
-            Component line = switch (InviteLink.state()) {
-                case OPEN -> Component.translatable("killclaude.lobby.invite.address", InviteLink.address());
-                case OPENING -> Component.translatable("killclaude.lobby.invite.opening");
-                case FAILED -> Component.translatable("killclaude.lobby.invite.failed");
-                case CLOSED -> Component.translatable("killclaude.lobby.invite.closed");
-            };
-            int textWidth = font.width(line);
-            graphics.fill(width - MARGIN - textWidth - 4, MARGIN - 3, width - MARGIN + 4, MARGIN + 11, PANEL);
-            graphics.drawString(font, line, width - MARGIN - textWidth, MARGIN, WHITE);
-        }
+        Component pick = Component.translatable("killclaude.lobby.pick");
+        int pickWidth = font.width(pick) + 12;
+        Ui.panel(graphics, (width - pickWidth) / 2, itemsY() - 17, pickWidth, 14, Ui.SLATE_3);
+        graphics.drawCenteredString(font, pick, width / 2, itemsY() - 14, Ui.IVORY);
+        if (InviteLink.canHost()) address(graphics);
     }
 
-    /** Name, set and state, centred under the player's feet. */
+    private void address(GuiGraphics graphics) {
+        InviteLink.State state = InviteLink.state();
+        // No star when it failed: nothing is on its way.
+        int star = state == InviteLink.State.OPENING || state == InviteLink.State.OPEN ? 11 : 0;
+        Component line = switch (state) {
+            case OPEN -> Component.translatable("killclaude.lobby.invite.address", InviteLink.address());
+            case OPENING -> Component.translatable("killclaude.lobby.invite.opening");
+            case FAILED -> Component.translatable("killclaude.lobby.invite.failed");
+            case CLOSED -> Component.translatable("killclaude.lobby.invite.closed");
+        };
+        int w = font.width(line) + 11 + star, x = width - MARGIN - w;
+        Ui.panel(graphics, x, MARGIN, w, 17, Ui.EDGE);
+        if (state == InviteLink.State.OPENING) Ui.thinking(graphics, x + 5, MARGIN + 5, Ui.CLAY_LIGHT);
+        else if (state == InviteLink.State.OPEN) Ui.star(graphics, x + 5, MARGIN + 5, 3, Ui.CLAY_LIGHT);
+        graphics.drawString(font, line, x + 5 + star, MARGIN + 5, Ui.IVORY, false);
+    }
+
+    /** Face, name and starting items, centred under the player's feet. The star is full once they are ready. */
     private void card(GuiGraphics graphics, LobbyPayload.Member member, Vec3 feet) {
-        Component name = Component.literal(member.name());
+        int x = screenX(feet) - CARD_WIDTH / 2, y = screenY(feet) + 4;
+        boolean mine = minecraft.player != null && member.id().equals(minecraft.player.getUUID());
+        Ui.panel(graphics, x, y, CARD_WIDTH, CARD_HEIGHT, mine ? Ui.IVORY : Ui.EDGE);
+        Ui.face(graphics, member.id(), x + 5, y + 5, 16);
+        int room = CARD_WIDTH - 25 - 13;
+        graphics.drawString(font, Ui.fit(font, member.name(), room), x + 25, y + 5, Ui.IVORY, false);
         StartingSet set = StartingSet.byId(member.set());
-        Component setName = set == null ? Component.empty() : set.displayName();
-        Component state = Component.translatable("killclaude.lobby." + (member.host() ? "host" : member.ready() ? "ready" : "not_ready"));
-        int half = Math.max(font.width(name), Math.max(font.width(setName), font.width(state))) / 2 + 5;
-        int x = screenX(feet), y = screenY(feet) + 4;
-        graphics.fill(x - half, y, x + half, y + 36, PANEL);
-        graphics.drawCenteredString(font, name, x, y + 3, WHITE);
-        graphics.drawCenteredString(font, setName, x, y + 14, MUTED);
-        graphics.drawCenteredString(font, state, x, y + 25, member.ready() || member.host() ? GOOD : MUTED);
+        if (set != null) graphics.drawString(font, Ui.fit(font, set.displayName().getString(), CARD_WIDTH - 30), x + 25, y + 15, Ui.OAT_DARK, false);
+        if (member.ready() || member.host()) Ui.star(graphics, x + CARD_WIDTH - 12, y + 5, 3, Ui.CLAY_LIGHT);
+        else Ui.thinking(graphics, x + CARD_WIDTH - 12, y + 5, Ui.CLAY_LIGHT);
     }
 
     // The camera looks north, so east is right on screen and only its pitch matters.
@@ -178,5 +189,34 @@ final class LobbyScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** One choice of starting items: icon and name. The one you have carries an ivory edge and a star. */
+    private final class ItemsButton extends Button {
+        private final StartingSet set;
+        private final ItemStack icon;
+
+        ItemsButton(StartingSet set, int x, int y, int width) {
+            super(x, y, width, ROW, set.displayName(), b -> send(new LobbyActionPayload(Action.CHOOSE, set.id())), DEFAULT_NARRATION);
+            this.set = set;
+            this.icon = set.startingItems().get(0);
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            LobbyPayload.Member me = me();
+            // Ready means settled.
+            active = me != null && !me.ready();
+            super.renderWidget(graphics, mouseX, mouseY, partialTick);
+            graphics.renderItem(icon, getX() + 4, getY() + 2);
+            if (me == null || !set.id().equals(me.set())) return;
+            Ui.edge(graphics, getX(), getY(), getWidth(), getHeight(), Ui.IVORY);
+            Ui.star(graphics, getX() + getWidth() - 9, getY() + 2, 3, Ui.CLAY_LIGHT);
+        }
+
+        @Override
+        public void renderString(GuiGraphics graphics, Font font, int colour) {
+            graphics.drawString(font, Ui.fit(font, getMessage().getString(), getWidth() - 26), getX() + 23, getY() + (getHeight() - 8) / 2, colour);
+        }
     }
 }

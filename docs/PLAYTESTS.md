@@ -1,0 +1,90 @@
+# Playtests: what james said, and what came of it
+
+**Read this before you rework anything james has played.** It says what they liked, so you don't change it away, and what is still open.
+
+One section per playtest, newest first. Each row is one thing james said, in the chat or in a thread.
+
+| Word | Means |
+|---|---|
+| **Confirmed** | It was changed, and james played it again and liked it |
+| **Built** | The change is in the build named by its commit or PR. Only robots have tried it, or james hasn't said anything about it since |
+| **Waiting** | Finished on a branch, not in a build james can play yet |
+| **Open** | Not done. The row says where it is planned |
+
+**Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
+and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
+
+## Playtest three, 2026-12-27, going on
+
+**Builds:** `3c4267a` first. An updated one is being put together. On james's PC with Sodium, Atmospherics, Camera Overhaul and Diorama.
+**New to james in it:** both hubs, our own UI, the minimap, the chairlift, stacking and worn items, the canteen, the split double jump, The Tutorial, playground v2.
+
+| james said | What was done | Now |
+|---|---|---|
+| "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Waiting**, on `claude/project-thread-hid698` |
+
+Found on the way, not by james: quitting a world could hang for good at "Saving world" (`9ab6e95`, same branch, **Waiting**). Atmospherics' lens flare fails to load on their PC; nobody has seen what that looks like.
+
+**No word yet** on anything else in this build.
+
+## Playtest two, 2026-12-27
+
+**Build:** `ed081f4`, a whole run on The Terraces, in the playground. They cleared the Drop Tower and Load Test. "okay the playtest was good".
+They got stuck at the bell. Whether they then played the last fight, they didn't say; it was still the four waves, not The Tutorial.
+
+**Liked. Keep it:**
+- **The Drop Tower:** "very fun good with the double jump the parkour was great and the boss fight was fun too!!"
+- **Load Test,** second time: "fun like before", and "much better with the new enemies".
+- **Damage:** "well balanced for the most part".
+- **The branches that are built into the land,** more than those behind a teleport: "I like the custom built in ones a lot". Their special details are good too.
+
+| james said | What was done | Now |
+|---|---|---|
+| "every layer needs a cheap food shop i run out of food too quickly" | A canteen (`76ac4cb`) | **Built** |
+| Two Rate Limit bracelets, one from a chest and one from the shop, don't go into one stack | Rings, bracelets and pendants stack (`76ac4cb`) | **Built** |
+| Items should work as in Risk of Rain 2: carry as many as you collect, stacking with falloff | Every item says what more copies add (PR 29, TIERS §5) | **Built** |
+| "the moving lifts dont look good with the chain blocks above them" | A chairlift of our own on a real rope (`5c9aa31`) | **Built** |
+| The bhop double jump is good, but may make the other moves irrelevant | Split: a simple one for everyone, and the Rare item Tail Call. Slam, Wall Kick and Leap feel better (PR 28, TIERS §7) | **Built** |
+| Sort out tiers, rarity and chests before the big round | One system of tiers (PR 25). The chests are designed ([CHESTS.md](CHESTS.md)) | Tiers **built**, chests **open:** thread 6 |
+| The way to the finale is "covered in water still was it supposed to drain?" | It drains when the bell is rung, and nothing said so. Now the wool's message and the bell itself do. The second ring also did nothing from the tower side (`6bed2f7`) | **Built** |
+| The tracker bar should work from further away, point to the monument while you hold a wool, and leave out finished branches | Its goals follow what you hold and what is done, in the new style (PR 30, HUD_AND_UI §2a) | **Built** |
+| A UI of our own: no item messages in the action bar, boss and wave bars, party health, a player list with builds, something useful for the crafting grid, the difficulty, a new Token | PR 30, and the Token in PR 32. The list, the bars and the faces are in [HUD_AND_UI.md](HUD_AND_UI.md) | **Built** |
+| All items redrawn to match | PR 35 | **Waiting** |
+| A minimap, from Diorama, with a view for underground | `d568e2d` | **Built** |
+| Spell effects are "overly detailed too high resolution" | Redrawn at 16 pixels a block (PR 33) | **Built** |
+| Passive items should show on the player | PR 27 | **Built** |
+| The playground is overcrowded and signs overlap | Playground v2 (PR 26) | **Built** |
+| Is the code ready for many more blocks and branches? | Reviewed. The clean-up comes first in the big round | **Open:** thread 0 |
+| "would like more enemy variety" | [ENEMIES.md](ENEMIES.md) | **Open:** threads 2 and 3 |
+| Combat branches need "an interesting element in them not just basic combat rooms one after another" | A rule for every new branch (ROOMS_AND_PUZZLES) | **Open:** thread 10 |
+| The landmark branches are always the same two. Give each place on the map a second building | Decided, ROOMS_AND_PUZZLES §3b | **Open:** threads 9, 16 and 18 |
+| Some weapons are "pretty op on the few low tier enemies" | Nothing, on purpose: no weapon changes before there are more enemies, more layers and a multiplayer test | **Open** |
+| The special additions in the hidden branches "didnt really add much". Nicer walls are enough there | A rule for new branches (ROOM_KIT §3c). Nothing was taken out | **Built** as a rule |
+
+## Playtest one, 2026-12-27
+
+**Build:** `e5c4581` from `main`: the first playable layer 1, on two maps that runs no longer use. "it was a lot of fun".
+
+**Liked. Keep it:**
+- **How the branches play:** "the actual gameplay design and layout is good for branches".
+- **Line of Sight,** the Hookshot branch: "pretty good design wise". They liked that its ending uses the Hookshot.
+- **Load Test,** pushing the box: "it was fun".
+
+| james said | What was done | Now |
+|---|---|---|
+| The Hookshot needs better usability and momentum, a 3D model with a real hook, a much better crosshair indicator | PR 11 | **Built**, no word on it since |
+| The starting revolver should not have endless ammo. A generous start, then the director supplies it | 128 bullets, then the Pacer (`c7346bb`) | **Built**, no word on it since |
+| The boss should use the Hookshot more, "three times and you win", as in Zelda. A boss of its own for every branch | Six branch bosses and The Tutorial (PR 14) | The High Striker, in the Drop Tower, **confirmed**. The rest **built** |
+| Take the Hookshot away after its branch? Later: "all tools stay in their branches" | Decided, COMBAT_AND_ITEMS §2.7 | **Open:** thread 7 |
+| The branches are fun, "but they are a bit ugly" | A look for each (PR 20) | **Built**. On the details, see playtest two |
+| "the main areas are really not good right now" | One new map, land first: The Terraces (PR 16) | **Built**. In playtest two they liked the buildings, and said nothing about the land |
+| No big item chests in branches. Paid chests in the main area, a combat shrine for the first money, the mountain, rising difficulty | PR 13 and `567b039`, [LOOT.md](LOOT.md) | **Built**, no word on it since |
+| The monument and the wool pedestal should be cooler, with fireworks, and say that a left click takes the wool | PR 19 | **Built**, no word on it since |
+| "I didnt get any cool weapons" | The first paid chest holds a Rare weapon or better (`a60c09e`) | **Built**, no word on it since |
+| Fewer weapons, better made | Six guns, each with a trick (`e97cfcc`) | **Built** |
+| Redo the magic, with cool spells and effects as in Iron's Spells, and no mana | PR 15, [MAGIC.md](MAGIC.md) | **Built**. The effects changed once more after playtest two |
+| The double jump "doesnt feel very fun". More speed, like a bhop | PR 17 | **Confirmed** in playtest two, then split |
+| The box slides too far after you stop, and needs a texture of its own | Less slide, its own block (`2c6f5c7`) | **Built**. The branch was fun again in playtest two, with no word on these two |
+| Floating enemies left and right of the moving platform in that branch | A Cursor on each pier (`2c6f5c7`) | **Confirmed** in playtest two |
+| A better enemy system: spawn tags, a first layer for each, modifiers later | ENEMIES.md | **Open:** thread 2 |
+| Total conversion: our own menu, two hubs, inviting friends | PR 7, `65c5d0e`, PR 10 | **Built**, first played in playtest three |

@@ -10,7 +10,7 @@ This doc says what the game is. What we are working on is in [ROADMAP.md](ROADMA
 
 **Words we use.** A **run** is one attempt. A run crosses several **layers**. Each layer is one **world** with a **main area** and
 **branches** ("wings" in code and older notes). A branch ends in a boss and a piece of **wool** for the **monument**. The **Guardian** is the boss
-of the layer, fought in the main area; its fight is the **finale**.
+of the layer, fought in the main area; its fight is the **finale**. A layer can have several, one per run.
 
 ## 1. Pillars
 
@@ -27,6 +27,38 @@ of the layer, fought in the main area; its fight is the **finale**.
 7. **Every world is somewhere else.** Like the kingdoms of Mario Odyssey, no two look or feel alike, and the story says why
    (STORY §4).
 
+## 1a. Our direction, and where it comes from
+
+**Keep going the way we are going** (**Decided**, james, 2026-12-27: "what we have now is good so we should continue with our current design direction and philosophy"). New work should feel as if it had always been part
+of this game. A better idea inside this direction is welcome. A new direction is james's to give.
+
+**What we take from each.** The left side is james's: they named it, and quotes are their words. *What we take* is what the design docs already say. Where it says **reading**, it is Claude's guess at what james likes there.
+
+| From | What we take | Not this | Match this |
+|---|---|---|---|
+| **Zelda** ("three times and you win sort of thing with a custom boss like in zelda games", "zelda floor layout") | A branch teaches one idea: introduce, practise, twist, exam. Its boss is the exam, in three rounds. A tool belongs to its branch ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §4a, [BOSSES.md](BOSSES.md) §1) | Tools you carry on, doors that need one from elsewhere | Line of Sight and the Stargazer; the Drop Tower and the High Striker, which james called "very fun" |
+| **Enter the Gungeon** ("so you can fall like gungeon") | Every gun is a finished thing with a trick of its own. Bullets you can read. Floors you fall through to another fight (ROOMS_AND_PUZZLES §2c) | The dodge roll, for now. Building your own gun | The six guns |
+| **Risk of Rain 2** ("really good varied enemy types with simple attacks that are fun in large groups to take out") | Items that stack with falloff and show on your body ([TIERS.md](TIERS.md) §5). Paid chests, mostly low, now and then high. The Challenge of the Mountain. Enemies with one simple attack each, good in a crowd ([ENEMIES.md](ENEMIES.md) §1) | A clock that punishes taking your time. Chests with one item: ours give a few | Stacking, the Token in a crowd, the chests on The Terraces |
+| **Mario Odyssey,** and Mario's stories ("how mario travels the world to different crazy areas", "a mario level story is good") | Every world is somewhere else entirely, seen from far off. The story is small and only says why ([STORY.md](STORY.md) §4) | Long dialogue, lore you must read | The Terraces, for how much of a place it is. Not for its look: that belongs to layer 1 |
+| **CTM maps, and Minecraft itself** ("we still want minecraft dna") | Wool and a monument. Vanilla blocks, chests, food and signs that do what you expect. More Minecraft, not another game | Replacing something vanilla that works | The monument and the wool stands |
+| **Iron's Spells** ("the effects and cool spells") | Big, showy spells, as items ([MAGIC.md](MAGIC.md)) | Mana. Their files. Detail finer than 16 pixels a block | The three wands |
+| **Create and Create Aeronautics** ("take inspiration" from them "for models and design") | Chunky machines where you see what drives what ([ROOM_KIT.md](ROOM_KIT.md) §4f) | Their models and textures | The chairlift |
+
+**For the UI** james named Fallout New Vegas, Ridge Racer Type 4, Gran Turismo 4, Smash Bros. Brawl and Jet Set Radio. **Reading,** all of it: menus with a strong character of their own, one accent colour and flat shapes (Ridge Racer), calm pages
+full of numbers you can still read (Gran Turismo), big clear panels (Brawl), faces and attitude (Jet Set Radio), a screen that belongs to its world (New Vegas). What was built from it, and what james approved ("yeah thats the right direction"), is Claude's own style:
+near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md](HUD_AND_UI.md) §1). **Match that, not the five games.**
+
+**What makes the parts james liked work.** The quotes are in [PLAYTESTS.md](PLAYTESTS.md); the principles are **Claude's reading** of them.
+
+1. **One idea per place,** carried from the first room to the boss. If you can't say it in a sentence, it isn't ready.
+2. **How it plays comes before how it looks.** In playtest one the branches were ugly and still fun. Looks came second and kept the layout.
+3. **Moving is the fun part.** Jumps, swings and drops with momentum. Leave room for them.
+4. **A fight and the place it is in belong together.** Load Test got "much better" when two Cursors joined its moving platform.
+5. **Detail where people look,** plain where they work: full on the map and in the buildings on it, simple in the hidden branches (ROOM_KIT §3c).
+6. **A few finished things over many half ones:** six guns, not thirty.
+7. **You can always tell what to do next.** james got stuck twice: how to take the wool, and how to start the last fight.
+8. **Funny and kind.** Claude is proud of his worlds. The jokes are short and on him.
+
 ## 2. The player journey
 
 ### 2.1 The main menu
@@ -35,7 +67,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   | Button | Does |
   |---|---|
   | Play | Opens the game's one save and puts you in the hub |
-  | Multiplayer | Opens the same save in the invite lobby ([LOBBY.md](LOBBY.md)) |
+  | Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
