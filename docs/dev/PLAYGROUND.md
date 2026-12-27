@@ -287,6 +287,9 @@ skin with the player inside it. For a physics room it also logs `PASS rooms/<but
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
+**Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
+the button that leads to The Terraces.
+
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
