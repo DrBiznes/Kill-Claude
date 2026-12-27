@@ -27,6 +27,11 @@ public final class TubeStation {
         return stop.pad().above(3 - n / COLUMNS).relative(stop.faces().getOpposite(), BACK).relative(right, n % COLUMNS - 1);
     }
 
+    /** The block with the address of stop {@code to} on the board of stop {@code from}. */
+    public static BlockPos address(TubeNet net, int from, int to) {
+        return address(net.stops().get(from), net.addresses(from).indexOf(to));
+    }
+
     /** The stop whose address hangs there, or -1. */
     static int addressAt(TubeNet net, int stop, BlockPos at) {
         List<Integer> addresses = net.addresses(stop);

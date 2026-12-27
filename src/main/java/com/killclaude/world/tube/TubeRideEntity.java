@@ -103,8 +103,10 @@ public final class TubeRideEntity extends Entity {
         // Taken here, before the game sees it and lets go of the rider in mid-air.
         if (rider.isShiftKeyDown()) {
             rider.setShiftKeyDown(false);
-            leaveAtNext(net, rider);
+            leaveAtNext(rider);
         }
+        // Over the game's own hint, which says that sneaking lets you out here.
+        if (tickCount == 5) rider.displayClientMessage(Component.translatable(route.size() > 2 ? "killclaude.tube.riding" : "killclaude.tube.to", name(net, route.get(route.size() - 1))), true);
         double at = along(1);
         if (at >= path.length) {
             letOut(net, rider);
@@ -114,7 +116,10 @@ public final class TubeRideEntity extends Entity {
         if (tickCount % 10 == 0) level().playSound(null, rider.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.15f, 1.7f);
     }
 
-    private void leaveAtNext(TubeNet net, ServerPlayer rider) {
+    /** What sneaking does. Too late for the next station, it is the one after. */
+    public void leaveAtNext(ServerPlayer rider) {
+        TubeNet net = TubeNets.of(level());
+        if (net == null || path() == null) return;
         double at = along(1);
         int next = path.nextStop(at);
         if (next >= route.size() - 1) return;

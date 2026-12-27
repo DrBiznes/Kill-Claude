@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 public final class TubePlot extends BasicStation {
     private static final int WIDTH = 40, HEIGHT = 32, DEPTH = 62, HILL = 8;
     /** In the plot's own coordinates: feet are at 0. */
-    static final TubeNet LOCAL = new TubeNet("playground", List.of(
+    public static final TubeNet LOCAL = new TubeNet("playground", List.of(
             new TubeNet.Stop("start", new Vec3(6.5, 0, 7.5), 11, Direction.NORTH),
             new TubeNet.Stop("middle", new Vec3(32.5, 0, 28.5), 12, Direction.WEST),
             new TubeNet.Stop("hill", new Vec3(8.5, HILL, 52.5), HILL + 11, Direction.NORTH)),
