@@ -15,12 +15,10 @@ import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -75,8 +73,8 @@ public final class SiteLoot {
     private ShopPlan plan = new ShopPlan(ShopPlan.Theme.ANYTHING, null, null, List.of());
     /** Who something was put aside for, once the party is here. */
     private UUID asideFor;
-    /** Who has had what is at a place. */
-    private final Map<BlockPos, Set<UUID>> had = new HashMap<>();
+    // Kinds of facts here: who has opened a chest spot, bought at a shelf or emptied a supply spot, and the shrines used up.
+    private static final String CHEST = "loot_chest", GOODS = "goods", SUPPLY = "supply", SHRINE = "shrine";
     /** When each player last clicked on a meal. */
     private final Map<UUID, Integer> ordered = new HashMap<>();
 
@@ -146,7 +144,7 @@ public final class SiteLoot {
 
     /** Whether this player has opened this chest. */
     public boolean opened(Site.ChestSpot chest, ServerPlayer player) {
-        return had.getOrDefault(chest.pos(), Set.of()).contains(player.getUUID());
+        return live.facts().has(CHEST, chest.id(), player);
     }
 
     void setup() {
@@ -250,8 +248,7 @@ public final class SiteLoot {
 
     private void open(ServerPlayer player, Site.ChestSpot chest) {
         Size size = dealt.get(chest);
-        Set<UUID> opened = had.computeIfAbsent(chest.pos(), p -> new HashSet<>());
-        if (opened.contains(player.getUUID())) {
+        if (opened(chest, player)) {
             refuse(player, Component.translatable("killclaude.loot.opened"));
             return;
         }
@@ -259,7 +256,7 @@ public final class SiteLoot {
             refuse(player, Component.translatable("killclaude.loot.poor", size.price, Tokens.balance(player)));
             return;
         }
-        opened.add(player.getUUID());
+        live.facts().mark(CHEST, chest.id(), player);
         // A golden chest is already better than the promise.
         boolean first = live.run.firstChest(player) && size != Size.GOLDEN;
         List<ItemStack> loot = LootRolls.roll(player, first ? LootRolls.Source.FIRST_CHEST : size.source, 1, seed(chest.id(), player));
@@ -268,7 +265,7 @@ public final class SiteLoot {
         Vec3 at = live.site.world(Vec3.atCenterOf(chest.pos()));
         live.level.sendParticles(size == Size.GOLDEN ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.END_ROD, at.x, at.y + 0.5, at.z, 12 + 12 * size.ordinal(), 0.3, 0.3, 0.3, 0.08);
         live.sound(chest.pos(), SoundEvents.ENDER_CHEST_OPEN, 0.8f, 1.2f - 0.2f * size.ordinal());
-        finishIfAllHad(chest.pos());
+        finishIfAllHad(CHEST, chest.id(), chest.pos());
     }
 
     private void buy(ServerPlayer player, Offer offer) {
@@ -280,8 +277,7 @@ public final class SiteLoot {
             if (last != null && now - last < HOLD_TICKS) return;
         }
         ShopkeeperEntity keeper = staff.of(offer.goods());
-        Set<UUID> buyers = had.computeIfAbsent(pos, p -> new HashSet<>());
-        if (buyers.contains(player.getUUID())) {
+        if (live.facts().has(GOODS, offer.goods().id(), player)) {
             refuse(player, Component.translatable("killclaude.loot.bought"));
             if (keeper != null) keeper.alreadyHad();
             return;
@@ -297,10 +293,10 @@ public final class SiteLoot {
             live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);
             return;
         }
-        buyers.add(player.getUUID());
+        live.facts().mark(GOODS, offer.goods().id(), player);
         if (GunKit.isGun(offer.stack())) WeaponLoot.ammoFor(offer.stack()).forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
-        finishIfAllHad(pos);
+        finishIfAllHad(GOODS, offer.goods().id(), pos);
     }
 
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */
@@ -318,7 +314,7 @@ public final class SiteLoot {
     }
 
     private void pray(ServerPlayer player, Site.Shrine shrine) {
-        if (live.level.getBlockState(live.site.world(shrine.pos())).getValue(LootBlock.USED)) {
+        if (live.facts().has(SHRINE, shrine.id())) {
             refuse(player, Component.translatable("killclaude.loot.used"));
             return;
         }
@@ -327,6 +323,7 @@ public final class SiteLoot {
                 refuse(player, Component.translatable("killclaude.loot.too_late"));
                 return;
             }
+            live.facts().mark(SHRINE, shrine.id());
             use(shrine.pos());
             live.sound(shrine.pos(), SoundEvents.BELL_RESONATE, 1.5f, 0.6f);
             return;
@@ -335,6 +332,7 @@ public final class SiteLoot {
             refuse(player, Component.translatable("killclaude.loot.busy"));
             return;
         }
+        live.facts().mark(SHRINE, shrine.id());
         use(shrine.pos());
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
@@ -344,13 +342,12 @@ public final class SiteLoot {
 
     private void take(ServerPlayer player, Site.Supply supply) {
         if (supply.kind() == Site.SupplyKind.MONEY) {
-            if (!had.computeIfAbsent(supply.pos(), p -> new HashSet<>()).isEmpty()) return;
-            had.get(supply.pos()).add(player.getUUID());
+            if (!live.facts().mark(SUPPLY, supply.id())) return;
             use(supply.pos());
             live.run.pay(Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
             return;
         }
-        if (!had.computeIfAbsent(supply.pos(), p -> new HashSet<>()).add(player.getUUID())) {
+        if (!live.facts().mark(SUPPLY, supply.id(), player)) {
             refuse(player, Component.translatable("killclaude.loot.opened"));
             return;
         }
@@ -361,15 +358,15 @@ public final class SiteLoot {
             if (!stack.isEmpty()) toss(player, supply.pos(), stack);
         }
         live.sound(supply.pos(), SoundEvents.BARREL_OPEN, 0.8f, 1.2f);
-        finishIfAllHad(supply.pos());
+        finishIfAllHad(SUPPLY, supply.id(), supply.pos());
     }
 
     private long seed(String id, ServerPlayer player) {
         return live.run.seed() ^ (live.site.id + id).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits();
     }
 
-    private void finishIfAllHad(BlockPos pos) {
-        if (live.run.party().stream().allMatch(p -> had.get(pos).contains(p.getUUID()))) use(pos);
+    private void finishIfAllHad(String kind, String id, BlockPos pos) {
+        if (live.run.party().stream().allMatch(p -> live.facts().has(kind, id, p))) use(pos);
     }
 
     /** Shows that there is nothing left here. */

@@ -292,7 +292,7 @@ final class Grounds {
         LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
         for (int i = 0; i < kinds.length; i++) {
             BlockPos d = SHOP_DISPLAYS.get(i);
-            site.goods("shop_" + (i + 1), d.getX(), d.getY(), d.getZ(), kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(java.util.Locale.ROOT), d.getX(), d.getY(), d.getZ(), kinds[i]);
         }
         int bar = x1 - 3;
         for (int z = cz - 3; z <= cz + 3; z++) s.set(bar, f, z, Math.abs(z - cz) == 3 ? Cottage.TRIM : Sculpt.slab(Blocks.BIRCH_SLAB, true));
