@@ -103,7 +103,7 @@ public final class ToyChest {
         site.interacts.add(new Site.Interact("tool", BUTTON, (live, player) -> take(live)));
         // Someone who joined late, and whoever starts at the last room.
         site.sensors.add(new Site.Sensor("tool_again", box(-6, 1, 20, 6, 5, 25), true, 1e9, ToyChest::take, null));
-        site.sensors.add(new Site.Sensor("tool_porch", box(-8, HIGH, 218, 8, HIGH + 5, 230), true, 1e9, ToyChest::take, null));
+        site.sensors.add(new Site.Sensor("tool_porch", box(-8, HIGH, 218, 8, HIGH + 5, 230), true, 1e9, live -> live.run.party().forEach(ToyChest::ready), null));
     }
 
     private static void take(LiveSite live) {
@@ -123,8 +123,9 @@ public final class ToyChest {
     /** Pull it down, put it on the plate. */
     private static void reach(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-9, 1, 20, 9, 13, 42, 2), null, 1, Space.Bays.STRAIGHT);
-        shelf(s, 6, 6, 29, 9, 32);
-        Halls.crate(site, s, "reach_0", 7, 7, 31);
+        shelf(s, 6, 4, 29, 9, 33);
+        // At the edge, or the shelf hides it from below.
+        Halls.crate(site, s, "reach_0", 6, 5, 31);
         Halls.plate(site, s, "reach", 0, 1, 37, live -> live.openDoor("reach_out"));
         Halls.reset(site, s, "reach_", -5, 2, 42, Direction.NORTH);
         HookBranch.words(site, "reach", 0.5, 4, 27.5);
@@ -147,14 +148,14 @@ public final class ToyChest {
         HookBranch.words(site, "shelves", 0.5, 4, 56.5);
     }
 
-    /** A box in the east wall, three wide, with a lip so that what lands in it stays. Its back shows whether it is filled. */
+    /** A box in the east wall, five wide, with a lip so that what lands in it stays. Its back shows whether it is filled. */
     private static void cubby(Site site, Sculpt s, String id, int y, int z) {
-        s.box(14, y - 1, z - 2, 18, y + 4, z + 2, s.look.pier);
-        s.box(14, y, z - 1, 17, y + 3, z + 1, Sculpt.AIR);
-        s.box(14, y, z - 1, 14, y, z + 1, s.look.rim);
-        s.box(18, y + 1, z - 1, 18, y + 2, z + 1, BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.OFF));
-        site.stage("cubby_" + id, o -> o.box(18, y + 1, z - 1, 18, y + 2, z + 1, BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.DONE)));
-        site.sensors.add(new Site.Sensor("cubby_" + id, box(15, y, z - 1, 17, y + 2, z + 1), false, Halls.CRATE_MASS * 0.8, live -> {
+        s.box(14, y - 1, z - 3, 19, y + 5, z + 3, s.look.pier);
+        s.box(14, y, z - 2, 18, y + 4, z + 2, Sculpt.AIR);
+        s.box(14, y, z - 2, 14, y, z + 2, s.look.rim);
+        s.box(19, y + 1, z - 1, 19, y + 3, z + 1, BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.OFF));
+        site.stage("cubby_" + id, o -> o.box(19, y + 1, z - 1, 19, y + 3, z + 1, BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.DONE)));
+        site.sensors.add(new Site.Sensor("cubby_" + id, box(15, y, z - 2, 18, y + 4, z + 2), false, Halls.CRATE_MASS * 0.8, live -> {
             if (!live.facts().mark("cubby", id)) return;
             live.sound(new BlockPos(15, y, z), SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 1.6f, 0.8f + 0.2f * CUBBIES.indexOf(id));
             tidy(live);
@@ -174,16 +175,16 @@ public final class ToyChest {
         HookBranch.solid(s, hall, -13, 109, 13, 116, 1, HIGH - 3);
         Halls.platform(s, hall, Sdf.box(-15, 0, 109, 15, 0, 118), HIGH);
         // The bin: a low box, open on top.
-        s.box(-11, 1, 95, -5, 2, 101, s.look.stand);
-        s.box(-10, 1, 96, -6, 2, 100, Sculpt.AIR);
+        s.box(-11, 1, 95, -5, 1, 101, s.look.stand);
+        s.box(-10, 1, 96, -6, 1, 100, Sculpt.AIR);
         s.box(-10, 0, 96, -6, 0, 100, s.look.dark);
         // Two on the floor, one on a pole, one on a shelf over the door.
         Halls.crate(site, s, "scales_0", 6, 1, 94);
         Halls.crate(site, s, "scales_1", 9, 1, 98);
         s.box(9, 1, 104, 9, 5, 104, s.look.shaft);
         Halls.crate(site, s, "scales_2", 9, 6, 104);
-        shelf(s, 9, 7, 90, 12, 92);
-        Halls.crate(site, s, "scales_3", 10, 8, 91);
+        shelf(s, 9, 4, 90, 12, 92);
+        Halls.crate(site, s, "scales_3", 9, 5, 91);
         new Scales.Plan("scales", box(-10, 1, 96, -6, 5, 100), List.of(new BlockPos(-2, 4, 109), new BlockPos(0, 4, 109), new BlockPos(2, 4, 109)), HIGH - 1, live -> live.openDoor("scales_out"))
                 .build(site, s, -2, 104, 2, 108, 1);
         Halls.reset(site, s, "scales_", -5, 2, 90, Direction.SOUTH);

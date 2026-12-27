@@ -193,7 +193,6 @@ public final class HighNoon {
         // Between the second mirror and the second ice.
         s.box(8, 1, 155, 13, 5, 157, s.look.body);
         s.box(8, 6, 155, 13, 6, 157, s.look.course);
-        Halls.cover(s, -6, 1, 162);
         Halls.cover(s, 5, 1, 143);
         for (String lamp : new String[] {"west", "east"}) {
             int x = lamp.equals("west") ? -9 : 12;

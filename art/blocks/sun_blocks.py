@@ -51,9 +51,9 @@ plain("sun_gray", "#8a8378", "#a19a8e", "#6f695f")
 shaft = Image.new("RGBA", (16, 16))
 for y in range(16):
     for x in range(16):
-        shaft.putpixel((x, y), (255, 240, 176, 104 - 5 * y))
+        shaft.putpixel((x, y), (255, 236, 150, 130 - 4 * y))
 save("sun_shaft", shaft)
-save("sun_beam", Image.new("RGBA", (16, 16), (255, 238, 164, 92)))
+save("sun_beam", Image.new("RGBA", (16, 16), (255, 234, 146, 112)))
 
 
 def box(a, b, texture, angle=0, axis="y", glow=False, faces=FACES):
@@ -88,15 +88,15 @@ for name in ("sun_floor", "sun_floor_warm"):
 
 
 def mirror(angle, glow):
-    """Looks north. An eight-sided plate, its ring a pixel wider, and a pointer over it."""
+    """Looks north. An eight-sided plate, wider than its block so that it reads across a hall, and a pointer over it."""
     out = [box((6, 0, 6), (10, 4, 10), "frame", angle)]
-    for half, low, high in ((8, 5, 15), (6, 3, 17), (4, 2, 18)):
-        out.append(box((8 - half, low, 8), (8 + half, high, 10), "frame", angle))
-        out.append(box((8 - half + 1.5, low + 1.2, 7.4), (8 + half - 1.5, high - 1.2, 8), "glass", angle, glow=glow, faces=("north", "up", "down", "east", "west")))
+    for half, tall in ((10, 5), (8.5, 8), (5, 10)):
+        out.append(box((8 - half, 13 - tall, 8), (8 + half, 13 + tall, 10), "frame", angle))
+        out.append(box((8 - half + 1.5, 13 - tall + 1.5, 7), (8 + half - 1.5, 13 + tall - 1.5, 8), "glass", angle, glow=glow))
     # The pointer.
-    out.append(box((7, 18, 0), (9, 19.5, 11), "gold", angle, glow=True))
-    out.append(box((5.5, 18, 1.5), (10.5, 19.4, 3.5), "gold", angle, glow=True))
-    out.append(box((4, 18, 3.5), (12, 19.3, 5.5), "gold", angle, glow=True))
+    out.append(box((6.8, 23, -4), (9.2, 25, 12), "gold", angle, glow=True))
+    out.append(box((5, 23, -2), (11, 24.9, 0.5), "gold", angle, glow=True))
+    out.append(box((3, 23, 0.5), (13, 24.8, 3), "gold", angle, glow=True))
     return out
 
 

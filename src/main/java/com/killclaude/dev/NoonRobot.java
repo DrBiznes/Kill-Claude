@@ -68,8 +68,11 @@ final class NoonRobot {
     /** What this many ticks here cost, from full health. */
     private static double hurt(int ticks) {
         act(() -> me().setHealth(me().getMaxHealth()));
+        RunSelfTest.immortal = false;
         waitTicks(ticks);
-        return on(() -> me().getMaxHealth() - me().getHealth());
+        double lost = on(() -> me().getMaxHealth() - me().getHealth());
+        RunSelfTest.immortal = true;
+        return lost;
     }
 
     private static LivingEntity enemy() {
@@ -190,7 +193,6 @@ final class NoonRobot {
         until("a leaf over the door", 600, () -> Math.abs(Math.sin(SableBridge.yaw(site().level, id))) < 0.05);
         double start = on(() -> SableBridge.yaw(site().level, id));
         double side = Math.cos(start) > 0 ? 1 : -1;
-        act(() -> me().setHealth(me().getMaxHealth()));
         double turned = 0, last = start;
         int burnt = 0, steps = 0, from = RunSelfTest.ticks;
         while (turned < Math.PI - 0.1) {
@@ -226,7 +228,7 @@ final class NoonRobot {
         opens("tool_out");
         act(NoonRobot::holdTool);
 
-        teleport(new Vec3(2.5, 1, 31.5));
+        teleport(new Vec3(1.5, 1, 31.5));
         waitTicks(40);
         quick("toy_chest_1_reach");
         grab("reach_0");
@@ -241,8 +243,8 @@ final class NoonRobot {
         String[] cubbies = {"low", "middle", "high"};
         for (int i = 0; i < 3; i++) {
             int n = i;
-            Vec3 hole = new Vec3(16, 2.6 + 4 * i, 58.5 + 8 * i);
-            keepTrying("a crate in the hole " + cubbies[i], 1200, () -> site().facts().has("cubby", cubbies[n]), () -> lob("shelves_" + n, new Vec3(8.5, 1, 58.5 + 8 * n), hole.add(0, 0.3 + 0.35 * n, 0)));
+            Vec3 hole = new Vec3(15, 3.8 + 4 * i, 58.5 + 8 * i);
+            keepTrying("a crate in the hole " + cubbies[i], 1200, () -> site().facts().has("cubby", cubbies[n]), () -> lob("shelves_" + n, new Vec3(8.5 - 3 * n, 1, 58.5 + 8 * n), hole));
             log("  a crate is in the hole {}", cubbies[i]);
         }
         quick("toy_chest_2_tidy");
@@ -253,7 +255,7 @@ final class NoonRobot {
         waitTicks(60);
         quick("toy_chest_3_scales");
         for (String crate : new String[] {"scales_0", "scales_2", "scales_3"}) {
-            keepTrying(crate + " in the bin", 1200, () -> inBin(crate), () -> lob(crate, new Vec3(-2.5, 1, 98.5), new Vec3(-8, 2.4, 98.5)));
+            keepTrying(crate + " in the bin", 1200, () -> inBin(crate), () -> lob(crate, new Vec3(-2.5, 1, 98.5), new Vec3(-7.5, 2.9, 98.5)));
             waitTicks(10);
             log("  {} is in the bin", crate);
         }
@@ -323,10 +325,21 @@ final class NoonRobot {
     /** Goes there with it, looks at a spot and lets go. */
     private static void put(Vec3 stand, Vec3 at) {
         look(at);
-        act(() -> me().teleportTo(me().serverLevel(), site().site.world(stand).x, site().site.world(stand).y, site().site.world(stand).z, 0, 30));
-        waitTicks(30);
+        carry(stand);
+        waitTicks(20);
         PlaygroundSelfTest.holdUse = false;
         waitTicks(20);
+    }
+
+    /** Walks there as the crow flies, slowly enough that the grip holds. */
+    private static void carry(Vec3 to) {
+        Vec3 from = on(() -> local(me().position()));
+        int steps = (int) Math.ceil(from.distanceTo(to) / 0.3);
+        for (int i = 1; i <= steps; i++) {
+            Vec3 at = site().site.world(from.lerp(to, i / (double) steps));
+            act(() -> me().teleportTo(me().serverLevel(), at.x, at.y, at.z, me().getYRot(), me().getXRot()));
+            waitTicks(1);
+        }
     }
 
     /** Fetches a crate from wherever it is, and throws it from here at that. */
@@ -338,13 +351,15 @@ final class NoonRobot {
         }
         Vec3 lies = on(() -> local(SableBridge.position(site().level, id)));
         // Beside it, on the side of the room's middle.
-        double dx = lies.x > 0 ? -3.5 : 3.5;
+        double dx = lies.x > 0 ? -4.5 : 4.5;
         teleport(new Vec3(lies.x + dx, 1, lies.z));
         waitTicks(6);
         grab(crate);
-        look(at);
-        act(() -> me().teleportTo(me().serverLevel(), site().site.world(stand).x, site().site.world(stand).y, site().site.world(stand).z, me().getYRot(), me().getXRot()));
-        waitTicks(25);
+        // It leaves at 22 blocks a second from in front of the eyes, and falls on the way.
+        double time = at.distanceTo(stand.add(0, 1.6, 0)) / 22;
+        look(at.add(0, -on(() -> SableBridge.gravity(site().level)).y * time * time / 2, 0));
+        carry(stand);
+        waitTicks(15);
         if (!on(() -> GrabController.isHeld(id))) log("    lost {} on the way", crate);
         act(() -> PhysicsModule.TOOL_USE.get().press(me(), me().getMainHandItem(), false));
         PlaygroundSelfTest.holdUse = false;
@@ -374,12 +389,14 @@ final class NoonRobot {
         PlaygroundSelfTest.aimAt = () -> me().getEyePosition().add(0, 10, 1.5);
         waitTicks(20);
         act(() -> me().setHealth(me().getMaxHealth()));
+        RunSelfTest.immortal = false;
         PlaygroundSelfTest.holdForward = true;
         until("me in the marbles", 100, () -> local(me().position()).z > 136);
         quick("toy_chest_4_umbrella");
         until("me at the far end", 300, () -> local(me().position()).z > 163.5);
         PlaygroundSelfTest.holdForward = false;
         double under = on(() -> me().getMaxHealth() - me().getHealth());
+        RunSelfTest.immortal = true;
         log("  40 ticks of marbles cost {}, the whole way under a crate {}", bare, under);
         check(under < 3, "a crate overhead still cost " + under);
         look(new Vec3(0.5, 9.5, 167));

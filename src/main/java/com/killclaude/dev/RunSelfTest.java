@@ -124,7 +124,7 @@ public final class RunSelfTest {
 
     private static boolean started;
     static volatile int ticks;
-    private static volatile boolean immortal = true;
+    static volatile boolean immortal = true;
     static MinecraftServer server;
     private static UUID id;
     private static int problems;

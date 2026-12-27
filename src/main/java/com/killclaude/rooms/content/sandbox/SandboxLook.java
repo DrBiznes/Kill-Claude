@@ -37,8 +37,12 @@ class SandboxLook extends Look {
         }
     };
 
-    /** High Noon: bare walls, because what counts there is on the floor. */
-    static final Look PLAIN = new SandboxLook();
+    /** High Noon: bare walls and a dark floor, because what counts there is the light on it. */
+    static final Look PLAIN = new SandboxLook() {
+        {
+            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 0 || Math.floorMod(z, 6) == 0 ? Blocks.MUD_BRICKS : Blocks.PACKED_MUD).defaultBlockState();
+        }
+    };
 
     /** The Toy Chest: planks painted cream over a green board, like the inside of a toy box. */
     static final Look TOYBOX = new SandboxLook() {
