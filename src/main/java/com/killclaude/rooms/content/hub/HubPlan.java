@@ -618,11 +618,6 @@ public final class HubPlan {
         s.sign(4, F, 42, Direction.SOUTH, key("sign.map"), 4);
         site.arrival("in", MEET.x, MEET.y, MEET.z, 180);
         meeting();
-        if (com.killclaude.world.Playground.DEV_MODE) {
-            s.set(DEV_RETURN.getX(), F, DEV_RETURN.getZ(), Blocks.LIME_CONCRETE);
-            s.set(DEV_RETURN.getX(), F + 1, DEV_RETURN.getZ(), Blocks.STONE_BUTTON.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-            s.sign(DEV_RETURN.getX() + 1, F, DEV_RETURN.getZ(), Direction.WEST, "killclaude.hub.sign.playground", 2);
-        }
     }
 
     /** Where a party gathers before it goes in: a copper strip to stand on, and the landing stage their boats would come to. */
