@@ -19,7 +19,6 @@ final class Massing {
         bridge(s);
         bucket(s);
         spade(s);
-        hourglass(s);
         boat(s);
         yacht(s);
         falls(s, land);
@@ -187,30 +186,6 @@ final class Massing {
         s.fill(Sdf.capsule(neck.subtract(up.scale(5)), top, 1.7), Mix.of(Blocks.STRIPPED_BIRCH_WOOD));
         Vec3 a = top.add(wide.scale(-5)), b = top.add(wide.scale(5)), lift = up.scale(8);
         s.fill(Sdf.tube(1.4, top, a, a.add(lift), b.add(lift), b, top), Mix.of(Blocks.YELLOW_CONCRETE));
-    }
-
-    /** The tall spot. */
-    private static void hourglass(Sculpt s) {
-        Plot p = Sandbox.plot("tall_spot");
-        double cx = p.x() + 0.5, cz = p.z() + 0.5;
-        int y = p.y() + 1, high = 58;
-        for (int end = 0; end < 2; end++) {
-            int at = end == 0 ? y : y + high - 4;
-            s.fill(Sdf.cylinder(cx, cz, 17.5, at, at + 3), Mix.of(Blocks.STRIPPED_ACACIA_WOOD));
-            s.fill(Sdf.cylinder(cx, cz, 18.6, at + 1, at + 2), Mix.of(Blocks.ACACIA_PLANKS));
-        }
-        for (int k = 0; k < 4; k++) {
-            double a = Math.PI / 4 + k * Math.PI / 2;
-            s.fill(Sdf.cylinder(cx + Math.cos(a) * 15.5, cz + Math.sin(a) * 15.5, 1.4, y + 4, y + high - 5), Mix.of(Blocks.ACACIA_LOG));
-        }
-        double mid = y + high / 2.0;
-        java.util.function.DoubleUnaryOperator glass = h -> 2.4 + 11 * Math.pow(Math.sin(Math.min(1, Math.abs(h - mid) / (high / 2.0 - 4)) * Math.PI * 0.62), 0.8);
-        Sdf bulb = Sdf.lathe(cx, cz, 14, y + 4, y + high - 5, glass);
-        s.fill(bulb.shell(1.1), Mix.of(Blocks.GLASS));
-        Sdf inside = Sdf.lathe(cx, cz, 14, y + 4, y + high - 5, h -> glass.applyAsDouble(h) - 1.1);
-        s.fillAir(inside.and(Sdf.box(cx - 15, mid, cz - 15, cx + 15, mid + 13, cz + 15)), Beach.SAND);
-        s.fillAir(inside.and(Sdf.cone(cx, cz, 15, 1, y + 4, y + 17)), Beach.SAND);
-        s.fill(Sdf.cylinder(cx, cz, 0.8, y + 17, (int) mid), Beach.SAND);
     }
 
     /** The wide spot: a toy boat as big as a ship, on a cradle it can rock in. */

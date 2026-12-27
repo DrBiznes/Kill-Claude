@@ -66,9 +66,14 @@ public final class Wings {
                 "A dome with a round garden in a pond. Valves flood it, and you swim up to thirsty flowers. Boss: the Gardener, hit while it drinks.");
     }
 
-    /** Made from a set's rooms, anew for every seed ({@link com.killclaude.rooms.sets.Layouts}). No run is dealt one yet: only the playground starts them. */
+    /**
+     * No run is dealt one of these yet, only the playground starts them: the one made from a set's rooms, anew for every seed
+     * ({@link com.killclaude.rooms.sets.Layouts}), and The Sandbox's, until a run gets that far.
+     */
     private static final Map<String, Wing> MADE = Map.of("firework_shed", new Wing("firework_shed", () -> Levels.get("firework_shed").join(), EnemyEntities.PARTY_POPPER.id(), Blocks.ORANGE_WOOL, 0xF2913D,
-            FireworkShed.SET.says()));
+            FireworkShed.SET.says()),
+            "hourglass", new Wing("hourglass", null, KcIds.id("egg_timer"), Blocks.WHITE_WOOL, 0xF4EAD2,
+                    "An hourglass as tall as a tower. You fight on sand that runs out under you; wheels fill it and lift you again. Boss: the Egg Timer, stuck in the neck when it stands on the ring as the sand goes."));
 
     public static List<Wing> all() {
         return List.copyOf(ALL.values());
@@ -107,7 +112,7 @@ public final class Wings {
         pool.removeAll(slots);
         Collections.shuffle(pool, random);
         Map<String, String> out = new LinkedHashMap<>();
-        for (String slot : open) out.put(slot, ALL.containsKey(slot) ? slot : pool.remove(pool.size() - 1));
+        for (String slot : open) out.put(slot, ALL.containsKey(slot) || MADE.containsKey(slot) ? slot : pool.remove(pool.size() - 1));
         return out;
     }
 }
