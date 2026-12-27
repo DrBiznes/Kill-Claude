@@ -40,7 +40,8 @@ public final class PretendServer implements AutoCloseable {
     /** @param brain turns a page into the text of an answer */
     public PretendServer(UnaryOperator<String> brain) throws IOException {
         this.brain = brain;
-        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        // Not getLoopbackAddress(): NeoForge lets the system pick, and where that is ::1, nobody would answer at 127.0.0.1.
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);
         server.setExecutor(Executors.newCachedThreadPool(work -> {
             Thread thread = new Thread(work, "pretend claude");
             thread.setDaemon(true);
