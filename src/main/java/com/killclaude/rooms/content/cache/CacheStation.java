@@ -1,0 +1,25 @@
+package com.killclaude.rooms.content.cache;
+
+import com.killclaude.playground.BasicStation;
+import com.killclaude.playground.District;
+import com.killclaude.playground.PlaygroundStation;
+import com.killclaude.playground.StationButton;
+import java.util.List;
+import net.minecraft.world.level.block.Blocks;
+
+/** The Cache's land, to walk from the playground before any run leads there. */
+@PlaygroundStation
+public final class CacheStation extends BasicStation {
+    public CacheStation() {
+        super("cache", "THE CACHE", District.PLOTS, 34, Blocks.DARK_PRISMARINE);
+    }
+
+    @Override
+    public List<StationButton> buttons() {
+        return List.of(
+                StationButton.action("in", "Walk it", "the entry ledge", player -> CacheWalk.enter(player, "in")),
+                StationButton.action("lagoon", "Walk it", "the lagoon", player -> CacheWalk.enter(player, "lagoon")),
+                StationButton.action("shelf", "Walk it", "the high shelf", player -> CacheWalk.enter(player, "shelf")),
+                StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")));
+    }
+}
