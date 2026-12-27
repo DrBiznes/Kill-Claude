@@ -75,6 +75,7 @@ public final class Terraces {
             plot("mountain_shrine", Kind.SHRINE, -40, SHORE, -32, 5, Direction.EAST, -33, 57, -27),
             plot("reroll_shrine", Kind.SHRINE, 38, SHORE, 36, 4, Direction.WEST, 33, 57, 32),
             plot("shop", Kind.SHOP, 56, SHORE, 12, 8, Direction.WEST, 46, 57, 11),
+            plot("canteen", Kind.SHOP, -9, LAWN, 69, 5, Direction.SOUTH, -8, 47, 77),
             plot("big_chest", Kind.LANDMARK, 40, SHORE, -24, 4, Direction.WEST, 35, 57, -22),
             plot("gust_west", Kind.TRAVEL, -52, SHORE, -14, 2, Direction.EAST, -48, 57, -14),
             plot("gust_east", Kind.TRAVEL, 54, SHORE, -36, 2, Direction.WEST, 50, 58, -34),
@@ -99,7 +100,7 @@ public final class Terraces {
             chest(16, Reach.HIDDEN, 86, DOORSTEP - 6, 122, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final Set<String> BUILT = Set.of("entry", "host_tower", "welcome_arch", "keeper_walk", "combat_shrine", "mountain_shrine", "reroll_shrine", "shop",
+    private static final Set<String> BUILT = Set.of("entry", "host_tower", "welcome_arch", "keeper_walk", "combat_shrine", "mountain_shrine", "reroll_shrine", "shop", "canteen",
             "gust_west", "gust_east", "lookout", "fishing_spot", "spring", "big_chest");
 
     public static Plot plot(String id) {

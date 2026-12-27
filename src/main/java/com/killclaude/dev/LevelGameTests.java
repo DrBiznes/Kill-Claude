@@ -173,4 +173,15 @@ public final class LevelGameTests {
         }
         helper.succeed();
     }
+
+    /** Hunger is on, so every layer sells food. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void everyMapSellsFood(GameTestHelper helper) {
+        for (String map : Levels.MAPS) {
+            Set<com.killclaude.director.Meal> menu = new HashSet<>();
+            Levels.get(map).join().goods.forEach(g -> menu.add(g.meal()));
+            helper.assertTrue(menu.containsAll(List.of(com.killclaude.director.Meal.values())), map + " has no canteen (rooms/style/Canteen)");
+        }
+        helper.succeed();
+    }
 }

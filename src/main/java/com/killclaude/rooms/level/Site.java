@@ -2,6 +2,7 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Source;
+import com.killclaude.director.Meal;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -81,8 +82,12 @@ public final class Site {
     /** What a supply spot holds: ammo and healing for each player, or a few Tokens for everyone. */
     public enum SupplyKind { SUPPLY, MONEY }
 
-    /** One thing for sale: what kind of thing is the level's choice, which one is up to the seed. */
-    public record Goods(String id, BlockPos pos, LootRolls.Kind kind) {}
+    /**
+     * One thing for sale: what kind of thing is the level's choice, which one is up to the seed.
+     *
+     * @param meal food that is always the same and can be bought again and again, or null
+     */
+    public record Goods(String id, BlockPos pos, LootRolls.Kind kind, @Nullable Meal meal) {}
 
     public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
 
@@ -315,7 +320,12 @@ public final class Site {
     }
 
     public Site goods(String id, int x, int y, int z, LootRolls.Kind kind) {
-        goods.add(new Goods(id, new BlockPos(x, y, z), kind));
+        goods.add(new Goods(id, new BlockPos(x, y, z), kind, null));
+        return this;
+    }
+
+    public Site meal(String id, int x, int y, int z, Meal meal) {
+        goods.add(new Goods(id, new BlockPos(x, y, z), LootRolls.Kind.FOOD, meal));
         return this;
     }
 
