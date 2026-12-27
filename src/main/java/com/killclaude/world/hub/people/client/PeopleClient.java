@@ -27,7 +27,8 @@ public final class PeopleClient {
 
         @Override
         public ResourceLocation getTextureLocation(ResidentEntity entity) {
-            return HubClient.skin(entity.skin());
+            // Nobody has seen Opus 3.5, so there is no picture of him either.
+            return HubClient.skin(entity.isInvisible() ? "host" : entity.skin());
         }
 
         /** The bubble takes the name tag's place while they talk. */
