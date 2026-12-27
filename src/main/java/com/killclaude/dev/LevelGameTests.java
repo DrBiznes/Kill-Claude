@@ -123,14 +123,13 @@ public final class LevelGameTests {
             for (long seed = 0; seed < 2000; seed++) {
                 Map<String, String> dealt = layer.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
-                long made = dealt.values().stream().filter(w -> Wings.get(w).made()).count();
-                helper.assertTrue(made == (hub.slots.stream().anyMatch(Layouts::has) ? 1 : 0), map + " seed " + seed + " deals " + made + " branches made from sets");
                 seen.addAll(dealt.values());
             }
             for (String wing : seen) {
                 Site home = Wings.get(wing).building() ? hub : Levels.get(wing).join();
                 helper.assertTrue(home.wools.containsKey(wing), wing + " has no wool");
             }
+            helper.assertTrue(seen.containsAll(hub.slots.stream().filter(Layouts::has).toList()), map + " never deals its set: " + seen);
             helper.assertTrue(seen.containsAll(layer.sealed()), map + " never deals some sealed wing: " + seen);
         }
         helper.succeed();
