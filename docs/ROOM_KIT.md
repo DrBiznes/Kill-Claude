@@ -7,6 +7,7 @@ There is no wall generator and no level editor. An agent sculpts every space in 
 
 > The older plan, where rooms were baked to `.nbt`, is in [archive/ROOM_KIT_v0.2.md](archive/ROOM_KIT_v0.2.md). Its code (`rooms/bake`, `def`, `kit`,
 > `shell`, and `content/dev`) still runs the dev test rooms and `roomBake`. **Never build a level with it.** The one class levels borrow is `kit/Mix`.
+> Comments in that code cite sections that are gone from here (§4b, §4d, §7a, §7b, §11, §12): they mean the archived version.
 
 ## 1. How a level lives
 

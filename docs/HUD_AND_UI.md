@@ -60,7 +60,7 @@ How it should look and what exists. Code notes for the first version: [m1/hud.md
 | Hearts, food, armour, air | Vanilla | Vanilla | Vanilla |
 | Ammo | Iron's Arms `ammo_hud` | Its default. With more heart rows it may collide, so check at 3 rows | Iron's Arms |
 | Tokens | Currency | Left of the hotbar, where the offhand slot sits for right-handed players | Token item icon + count, drawn like a stack count. **Built 2026-12-25** (`items/client/ItemHud`), hidden outside combat zones |
-| Hookshot aim | Whether the hook would catch, and what | On the target itself, only while holding the Hookshot | [m2b/items.md](m2b/items.md) |
+| Hookshot aim | Whether the hook would catch, and what | On the target itself, only while holding the Hookshot | Brackets: teal takes you there, orange with arrows brings it to you. Small teal dots mark other anchors in reach; a grey mark with a distance is too far ([m2b/items.md](m2b/items.md)) |
 | Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s | Toast-style panel (the advancement toast frame) |
 | Engagement / Patience (not built) | How far difficulty has risen (GAME_DESIGN §3) | Under the boss bar | Vanilla boss-bar sprite style, thin |
 | Party frames | Teammates' head, hearts, downed/ghost state | Top-left (co-op only) | Player head + mini heart row |

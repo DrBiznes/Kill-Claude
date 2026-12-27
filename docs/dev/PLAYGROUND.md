@@ -41,7 +41,7 @@ player, purple physics, orange platforms, pink items.
 
 | Console | Buttons |
 |---|---|
-| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **Again** (same map and seed). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../FIRST_PLAYABLE.md](../FIRST_PLAYABLE.md) §8 |
+| **Play a run** (right beside the spawn, on your right; white) | **Start** (whichever map you didn't play last), **The Plateau**, **The Campus** (a new seed each), **Again** (same map and seed). The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What the first version set out to test: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **Enemies** (ahead, left) | Token, Tokens x5, Cursor, Spinner, Wave 1–4, Clear |
 | **Start set** (ahead, right) | Blade, Revolver, Spark Wand, Chakram: the four starting sets, each with a Scroll of Interrupt (each replaces your inventory) |
 | **Loot** (ahead, right, after Start set) | Gun rack (the 30 Iron's Arms builds + ammo), Plain guns (Iron's Arms' 7), Spells (every wand, book and scroll), Throwables (Chakram, Hard Reset, Rate Limiter), Refill (spellbook charges + ammo; the old Ammo button), Summoner (Wolf Whistle + Tagging Whip). These add to your inventory ([../m1b/arsenal.md](../m1b/arsenal.md)) |
@@ -54,7 +54,7 @@ player, purple physics, orange platforms, pink items.
 | **Locator** (behind the spawn, right; light blue) | Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear |
 | **Rooms** (behind the spawn, far right; lime) | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
-**The rooms** (M2a, [../ROOM_KIT.md](../ROOM_KIT.md)). A Rooms button stamps a baked room north of
+**The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A Rooms button stamps a baked room north of
 the moves course, replacing the last one, and puts you two blocks inside its `in` door.
 - The **specimen room** is a catalogue of the layer kit, not a room to play. North wall, left to
   right: alcove, window, light, observation window, planter. South wall: every prop. It has a

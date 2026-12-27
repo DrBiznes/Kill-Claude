@@ -71,7 +71,7 @@ The same in every world, so players learn to recognise it. It has two strengths.
 |---|---|---|
 | Feels like | A joke about AI slop | A threat |
 | Shapes | Stairs into a wall, a door on the second floor, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
-| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Blackstone and sculk (ROOM_KIT §8) |
+| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Blackstone and sculk (ROOMS §8) |
 | Light | A cold white lamp where a warm one belongs | Most lights out |
 | Words | Work orders. Almost-words: *"WELCOM TO TO"* | Smug edits in another hand |
 

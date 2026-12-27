@@ -215,7 +215,7 @@ gamble it.
 
 - Offer the gun you're holding plus Tokens. The shrine takes it, cycles through guns for about
   3 seconds where everyone can see, and hands back a random one.
-- The result is the same tier or one higher, weighted by layer. The Pacer rolls it (AI doc §2).
+- The result is the same tier or one higher, weighted by layer. The Pacer rolls it (AI_DIRECTOR §2).
 - The price rises with each use in that layer, per player, and resets on the next layer.
 - Starter weapons can't be offered.
 - Guns only for now. Melee weapons and spell items may join later.
@@ -255,6 +255,10 @@ Melee and thrown weapons are found in runs like guns. They never use ammo.
 - Rarer variants: *Moderation Layer* (wider arc), *Refusal* (parries also stagger), all Rare+.
 - The Gauntlets keep their own melee parry. The Mirror Plate tool still handles beam routing and
   puzzle reflection.
+
+### 2.3a Bows
+
+There are none (**Decided**, james, 2026-11-30): Blade, Chakram, guns and summoner cover the roster.
 
 ### 2.3b The summoner line and companions (decided 2026-11-30, first pieces built)
 
@@ -379,8 +383,8 @@ room (all colours) and pushes nearby enemies back. It deals no damage.
 
 ### 2.7 Tools (found in branches, shared by the party)
 
-Tools are **items** (decided 2026-11-16). A tool is found in the first room of its wing (decided
-2026-11-30, ROOMS §2). When the party opens that chest, every player gets their own copy.
+Tools are **items** (decided 2026-11-16). A tool is found in the first room of its branch
+(ROOMS §2b). When the party opens that chest, every player gets their own copy.
 Because a party picks two or three branches per layer, which tools a run has is a choice. **A tool is kept for the rest of the run**:
 it opens shortcuts and secrets elsewhere, but no branch may need a tool the party might not have. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
 Tool items can't be dropped or traded and are restored if lost, so a tool-gated room can never
@@ -388,7 +392,7 @@ soft-lock.
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
-| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3) | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. Holding it also catches the next target you sweep over, and letting go at speed throws you on. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3) | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
@@ -405,7 +409,7 @@ soft-lock.
 - **No blocks as cover.** Build surfaces exist only in Construction rooms, never in combat rooms or
   Guardian arenas, so stored blocks can't be placed during a fight.
 
-A wing that needs a tool the party doesn't own is never offered (ROOMS §3).
+A branch never needs a tool it doesn't give itself (ROOMS §3).
 
 ### 2.7a Tool Use and physics objects (decided 2026-11-20)
 
@@ -677,7 +681,7 @@ The party starts the fight at the monument, once two wools are in (GAME_DESIGN �
 
 ## 5. The boss fight: Claude, then Mecha Grok (story decided 2026-11-30)
 
-Story: GAME_DESIGN §2.6–2.8. Parody rules: GAME_DESIGN §2.9. The arena is the hall of the boss layer.
+Story: STORY §2. Parody rules: GAME_DESIGN §2.9. The arena is the boss layer's main area.
 
 - **Phase 1 — "I'm happy to help."**
   - The Claude avatar: a tall blocky figure with a floating monitor for a head showing a simple
@@ -696,7 +700,7 @@ Story: GAME_DESIGN §2.6–2.8. Parody rules: GAME_DESIGN §2.9. The arena is th
   - The armour is stripped and a small, fast core comes out. This is the speed the mech lacked.
   - **Context Window:** the arena shrinks as outer tiles are "forgotten".
   - **The real Claude is back, on your side.** He returns the stolen items, calls out telegraphs
-    in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI doc §2).
+    in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI_DIRECTOR §2).
 - **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — as when he starts every run (GAME_DESIGN §2.1). Any
   player typing yes lands the final blow.
 
