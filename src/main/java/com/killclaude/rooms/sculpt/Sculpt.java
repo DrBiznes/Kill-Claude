@@ -1,5 +1,6 @@
 package com.killclaude.rooms.sculpt;
 
+import com.killclaude.rooms.building.JoinsNeighbours;
 import com.killclaude.rooms.kit.Mix;
 import java.util.function.IntBinaryOperator;
 import net.minecraft.core.BlockPos;
@@ -298,7 +299,7 @@ public class Sculpt {
     // ---- Finishing --------------------------------------------------------------------------
 
     /**
-     * Joins panes, bars and fences to their neighbours, and stops whatever would grow or change by itself: a level
+     * Joins panes, bars, fences and our own panels to their neighbours, and stops whatever would grow or change by itself: a level
      * must still be what was authored after an hour of play. Run once, after everything is built.
      */
     public void connect() {
@@ -319,7 +320,7 @@ public class Sculpt {
         java.util.List<long[]> cells = new java.util.ArrayList<>();
         v.forEachSection((key, states) -> {
             for (int i = 0; i < 4096; i++) {
-                if (states[i] != null && states[i].getBlock() instanceof CrossCollisionBlock) {
+                if (states[i] != null && (states[i].getBlock() instanceof CrossCollisionBlock || states[i].getBlock() instanceof JoinsNeighbours)) {
                     cells.add(new long[] {(net.minecraft.core.SectionPos.x(key) << 4) + (i & 15), (net.minecraft.core.SectionPos.y(key) << 4) + (i >> 8),
                             (net.minecraft.core.SectionPos.z(key) << 4) + (i >> 4 & 15)});
                 }
@@ -328,6 +329,10 @@ public class Sculpt {
         for (long[] cell : cells) {
             int x = (int) cell[0], y = (int) cell[1], z = (int) cell[2];
             BlockState state = v.get(x, y, z);
+            if (state.getBlock() instanceof JoinsNeighbours block) {
+                v.set(x, y, z, block.joined(state, dir -> v.at(x + dir.getStepX(), y + dir.getStepY(), z + dir.getStepZ())));
+                continue;
+            }
             for (Direction dir : Direction.Plane.HORIZONTAL) {
                 BlockState next = v.at(x + dir.getStepX(), y, z + dir.getStepZ());
                 boolean sturdy = !Block.isExceptionForConnection(next)
