@@ -114,7 +114,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     /** Feet this high and off the ground: a single jump doesn't get there. */
     private static final double AIRBORNE = 1.5;
     /** What was fired or thrown up there still counts when it lands this much later. */
-    private static final int AIRBORNE_GRACE = 15;
+    private static final int AIRBORNE_GRACE = 12;
     /** To each side of straight behind it: from there the coupling can be seen, so from there it can be hit. */
     private static final float COUPLING_ARC = 80;
     private static final int SIGHT_TICKS = 90, SPIN_TICKS = 170, SPOUT_TICKS = 160;
