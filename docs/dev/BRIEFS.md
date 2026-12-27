@@ -33,13 +33,15 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **25** | Rework the greenhouse and its boss | Running |
 | **26** | Turn movement unlocks into items | Running |
 | **27** | Build harder Hookshot branches | Running. The bug with moving platforms first |
-| 7 | A new thread | 0 is done |
+| 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The yacht's numbers are there (14); james should ride it before the dunes are shaped around it |
-| 13 | A new thread | A place is free |
-| 16 | A new thread | 0, part 5; 7 has changed the biome |
+| **13** | A new thread | **Now.** Sound Physics first, then the track lists, then the jukebox (spot and model are ready) |
+| 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs can go on now that 15 is in. Before H5, H7 and the jukebox |
-| H2b, H2c, H5, H6, H7 | New threads | See BIG_ROUND §2a |
+| **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
+| **H2c**, **H7**, **H2b** | New threads | **Now,** in this order of use: the old Claudes wait for H2c's houses. H7 has models, plots and the profile. H2b builds the workshop's room, H3 its dials |
+| **H5** | A new thread | **Now,** the page for james only. Code after their yes |
+| H6 | A new thread | H2b, H2c, H3 and H7 are done |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
