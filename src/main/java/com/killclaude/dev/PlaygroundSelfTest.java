@@ -129,6 +129,7 @@ public final class PlaygroundSelfTest {
             Map.entry("music", MusicScript::music),
             // Who lives in the Old Town, the stall, the bridge, the mine and on the jetty.
             Map.entry("old_town", HubPeopleScript::oldTown),
+            Map.entry("indoors", HubPeopleScript::indoors),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
             // The hub's workbench: every dial a step and back, by hand.
