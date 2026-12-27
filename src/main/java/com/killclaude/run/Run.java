@@ -273,7 +273,8 @@ public final class Run {
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
         LiveSite site = sites.getOrDefault(wing, hub);
-        Site.Arrival at = site.site.arrivals.get("boss");
+        // The buildings share the hub, so each has a spot of its own there.
+        Site.Arrival at = site.site.arrivals.get(site == hub ? "boss_" + wing : "boss");
         if (at == null) return;
         wingsEntered = true;
         for (ServerPlayer player : party()) {

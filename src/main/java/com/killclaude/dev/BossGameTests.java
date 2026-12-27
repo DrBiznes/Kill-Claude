@@ -6,11 +6,16 @@ import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
+import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.items.tool.HookEntity;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -231,6 +236,262 @@ public final class BossGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(foot));
             helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** A crate on a lit plate brings it down; from round 2 one is not enough, and a hit saves a crate from its claw. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void dockhandCantLeaveACrateAlone(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 142, -10));
+        DockhandEntity boss = EnemyEntities.DOCKHAND.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        List<Vec3> plates = List.of(middle.add(0, 0, -7), middle.add(7, 0, 0), middle.add(0, 0, 7), middle.add(-7, 0, 0));
+        Map<String, Vec3> crates = new HashMap<>();
+        boss.setArena(new DockhandEntity.Arena() {
+            @Override
+            public Vec3 middle() {
+                return middle;
+            }
+
+            @Override
+            public double railY() {
+                return middle.y + 19;
+            }
+
+            @Override
+            public double railReach() {
+                return 8;
+            }
+
+            @Override
+            public double floorReach() {
+                return 15;
+            }
+
+            @Override
+            public List<Vec3> plates() {
+                return plates;
+            }
+
+            @Override
+            public void setPlate(int plate, DockhandEntity.Plate look) {}
+
+            @Override
+            public Map<String, Vec3> crates() {
+                return Map.copyOf(crates);
+            }
+
+            @Override
+            public String spare() {
+                return List.of("a", "b", "c").stream().filter(id -> !crates.containsKey(id)).findFirst().orElse(null);
+            }
+
+            @Override
+            public void take(String crate) {
+                crates.remove(crate);
+            }
+
+            @Override
+            public boolean put(String crate, Vec3 at) {
+                crates.put(crate, at);
+                return true;
+            }
+
+            @Override
+            public void push(String crate, Vec3 velocity) {
+                crates.computeIfPresent(crate, (id, at) -> at.add(velocity.scale(0.05)));
+            }
+
+            @Override
+            public void press() {}
+        });
+        boss.moveTo(middle.x, middle.y + 6, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        int[] saved = {0}, alone = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            // Its swings would knock it off the test's small floor.
+            s.player.teleportTo(middle.x + 3, middle.y, middle.z - 3);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed()) return;
+            if (boss.isDown()) {
+                seen[boss.round()] = true;
+                s.hit(boss, 1000);
+                return;
+            }
+            if (boss.isSnatching()) {
+                s.hit(boss, 1);
+                s.check(boss.getEnemyState() == EnemyState.RECOVER, "it held on to the crate through a hit");
+                saved[0]++;
+                return;
+            }
+            if (state != EnemyState.MOVE && state != EnemyState.RECOVER || helper.getTick() % 40 != 0) return;
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (boss.round() == 3 && saved[0] == 0) {
+                crates.putIfAbsent("a", middle.add(10, 0.5, 10));
+                return;
+            }
+            // One plate at a time, with whatever crate is at hand.
+            List<Vec3> lit = boss.litPlates();
+            if (lit.isEmpty()) return;
+            if (boss.round() == 2 && lit.size() == 1) alone[0]++;
+            String free = crates.entrySet().stream().filter(c -> plates.stream().noneMatch(p -> p.distanceTo(c.getValue()) < 2)).map(Map.Entry::getKey).findFirst().orElse(null);
+            if (free != null) crates.put(free, lit.getFirst().add(0, 0.5, 0));
+        });
+        helper.runAtTickTime(2390, () -> KillClaude.LOGGER.error("[bosses] stuck in round {}, {} {}, crates {}, lit {}, saved {}, alone {}, player {}", boss.round(), boss.getEnemyState(), boss.attackShown(), crates,
+                boss.litPlates(), saved[0], alone[0], s.player.position()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", crates " + crates);
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            helper.assertTrue(alone[0] > 0, "one crate was enough in round 2");
+            helper.assertTrue(saved[0] > 0, "it never reached for a crate");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** Only a long enough fall onto the pad rings the bell, and each round asks for a longer one. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void highStrikerRingsForTheBrave(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 158, -10));
+        HighStrikerEntity boss = EnemyEntities.HIGH_STRIKER.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        double[] up = {4, 6, 8};
+        boss.setArena(new HighStrikerEntity.Arena() {
+            @Override
+            public Vec3 middle() {
+                return middle;
+            }
+
+            @Override
+            public double reach() {
+                return 4;
+            }
+
+            @Override
+            public List<Vec3> stands() {
+                return java.util.Arrays.stream(up).mapToObj(y -> middle.add(0, y, 0)).toList();
+            }
+
+            @Override
+            public void light(int stand) {}
+        });
+        boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        double[] at = {0, 0};
+        int[] tried = {0, 0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.YANKED || state == EnemyState.BREAKING || state == EnemyState.SPAWNING) {
+                at[0] = 0;
+                at[1] = 0;
+                return;
+            }
+            if (boss.isDown()) {
+                seen[boss.round()] = true;
+                s.hit(boss, 1000);
+                return;
+            }
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            // First from the stand below the one it asks for, then from the right one: a fall of half a block a tick.
+            int round = boss.round();
+            boolean low = tried[0] < round;
+            if (at[0] <= 0) {
+                if (at[1] != 0) s.check(at[1] < 0, "a fall that was high enough did not ring in round " + round);
+                at[0] = low ? up[round - 1] - 2 : up[round - 1];
+                at[1] = low ? -1 : 1;
+            } else {
+                at[0] -= 0.5;
+                if (at[0] <= 0 && low) tried[0] = round;
+            }
+            Vec3 pad = boss.pad();
+            s.player.setOnGround(at[0] <= 0);
+            s.player.teleportTo(pad.x, pad.y + Math.max(0, at[0]), pad.z);
+            tried[1] = low ? 1 : 0;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(seen[1] && seen[2] && seen[3] && tried[0] == 3, "it skipped a round, or rang for a fall that was too short");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** One valve is enough only once, a hit from the floor never is, and roots cost a click. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void gardenerIsSwampedFromTheWater(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 174, -10));
+        GardenerEntity boss = EnemyEntities.GARDENER.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boss.setArena(new GardenerEntity.Arena() {
+            @Override
+            public Vec3 middle() {
+                return middle;
+            }
+
+            @Override
+            public int valves() {
+                return 3;
+            }
+
+            @Override
+            public void showValve(int valve, GardenerEntity.Valve look) {}
+
+            @Override
+            public void water(int layer, boolean in) {}
+        });
+        boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        int[] turns = {0}, needed = new int[4], pulled = {0}, busy = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            s.player.teleportTo(middle.x + 3, middle.y + (state == EnemyState.OPEN && busy[0] > 5 ? 3 : 0), middle.z);
+            if (boss.isFreed() || state == EnemyState.BREAKING || state == EnemyState.SPAWNING) return;
+            int round = boss.round();
+            if (boss.isDown()) {
+                seen[round] = true;
+                needed[round] = turns[0];
+                busy[0] = 0;
+                s.hit(boss, 1000);
+                turns[0] = 0;
+                return;
+            }
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (state == EnemyState.OPEN) {
+                s.check(boss.waterNow() >= GardenerEntity.FULL - 1, "it drinks from a bowl that isn't full");
+                s.check(busy[0]++ > 5 || !boss.isDown(), "a hit from the floor swamped it");
+                return;
+            }
+            if (helper.getTick() % 30 != 0 || boss.waterNow() == GardenerEntity.FULL) return;
+            for (int i = 0; i < 3; i++) {
+                GardenerEntity.Valve was = boss.valve(i);
+                if (was == GardenerEntity.Valve.RESTING || !boss.turn(i)) continue;
+                if (was == GardenerEntity.Valve.ROOTED) pulled[0]++;
+                else turns[0]++;
+                break;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", water " + boss.waterNow());
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            helper.assertTrue(needed[1] == 1 && needed[2] >= 2 && needed[3] >= 2, "turns needed: " + java.util.Arrays.toString(needed));
+            helper.assertTrue(pulled[0] > 0, "its roots never held a valve");
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });
