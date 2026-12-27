@@ -69,9 +69,9 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 | Levers | View bobbing, subtitles, fullscreen | The same |
 
 - A right click turns a dial one step up, a sneaking one a step down. At its end it stops with a dull knock. A lever goes over with every click. The sign over each says what it sets, to what, and while you aim at it, how.
-- These are Minecraft's own options, so its menu shows the same values. The server knows only that the blocks stand there, so two players at one bench each see their own.
-- **It stands on a playground plot,** board WORKBENCH, because the workshop has no building yet (H2b). `Bench.build` puts the whole bench down in one call, nine blocks long, for whoever builds the workshop.
-- **The temperature isn't on the bench yet.** `run/Temperature` keeps it, and Claude asks the host for it at the gate. The dial calls the same `Temperature.choose` on the server, so the two can't differ.
+- These are Minecraft's own options, so its menu shows the same values. Of the small ones the server knows only that they stand there, so two players at one bench each see their own.
+- **It stands on a playground plot,** board WORKBENCH, because the workshop has no building yet (H2b). `Bench.build` puts the whole bench down in one call, eleven blocks long, for whoever builds the workshop.
+- **The temperature belongs to the world,** so the server turns it (`Temperature.choose`, the same as the party screen and the question at the gate) and every player sees the same big dial. A guest's click only says that the host picks. It stands in the middle, two blocks high with a gap on either side.
 
 ## 6. In code
 
@@ -96,4 +96,3 @@ Package `world/hub/people`, with its own `client` part.
 ## 7. Still to come
 
 1. The workbench in the workshop, when that has a house, with its tinkerer.
-2. The temperature as the bench's biggest dial.
