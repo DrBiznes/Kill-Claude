@@ -228,6 +228,8 @@ does is in GAME_DESIGN §2.1.
   menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
   when you change dimension; two mixins hold it back for our songs only.) Coming
   back from a game starts it over.
+- **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again
+  instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
