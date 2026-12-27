@@ -32,7 +32,7 @@ public final class SandWorks {
                     new Room("press_line", SandWorks::pressLine), new Room("hopper", SandWorks::hopper), new Room("wash_trench", SandWorks::washTrench)),
             List.of(new Room("back_store", SandWorks::backStore), new Room("run_up", SandWorks::runUp)),
             new Room("tool_shed", SandWorks::toolShed),
-            List.of(new Room("unloading_bay", UnloadingBay::build)),
+            List.of(new Room("unloading_bay", UnloadingBay::build), new Room("sand_pit", SandPit::build)),
             List.of(new Strength(7, 2), new Strength(12, 2), new Strength(17, 3)),
             "A toy quarry of moving belts. They carry players and enemies alike, into chutes and under presses, and hitting a switch turns a room's belts round.");
 

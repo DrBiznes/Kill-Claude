@@ -1201,3 +1201,114 @@ Hitbox 3.4 × 5.0. It must read as a king from 40 blocks: the crown is the wides
 | `freed`, `happy` | 5.0 s once, 4.0 s loop | Opens the window, the Keeper is on the floor at 5.0 s; takes off its crown and holds it out |
 
 When it is in, the names in `CastleKingEntity.Attack` and `attackNames` change, and `standIn` goes.
+
+## 32. The Core Dumper
+
+A boss of a themed set, [The Sand Works](sets/SAND_WORKS.md) (`CoreDumperEntity`, its room `UnloadingBay`). **Built, not played.** A wind-up toy truck that carries sand to a castle that is long finished.
+
+**Only a press opens it.** It drives to where you stood and parks there to wind itself up. Two long belts have a press at their far end. Stand on one, step aside, and turn the belts with the target once it has parked: they take it under the press.
+Its horn turns the belts away from the presses before every drive, so they have to be turned each time.
+
+| Round | What changes |
+|---|---|
+| 1 | The belt holds it until it arrives |
+| 2 | It leaves when it is wound up. Every other time it tips out sand first |
+| 3 | It drives twice before it parks |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Drive, 7 | 1 s, a lane on the floor, its horn | Out of the lane |
+| Sand, 5 a heap | 1 s, then circles for 1.3 s | Leave the circle |
+
+## 33. Model brief: the Core Dumper
+
+GeckoLib Animated Model, object id `core_dumper`, the rest as in §19. Until then it wears the Hall Monitor's model.
+
+**Look.**
+- *The helper:* a tin toy dump truck on four fat wheels, faded yellow and terracotta, longer than it is wide. The windscreen is its face: two sleepy round eyes, the grille a smile. A load of sand in the tipper. **A brass wind-up key on its left side, as big as a dinner plate:** everybody has to see from
+  across the room whether it is winding.
+- *The renovation:* gray plates over the bonnet, a gray lid on the tipper, a gray bumper with the cold lamp.
+
+Hitbox 2.8 × 3.0. It may be 3.5 blocks long.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; chassis, cab, face |
+| `tipper` | `body` | tips backward, pivot at its rear edge. The sand is in it |
+| `key` | `body` | the wind-up key, turns on its own axis |
+| `wheel_1` to `wheel_4` | `root` | the wheels |
+| `box_1` | `body` | bonnet plates. Gone after round 1 |
+| `box_2` | `tipper` | the lid. Gone after round 2 |
+| `box_3` | `body` | the bumper with the lamp. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Rattles on the spot, key turning slowly; trundles |
+| `spawn` | 2.0 s, once | Rolls in backward, brakes, bounces |
+| `telegraph_drive`, `attack_drive` | 1.0 s hold, 0.4 s loop | Rears back, honks; wheels spinning, nose down |
+| `telegraph_dump`, `attack_dump` | 1.0 s hold, 0.7 s once | The tipper goes up; sand flies at 0.1 s |
+| `parked` | 1.0 s, loop | Eyes shut, the key winds round once a second in clicks |
+| `stunned` | 2.0 s, loop | Pressed flat to half its height, wheels splayed |
+| `break`, `hurt`, `death` | as §19 | |
+| `freed`, `happy` | 3.0 s once, 4.0 s loop | Pops back into shape, the key falls still, it sighs; rocks on its wheels |
+
+When it is in, `CoreDumperEntity` plays `parked` while it stands (`RECOVER`), the names in `Attack` and `attackNames` change, and `standIn` goes.
+
+## 34. The Bit Bucket
+
+The second boss of [The Sand Works](sets/SAND_WORKS.md) (`BitBucketEntity`, its room `SandPit`). **Built, not played.** A sand pail as big as a shed, stuck in the middle of its room. You throw things in and never see them again.
+
+**It swallows whatever the belts bring, and only a toy brick jams it.** Four belts lead to it. A load hangs over one of them for 1.7 s, then drops: in turns a red brick and yellow sand, each with an outline in its color. Its horn turns the belts the way it likes: toward it for sand, away from it for a brick.
+So every load has to be answered with the target. Sand that arrives washes a brick down, and it belches. A brick that was missed comes again after the next sand.
+
+| Round | How it opens | What changes |
+|---|---|---|
+| 1 | One brick | |
+| 2 | Two bricks, with no sand in between | Attacks faster, one more heap |
+| 3 | The same | Its horn sounds a second time once a load has dropped, and turns the belts back |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Spin, 7 | 0.9 s, a circle 6.5 round it. Only when somebody is that close | Step out |
+| Sand, 5 a heap | 1 s, then circles for 1.3 s | Leave the circle |
+| Belch, 6 | 1.2 s, a circle 9 round it. Only after it has had sand | Step out, or keep the sand away |
+| Bite, 5 | A belt that runs toward it | Get off the belt |
+
+It never moves, which is meant to feel unlike the Core Dumper: there you place the boss, here you sort what comes to it.
+**The director sees** the rounds and who was hit by what. **A party:** one watches the loads, one stands by a target. Alone a target is never more than a few steps away.
+
+## 35. Model brief: the Bit Bucket
+
+GeckoLib Animated Model, object id `bit_bucket`, the rest as in §19. Until then it wears the Party Popper's model.
+
+**Look.**
+- *The helper:* a child's sand pail, upright and open at the top, wider there, faded terracotta outside and sand-coloured inside, battlements pressed into its foot. Round eyes below the rim, and **the rim itself is the mouth:** the front of it folds down like a lip when it eats. The handle lies behind it like a
+  ponytail, a small spade stuck in the sand at its side. It has no legs: it stands in a heap of its own sand.
+- *The renovation:* a gray steel hoop round its middle, a gray funnel on its rim that makes it swallow faster, and the cold lamp on the hoop.
+
+Hitbox 3.4 × 3.6.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | the heap of sand; the pail and its face |
+| `lip` | `body` | the front of the rim, folds down |
+| `handle` | `body` | swings round over the top |
+| `spade` | `body` | the spade at its side |
+| `brick_1`, `brick_2` | `body` | red bricks stuck in its mouth. Code shows as many as it has |
+| `box_1` | `body` | the lower hoop. Gone after round 1 |
+| `box_2` | `body` | the funnel. Gone after round 2 |
+| `box_3` | `body` | the upper hoop with the lamp. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle` | 2.0 s, loop | Looks round, smacks its lips |
+| `spawn` | 2.0 s, once | Pushes up out of the sand |
+| `telegraph_spin`, `attack_spin` | 0.9 s hold, 0.6 s once | Winds itself back, spade out; once round, contact at 0.1 s |
+| `telegraph_throw`, `attack_throw` | 1.0 s hold, 0.6 s once | Sucks in sand, cheeks full; spits it up at 0.1 s |
+| `telegraph_belch`, `attack_belch` | 1.2 s hold, 0.7 s once | Swells; belches in a ring at 0.1 s |
+| `eat` | 0.5 s, once | Snaps at what the belt brings |
+| `stunned` | 2.0 s, loop | Tipped forward, bricks sticking out, tongue hanging |
+| `break`, `hurt`, `death` | as §19 | |
+| `freed`, `happy` | 3.0 s once, 4.0 s loop | Tips over gently and pours it all out: bricks, sand, a lost shoe; rocks, handle swinging |
+
+When it is in, the names in `BitBucketEntity.Attack` and `attackNames` change, and `standIn` goes.

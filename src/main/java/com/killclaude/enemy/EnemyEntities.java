@@ -2,6 +2,7 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.boss.BitBucketEntity;
 import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.CoreDumperEntity;
@@ -209,6 +210,10 @@ public final class EnemyEntities {
     /** On the Hall Monitor's model until it has its own. */
     public static final Enemy<CoreDumperEntity> CORE_DUMPER = Enemy.boss("core_dumper", CoreDumperEntity::new, CoreDumperEntity.HP_PER_ROUND)
             .size(2.8f, 3.0f, 2.4f).shadow(1.4f).standIn("hall_monitor").add();
+
+    /** On the Party Popper's model until it has its own. */
+    public static final Enemy<BitBucketEntity> BIT_BUCKET = Enemy.boss("bit_bucket", BitBucketEntity::new, BitBucketEntity.HP_PER_ROUND)
+            .size(3.4f, 3.6f, 3.0f).shadow(1.7f).standIn("party_popper").add();
 
     // The Sandbox's. Both on other bosses' models until they have their own.
     public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)
