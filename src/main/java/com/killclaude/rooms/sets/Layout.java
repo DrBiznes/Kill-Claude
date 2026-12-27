@@ -96,10 +96,10 @@ public final class Layout {
         Piece end = placed.getLast();
         posts.add(new Post(placed.getFirst().at(new BlockPos(-5, 1, -5)), placed.getFirst().at(new BlockPos(-4, 1, -7)), placed.getFirst().turn.at(Direction.SOUTH)));
         posts.add(new Post(end.at(new BlockPos(-4, 1, -8)), end.at(new BlockPos(4, 1, -8)), end.turn.at(Direction.SOUTH)));
-        site.onSetup = live -> {
+        site.onSetup.add(live -> {
             KegRack.start(live, this);
             SetPlay.signs(live, this);
-        };
+        });
     }
 
     private int tries;
