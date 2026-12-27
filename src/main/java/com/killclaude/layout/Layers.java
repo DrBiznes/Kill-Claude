@@ -1,6 +1,7 @@
 package com.killclaude.layout;
 
 import com.killclaude.rooms.content.onboarding.Onboarding;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
@@ -8,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Layers {
     private Layers() {}
 
-    public static final List<Layer> ALL = List.of(Onboarding.LAYER);
+    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER);
 
     /** Where a run goes, in this order. A layer that isn't ready to be played is only in {@link #ALL}, and the playground starts it. */
     public static final List<String> ROUTE = List.of(Onboarding.LAYER.id());

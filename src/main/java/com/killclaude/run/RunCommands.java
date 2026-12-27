@@ -1,6 +1,5 @@
 package com.killclaude.run;
 
-import com.google.common.collect.Iterables;
 import com.killclaude.combat.Move;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
@@ -53,8 +52,8 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> temperatures = Commands.literal("temperature");
         for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.hidden())) {
-            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, Wings.hidden().contains(wing) ? "terraces" : mapWith(wing), null, wing.id())));
+        for (Wings.Wing wing : Wings.all()) {
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, wing.id())));
         }
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
         for (Wings.Wing wing : Wings.all()) {
@@ -70,8 +69,8 @@ final class RunCommands {
                 .then(sets)
                 .then(temperatures)
                 .then(bosses)
-                // While there is only one layer, twice the same: how a run goes on is worth trying before the second is there.
-                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, List.of(Layers.ROUTE.getFirst(), Layers.ROUTE.getLast()), new Random().nextInt(1_000_000))))
+                // The second one is not in the route yet, so only the playground leads there.
+                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, Layers.ALL.stream().map(Layer::id).toList(), new Random().nextInt(1_000_000))))
                 .then(Commands.literal("again").executes(RunCommands::again))
                 .then(branches)
                 .then(Commands.literal("moves").executes(ctx -> {

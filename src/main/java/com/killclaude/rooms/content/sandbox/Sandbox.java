@@ -65,6 +65,7 @@ public final class Sandbox {
             plot("door_east", Kind.BRANCH, 114, CANYON, 20, 9, Direction.WEST, 103, 27, 20),
             plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
             plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
+            plot("big_chest", Kind.LANDMARK, 10, BEACH + 4, -62, 4, Direction.WEST, 5, 65, -62),
             plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
 
     /** Where a visit can start: at the way in, on the canyon's floor, before the castle's gate, in the dunes. */
@@ -93,7 +94,12 @@ public final class Sandbox {
         runners(s, land);
         Massing.frame(s);
         if (bare) site.plots.addAll(PLOTS);
-        else Massing.build(s, land);
+        else {
+            Massing.build(s, land);
+            Doors.build(site);
+            Court.build(site);
+            Finds.services(site);
+        }
         handprint(s, land);
         Finds.build(site, land);
         plants(s, land);
@@ -281,6 +287,11 @@ public final class Sandbox {
         site.camera("hand", -34, 82, 126, -34, 60, 102);
         site.camera("lid", 4, 68, 114, 11, 60, 106);
         site.camera("moat", 30, 78, 62, 14, 68, 36);
+        site.camera("hall", 0, 80, 14, 0, 77, -4);
+        site.camera("bells", 6, 78, 34, 0, 77, 18);
+        site.camera("door", -76, 66, 100, -96, 67, 104);
+        site.camera("door_canyon", 94, 30, 30, 114, 34, 20);
+        site.camera("chest", -4, 69, -50, 10, 66, -62);
         site.camera("dunes", 60, 96, -40, -40, 58, -112);
         site.camera("rut", -66, 82, -92, 30, 64, -112);
         site.camera("arena", 26, 122, 62, 0, 72, -4);

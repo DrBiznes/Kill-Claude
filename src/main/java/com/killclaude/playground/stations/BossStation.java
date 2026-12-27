@@ -5,6 +5,7 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,6 +23,8 @@ public final class BossStation extends BasicStation {
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
         for (Wings.Wing wing : Wings.all()) {
+            // They have a board of their own (rooms/hook/HookStation).
+            if (SandboxLayer.HOOKS.contains(wing)) continue;
             out.add(StationButton.command(wing.boss().getPath(), words(wing.boss().getPath()), words(wing.id()), "killclaude run boss " + wing.id()));
         }
         // Its flowers teach the fight, so it is worth playing from the start.
