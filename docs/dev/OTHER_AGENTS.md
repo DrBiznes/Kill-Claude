@@ -8,7 +8,7 @@ For Gemini in Antigravity first, and for anyone after it. You can't see the chat
 
 There are two kinds of job. Your prompt says which one is yours:
 
-- **A world.** Its brief is `docs/layers/<world>/README.md`: the look, the branches, the enemies you get, the order of work.
+- **A world.** Its brief is `docs/layers/<world>/README.md`: the look, the branches, the enemies you get, the order of work. How a world gets into the game, and what to do when Claude doesn't answer: [NEW_WORLD.md](../layers/NEW_WORLD.md).
 - **A combat branch or a room set,** without a world. Its brief is one row in [BRANCH_JOBS.md](../layers/BRANCH_JOBS.md). For some, that row points into a world's brief, where the branch's design stands: read that part, and leave the rest of the world alone. It is finished when it can be played from the playground; its place in a run comes after james likes it. Also read [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §3c, and for a set [FIREWORK_SHED.md](../sets/FIREWORK_SHED.md) as the example. The generator in `rooms/sets` is shared code: use it, don't change it.
 
 Read in this order, and no more than your step needs:
