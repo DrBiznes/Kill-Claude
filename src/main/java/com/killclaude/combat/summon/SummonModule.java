@@ -2,6 +2,7 @@ package com.killclaude.combat.summon;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.Tier;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -40,7 +40,7 @@ public final class SummonModule {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, KillClaude.MODID);
 
     public static final DeferredItem<WolfWhistleItem> WOLF_WHISTLE = ITEMS.register("wolf_whistle",
-            () -> new WolfWhistleItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            () -> new WolfWhistleItem(new Item.Properties().stacksTo(1).rarity(Tier.UNCOMMON.rarity())));
     public static final DeferredItem<WhipItem> TAGGING_WHIP = ITEMS.register("tagging_whip",
             () -> new WhipItem(new Item.Properties().stacksTo(1)));
 

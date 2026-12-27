@@ -325,10 +325,10 @@ and later rooms are built around them.
 
 | Move | Input | Effect | How you get it |
 |---|---|---|---|
-| **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with more speed. Jump again as you land to keep it | Always |
-| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors | Upgrade |
-| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Doesn't use up the air jump | Upgrade |
-| **Leap** | Jump while sprinting, on the ground | Forward lunge; damages on landing. Clears long gaps | Upgrade |
+| **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with a small push | Always |
+| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors. Jump as you land and you shoot off | Upgrade |
+| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Keeps your speed along the wall and gives the double jump back | Upgrade |
+| **Leap** | Jump while sprinting, on the ground | Forward lunge that you can steer; damages on landing. Clears long gaps | Upgrade |
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
 **Upgrades (Slam, Wall Kick, Leap).**
@@ -344,8 +344,7 @@ and later rooms are built around them.
 - Layer 4 and the boss layer assume all three.
 
 **Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
-teleport in the look direction), and the Hookshot (§2.7). They're never required on the main path
-unless the layer gave them.
+teleport in the look direction). They're never required, and no secret counts on them.
 
 Leap is **sprint + jump** (user call 2026-11-30, replacing sneak + jump, which misfired for players
 who sneak to a ledge and then jump). Once you have Leap, every sprint jump off cooldown is a Leap;
@@ -356,34 +355,43 @@ plain sprint-jumping didn't get in the way. Keep it.
 show. The playground grants them; the big chest comes with the run module. Client-predicted like
 Double Jump (`combat/weapon/client/MoveClient`); the server checks ownership and deals the landing
 damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first guesses.
-- **Wall Kick:** a wall within 0.2 blocks of your side. Kicks up and away, with a slow fall for
+- **Wall Kick:** a wall within 0.3 blocks of your side. Kicks up and away, with a slow fall for
   8 ticks. Not the same wall face twice in a row until you land, so a two-wall shaft is climbable
-  by alternating sides but one wall is not. It takes the jump press, so it never also spends the air jump.
+  by alternating sides but one wall is not. It takes the jump press, so it never also spends the air jump,
+  and it refills it. Speed along the wall is kept, up to 0.5.
 - **Slam:** a fresh sneak press, 2+ blocks above the floor. Drops at 1.6 blocks/tick. Shockwave
-  damage 10 + 2 per block fallen, radius 2 + 0.25 per block, both capped at 12 blocks of fall.
-- **Leap:** a ground jump while sprinting becomes a lunge in the look direction. **1.5 s cooldown**
+  damage 10 + 2 per block fallen, radius 2 + 0.25 per block, both capped at 12 blocks of fall. Jump within 6 ticks of
+  landing and the height becomes speed: 0.35 + 0.03 per block, at most 0.65. The shockwave comes either way.
+- **Leap:** a ground jump while sprinting becomes a lunge in the look direction. For 20 ticks it holds most of its
+  speed and bends to the keys; holding back brakes. **1.5 s cooldown**
   (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
   damage in a 2-block radius.
 - Upgrades are dropped when you leave the zone or log out; they survive a death inside it.
 
-**Double Jump carries speed (2026-12-27).** james hardly used it in playtest one: "maybe some minor tweaks to double jump to feel more fun and
-momentum speed game like a bhop". The height is as it was, so nothing new can be climbed. What changed, awaiting playtest (`combat/Momentum`, numbers in blocks a tick):
-- **A double jump turns all your speed** to where the keys point and adds up to 0.22, to at most 0.65. Turning back the way you came keeps half.
+**Double Jump, and Tail Call** (**Decided**, james, 2026-12-27: "Split it"). The bhop of playtest two was good but made the other moves pointless. So everyone keeps a double jump
+that turns your speed with a small push, and keeping speed through landings is a Rare passive, **Tail Call**. Numbers in blocks a tick (`combat/Momentum`), awaiting playtest:
+
+| | Everyone | One Tail Call | More copies |
+|---|---|---|---|
+| A double jump adds up to | 0.12 | 0.22 | 0.22 |
+| but never past | 0.5 | 0.65 | 0.675, 0.6875 and so on, never 0.7 |
+| Jump within 3 ticks of a fast landing | An ordinary jump | Keeps the landing speed, up to 0.9. Holding Space does it too | The same |
+
+- **A double jump turns all your speed** to where the keys point. Turning back the way you came keeps half. The height is 2 blocks, whatever you carry.
 - **For 20 ticks after it the speed holds up** while you hold a direction, and the keys bend the flight 5° a tick at no cost. Holding back brakes.
-- **Jump within 3 ticks of a fast landing and you keep the landing speed,** up to 0.9. Holding Space through the landing does it too. The hop alone
-  adds nothing: double jumps build the speed, hops keep it. A plain sprint jump is exactly the vanilla one.
 - **A press just before the ground waits for the ground** (2 ticks, or 4 with no double jump left), so a slightly early tap doesn't waste the double jump.
-- **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it; a landing
-  can run on into hops.
+- **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it. Running on into hops needs a Tail Call.
 - The view widens a little with speed, and the jump sounds higher the faster you go.
 
-| Measured in the game | Before | Now |
-|---|---|---|
-| Sprint, jump, double jump | about 8 blocks | 10 |
-| The same, chained | about 9 | 13.4 to 14.5 |
-| Height | 2 blocks | 2 blocks |
+| Measured with a robot, centre to centre | Blocks |
+|---|---|
+| Sprint, jump, double jump | 9 |
+| The same, chained without a Tail Call | 10.6 |
+| The same with one Tail Call: first jump, then chained | 10, then 13.4 to 14.5 |
+| Leap | 13.5 |
+| Leap and a double jump | 20 |
 
-(The "before" figures are calculated.) **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**.
+**For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**, whatever they carry, and only Leap clears it.
 
 ### 2.6 Interrupt (our "blank", a scroll)
 
@@ -396,14 +404,32 @@ room (all colours) and pushes nearby enemies back. It deals no damage.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
 - An Interrupt also resets timed puzzle hazards.
 
-### 2.7 Tools (found in branches, shared by the party)
+### 2.7 Tools (each belongs to its branch)
 
 Tools are **items** (decided 2026-11-16). A tool is found in the first room of its branch
-(ROOMS §2b). When the party opens that chest, every player gets their own copy.
-Because a party picks two or three branches per layer, which tools a run has is a choice. **A tool is kept for the rest of the run**:
-it opens shortcuts and secrets elsewhere, but no branch may need a tool the party might not have. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
+(ROOMS §2b), and every player gets their own copy. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
 Tool items can't be dropped or traded and are restored if lost, so a tool-gated room can never
 soft-lock.
+
+**A tool stays in its branch** (**Decided**, james, 2026-12-27: "all tools stay in their branches this also gives us more liberty in designing our
+tools"). You hand it back on the way out and get it again if you go back in. Nothing outside the branch may ask for it or have a spot built for it.
+What a run keeps is its moves (§2.5): those open the secrets of the main areas (ROOMS §2a).
+
+- **So a tool may be as strong or as odd as its branch likes.** It has to be fun for four rooms and a boss, and it can't break anything else. The table below
+  is a list of ideas, not a set to complete. A small one is as welcome: a snow shovel that digs the floor out from under enemies, say.
+- **Two branches may share a tool,** but each teaches it from the start. No branch may count on another one having been played.
+
+**What the change takes** (after playtest two, ROADMAP §3; in the playtest build the Hookshot is still kept for the run):
+
+| Where | What changes |
+|---|---|
+| `items/tool/ToolServer` | A tool is owned for a place, not for the run. Each player hands it back on leaving, whatever the way: the exit, a ghost brought out, the finale starting, a disconnect. Let go of the rope first. Coming back in grants it again, if its stand was used |
+| `LineOfSight.take`, `StargazerArena` | They grant for the branch. A short line on the way out says that it stays here |
+| The finale | The Line of Sight round may not need a Hookshot in your hand. Default: you run behind The Tutorial and pull its handle by hand (BOSSES has the fight) |
+| Other bosses' arenas | No hook points as a faster way up |
+| Later branches | No room that combines two branches' tools, and no filter on which tools the party has (ROOMS §3) |
+| *Second Opinion* ("Your tool is used twice"), Legendary passive | Works only inside some branches now, too little for a Legendary. Needs a new effect before it is built |
+| `LevelChecks`, game tests, robot | One test per way out: no tool outside its branch. The robot expects no Hookshot in the finale |
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
@@ -423,8 +449,6 @@ soft-lock.
 - Building is otherwise disabled in runs: the run dimension is adventure mode.
 - **No blocks as cover.** Build surfaces exist only in Construction rooms, never in combat rooms or
   Guardian arenas, so stored blocks can't be placed during a fight.
-
-A branch never needs a tool it doesn't give itself (ROOMS §3).
 
 ### 2.7a Tool Use and physics objects (decided 2026-11-20)
 
@@ -506,7 +530,7 @@ glitch sound, and never used in a room where it could soft-lock the puzzle.
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
   thrown), spell items, passives, accessories, armour, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
-- Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: `LOOT.md`, which arrives with the loot work. The Pacer rolls all of
+- Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
 - **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:
   - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
@@ -557,13 +581,12 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 | Accessory | Kind | Rarity | Effect |
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
-| **Redundancy Ring** | Ring | Common | +1 heart (2 max HP) |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
 | **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP (half a heart) every 10 s |
 | **Failover Necklace** | Necklace | Rare | Once per room, a lethal hit leaves you at 1 HP instead |
-| **Warm Standby Locket** | Necklace | Rare | The room-clear heal tick is doubled |
+| **Warm Standby Locket** | Necklace | Uncommon | The room-clear heal tick is doubled |
 
 Rules:
 - Duplicates stack with diminishing returns: each extra copy of the same accessory gives 70% of the one
@@ -590,14 +613,15 @@ This is the only levelling in a run. There's no XP and no stat points. It's Zeld
   - about 1 Heart Piece is hidden per layer;
   - a shop sometimes sells a container at a steep Token price.
 - **Expected curve:** 4 Guardians plus about 1 container from pieces gives about 20 hearts (2 full
-  rows) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Redundancy Rings,
+  rows) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Headroom,
   every piece found. Past three rows should be rare and feel like a story.
 - Max HP is per run. It's stashed and restored like the rest of your state on exit.
 - Enemy damage is tuned against this curve. Layer N enemies assume about 10 + 2(N−1) hearts, since the Guardian's container comes at the end of the layer.
 
 ## 3. Items (passives)
 
-Passive items are physical inventory items: carry it and it works (§2.9).
+Passive items are physical inventory items: carry it and it works (§2.9). It also shows on your body, for everyone to see
+(**Decided**, james, 2026-12-27; where each one sits: [m2b/items.md](m2b/items.md), "Worn on the body").
 
 Triggers: on-hit, on-crit, on-kill, on-shot, on-reload, on-empty, on-cast, on-jump/land, on-damage-taken,
 on-room-clear. Items reach guns through Iron's Arms gun attributes and shot events (§2.2), so every
@@ -613,17 +637,20 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
-Zero-Shot; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
+Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
 Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
+
+What each tier means, the odds, and the tier of every item, weapons included: [TIERS.md](TIERS.md). It wins over the columns here.
+
 | Rarity | Item | Effect |
 |---|---|---|
 | Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
-| Common | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
+| Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
-| Common | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
+| Uncommon | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
 | Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
@@ -633,15 +660,16 @@ Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine siz
 | Uncommon | Air Gap | +20% damage and 15% damage reduction while airborne |
 | Uncommon | Fork | On kill, 20% chance your projectiles split in two for 3 s |
 | Uncommon | Gradient Descent | Landing deals damage that scales with fall distance |
-| Uncommon | Retry | 15% chance a shot uses no ammo |
+| Common | Retry | 15% chance a shot uses no ammo |
 | Uncommon | Ricochet Policy | Your projectiles (and Chakram) bounce once more off walls |
 | Rare | Recursion | Spell casts have a 15% chance to trigger again (Echo) |
 | Rare | Last Token | The last shot in a magazine deals triple damage |
 | Rare | Attention Head | An orb that fires at whatever you are looking at |
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
+| Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
 | Rare | Backprop | Stores 30% of damage taken, releases it on your next spell |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
-| Legendary | Second Opinion | Your tool is used twice |
+| Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
 | Legendary | Ensemble | When you fire a gun, every other gun in your hotbar fires one free shot at 25% damage |
 | Cursed | Rate Limit | +80% damage, but all cooldowns are shared |
@@ -662,7 +690,7 @@ They should look like they belong next to vanilla mobs.
 ### Branch bosses
 
 Every branch ends in a boss of its own: three rounds, opened with what the branch taught (**Decided**, james, 2026-12-27). The rules and the fights are in
-`BOSSES.md`, which arrives with the boss work. You free them, you don't kill them (STORY §5e).
+[BOSSES.md](BOSSES.md). You free them, you don't kill them (STORY §5e).
 
 ### Guardians (one per world, fought in the main area)
 

@@ -7,7 +7,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -21,11 +20,11 @@ public final class ThrownModule {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, KillClaude.MODID);
 
     public static final DeferredItem<ChakramItem> CHAKRAM = ITEMS.register("chakram",
-            () -> new ChakramItem(ChakramStats.BASE, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            () -> new ChakramItem(ChakramStats.BASE, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<GrenadeItem> HARD_RESET = ITEMS.register("hard_reset",
             () -> new GrenadeItem(new Item.Properties().stacksTo(ThrownTuning.GRENADE_STACK)));
     public static final DeferredItem<GrenadeItem> RATE_LIMITER = ITEMS.register("rate_limiter",
-            () -> new GrenadeItem(new Item.Properties().stacksTo(ThrownTuning.GRENADE_STACK).rarity(Rarity.UNCOMMON)));
+            () -> new GrenadeItem(new Item.Properties().stacksTo(ThrownTuning.GRENADE_STACK)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ChakramEntity>> CHAKRAM_ENTITY = ENTITIES.register("chakram",
             () -> EntityType.Builder.<ChakramEntity>of(ChakramEntity::new, MobCategory.MISC)

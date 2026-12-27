@@ -294,11 +294,10 @@ public final class RunSelfTest {
         check(got.equals(List.of(wanted)), "the locator points at " + got + " " + when);
     }
 
-    /** Into the last fight, by walking in or by the bell, and through it. */
-    /** The bell that starts the last fight: once to ask, once more to start. */
+    /** The bell that starts the last fight: once to ask, once more to start. From its far side, where the ring once went unheard. */
     private static void ring(LiveSite hub) {
         BlockPos bell = hub.site.examBell;
-        act(() -> stand(hub, bell.offset(0, -2, 1)));
+        act(() -> stand(hub, bell.offset(0, -2, -2)));
         // After a fast run the client is some seconds behind.
         waitTicks(60);
         act(() -> click(hub, bell));
@@ -307,6 +306,7 @@ public final class RunSelfTest {
         act(() -> click(hub, bell));
     }
 
+    /** Into the last fight, by walking in or by the bell, and through it. */
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
         BlockPos bell = hub.site.examBell;
@@ -316,6 +316,14 @@ public final class RunSelfTest {
         } else {
             // The client moves the player, and it can't keep up with a fast server.
             act(() -> server.tickRateManager().setTickRate(20));
+            if (photos) {
+                // What a player sees with both wools in: the bell calling.
+                act(() -> stand(hub, bell.offset(4, -2, 9)));
+                waitTicks(60);
+                act(() -> me().connection.teleport(me().getX(), me().getY(), me().getZ(), 160, -12));
+                waitTicks(60);
+                picture("exam_" + run.map() + "_bell");
+            }
             ring(hub);
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
@@ -602,7 +610,7 @@ public final class RunSelfTest {
     }
 
     private static void shopPhoto(Run run, String name) {
-        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping", s.site.id));
+        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping: {}", s.site.id, s.describeFights()));
         act(() -> {
             me().setXRot(4);
             run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(run.hub().site.goods.get(1).pos().offset(-6, -1, 0))), -90);
@@ -1726,6 +1734,8 @@ public final class RunSelfTest {
             });
         }
         for (Site.Supply supply : site.site.supplies) {
+            // Standing there would start the fights of a branch nobody has been to.
+            if (supply.id().startsWith("drop") || supply.id().startsWith("greenhouse")) continue;
             BlockPos at = site.site.world(supply.pos());
             act(() -> stand(site, supply.pos().above()));
             waitTicks(6);

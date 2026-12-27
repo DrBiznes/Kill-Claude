@@ -250,11 +250,8 @@ The fix is to make each hit readable on its own:
 
 ## 7. Playground
 
-New console **Arsenal** with: Gun rack (the 30 Iron's Arms builds + ammo), Chakram set, Wand set, Spell items,
-Weapons and grenades, Refill charges. Kits console's Gunslinger no longer gets a modifier item.
-
-Console **Weapon loot** (2026-12-25), on the grass between the hub and the arena: Our guns (the 10 builds
-with something of ours), a roll at loot tier 1, 2 and 3, and a working Reroll Shrine at its end.
+The weapon range: a button for every weapon that can drop, targets with a damage meter, and **Old guns** for the benched builds. Chest rolls and the
+Reroll Shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)
 
@@ -315,20 +312,9 @@ weapons and tiers per class come later.
 Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEAPON and CONSUMABLE kinds,
 so chests get it with no code of their own.
 
-**An item's tier is the rarity its name shows.** There is no second list to keep in step.
+The odds, what happens when you carry a lot, and which supplies come up are in [../TIERS.md](../TIERS.md) §3. For weapons: the tier is rolled first, then the kind
+(guns 45, wands 30, books 13, melee and thrown 12), then an item evenly within the kind.
 
-| Loot tier | Common | Uncommon | Rare | Legendary |
-|---|---|---|---|---|
-| 1 | 30% | 45% | 22% | 3% |
-| 2 | 10% | 40% | 38% | 12% |
-| 3 | 0 | 15% | 57% | 28% |
-| First chest you pay for ([../LOOT.md](../LOOT.md)) | 0 | 0 | 85% | 15% |
-
-- The rarity is rolled first, then the kind, then an item evenly within the kind. Kind weights: guns 45,
-  wands 30, books 13, melee and thrown 12. Summon items and the Rate Limiter are benched with the other guns. Supplies: scrolls 60, grenades 40.
-- A rarity with nothing to offer goes to the one above, then to the one below.
-- You are not offered a weapon or book you already carry.
-- No spellbooks while you carry one weapon or fewer: a book can't carry a fight.
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
 
 **Reroll Shrine** (COMBAT §2.2a), block `killclaude:reroll_shrine`, code `RerollShrine`:

@@ -1,0 +1,57 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.playground.BoardLayout;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.playground.Stations;
+import com.killclaude.playground.Yards;
+import com.killclaude.playground.lab.EnemyTypes;
+import com.mojang.brigadier.ParseResults;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The playground stays readable: nothing stands in anything else, every word fits its sign, every button does something. */
+@GameTestHolder(KillClaude.MODID)
+@PrefixGameTestTemplate(false)
+public final class PlaygroundGameTests {
+    private PlaygroundGameTests() {}
+
+    @GameTest(template = "empty")
+    public static void playgroundLayout(GameTestHelper helper) {
+        BoardLayout layout = BoardLayout.of(Stations.all());
+        List<String> problems = layout.check(Yards.taken());
+        if (!problems.isEmpty()) helper.fail("The playground's boards: " + String.join("; ", problems));
+        // A station that breaks while it is made is only logged in the game.
+        if (layout.boards().size() < 18) helper.fail("Only " + layout.boards().size() + " boards: a station was not found");
+        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
+        CommandSourceStack source = helper.getLevel().getServer().createCommandSourceStack();
+        for (PlacedButton button : layout.buttons()) {
+            String command = button.command().replaceFirst("^execute as @p run ", "");
+            ParseResults<CommandSourceStack> parsed = dispatcher.parse(command, source);
+            // Sable's own jenga command only exists where Sable's dev commands do.
+            if (!command.contains("sable") && (parsed.getReader().canRead() || parsed.getContext().getCommand() == null)) {
+                helper.fail(button.key() + " runs a command that doesn't exist: " + button.command());
+            }
+        }
+        helper.succeed();
+    }
+
+    /** What fills itself holds everything it should. */
+    @GameTest(template = "empty")
+    public static void playgroundFillsItself(GameTestHelper helper) {
+        Set<String> keys = BoardLayout.of(Stations.all()).buttons().stream().map(PlacedButton::key).collect(Collectors.toSet());
+        for (String enemy : List.of("token", "cursor", "spinner")) if (!keys.contains("enemies/" + enemy)) helper.fail("No button for the enemy " + enemy);
+        if (EnemyTypes.all().stream().noneMatch(EnemyTypes.Entry::boss)) helper.fail("No bosses found for the line-up");
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) {
+            if (List.of("guns", "magic", "melee").stream().noneMatch(board -> keys.contains(board + "/" + entry.id()))) helper.fail("No button for the weapon " + entry.id());
+        }
+        helper.succeed();
+    }
+}

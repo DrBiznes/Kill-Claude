@@ -1,7 +1,9 @@
 package com.killclaude.client.hud;
 
 import com.killclaude.KcIds;
+import com.killclaude.items.Tier;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -12,8 +14,6 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
-import java.util.UUID;
 
 /**
  * The look every part of our UI shares (HUD_AND_UI §1): the palette, the dark box with its one-pixel edge, the
@@ -78,10 +78,10 @@ public final class Ui {
         return font.width(text) <= width ? text : font.plainSubstrByWidth(text, width);
     }
 
+    /** The colour of the item's tier; plain ivory for a common one. */
     public static int rarity(ItemStack stack) {
-        Rarity rarity = stack.getRarity();
-        if (rarity == Rarity.COMMON) return IVORY;
-        return rarity == Rarity.UNCOMMON ? 0xFF5FE36B : rarity == Rarity.RARE ? 0xFF4FA3FF : 0xFFFFC83D;
+        for (Tier tier : Tier.values()) if (tier != Tier.COMMON && stack.getRarity() == tier.rarity()) return 0xFF000000 | tier.color;
+        return IVORY;
     }
 
     private static void tint(GuiGraphics g, int colour) {

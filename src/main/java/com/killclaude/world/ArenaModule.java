@@ -11,6 +11,7 @@ public final class ArenaModule {
         ArenaSession.register(modBus);
         ArenaEvents.register(NeoForge.EVENT_BUS);
         PlaygroundEvents.register(NeoForge.EVENT_BUS);
+        com.killclaude.playground.PlaygroundModule.init(NeoForge.EVENT_BUS);
         Home.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(ArenaCommands::register);
     }

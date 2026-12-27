@@ -162,10 +162,10 @@ public final class LevelGameTests {
             if (site.goods.isEmpty()) continue;
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 200; seed++) {
-                var stock = SiteLoot.stock(helper.getLevel(), site, seed);
+                var stock = SiteLoot.stock(site, seed);
                 helper.assertTrue(stock.size() == site.goods.size(), map + " seed " + seed + " leaves a stand empty");
                 String names = stock.values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString();
-                helper.assertTrue(names.equals(SiteLoot.stock(helper.getLevel(), site, seed).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
+                helper.assertTrue(names.equals(SiteLoot.stock(site, seed).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
                         map + " seed " + seed + " stocks two ways");
                 seen.add(names);
             }

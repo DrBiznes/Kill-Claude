@@ -1,12 +1,12 @@
 # Working in a Claude cloud session
 
-Cloud sessions are fresh Linux containers with no screen, GPU or sound card. Checked 2026-12-25: the
-mod builds there, all 19 game tests pass, and the playground client runs on Mesa's software renderer.
+Cloud sessions are fresh Linux containers with no screen, GPU or sound card. Checked 2026-12-27: the
+mod builds there, all 73 game tests pass, and the playground client runs on Mesa's software renderer.
 
 | Job | Command |
 |---|---|
 | Build | `./gradlew build` |
-| Game tests | `./gradlew runGameTestServer` (about 30 s once built; look for `All N required tests passed`) |
+| Game tests | `./gradlew runGameTestServer` (about 2.5 minutes; look for `All N required tests passed`) |
 | Playground | `scripts/cloud-client.sh` |
 | Any other client task, with its options | `scripts/cloud-client.sh roomShots -Proom=level:campus` |
 | Playground self-test | `KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` |
@@ -14,8 +14,8 @@ mod builds there, all 19 game tests pass, and the playground client runs on Mesa
 Screenshots from the self-test land in `run/screenshots/`. They are the way to look at a build from a
 cloud session. The software renderer is slow, so judge looks there, never frame rate or feel.
 
-`scripts/cloud-client.sh` starts a virtual display and, in a fresh `run/`, writes an `options.txt` that
-skips Minecraft's first-launch "Welcome" screen. Without that the playground never opens.
+`scripts/cloud-client.sh` starts a virtual display and, in a fresh `run/` or run self-test folder (`build/selftest/<seed>/`), writes an `options.txt` that
+skips Minecraft's first-launch "Welcome" screen. Without that the playground never opens and the robot hangs.
 
 ## What the environment must allow
 

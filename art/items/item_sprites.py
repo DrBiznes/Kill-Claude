@@ -115,6 +115,12 @@ item("zero_shot", [  # a crosshair with a red centre
     "......kk", "......kG", "...kkkkG", "..kGGGkG", ".kGk.kkk", ".kGk....", "kkGk...k", "GGGk..kR",
     "GGGk..kr", "kkGk...k", ".kGk....", ".kGk.kkk", "..kGGGkG", "...kkkkG", "......kG", "......kk"])
 
+item("tail_call", [  # a winged heel that loops back to its own start
+    "................", "....kkkkkk......", "...kTttttTk.....", "..kTtkkkktTk....",
+    "..kTk....kTtk...", "..kTk...kkttkkk.", "..kTk..kTtttttk.", "..kTk...kTtttk..",
+    "..kTk....kTtk...", "..kTk.....kk....", "..kGGk..........", "..kGGGkkkkkk....",
+    "..kGGGGGGGGGk...", "..kggggggggGk...", "..kskkskkskkk...", "...k..k..k......"])
+
 # Accessories.
 item("checksum_ring", [
     "................", "......kk", ".....kCC", ".....kcc", "......kn", "....kkGG", "...kGGkk", "..kGgk..",

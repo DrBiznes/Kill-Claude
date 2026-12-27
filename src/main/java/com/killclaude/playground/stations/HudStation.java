@@ -1,4 +1,4 @@
-package com.killclaude.world;
+package com.killclaude.playground.stations;
 
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.items.ItemModule;
@@ -7,28 +7,32 @@ import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.ProcPayload;
+import com.killclaude.playground.BasicStation;
+import com.killclaude.playground.District;
+import com.killclaude.playground.PlaygroundStation;
+import com.killclaude.playground.StationButton;
 import com.killclaude.run.HudFeed;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Consumer;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** {@code /killclaude playground hud ...}: every part of the HUD with made-up numbers, for looking at it alone. */
-final class PlaygroundHud {
-    private PlaygroundHud() {}
+/** Every part of the HUD with made-up numbers, for looking at it alone. */
+@PlaygroundStation
+public final class HudStation extends BasicStation {
+    public HudStation() {
+        super("hud", "HUD", District.ROOMS, 30, Blocks.BROWN_CONCRETE);
+    }
 
     private static final int BOSS_TICKS = 24 * 20, WAVE_TICKS = 30, WAVE_SIZE = 9, WAVES = 3;
     /** One button press on the difficulty: a good part of a mood, so that the filling shows as well. */
@@ -38,47 +42,39 @@ final class PlaygroundHud {
     private static @Nullable ServerBossEvent boss, wave;
     private static int bossAge, waveAge, partyAge;
 
-    static void init() {
+    public static void init() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick(event));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> clear());
     }
 
-    static LiteralArgumentBuilder<CommandSourceStack> branch() {
-        return Commands.literal("hud")
-                .then(button("party", player -> party(false)))
-                .then(button("down", player -> party(true)))
-                .then(button("boss", player -> {
+    @Override
+    public List<StationButton> buttons() {
+        return List.of(
+                StationButton.action("party", "Party", "3, hold Tab", player -> party(false)),
+                StationButton.action("down", "One down", "of the party", player -> party(true)),
+                StationButton.action("boss", "Boss bar", "3 rounds, 24 s", player -> {
                     drop(boss);
                     boss = bar(player, Component.translatable("entity.killclaude.tutorial"), BossEvent.BossBarOverlay.NOTCHED_6);
                     bossAge = 0;
-                }))
-                .then(button("wave", player -> {
+                }),
+                StationButton.action("wave", "Waves", "3 of them", player -> {
                     drop(wave);
                     wave = bar(player, Component.translatable("killclaude.run.wave", 1, WAVES), BossEvent.BossBarOverlay.PROGRESS);
                     waveAge = 0;
-                }))
-                .then(button("difficulty", player -> {
+                }),
+                StationButton.action("difficulty", "Difficulty", "a step up", player -> {
                     HudFeed.extraClock = true;
-                    HudFeed.extraDifficulty = HudFeed.extraDifficulty == 0 ? 1.05 : HudFeed.extraDifficulty >= MAX ? 1.05 : Math.min(MAX, HudFeed.extraDifficulty + STEP);
-                }))
-                .then(button("clock", player -> {
+                    HudFeed.extraDifficulty = HudFeed.extraDifficulty == 0 || HudFeed.extraDifficulty >= MAX ? 1.05 : Math.min(MAX, HudFeed.extraDifficulty + STEP);
+                }),
+                StationButton.toggle("clock", "Clock", () -> HudFeed.extraClock ? "running" : "stopped", player -> {
                     if (HudFeed.extraDifficulty == 0) HudFeed.extraDifficulty = 1.05;
                     HudFeed.extraClock = !HudFeed.extraClock;
-                }))
-                .then(button("procs", player -> {
+                }),
+                StationButton.action("procs", "Item procs", "press it often", player -> {
                     for (Passive passive : List.of(Passive.AUTOCOMPLETE, Passive.GRADIENT_DESCENT, Passive.ZERO_SHOT)) proc(player, passive);
                     proc(player, Passive.AUTOCOMPLETE);
-                }))
-                .then(button("clear", player -> clear()));
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> button(String id, Consumer<ServerPlayer> action) {
-        return Commands.literal(id).executes(ctx -> {
-            ServerPlayer player = ctx.getSource().getPlayerOrException();
-            if (!Playground.isPlayground(player.level())) return 0;
-            action.accept(player);
-            return 1;
-        });
+                }),
+                StationButton.action("clear", "Clear", "all of it", player -> clear()));
     }
 
     private static void proc(ServerPlayer player, Passive passive) {

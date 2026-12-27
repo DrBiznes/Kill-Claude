@@ -64,7 +64,7 @@ public final class ArenaBuilder {
      * Stamps the arena floor and cover with no boundary wall, for the playground: same coordinates,
      * so {@link ArenaSpawner} works there unchanged. The caller owns clearing and versioning.
      */
-    static void stampOpen(ServerLevel level) {
+    public static void stampOpen(ServerLevel level) {
         build(level, false);
     }
 

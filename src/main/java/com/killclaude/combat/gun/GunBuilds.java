@@ -2,6 +2,7 @@ package com.killclaude.combat.gun;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.items.Tier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -12,7 +13,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemLore;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,21 +24,11 @@ import org.jetbrains.annotations.Nullable;
 public final class GunBuilds {
     private GunBuilds() {}
 
-    public enum Tier {
-        COMMON(Rarity.COMMON), UNCOMMON(Rarity.UNCOMMON), RARE(Rarity.RARE), LEGENDARY(Rarity.EPIC);
-
-        public final Rarity vanilla;
-
-        Tier(Rarity vanilla) {
-            this.vanilla = vanilla;
-        }
-
-        /** Rarity = modifier count, one of ours counting as two (arsenal §2). */
-        static Tier forModifiers(List<ResourceLocation> modifiers) {
-            int n = 0;
-            for (ResourceLocation id : modifiers) n += id.getNamespace().equals(KillClaude.MODID) ? 2 : 1;
-            return n <= 1 ? COMMON : n == 2 ? UNCOMMON : n == 3 ? RARE : LEGENDARY;
-        }
+    /** A benched build's tier is its modifier count, one of ours counting as two (arsenal §2). */
+    private static Tier tierFor(List<ResourceLocation> modifiers) {
+        int n = 0;
+        for (ResourceLocation id : modifiers) n += id.getNamespace().equals(KillClaude.MODID) ? 2 : 1;
+        return n <= 1 ? Tier.COMMON : n == 2 ? Tier.UNCOMMON : n == 3 ? Tier.RARE : Tier.LEGENDARY;
     }
 
     /** @param id short id, also the lang key suffix: {@code killclaude.gun.<id>} and {@code .lore} */
@@ -109,7 +99,7 @@ public final class GunBuilds {
 
     private static void build(String id, ResourceLocation frame, ResourceLocation... modifiers) {
         List<ResourceLocation> mods = List.of(modifiers);
-        BUILDS.put(id, new GunBuild(id, frame, mods, Tier.forModifiers(mods)));
+        BUILDS.put(id, new GunBuild(id, frame, mods, tierFor(mods)));
     }
 
     static {
@@ -203,7 +193,7 @@ public final class GunBuilds {
         }
         stack.set(GunModule.GUN_BUILD.get(), build.id());
         stack.set(DataComponents.ITEM_NAME, build.name());
-        stack.set(DataComponents.RARITY, build.tier().vanilla);
+        stack.set(DataComponents.RARITY, build.tier().rarity());
         stack.set(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable("killclaude.gun." + build.id() + ".lore").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))));
         return stack;
