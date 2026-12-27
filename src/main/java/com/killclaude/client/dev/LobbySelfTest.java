@@ -2,6 +2,7 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.client.menu.MenuMusic;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyActionPayload;
@@ -91,7 +92,9 @@ public final class LobbySelfTest {
         boolean inLobby = mc.level.dimension() == KcIds.LOBBY;
         switch (step) {
             case 0 -> {
-                if (inLobby && !members.isEmpty() && stepTicks > 100) next(mc, "alone");
+                if (!inLobby || members.isEmpty() || stepTicks <= 100) return;
+                if (MenuMusic.track() == null) finish(mc, "FAIL: no menu music in the lobby");
+                else next(mc, "alone");
             }
             case 1 -> {
                 if (HOST) {
@@ -118,6 +121,7 @@ public final class LobbySelfTest {
             case 3 -> {
                 if (inLobby || stepTicks < 60 || !members.isEmpty()) return;
                 if (mc.getCameraEntity() != mc.player) finish(mc, "FAIL: the camera was not given back");
+                else if (MenuMusic.track() != null) finish(mc, "FAIL: the menu music plays on after the lobby");
                 else next(mc, "released");
             }
             case 4 -> {

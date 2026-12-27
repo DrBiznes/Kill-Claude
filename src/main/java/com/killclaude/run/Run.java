@@ -499,6 +499,8 @@ public final class Run {
     void finish(Outcome how) {
         if (outcome != null) return;
         outcome = how;
+        // Until there is a boss, winning the layer is beating the game.
+        if (how == Outcome.WON) com.killclaude.world.Home.saveClaude(level.getServer());
         endAt = ticks + (how == Outcome.QUIT ? 0 : how == Outcome.WON ? 140 : 80);
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : party()) {
