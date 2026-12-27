@@ -327,7 +327,10 @@ public final class SpellFx {
                 Vec3 v = new Vec3(out.x, Math.abs(out.y) * 0.8, out.z).scale(r * FxSparks.range(0.05, 0.13));
                 FxSparks.add(Layer.ALPHA, Cell.SMOKE, p.a(), v, r * 0.13, 20 + i % 16, fire ? 0x5A3A30 : c.edge(), fire ? 0x2B2628 : 0x2A0818)
                         .grow(2.4).alpha(0.42f).gravity(-0.004);
-                FxSparks.add(Layer.ALPHA, Cell.flame(i), p.a(), v.scale(1.25), r * 0.17, 9 + i % 6, c.core(), c.edge()).burning(c.body()).grow(1.5);
+                for (int k = 0; k < 3; k++) {
+                    FxSparks.add(Layer.ALPHA, Cell.flame(i + k), p.a().add(FxSparks.any().scale(r * 0.15)), v.add(FxSparks.any().scale(r * 0.05)), r * 0.09, 8 + (i + k * 3) % 9,
+                            c.core(), c.edge()).burning(c.body()).grow(1.4).alpha(0.85f);
+                }
             }
             if (big && fire) {
                 for (int i = 0; i < 16; i++) {
