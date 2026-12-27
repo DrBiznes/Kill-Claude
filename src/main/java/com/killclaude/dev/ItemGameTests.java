@@ -352,6 +352,7 @@ public final class ItemGameTests {
                     level.setChunkForced(x, z, true);
                 }
             }
+            awaitEntityTicking();
             for (int x = -7; x <= 7; x++) {
                 for (int z = -6; z <= 18; z++) {
                     level.setBlock(base.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
@@ -363,6 +364,26 @@ public final class ItemGameTests {
             player.hasChangedDimension();
             player.setGameMode(GameType.ADVENTURE);
             tick();
+        }
+
+        /**
+         * In a new world the chunks around the stage are still being made, and until they are, an entity that moves
+         * into one of the stage's own chunks stands still there.
+         */
+        private void awaitEntityTicking() {
+            long giveUp = System.nanoTime() + 30_000_000_000L;
+            for (int x = (base.getX() - 7) >> 4; x <= (base.getX() + 7) >> 4; x++) {
+                for (int z = (base.getZ() - 6) >> 4; z <= (base.getZ() + 18) >> 4; z++) {
+                    BlockPos in = new BlockPos((x << 4) + 8, base.getY(), (z << 4) + 8);
+                    while (!level.isPositionEntityTicking(in)) {
+                        if (System.nanoTime() > giveUp) {
+                            check(false, "chunk " + x + ", " + z + " never woke up");
+                            return;
+                        }
+                        if (!level.getChunkSource().pollTask()) Thread.onSpinWait();
+                    }
+                }
+            }
         }
 
         /** One player tick as the server runs it (a fake player's connection never does), so the items module sees it. */
