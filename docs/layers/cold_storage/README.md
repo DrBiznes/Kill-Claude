@@ -340,7 +340,7 @@ One part, one pull request (OTHER_AGENTS §3). Each ends with something to look 
 6. The ice breaks. Claude's Thermostat moves in.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemies, the models, The Thermostat, the sled, the sky, and the way in from layer 1.
+**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from layer 1.
 
 ## 13. What has to happen before this is final
 

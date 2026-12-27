@@ -298,7 +298,7 @@ james: few, and shared between layers (ENEMIES). Eight from the list, one of its
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
-| **Evictor** | `GROUND` `FODDER` `SWARMER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Picks up the nearest loose thing, a barrel, a dropped Token, the treasure in Finders Keepers, and carries it over its head. If you come close, it throws it, 3, after 0.7 s. With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a little more money than it took |
+| **Evictor** | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Picks up the nearest loose thing, a barrel, a dropped Token, the treasure in Finders Keepers, and carries it over its head. If you come close, it throws it, 3, after 0.7 s. With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a little more money than it took |
 
 It belongs to "Add new enemies for the next layers". Until it is there, a Token that walks to the plinth and back stands in.
 
@@ -354,7 +354,7 @@ One part, one pull request (OTHER_AGENTS §3). Each ends with something to look 
 6. The chest opens. Claude's Collector moves in.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemy, the models, The Collector, the bell's code, the haze, and the way in from layer 1.
+**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Collector, the bell's code, the haze, and the way in from layer 1.
 
 ## 13. What has to happen before this is final
 
