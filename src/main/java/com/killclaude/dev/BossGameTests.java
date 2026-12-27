@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
+import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.items.tool.HookEntity;
@@ -349,6 +350,78 @@ public final class BossGameTests {
             helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
             helper.assertTrue(alone[0] > 0, "one crate was enough in round 2");
             helper.assertTrue(saved[0] > 0, "it never reached for a crate");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** Only a long enough fall onto the pad rings the bell, and each round asks for a longer one. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void highStrikerRingsForTheBrave(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 158, -10));
+        HighStrikerEntity boss = EnemyEntities.HIGH_STRIKER.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        double[] up = {4, 6, 8};
+        boss.setArena(new HighStrikerEntity.Arena() {
+            @Override
+            public Vec3 middle() {
+                return middle;
+            }
+
+            @Override
+            public double reach() {
+                return 4;
+            }
+
+            @Override
+            public List<Vec3> stands() {
+                return java.util.Arrays.stream(up).mapToObj(y -> middle.add(0, y, 0)).toList();
+            }
+
+            @Override
+            public void light(int stand) {}
+        });
+        boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        double[] at = {0, 0};
+        int[] tried = {0, 0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.YANKED || state == EnemyState.BREAKING || state == EnemyState.SPAWNING) {
+                at[0] = 0;
+                at[1] = 0;
+                return;
+            }
+            if (boss.isDown()) {
+                seen[boss.round()] = true;
+                s.hit(boss, 1000);
+                return;
+            }
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            // First from the stand below the one it asks for, then from the right one: a fall of half a block a tick.
+            int round = boss.round();
+            boolean low = tried[0] < round;
+            if (at[0] <= 0) {
+                if (at[1] != 0) s.check(at[1] < 0, "a fall that was high enough did not ring in round " + round);
+                at[0] = low ? up[round - 1] - 2 : up[round - 1];
+                at[1] = low ? -1 : 1;
+            } else {
+                at[0] -= 0.5;
+                if (at[0] <= 0 && low) tried[0] = round;
+            }
+            Vec3 pad = boss.pad();
+            s.player.setOnGround(at[0] <= 0);
+            s.player.teleportTo(pad.x, pad.y + Math.max(0, at[0]), pad.z);
+            tried[1] = low ? 1 : 0;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(seen[1] && seen[2] && seen[3] && tried[0] == 3, "it skipped a round, or rang for a fall that was too short");
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });
