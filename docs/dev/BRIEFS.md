@@ -17,7 +17,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
 | **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
-| **14** | Add more physics to play with | Running. First slice in the trunk: Push, a rolling barrel, a stone that tips into a bridge, a swing for two. No person has played it; frame rate and two players are unchecked. Next: one line for a level to place them, then the yacht. The push from weapons is put in by 1, once 14's call is in the trunk |
+| **14** | Add more physics to play with | Running. The toys and Push are in the trunk. The sand yacht is built in the playground (`e79f98c`, not merged yet) and stays **Proposed** until james has ridden it. Its sizes and the calls that place it, which 8 needs, are in ROOM_KIT §4h on that branch. Next: the bellows, one line for a level to place toys and yacht, then a model for the yacht if james likes it. No person has played any of it |
 | H2a | Build the new hub's main places | Done, in the trunk |
 | H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |
 | **H3** | Fill the hub with characters. The settings house: Build Claude's settings house in the hub | Running |
@@ -25,20 +25,23 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
-| **19** | A new thread | 15 is connected. **Waits only for 0.** The events it needs are in PR 62 |
+| **19** | Record playtest stats and logs | Running. The events it needs are in PR 62 |
 | **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
 | **22** | Rework the hotbar and item slots | Running |
 | **23** | Redo healing and consumables | Running |
 | **24** | Add difficulty levels like Risk of Rain 2 | Running |
 | **25** | Rework the greenhouse and its boss | Running |
 | **26** | Turn movement unlocks into items | Running |
-| 7 | A new thread | 0 is done |
-| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
-| 13 | A new thread | A place is free |
-| 16 | A new thread | 0, part 5; 7 has changed the biome |
+| **27** | Build harder Hookshot branches | Running. The bug with moving platforms first |
+| 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
+| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The yacht's numbers are there (14); james should ride it before the dunes are shaped around it |
+| **13** | A new thread | **Now.** Sound Physics first, then the track lists, then the jukebox (spot and model are ready) |
+| 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs can go on now that 15 is in. Before H5, H7 and the jukebox |
-| H2b, H2c, H5, H6, H7 | New threads | See BIG_ROUND §2a |
+| **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
+| **H2c**, **H7**, **H2b** | New threads | **Now,** in this order of use: the old Claudes wait for H2c's houses. H7 has models, plots and the profile. H2b builds the workshop's room, H3 its dials |
+| **H5** | A new thread | **Now,** the page for james only. Code after their yes |
+| H6 | A new thread | H2b, H2c, H3 and H7 are done |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
@@ -148,10 +151,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the second world, *"the biggest sandcastle ever"*, somewhere else entirely than The Terraces. Then one run through both.
 - **Read:** STORY §2 to §4, ORCHESTRATION §1, ROOM_KIT §1 to §4f, ROOMS §2 and §3b, `docs/layers/onboarding/TERRAIN.md` §7 for what the first one taught.
 - **Do:**
-  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
+  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), beside the two hidden Hookshot branches that 27 designs: take their sentences from it and leave the Hookshot to it, the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
      pictures of the rough shape before the detail. That is the cheap moment to change it.
   2. **Ground:** dunes and a deep canyon, falling sand as its water. Topography, then biome (`desert`), then plants. A sky of its own, blazing noon.
-  3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings. **The main path needs only basic movement** (COMBAT §2.5): a world that used to count on a second or third move can't any more. Movement items get shortcuts and faster ways across the dunes and the canyon, and six or more secret spots.
+  3. **The site list, early,** with entrances for four hidden branches, 27's two among them. Each landmark spot's footprint has to fit either of two buildings. **The main path needs only basic movement** (COMBAT §2.5): a world that used to count on a second or third move can't any more. Movement items get shortcuts and faster ways across the dunes and the canyon, and six or more secret spots.
   4. **The way from layer 1 into it,** with everything the party carries. A plain Sandbox a robot can cross is worth more than a pretty one.
   5. **Combine** what 9 to 12 bring, in small steps.
 - **Agree with:** 14, the yacht's size. 9 to 12, footprints before you shape. The blocks of our own are in ROOM_KIT §2e, The Sandbox's trim included. 11, the arena. 13, its music.
@@ -172,12 +175,12 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Read:** as 9, and ROOMS §4 and §5 for the puzzle.
 - **Do:** the fight is a **handcrafted** one (ROOMS §3c): one mechanic tied deeply into the fighting, taught, built on and tested in order. A plain row of fights is 20's work, not yours. **The puzzle is the Tool Use branch** (Claude's call): grab, stack, carry, throw. The tool is built and its rooms are designed (ROOMS §5a, COMBAT §2.7a). The tool stays there. Accept every answer that works.
 - **Watch for:** **plain on purpose** (james): good walls, posts, a ceiling and light, then stop. What you must read is never plain.
-- **Agree with:** 9 and 20, so that no two floor ideas or twists are alike. 11, 4, 5 as above. 12 builds the entrances.
+- **Agree with:** 9, 20 and 27, so that no two floor ideas or twists are alike. The Hookshot belongs to 27. 11, 4, 5 as above. 12 builds the entrances.
 - **Done when:** as 9. The puzzle can't be broken, also not with Slam, Wall Kick or Leap, and one player can do all of it without them.
 
 ## 11. The Sandbox: bosses and the final boss
 
-- **Goal:** four helpers to free, and a final boss worthy of ending a layer.
+- **Goal:** four helpers to free (27 makes the bosses of its own two branches), and a final boss worthy of ending a layer.
 - **Read:** [BOSSES.md](../BOSSES.md) §1, §1a and one boss as an example (§3 and §4), STORY §5e on helpers and Keepers, COMBAT §1.
 - **Do:** one page for each in BOSSES: idea, three rounds, attacks, model brief. Then the fights on stand-in models. The final boss uses only the arena's middle, radius and piers, so that a second one can follow without new ground.
 - **Physics:** the boss of the Tool Use branch is opened by throwing its own debris back (*Return to Sender*, ROOMS §5a). For the others, ask first whether the room can open them (GAME_DESIGN §1b).
@@ -257,7 +260,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 19. Playtest stats
 
-**Starts before the round:** as soon as 0 is done and 15 is connected to the run (**Decided**, james, 2026-12-27). Until The Sandbox exists, a run is The Terraces alone; layers are a list in the file from the start.
+**Running** (**Decided**, james, 2026-12-27: right after the clean-up's shared parts and run saving). Until The Sandbox exists, a run is The Terraces alone; layers are a list in the file from the start.
 
 - **Goal** (**Decided,** james): "after completeing the two layer run and being taken back to the hub it saves the stats and info for analysis [...] to see if we had too much ammo or health", then to adjust spawn rates, what the live director is told, buffs and nerfs. The rest of this section is **Claude's call**.
 - **Read:** DIRECTOR_HARNESS §2 and §6, AI_DIRECTOR §2 (the Pacer's telemetry), SAVING, LOOT, TIERS §3 and §4. `ai/Watcher`, `ai/DirectorLog` and `Run.end` as they are now.
@@ -276,6 +279,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
   - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet, and the file goes on when the same id returns. Practice runs have an id too: `run.counts()` is true only for real ones. `run.away()` lists who dropped out and can still come back.
+  - **Crossing into the next layer** (0's next pull request): every layer is a new `Run` with the same `run.id()`, so count by id. The layer that was won ends with `Outcome.NEXT`, announced as `RunEvent.Over(NEXT)`, and `Run.end` isn't called for it, so the file goes on.
+    The `SavePart` needs a `carry()` that returns the totals, or they begin at zero. `progress.ticks` is the time in this layer, `progress.woolsBefore` the wools of the layers before.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
 - **What a run announces** (0's, PR 62): `RunEvents.listen((run, event) -> …)` once at load; `run/RunEvent` lists the events. **Damage, healing, ammo and things picked up from the ground are not in it,** so measuring those is your work, in `stats/`, with the smallest hooks you can.
 - **With the live director** (4's answer):
@@ -315,7 +320,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Agree with:** 15, before you listen to a run, and that a continued run counts its time once. 19, one clock for time played. H5, H7 and 13, what their part looks like. `Loadouts` may move in later, with whoever owns it.
 - **Done when:** two real clients play in one hub, the guest leaves, opens their own game and has what they earned. A broken file costs nothing but the last change.
 
-## 22 to 26. From playtest four
+## 22 to 27. From playtest four
 
 james's words are in [PLAYTESTS.md](../PLAYTESTS.md), playtest four. They come first; this is what each has to agree with others. Who owns what is in BIG_ROUND §4.
 
@@ -326,6 +331,7 @@ james's words are in [PLAYTESTS.md](../PLAYTESTS.md), playtest four. They come f
 | **24. Difficulty levels** | Look up how Risk of Rain 2 does it before choosing numbers, and write the sources down. The design already has a name for this, the **temperature** (AI_DIRECTOR §2, HUB §2): use it, don't add a second dial. Levels, picked by the host on the party screen and at the dial in the hub. The curve for 30 to 45 minutes | **Finished branches and layers raise it, and the clock runs only in the main area** (**Decided**, GAME_DESIGN §3). A level changes start and speed. If matching the other game needs more than that, ask james. More hits to kill must not make bosses dull. Telegraphs never get faster | A table shows enemy health and damage by minute for each level, beside theirs, and robots win on every level |
 | **25. The Greenhouse** | One space: a big central platform where the puzzle, the fights and then the boss happen. The wool alone up top, with Claude's hint. Waterlogged blocks go back. Double jump out of and in water | Its water idea and the boss's look stay, james likes both. The footprint is shared with 16. Each of the boss's openings appears earlier as part of the puzzle | Somebody who doesn't know the boss can say after the second round how to open him. Until james has played it, say that nobody has |
 | **26. Movement as items** | COMBAT §2.5: the rules james agreed to. Three passive items with tier, stacking curve and card. Lending at a branch's door, on the way tools are lent. Something worth it in the big chest: a suggestion is a choice of three items for each player | Everything that asks "which move does the party have" now asks a player: the HUD strip, `Run`, the save, the director's page, secrets, the robot. An old save with a party move must load. More copies never reach further | A robot wins runs with no move, with all three, and in a branch that lends one, and nothing is left behind after |
+| **27. Harder Hookshot branches** | The bug first, in a small PR: the Hookshot may only catch the target block on a moving platform, not the whole body. Then two hidden branches for The Sandbox (ROOMS §2c), each with one new idea for the Hookshot, a boss of its own, and harder than Line of Sight. Playable from the playground until the layer stands; 8 places the entrances | Tell 8 the two sentences early, and 20 and 10 the twists. The Hookshot is lent and handed back (COMBAT §2.7). Harder means longer chains and moving targets, not less warning. A fall costs time, not the run. Both must work alone and for four, and hold against every movement item. At most one opens in a run | A robot wins both from door to wool, a missed throw never leaves anyone stuck, and each has a playground button |
 
 ## The hub: H2a to H7
 

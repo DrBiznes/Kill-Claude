@@ -28,6 +28,8 @@ public final class MeleeStation extends BasicStation {
         // A grenade is a supply: it has no tier.
         out.add(StationButton.action("hard_reset", new ItemStack(ThrownModule.HARD_RESET.get()).getHoverName().getString(), "four",
                 player -> Hands.give(player, new ItemStack(ThrownModule.HARD_RESET.get(), 4))));
+        out.add(StationButton.action("rate_limiter", new ItemStack(ThrownModule.RATE_LIMITER.get()).getHoverName().getString(), "four",
+                player -> Hands.give(player, new ItemStack(ThrownModule.RATE_LIMITER.get(), 4))));
         return out;
     }
 

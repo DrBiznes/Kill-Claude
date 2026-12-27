@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class PassivesStation extends BasicStation {
     public PassivesStation() {
-        super("passives", "ONE ITEM", District.LOOT, 30, Blocks.PURPLE_CONCRETE);
+        super("passives", "ONE ITEM", District.LOOT, 5, Blocks.PURPLE_CONCRETE);
     }
 
     @Override

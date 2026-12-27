@@ -37,8 +37,6 @@ final class SpellScript {
         cast("ice wave", com.killclaude.combat.spell.SpellModule.FROST_WAND.get(), true, 1, 48);
         cast("black hole", com.killclaude.combat.spell.SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 96);
         cast("beam", com.killclaude.combat.spell.SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 90);
-        cast("pulse", com.killclaude.combat.spell.SpellModule.SCROLL_OF_PULSE.get(), false, 1, 16);
-        cast("blink", com.killclaude.combat.spell.SpellModule.SCROLL_OF_BLINK.get(), false, 1, 16);
         // The same three big ones as another player would see them.
         then(1, player -> frontCamera = true);
         cast("thunderstrike, seen from outside", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 24);
@@ -84,8 +82,7 @@ final class SpellScript {
         then(watch, player -> ActionServer.onInput(new ArsenalInputPayload(secondary, false), player));
         then(1, player -> {
             float dealt = before[0] - (float) crowd.stream().mapToDouble(e -> Math.max(0, e.getHealth())).sum();
-            boolean hurts = !name.equals("pulse") && !name.equals("blink");
-            check("spell " + name, dealt > 0 == hurts, "dealt " + dealt + " to six");
+            check("spell " + name, dealt > 0, "dealt " + dealt + " to six");
         });
     }
 }

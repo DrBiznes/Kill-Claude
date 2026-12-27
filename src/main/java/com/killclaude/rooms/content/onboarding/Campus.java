@@ -299,7 +299,7 @@ public final class Campus {
         site.shrine = new BlockPos(12, f + 1, 4);
         s.set(12, f, 4, Blocks.CHISELED_TUFF_BRICKS);
         s.set(12, f + 1, 4, Halls.shrine());
-        s.sign(11, f, 6, Direction.WEST, "killclaude.sign.shrine", 3);
+        s.text(11, f, 6, "killclaude.sign.shrine", 3);
     }
 
     private static void middle(Site site, Sculpt s) {
@@ -417,7 +417,7 @@ public final class Campus {
         s.set(x, f - 1, z, Onb.LIGHT);
         site.arrival("in", x + 0.5, f, z + 2.5, 160);
         StartingPedestals.place(site, s, x - 7, f, z + 3, 7);
-        s.sign(x + 3, f, z - 7, Direction.SOUTH, "killclaude.sign.campus", 4);
+        s.note(x + 3, f, z - 7, "killclaude.sign.campus", 4);
     }
 
     private static void travel(Site site, Sculpt s) {

@@ -122,6 +122,12 @@ public final class RunManager {
             if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.dropped(player);
         });
         bus.addListener(com.killclaude.run.RunCommands::register);
+        // Whatever an enemy or a boss does to a player, in one place: before armour, so guard counts as much as ever.
+        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
+            if (current != null && ctx.owner() instanceof KcEnemy && ctx.other() instanceof ServerPlayer player && current.has(player) && ctx.damage() != null) {
+                ctx.damage().amount *= current.hits();
+            }
+        });
         Combat.api().registerTrigger(TriggerType.ON_DAMAGE_TAKEN, ctx -> {
             if (current != null && ctx.owner() instanceof ServerPlayer player && current.has(player) && ctx.damage() != null) current.pacer().hurt(player, ctx.damage().amount);
         });
@@ -348,6 +354,7 @@ public final class RunManager {
         if (p.from != null) joined = run.reopen(p.from, players, kit);
         else for (ServerPlayer player : players) if (run.join(player, kit.apply(player))) joined++;
         KillClaude.LOGGER.info("[run] {} on {} seed {} with {} players; wings {}", p.from != null ? "goes on" : "started", p.map, p.seed, joined, p.dealt);
+        run.party().forEach(player -> player.sendSystemMessage(run.temperature().line()));
         if (joined == 0) close(server);
         else if (p.boss != null) run.practise(p.boss);
         else run.trial(p.trial);
