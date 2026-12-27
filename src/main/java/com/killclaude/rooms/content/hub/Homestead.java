@@ -21,25 +21,38 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The hub's land (docs/HUB.md): Claude's own survival world, or as much of it as is loaded. A bay in the south where you
- * arrive, a yard under an old oak, a river, fields, woods and a mountain, cut off clean along the chunk borders with the
- * inside of the ground showing. This is the land only; what gets built on it goes on the {@link #PLOTS}.
+ * The hub's land (docs/HUB.md): Claude's own survival world. An island in an open sea: a bay in the south where you arrive, a
+ * yard under an old oak, a river, fields, woods and a mountain that falls into the water in the north. This is the land only;
+ * what gets built on it goes on the {@link #PLOTS}. The sea round it is made by the dimension, out to the horizon.
  *
  * <p>x is east, z is south. You arrive in the south and look north, over the yard, to the gate below the mountain.
  *
- * <p>One plan, built twice: {@code before} Claude is saved it has a crack or two (see {@link ChunkEdge#cracks}), and after it those are mended.
+ * <p>One plan, built twice: {@code before} Claude is saved it has a crack or two (see {@link Cracks}), and after it those are mended.
  */
 public final class Homestead {
     private Homestead() {}
 
     /** Ground block of each level, from the bottom. SEA is the highest water block. */
     public static final int SEA = 112, LANDING = 114, YARD = 120, MEADOW = 123, UPLAND = 134, GATE = 138, HILL = 158, LEDGE = 176;
-    /** The foot of the cut faces. The clouds hide it. */
-    static final int FOOT = 50;
-    private static final int HALF = 166;
+    /** The floor of the open sea. The dimension's own sea floor (dimension/homestead.json) lies at the same height, so nobody sees where one ends. On a section's edge, so that what is below it need not be written. */
+    private static final int DEEP = SEA - 16;
+    static final int FOOT = DEEP;
+    private static final int HALF = 208;
 
-    /** Where it stands in both hub dimensions, away from the old island at (0, 0). */
-    public static final BlockPos ORIGIN = new BlockPos(1024, 0, 0);
+    public static final BlockPos ORIGIN = BlockPos.ZERO;
+
+    /** From here on the current turns you back, and this many blocks further nobody gets, whatever they move with. */
+    public static final double CURRENT = 14;
+
+    /** How far out past the last free water a place is, in blocks. Zero and less is where you may go as you like. */
+    public static double out(double x, double z) {
+        return Math.hypot(Math.max(Math.abs(x) - 130, 0), Math.max(Math.abs(z) - 130, 0)) - 48;
+    }
+
+    /** The way back from there, as long as one block. */
+    public static Vec3 back(double x, double z) {
+        return new Vec3(-Math.signum(x) * Math.max(Math.abs(x) - 130, 0), 0, -Math.signum(z) * Math.max(Math.abs(z) - 130, 0)).normalize();
+    }
 
     // ---- What goes where -----------------------------------------------------------------------
 
@@ -83,7 +96,15 @@ public final class Homestead {
             plot("mine_yard", Kind.EASTER_EGG, 34, GATE, -103, 6, Direction.WEST),
             plot("fishing_spot", Kind.EASTER_EGG, -62, UPLAND, -70, 3, Direction.EAST),
             plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 8, Direction.EAST),
-            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH));
+            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH),
+            // Along the last climb: a worktable each, with a model of a world on it. In no order, and not as many as there are worlds.
+            plot("table_1", Kind.LANDMARK, 9, 126, -38, 2, Direction.WEST),
+            plot("table_2", Kind.LANDMARK, -10, 128, -42, 2, Direction.EAST),
+            plot("table_3", Kind.LANDMARK, 9, 131, -48, 2, Direction.WEST),
+            plot("table_4", Kind.LANDMARK, -9, 135, -62, 2, Direction.EAST),
+            plot("table_5", Kind.LANDMARK, 9, 135, -65, 2, Direction.WEST),
+            plot("table_6", Kind.LANDMARK, -9, 136, -70, 2, Direction.EAST),
+            plot("table_7", Kind.LANDMARK, 9, 137, -73, 2, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
@@ -107,7 +128,7 @@ public final class Homestead {
 
     public static Site build(boolean before) {
         Site site = new Site(before ? "homestead_before" : "homestead", ORIGIN, 0xC1A0DEL);
-        site.dimension = before ? KcIds.HUB_BEFORE : KcIds.HUB;
+        site.dimension = before ? KcIds.HOMESTEAD_BEFORE : KcIds.HOMESTEAD;
         Sculpt s = site.sculpt;
         Land land = shape();
         land.build(s, Wilds.SKIN);
@@ -121,22 +142,25 @@ public final class Homestead {
         growth(s, land);
         snow(s, land);
         Wilds.undergrowth(s, land);
-        ChunkEdge.cracks(s, land, before);
-        ChunkEdge.cut(s, land);
-        Underground.faces(s);
-        ChunkEdge.samples(s, before);
+        Cracks.draw(s, land, before);
         HubLanding.build(site, before);
         HubGate.build(site, before);
         HubClassHall.build(site, before);
         HubRange.build(site, before);
         HubClaudeHouse.build(site, before);
+        HubStudy.build(site, before);
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
-        site.pits.add(Site.box(-400, -48, -400, 400, 78, 400));
+        // Nobody has to be able to stand under water or past the current, so the checks need not look there.
+        site.pits.add(Site.box(-400, -48, -400, 400, SEA - 1, 400));
+        for (int side = -1; side <= 1; side += 2) {
+            site.pits.add(Site.box(Math.min(side * 180, side * 400), SEA, -400, Math.max(side * 180, side * 400), 255, 400));
+            site.pits.add(Site.box(-400, SEA, Math.min(side * 180, side * 400), 400, 255, Math.max(side * 180, side * 400)));
+        }
         cameras(site);
         places(site);
         return site;
@@ -215,22 +239,31 @@ public final class Homestead {
         land.plot(-20, 17, 7, YARD, 5);
         land.plot(-70, 38, 13, YARD - 1, 5);
 
-        // The bay, the strait that makes the light's rock an island, the lake on the high ground and the river out of it.
-        land.stream(9, new double[][] {{-172, 160, SEA, 50}, {-70, 160, SEA, 50}, {0, 153, SEA, 55}, {48, 166, SEA, 36}, {78, 176, SEA, 30}});
+        // The strait that makes the light's rock an island, the lake on the high ground and the river out of it.
         land.stream(7, new double[][] {{34, 124, SEA, 12}, {60, 106, SEA, 9}, {88, 91, SEA, 9}, {134, 86, SEA, 9}, {170, 88, SEA, 10}});
         land.lake(-36, -74, 17, 3, UPLAND - 2, 5, 5);
         land.stream(3, new double[][] {{-37, -62, UPLAND - 2, 4}, {-38, -45, UPLAND - 2, 4}, {-39, -42, YARD - 2, 5}, {-42, -22, YARD - 2, 3.6}, {-36, 8, YARD - 2, 3.4}, {-32, 36, YARD - 3, 3.4},
-                {-40, 56, LANDING, 4}, {-48, 74, LANDING - 1, 4.5}, {-54, 100, SEA, 7}});
+                {-40, 56, LANDING, 4}, {-48, 74, LANDING - 1, 4.5}, {-52, 100, SEA, 7}, {-46, 140, SEA, 12}});
+        // Rocks out in the water, and then the sea round it all: beaches in the south, cliffs under the mountain.
+        for (double[] rock : ROCKS) land.terrace(SEA + rock[3], 1.6, 2, Lobe.of(rock[0], rock[1], rock[2] * 0.5));
+        List<Lobe> dry = new java.util.ArrayList<>(List.of(new Lobe(-74, -92, 84, -92, 84), new Lobe(-80, 20, 92, 20, 76), Lobe.of(-88, 74, 62), Lobe.of(4, 53, 43), Lobe.of(103, 122, 27)));
+        for (double[] rock : ROCKS) dry.add(Lobe.of(rock[0], rock[1], rock[2]));
+        land.sea(SEA, DEEP, (x, z) -> z < -60 ? 3.4 : z > 20 ? 0.6 : Noise.lerp((z + 60) / 80, 3.4, 0.6), 17, dry.toArray(Lobe[]::new));
         return land.settle();
     }
+
+    /** Rocks off the coast: x, z, radius, height over the water. */
+    private static final double[][] ROCKS = {{-150, 146, 9, 7}, {-128, 164, 5, 4}, {52, 172, 6, 5}, {172, 70, 8, 9}, {164, 92, 4, 3}, {176, -128, 7, 14}, {-176, -40, 7, 8}, {-168, -58, 4, 4}, {-20, -190, 6, 12}};
 
     // ---- Ground ----------------------------------------------------------------------------------
 
     /** Sand from the water up to the first grass. */
     private static void beaches(Sculpt s, Land land) {
         for (int x = -HALF; x <= HALF; x++) {
-            for (int z = 60; z <= HALF; z++) {
+            for (int z = -HALF; z <= HALF; z++) {
                 int y = land.top(x, z);
+                // Where the floor meets the dimension's own, it is the same sand.
+                if (y == DEEP) s.set(x, y, z, Blocks.SAND);
                 if (y == Land.NONE || y > SEA + 2 || y < SEA || land.water(x, z) != Land.NONE || land.paved(x, z) || land.onPlot(x, z)) continue;
                 int reach = 3 + (int) (Noise.at(s.seed + 71, x / 14.0, 0, z / 14.0) * 8);
                 if (land.nearWater(x, z, reach) && Wilds.soil(s.v.at(x, y, z))) {
@@ -293,13 +326,13 @@ public final class Homestead {
     }
 
     private static void growth(Sculpt s, Land land) {
-        for (int i = 0; i < 5200; i++) {
-            int x = (int) (s.roll(i, 0, 0, 910) * 320) - 160, z = (int) (s.roll(i, 0, 0, 911) * 320) - 160, y = land.top(x, z);
+        for (int i = 0; i < 6600; i++) {
+            int x = (int) (s.roll(i, 0, 0, 910) * 360) - 180, z = (int) (s.roll(i, 0, 0, 911) * 360) - 180, y = land.top(x, z);
             if (y == Land.NONE || land.water(x, z) != Land.NONE || land.kept(x, z) > 0 || land.nearWater(x, z, 2) || !s.v.isAir(x, y + 1, z) || !s.v.isAir(x, y + 6, z)) continue;
             double k = s.roll(i, 0, 0, 912), woods = woods(x, y, z), road = land.toRoad(x, z);
             int relief = land.relief(x, z, 1);
-            // The view from the landing to the gate stays open.
-            if (Math.abs(x) < 9 && z > -90 || !clear(x, y, z)) continue;
+            // The view from the landing to the gate stays open, and out to sea.
+            if (Math.abs(x) < 9 && z > -90 || Math.abs(x) < 24 && z > 90 || !clear(x, y, z)) continue;
             boolean soil = Wilds.soil(s.v.at(x, y, z));
             if (soil && relief <= 3 && woods > 0.55 && road > 4.5 && y < 186) {
                 boolean spruce = y > UPLAND - 4 || x > 118 && Noise.at(923, x / 22.0, 0, z / 22.0) > 0.45;
@@ -331,8 +364,8 @@ public final class Homestead {
 
     /** The mountain is white from here up, ragged below that. */
     private static void snow(Sculpt s, Land land) {
-        for (int x = -160; x < 160; x++) {
-            for (int z = -160; z < -30; z++) {
+        for (int x = -180; x < 180; x++) {
+            for (int z = -190; z < -30; z++) {
                 double line = 182 + (Noise.fbm(941, x / 12.0, z / 12.0, 2) - 0.5) * 26;
                 for (int y = 226; y > line - 22; y--) {
                     if (s.v.isAir(x, y, z) || !s.v.isAir(x, y + 1, z)) continue;
@@ -354,7 +387,8 @@ public final class Homestead {
                 .camera("map", 0, 400, 24, 0, 100, 4).camera("yard", 14, 123, 24, -60, 128, -40).camera("yard_north", 4, 122, 18, 0, 144, -100).camera("gate", 0, 141, -62, 0, 150, -120).camera("from_gate", 0, 146, -96, 0, 112, 90)
                 .camera("beacon", 84, 163, -58, -30, 118, 40).camera("ledge", -72, 179, -84, 20, 112, 70).camera("fall", -24, 122, -20, -39, 128, -48).camera("lake", -10, 141, -56, -52, 140, -100)
                 .camera("old_town", -58, 118, 73, -104, 120, 66).camera("old_town_end", -112, 122, 20, -110, 116, 64).camera("fields", -52, 128, 24, -78, 118, 44).camera("ranch", 74, 128, 30, 112, 124, 40)
-                .camera("strait", 76, 124, 72, 100, 118, 116).camera("light", 108, 126, 132, 40, 112, 70).camera("edge_east", 176, 128, 128, 112, 98, 90).camera("edge_south", 30, 104, 230, 0, 112, 60).camera("edge_north", 60, 150, -260, 10, 140, -140)
-                .camera("mine_in", 32, 141, -100, 34, 137, -124).camera("mine_hall", 35.5, 134.5, -125, 24, 128, -136).camera("mine_out", 42.5, 122, -146, 43.5, 116, -170).camera("horizon", -20, 119, 96, 40, 104, 240).camera("samples", 0, 170, 60, 0, 112, 240);
+                .camera("strait", 76, 124, 72, 100, 118, 116).camera("light", 108, 126, 132, 40, 112, 70).camera("coast_east", 200, 132, 60, 120, 118, 40).camera("coast_south", 30, 122, 200, 0, 124, 60).camera("coast_north", 80, 150, -270, 20, 140, -140).camera("coast_west", -205, 128, 40, -120, 122, 20)
+                .camera("out_south", 0, 131, 40, 6, 122, 200).camera("out_beach", -30, 116, 104, -60, 116, 260).camera("out_beacon", 78, 162, -60, 200, 128, 30).camera("tables", 1.5, 126, -24, 2, 133, -56)
+                .camera("mine_in", 32, 141, -100, 34, 137, -124).camera("mine_hall", 35.5, 134.5, -125, 24, 128, -136).camera("mine_out", 43.5, 121, -160, 43.5, 116, -190).camera("horizon", -20, 119, 96, 40, 104, 240).camera("geode", 43.5, 121.4, -151, 51, 120.5, -146);
     }
 }

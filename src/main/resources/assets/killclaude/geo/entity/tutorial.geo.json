@@ -116,6 +116,38 @@
 					]
 				},
 				{
+					"name": "screen_snow",
+					"parent": "head",
+					"pivot": [0, 68.5, -12],
+					"cubes": [
+						{"origin": [-14, 61, -12], "size": [28, 15, 0], "uv": [0, 200]}
+					]
+				},
+				{
+					"name": "screen_dizzy",
+					"parent": "head",
+					"pivot": [0, 68.5, -12],
+					"cubes": [
+						{"origin": [-14, 61, -11.5], "size": [28, 15, 0], "uv": [60, 200]}
+					]
+				},
+				{
+					"name": "spiral_left",
+					"parent": "screen_dizzy",
+					"pivot": [7, 69.5, -12],
+					"cubes": [
+						{"origin": [2.5, 65, -11.6], "size": [9, 9, 0], "uv": [120, 200]}
+					]
+				},
+				{
+					"name": "spiral_right",
+					"parent": "screen_dizzy",
+					"pivot": [-7, 69.5, -12],
+					"cubes": [
+						{"origin": [-11.5, 65, -11.6], "size": [9, 9, 0], "uv": [140, 200]}
+					]
+				},
+				{
 					"name": "arm_left",
 					"parent": "body",
 					"pivot": [25, 50, 0],

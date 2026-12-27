@@ -26,12 +26,15 @@ public final class Money {
     private double run, aside;
     /** Dollars put aside for a run that is over must not come back to the next one. */
     private int runs;
+    /** Only the real money has one. */
+    private final @Nullable Ledger ledger;
 
     /** One call's money. Given back exactly once. */
     private record Aside(double dollars, int run) {}
 
     private Money(boolean kept) {
         this.kept = kept;
+        this.ledger = kept ? Ledger.host() : null;
     }
 
     /** The host's real money. */
@@ -62,6 +65,7 @@ public final class Money {
         run = 0;
         aside = 0;
         runs++;
+        if (ledger != null) ledger.begins(id);
         stored().lastRun = id;
         stored().inRun = 0;
     }
@@ -70,6 +74,7 @@ public final class Money {
     public synchronized void goOn(long id, double saved) {
         double paid = stored().lastRun == id ? stored().inRun : 0;
         newRun(id);
+        if (ledger != null) ledger.goesOn();
         run = Math.max(0, Math.max(saved, paid));
         stored().inRun = run;
     }
@@ -82,8 +87,9 @@ public final class Money {
         // The first request sets up encryption, which takes too long for the server thread.
         return CompletableFuture.supplyAsync(() -> model.send(request)).thenCompose(java.util.function.Function.identity()).whenComplete((answer, e) -> {
             // Nobody counted for us: then it cost what we feared.
-            if (e != null || answer.billed() && answer.usage() == null) pay(put, worst);
-            else pay(put, answer.billed() ? price.of(answer.usage()) : 0);
+            double real = e != null || answer.billed() && answer.usage() == null ? worst : answer.billed() ? price.of(answer.usage()) : 0;
+            boolean now = pay(put, real);
+            if (ledger != null) ledger.note(now, real, e == null ? answer.usage() : null, e != null || answer.problem() != null);
         });
     }
 
@@ -94,17 +100,20 @@ public final class Money {
         return new Aside(worst, runs);
     }
 
-    private synchronized void pay(Aside put, double real) {
-        if (put.run() == runs) {
+    /** @return whether it belongs to the run that is on, or was last */
+    private synchronized boolean pay(Aside put, double real) {
+        boolean now = put.run() == runs;
+        if (now) {
             aside = Math.max(0, aside - put.dollars());
             run += real;
             stored().inRun = run;
         }
-        if (real <= 0) return;
+        if (real <= 0) return now;
         Stored s = stored();
         s.thisMonth += real;
         s.total += real;
         if (kept) HomeFiles.write(FILE, s);
+        return now;
     }
 
     public synchronized double run() {

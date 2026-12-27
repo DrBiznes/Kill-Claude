@@ -128,10 +128,10 @@ public final class KitTargeting {
         return new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
     }
 
-    /** Which way the Blade's third swing leaps: a full step where the movement keys point, forward with none held. */
-    public static Vec3 cleaveStep(Vec3 wish, Vec3 look) {
+    /** Which way the Blade's third swing leaps: a full step where the movement keys point, nowhere with none held. */
+    public static Vec3 cleaveStep(Vec3 wish) {
         // Sneaking shrinks the wish, not the leap.
-        return (wish.lengthSqr() < 1.0e-6 ? look : wish.normalize()).scale(KitTuning.BLADE_CLEAVE_STEP);
+        return wish.normalize().scale(KitTuning.BLADE_CLEAVE_STEP);
     }
 
     /** Unit horizontal direction from attacker to target, falling back to the attacker's facing. */

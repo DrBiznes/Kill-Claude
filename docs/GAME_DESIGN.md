@@ -82,7 +82,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 **Match these:** Load Test and its Dockhand, who throws crates (james played the branch twice and liked it both times). Moving Parts and its lifts. The chairlift, for a machine you can read, though it is not a Sable body.
 
-**Not there yet:** guns, spells, explosions and enemies' shots don't move loose bodies. Only feet, the Hookshot, Tool Use and the scripted throws of a boss do. That comes first in the big round (dev/BRIEFS, 14), because the rest rests on it.
+**How far it is:** explosions, feet, the Hookshot, Tool Use, bosses, guns, spells and blades move loose bodies, all by one rule (`physics/Push`, ROOM_KIT §4g). Enemies' shots and thrown kegs don't yet. The first toys, a rolling barrel, a stone to tip and a swing, are in the playground.
 
 **What it means for each kind of work**
 
@@ -143,7 +143,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 ### 2.3a The monument (CTM)
 - Every main area has a **monument** with three wool slots, one for each branch on offer.
 - The end of a branch holds its **wool**: real vanilla wool, named and glowing. Taking and placing one works with either mouse button, whatever you hold, and is a small show.
-- **The first wool** opens the big chest: Slam, Wall Kick or Leap for the whole party (COMBAT §2.5).
+- **The first wool** opens the big chest. Moves are items now, so what is in it is being settled (COMBAT §2.5).
 - **The second wool** makes the monument ready. **The party starts the finale there when it chooses.** So "one more branch, or go now?" is a
   real choice: the third branch pays, and it makes everything harder (§3).
 - Beating the Guardian opens the way to the next layer.

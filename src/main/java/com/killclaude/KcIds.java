@@ -36,6 +36,12 @@ public final class KcIds {
     /** The same place before he is saved: something has been "renovating". */
     public static final ResourceKey<Level> HUB_BEFORE = ResourceKey.create(Registries.DIMENSION, id("hub_before"));
 
+    /** The new hub: Claude's survival world, an island in an endless sea (docs/HUB.md §8). Takes the place of {@link #HUB} when it is ready. */
+    public static final ResourceKey<Level> HOMESTEAD = ResourceKey.create(Registries.DIMENSION, id("homestead"));
+
+    /** The same before he is saved. */
+    public static final ResourceKey<Level> HOMESTEAD_BEFORE = ResourceKey.create(Registries.DIMENSION, id("homestead_before"));
+
     /** The dev playground: a flat test world with button consoles (docs/dev/PLAYGROUND.md). */
     public static final ResourceKey<Level> PLAYGROUND = ResourceKey.create(Registries.DIMENSION, id("playground"));
 
@@ -85,4 +91,7 @@ public final class KcIds {
     public static final ResourceLocation ATK_TUTORIAL_POINTER = id("tutorial_pointer");
     public static final ResourceLocation ATK_TUTORIAL_QUESTION = id("tutorial_question");
     public static final ResourceLocation ATK_TUTORIAL_CHARGE = id("tutorial_charge");
+    public static final ResourceLocation ATK_TUTORIAL_ORDER = id("tutorial_order");
+    public static final ResourceLocation ATK_TUTORIAL_KEY = id("tutorial_key");
+    public static final ResourceLocation ATK_TUTORIAL_MARK = id("tutorial_mark");
 }

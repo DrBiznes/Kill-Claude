@@ -16,8 +16,30 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 ## Playtest four
 
-**Build:** `5594acc`, ready on 2026-12-27. No word from james on it yet.
+**Build:** `5594acc`, 2026-12-27. james is still playing it: on the second wool when the first feedback came. They take the next build after that, with The Tutorial's three new attacks.
 **New to james in it:** every row below that says "for playtest four". Then the shopkeepers, the live director's first three cards, the new hub's bare land with the first mail tubes, and our own building blocks. The game itself still uses the old hub.
+
+**Liked. Keep it:** the idea of the Greenhouse, and how its boss looks.
+
+| james said | What was done | Now |
+|---|---|---|
+| The base blade: "if you are not holding a movement key it shouldnt leap anywhere" | | **Open:** "Add new weapons and items" |
+| **The Greenhouse "needs some major work".** The boss "up top in the tiny arena is no good and really constricts the fight", its mechanics "are also not clear you need to introduce them earlier", "I just didnt know how to do this boss at all". Idea: one space for boss, fight and puzzle, the boss "just spawns in on a big central platform", and only the wool stays up top | | **Open:** "Rework the greenhouse and its boss" |
+| After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | | **Open:** the same |
+| Blocks round the wool stay waterlogged after the fight | | **Open:** the same |
+| "double jump interaction with water is weird" | | **Open:** the same |
+| Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | | **Open:** "Convert mod to total conversion" |
+| A song for the playground | | **Open:** the same |
+| **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | | **Open:** "Rework the hotbar and item slots" |
+| **Healing and consumables done again:** fewer kinds of healing, better in use and design, perhaps with levels or items that improve it, and grenades and utility with it. "dont be afraid to remove stuff and redo all of it", "you decide" | | **Open:** "Redo healing and consumables" |
+| **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | | **Open:** "Add difficulty levels like Risk of Rain 2" |
+| Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | | **Open:** "Build the new run chests" |
+| Item rarity and chest rarity "should be paired better and matter more and chest type" | | **Open:** the same |
+| Click a place on the hub's big map to teleport there. Only on the big map | | **Open:** "Add the Diorama minimap" |
+| Players see each other: on the locator bar, and as a head on the minimap and the map | | **Open:** the same |
+| The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
+| "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
+| Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 
 ## Playtest three, 2026-12-27
 
@@ -47,7 +69,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | A sword reaches it from the decks (`343ad57`) | **Built**, for playtest four |
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, for playtest four |
 | "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, for playtest four |
-| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point, and forward when none is held (`bcb1677`) | **Built**, for playtest four |
+| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point (`bcb1677`). In playtest four: "if you are not holding a movement key it shouldnt leap anywhere". Now it doesn't | **Built**, for the build after playtest four |
 | Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | A thread of its own, with a brief (dev/BRIEFS §19). It starts right after the clean-up and run saving, before the big round | **Open:** thread 19, "Playtest stats" |
 | The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | A starburst with free rays, everywhere the squished one was | **Built**, for playtest four |
 | Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | They are our own marks; Diorama's are off. They were rounded to coarse pixels, now they stay on their spot (HUD_AND_UI §2a) | **Built**, for playtest four |

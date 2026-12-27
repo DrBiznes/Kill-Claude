@@ -85,6 +85,7 @@ lake with the second wool would have made the third branch impossible. No single
 - **The playground has no shared list.** Write a board class of your own in your own package ([PLAYGROUND.md](PLAYGROUND.md), "Adding a button or a board").
 - To change a file someone else is working in, ask them for the change.
 - `RoomBlocks` is only for blocks every layer uses, `KcIds` only for ids several modules need. A feature's own blocks and ids stay with it.
+- **To know what happens in a run,** listen: `RunEvents.listen` (`run/RunEvent`). Don't poll the run and don't add a call to your feature in `Run`. If the run doesn't announce it yet, add an event with ids only.
 - **Tests** go in the feature's own `GameTests` class. `dev/TestKit` has a floor, a player and a Token to test with, `dev/GunRange` a target to shoot at. **Text** goes in the feature's own file under `src/main/lang/en_us/`, in any folder; the build joins them and fails if two files have the same key.
 - **Pages:** `docs/layers/<layer>/README.md` is the director's. Each builder writes its own page beside it (`TERRAIN.md`, `BRANCHES.md`, ...). Shared docs: see
   [../README.md](../README.md), "Keeping the docs clean".

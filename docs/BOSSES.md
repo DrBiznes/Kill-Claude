@@ -63,9 +63,8 @@ last as long as it deserves?
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
 Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the same way.
 
-**Hookshot elsewhere.** You keep it for the rest of the run, so the other arenas may have one or two
-hook points as a faster way up. The level check must pass without them. In the finale, having finished Line
-of Sight means one round opens by hooking, as the Stargazer's first round does.
+**Tools stay in their branches.** No other arena may need one, and the finale doesn't either: its Line of Sight lesson is a
+handle you run up to and hit.
 
 **Starting the finale.** Two wools of three are enough. The second one makes the monument ready, and the party
 starts the finale there itself, so "one more branch, or go now?" is a real choice. Doing the third branch first gives the
@@ -564,9 +563,9 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 
 | Lesson | What it does | How it opens |
 |---|---|---|
-| Line of Sight | Reaches up, the handle on its back glows | Hook the handle from behind and it is pulled over |
+| Line of Sight | Reaches up for 4.5 s, the handle on its back glows | Get right behind it and hit the handle, from up to 4.8 blocks. A Hookshot works too, but nobody needs one |
 | Containment | Runs at you, 1.1 s line | Let it run into a pier |
-| Moving Parts | Turns round and round and shoots to the front and the sides, never to the back | Hit the coupling on its back as it comes past. With any weapon, from anywhere the coupling can be seen (80 degrees to each side of straight behind) |
+| Moving Parts | Its spin, for longer | Hit the coupling on its back as it comes past. With any weapon, from anywhere the coupling can be seen (80 degrees to each side of straight behind) |
 | Load Test | Two crates and a lit plate appear | Push a crate onto the plate; it runs there, reaches for it and tips over |
 | Drop Tower | Gusts blow up beside the piers. They carry you most of the way to it, and it stands still while you are in the air | Come down on its bell, from a gust or from a pier |
 | Greenhouse | Two valves rise | Turn both within 12 s. A spout comes up beside it: ride it and hit it from up there |
@@ -576,7 +575,20 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 |---|---|---|---|
 | **Stamp** | 0.9 s, white disc, 5.5 blocks | Bangs its foot down | Be further off |
 | **Pointer** | 0.8 s, white line of 18 | Its pointer stabs across the floor | Step aside |
-| **Questions** | 0.9 s, its screen flickers | Two rings of slow shots | Between them |
+| **Questions** | 0.9 s, its screen flickers | Two rings of slow blue question marks | Between them, or a jump |
+| **Do as I say** | 3.3 s, three bells | See below | See below |
+| **Falling keys** | 1.4 s, a filling white square under each | Four to six giant keys drop one after another, onto players and around them. Each sends out a ring of eight blue shots | Out of the squares, then jump |
+| **Spin** | 1.0 s, arms out | Turns for 5.5 s. Orange question marks fly off in a spiral with one gap, which leads to its back. Every 2 s a purple exclamation mark floats at somebody | Follow the gap. Hit the mark |
+
+**Its own three.** Two of three attacks are ones that only it has. Every round starts with an order, then the keys, or the spin in round 2, so that nobody beats it without having seen them. All three are the tutorial itself, gone wrong.
+
+- **Do as I say.** A screen before its belly gives everybody an order, and what you do in the 0.35 s after the last bell counts, for each player alone. *Round 1:* what it says is right:
+  `JUMP`, `STAND STILL`, `GET BEHIND ME` or `GET IN FRONT`. *Round 2:* it lies, and the opposite is right: stay on the ground, keep moving, the other side of it. *Round 3:* the screen is blank and
+  its body tells: a foot up is a jump, looking about is standing still, the pointer drawn back means get behind it, a scraping foot means get in front. In rounds 1 and 2 the pose goes
+  with the words, so round 1 teaches it. Wrong costs 5. **If everybody gets it right, it is dizzy for 3 s.** Its shots vanish when an order starts, so nothing else has to be dodged.
+- **Falling keys** stay for 14 s, up to six. They are solid, they stop shots, and you can stand on them. One of each lot is **Space, which throws up whoever steps on it**, high enough for
+  the lamps, and with a double jump for the bell. It tramples any key it walks into. None lands on what a lesson needs, or on a pier.
+- **Spin.** Any hit sends the exclamation mark back, with any weapon. It ends the spin and leaves it dizzy for 3 s with its back where it was. In the Moving Parts lesson the coupling can be hit then too.
 
 **What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
 is painted on the floor never lies.
@@ -586,7 +598,7 @@ Every level of the Challenge of the Mountain adds half to its health and a quart
 
 **How it is built.** `TutorialEntity` against its `Arena`; `TutorialArena` puts everything a lesson needs on the floor and takes it away again, so a
 level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
-for the fight. With Line of Sight finished, anybody who has lost the Hookshot gets it back. Practice:
+for the fight. Practice:
 `killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every lesson between them.
 
 ## 16. Model brief: The Tutorial
@@ -666,7 +678,148 @@ when the party was over.
 | Attack | Told by | What to do |
 |---|---|---|
 | Stomp | 0.7 s, close | Step back or behind it |
-| Ring of balls | 0.9 s | Slip between two. More of them each round |
+| Ring of sparks | 0.9 s | Jump over it, or slip between two. More of them each round |
 | Mortar | 1.1 s, then circles on the floor for 1.4 s; a green circle is a dud | Leave the circle, remember the green one |
 
-**Still to come:** a model and sounds of its own, once james finds the set fun.
+**Still to come:** its own model (§19) and sounds.
+
+## 18. The Catherine Wheel
+
+The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** Robots beat it, no person has. Claude let it off once and it is still going.
+
+**It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
+rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
+
+| Round | What changes |
+|---|---|
+| 1 | One way round, at a steady speed |
+| 2 | Faster, and it brakes and turns round. The brake is the moment to run to the keg ahead of it |
+| 3 | Faster again, and it cuts straight across the middle. It lines up for 1.2 s with the line drawn on the floor |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Rolling over you | You see it coming; its track is marked on the floor | Stay off the track |
+| Sparks | 0.6 s, a fan on the floor; all round in round 3 | Jump over them, or stand behind a pillar |
+| Turning round | It brakes for 0.8 s | |
+| Across the middle | 1.2 s, a line on the floor | Leave the line. It never goes through a pillar |
+
+A keg it rolls into is knocked aside and goes off behind it, so it doesn't open itself. Four pillars in the middle are cover.
+
+## 19. Model brief: the Party Popper
+
+GeckoLib Animated Model, object id `party_popper`, cubes only, 16 px a block, origin at the feet centre, front −Z. Technical rules and gray renovation parts as in §4 and §6. **Settled as far as the fight goes; nobody has played it yet,** so it can wait
+until james says the set is fun.
+
+**Look.**
+- *The helper:* a party popper as big as a wardrobe, standing on two short bamboo legs, open end up. A cardboard tube, cream with orange and lime stripes, wider at the top. Round cheerful face on the front, two mitten arms. A pull string with a wooden bead hangs
+  from its back. Paper streamers stick out at the top once the lid is off.
+- *The renovation:* a gray iron lid pressed on its open top, held by two clamps, and an iron band across its face with the cold lamp. It has been holding in a bang for years, and it shows: it bulges.
+
+Hitbox 2.2 × 3.6. About 58 px tall, no wider than 40 px.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,10,0 | the tube, its stripes, the face |
+| `streamers` | `body` | 0,50,0 | paper streamers, hidden under the lid until it goes |
+| `arm_left`, `arm_right` | `body` | at the shoulders | arms with mittens |
+| `leg_left`, `leg_right` | `root` | at the hips | short legs |
+| `string` | `body` | on its back | string and bead, swings |
+| `box_1a`, `box_1b` | `body` | at the lid's sides | the clamps. Gone after round 1 |
+| `box_2` | `body` | 0,52,0 | the lid. Gone after round 2 |
+| `box_3` | `body` | at the face | the band with the lamp. Gone at the end |
+
+Code hides the `box_*` bones and nothing else. The lamp and the bead glow.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Breathes, the lid rattles once |
+| `move` | 1.0 s | loop | Waddles, two steps |
+| `spawn` | 2.0 s | once | Hops on the spot, lands, the lid jumps and is pressed down again |
+| `telegraph_stomp` | 0.7 s | hold | One leg up high |
+| `attack_stomp` | 0.5 s | once | Down, contact at 0.15 s |
+| `telegraph_ring` | 0.9 s | hold | Squats, squeezes itself short and wide |
+| `attack_ring` | 0.6 s | once | Springs up, contact at 0.15 s |
+| `telegraph_mortar` | 1.1 s | hold | Leans back and pulls its own string tight |
+| `attack_mortar` | 0.6 s | once | Lets go, fires from the top at 0.15 s |
+| `stunned` | 2.0 s | loop | Sitting on the floor, legs out, smoking, head end swaying |
+| `break` | 1.5 s | once | Starts seated, shakes 0.8 s, bursts at 1.0 s, on its feet at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Goes off at last: confetti out of the top, a long sigh, it is two pixels thinner |
+| `happy` | 4.0 s | loop | Sways, claps |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+Until then the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for these three. Changing the names is one line in `PartyPopperEntity.Attack`, done when the model goes in.
+
+## 20. Model brief: the Catherine Wheel
+
+GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **The stand-in has exactly these bones, sizes and lengths** (`art/scripts/catherine_wheel.py`), so the model can take its place without a change in code. The script goes then.
+
+**Look.**
+- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round hub with the same face on both sides, because it never knows which side you are on. The face stays upright while the wheel turns.
+- *The renovation:* four gray rockets strapped to the rim that keep it going, and a gray clamp round the hub. What it needed was somebody to stop it.
+
+Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It rolls toward −Z: the top of the wheel moves forward.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `tilt` | `root` | 0,0,0 | leans the whole wheel to one side, about Z |
+| `wheel` | `tilt` | 0,24,0 | rim and spokes, turns about X |
+| `box_1a`, `box_1b` | `wheel` | 0,24,0 | two rockets, opposite each other. Gone after round 1 |
+| `box_2a`, `box_2b` | `wheel` | 0,24,0 | the other two. Gone after round 2 |
+| `hub` | `tilt` | 0,24,0 | the hub, does not turn |
+| `face`, `face_glad` | `hub` | 0,24,0 | the face on both sides, dizzy and glad. The animations scale one of them to nothing |
+| `box_3` | `hub` | 0,24,0 | the clamp round the hub. Gone at the end |
+
+Code hides the `box_*` bones and nothing else. The faces and the rockets' burning ends glow.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Balances, rocking a little |
+| `move` | 1.2 s | loop | One full turn, leaning into the bend |
+| `spawn` | 2.0 s | once | Spins up from nothing |
+| `telegraph_sparks` | 0.6 s | hold | Rolls on, leans away |
+| `attack_sparks` | 0.5 s | once | Leans in, contact at 0.1 s |
+| `telegraph_turn` | 0.8 s | hold | Brakes, slides, rocks back |
+| `attack_turn` | 0.4 s | once | Off the other way |
+| `telegraph_dash` | 1.2 s | hold | Stands still and spins faster and faster |
+| `attack_dash` | 0.4 s | loop | One full turn, upright |
+| `stunned` | 2.0 s | loop | Leans over at about 28°, wobbling, barely turning |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, upright at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Stands up straight, one slow turn, looks round |
+| `happy` | 4.0 s | loop | Rocks from side to side |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 21. Model brief: The Tutorial's keys and marks
+
+Four small models and a few more animations for The Tutorial itself. Box UV, 16 px a block, front −Z, origin at the bottom middle, no logos. All of them are
+in. **Keep the sizes:** what is solid and what hits is set in code (`KeyCapEntity`, `MarkEntity`). `QuestionShape` draws the question marks standing still, because there can be forty of them.
+
+| Object id | Size (px) | Look | Moving parts and animations |
+|---|---|---|---|
+| `tutorial_key` | 35 × 18 × 35 | A giant key off an old keyboard: a dark warm-gray skirt 35 wide and 7 high, on it a cream cap 29 wide and 11 high with a shallow dish on top. The clean-toy look of the helpers, one chipped corner | Bones `root`, `skirt`, `cap`, `legend`. `land` 0.4 s once: squashes at 0.05 s, springs back. `press` 0.3 s once: `cap` 4 px down and up. `idle` 2.0 s loop: still |
+| `tutorial_mark` | 14 × 22 × 5 | An exclamation mark, thick and rounded in steps. **Purple** (`#B44DFF`): it can be hit back. A light rim, all of it in the glowmask | Bones `root`, `bar`, `dot`. `idle` 1.0 s loop: sways 12° and the dot bobs. `back` 0.4 s loop: spins head over heels |
+| `tutorial_question` | 11 × 15 × 4 | A question mark in the same letters. All of it in the glowmask | Bones `root`, `hook`, `dot`. `idle` 1.0 s loop: sways 14° |
+
+**Textures.** The key needs five: `tutorial_key_w`, `_a`, `_s`, `_d` and `_space`, the same except for the letter in near-black on the top and all four sides
+(SPACE as the long bracket sign or the word, and an amber rim that glows: this one throws you up). The mark needs two: purple, and `tutorial_mark_back` in gold (`#FFD23C`).
+The question mark needs two: orange (`#FF8A1E`, step aside) and blue (`#2E9BFF`, jump over). Colours are the game's language, so no others.
+
+**For `tutorial`, in this order:**
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `telegraph_spin` | 1.0 s | hold | Winds up: body twisted a quarter turn, arms out, screen flickering |
+| `attack_spin` | 1.0 s | loop | Arms out and leaning back. **Don't turn the body:** code turns the whole creature |
+| `dizzy` | 1.0 s | loop | Sways in a circle, head lolling, arms down, eyes as spirals if the screen allows |
+| `telegraph_keys` | 0.7 s | hold | Both arms up, looking at the sky |
+| `attack_keys` | 0.6 s | once | Arms slam down at 0.1 s |
+| `telegraph_order_jump` | 3.3 s | hold | One foot goes higher at each bell (0, 1.1, 2.2 s): the ground is about to shake |
+| `telegraph_order_still` | 3.3 s | hold | Leans in with a hand over its eyes, head going slowly from side to side: it looks for movement |
+| `telegraph_order_behind` | 3.3 s | hold | Pointer drawn back at the shoulder, whole body aimed forward: the front is bad |
+| `telegraph_order_front` | 3.3 s | hold | Looks over its shoulder and scrapes a foot backward: the back is bad |
+| `attack_order` | 0.6 s | once | Stands up straight with a jolt, as a teacher claps |
+
+The four `order` poses must be told apart from 15 blocks away, from in front and from behind: in round 3 they are the only thing players have to go by.

@@ -114,7 +114,7 @@ public final class TrainingGround {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!Hub.isHub(event.getLevel()) || Hub.layoutAt(event.getPos().getX()) != HubLayout.LAND) return;
+        if (HubLayout.of(event.getLevel()) != HubLayout.LAND) return;
         int rack = HubRange.RACKS.indexOf(event.getPos().subtract(HubLayout.LAND.origin()));
         if (rack < 0 || rack >= weapons().size()) return;
         event.setCanceled(true);

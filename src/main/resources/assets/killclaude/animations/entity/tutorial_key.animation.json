@@ -1,0 +1,91 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"idle": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"cap": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"2.0": {
+							"vector": [0, 0, 0]
+						}
+					}
+				}
+			}
+		},
+		"land": {
+			"animation_length": 0.4,
+			"bones": {
+				"root": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1]
+						},
+						"0.05": {
+							"vector": [1.12, 0.7, 1.12],
+							"easing": "easeOutQuad"
+						},
+						"0.2": {
+							"vector": [0.96, 1.1, 0.96],
+							"easing": "easeInOutQuad"
+						},
+						"0.3": {
+							"vector": [1.02, 0.97, 1.02],
+							"easing": "easeInOutQuad"
+						},
+						"0.4": {
+							"vector": [1, 1, 1],
+							"easing": "easeInOutQuad"
+						}
+					}
+				},
+				"cap": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [0, -3, 0],
+							"easing": "easeOutQuad"
+						},
+						"0.2": {
+							"vector": [0, 0, 0],
+							"easing": "easeOutQuad"
+						},
+						"0.4": {
+							"vector": [0, 0, 0]
+						}
+					}
+				}
+			}
+		},
+		"press": {
+			"animation_length": 0.3,
+			"bones": {
+				"cap": {
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.05": {
+							"vector": [0, -4, 0],
+							"easing": "easeOutQuad"
+						},
+						"0.15": {
+							"vector": [0, -4, 0]
+						},
+						"0.3": {
+							"vector": [0, 0, 0],
+							"easing": "easeOutQuad"
+						}
+					}
+				}
+			}
+		}
+	},
+	"geckolib_format_version": 2
+}

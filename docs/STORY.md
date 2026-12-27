@@ -106,7 +106,7 @@ his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md
 ### 2b. Rules for writers
 
 - **Nobody explains the plot.** Show it with places, shopkeepers and the hub.
-- **Every line we write fits on a sign:** four short lines, about 60 characters in all. (What the AI director says live has its own limit, AI_DIRECTOR §5.)
+- **Every line we write is as short as a sign:** four short lines, about 60 characters in all, also as floating text (ROOM_KIT §4c). (What the AI director says live has its own limit, AI_DIRECTOR §5.)
 - **A player who reads nothing still gets it:** broken world, machine opens, Claude climbs out.
 - Claude never lies, and he knows no more than you do. What the hacker says through him is easy to tell apart: short, smug, no warmth.
 - "Grok" appears nowhere before the mask cracks. Claude calls it "the renovations".
@@ -252,7 +252,7 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 It is one place in two states, so each room is designed once. How it is built: [HUB.md](HUB.md).
 
-- **What it is.** Claude's survival world: the base he has lived in for years, on an island cut out of a world along its chunk borders. Requests arrive there by mail and hang as cards on a
+- **What it is.** Claude's survival world: the base he has lived in for years, on an island in an open sea. Requests arrive there by mail and hang as cards on a
   wall at the gate. Free a world's Keeper and its card shows that world put right.
 - **The early builds** (§1a) stand in a lane of their own, the Old Town, oldest first, the same in both versions. The Claudes who made them live there and talk.
 - **The two versions are alike** (**Decided**, james, 2026-12-27: "minor changes and griefing from grok like cracks showing but not obvious"). The same buildings and the same people. §3 at a tenth of its strength.

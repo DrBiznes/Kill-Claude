@@ -241,7 +241,9 @@ Every such line is a promise nobody checks, so try it in the game.
 
 ### 4c. Text
 
-Signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+**Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
+
+Texts, signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
 
 ### 4e. Chairlifts
 
@@ -287,6 +289,30 @@ mod is unknown until someone has looked. We depend on neither.
 | **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
 Later worlds choose theirs in their brief.
+
+### 4g. Physics toys
+
+`physics/toys` holds things to roll, tip and ride (GAME_DESIGN §1b). They stand on the playground's PHYSICS TOYS plot. One call each, in `Toys`:
+
+```java
+Toys.barrel(level, at, Direction.Axis.X, owner);                      // lies along x, rolls along z
+Toys.standingStone(level, base, Direction.SOUTH, 9, block, owner);    // tips over southwards and bridges a gap of 7
+Toys.swing(level, seat, Direction.Axis.Z, 7, owner);                  // swings along z on 7 blocks of chain
+```
+
+| Toy | What it does | Give it |
+|---|---|---|
+| **Barrel** | Walk into it and it rolls, down steps of half a block too, and on for a long way on the flat. On a roll it hurts from 3 blocks a second on: at 5 it takes 18, and never more than 20. Players at most 6 | A lane with rails as high as it is, and something at the end that stops it |
+| **Standing stone** | Two wide, one thick. Lean on its back and it goes over in about a second, faster with two. It grinds and dust marks where it will lie. It kills what is under it (up to 40, players at most 6), then it is a bridge two wide and one high | Level ground, or a gap at least 2 shorter than it is high. It falls one way only |
+| **Swing** | Jump on, hold forward to swing higher, back to brake. Jump lets go and throws you on: a robot with a double jump came down 12 to 16 blocks past the beam, so make the landing long and as high as the start. For two | A beam on the block above its chains, nothing in the way 7 blocks to either side |
+
+- The owner is the name they are tracked under: `PhysicsRegistry.remove(level, owner)` takes them away. **Not in a level yet:** `Site` gets its one line for each when the clean-up of `LiveSite` is through.
+- **A run remembers nothing of them.** After a break they stand where they were built, a fallen stone too, so nothing may depend on one that has fallen.
+- **For the director:** he sees who was crushed, by what and through whom (`PhysicsDamage.creditor`). He can put a bet on it. No low gravity where one of them is needed. (**Proposed**, not wired.)
+- **A hinge jams** if a corner of the body turns against a block next to it. `SableBridge.assembleHinged` takes a shift for that: a twentieth of a block is enough.
+
+**What hits a loose thing pushes it,** always through `physics/Push`: `at` for one hit, `cone` for a blade, `blast` for an explosion. A strength is mass times blocks per second, so light things fly and heavy ones stand; nothing gets faster than 12.
+Weapons and spells call it from `combat/`; what each is worth is in `combat/LooseHits` (COMBAT_AND_ITEMS §2.7b).
 
 ## 5. One world per branch
 
