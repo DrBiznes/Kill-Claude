@@ -238,6 +238,8 @@ public final class RunSelfTest {
                     else if (BOSS.equals("drop_tower")) highStriker();
                     else if (BOSS.equals("greenhouse")) gardener();
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
+            else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);

@@ -7,7 +7,9 @@ The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the 
 
 **In one sentence:** the canyon is where the sand for the castle came from.
 
-**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. No run goes there yet, and nothing lives there.
+**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for the other buildings in `Massing`. No run goes there yet, and nothing lives there.
+
+**The two buildings on the map are playable:** [BRANCHES.md](BRANCHES.md), from the same board.
 
 ## 1. Look
 
@@ -77,8 +79,8 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 
 | Branch | Kind | What is new about it | Boss's way in, for 11 |
 |---|---|---|---|
-| **The Hourglass,** tall spot | Fight, building | **The floor runs out.** You fight on sand that sinks away through a hole, down to the next floor. Turn the glass over and it fills up again and lifts you back | Something only reachable while the sand is high |
-| **The Toy Boat,** wide spot | Fight with physics, building | **The deck tips to the heavier side.** Where you stand decides where barrels and enemies slide, and a good shove sends them overboard | Make it slide into its own mast |
+| **The Hourglass,** tall spot | Fight, building | **The floor runs out.** You fight on sand that sinks away through a hole, down to the next floor. Turn the glass over and it fills up again and lifts you back. **Built** ([BRANCHES.md](BRANCHES.md) §1) | It sticks in the neck |
+| **The Toy Boat,** wide spot | Fight with physics, building | **The deck tips to the heavier side.** Where you stand decides where barrels and enemies slide, and a good shove sends them overboard. **Built** ([BRANCHES.md](BRANCHES.md) §2) | Make it slide into its own mast |
 | **[High Noon](NOON_AND_TOYS.md),** hidden | Fight, handcrafted | **Sunlight burns, shade is safe,** for you and for them. Shutters and mirrors move the light, so you cook them in it | Turn the light on it |
 | **[The Toy Chest](NOON_AND_TOYS.md),** hidden | Puzzle, Tool Use | **Tidying up.** Grab, stack, carry and throw what is lying about (ROOMS §5a). Any answer that works counts | Its own toys, thrown back (**Decided** by the plan: *Return to Sender*) |
 | **Garbage Collection,** hidden | Hookshot, by 27 | An anchor crumbles soon after you grab it and falls as a heavy block. **Built,** [HOOK_BRANCHES.md](HOOK_BRANCHES.md) §2 | The Sweeper: drop weights on its lid |

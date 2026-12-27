@@ -265,11 +265,12 @@ public final class LevelChecks {
         middle = middle.scale(1.0 / cells.size());
         for (double t = 0; t < 60; t += 0.1) {
             Vec3 offset = path.offset(t);
-            double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t));
+            double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t)), dip = Math.sin(-path.pitch(t)), flat = Math.cos(path.pitch(t));
             for (BlockPos cell : cells) {
                 for (int corner = 0; corner < 8; corner++) {
-                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, z = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
-                    BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) + offset.y,
+                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, across = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
+                    double high = cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) - middle.y, z = high * dip + across * flat;
+                    BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, middle.y + high * flat - across * dip + offset.y,
                             middle.z + offset.z - x * sin + z * cos);
                     if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ()) && !hasLeft(site, body, at, t)) {
                         out.add("platform " + body.id() + " runs into " + site.volume.at(at.getX(), at.getY(), at.getZ()).getBlock() + " at " + at.toShortString() + " after " + Math.round(t) + " s");
@@ -283,6 +284,8 @@ public final class LevelChecks {
     /** What was authored there is another platform, which has moved on by now: two that follow each other round. */
     private static boolean hasLeft(Site site, Site.Body self, BlockPos at, double seconds) {
         for (Site.Body other : site.bodies.values()) {
+            // What lies loose on a platform goes with it.
+            if (other != self && other.path() == null && other.pivot() == null && within(other, at)) return true;
             if (other == self || other.path() == null || other.path().topSpin() > 0 || !within(other, at)) continue;
             return !within(other, BlockPos.containing(Vec3.atCenterOf(at).subtract(other.path().offset(seconds))));
         }

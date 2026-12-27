@@ -93,7 +93,11 @@ public final class Sandbox {
         runners(s, land);
         Massing.frame(s);
         if (bare) site.plots.addAll(PLOTS);
-        else Massing.build(s, land);
+        else {
+            Massing.build(s, land);
+            Hourglass.build(site, s);
+            ToyBoat.build(site, s);
+        }
         handprint(s, land);
         Finds.build(site, land);
         plants(s, land);
