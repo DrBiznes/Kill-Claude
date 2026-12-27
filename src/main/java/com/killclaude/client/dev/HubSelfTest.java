@@ -1,20 +1,26 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
-import com.killclaude.client.map.Minimap;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.model.Address;
 import com.killclaude.ai.model.Keys;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.layout.Wings;
-import com.killclaude.meta.Branches;
-import com.killclaude.meta.client.MyProfile;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.meta.Branches;
+import com.killclaude.meta.Profiles;
+import com.killclaude.meta.client.MyProfile;
+import com.killclaude.meta.unlock.Catalogue;
+import com.killclaude.meta.unlock.Deed;
+import com.killclaude.meta.unlock.Unlocked;
+import com.killclaude.meta.unlock.Unlocks;
 import com.killclaude.net.StudyPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRange;
+import com.killclaude.rooms.content.hub.HubStorage;
 import com.killclaude.rooms.content.hub.HubStudy;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -88,8 +94,14 @@ public final class HubSelfTest {
         String land = System.getProperty("killclaude.dev.hubLand", "");
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
+        else if (land.equals("unlocks")) unlocks();
         else if (land.equals("won")) won();
         else land(land.equals("after"));
+    }
+
+    private static void throughTheLobby() {
+        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
     }
 
     private static void script() {
@@ -98,8 +110,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
-        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        throughTheLobby();
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == HubLayout.GAME.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
         });
@@ -256,8 +267,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
-        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> Hub.toLand(player, after));
         step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
@@ -312,12 +322,12 @@ public final class HubSelfTest {
         });
         int[] had = {0};
         server("borrowed", player -> {
-            had[0] = player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem());
+            had[0] = player.getInventory().countItem(TrainingGround.weapons(player.server).get(rack).get().getItem());
             check(had[0] > 0, "nothing came off the rack");
         });
         step("in hand", HubSelfTest::inWorld, 15, () -> shot("walk_borrowed"));
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
-        server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
+        server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons(player.server).get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         noThanks();
         for (int i = 0; i < 3; i++) talk("host");
@@ -330,6 +340,52 @@ public final class HubSelfTest {
         walkUntil(at.world(at.gateMiddle()), () -> RunManager.busy());
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
+    }
+
+    /** The storage hall ({@code -Pland=unlocks}) before anything is unlocked, with one item earned by doing what it asks, and with everything. */
+    private static void unlocks() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        Site site = Levels.get(at.id(true)).join();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        step("awake", HubSelfTest::inWorld, 100, () -> {});
+        server("to the hall", player -> {
+            Profiles.change(player, Unlocked.PART, old -> Unlocked.NONE);
+            player.setGameMode(GameType.SPECTATOR);
+            player.getInventory().clearContent();
+            Hub.toLand(player, true);
+        });
+        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 60, () -> check(MyProfile.get(Unlocked.PART).equals(Unlocked.NONE), "something is unlocked"));
+        for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_")) picture("cam_" + camera.name(), site, camera.eye(), camera.look());
+        hanging("force_push", "unlock_hidden");
+        hanging("long_context", "unlock_gun");
+        hanging("headroom", "unlock_starter");
+        server("a golden chest", player -> {
+            Deed.AIR_KILLS.done(player.getUUID(), 11);
+            Deed.GOLDEN_CHESTS.done(player.getUUID(), 1);
+        });
+        step("told", HubSelfTest::inWorld, 25, () -> {
+            check(MyProfile.get(Unlocked.PART).has("force_push") && !MyProfile.get(Unlocked.PART).has("tail_call"), "earned " + MyProfile.get(Unlocked.PART));
+            shot("unlock_toast");
+        });
+        hanging("tail_call", "unlock_half");
+        hanging("force_push", "unlock_earned");
+        server("everything", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet())));
+        for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
+    }
+
+    /** Stands before an item of the collection and looks at it. */
+    private static void hanging(String item, String name) {
+        // The items are only there once the game has loaded, so all of this waits.
+        server("go to " + name, player -> {
+            Catalogue.Shown shown = Catalogue.byId(item);
+            HubStorage.Wall wall = HubStorage.Wall.values()[shown.section().ordinal()];
+            Vec3 spot = HubLayout.LAND.world(wall.slots(Catalogue.of(shown.section()).size()).get(Catalogue.of(shown.section()).indexOf(shown)));
+            Vec3 out = Vec3.atLowerCornerOf(wall.faces.getNormal()).scale(3);
+            aim(player, spot.add(out).with(net.minecraft.core.Direction.Axis.Y, HubLayout.LAND.world(HubStorage.MIDDLE).y + EYE), spot);
+        });
+        step(name, () -> inWorld() && Minecraft.getInstance().levelRenderer.hasRenderedAllSections(), 30, () -> shot(name));
     }
 
     /**
@@ -349,6 +405,7 @@ public final class HubSelfTest {
             Keys.set(Address.ANTHROPIC, "");
             press("killclaude.menu.play");
         });
+        throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> {
             Study.expect(player, true);

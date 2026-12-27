@@ -26,7 +26,7 @@ public final class SandboxLayer {
                     "A wall of drawers. Pull them out by their orange handles with the Hookshot and walk on them. Boss: the Stacker, whose stack is pulled out from under it."));
 
     /** The two on its landmark spots. */
-    private static final List<Wing> LANDMARKS = List.of(
+    public static final List<Wing> LANDMARKS = List.of(
             new Wing(Hourglass.ID, null, EnemyEntities.EGG_TIMER.id(), Blocks.WHITE_WOOL, 0xF4EAD2,
                     "An hourglass as tall as a tower. You fight on sand that runs out under you; wheels fill it and lift you again. Boss: the Egg Timer, stuck in the neck when it stands on the ring as the sand goes."),
             new Wing(ToyBoat.ID, null, EnemyEntities.SKIPPER.id(), Blocks.BLUE_WOOL, 0x4F7FE0,

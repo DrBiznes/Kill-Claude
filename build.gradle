@@ -185,7 +185,7 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/hub')
             systemProperty 'killclaude.dev.hubSelfTest', 'true'
-            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study.
+            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study. -Pland=unlocks: only the storage hall.
             systemProperty 'killclaude.dev.hubLand', (project.findProperty('land') ?: '').toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
             systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()

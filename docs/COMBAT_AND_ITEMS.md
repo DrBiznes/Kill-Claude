@@ -450,7 +450,12 @@ What a run keeps is its moves (§2.5): those open the secrets of the main areas 
   is a list of ideas, not a set to complete. A small one is as welcome: a snow shovel that digs the floor out from under enemies, say.
 - **Two branches may share a tool,** but each teaches it from the start. No branch may count on another one having been played.
 
-**What the change takes** (after playtest two, ROADMAP §3; in the playtest build the Hookshot is still kept for the run):
+**What the change takes** (**paused 2026-12-27**, nearly done; until it is in, the Hookshot is kept for the run).
+Pick it up from `hookshot/tools-stay-in-branch.patch` in the project's files (it applies to the trunk of that day). A branch says
+`site.lendTool(Tool.HOOKSHOT, "hook")`, and the run looks up every tick which tool the place a player is in lends, so no way out can be missed. All game
+tests passed with it, and the robot handed the Hookshot back in Line of Sight and Garbage Collection and got it again on going back in. Left: a robot run
+each for Pull Request, for leaving and continuing (`-Psave -Pwing=line_of_sight`) and with two players, then the docs (this table, m2b/items.md,
+`layers/sandbox/HOOK_BRANCHES.md` §1).
 
 | Where | What changes |
 |---|---|
@@ -732,7 +737,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Cursed | Hallucination | Double chest loot, but some chests are mimics |
 | Cursed | Temperature 2.0 | Every hit rolls 0–300% damage |
 
-Cursed items only come from Claude's deals. Target for v1: ~60 items, 20 in the starting pool, the rest unlocked.
+Cursed items only come from Claude's deals. Target for v1: ~60 items, a good part of them there from the start, the rest unlocked ([UNLOCKS.md](UNLOCKS.md)).
 
 ## 4. Enemies
 

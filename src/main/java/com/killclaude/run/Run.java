@@ -202,7 +202,7 @@ public final class Run {
         this.ground = new Ground(level);
         com.killclaude.combat.loot.RerollShrine.newLayer(layer(), seed);
         // Before the levels, which set themselves up from it.
-        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.RerollShrine.uses())) keep(part);
+        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.RerollShrine.uses(), com.killclaude.meta.unlock.ItemPool.begin(level.getServer()))) keep(part);
         this.quietSince = progress.ticks;
         this.hub = new LiveSite(hubSite, this, level);
         sites.put(hubSite.id, hub);
@@ -1387,6 +1387,11 @@ public final class Run {
             player.setGameMode(GameType.ADVENTURE);
         }
         sites.values().forEach(LiveSite::end);
+    }
+
+    /** The next layer needs this ground: what the run did there is taken out now. The last fight is over, so nobody is there any more. */
+    void giveUp(String ground) {
+        sites.values().stream().filter(live -> live.site.ground().equals(ground)).forEach(LiveSite::end);
     }
 
     /** Everyone out, results in chat, and the levels as they were. */

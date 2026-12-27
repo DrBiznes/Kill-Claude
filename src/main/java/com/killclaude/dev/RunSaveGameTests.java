@@ -199,7 +199,7 @@ public final class RunSaveGameTests {
     public static void runStateIsDecidedAbout(GameTestHelper helper) throws ClassNotFoundException {
         for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.chest.Chests", "rooms.level.SiteChests",
                 "ai.Director", "ai.Purse", "ai.Table", "ai.Watcher", "ai.Watcher$Seen", "stats.RunStats", "stats.PlayerStats")) {
-            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "chest_loot", "director", "stats"));
+            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "chest_loot", "director", "stats", "items"));
             helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         }
         helper.succeed();

@@ -31,7 +31,7 @@ final class MusicScript {
             press(buttons, "music/" + moment.id(), 1);
             hears(75, moment.first().id());
         }
-        String boss = Tracks.WORLDS.getFirst().finale().first().id();
+        String boss = Tracks.WORLDS.getLast().finale().first().id();
         press(buttons, "music/round", 1);
         hears(30, boss + "+1");
         press(buttons, "music/round", 1);

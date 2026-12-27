@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 
-/** What the study's holograms are drawn with: lit boxes and text on an upright sheet that turns to face whoever looks. One block is one unit. */
-final class Holo {
+/** What the hub's holograms are drawn with, in the study and the storage hall: lit boxes and text on an upright sheet that turns to face whoever looks. One block is one unit. */
+public final class Holo {
     /** Light: adds to what is behind it, hides nothing. */
     private static final RenderType LIGHT = type("light", RenderStateShard.LIGHTNING_TRANSPARENCY, false);
     /** Covers what is behind it, so that text and bars can be read before a bright wall. */
@@ -33,31 +33,31 @@ final class Holo {
                         .createCompositeState(false));
     }
 
-    final PoseStack pose;
+    public final PoseStack pose;
     private final MultiBufferSource.BufferSource buffers;
     private final Vec3 camera;
     private final Font font = Minecraft.getInstance().font;
 
-    Holo(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera) {
+    public Holo(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 camera) {
         this.pose = pose;
         this.buffers = buffers;
         this.camera = camera;
     }
 
     /** Opens a space of its own at {@code at}, x to the viewer's right and z towards them. Close it with {@link #end}. */
-    void facing(Vec3 at) {
+    public void facing(Vec3 at) {
         pose.pushPose();
         pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
         pose.mulPose(Axis.YP.rotation(turn(at)));
     }
 
     /** The same without turning. */
-    void still(Vec3 at) {
+    public void still(Vec3 at) {
         pose.pushPose();
         pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
     }
 
-    void end() {
+    public void end() {
         pose.popPose();
     }
 
@@ -74,22 +74,22 @@ final class Holo {
         return new double[] {side * t, camera.y - at.y + look.y * t};
     }
 
-    void light(double x0, double y0, double z0, double x1, double y1, double z1, int argb) {
+    public void light(double x0, double y0, double z0, double x1, double y1, double z1, int argb) {
         box(LIGHT, x0, y0, z0, x1, y1, z1, argb, false);
     }
 
     /** With sides a little darker than the front, so that it reads as a body. */
-    void solid(double x0, double y0, double z0, double x1, double y1, double z1, int argb) {
+    public void solid(double x0, double y0, double z0, double x1, double y1, double z1, int argb) {
         box(SOLID, x0, y0, z0, x1, y1, z1, argb, true);
     }
 
-    void sheet(double x0, double y0, double x1, double y1, double z, int argb) {
+    public void sheet(double x0, double y0, double x1, double y1, double z, int argb) {
         VertexConsumer to = buffers.getBuffer(SHEET);
         quad(to, x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z, argb);
     }
 
     /** A dark sheet with a thin edge, as every box of our HUD. */
-    void panel(double x0, double y0, double x1, double y1, double z, int edge) {
+    public void panel(double x0, double y0, double x1, double y1, double z, int edge) {
         double e = 0.018;
         sheet(x0, y0, x1, y1, z, 0xB41F1E1D);
         sheet(x0, y0, x1, y0 + e, z + 0.002, edge);
@@ -126,29 +126,29 @@ final class Holo {
         to.addVertex(p, (float) dx, (float) dy, (float) dz).setColor(argb);
     }
 
-    double width(Component text, double size) {
+    public double width(Component text, double size) {
         return font.width(text) * size / 9;
     }
 
     /** @param size how tall a line is; {@code y} is its middle */
-    void text(Component text, double x, double y, double z, double size, int argb) {
+    public void text(Component text, double x, double y, double z, double size, int argb) {
         write(text.getVisualOrderText(), x - width(text, size) / 2, y, z, size, argb);
     }
 
-    void textFrom(Component text, double left, double y, double z, double size, int argb) {
+    public void textFrom(Component text, double left, double y, double z, double size, int argb) {
         write(text.getVisualOrderText(), left, y, z, size, argb);
     }
 
-    void textTo(Component text, double right, double y, double z, double size, int argb) {
+    public void textTo(Component text, double right, double y, double z, double size, int argb) {
         write(text.getVisualOrderText(), right - width(text, size), y, z, size, argb);
     }
 
     /** Broken into lines no wider than {@code wide}, the first at {@code y}. @return how many */
-    java.util.List<FormattedCharSequence> split(Component text, double wide, double size) {
+    public java.util.List<FormattedCharSequence> split(Component text, double wide, double size) {
         return font.split(text, (int) (wide / size * 9));
     }
 
-    void line(FormattedCharSequence line, double y, double z, double size, int argb) {
+    public void line(FormattedCharSequence line, double y, double z, double size, int argb) {
         write(line, -font.width(line) * size / 18, y, z, size, argb);
     }
 
@@ -162,19 +162,19 @@ final class Holo {
     }
 
     /** Puts what was drawn so far on the screen, so that what comes now lies over it. */
-    void flush() {
+    public void flush() {
         buffers.endBatch(SHEET);
         buffers.endBatch(SOLID);
         buffers.endBatch(LIGHT);
         buffers.endBatch();
     }
 
-    static int dim(int argb, float by) {
+    public static int dim(int argb, float by) {
         int r = Math.min(255, (int) ((argb >> 16 & 255) * by)), g = Math.min(255, (int) ((argb >> 8 & 255) * by)), b = Math.min(255, (int) ((argb & 255) * by));
         return argb & 0xFF000000 | r << 16 | g << 8 | b;
     }
 
-    static int alpha(int argb, double alpha) {
+    public static int alpha(int argb, double alpha) {
         return argb & 0xFFFFFF | (int) (Math.clamp(alpha, 0, 1) * 255) << 24;
     }
 }

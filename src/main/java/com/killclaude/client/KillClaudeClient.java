@@ -58,6 +58,7 @@ public final class KillClaudeClient {
         com.killclaude.sound.client.SoundClient.init(modBus);
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();
+        com.killclaude.meta.unlock.client.UnlockClient.init();
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.RoomShotsClient.init();

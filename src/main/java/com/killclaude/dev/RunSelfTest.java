@@ -872,7 +872,7 @@ public final class RunSelfTest {
         var in = chests.left(spot, who.getUUID());
         check(paid == 0 || in.size() >= 2, "chest " + chest.id() + " gave " + in);
         // One for one press, then the rest. A full pack leaves some of it.
-        if (paid > 0 && PackRules.hasRoom(who.getInventory(), in.get(0))) {
+        if (paid > 0 && in.stream().noneMatch(stack -> noRoom(who, List.of(stack)))) {
             chests.take(who, spot, 0);
             check(chests.left(spot, who.getUUID()).size() == in.size() - 1, "one thing from chest " + chest.id() + " left " + chests.left(spot, who.getUUID()) + " of " + in);
         }

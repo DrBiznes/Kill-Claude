@@ -55,7 +55,7 @@ final class HookRobot {
             RunSelfTest.stand(site, stand.offset(0, -1, -2));
             RunSelfTest.click(site, stand);
         });
-        check(on(() -> free(door)), "taking the Hookshot opens no door");
+        until("the door the Hookshot opens", 20, () -> free(door));
         check(on(() -> me().getInventory().countItem(ItemModule.HOOKSHOT.get())) == 1, "the stand gave no Hookshot");
         act(RunSelfTest::holdHookshot);
         if (id.equals("garbage_collection")) garbage();

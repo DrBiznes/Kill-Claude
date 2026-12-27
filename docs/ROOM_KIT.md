@@ -245,7 +245,15 @@ Every such line is a promise nobody checks, so try it in the game.
 
 ### 4c. Text
 
-**Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
+**Decided** (james, playtests four and six, 2026-12-27): first "fewer signs and sign posts", then "there are too many text display entities now some should be vanilla signs like shop signs". So text is rare, and it comes in three kinds:
+
+| Kind | For | Looks like |
+|---|---|---|
+| **A sign** | What would have one in a real place: a shop, a house, a door, a work order | Vanilla, on a wall or hanging. No sign posts that point the way or explain |
+| **A request to Claude** | The workers' notes, and the request each world was built from | A floating chat message bubble, like one you send Claude. **To be built** |
+| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`, as below |
+
+If the place explains itself, write nothing.
 
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
