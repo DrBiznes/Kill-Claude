@@ -23,7 +23,9 @@ both northern beds and the edge of the dial.
 
 `WoolStand.build(site, s, wing, x, feet, z, front)`: a pedestal under a small roofed gate. The wool turns
 slowly over it and the sign hangs right above. It needs a flat 5 by 5, six blocks of air, and three blocks of open
-floor in front. It registers the wool itself, so a level needs no other line.
+floor in front. It registers the wool itself, so a level needs no other line. Steps, posts and pedestal come from the
+branch's own `Look` (`s.look`); the roof tiles, the sign and the gray flower are the same everywhere, so a stand is
+recognised in any branch.
 
 ## What happens (`rooms/level/show`)
 
@@ -44,7 +46,7 @@ in adventure mode vanilla never tells the server about a left click on a block.
 
 ## Trying it
 
-- Playground, **Play a run** console, **Wool show**: starts a run in front of a wool with the other two already in your
+- Playground (`/killclaude run trial wool plateau` behind it), **Play a run** console, **Wool show**: starts a run in front of a wool with the other two already in your
   inventory. Take it, ride the lift behind it back, and place all three.
 - `gradlew runRunSelfTest -Pshow=true` does the same with real clicks and saves pictures of each moment in
   `build/room-review/runs/`.

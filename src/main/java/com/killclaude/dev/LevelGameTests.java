@@ -1,10 +1,12 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.director.Economy;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.SiteLoot;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -96,5 +98,34 @@ public final class LevelGameTests {
 
     private static void check(List<String> problems, boolean fine, String otherwise) {
         if (!fine) problems.add(otherwise);
+    }
+
+    /** Whatever the seed: money can be spent right by the combat shrine, and there is one golden chest where a spot is hidden. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void everySeedDealsChests(GameTestHelper helper) {
+        for (String map : Levels.MAPS) {
+            Site hub = Levels.get(map).join();
+            helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
+            Set<String> used = new HashSet<>();
+            for (long seed = 0; seed < 500; seed++) {
+                Map<Site.ChestSpot, SiteLoot.Size> dealt = SiteLoot.deal(hub, seed);
+                long small = dealt.values().stream().filter(s -> s == SiteLoot.Size.SMALL).count(), golden = dealt.values().stream().filter(s -> s == SiteLoot.Size.GOLDEN).count();
+                helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED), map + " seed " + seed + " fills " + dealt.size());
+                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.containsValue(SiteLoot.Size.LARGE), map + " seed " + seed + " deals " + dealt.values());
+                helper.assertTrue(dealt.equals(SiteLoot.deal(hub, seed)), map + " seed " + seed + " deals two ways");
+                dealt.keySet().forEach(c -> used.add(c.id()));
+            }
+            helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
+        }
+        helper.succeed();
+    }
+
+    /** Time in a branch is free; finished branches and time in the main area are not. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void difficultySteps(GameTestHelper helper) {
+        helper.assertTrue(Economy.difficulty(0, 0) == 1, "a run does not start at 1");
+        helper.assertTrue(Math.abs(Economy.difficulty(2, 8 * 1200) - 1.5) < 1e-9, "two branches and 8 minutes give " + Economy.difficulty(2, 8 * 1200));
+        helper.assertTrue(Economy.difficulty(6, 1_000_000) == Economy.MAX_DIFFICULTY, "no cap");
+        helper.succeed();
     }
 }

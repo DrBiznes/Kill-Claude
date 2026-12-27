@@ -22,6 +22,8 @@ public final class ClientCombatState {
     // ---- Movement (server-synced ownership; context computed each tick by the kit client) ----
     /** Air jumps per airtime, from the server's Stat.AIR_JUMPS. */
     public static int airJumpsMax = 1;
+    /** A jump press this tick already went into something else (off a Hookshot rope). Cleared by the kit client. */
+    public static boolean jumpTaken;
     /** Owned movement upgrades, {@code Move.bit()} mask. */
     public static int moveMask;
     /** True on the ticks where pressing the move's input would perform it. */

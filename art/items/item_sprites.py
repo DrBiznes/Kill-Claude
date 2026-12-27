@@ -1,4 +1,4 @@
-"""Draws the item icons of the items module (docs/m2b/items.md) and the Hookshot's crosshair brackets.
+"""Draws the item icons of the items module (docs/m2b/items.md) and the Hookshot's crosshair marks.
 
 16x16 pixel art in the vanilla item manner: dark outline, one light source from the top left. Run from
 the repo root; needs Pillow. Edit the grids here and re-run, never the PNGs. Item models are written too.
@@ -45,13 +45,6 @@ def item(name, rows, parent="minecraft:item/generated"):
     model = {"parent": parent, "textures": {"layer0": f"killclaude:item/{name}"}}
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n")
 
-
-item("hookshot", [
-    "............kkk.", "..........kkGGk.", ".........kGGkk..", ".........kGk.kk.",
-    "........ktkGkGk.", ".......ktTtkGGk.", "......ktTtdkkk..", ".....ktTtdk.....",
-    "....kgGtdk......", "...kgGgsk.......", "..kbgGsk........", ".kbBkskk........",
-    "kbBk.kbk........", "kBk..kBk........", ".k....k.........", "................"],
-    "minecraft:item/handheld")
 
 # Healing: a patch cable-red syringe and a sticking plaster.
 item("hotfix", [
@@ -135,6 +128,33 @@ item("heartbeat_pendant", [
     "..k.....", ".kGk....", "..kGk...", "..kgk...", "...kgk..", "....kgk.", ".....kgk", "...kkkky",
     "..krrkkk", ".krRRrkr", ".krRrrrr", ".krrrrrr", "..krrrrr", "...krrrr", "....kkrr", "......kk"])
 
-draw(ASSETS / "textures/gui/sprites/hud/hook_aim.png", [
-    "ttt.........ttt", "t.............t", "t.............t"] + ["." * 15] * 9 + [
-    "t.............t", "t.............t", "ttt.........ttt"])
+# The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
+def mark(name, main, light, inner):
+    """Four corner brackets, 21 px, and a sign in the middle."""
+    img = Image.new("RGBA", (21, 21), (0, 0, 0, 0))
+    lit = {}
+    for i in range(6):
+        for x, y in ((i, 0), (0, i), (i, 1) if i else (1, 1), (1, i)):
+            for fx, fy in ((x, y), (18 - x, y), (x, 18 - y), (18 - x, 18 - y)):
+                lit[fx + 1, fy + 1] = light if 0 in (x, y) else main
+    for x, y in inner:
+        lit[x, y] = light
+    for x, y in lit:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if (x + dx, y + dy) not in lit:
+                    img.putpixel((x + dx, y + dy), P["k"] + (190,))
+    for at, c in lit.items():
+        img.putpixel(at, c + (255,))
+    path = ASSETS / f"textures/gui/sprites/hud/{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+centre = [(10, 10), (9, 10), (11, 10), (10, 9), (10, 11)]
+mark("hook_go", P["t"], P["T"], centre)
+# Arrows pointing in: this one comes to you.
+mark("hook_fetch", P["a"], P["A"], [(10 + s * d, 10 + o) for s in (1, -1) for d, w in ((3, 0), (4, 1), (5, 2)) for o in range(-w, w + 1)])
+mark("hook_far", P["s"], P["g"], [(10 + d, 10 + s * d) for d in range(-2, 3) for s in (1, -1)])
+draw(ASSETS / "textures/gui/sprites/hud/hook_dot.png", [
+    "...k...", "..ktk..", ".ktTtk.", "ktTwTtk", ".ktTtk.", "..ktk..", "...k..."])

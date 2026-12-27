@@ -56,6 +56,17 @@ public final class PlaceShow extends Show {
         this.sun = count == Run.WOOLS_NEEDED ? new ArrayList<>(dial.sun().keySet()) : List.of();
     }
 
+    /** How it all looks afterwards, at once: for runs that start with wools in. */
+    public static void skip(LiveSite site, String wing, Site.Dial dial, int slot, int count) {
+        Site.Socket socket = dial.sockets().get(slot);
+        Wings.Wing w = Wings.get(wing);
+        for (BlockPos cell : socket.cells()) site.set(cell, w.wool().defaultBlockState());
+        for (BlockPos soil : socket.bed()) grow(site, w, soil);
+        for (BlockPos p : socket.band()) site.set(p, Dyed.block(w, "concrete"));
+        for (int hour = (count - 1) * 4; hour < count * 4; hour++) site.set(dial.marks().get(hour), Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+        if (count == Run.WOOLS_NEEDED) dial.sun().forEach(site::set);
+    }
+
     @Override
     protected boolean play() {
         int color = wing.color();
@@ -137,22 +148,25 @@ public final class PlaceShow extends Show {
             site.set(band.get(i), Dyed.block(wing, "concrete"));
             particles(dust(wing.color(), 1.2f), Vec3.atBottomCenterOf(band.get(i).above()), 3, 0.25, 0);
         }
-        Block[] kinds = Dyed.flowers(wing);
         for (int i = first; i < last; i++) {
             BlockPos soil = bed.get(i), over = soil.above();
-            double k = Mix.unit(Mix.hash(77, soil.getX(), soil.getY(), soil.getZ()));
-            // No flower is cyan or lime, so there the carpet does more of the work.
-            boolean plain = wing.wool() == Blocks.CYAN_WOOL || wing.wool() == Blocks.LIME_WOOL;
-            site.set(soil, Blocks.MOSS_BLOCK.defaultBlockState());
-            if (k < (plain ? 0.4 : 0.12)) site.set(over, Dyed.block(wing, "carpet"));
-            else plant(over, kinds[k < 0.55 ? 0 : k < 0.82 ? 1 : 2]);
+            grow(site, wing, soil);
             particles(dust(wing.color(), 1.3f), Vec3.atCenterOf(over), 4, 0.3, 0);
             if (i % 3 == 0) particles(ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(over), 2, 0.3, 0);
         }
         if (first < last && at % 5 == 0) site.sound(bed.get(first), SoundEvents.BONE_MEAL_USE, 0.8f, 0.9f + at * 0.012f);
     }
 
-    private void plant(BlockPos at, Block kind) {
+    private static void grow(LiveSite site, Wings.Wing wing, BlockPos soil) {
+        double k = Mix.unit(Mix.hash(77, soil.getX(), soil.getY(), soil.getZ()));
+        // No flower is cyan or lime, so there the carpet does more of the work.
+        boolean plain = wing.wool() == Blocks.CYAN_WOOL || wing.wool() == Blocks.LIME_WOOL;
+        site.set(soil, Blocks.MOSS_BLOCK.defaultBlockState());
+        if (k < (plain ? 0.4 : 0.12)) site.set(soil.above(), Dyed.block(wing, "carpet"));
+        else plant(site, soil.above(), Dyed.flowers(wing)[k < 0.55 ? 0 : k < 0.82 ? 1 : 2]);
+    }
+
+    private static void plant(LiveSite site, BlockPos at, Block kind) {
         BlockState state = kind.defaultBlockState();
         if (kind instanceof PinkPetalsBlock) state = state.setValue(PinkPetalsBlock.AMOUNT, 4);
         // Sunflowers look east by themselves, whatever the block says.

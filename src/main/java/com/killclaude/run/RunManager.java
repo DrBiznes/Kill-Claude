@@ -55,14 +55,13 @@ public final class RunManager {
     private static final Set<String> STANDING = new HashSet<>();
     private static @Nullable String lastMap;
     private static long lastSeed;
-    /** The next run starts at a wool ({@link Run#skipToWool}). */
-    private static boolean toWool;
 
     /** Waiting for levels to be sculpted and stamped. */
     private static final class Preparing {
         final String map;
         final long seed;
         final StartingSet set;
+        Run.Trial trial = Run.Trial.NONE;
         final List<UUID> players = new ArrayList<>();
         final Map<String, String> dealt = new LinkedHashMap<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
@@ -155,16 +154,18 @@ public final class RunManager {
         return null;
     }
 
-    /** The next run to start begins in front of a wool. */
-    static void startAtWool() {
-        toWool = true;
-    }
-
     /** A click on a {@link com.killclaude.rooms.block.ClickBlock}. */
     private static void onClick(com.killclaude.net.ClickPayload payload, ServerPlayer player) {
         if (current == null || player.level().dimension() != KcIds.RUN || player.isSpectator() || !player.canInteractWithBlock(payload.pos(), 1)) return;
         LiveSite site = current.siteOf(player);
         if (site != null) site.use(player, payload.pos());
+    }
+
+    /** A run on a map with some of it already done, for playtests. */
+    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, StartingSet set, Run.Trial trial) {
+        Component problem = start(server, players, map, null, set);
+        if (problem == null && preparing != null) preparing.trial = trial;
+        return problem;
     }
 
     public static void quit() {
@@ -233,8 +234,7 @@ public final class RunManager {
         }
         KillClaude.LOGGER.info("[run] started on {} seed {} with {} players; wings {}", p.map, p.seed, joined, p.dealt);
         if (joined == 0) close(server);
-        else if (toWool) run.skipToWool();
-        toWool = false;
+        else run.trial(p.trial);
     }
 
     private static void fail(MinecraftServer server, Preparing p) {

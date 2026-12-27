@@ -141,8 +141,8 @@ public final class Onb {
         s.set(x, y, z, Blocks.POLISHED_ANDESITE);
         s.set(x, y + 1, z, Blocks.IRON_BARS);
         s.set(x, y + 2, z, Blocks.IRON_BARS);
-        s.set(x, y + 3, z, LIGHT);
-        s.set(x, y + 4, z, slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+        s.set(x, y + 3, z, s.look.light);
+        s.set(x, y + 4, z, slab(s.look.slab, false));
     }
 
     /**
@@ -158,8 +158,8 @@ public final class Onb {
                 for (int h = 0; h <= height; h++) {
                     int px = x + right.getStepX() * w - faces.getStepX() * d, pz = z + right.getStepZ() * w - faces.getStepZ() * d;
                     boolean jamb = w < 0 || w == width;
-                    if (h == height) s.set(px, y + h, pz, !jamb && w == width / 2 ? LIGHT : Blocks.QUARTZ_BRICKS.defaultBlockState());
-                    else if (jamb) s.set(px, y + h, pz, h == 0 ? Blocks.QUARTZ_BRICKS.defaultBlockState() : Blocks.GRAY_CONCRETE.defaultBlockState());
+                    if (h == height) s.set(px, y + h, pz, !jamb && w == width / 2 ? s.look.light : s.look.frame);
+                    else if (jamb) s.set(px, y + h, pz, h == 0 ? s.look.foot : s.look.jamb);
                     else s.set(px, y + h, pz, Sculpt.AIR);
                 }
             }
@@ -174,8 +174,8 @@ public final class Onb {
                 for (int d = 0; d <= 3; d++) {
                     int px = x + right.getStepX() * w + in.getStepX() * d, pz = z + right.getStepZ() * w + in.getStepZ() * d;
                     boolean rim = Math.abs(w) == 3 || h == -1 || h == 3;
-                    if (d == 0) s.set(px, y + h, pz, rim ? Blocks.QUARTZ_BRICKS.defaultBlockState() : Blocks.TINTED_GLASS.defaultBlockState());
-                    else s.set(px, y + h, pz, rim || d == 3 ? Blocks.GRAY_CONCRETE.defaultBlockState() : Sculpt.AIR);
+                    if (d == 0) s.set(px, y + h, pz, rim ? s.look.frame : Blocks.TINTED_GLASS.defaultBlockState());
+                    else s.set(px, y + h, pz, rim || d == 3 ? s.look.dark.at(px, y + h, pz, s.seed, s.depth) : Sculpt.AIR);
                 }
             }
         }
@@ -221,7 +221,7 @@ public final class Onb {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 boolean rim = x == x0 || x == x1 || z == z0 || z == z1;
-                s.set(x, y, z, rim ? Blocks.QUARTZ_BRICKS : Blocks.MOSS_BLOCK);
+                s.set(x, y, z, rim ? s.look.frame : Blocks.MOSS_BLOCK.defaultBlockState());
                 if (rim) continue;
                 double r = s.roll(x, y, z, 61);
                 s.set(x, y + 1, z, r < 0.3 ? Blocks.FLOWERING_AZALEA.defaultBlockState() : r < 0.6 ? Blocks.AZALEA.defaultBlockState()

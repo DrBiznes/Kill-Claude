@@ -48,6 +48,7 @@ public final class Plateau {
         secrets(site, s);
         Onb.plants(s, -70, TOP - 4, -96, 70, TOP + 2, 70, 0.75);
         exam(site, s);
+        finds(site, s);
 
         // The slot the bridge leaves empty.
         site.pits.add(box(-3, TOP - 2, -60, 2, TOP - 1, -46));
@@ -228,7 +229,6 @@ public final class Plateau {
         s.box(-31, TOP, 17, -25, TOP, 20, Onb.PATH);
         Onb.doorFrame(s, -27, FEET, 20, Direction.EAST, 4, 4, 2);
         Onb.tree(s, -40, FEET, 19, 7, 4.5);
-        site.chest("dome", -46, FEET, 19, Direction.EAST, Source.CHEST, 1, null);
 
         // A half-buried store, north-west, whose roof is a step up to the rim.
         level(s, Sdf.slabRound(-46, TOP, -30, -28, TOP, -16, 4), Onb.PATH);
@@ -245,13 +245,28 @@ public final class Plateau {
         path(s, new Vec3(17, 0, -18), new Vec3(14, 0, -34), 2.2);
         path(s, new Vec3(14, 0, -34), new Vec3(1, 0, -47), 2.2);
 
-        int[][] trees = {{17, 43, 6}, {-20, 40, 8}, {-50, -4, 7}, {36, -14, 8}, {27, -36, 6}, {-22, -38, 7}, {-12, 33, 5}, {48, 2, 5}, {-30, 40, 5}, {30, 42, 6}};
+        int[][] trees = {{17, 43, 6}, {-50, -4, 7}, {36, -14, 8}, {27, -36, 6}, {-22, -38, 7}, {48, 2, 5}, {-30, 40, 5}, {30, 42, 6}};
         for (int[] t : trees) {
             int y = s.top(t[0], t[1], TOP + 9, TOP - 2);
             Onb.tree(s, t[0], y + 1, t[1], t[2], t[2] * 0.62);
         }
         int[][] lamps = {{-4, 30}, {3, 30}, {-4, 42}, {3, 42}, {18, -19}, {-19, -19}, {19, 18}, {-20, 18}, {9, -42}};
         for (int[] l : lamps) Onb.lamp(s, l[0], s.top(l[0], l[1], TOP + 5, TOP - 2) + 1, l[1]);
+    }
+
+    /** Shrines, and spots for the chests you spend Tokens on. */
+    private static void finds(Site site, Sculpt s) {
+        Finds.combat(site, s, "first", -17, 38, FEET, 8, Direction.EAST);
+        Finds.mountain(site, s, "mountain", 11, 33, FEET, Direction.WEST);
+        Finds.chest(site, s, "lawn", -7, 38, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "path", -6, 29, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "bend", -25, 28, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "east", 27, 4, FEET, Direction.WEST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "north", 11, -40, FEET, Direction.SOUTH, Site.Reach.PLAIN);
+        Finds.chest(site, s, "dome", -46, 19, FEET, Direction.EAST, Site.Reach.DETOUR);
+        Finds.chest(site, s, "store", -33, -25, FEET, Direction.WEST, Site.Reach.DETOUR);
+        Finds.chest(site, s, "lab", 34, 18, FEET, Direction.EAST, Site.Reach.DETOUR);
+        site.lootChest("upstairs", 35, FEET + 6, 23, Direction.EAST, Site.Reach.DETOUR);
     }
 
     private static void path(Sculpt s, Vec3 a, Vec3 b, double r) {
@@ -342,14 +357,14 @@ public final class Plateau {
         s.box(12, TOP - 10, 48, 22, TOP - 10, 58, Onb.MOSS);
         s.carve(Sdf.box(14, TOP - 9, 57, 19, TOP + 2, 66));
         s.fill(Sdf.box(13, TOP - 11, 57, 20, TOP - 10, 63), Onb.ROCK);
-        site.chest("under", 17, TOP - 9, 48, Direction.SOUTH, Source.HIDDEN_CHEST, 1, null);
+        site.lootChest("under", 17, TOP - 9, 48, Direction.SOUTH, Site.Reach.HIDDEN);
         s.set(14, TOP - 9, 50, Blocks.LANTERN);
         // The way back up: a gust out of the rock.
         s.box(18, TOP - 10, 60, 19, TOP - 10, 61, Blocks.CHISELED_TUFF);
         site.launches.add(new Site.Launch(box(18, TOP - 9, 60, 19, TOP - 9, 61), launch(new Vec3(19, TOP - 9, 61), new Vec3(16, FEET, 46), 5)));
         site.route(18, TOP - 9, 60, 16, s.top(16, 46, TOP + 8, TOP - 2) + 1, 46);
         // On the main lab's roof, behind the vents.
-        site.chest("roof", 46, FEET + 13, 28, Direction.WEST, Source.HIDDEN_CHEST, 1, null);
+        site.lootChest("roof", 46, FEET + 13, 28, Direction.WEST, Site.Reach.HIDDEN);
         s.box(49, FEET, 27, 50, FEET + 1, 29, Onb.PANEL);
         s.box(49, FEET, 23, 50, FEET + 3, 25, Onb.PANEL);
         s.box(49, FEET, 19, 51, FEET + 5, 21, Onb.PANEL);

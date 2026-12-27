@@ -2,18 +2,24 @@ package com.killclaude.items.client;
 
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.CombatZones;
-import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.items.tool.HookAim;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookMotion;
 import com.killclaude.items.tool.HookshotItem;
+import com.killclaude.net.AirJumpPayload;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -24,29 +30,77 @@ import org.jetbrains.annotations.Nullable;
 final class HookClient {
     private HookClient() {}
 
+    private static final int SCAN_EVERY = 10;
+    /** Anchors this far out are shown as too far, so you know to walk closer. */
+    private static final double SEEN_RANGE = 40;
+    private static final double FAR_CONE = 5;
+    /** How much the view widens at full speed. */
+    private static final float FOV_KICK = 0.14f;
+    private static final double CLICK_EVERY = 1.6;
+
     private static int releasedHook = -1;
     private static boolean jumpWasDown;
     private static boolean sneakWasDown;
-    /** The crosshair is on something the hook would hold, within range. */
-    static boolean aimed;
+    /** Last real speed on this rope, and how many ticks ago the player came to rest at the grip. */
+    private static Vec3 carried = Vec3.ZERO;
+    private static int hanging;
+    private static int glide;
+    /** The anchor just let go of, while the block is still in the way, and the upward speed waiting until it is not. */
+    private static @Nullable Vec3 passing;
+    private static double owed;
+    private static double sinceClick;
+    private static float rush, rushOld;
+
+    /** What the hook would take now, for the crosshair. */
+    static @Nullable HookAim.Target aimed;
+    /** An anchor under the crosshair but out of range. */
+    static @Nullable BlockPos tooFar;
+    /** Every other anchor that could be hooked from here. */
+    static List<BlockPos> others = List.of();
+    private static List<BlockPos> anchors = List.of();
+    private static int scanIn;
 
     static void reset() {
         releasedHook = -1;
         jumpWasDown = false;
         sneakWasDown = false;
-        aimed = false;
+        carried = Vec3.ZERO;
+        hanging = glide = 0;
+        passing = null;
+        rush = rushOld = 0;
+        clearAim();
     }
 
-    private static boolean holding(@Nullable LocalPlayer player) {
+    private static void clearAim() {
+        aimed = null;
+        tooFar = null;
+        others = List.of();
+        anchors = List.of();
+        scanIn = 0;
+    }
+
+    static boolean holding(@Nullable LocalPlayer player) {
         return player != null && player.isAlive() && !player.isSpectator() && CombatZones.isCombatZone(player)
                 && player.getMainHandItem().getItem() instanceof HookshotItem;
     }
 
-    private static @Nullable HookEntity ownHook(LocalPlayer player) {
-        for (Entity entity : player.clientLevel.entitiesForRendering()) {
-            if (entity instanceof HookEntity hook && hook.ownerPlayer() == player) return hook;
+    private static @Nullable HookEntity hookOf(LivingEntity owner) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return null;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof HookEntity hook && !hook.isRemoved() && hook.ownerPlayer() == owner) return hook;
         }
         return null;
+    }
+
+    /** For the item model: the hook is out, so the launcher is empty. */
+    static float fired(ItemStack stack, @Nullable LivingEntity holder) {
+        return holder != null && holder.getMainHandItem() == stack && hookOf(holder) != null ? 1 : 0;
+    }
+
+    /** This client let go; the server's word is still on its way. */
+    static boolean letGo(HookEntity hook) {
+        return hook.getId() == releasedHook;
     }
 
     /** Before the player moves this tick. */
@@ -60,39 +114,131 @@ final class HookClient {
         boolean freshSneak = sneak && !sneakWasDown;
         jumpWasDown = jump;
         sneakWasDown = sneak;
-        if (!holding(player)) return;
-        HookEntity hook = ownHook(player);
-        if (hook == null || hook.mode() != HookEntity.Mode.REEL_PLAYER || hook.getId() == releasedHook) return;
 
-        if (freshJump || freshSneak) {
-            // The air jump (or a Slam) has already set the new velocity.
-            releasedHook = hook.getId();
+        Vec3 wish = HookMotion.wish(player.getYRot(), player.input.leftImpulse, player.input.forwardImpulse);
+        HookEntity hook = holding(player) ? hookOf(player) : null;
+        boolean roped = hook != null && hook.mode() == HookEntity.Mode.REEL_PLAYER && hook.getId() != releasedHook;
+        rushOld = rush;
+        double speed = roped || glide > 0 ? player.getDeltaMovement().length() : 0;
+        rush += ((float) Mth.clamp((speed - 0.4) / (HookMotion.REEL_MAX - 0.4), 0, 1) - rush) * 0.35f;
+        if (!roped) {
+            hanging = 0;
+            carried = Vec3.ZERO;
+            pass(player);
+            glide(player, wish);
             return;
         }
-        if (!mc.options.keyUse.isDown() || mc.screen != null) {
+
+        glide = 0;
+        passing = null;
+        boolean button = mc.options.keyUse.isDown() && mc.screen == null;
+        if (freshJump || freshSneak || !button) {
             releasedHook = hook.getId();
-            player.setDeltaMovement(player.getDeltaMovement().scale(HookMotion.RELEASE_KEEP));
+            // Sneaking off is the way to just stop and drop (or Slam).
+            if (freshSneak) return;
+            player.setDeltaMovement(HookMotion.release(hanging <= HookMotion.LATE_RELEASE_TICKS ? carried : player.getDeltaMovement(), wish, freshJump));
+            glide = HookMotion.GLIDE_TICKS;
+            passing = hook.onAnchor() ? hook.position() : null;
+            owed = 0;
+            pass(player);
+            if (freshJump) {
+                ClientCombatState.jumpTaken = true;
+                PacketDistributor.sendToServer(AirJumpPayload.INSTANCE);
+                player.playSound(SoundEvents.CHAIN_BREAK, 0.5f, 1.5f);
+            }
             return;
         }
-        HookMotion.reel(player, hook.position());
+        HookMotion.reel(player, hook.position(), hook.onAnchor(), wish);
+        Vec3 now = player.getDeltaMovement();
+        // The last tick before the grip is cut short; the speed worth keeping is the one before it.
+        if (now.length() > 0 && now.length() >= carried.length() * 0.75) {
+            carried = now;
+            hanging = 0;
+        } else {
+            hanging++;
+        }
+        sinceClick += now.length();
+        if (sinceClick >= CLICK_EVERY) {
+            sinceClick = 0;
+            player.playSound(SoundEvents.CHAIN_STEP, 0.35f, 0.9f + 0.6f * rush);
+        }
         ClientCombatState.airJumpsLeft = ClientCombatState.airJumpsMax;
+    }
+
+    /** Slips under the anchor just let go of, then gives back the height held off meanwhile. */
+    private static void pass(LocalPlayer player) {
+        if (passing == null) return;
+        Vec3 v = player.getDeltaMovement();
+        double most = HookMotion.under(player, passing, v);
+        if (glide <= 0 || player.onGround()) {
+            passing = null;
+        } else if (Double.isInfinite(most)) {
+            passing = null;
+            player.setDeltaMovement(v.x, Math.max(v.y, owed), v.z);
+        } else if (v.y > most) {
+            owed = Math.max(owed, v.y);
+            player.setDeltaMovement(v.x, most, v.z);
+        } else {
+            owed = Math.max(0, owed - player.getGravity());
+        }
+    }
+
+    /** Off the rope, keys held the way you fly keep the speed up, and keys held against it brake. */
+    private static void glide(LocalPlayer player, Vec3 wish) {
+        if (glide <= 0) return;
+        glide--;
+        if (player.onGround() || player.isInWater() || player.getAbilities().flying || player.horizontalCollision) {
+            glide = 0;
+            return;
+        }
+        Vec3 v = player.getDeltaMovement();
+        double with = v.x * wish.x + v.z * wish.z;
+        if (with < 0) {
+            player.setDeltaMovement(v.x * HookMotion.BRAKE, v.y, v.z * HookMotion.BRAKE);
+        } else if (with > 0 && v.horizontalDistance() < HookMotion.RELEASE_MAX_SIDE) {
+            player.setDeltaMovement(v.x * HookMotion.GLIDE, v.y, v.z * HookMotion.GLIDE);
+        }
+    }
+
+    static void fov(ComputeFovModifierEvent event) {
+        if (rush <= 0.01f) return;
+        float effect = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
+        event.setNewFovModifier(event.getNewFovModifier() * (1 + FOV_KICK * rush * effect));
     }
 
     static void updateAim() {
         LocalPlayer player = Minecraft.getInstance().player;
-        aimed = holding(player) && aimedAt(player);
-    }
-
-    private static boolean aimedAt(LocalPlayer player) {
+        if (!holding(player)) {
+            clearAim();
+            return;
+        }
         Vec3 eye = player.getEyePosition();
-        Vec3 end = eye.add(player.getLookAngle().scale(HookMotion.RANGE));
-        BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        boolean solid = block.getType() != HitResult.Type.MISS;
-        if (solid) end = com.killclaude.physics.SableBridge.toWorld(player.level(), block.getLocation());
-        if (ProjectileUtil.getEntityHitResult(player.level(), player, eye, end, player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1),
-                e -> KitTargeting.isValidTarget(player, e), 0.3f) != null) return true;
-        // A block on a physics body sits at far-away plot coordinates; everything on a body can be hooked.
-        return solid && (player.level().getBlockState(block.getBlockPos()).is(HookshotItem.ANCHORS)
-                || block.getLocation().distanceToSqr(eye) > HookMotion.RANGE * HookMotion.RANGE * 4);
+        if (--scanIn <= 0) {
+            scanIn = SCAN_EVERY;
+            anchors = HookAim.anchorsNear(player.level(), eye, SEEN_RANGE + 4);
+        }
+        aimed = HookAim.find(player, anchors);
+        // No mark on what already holds you: it is for the next shot.
+        HookEntity hook = hookOf(player);
+        BlockPos held = null;
+        if (hook != null && hook.mode() == HookEntity.Mode.REEL_PLAYER && aimed != null && aimed.point(player.level()).distanceTo(hook.position()) < 1) {
+            held = aimed.pos();
+            aimed = null;
+        }
+        tooFar = null;
+        double nearest = FAR_CONE;
+        List<BlockPos> inReach = new ArrayList<>();
+        for (BlockPos pos : anchors) {
+            if (HookAim.see(player, eye, pos, HookMotion.RANGE) != null) {
+                if (!pos.equals(held) && (aimed == null || !aimed.pos().equals(pos))) inReach.add(pos);
+            } else if (aimed == null && held == null) {
+                double angle = HookAim.angle(eye, player.getLookAngle(), Vec3.atCenterOf(pos));
+                if (angle < nearest && HookAim.see(player, eye, pos, SEEN_RANGE) != null) {
+                    nearest = angle;
+                    tooFar = pos;
+                }
+            }
+        }
+        others = inReach;
     }
 }

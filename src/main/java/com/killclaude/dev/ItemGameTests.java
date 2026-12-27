@@ -80,6 +80,32 @@ public final class ItemGameTests {
         });
     }
 
+    /** A shot a little off still finds the anchor; speed on the rope is kept on letting go, and a rested hang has none. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void hookshotForgivesAndThrows(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 94, -10));
+        BlockPos anchor = s.base.offset(0, 6, 14);
+        s.level.setBlock(anchor, RoomBlocks.GRAPPLE_ANCHOR.get().defaultBlockState(), 3);
+        s.fire(Vec3.atCenterOf(anchor).add(1.6, 0, 0));
+        double[] fastest = {0};
+        helper.onEachTick(() -> {
+            s.ride();
+            fastest[0] = Math.max(fastest[0], s.player.getDeltaMovement().length());
+        });
+        helper.runAtTickTime(30, () -> {
+            HookEntity hook = HookEntity.live(s.player);
+            s.check(hook != null && hook.mode() == HookEntity.Mode.REEL_PLAYER, "a near miss did not hold");
+            s.check(fastest[0] > 1.1, "top speed only " + fastest[0]);
+            Vec3 thrown = HookMotion.release(new Vec3(0, 0.5, 1.2), Vec3.ZERO, false);
+            s.near(thrown.z, 1.2, "speed kept forward");
+            s.check(thrown.y > 0.5, "no lift");
+            s.near(HookMotion.release(Vec3.ZERO, Vec3.ZERO, false).length(), 0, "speed after a rested hang");
+            s.near(HookMotion.release(Vec3.ZERO, Vec3.ZERO, true).y, HookMotion.JUMP_MIN_UP, "jump off a rested hang");
+            s.done();
+        });
+    }
+
     /** Plain stone gives no hold. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
@@ -382,6 +408,9 @@ public final class ItemGameTests {
                 s.check(!stack.is(ItemModule.HEART_CONTAINER.get()), "a plain chest gave a container");
             }
             piece |= LootRolls.roll(s.player, LootRolls.Source.HIDDEN_CHEST, 1, seed).stream().anyMatch(i -> i.is(ItemModule.HEART_PIECE.get()));
+            s.check(LootRolls.roll(s.player, LootRolls.Source.SMALL_CHEST, 1, seed).size() >= 2, "a small chest gave too little");
+            s.check(LootRolls.roll(s.player, LootRolls.Source.LARGE_CHEST, 1, seed).size() >= 3, "a large chest gave too little");
+            s.check(LootRolls.roll(s.player, LootRolls.Source.GOLDEN_CHEST, 1, seed).size() >= 4, "a golden chest gave too little");
             s.check(LootRolls.roll(s.player, LootRolls.Source.EXAM, 1, seed).stream().anyMatch(i -> i.is(ItemModule.HEART_CONTAINER.get())),
                     "an exam without a container");
         }
@@ -432,7 +461,7 @@ public final class ItemGameTests {
             tick();
             HookEntity hook = HookEntity.live(player);
             if (hook == null || hook.mode() != HookEntity.Mode.REEL_PLAYER) return;
-            HookMotion.reel(player, hook.position());
+            HookMotion.reel(player, hook.position(), hook.onAnchor(), Vec3.ZERO);
             player.move(MoverType.SELF, player.getDeltaMovement());
         }
 

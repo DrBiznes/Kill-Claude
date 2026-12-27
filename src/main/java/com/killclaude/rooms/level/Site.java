@@ -49,6 +49,27 @@ public final class Site {
     /** @param after a fight that must be cleared before the chest appears, or null */
     public record Chest(String id, BlockPos pos, Direction facing, Source source, int tier, @Nullable String after, @Nullable String poi) {}
 
+    /** How hard a chest spot is to get to. The better chests go to the harder ones. */
+    public enum Reach { PLAIN, DETOUR, HIDDEN }
+
+    /** A place for a chest you pay to open. Which spots are used, and by what size of chest, is the seed's choice ({@link SiteLoot}). */
+    public record ChestSpot(String id, BlockPos pos, Direction facing, Reach reach) {}
+
+    public enum ShrineKind {
+        /** Starts a fight that pays Tokens. Once. */
+        COMBAT,
+        /** Makes the layer's final fight harder and its reward bigger. Once. */
+        MOUNTAIN
+    }
+
+    /** @param spawns where a combat shrine's enemies appear; empty for the others */
+    public record Shrine(String id, BlockPos pos, Direction facing, ShrineKind kind, List<Spawn> spawns) {}
+
+    /** What a supply spot holds: ammo and healing for each player, or a few Tokens for everyone. */
+    public enum SupplyKind { SUPPLY, MONEY }
+
+    public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
+
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
     public record Portal(String id, AABB volume, boolean party, String to) {}
 
@@ -125,6 +146,9 @@ public final class Site {
     public final List<Fight> fights = new ArrayList<>();
     public final Map<String, Door> doors = new LinkedHashMap<>();
     public final List<Chest> chests = new ArrayList<>();
+    public final List<ChestSpot> chestSpots = new ArrayList<>();
+    public final List<Shrine> shrines = new ArrayList<>();
+    public final List<Supply> supplies = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -206,6 +230,30 @@ public final class Site {
 
     public Site chest(String id, int x, int y, int z, Direction facing, Source source, int tier, @Nullable String after) {
         chests.add(new Chest(id, new BlockPos(x, y, z), facing, source, tier, after, null));
+        return this;
+    }
+
+    public Site lootChest(String id, int x, int y, int z, Direction facing, Reach reach) {
+        chestSpots.add(new ChestSpot(id, new BlockPos(x, y, z), facing, reach));
+        return this;
+    }
+
+    public Site combatShrine(String id, int x, int y, int z, Direction facing, List<Spawn> spawns) {
+        shrines.add(new Shrine(id, new BlockPos(x, y, z), facing, ShrineKind.COMBAT, List.copyOf(spawns)));
+        return this;
+    }
+
+    public Site mountainShrine(String id, int x, int y, int z, Direction facing) {
+        shrines.add(new Shrine(id, new BlockPos(x, y, z), facing, ShrineKind.MOUNTAIN, List.of()));
+        return this;
+    }
+
+    public Site supply(String id, int x, int y, int z, Direction facing) {
+        return supply(id, x, y, z, facing, SupplyKind.SUPPLY);
+    }
+
+    public Site supply(String id, int x, int y, int z, Direction facing, SupplyKind kind) {
+        supplies.add(new Supply(id, new BlockPos(x, y, z), facing, kind));
         return this;
     }
 

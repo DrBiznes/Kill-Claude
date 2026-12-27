@@ -30,6 +30,8 @@ public class Sculpt {
     public final long seed;
     /** How deep into its wing the current work is, 0 to 1 (ROOM_KIT §2c). Palettes respond to it. */
     public float depth;
+    /** What the shared pieces are made of here (ROOM_KIT §2e). */
+    public com.killclaude.rooms.style.Look look = com.killclaude.rooms.style.Look.LAB;
 
     public Sculpt(Volume volume, long seed) {
         this.v = volume;
