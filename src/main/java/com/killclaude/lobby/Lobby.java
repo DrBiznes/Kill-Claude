@@ -6,7 +6,6 @@ import com.killclaude.net.LobbyPayload;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
-import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
@@ -18,7 +17,6 @@ import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -86,8 +84,8 @@ public final class Lobby {
             case CHOOSE -> {
                 StartingSet set = StartingSet.byId(payload.set());
                 if (set == null) return;
+                // They hold its items from now on, so the lineup shows who plays what.
                 Loadouts.choose(player, set);
-                showSet(player);
             }
             case TEMPERATURE -> {
                 if (!isHost(player)) return;
@@ -102,13 +100,6 @@ public final class Lobby {
             }
         }
         sync(player.server);
-    }
-
-    /** The set's items in hand, so the lineup shows who plays what. */
-    private static void showSet(ServerPlayer player) {
-        player.containerMenu.setCarried(ItemStack.EMPTY);
-        player.getInventory().clearContent();
-        ArenaSession.giveKit(player, Loadouts.get(player).startingItems());
     }
 
     /** They are in the hub already: they turn round, and the camera hands over to their own eyes. */
