@@ -6,7 +6,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **To start a thread,** send it this, with the number and the name filled in:
 
-> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
+> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `AGENTS.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
 
 **The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
 
@@ -27,20 +27,22 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
 | **19** | Record playtest stats and logs | Running. The events it needs are in PR 62 |
 | **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
-| **22** | Rework the hotbar and item slots | Running |
-| **23** | Redo healing and consumables | Built, PR 73, not in the trunk yet. No person has played it |
-| **24** | Add difficulty levels like Risk of Rain 2 | Running |
+| **22** | Rework the hotbar and item slots | In the trunk. No person has played it |
+| **23** | Redo healing and consumables | In the trunk. No person has played it |
+| **24** | Add difficulty levels like Risk of Rain 2 | In the trunk, names included. No person has played it |
 | **25** | Rework the greenhouse and its boss | Running |
 | **26** | Turn movement unlocks into items | Running |
 | **27** | Build harder Hookshot branches | Running. The bug is fixed (PR 71). Now Garbage Collection and Pull Request, in the playground first |
 | 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
-| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The yacht's numbers are there (14); james should ride it before the dunes are shaped around it |
-| **13** | A new thread | **Now.** Sound Physics first, then the track lists, then the jukebox (spot and model are ready) |
+| **8** | Build The Sandbox, layer 2 | Running. james said yes to its shape and to the castle falling for the finale. The dunes wait until they have ridden the yacht, the way in from layer 1 for 0's pull request |
+| **13** | Rework the game's sound and music | Running |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
 | **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
-| **H2c**, **H7**, **H2b** | New threads | **Now,** in this order of use: the old Claudes wait for H2c's houses. H7 has models, plots and the profile. H2b builds the workshop's room, H3 its dials |
-| **H5** | A new thread | **Now,** the page for james only. Code after their yes |
+| **H2c** | Build Old Town in the hub | Running |
+| **H7** | Add miniature worlds to the hub | Running. It has models, plots and the profile |
+| **H2b** | A new thread, if none has it | Now. It builds the workshop's room, H3 its dials |
+| **H5** | Design the hub's Subagent pets | Running, the page for james. Code after their yes |
 | H6 | A new thread | H2b, H2c, H3 and H7 are done |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
@@ -49,7 +51,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 **The goal of the round** (james): two whole layers, The Terraces and The Sandbox, with branches, two buildings for each landmark spot, enemies, bosses and final bosses, played together in multiplayer.
 
 0. **Keep the direction we have** (james: "what we have now is good"). [GAME_DESIGN.md](../GAME_DESIGN.md) §1 to §1b say what it is, what we take from Zelda, Risk of Rain 2, Gungeon, Mario and the others, and which finished parts to match. Read them first, whatever your job is.
-1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
+1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6 and §9, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
 2. **Before you build,** send your numbers to the threads your section names (ORCHESTRATION §2). Then go on without waiting for a yes.
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
@@ -58,8 +60,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
-9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee and gun, from the place you are meant to stand, and **a robot proves it with each.** Both bosses james met had an opening they couldn't hit. A final boss's attacks are its own. A move that carries you goes where the movement keys point. Name the places worth a waypoint in your level's list; the map shows only the zone you are in.
-   **From playtest four:** a boss needs room, never a small platform. What opens him is met earlier in the branch, in safety: james "didnt know how to do this boss at all". When the wool isn't where the boss fell, Claude gives a hint after a while. A fight leaves nothing behind, water included. **Text floats, signs are the exception** (ROOM_KIT §4c). **Movement comes from items** (**Decided**, COMBAT §2.5): no main path and no branch needs Slam, Wall Kick or Leap unless it lends it at the door, and none can be skipped with one, because anybody may have any of them in their first branch. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
+9. **Read ORCHESTRATION §9,** what the rounds taught us: how bosses open, what floats, what may not be needed or skipped, how robots mislead.
 10. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
 
 ## 0. Clean-up

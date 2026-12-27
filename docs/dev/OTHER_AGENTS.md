@@ -1,0 +1,75 @@
+# Working here as an agent who isn't Claude
+
+For Gemini in Antigravity first, and for anyone after it. You can't see the chats in which this game was planned. **You don't need them:** what counts is in the repo. Something is missing or two pages disagree? Write it under "Questions" in your pull request, pick the reading that is easiest to undo, and go on.
+
+**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** whole alternate worlds for layer 2, with their land and their branches. You start after james has played The Sandbox whole, so that you have a finished second layer to copy.
+
+## 1. Your job, and what to read
+
+Your world's brief is `docs/layers/<world>/README.md`. It names the world, the look, the branches, the enemies you get and the order of work. Read in this order, and no more than your step needs:
+
+1. [AGENTS.md](../../AGENTS.md), then this page.
+2. [GAME_DESIGN.md](../GAME_DESIGN.md) §1 to §1b: the direction. It stays as it is.
+3. Your world's brief.
+4. [ORCHESTRATION.md](ORCHESTRATION.md): §1 the steps of a layer, §3 how code is wired, §3a what the live director needs, §5a what to test, §6 when something is done, **§9 the lessons.** Most mistakes you could make are in there.
+5. [ROOM_KIT.md](../ROOM_KIT.md) for how a level is written, [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §2 and §3 for what a layer and a branch contain, [PLAYTESTS.md](../PLAYTESTS.md) for what james liked and didn't.
+6. **The Sandbox's code and page** as your example: `rooms/content/sandbox`, `docs/layers/sandbox/`. Do it the way it does it.
+
+Four words say how sure a decision is: **Decided** (james said so, only they change it), **Claude's call** (change it for a good reason, and say why), **Proposed** (wait, or build so that it is cheap to redo), **Open** (pick a default). [docs/README.md](../README.md) has the rest, and says which page wins.
+
+## 2. What is yours
+
+| Yours | Not yours. Ask (§4) |
+|---|---|
+| `rooms/content/<world>`: land, main area, branches, entrances, puzzles, fights as lists of enemies | `run`, `rooms/level`, `layout`, `combat`, `items`, `enemy`, `physics`, `director`, `ai`, `stats`, `meta`, `client`: shared by every world |
+| `rooms/style/<World>`: its palette | Other worlds and the hub |
+| `docs/layers/<world>/` except the brief itself | The brief, `docs/ROADMAP.md`, and every page in capitals. Say in your pull request what should change |
+| Its text: a file of its own in `src/main/lang/en_us/` | Models, textures and animations: `art/`, `geo/`, `animations/`, `textures/` |
+| Its boards in the playground, in your own package | `build.gradle`, `gradle.properties`, `.github/`, new mods or libraries |
+
+**Shared lists** (`Levels`, `Wings`, the layer's definition) take your lines as one block at the end. Don't sort, reformat or "improve" what is there: a dozen agents have work open in those files.
+
+**Need more from shared code?** First look for how The Sandbox did it. Still missing: ask for it by its signature ("I need `site.x(...)` that does y") and work around it meanwhile, in your own package.
+
+## 3. Branches and pull requests
+
+- **Start from the trunk:** `main`, unless your prompt names another branch. Take the trunk in again before every handover.
+- **Your branches are called `gemini/<world>-<part>`.** Push to no other. Never force-push, rewrite or delete somebody else's work.
+- **One part, one pull request,** into the trunk, in the order of ORCHESTRATION §1: land and site list, then each branch, then the whole together. Small enough to look at. Open it as a draft until §5 has passed.
+- **You don't merge.** Claude's trunk keeper merges into the trunk, james alone lets anything into `main`.
+- **A pull request says:** what a player will notice, which button to press, what you ran and its result, pictures of every new space, what nobody has checked, questions, requests.
+- **Never commit** keys, tokens, addresses of real people, or anything from `run/`.
+
+## 4. Asking for models, enemies, blocks and code
+
+Add a row here in your own pull request, and point to it in the description. Claude answers in the last column, and moves models into the one queue (ENEMIES §8). **Don't wait for it:** build on a stand-in. For an enemy, take one that exists and has the same tags (ENEMIES §2). For a prop, plain blocks of the same size.
+
+| # | World | What, in one sentence | Size and how it moves or fights | Used where, and what stands there now | Answer |
+|---|---|---|---|---|---|
+| | | | | | |
+
+A good request says what the player reads from it: *"The baker's oven, 3 by 3 by 3, its door opens 1.5 s before it spits. In the third room of The Bakery; a furnace block stands in."*
+
+## 5. Before you hand over
+
+[ORCHESTRATION.md](ORCHESTRATION.md) §5a says what to run after which change. For a level that is always:
+
+1. `./gradlew build`
+2. `./gradlew runGameTestServer`, look for `All N required tests passed`.
+3. `./gradlew levelViews -Plevel=<id>`: 0 problems, and **look at every picture yourself.**
+4. For a branch, a robot from door to wool: `scripts/cloud-client.sh runRunSelfTest -Pruns=1 -Pwing=<id>`. For a boss, `-Pboss=<branch>`.
+
+A check that fails is a fault in the level, until you can show it is one in the check. Don't switch a check off, loosen a test or skip a seed. **Say what no person has tried.** "A robot crossed it" is useful, "works" is not.
+
+## 6. The machine
+
+- Java 21, and the hosts in [CLOUD.md](CLOUD.md), "What the environment must allow". Without them Gradle can't fetch Minecraft or the mods. That page has the commands for a machine without a screen, and what can't be judged there.
+- **Antigravity in the cloud** starts each conversation on a fresh machine. What to install goes in `.agents/environment.json`; its `/env-setup` command tries it and opens a pull request with that file. No secrets in it. (From Google's documentation as found by search, 2026-12-27. Nobody has set this project up there yet.)
+- **On james's PC,** `C:\hackerman\Kill-Claude` is where they play. Never work in that folder. Use a checkout of your own.
+
+## 7. For Claude: which files other agents read
+
+- **Antigravity** always loads `AGENTS.md` and `GEMINI.md`, from the folder it works in up to the repository's root. Files in `.agents/rules/` need a header, and long rules can be cut down to it. We found nothing that says it reads `CLAUDE.md`. Its documentation names limits for a file of 12,000 characters on one page and 24 KB on another, so `AGENTS.md` stays under the smaller.
+- **Claude** loads `CLAUDE.md`, whose first line takes in `AGENTS.md`.
+- **So there is one source, `AGENTS.md`.** Don't add a `GEMINI.md` or rule files that repeat it.
+- Checked 2026-12-27 through search results; the pages couldn't be opened from here. **First thing in the first Antigravity session:** ask it which rule files it has loaded.

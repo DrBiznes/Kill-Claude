@@ -31,8 +31,8 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 |---|---|---|
 | "disable api usage in the playground unless you use the button to turn it on explicity i dont want it urnning when i test bosses and weapons" | | **Open:** "Design the live AI director" |
 | The Catherine Wheel "just needs some animation and model detail work pass again" | | **Open:** "Make the new models in Blockbench" |
-| "for the difficulty names we should use cool names like ror2" | | **Open:** "Add difficulty levels like Risk of Rain 2" |
-| "food is a hotbar item too right in our items change?" | Yes, food goes on the hotbar like the other consumables | **Open:** "Rework the hotbar and item slots" |
+| "for the difficulty names we should use cool names like ror2" | They have names of their own (`fcdc29da`) | **Waiting** |
+| "food is a hotbar item too right in our items change?" | Yes. All food goes on the hotbar first, like other consumables (`c235e20`) | **Waiting** |
 
 ## Playtest four, 2026-12-27
 
@@ -49,22 +49,22 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | | **Open:** the same |
 | Blocks round the wool stay waterlogged after the fight | | **Open:** the same |
 | "double jump interaction with water is weird" | | **Open:** the same |
-| Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | | **Open:** "Convert mod to total conversion" |
-| A song for the playground | | **Open:** the same |
-| **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | | **Open:** "Rework the hotbar and item slots" |
+| Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | It does (`5bca6e8f`) | **Waiting** |
+| A song for the playground | It has one (`5bca6e8f`). It moves to the music thread later | **Waiting** |
+| **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | Every item has a kind that says where it may go, and there are slots for ammo (`3883b4fb`) | **Waiting** |
 | **Healing and consumables done again:** fewer kinds of healing, better in use and design, perhaps with levels or items that improve it, and grenades and utility with it. "dont be afraid to remove stuff and redo all of it", "you decide" | One refillable Hotfix with charges, which gets better in five versions, with Patches and Updates for it and three passives (Backport, Hot Reload, Rollback). Consumables are down to Hard Reset, Rate Limiter and the Scroll of Interrupt (`1f9daed`, PR 73) | **Waiting** |
-| **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | | **Open:** "Add difficulty levels like Risk of Rain 2" |
+| **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | Levels to choose from, with a curve like theirs (`0fbd29b7`) | **Waiting** |
 | Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | | **Open:** "Build the new run chests" |
 | Item rarity and chest rarity "should be paired better and matter more and chest type" | | **Open:** the same |
-| Click a place on the hub's big map to teleport there. Only on the big map | A click on its icon or name takes you there (`f27509d`, HUD_AND_UI §3) | **Built**, for the build after playtest four |
-| Players see each other: on the locator bar, and as a head on the minimap and the map | Heads on all three. A friend in another branch is a dimmed head at its gate (`f27509d`) | **Built**, for the build after playtest four |
-| The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
-| "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
+| Click a place on the hub's big map to teleport there. Only on the big map | A click on its icon or name takes you there (`f27509d`, HUD_AND_UI §3) | **Waiting** |
+| Players see each other: on the locator bar, and as a head on the minimap and the map | Heads on all three. A friend in another branch is a dimmed head at its gate (`f27509d`) | **Waiting** |
+| The double jump mark swelling with every jump "is annoying it should just flash or not even" | It stays calm (`1dedd6b6`) | **Waiting** |
+| "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build (ROOM_KIT §4c), and the sign posts that stood are floating text now (`1dedd6b6`) | **Waiting** |
 | "the hookshot is really fun now we should def have more harder hookshot branches for the later layers", one or two of them "as hidden options in layer 2" | Two for The Sandbox, Garbage Collection and Pull Request, are being built (dev/BRIEFS §8), and harder ones for later worlds (ROOMS §2c) | **Open:** "Build harder Hookshot branches" |
 | The Hookshot "targets any sable moving platform as a valid hookshot block instead of just the top of the moving platform where the target block is" | Only the anchor block on a platform can be caught now (`b904946`, PR 71) | **Waiting** |
-| **The Stargazer:** "telegraphing for what you need to do with the hookshot to beat him could be better or just better chat hints idk" | | **Open:** "Build custom bosses for layer 1" |
-| In that fight, "just one more" hanging hook "in the middle of the room high up" | | **Open:** the same |
-| In that fight, "more enemy variety that should spawn not just tokens" | | **Open:** the same |
+| **The Stargazer:** "telegraphing for what you need to do with the hookshot to beat him could be better or just better chat hints idk" | Clearer (`e94f58fa`) | **Waiting** |
+| In that fight, "just one more" hanging hook "in the middle of the room high up" | There is one (`e94f58fa`) | **Waiting** |
+| In that fight, "more enemy variety that should spawn not just tokens" | More than Tokens come now (`e94f58fa`) | **Waiting** |
 | **The Tutorial:** "we are going to have to redesign the tutorial boss a lot again since we are getting rid of tool items outside of there rooms and we are redoing the greenhouse" | His three new attacks stay. The plan goes to james before the big rebuild, and takes in what they say about playtest five | **Open:** "Build custom bosses for layer 1" |
 | Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 

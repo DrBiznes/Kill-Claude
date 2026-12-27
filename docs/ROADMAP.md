@@ -111,8 +111,10 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
-4. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-5. **Unlocks,** on top of the profile that thread 21 of the round builds: logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
+4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
+5. **Two more worlds for layer 2,** so that it has three to draw from (**Decided**, james, 2026-12-27). Gemini builds them in Antigravity, Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+6. **Then a third layer,** the hijacked layer and the boss layer. That is the first complete run.
+7. **Unlocks,** on top of the profile that thread 21 of the round builds: logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
@@ -136,8 +138,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes, after this round. The goal now is two whole layers |
-| **The Tutorial's own attacks:** the ideas "Build custom bosses for layer 1" sent | Nothing of them is built |
+| **Layer 2's two other worlds:** which two? "Plan two more layer 2 worlds" brings ideas | Nothing of them is built before the big Sandbox playtest |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

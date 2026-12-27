@@ -70,7 +70,7 @@ Packages are under `src/main/java/com/killclaude/`.
 
 - **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. What is running ends soon, but for 4 and 15. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
-- **The third world** (**Proposed: The Workshop**) is not in this round. What went wrong in The Sandbox goes into its brief.
+- **Layer 2's two other worlds are not in this round.** Another agent builds them afterwards (§6).
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
 
 ## 3. How james balances
@@ -138,3 +138,18 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 3. **A layer has its own integrator** (8 for The Sandbox). Threads 9 to 12 hand to it, and it hands the layer to the trunk keeper, first as terrain, then as a map that works.
 4. **Before handing over,** merge the trunk into your own branch and run the tests there.
 5. **Only james lets anything into `main`** (ROADMAP §4), and it is always a merge commit.
+
+## 6. After the round: layer 2 gets three worlds
+
+**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". Gemini, in Antigravity, builds the two others; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
+
+| | What | Who |
+|---|---|---|
+| 1 | **Layer 1 revisions, The Sandbox,** and the branches, enemies and items under way, with small playtest builds along the way | This round |
+| 2 | **One big playtest with The Sandbox finished** | james |
+| 3 | What james says about it, worked in | This round's threads |
+| 4 | **The hand-over is ready:** a design document for each of the two worlds, the enemies and models they get, the agent docs, and a short prompt | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
+| 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini builds, the trunk keeper merges |
+
+- **The documents can be written before step 2, but not frozen:** The Sandbox shows how a second layer plugs in, and james's words about it change what the next two should be.
+- **What the hand-over needs from this round:** a layer as one definition, a list of worlds for a layer that the seed draws from, The Sandbox's page and code clean enough to copy, and a playtest with the lessons noted (ORCHESTRATION §9).
