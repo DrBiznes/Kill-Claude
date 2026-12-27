@@ -30,10 +30,12 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 3. **No effects on the way back.** Setting up something already done opens the door and says nothing: no title, no sound, no pay.
 4. **`load` reads everything first and changes itself last.** If it throws, that part is left out and the run still opens.
 5. **Never the API key,** in any part.
+6. **The director's part** holds his plan, the cards he played and what he has spent. On coming back he is not asked, or paid for, again for what he already chose.
 
 ## How it is stored
 
-One file, `killclaude_run.dat`, in the host's save folder: format, mod version, map, seed, the branches as dealt, the parts, and one pack for each player. Written on its own thread to a new file that then
+One file, `killclaude_run.dat`, in the host's save folder: format, mod version, map, seed, the branches as dealt, the parts, and one pack for each player
+(`PackTag`, the same `RunPack` that brings back somebody who dropped out). Written on its own thread to a new file that then
 replaces the old one, so a crash leaves a whole save. No backup is kept, because it would bring back a party that died. A file that can't be read is put aside as `.broken`.
 
 ## Known, for the hook-up

@@ -1,8 +1,13 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Move;
+import com.killclaude.items.RunItems;
+import com.killclaude.items.tool.Tool;
+import com.killclaude.run.RunPack;
 import com.killclaude.run.save.Facts;
 import com.killclaude.run.save.NotSaved;
+import com.killclaude.run.save.PackTag;
 import com.killclaude.run.save.RunSave;
 import com.killclaude.run.save.SaveCoverage;
 import com.killclaude.run.save.SaveFile;
@@ -11,6 +16,7 @@ import com.killclaude.run.save.Saved;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +26,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -192,6 +203,24 @@ public final class RunSaveGameTests {
         place.set("smile", "found", 2);
         helper.assertTrue(facts.changes() == before, "nothing changed, but it says so");
         helper.assertTrue(place.mark("fight", "next") && facts.changes() == before + 1, "a change was missed");
+        helper.succeed();
+    }
+
+    /** Every part of a player's pack survives the file, also one the player gets back in another session. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void runSaveKeepsAPack(GameTestHelper helper) {
+        ListTag inventory = new ListTag();
+        inventory.add(new ItemStack(Items.BREAD, 3).save(helper.getLevel().registryAccess()));
+        RunPack pack = new RunPack(inventory, 4, new RunItems.Kept(37, 2, EnumSet.allOf(Tool.class)), EnumSet.allOf(Move.class), 7.5f);
+        PackTag before = new PackTag(pack, true);
+        PackTag after = PackTag.fromTag(before.toTag());
+        helper.assertTrue(before.equals(after), "saved " + before + " and read " + after);
+        helper.assertTrue(RunPack.class.getRecordComponents().length == 5 && RunItems.Kept.class.getRecordComponents().length == 3,
+                "a player's pack holds something new: add it to PackTag and to this test");
+        CompoundTag odd = before.toTag();
+        odd.getList("Moves", Tag.TAG_STRING).add(StringTag.valueOf("a_move_that_was_removed"));
+        helper.assertTrue(PackTag.fromTag(odd).equals(before), "an unknown move spoils the pack");
         helper.succeed();
     }
 }
