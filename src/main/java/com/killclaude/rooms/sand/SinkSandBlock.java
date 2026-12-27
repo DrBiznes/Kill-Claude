@@ -88,6 +88,10 @@ public final class SinkSandBlock extends Block {
         return state.getValue(PARTS) == 1;
     }
 
+    /** However deep the sand has run out by now, it is soft. */
+    @Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance) {}
+
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         boolean mine = entity instanceof Player player ? player.isLocalPlayer() : !level.isClientSide && (entity instanceof LivingEntity || entity instanceof ItemEntity);
