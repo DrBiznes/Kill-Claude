@@ -33,7 +33,7 @@ of those were Rare, so about 1 chest in 25 had one. Every loot tier's odds went 
 shrine always hold small chests, one hidden spot always holds the golden one, and a quarter of all chests are large, at
 the harder spots first.
 
-The **big chest** is something else and stays: free, opened by the first wool, and it grants Slam, Wall Kick or Leap.
+The **big chest** is something else and stays: free, opened by the first wool. Slam, Wall Kick and Leap are becoming items (COMBAT §2.5), and what this chest gives instead is being settled there.
 
 **After playtest two** the chests get their own models, two more kinds and secret spots: [CHESTS.md](CHESTS.md). This page describes what is built, and takes over the
 numbers once that is.

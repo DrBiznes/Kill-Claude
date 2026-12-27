@@ -7,8 +7,6 @@ import com.killclaude.combat.StatSheet;
 import com.killclaude.director.BossBattle;
 import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.enemy.boss.TutorialEntity.Lesson;
-import com.killclaude.items.tool.Tool;
-import com.killclaude.items.tool.ToolServer;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.level.LiveSite;
@@ -143,10 +141,6 @@ public final class TutorialArena implements TutorialEntity.Arena {
     @Override
     public void show(Lesson lesson, boolean there) {
         switch (lesson) {
-            case SIGHT -> {
-                // They learned it with one in hand; whoever has lost it since gets it back.
-                if (there) for (ServerPlayer player : live.playersHere()) ToolServer.grant(player, Tool.HOOKSHOT);
-            }
             case CRATE -> {
                 paint(middle.below(), 2, there ? Blocks.CUT_COPPER : null);
                 paint(middle.below(), 1, there ? Blocks.OCHRE_FROGLIGHT : null);

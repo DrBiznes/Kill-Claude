@@ -9,8 +9,7 @@ particular to layer 1 is in [layers/onboarding/README.md](layers/onboarding/READ
 ## 1. What is authored and what is shuffled
 
 - Every space is built by hand in code and is the same every time. Nothing a player has to solve is made at runtime.
-- **Shuffled per run:** the worlds, which three branches are open, which chest spots are used and what is in them, enemy mixes, the move in the
-  big chest.
+- **Shuffled per run:** the worlds, which three branches are open, which chest spots are used and what is in them, enemy mixes.
 - A branch keeps its rooms and their order. **Except a combat branch from a themed set** (§3c): its rooms are handmade too, but which of them, and in what order, changes each run.
 - A space is whatever size and shape its idea needs.
 
@@ -33,7 +32,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Monument | Three wool slots. The second wool makes it ready, and the finale starts here (GAME_DESIGN §2.3a) |
 | Finale arena | Where the Guardian is fought. Best when it is a place you already know that changes |
 | Branch entrances | One for each branch the world has. Each says from outside what is inside. The ones not open this run are visibly shut |
-| Big chest | The movement upgrade. Free, opens with the first wool |
+| Big chest | Free, opens with the first wool. What it gives now that moves are items is being settled (COMBAT §2.5) |
 | Chests you pay for | More spots than a run uses, from plain sight to well hidden. Mostly low-level, a better one now and then ([CHESTS.md](CHESTS.md)) |
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
@@ -129,15 +128,14 @@ power up items that people can unlock. so we rely on those and we can place some
 | **Leap** | A ledge or an island over a drop | Wider than the fastest double jump: 17 and up |
 | **Slam** | A cracked lid in the floor with a hollow under it | Only a Slam breaks it. It is whole again next run |
 
-- **Every main area has at least two spots for each move,** six or more in all. On layer 1 a party gets one of the three moves at random, so a map with
-  spots for one move only would have no secret in two runs of three.
-- **The seed knows the move** the big chest will give. Two secrets per layer hold a chest, and always at spots this party will be able to open: with this layer's move or one
-  from an earlier layer. The other spots stay open to visit, with something small to find.
-- **You see it before you can reach it.** A glint, a chest lid over an edge, a crack with light in it. You go past, get the move from the first wool, and
+- **Moves are items** (**Decided**, james, 2026-12-27; COMBAT §2.5), so nobody knows beforehand which ones a party has. **Every main area has at least two spots for each move,** six or more in all.
+- **Two secrets per layer hold a chest, at spots for two different moves.** One player with the right item is enough for everybody. A party that has neither sees them and goes by: that is a reason to pick such an item. The other spots stay open to
+  visit, with something small to find.
+- **You see it before you can reach it.** A glint, a chest lid over an edge, a crack with light in it. You go past, find the item later, and
   remember.
-- **Nothing you need is there.** Not a route, not a hint, not the big chest.
+- **Nothing you need is there.** Not a route, not a hint.
 - **Every secret has a way back** that needs no move, for a friend who was pulled along and for a mistake.
-- **In branches** (**Proposed**): at most one secret per branch, from the second world on, off to the side. A branch of layer 1 can be a party's first, before any move. Its chest would be
+- **In branches** (**Proposed**): at most one secret per branch, from the second world on, off to the side. Its chest would be
   the one exception to "no item chests in a branch" (§2b).
 - **The checks learn moves.** A secret must be out of reach at the fastest double jump and in reach with its move (`Reachable`, `LevelChecks`). **Measured:**
   Leap and a double jump go 20 blocks, chained double jumps at most 14.5 with a Tail Call (COMBAT §2.5). So build a Leap gap 17 or 18 wide.
@@ -148,7 +146,7 @@ power up items that people can unlock. so we rely on those and we can place some
 1. Layer 1 is Onboarding. The others are drawn from the pool without repeats. Layer 4 gets the hijack pass (§8).
 2. Three branches open per layer. Code filters first: not the same three as last run, at least one building if the world has
    any. Then the Director picks, or a weighted random without a model (AI_DIRECTOR §4 and dev/DIRECTOR_HARNESS §6). Today it is plain random (`layout/Wings.deal`).
-3. The seed picks chest spots, enemy mixes and the big chest's move.
+3. The seed picks chest spots, and enemy mixes.
 4. A game test deals many seeds and checks that every layer gets three branches that can be finished.
 
 ### 3a. The party gate
@@ -232,19 +230,19 @@ Every mechanic follows **introduce → practise → twist → exam**, and later 
 | Twist | A later room of the branch | The mechanic used in a way you did not expect (grapple an *enemy* to cross; reflect a shot onto a switch). |
 | Exam | The branch's boss | Can't be beaten without the branch's idea. Then the wool. |
 | Final | The layer's Guardian, in the main area | Draws on the branches the party finished (COMBAT §4). Always winnable without the third. |
-| Carry on | Later layers | What carries over is moves and skill, never a tool. A later branch may use a move only if every party has it by then. |
+| Carry on | Later layers | What carries over is your items and your skill, never a tool. A later branch may be harder, but never asks for a move it doesn't lend. |
 
 A branch *is* this table: its rooms are written in this order and never shuffled. A mechanic that has to be taught needs that order, which is why a themed set (§3c) only has a twist that needs no teaching.
 
 Rules that make this work with shuffled rooms:
 
 - **Double Jump is everyone's from the start.** Provisional until playtests settle it (ROADMAP §6), but build on it.
-- **Slam, Wall Kick and Leap** come from the big chest, one per layer, in random order (COMBAT §2.5). On layer 1 no branch may need one,
-  because any branch can be a party's first. Shortcuts may use them, and secrets are built for them (§2d).
+- **Slam, Wall Kick and Leap are items** (**Decided**, COMBAT §2.5). No main path and no branch may need one, on any layer, unless the branch lends it at its door. Shortcuts and secrets are built for them (§2d).
+- **And none may break with one.** Anybody can have any move in their first branch. What must not be skipped has a door, a wall to the ceiling or a lid, not a wide gap.
 - **Tools stay in the branch that teaches them** (**Decided**, COMBAT §2.7). Every branch starts from nothing and may be as odd as it likes.
 - **The Glider** is loot and never gates anything.
 - Projectile mechanics are taught the same way: a quiet room with one Spinner before any room mixes it with other enemies; one purple shot and a switch before reflection is ever needed under fire.
-- The hijacked layer assumes what the party owns and stops teaching. That contrast is part of the tone shift.
+- The hijacked layer stops teaching. That contrast is part of the tone shift.
 - **Hints are asked for, never pushed** (rule 4 above). Claude does not interrupt a stuck party and never gives the solution.
   The one exception is a boss: if nobody has opened it for a while, he drops a hint.
 
