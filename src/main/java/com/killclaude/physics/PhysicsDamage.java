@@ -43,7 +43,22 @@ public final class PhysicsDamage {
         CREDITS.put(body, new Credit(player.getUUID(), now + PhysicsTuning.CREDIT_TICKS, now + PhysicsTuning.LAUNCHER_SAFE_TICKS));
     }
 
+    /** Who set this body moving lately and is still here, or null. */
+    public static @Nullable ServerPlayer creditor(ServerLevel level, UUID body) {
+        Credit credit = CREDITS.get(body);
+        return credit == null || credit.until < level.getGameTime() ? null : level.getServer().getPlayerList().getPlayer(credit.player);
+    }
+
+    /** Bodies on a roll: they hurt from a slower speed on, and more, because a barrel coming down a slope is seen and heard. */
+    private static final java.util.Set<UUID> ROLLING = new java.util.HashSet<>();
+
+    public static void rolling(UUID body, boolean rolls) {
+        if (rolls) ROLLING.add(body);
+        else ROLLING.remove(body);
+    }
+
     static void clear() {
+        ROLLING.clear();
         CREDITS.clear();
         REHIT.clear();
     }
@@ -58,7 +73,8 @@ public final class PhysicsDamage {
             }
         }
         for (SableBridge.Body body : SableBridge.bodies(level)) {
-            if (body.velocity().lengthSqr() < PhysicsTuning.DAMAGE_MIN_SPEED * PhysicsTuning.DAMAGE_MIN_SPEED) continue;
+            double least = minSpeed(body);
+            if (body.velocity().lengthSqr() < least * least) continue;
             if (body.pinned() || KinematicMover.isPlatform(level, body.id())) continue;
             Credit credit = CREDITS.get(body.id());
             if (credit != null && credit.until < now) credit = null;
@@ -94,9 +110,14 @@ public final class PhysicsDamage {
         // a glancing hit from a fast crate still hurts, one that is moving away does not.
         Vec3 relative = body.velocity().subtract(target.getDeltaMovement().scale(20.0));
         double speed = relative.length();
-        if (speed <= PhysicsTuning.DAMAGE_MIN_SPEED || relative.dot(towards) <= 0.0) return 0.0;
-        double raw = body.mass() * (speed - PhysicsTuning.DAMAGE_MIN_SPEED) * PhysicsTuning.DAMAGE_PER_MASS_SPEED;
+        double least = minSpeed(body);
+        if (speed <= least || relative.dot(towards) <= 0.0) return 0.0;
+        double raw = body.mass() * (speed - least) * (ROLLING.contains(body.id()) ? PhysicsTuning.ROLL_PER_MASS_SPEED : PhysicsTuning.DAMAGE_PER_MASS_SPEED);
         return Math.min(raw, cap(target));
+    }
+
+    private static double minSpeed(SableBridge.Body body) {
+        return ROLLING.contains(body.id()) ? PhysicsTuning.ROLL_MIN_SPEED : PhysicsTuning.DAMAGE_MIN_SPEED;
     }
 
     static double cap(@Nullable LivingEntity target) {

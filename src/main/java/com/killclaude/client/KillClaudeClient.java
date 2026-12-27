@@ -34,6 +34,7 @@ public final class KillClaudeClient {
         HudClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
+        com.killclaude.physics.toys.client.ToysClient.init(modBus);
         RunSky.init(modBus);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);

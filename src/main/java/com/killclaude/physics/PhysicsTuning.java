@@ -40,6 +40,8 @@ public final class PhysicsTuning {
     public static final double DAMAGE_MIN_SPEED = 6.0;
     /** Damage = mass x (speed - min) x this. */
     public static final double DAMAGE_PER_MASS_SPEED = 1.0;
+    /** The same two for a barrel on a roll. */
+    public static final double ROLL_MIN_SPEED = 3.0, ROLL_PER_MASS_SPEED = 4.0;
     public static final double DAMAGE_CAP_PLAYER = 6.0, DAMAGE_CAP_ENEMY = 20.0;
     /** The same body cannot hurt the same entity again for this long. */
     public static final int DAMAGE_REHIT_TICKS = 12;
@@ -51,7 +53,7 @@ public final class PhysicsTuning {
 
     // ---- Being hit (Push) -----------------------------------------------------------------------
     /** Hits never drive a body faster than this along their own direction. */
-    public static final double HIT_MAX_SPEED = 18.0;
+    public static final double HIT_MAX_SPEED = 12.0;
 
     // ---- Walking into things --------------------------------------------------------------------
     /** Impulse per game tick (mass x blocks per second) a walking player puts into a body in the way. */

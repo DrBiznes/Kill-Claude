@@ -61,6 +61,27 @@ public final class Push {
         return moved;
     }
 
+    /**
+     * Pushes every body in front of somebody the way they look: for a blade, which has no ray.
+     *
+     * @param reach   measured to the nearest side of the body
+     * @param degrees half the angle of the cone, to the body's middle or its nearest point
+     * @return how many moved
+     */
+    public static int cone(ServerLevel level, Vec3 eye, Vec3 look, double reach, double degrees, double strength, @Nullable ServerPlayer by) {
+        int moved = 0;
+        double least = Math.cos(Math.toRadians(degrees));
+        for (SableBridge.Body body : SableBridge.bodies(level)) {
+            Vec3 near = nearest(body.box(), eye);
+            Vec3 side = near.subtract(eye), middle = body.position().subtract(eye);
+            if (side.length() > reach) continue;
+            boolean ahead = side.lengthSqr() < 1.0e-4 || side.normalize().dot(look) >= least || middle.normalize().dot(look) >= least;
+            if (!ahead || by != null && body.id().equals(SableBridge.bodyUnder(by)) || walled(level, eye, body.position())) continue;
+            if (at(level, body.id(), near.lerp(body.position(), 0.6), look.scale(strength), by)) moved++;
+        }
+        return moved;
+    }
+
     private static Vec3 nearest(AABB box, Vec3 to) {
         return new Vec3(Math.clamp(to.x, box.minX, box.maxX), Math.clamp(to.y, box.minY, box.maxY), Math.clamp(to.z, box.minZ, box.maxZ));
     }

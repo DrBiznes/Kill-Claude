@@ -31,6 +31,7 @@ public final class KillClaude {
         com.killclaude.combat.loot.WeaponLootModule.init(modBus);
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
+        com.killclaude.physics.toys.ToysModule.init(modBus);
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.world.hub.Hub.init(modBus);

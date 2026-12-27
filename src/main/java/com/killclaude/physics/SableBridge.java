@@ -58,22 +58,24 @@ public final class SableBridge {
      * {@code pivot} (a block of the body), free to turn around {@code axis}.
      */
     public static @Nullable UUID assembleHinged(ServerLevel level, BlockPos from, BlockPos to, BlockPos pivot, Vec3 axis, @Nullable String name) {
-        return assembleHinged(level, from, to, pivot, Vec3.atCenterOf(pivot), axis, name);
+        return assembleHinged(level, from, to, pivot, Vec3.atCenterOf(pivot), Vec3.ZERO, axis, name);
     }
 
     /**
      * The same with the hinge through any point, such as the bottom edge a pillar tips over.
      *
      * @param anchor a block of the body, best the one nearest to {@code hinge}
+     * @param shift  moves the body off where its blocks stood. A corner that turns against a block next to it jams the hinge:
+     *               a twentieth of a block is enough
      */
-    public static @Nullable UUID assembleHinged(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, Vec3 hinge, Vec3 axis, @Nullable String name) {
+    public static @Nullable UUID assembleHinged(ServerLevel level, BlockPos from, BlockPos to, BlockPos anchor, Vec3 hinge, Vec3 shift, Vec3 axis, @Nullable String name) {
         ServerSubLevel body = assembleBody(level, from, to, anchor, name);
         if (body == null) return null;
         try {
             // The anchor now sits on the body's centre block.
             BlockPos local = body.getPlot().getCenterBlock();
             Vector3d onBody = new Vector3d(local.getX() + hinge.x - anchor.getX(), local.getY() + hinge.y - anchor.getY(), local.getZ() + hinge.z - anchor.getZ());
-            Vector3d inWorld = new Vector3d(hinge.x, hinge.y, hinge.z);
+            Vector3d inWorld = new Vector3d(hinge.x + shift.x, hinge.y + shift.y, hinge.z + shift.z);
             Vector3d normal = new Vector3d(axis.x, axis.y, axis.z).normalize();
             PhysicsConstraintHandle made = container(level).physicsSystem().getPipeline()
                     .addConstraint(body, null, new RotaryConstraintConfiguration(onBody, inWorld, normal, new Vector3d(normal)));
@@ -381,6 +383,31 @@ public final class SableBridge {
     public static @Nullable Vec3 toBody(ServerLevel level, UUID id, Vec3 point) {
         ServerSubLevel body = body(level, id);
         return body == null ? null : body.logicalPose().transformPositionInverse(point);
+    }
+
+    /** A direction in the body's own block grid, as it points in the world now. */
+    public static Vec3 direction(ServerLevel level, UUID id, Vec3 own) {
+        ServerSubLevel body = body(level, id);
+        return body == null ? own : body.logicalPose().transformNormal(own);
+    }
+
+    /** The block a body was assembled around: for a body of one block, that block. Null if it is gone. */
+    public static @Nullable BlockState block(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        return body == null ? null : level.getBlockState(body.getPlot().getCenterBlock());
+    }
+
+    public static Vec3 gravity(ServerLevel level) {
+        var g = DimensionPhysicsData.getGravity(level);
+        return new Vec3(g.x(), g.y(), g.z());
+    }
+
+    /** Adds to a body's speed and replaces its spin (radians per second round a world axis). */
+    public static void roll(ServerLevel level, UUID id, Vec3 more, Vec3 spin) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return;
+        handle.addLinearAndAngularVelocity(new Vector3d(more.x, more.y, more.z), new Vector3d(spin.x, spin.y, spin.z).sub(handle.getAngularVelocity(new Vector3d())));
     }
 
     /** The box around a body's blocks in its own block grid, or null if it is gone. */

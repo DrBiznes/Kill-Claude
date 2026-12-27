@@ -135,6 +135,11 @@ public final class PlaygroundSelfTest {
             chairlift(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=toys: the physics toys, with a real client that pushes barrels, tips the stone, crosses it and rides the swing.
+        if ("toys".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            toys(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=shopkeepers: all four at their counters, doing everything they do. KC_SELFTEST_ONLY=shop: the two on The Terraces.
         if ("shopkeepers".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             shopkeepers(buttons);
@@ -343,6 +348,84 @@ public final class PlaygroundSelfTest {
     }
 
     /** Lets the lift of the playground carry the player to the top and back, then goes to the ones on The Terraces. */
+    /** Keys the client holds: w, a, s, d, and j for jump. */
+    public static volatile String walk = "";
+
+    private static Vec3 inPlot(ServerPlayer player, Board board) {
+        return player.position().subtract(Vec3.atLowerCornerOf(board.plot().origin()));
+    }
+
+    private static void toyResult(boolean ok, String what) {
+        KillClaude.LOGGER.info("[selftest] {} toys: {}", ok ? "ok" : "FAIL", what);
+    }
+
+    private static void toys(Map<String, PlacedButton> buttons) {
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("toys")).findFirst().orElseThrow();
+        java.util.function.Function<ServerPlayer, List<Entity>> tokens = p -> p.serverLevel().getEntities((Entity) null,
+                net.minecraft.world.phys.AABB.of(board.plot().box()).inflate(4), e -> e instanceof KcEnemy && e.isAlive());
+        BlockPos above = board.plot().at(17, 14, -12);
+        view(120, above.getX(), above.getY(), above.getZ(), 0, 28, true);
+        BlockPos side = board.plot().at(46, 9, 6);
+        view(60, side.getX(), side.getY(), side.getZ(), 55, 15, true);
+        then(5, p -> toyResult(PhysicsRegistry.count(p.serverLevel(), com.killclaude.physics.toys.ToyPlot.OWNER) == 11,
+                PhysicsRegistry.count(p.serverLevel(), com.killclaude.physics.toys.ToyPlot.OWNER) + " bodies stand ready"));
+        press(buttons, "toys/targets", 10);
+        then(0, p -> toyResult(tokens.apply(p).size() == 5, tokens.apply(p).size() + " Tokens stand ready"));
+        press(buttons, "toys/roll", 30);
+        then(24, p -> walk = "w");
+        then(160, p -> walk = "");
+        then(0, p -> toyResult(tokens.apply(p).size() < 5, "barrels left " + tokens.apply(p).size() + " of 5 Tokens, player at " + inPlot(p, board)));
+        press(buttons, "toys/stone", 30);
+        then(110, p -> walk = "w");
+        then(60, p -> walk = "");
+        then(0, p -> toyResult(tokens.apply(p).size() <= 3, "after the stone " + tokens.apply(p).size() + " Tokens, player at " + inPlot(p, board) + " health " + p.getHealth()));
+        // Onto the stone and over.
+        then(6, p -> walk = "wj");
+        then(60, p -> walk = "w");
+        then(0, p -> {
+            walk = "";
+            toyResult(inPlot(p, board).z > 27 && inPlot(p, board).y > 3.9, "over the bridge at " + inPlot(p, board));
+        });
+        press(buttons, "toys/swing", 20);
+        double[] best = new double[3];
+        for (int i = 0; i < 260; i++) {
+            int now = i;
+            then(0, p -> {
+                Vec3 at = inPlot(p, board);
+                if (now == 50) toyResult(p.isPassenger(), "jumped on the swing: " + p.isPassenger() + " at " + at);
+                if (now < 50) {
+                    walk = p.isPassenger() ? "" : at.z > 19.3 && at.z < 20.1 || at.z > 20.8 ? "wj" : "w";
+                    return;
+                }
+                double fast = (at.z - best[2]) * 20;
+                best[2] = at.z;
+                if (now % 10 == 0) KillClaude.LOGGER.info("[selftest] swing: {} at {}, {} b/s", p.isPassenger(), at, fast);
+                if (best[1] > 0) {
+                    // Let go of the key, then a double jump at the top.
+                    walk = now - best[1] > 9 && now - best[1] < 14 ? "wj" : "w";
+                    return;
+                }
+                best[0] = Math.max(best[0], at.z - 23);
+                walk = "w";
+                // On the way forward, fast and just past the bottom.
+                if (now > 60 && p.isPassenger() && at.z > 25 && fast > 7.5) {
+                    walk = "wj";
+                    best[1] = now;
+                }
+            });
+        }
+        then(50, p -> walk = "w");
+        then(0, p -> {
+            walk = "";
+            toyResult(best[1] > 0 && inPlot(p, board).z > 33.7 && inPlot(p, board).y > 3.9, "swung out " + best[0] + ", let go after " + best[1] + " ticks, landed at " + inPlot(p, board));
+        });
+        press(buttons, "toys/bang", 70);
+        then(60, p -> toyResult(true, "bang"));
+        press(buttons, "toys/reset", 40);
+        view(40, side.getX(), side.getY(), side.getZ(), 55, 15, true);
+        then(5, p -> toyResult(PhysicsRegistry.count(p.serverLevel(), com.killclaude.physics.toys.ToyPlot.OWNER) == 11, "reset puts everything back"));
+    }
+
     private static void chairlift(Map<String, PlacedButton> buttons) {
         Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("chairlift")).findFirst().orElseThrow();
         BlockPos front = buttons.get("chairlift/ride").buttonPos().relative(board.facing(), 6);
