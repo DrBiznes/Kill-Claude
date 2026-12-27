@@ -48,7 +48,7 @@ Prefer few agents with a whole thing each over many with a slice. Two agents who
 
 - **One integrator per layer.** It merges the builders' branches into its own, in small steps, and opens the one pull request to `main`. The terrain agent is the
   natural choice, since everything stands on its ground.
-- After each merge: build, game tests, one robot run. Then the next.
+- After each merge: build and game tests. One whole robot run for each batch of merges (§5a).
 - The integrator settles clashes and tells both sides. It doesn't redesign their work.
 - Old and new can stand side by side until the new one is complete. Then the old one is **deleted**, with its buttons.
 
@@ -134,11 +134,32 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 - `C:\hackerman\Kill-Claude` is **where james plays.** Never switch its branch, pull, build or stop a program there unless james asks. Use a separate
   worktree under `.claude/worktrees/`.
 
+### 5a. What to test
+
+**A thread tests what it changed; the merging thread tests everything.** james, 2026-12-27: "we def dont need to test every playghround button every time".
+
+| Changed | Run |
+|---|---|
+| Docs, art sources | Nothing |
+| Any code | `runGameTestServer`, once, before handing over |
+| A level | Also `levelViews -Plevel=<id>` |
+| One branch | Also `runRunSelfTest -Pruns=1 -Pwing=<id>` |
+| A boss, or the finale | Also `runRunSelfTest -Pboss=<branch>`, or `-Pfinale=terraces` |
+| Run flow, `LiveSite`, physics | Also one whole robot run: `runRunSelfTest -Pruns=1` |
+| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `weapons`, `spells`, `physics`, `jumps`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
+| The playground's own code | The full button test, about 8 minutes. The only time it is needed |
+
+- **The merging thread:** build and game tests after each merge, one whole robot run for each batch.
+- **Don't repeat a run that passed** when no code changed since. After a failure, run only what failed.
+- **Pull requests** get a build and the game tests by themselves, into any branch, unless they are drafts or only docs (comes with PR 31). Open unfinished work as a draft: a private repository has
+  limited Actions minutes.
+- **Keep `build/selftest/<seed>` and use the same seed again.** Building the maps takes about 18 seconds the first time, checking them about 1.
+
 ## 6. Done means
 
 | For | Done when |
 |---|---|
-| Any level | Game tests pass; you have looked at pictures of every space; a robot run through it is clean |
+| Any level | What §5a asks for has passed, with a robot through it; you have looked at pictures of every space |
 | Anything james should try | It has a playground button ([PLAYGROUND.md](PLAYGROUND.md)) |
 | A branch, enemy, boss, chest or world | The director sees it and can use it (§3a), and it plays well without him |
 | A design decision | It is in the doc that owns it, with how sure it is |

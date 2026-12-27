@@ -262,8 +262,8 @@ $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 
 `dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
 what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
-second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run it after changing the
-layout. It takes about eight minutes in the cloud.
+second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run all of it only after
+changing the playground's own code: it takes about eight minutes in the cloud. For anything else, run one part (ORCHESTRATION §5a).
 
 In the platform yard it also plays a little: it stands the player on each platform for five seconds
 and logs `PASS ride ...` or `FAIL ride ...` (how far the deck went, how far the player was carried,
@@ -309,7 +309,7 @@ pedestal and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.
-With three or more runs the last one is lost on purpose. About 45 seconds a run. Two can go side by side
+With three or more runs the last one is lost on purpose. A whole run takes about 4 minutes in the cloud, launch included. Two can go side by side
 with different seeds. `-Pwing=<id>` starts with that wing. `-Plaps=<n>` instead goes back and forth through Moving Parts and watches its platforms.
 `-Pfinale=terraces` plays only that map's finale, every second time made harder as the Challenge of the Mountain does.
 

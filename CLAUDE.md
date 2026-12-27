@@ -126,4 +126,5 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Anything the user should try gets a playground button** in the same slice ([docs/dev/PLAYGROUND.md](docs/dev/PLAYGROUND.md)). Don't ask them to type commands.
 - `C:\hackerman\Kill-Claude` on the user's PC is where they play. Don't switch its branch, pull, build or stop a program there unless asked. Use a worktree.
 - When a plan changes, rewrite the passage. Don't stack notes on it. Status goes in ROADMAP only.
+- Test what you changed, not everything: the table is in `docs/dev/ORCHESTRATION.md` §5a.
 - Say what was checked and what wasn't. "A robot crossed it, no person has" is useful.

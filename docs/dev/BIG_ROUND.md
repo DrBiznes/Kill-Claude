@@ -68,7 +68,7 @@ Packages are under `src/main/java/com/killclaude/`.
 ## 5. Who merges
 
 1. **One trunk.** `main`, once james has let PR 16 in. Until then PR 16's branch.
-2. **One trunk keeper,** "Shape the layer 1 main terrain", as today. It merges finished pieces into the trunk, small and often, runs build, game tests and one robot run, and says when a new build is
+2. **One trunk keeper,** "Shape the layer 1 main terrain", as today. It merges finished pieces into the trunk, small and often, tests as ORCHESTRATION §5a says, and says when a new build is
    worth playing. It fixes seams and doesn't redesign anyone's work.
 3. **A layer has its own integrator** (8 for The Sandbox). Threads 9 to 12 hand to it, and it hands the layer to the trunk keeper, first as terrain, then as a map that works.
 4. **Before handing over,** merge the trunk into your own branch and run the tests there.

@@ -6,10 +6,13 @@ mod builds there, all 73 game tests pass, and the playground client runs on Mesa
 | Job | Command |
 |---|---|
 | Build | `./gradlew build` |
-| Game tests | `./gradlew runGameTestServer` (about 2.5 minutes; look for `All N required tests passed`) |
+| Game tests | `./gradlew runGameTestServer` (about 3 minutes, 1 with PR 31; look for `All N required tests passed`) |
 | Playground | `scripts/cloud-client.sh` |
 | Any other client task, with its options | `scripts/cloud-client.sh roomShots -Proom=level:campus` |
-| Playground self-test | `KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` |
+| One part of the playground self-test | `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=boards scripts/cloud-client.sh` |
+| One whole robot run | `scripts/cloud-client.sh runRunSelfTest -Pruns=1` (about 4 minutes from launch to `DONE`; the seconds in its log are game time) |
+
+**What to run after which change:** [ORCHESTRATION.md](ORCHESTRATION.md) §5a. Test what you changed. The full playground self-test (without `KC_SELFTEST_ONLY`) is only for changes to the playground's own code.
 
 Screenshots from the self-test land in `run/screenshots/`. They are the way to look at a build from a
 cloud session. The software renderer is slow, so judge looks there, never frame rate or feel.
