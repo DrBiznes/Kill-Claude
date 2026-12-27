@@ -31,6 +31,9 @@ public final class KcNetwork {
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
 
+    /** Wired by world.hub.Hub. */
+    public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
+
     // Client-side hooks. Assigned only from client entry code.
     /** OWNER: HUD agent (damage numbers, hit-stop). */
     public static volatile Consumer<HitFeedbackPayload> onHitFeedback = payload -> {};
@@ -84,6 +87,9 @@ public final class KcNetwork {
         registrar.playToClient(LobbyPayload.TYPE, LobbyPayload.CODEC, (payload, ctx) -> onLobby.accept(payload));
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);
+        });
+        registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onTravel.accept(payload, player);
         });
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));

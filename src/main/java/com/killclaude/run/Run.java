@@ -1078,10 +1078,8 @@ public final class Run {
         if (site == null || examStarted || outcome != null) return List.of();
         if (site != hub) {
             if (!progress.isDone(site.site.id)) return List.of();
-            return site.site.portals.stream().filter(p -> p.to().equals("back")).map(p -> site.site.world(p.volume().getCenter()))
-                    .min(java.util.Comparator.comparingDouble(player::distanceToSqr))
-                    .map(at -> List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), at, Component.translatable("killclaude.goal.back"), 0xFFFFFF)))
-                    .orElse(List.of());
+            Vec3 back = nearestWayBack(site, player);
+            return back == null ? List.of() : List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), back, Component.translatable("killclaude.goal.back"), 0xFFFFFF));
         }
         if (!progress.held.isEmpty()) {
             return List.of(goal(Locator.Kind.MONUMENT, Vec3.atCenterOf(hub.site.monument.get(1)), Component.translatable("killclaude.goal.monument"), 0xFFFFFF));
@@ -1100,6 +1098,26 @@ public final class Run {
             if (at != null && !progress.placed.containsValue(id)) out.add(goal(Locator.Kind.BRANCH, at, Wings.get(id).title(), Wings.get(id).color()));
         });
         return out;
+    }
+
+    /** The door to a teammate in another part of the layer: their branch's gate, or from inside a branch the nearest way out. Null when one of them is nowhere. */
+    @Nullable Vec3 wayTo(ServerPlayer viewer, ServerPlayer other) {
+        LiveSite here = siteOf(viewer), there = siteOf(other);
+        if (here == null || there == null) return null;
+        if (here != hub) return nearestWayBack(here, viewer);
+        return dealt.entrySet().stream().filter(e -> e.getValue().equals(there.site.id)).map(e -> hub.site.labels.get("gate_" + e.getKey()))
+                .filter(java.util.Objects::nonNull).map(hub.site::world).findFirst().orElse(null);
+    }
+
+    /** What the part of the layer they are in is called. */
+    Component whereabouts(ServerPlayer player) {
+        LiveSite site = siteOf(player);
+        return site == null || site == hub ? Component.translatable("killclaude.map." + hub.site.id) : Wings.get(site.site.id).title();
+    }
+
+    private static @Nullable Vec3 nearestWayBack(LiveSite site, ServerPlayer player) {
+        return site.site.portals.stream().filter(p -> p.to().equals("back")).map(p -> site.site.world(p.volume().getCenter()))
+                .min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
     }
 
     private Locator.Mark goal(Locator.Kind kind, Vec3 local, Component label, int colour) {
