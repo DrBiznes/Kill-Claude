@@ -8,7 +8,7 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
-/** Claude's house in both its states. The green block by its arrival leads back here. */
+/** The hub in both its states, and the old one it replaced. The green button by each arrival leads back here. */
 @PlaygroundStation
 public final class HubStation extends BasicStation {
     public HubStation() {
@@ -18,10 +18,10 @@ public final class HubStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("before", "Before", "renovated", player -> Hub.visit(player, HubLayout.OLD, false)),
+                StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
-                StationButton.action("after", "After", "Claude is saved", player -> Hub.visit(player, HubLayout.OLD, true)),
-                StationButton.action("land_before", "New land", "before", player -> LandWalk.enter(player, false)),
-                StationButton.action("land_after", "New land", "after", player -> LandWalk.enter(player, true)));
+                StationButton.action("land_after", "After", "Claude is saved", player -> LandWalk.enter(player, true)),
+                StationButton.action("before", "The old hub", "before", player -> Hub.visit(player, HubLayout.OLD, false)),
+                StationButton.action("after", "The old hub", "after", player -> Hub.visit(player, HubLayout.OLD, true)));
     }
 }

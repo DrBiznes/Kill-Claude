@@ -9,8 +9,7 @@ import com.killclaude.ai.model.Setup;
 import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.client.menu.MenuMusic;
 import com.killclaude.lobby.client.LobbyClient;
-import com.killclaude.rooms.content.hub.HubPlan;
-import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.StartingSet;
@@ -111,14 +110,14 @@ public final class MenuSelfTest {
         step("still the playground", MenuSelfTest::inWorld, 20, () -> in(KcIds.PLAYGROUND));
         // The good hub, shown on purpose, and the button there that leads back.
         step("look at the hub", MenuSelfTest::inWorld, 5, () -> mc.getSingleplayerServer().execute(() ->
-                new HubStation().buttons().getLast().action().accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
-        step("the way back", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB, 60, () -> {
+                new HubStation().buttons().stream().filter(b -> b.id().equals("land_after")).findFirst().orElseThrow().action().accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
+        step("the way back", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 60, () -> {
             shot("hub_way_back");
-            BlockPos button = Levels.get("hub").join().world(HubPlan.DEV_RETURN);
+            BlockPos button = HubLayout.GAME.world(HubLayout.GAME.back());
             mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().teleportTo(button.getX() + 0.5, button.getY(), button.getZ() - 1.5));
         });
         step("press it", MenuSelfTest::inWorld, 20, () -> {
-            BlockPos button = Levels.get("hub").join().world(HubPlan.DEV_RETURN);
+            BlockPos button = HubLayout.GAME.world(HubLayout.GAME.back());
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
         });
         step("back in the playground", MenuSelfTest::inWorld, 40, () -> in(KcIds.PLAYGROUND));
@@ -128,7 +127,7 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
         });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
-        step("the first hub", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 40, () -> {
+        step("the first hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
         });
         step("a run to leave", MenuSelfTest::inWorld, 20, () -> mc.getSingleplayerServer().execute(() -> {
@@ -149,10 +148,10 @@ public final class MenuSelfTest {
             check(!mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().getInventory().isEmpty(), "came back with nothing");
             RunManager.quit();
         }));
-        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 40, () -> {});
+        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {});
         winARun("in the game");
-        step("the second hub", () -> inWorld() && mc.player.level().dimension() == KcIds.HUB, 20, () -> check(
-                mc.level.getBlockState(Levels.get("hub").join().world(HubPlan.DEV_RETURN)).isAir(), "the game's hub has the way to the playground"));
+        step("the second hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 20, () -> check(
+                mc.level.getBlockState(HubLayout.GAME.world(HubLayout.GAME.back())).isAir(), "the game's hub has the way to the playground"));
         playing("play", Home.Door.HUB);
         step("menu after", MenuSelfTest::atMenu, 80, () -> {
             shot("menu_after");
