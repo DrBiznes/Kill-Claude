@@ -104,7 +104,7 @@ public final class ItemServer {
 
         if (s.healToFullTicks > 0) {
             s.healToFullTicks--;
-            Combat.api().heal(player, player.getMaxHealth() - player.getHealth());
+            Combat.api().heal(player, player.getMaxHealth() - player.getHealth(), "heart_container");
         }
         if (!player.isSpectator()) Hotfix.takeIn(player);
         HotfixPassives.tick(player, s);

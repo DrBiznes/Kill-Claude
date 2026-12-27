@@ -128,6 +128,9 @@ final class KitServer {
         if (onGround) {
             s.airJumpsUsed = 0;
             if (!s.wasOnGround) fireTrigger(player, CombatApi.TriggerType.ON_LAND);
+        } else if (player.isInWater()) {
+            // As on the client: water gives the double jump back.
+            s.airJumpsUsed = 0;
         }
         s.wasOnGround = onGround;
 

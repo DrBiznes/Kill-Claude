@@ -2,7 +2,7 @@
 
 For whoever adds something that outlives a run: unlocked music, subagents, unlocks, achievements, the bestiary, records. The code is `meta`. Why it is one profile, and not one store for each feature: [TECH_ARCHITECTURE](../TECH_ARCHITECTURE.md) §8b.
 
-**Status:** built, with two parts: worlds, and finished branches. Real runs count.
+**Status:** built. Its parts are worlds, finished branches, and which miniature worlds in the hub have been uncovered (HUB §4a). Real runs count.
 
 ## Add your part
 
@@ -24,7 +24,7 @@ public static final ProfilePart<Tracks> PART = new ProfilePart<>("tracks", 1, Tr
 **Rules**
 
 1. **The value is immutable** and has an `equals`: a record.
-2. **The data comes from somebody else's computer.** Your record's constructor puts numbers back into their range and drops ids that make no sense. Don't throw there: a part that can't be read is locked, not repaired.
+2. **The data comes from somebody else's computer.** Your record's constructor puts numbers back into their range and drops ids that make no sense (`ProfilePart.isId`). Don't throw there: a part that can't be read is locked, not repaired.
 3. **Keep ids you don't know,** if they look like ids. They may be from a newer build.
 4. **The change is a function of the old value and nothing else.** It can run later (the profile is still on its way, or the player is away) and again (the connection was lost). So add to what you are given (`n -> n + 1`) instead of setting a number you worked out earlier, and take the time or a random number before you call.
 5. **Only what a run was not balanced on.** Never raw power (GAME_DESIGN).

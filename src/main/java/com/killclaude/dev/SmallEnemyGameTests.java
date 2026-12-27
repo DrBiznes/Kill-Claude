@@ -372,6 +372,8 @@ public final class SmallEnemyGameTests {
             EnemyState now = speculator.getEnemyState();
             if (now == EnemyState.TELEGRAPH) seen[0] = true;
             if (now == EnemyState.ATTACK) seen[1] = true;
+            // One round is judged. It may start the next before these shots are gone, and that one rightly hits whoever still stands there.
+            if (seen[1] && now == EnemyState.MOVE) speculator.setNoAi(true);
             if (helper.getTick() > 65 && x[0] < 6.5 && !(stops && seen[0])) x[0] += 0.1;
             s.stand(x[0], -4);
         });

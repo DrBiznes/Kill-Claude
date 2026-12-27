@@ -10,6 +10,11 @@ import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.chest.ChestBlock;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.ChestModule;
+import com.killclaude.rooms.chest.ChestPartBlock;
+import com.killclaude.rooms.chest.Chests;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
@@ -17,21 +22,17 @@ import com.killclaude.run.save.Saved;
 import com.killclaude.world.shop.ShopkeeperEntity;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.UUID;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -42,34 +43,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The money side of a {@link LiveSite} (docs/LOOT.md): chests that cost Tokens, combat and mountain shrines, and
- * supply spots. Chests and supplies are per player: each opens them for themselves. Server thread only.
+ * The money side of a {@link LiveSite} (docs/LOOT.md): chests, combat and mountain shrines,
+ * the shop and Token stashes. What is in the chests is kept by {@link Chests}. Server thread only.
  */
 public final class SiteLoot implements SavePart {
-    public enum Size {
-        SMALL(Economy.SMALL_PRICE, LootRolls.Source.SMALL_CHEST, RunEvent.Source.SMALL_CHEST, RoomBlocks.SMALL_CHEST, 0xE8EEF2),
-        LARGE(Economy.LARGE_PRICE, LootRolls.Source.LARGE_CHEST, RunEvent.Source.LARGE_CHEST, RoomBlocks.LARGE_CHEST, 0x1FE0CC),
-        GOLDEN(Economy.GOLDEN_PRICE, LootRolls.Source.GOLDEN_CHEST, RunEvent.Source.GOLDEN_CHEST, RoomBlocks.GOLDEN_CHEST, 0xF4C83E);
-
-        public final int price;
-        final LootRolls.Source source;
-        final RunEvent.Source told;
-        final Supplier<LootBlock> block;
-        final int color;
-
-        Size(int price, LootRolls.Source source, RunEvent.Source told, Supplier<LootBlock> block, int color) {
-            this.price = price;
-            this.source = source;
-            this.told = told;
-            this.block = block;
-            this.color = color;
-        }
-    }
-
     /** A held button clicks again every four ticks. It should buy one meal and not five. */
     private static final int HOLD_TICKS = 7;
 
@@ -79,13 +61,13 @@ public final class SiteLoot implements SavePart {
     @NotSaved("made again from the seed")
     private final LiveSite live;
     @NotSaved("made again from the seed")
-    private final Map<BlockPos, Site.ChestSpot> chests = new HashMap<>();
+    private final Chests chests;
     @NotSaved("made again from the seed")
     private final Map<BlockPos, Site.Shrine> shrines = new HashMap<>();
     @NotSaved("made again from the seed")
-    private final Map<BlockPos, Site.Supply> supplies = new HashMap<>();
+    private final Map<BlockPos, Site.Supply> stashes = new HashMap<>();
     @NotSaved("made again from the seed")
-    private Map<Site.ChestSpot, Size> dealt = Map.of();
+    private Map<Site.ChestSpot, ChestKind> dealt = Map.of();
     @NotSaved("made again from the seed")
     private Map<BlockPos, Offer> offers = Map.of();
     @NotSaved("made again from the seed")
@@ -97,7 +79,8 @@ public final class SiteLoot implements SavePart {
     @Saved("shop")
     private UUID asideFor;
     // Kinds of facts here: who has opened a chest spot, bought at a shelf or emptied a supply spot, and the shrines used up.
-    private static final String CHEST = "loot_chest", GOODS = "goods", SUPPLY = "supply", SHRINE = "shrine";
+    static final String CHEST = "loot_chest", SUPPLY = "supply";
+    private static final String GOODS = "goods", SHRINE = "shrine";
     /** When each player last clicked on a meal. */
     @NotSaved("a second long")
     private final Map<UUID, Integer> ordered = new HashMap<>();
@@ -105,35 +88,9 @@ public final class SiteLoot implements SavePart {
     SiteLoot(LiveSite live) {
         this.live = live;
         this.staff = new ShopStaff(live);
+        this.chests = new Chests(live.site.id, new RunChests(live));
         live.run.keep(this);
-    }
-
-    /**
-     * Which spots hold a chest this run, and how big it is. The open spots nearest the combat shrine always hold small
-     * ones, so its pay can be spent right there; the best chest goes to a hidden spot.
-     */
-    public static Map<Site.ChestSpot, Size> deal(Site site, long seed) {
-        List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
-        // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
-        java.util.Collections.shuffle(rest, new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L)));
-        int count = (int) Math.ceil(rest.size() * Economy.SPOTS_FILLED);
-        Map<Site.ChestSpot, Size> out = new LinkedHashMap<>();
-        site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> rest.stream()
-                .filter(c -> c.reach() == Site.Reach.PLAIN).sorted(Comparator.comparingDouble(c -> c.pos().distSqr(shrine.pos())))
-                .limit(Economy.STARTERS).toList().forEach(c -> {
-                    out.put(c, Size.SMALL);
-                    rest.remove(c);
-                }));
-        rest.stream().filter(c -> c.reach() == Site.Reach.HIDDEN).findFirst().ifPresent(c -> {
-            out.put(c, Size.GOLDEN);
-            rest.remove(c);
-        });
-        List<Site.ChestSpot> more = new ArrayList<>(rest.subList(0, Math.max(0, Math.min(rest.size(), count - out.size()))));
-        // Hardest first. The sort keeps the shuffled order among equals.
-        more.sort(Comparator.comparing(Site.ChestSpot::reach).reversed());
-        int large = (int) Math.round(count * Economy.LARGE_SHARE);
-        for (Site.ChestSpot spot : more) out.put(spot, large-- > 0 ? Size.LARGE : Size.SMALL);
-        return out;
+        live.run.keep(chests);
     }
 
     /** What the shop sells if nobody but the seed has a say. */
@@ -163,7 +120,7 @@ public final class SiteLoot implements SavePart {
     }
 
     /** The chests in play this run. */
-    public Map<Site.ChestSpot, Size> dealt() {
+    public Map<Site.ChestSpot, ChestKind> dealt() {
         return dealt;
     }
 
@@ -172,13 +129,35 @@ public final class SiteLoot implements SavePart {
         return live.facts().has(CHEST, chest.id(), player);
     }
 
+    /** What this player has left lying in a chest they opened. */
+    public List<ItemStack> left(Site.ChestSpot chest, ServerPlayer player) {
+        Chests.Spot spot = chests.spot(chest.id());
+        return spot == null ? List.of() : chests.left(spot, player.getUUID());
+    }
+
+    /** All the chests here that hold something of its own for every player: the ones for Tokens, the supplies and the big one. */
+    public Chests chests() {
+        return chests;
+    }
+
+    /** What the big chest has for this player, waiting in it from now on. */
+    public void big(ServerPlayer player, List<ItemStack> loot) {
+        chests.give(player, java.util.Objects.requireNonNull(chests.spot(RunChests.BIG)), loot);
+    }
+
     void setup() {
-        dealt = deal(live.site, live.run.seed());
-        dealt.forEach((spot, size) -> {
-            place(spot.pos(), size.block.get(), spot.facing());
-            chests.put(spot.pos(), spot);
-            sign(spot.pos(), Component.translatable("killclaude.loot.price", size.price), size.color);
-        });
+        dealt = ChestDeal.deal(live.site, live.run.seed());
+        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing()));
+        BlockPos big = live.site.bigChest;
+        if (big != null) {
+            BlockState authored = live.site.authored(big);
+            Direction facing = authored.hasProperty(ChestBlock.FACING) ? authored.getValue(ChestBlock.FACING) : Direction.NORTH;
+            chest(RunChests.BIG, ChestKind.BIG, big, facing);
+            ChestModule.PART.get().around(facing).forEach((by, part) -> {
+                // Where the level has something of its own, that stays.
+                if (live.level.getBlockState(live.site.world(big.offset(by))).isAir()) live.set(big.offset(by), part);
+            });
+        }
         for (Site.Shrine shrine : live.site.shrines) {
             boolean combat = shrine.kind() == Site.ShrineKind.COMBAT;
             place(shrine.pos(), combat ? RoomBlocks.COMBAT_SHRINE.get() : RoomBlocks.MOUNTAIN_SHRINE.get(), shrine.facing());
@@ -187,9 +166,13 @@ public final class SiteLoot implements SavePart {
             if (live.facts().has(SHRINE, shrine.id())) use(shrine.pos());
         }
         for (Site.Supply supply : live.site.supplies) {
-            place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
-            supplies.put(supply.pos(), supply);
-            if (supply.kind() == Site.SupplyKind.MONEY && live.facts().has(SUPPLY, supply.id())) use(supply.pos());
+            if (supply.kind() == Site.SupplyKind.SUPPLY) {
+                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing());
+                continue;
+            }
+            place(supply.pos(), RoomBlocks.TOKEN_STASH.get(), supply.facing());
+            stashes.put(supply.pos(), supply);
+            if (live.facts().has(SUPPLY, supply.id())) use(supply.pos());
         }
         if (plan == null) plan = ShopPlan.of(live.site, live.run.seed());
         offers = stock(live.site, live.run.seed(), plan);
@@ -202,8 +185,6 @@ public final class SiteLoot implements SavePart {
 
     /** What everyone here already had looks used: for a party that has just come back. */
     public void partyIsBack() {
-        dealt.keySet().forEach(spot -> finishIfAllHad(CHEST, spot.id(), spot.pos()));
-        supplies.values().stream().filter(supply -> supply.kind() != Site.SupplyKind.MONEY).forEach(supply -> finishIfAllHad(SUPPLY, supply.id(), supply.pos()));
         offers.values().stream().filter(offer -> offer.goods().meal() == null).forEach(offer -> finishIfAllHad(GOODS, offer.goods().id(), offer.goods().pos()));
     }
 
@@ -269,6 +250,7 @@ public final class SiteLoot implements SavePart {
     }
 
     void end() {
+        chests.end();
         staff.end();
     }
 
@@ -280,6 +262,11 @@ public final class SiteLoot implements SavePart {
     /** Whoever is behind a counter right now. */
     public List<ShopkeeperEntity> staff() {
         return staff.all();
+    }
+
+    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing) {
+        live.set(pos, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, facing));
+        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing));
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {
@@ -296,40 +283,19 @@ public final class SiteLoot implements SavePart {
 
     /** @return true if the click was on something of ours */
     boolean use(ServerPlayer player, BlockPos local) {
-        Site.ChestSpot chest = chests.get(local);
+        BlockPos world = live.site.world(local);
+        BlockState clicked = live.level.getBlockState(world);
+        Chests.Spot chest = chests.at(clicked.is(ChestModule.PART) ? ChestPartBlock.chest(clicked, world) : world);
         Site.Shrine shrine = shrines.get(local);
-        Site.Supply supply = supplies.get(local);
+        Site.Supply supply = stashes.get(local);
         Offer offer = offers.get(local);
         if (chest == null && shrine == null && supply == null && offer == null) return false;
         if (player.isSpectator()) return true;
-        if (chest != null) open(player, chest);
+        if (chest != null) chests.use(player, chest);
         else if (shrine != null) pray(player, shrine);
         else if (supply != null) take(player, supply);
         else buy(player, offer);
         return true;
-    }
-
-    private void open(ServerPlayer player, Site.ChestSpot chest) {
-        Size size = dealt.get(chest);
-        if (opened(chest, player)) {
-            refuse(player, Component.translatable("killclaude.loot.opened"));
-            return;
-        }
-        if (!Tokens.spend(player, size.price)) {
-            refuse(player, Component.translatable("killclaude.loot.poor", size.price, Tokens.balance(player)));
-            return;
-        }
-        live.facts().mark(CHEST, chest.id(), player);
-        // A golden chest is already better than the promise.
-        boolean first = live.run.firstChest(player) && size != Size.GOLDEN;
-        List<ItemStack> loot = LootRolls.roll(player, first ? LootRolls.Source.FIRST_CHEST : size.source, 1, seed(chest.id(), player));
-        loot.forEach(stack -> toss(player, chest.pos(), stack));
-        live.run.countChest(loot);
-        live.run.tellGot(player, size.told, chest.id(), size.price, loot);
-        Vec3 at = live.site.world(Vec3.atCenterOf(chest.pos()));
-        live.level.sendParticles(size == Size.GOLDEN ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.END_ROD, at.x, at.y + 0.5, at.z, 12 + 12 * size.ordinal(), 0.3, 0.3, 0.3, 0.08);
-        live.sound(chest.pos(), SoundEvents.ENDER_CHEST_OPEN, 0.8f, 1.2f - 0.2f * size.ordinal());
-        finishIfAllHad(CHEST, chest.id(), chest.pos());
     }
 
     private void buy(ServerPlayer player, Offer offer) {
@@ -412,32 +378,9 @@ public final class SiteLoot implements SavePart {
     }
 
     private void take(ServerPlayer player, Site.Supply supply) {
-        if (supply.kind() == Site.SupplyKind.MONEY) {
-            if (!live.facts().mark(SUPPLY, supply.id())) return;
-            use(supply.pos());
-            live.run.pay(RunEvent.Pay.STASH, Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
-            return;
-        }
-        if (!live.facts().mark(SUPPLY, supply.id(), player)) {
-            refuse(player, Component.translatable("killclaude.loot.opened"));
-            return;
-        }
-        long seed = seed(supply.id(), player);
-        List<ItemStack> given = new ArrayList<>();
-        boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
-        for (LootRolls.Kind kind : gun ? List.of(LootRolls.Kind.HEALING, LootRolls.Kind.AMMO) : List.of(LootRolls.Kind.HEALING, LootRolls.Kind.FOOD)) {
-            ItemStack stack = LootRolls.one(player, kind, 1, seed);
-            if (stack.isEmpty()) continue;
-            toss(player, supply.pos(), stack);
-            given.add(stack);
-        }
-        live.run.tellGot(player, RunEvent.Source.SUPPLY, supply.id(), 0, given);
-        live.sound(supply.pos(), SoundEvents.BARREL_OPEN, 0.8f, 1.2f);
-        finishIfAllHad(SUPPLY, supply.id(), supply.pos());
-    }
-
-    private long seed(String id, ServerPlayer player) {
-        return live.run.seed() ^ (live.site.id + id).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits();
+        if (!live.facts().mark(SUPPLY, supply.id())) return;
+        use(supply.pos());
+        live.run.pay(RunEvent.Pay.STASH, Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
     }
 
     private void finishIfAllHad(String kind, String id, BlockPos pos) {

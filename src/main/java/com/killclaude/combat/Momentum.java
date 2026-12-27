@@ -45,6 +45,29 @@ public final class Momentum {
     /** The same with no double jump left to spend. */
     public static final int BUFFER_TICKS_SPENT = 4;
 
+    /** This soon after bobbing out of the water, a press still means the water's surface. */
+    public static final int SURFACE_TICKS = 3;
+    /** The least flat speed a jump out of the water leaves with: what a sprint jump adds. Swimming is too slow to reach a bank. */
+    public static final double SURFACE_SPEED = 0.2;
+
+    /**
+     * Whether a fresh press is a jump off the water's surface, which is like one off the ground: the double jump stays for the air.
+     *
+     * @param sinceWater 0 in the water, else ticks since
+     * @param deep       water half a block over the eyes. Treading water, the head goes under now and then
+     * @param sinceHop   ticks since the last jump off the surface
+     */
+    public static boolean offWater(int sinceWater, boolean deep, double rising, int sinceHop) {
+        if (sinceWater == 0) return !deep;
+        // Thrown up out of it by the jump itself, or by anything else, is being in the air.
+        return sinceWater <= SURFACE_TICKS && sinceHop > 10 && rising < 0.3;
+    }
+
+    /** How fast up from this deep: water takes a fifth of it every tick until the feet are out. */
+    public static double offWaterUp(double depth) {
+        return 0.42 + 0.1 * Math.min(depth, 1.8);
+    }
+
     /** From 0 with one Tail Call towards 1 with many. */
     private static double tail(int tailCalls) {
         return (Passive.TAIL_CALL.strength(tailCalls) - 1) / (Passive.TAIL_CALL.stacking.limit() - 1);
