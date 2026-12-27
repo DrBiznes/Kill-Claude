@@ -5,6 +5,10 @@ import com.killclaude.KillClaude;
 import com.killclaude.ai.model.Model;
 import com.killclaude.ai.model.Money;
 import com.killclaude.combat.CombatApi.TriggerContext;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
+import com.killclaude.items.Tier;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
 import java.util.ArrayList;
@@ -18,12 +22,12 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * He, during one run: asks the {@link Brain} at the right moments, keeps its plan, and plays it when the openings come. Never waits
- * for an answer. Until the cards themselves are built (harness §8, D3 and D4), playing one says his line and shows what it would do.
- * Server thread only.
+ * for an answer. What a card does once it is played is the {@link Table}'s. Server thread only.
  */
 public final class Director {
     /** How long an answer may take before the stand-in does it. */
@@ -42,6 +46,9 @@ public final class Director {
     private record Pending(Ask ask, Situation situation, CompletableFuture<Decision> answer, long started, boolean fallback) {}
 
     public final Watcher watcher;
+    final Table table;
+    /** The one card this run is for, or null. */
+    private final @Nullable Card rehearsal;
     private final Run run;
     private final int layer;
     private final Act act;
@@ -57,25 +64,33 @@ public final class Director {
     private int plannedAt, lastLine = -LINE_GAP, talks, failures, played, asked, hiccup;
     private long restUntil;
     private boolean resting;
+    /** Whether there has been a plan. */
+    private boolean arrived;
     /** No key, or no money: he doesn't come back in this run. */
     private boolean gone;
     private int answers, missed;
     private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
     private final Map<String, Integer> spoke = new HashMap<>();
+    private final Map<Happening.Kind, Integer> counts = new EnumMap<>(Happening.Kind.class);
+    /** Who was given something to trade. */
+    private final Set<java.util.UUID> prepared = new java.util.HashSet<>();
     private List<String> lastPage = List.of();
 
     /**
      * @param brain null to only watch
      * @param layer whose act he plays
+     * @param rehearsal to play this card and no other, as often as possible
      */
-    Director(Run run, @Nullable Brain brain, int layer) {
+    Director(Run run, @Nullable Brain brain, int layer, @Nullable Card rehearsal) {
         this.run = run;
         this.layer = layer;
         this.act = Act.of(layer);
         this.slips = new java.util.Random(run.seed() ^ 0x511B5L);
         this.watcher = new Watcher(run);
         this.brain = brain;
-        this.purse = new Purse(run.seed());
+        this.rehearsal = rehearsal;
+        this.purse = rehearsal == null ? new Purse(run.seed()) : new Purse(rehearsal);
+        this.table = new Table(run, this::ended);
         this.log = brain == null ? null : new DirectorLog(run.map(), run.seed());
         if (log != null) {
             JsonObject start = DirectorLog.entry("start", 0);
@@ -137,14 +152,13 @@ public final class Director {
         int now = run.ticks();
         if (planning != null) planning = poll(planning, PLAN_NANOS);
         if (talking != null) talking = poll(talking, TALK_NANOS);
-        Legal gone = purse.tick(now);
-        if (gone != null) write("off the table", gone.card().id() + " " + gone.option() + " " + gone.who());
-        boolean ask = plannedAt == 0 && !run.party().isEmpty();
+        table.tick();
+        // Not before he has seen who is there.
+        boolean ask = plannedAt == 0 && watcher.knowsEverybody();
         if (ask) notice();
         for (Happening happening : news) {
             write("happened", happening.text());
             switch (happening.kind()) {
-                case ARRIVED -> events.put(Opening.ARRIVE, now);
                 case FIGHT_WON -> events.put(Opening.AFTER_FIGHT, now);
                 case WOOL -> events.put(Opening.AFTER_BRANCH, now);
                 default -> {}
@@ -165,7 +179,10 @@ public final class Director {
             // A newer plan replaces one that is still being thought about.
             planning = ask(Ask.PLAN);
         }
-        if (now % 20 == 0) openings();
+        if (now % 20 == 0) {
+            if (rehearsal == null) openings();
+            else rehearse();
+        }
     }
 
     void killed(ServerPlayer player, TriggerContext ctx) {
@@ -184,6 +201,7 @@ public final class Director {
 
     /** The run is over. An answer that is still on its way finds nobody. */
     void end() {
+        table.clear();
         planning = null;
         talking = null;
         plan = Decision.NOTHING;
@@ -245,12 +263,21 @@ public final class Director {
         }
         remember(p, checked);
         if (p.ask.isPlan()) {
-            plan = d;
+            // The first plan is made while they arrive, so that moment lasts until he is done. Later it can't come again.
+            if (!arrived) events.put(Opening.ARRIVE, run.ticks());
+            plan = arrived ? later(d) : d;
+            arrived = true;
             note = d.note();
         } else {
             answer(d, p.ask);
         }
         return null;
+    }
+
+    private static Decision later(Decision d) {
+        List<Decision.Play> plays = d.plays().stream().map(p -> p.opening() != Opening.ARRIVE ? p
+                : new Decision.Play(Opening.OUTSIDE, p.card(), p.option(), p.who(), p.line())).toList();
+        return new Decision(d.note(), plays, d.lines(), d.reply());
     }
 
     /** This moment goes to the stand-in, which answers at once. */
@@ -311,10 +338,19 @@ public final class Director {
 
     /** The line he prepared for this, if it is time for one. Each is used once. */
     private void react(Happening happening) {
-        if (run.ticks() - lastLine < LINE_GAP || watcher.fightingABoss() && run.outcome() == null) return;
+        // How his own card ended is always worth a word.
+        boolean card = switch (happening.kind()) {
+            case BET_WON, BET_LOST, TRADED, LET_GO -> true;
+            default -> false;
+        };
+        if (!card && run.ticks() - lastLine < LINE_GAP || watcher.fightingABoss() && run.outcome() == null) return;
         Decision.Line line = plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().equals(happening.who())).findFirst()
                 .or(() -> plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().isEmpty()).findFirst()).orElse(null);
-        if (line == null) return;
+        if (line == null) {
+            String ours = card ? StandIn.say(act.voice(asked), "on." + happening.kind().id(), watcher.name(happening.who()), slips) : null;
+            if (ours != null) say(ours);
+            return;
+        }
         List<Decision.Line> rest = new ArrayList<>(plan.lines());
         rest.remove(line);
         plan = new Decision(plan.note(), plan.plays(), List.copyOf(rest), null);
@@ -373,7 +409,7 @@ public final class Director {
     /** Nobody it touches is in the air, in a fight, or in the middle of a branch's puzzles. */
     private boolean calm(Decision.Play play) {
         if (watcher.fighting()) return false;
-        boolean between = play.opening() == Opening.AFTER_FIGHT || play.opening() == Opening.AFTER_BRANCH || play.card() == Card.DELIVERY;
+        boolean between = play.opening() == Opening.AFTER_FIGHT || play.opening() == Opening.AFTER_BRANCH || play.card() == Card.DELIVERY || rehearsal != null;
         for (ServerPlayer player : run.party()) {
             if (!play.who().equals(Legal.ALL) && !play.who().equals(watcher.tag(player)) || player.isSpectator()) continue;
             if (!player.onGround() || !between && run.siteOf(player) != run.hub()) return false;
@@ -386,7 +422,14 @@ public final class Director {
         if (!purse.ready(run.ticks()) || !calm(play)) return false;
         Legal legal = Referee.still(play, Moves.find(watcher, purse));
         if (legal == null) return false;
+        ServerPlayer player = watcher.player(legal.who());
+        if (player == null) return false;
+        // First, because a crate is done as soon as it is on its way.
         purse.play(legal, run.ticks());
+        if (!table.put(legal, player)) {
+            purse.takeBack();
+            return false;
+        }
         boolean strange = act.strange(played++);
         List<Decision.Play> rest = new ArrayList<>(plan.plays());
         rest.remove(play);
@@ -396,11 +439,52 @@ public final class Director {
         String other = strange ? StandIn.say(Act.Voice.COPY, "card." + legal.card().id(), name.isEmpty() ? "everybody" : name, slips) : null;
         say(other == null ? play.line() : other);
         if (other != null) written(Act.Voice.CLAUDE, "not_mine");
-        String who = name.isEmpty() ? "" : name + ": ";
-        Component preview = Component.translatable("killclaude.director.preview", Component.translatable("killclaude.director.card." + legal.card().id()), who + legal.says())
-                .withStyle(ChatFormatting.GRAY);
-        run.party().forEach(p -> p.sendSystemMessage(preview));
         return true;
+    }
+
+    /** For the playground: this card, to anyone it can be played to. */
+    private void rehearse() {
+        if (!purse.ready(run.ticks()) || watcher.fighting()) return;
+        run.party().forEach(this::prepare);
+        for (Legal legal : Moves.find(watcher, purse)) {
+            if (!legal.now() || slips.nextInt(3) == 0) continue;
+            String line = StandIn.say(act.voice(played), "card." + legal.card().id(), watcher.name(legal.who()), slips);
+            if (line != null && play(new Decision.Play(Opening.NOW, legal.card(), legal.option(), legal.who(), line))) return;
+        }
+    }
+
+    /** Something to trade, or a reason to send a crate. It is all the run's own, so it goes when the run does. */
+    private void prepare(ServerPlayer player) {
+        if (player.isSpectator()) return;
+        if (rehearsal == Card.DELIVERY && Watcher.needs(player).isEmpty()) player.setHealth(player.getMaxHealth() * 0.35f);
+        if (rehearsal != Card.SWAP || !prepared.add(player.getUUID())) return;
+        for (Passive passive : List.of(Passive.WARM_CACHE, Passive.STACK_TRACE, Passive.AIR_GAP)) player.getInventory().add(new ItemStack(ItemModule.item(passive)));
+        WeaponLoot.all().stream().filter(e -> e.tier() == Tier.COMMON && e.kind() == WeaponLoot.Kind.WAND).findFirst().ifPresent(e -> player.getInventory().add(e.stack().get()));
+    }
+
+    private void ended(Legal card, Table.End how) {
+        purse.done(how == Table.End.WON, run.ticks());
+        write("ended", card.card().id() + " " + card.option() + " " + card.who() + " " + how);
+        Happening.Kind kind = switch (how) {
+            case WON -> Happening.Kind.BET_WON;
+            case LOST -> Happening.Kind.BET_LOST;
+            case LEFT -> Happening.Kind.LET_GO;
+            case DONE -> card.card() == Card.SWAP ? Happening.Kind.TRADED : null;
+            case OFF -> null;
+        };
+        if (kind == null) return;
+        counts.merge(kind, 1, Integer::sum);
+        react(watcher.card(kind, card.who(), card.option()));
+    }
+
+    /** How often a card has ended this way. */
+    public int count(Happening.Kind kind) {
+        return counts.getOrDefault(kind, 0);
+    }
+
+    /** What this player can click to say yes to a card, or null. */
+    public net.minecraft.world.entity.@Nullable Entity note(ServerPlayer player) {
+        return table.note(player);
     }
 
     private void write(String what, String text) {

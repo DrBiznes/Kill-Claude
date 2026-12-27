@@ -84,7 +84,7 @@ public final class Facts {
         if (page != null) return page;
         List<String> out = new ArrayList<>();
         out.add("CARDS");
-        for (Card card : Card.values()) out.add("  " + card.id() + ": " + card.says);
+        for (Card card : Card.allBuilt()) out.add("  " + card.id() + ": " + card.says);
         out.add("OPENINGS");
         for (Opening opening : Opening.values()) if (opening != Opening.NOW) out.add("  " + opening.id() + ": " + opening.says);
         out.add("BRANCHES");
