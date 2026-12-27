@@ -139,6 +139,13 @@ neoForge {
             systemProperty 'killclaude.dev.menuSelfTest', 'true'
         }
 
+        // A robot lives through both hubs, from Play to a first win, and photographs them: gradlew runHubSelfTest (client/dev/HubSelfTest)
+        hubSelfTest {
+            client()
+            gameDirectory = project.file('build/selftest/hub')
+            systemProperty 'killclaude.dev.hubSelfTest', 'true'
+        }
+
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
         playgroundServer {
             server()

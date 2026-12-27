@@ -41,6 +41,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -103,6 +104,9 @@ public final class Hub {
     /** Asking takes three clicks within this long of each other: the offer, "are you sure", and the gate. */
     private static final int PATIENCE = 20 * 30;
     private static final int GATE_OPEN = 20 * 120;
+
+    /** Looks like a sheet with a world on it. Real paper would unlock recipes, with a toast. */
+    private static final Item CARD = Items.GLOBE_BANNER_PATTERN;
 
     private record Asked(int step, int at) {}
 
@@ -324,7 +328,7 @@ public final class Hub {
         Loadouts.choose(player, set);
         claude.swing(InteractionHand.MAIN_HAND, true);
         speak(player, claude, Component.translatable("killclaude.hub.teach." + set.id() + (same ? ".again" : "")));
-        player.displayClientMessage(Component.translatable("killclaude.hub.class", set.displayName()), true);
+        player.sendSystemMessage(Component.translatable("killclaude.hub.class", set.displayName()).withStyle(ChatFormatting.GRAY));
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 12, 0.4, 0.6, 0.4, 0);
     }
 
@@ -359,10 +363,11 @@ public final class Hub {
 
     /** The request, off the wall: what somebody asked Claude to build, and where you are going. */
     private static void giveCard(ServerPlayer player) {
-        ItemStack card = new ItemStack(Items.PAPER);
+        ItemStack card = new ItemStack(CARD);
         card.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.hub.card.item"));
         card.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
                 Component.translatable("killclaude.hub.card.item.lore").withStyle(ChatFormatting.GRAY))));
+        card.set(DataComponents.HIDE_ADDITIONAL_TOOLTIP, net.minecraft.util.Unit.INSTANCE);
         card.set(DataComponents.MAX_STACK_SIZE, 1);
         takeCard(player);
         player.getInventory().add(card);
@@ -370,7 +375,7 @@ public final class Hub {
 
     private static void takeCard(ServerPlayer player) {
         Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Items.PAPER)) inv.setItem(i, ItemStack.EMPTY);
+        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(CARD)) inv.setItem(i, ItemStack.EMPTY);
     }
 
     // ---- The gate -------------------------------------------------------------------------------

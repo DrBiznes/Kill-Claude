@@ -43,6 +43,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
         com.killclaude.client.dev.LobbySelfTest.init();
+        com.killclaude.client.dev.HubSelfTest.init();
         com.killclaude.client.dev.WornShots.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }

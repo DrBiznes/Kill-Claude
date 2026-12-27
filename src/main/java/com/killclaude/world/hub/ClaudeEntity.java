@@ -44,14 +44,20 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 5, 0.08f));
+        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8, 0.15f));
         goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.55, 0.004f) {
             @Override
             public boolean canUse() {
                 return roam > 0 && super.canUse();
             }
         });
-        goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+        // Someone at a post keeps facing whoever comes up to it.
+        goalSelector.addGoal(3, new RandomLookAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return roam > 0 && super.canUse();
+            }
+        });
     }
 
     @Override

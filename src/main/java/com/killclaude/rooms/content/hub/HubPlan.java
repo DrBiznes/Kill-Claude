@@ -807,7 +807,7 @@ public final class HubPlan {
         site.camera("house_in", -26, F + 3, 0.5, -44, F + 1.5, 0.5);
         site.camera("range", 36.5, F + 3, 18, 36, F, 34);
         site.camera("pond", -8, F + 9, 22, -38, F, 34);
-        site.camera("north", -8, F + 22, -8, 14, F + 4, -48);
+        site.camera("north", 26, F + 22, -66, 2, F + 6, -34);
         site.camera("west", -66, F + 16, -40, -30, F + 3, -14);
     }
 }
