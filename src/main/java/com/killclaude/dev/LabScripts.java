@@ -1,0 +1,132 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.PlaygroundSelfTest.check;
+import static com.killclaude.dev.PlaygroundSelfTest.closeUp;
+import static com.killclaude.dev.PlaygroundSelfTest.look;
+import static com.killclaude.dev.PlaygroundSelfTest.press;
+import static com.killclaude.dev.PlaygroundSelfTest.then;
+import static com.killclaude.dev.PlaygroundSelfTest.view;
+
+import com.killclaude.KcIds;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.enemy.KcEnemy;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.playground.Yards;
+import com.killclaude.playground.lab.EnemyLab;
+import com.killclaude.playground.lab.TargetRange;
+import com.killclaude.world.Playground;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
+
+/** The weapon range, the enemy lab, and the small enemies posed and fighting, for {@link PlaygroundSelfTest}. */
+final class LabScripts {
+    private LabScripts() {}
+
+    /** Shoots at each arrangement of targets, and checks that they measure and survive it. */
+    static void range(Map<String, PlacedButton> buttons) {
+        // A button only works where the world is awake, and not again while it is still in.
+        view(40, Yards.LINE_X - 1.0, Playground.STAND_Y, Yards.LANE_Z, -90, 0, false);
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "guns/token_stream", 5);
+        press(buttons, "targets/kind", 5);
+        for (String setup : new String[] {"moving", "crowd", "row"}) {
+            press(buttons, "targets/" + setup, 5);
+            then(50, ArtificeBridge::reloadForTest);
+            view(25, Yards.LINE_X - 1.0, Playground.STAND_Y, Yards.LANE_Z, -90, 0, false);
+            for (int i = 0; i < 15; i++) {
+                then(2, player -> {
+                    player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(60), TargetRange::isTarget).stream()
+                            .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player))).ifPresent(e -> look(player, e.getBoundingBox().getCenter()));
+                    ArtificeBridge.fireForTest(player, player.getLookAngle());
+                });
+            }
+            then(80, player -> {
+                var targets = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(60), TargetRange::isTarget);
+                long hit = targets.stream().filter(net.minecraft.world.entity.LivingEntity::hasCustomName).count();
+                boolean whole = targets.stream().allMatch(e -> e.isAlive() && e.getHealth() == e.getMaxHealth());
+                check("range " + setup, hit > 0 && whole, hit + " of " + targets.size() + " targets show damage, all whole: " + whole);
+            });
+        }
+        press(buttons, "targets/kind", 20);
+        press(buttons, "fight/clear", 5);
+        then(1, player -> check("range: clearing enemies leaves the targets", player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                player.getBoundingBox().inflate(60), TargetRange::isTarget).size() == Yards.distances().length, ""));
+        press(buttons, "targets/remove", 5);
+    }
+
+    /** The switches of the enemy lab: a crowd, frozen and elite, and a fight that ends with a report. */
+    static void lab(Map<String, PlacedButton> buttons) {
+        java.util.function.ToLongFunction<ServerPlayer> enemies = player -> java.util.stream.StreamSupport.stream(player.serverLevel().getAllEntities().spliterator(), false)
+                .filter(e -> e instanceof KcEnemy && !com.killclaude.playground.PlaygroundEntities.isFixture(e) && ((net.minecraft.world.entity.LivingEntity) e).isAlive()).count();
+        press(buttons, "fight/clear", 5);
+        press(buttons, "fight/safe", 5);
+        for (int i = 0; i < 3; i++) press(buttons, "fight/group", 30);
+        press(buttons, "fight/elite", 5);
+        press(buttons, "fight/freeze", 5);
+        view(20, 0.5, Playground.STAND_Y, -22.5, 0, 0, false);
+        press(buttons, "enemies/cursor", 40);
+        then(20, player -> check("lab: 3 + 10 Tokens", enemies.applyAsLong(player) == 13, enemies.applyAsLong(player) + " enemies, " + EnemyLab.groupLabel()));
+        press(buttons, "fight/freeze", 60);
+        then(80, player -> com.google.common.collect.Lists.newArrayList(player.serverLevel().getAllEntities()).forEach(e -> {
+            if (e instanceof KcEnemy && !com.killclaude.playground.PlaygroundEntities.isFixture(e)) {
+                com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"),
+                        com.killclaude.combat.DamageEvent.Kind.AREA, 5000));
+            }
+        }));
+        then(5, player -> check("lab: the player can't be hurt", player.getHealth() == player.getMaxHealth(), "health " + player.getHealth()));
+        // Back to how it was.
+        press(buttons, "fight/safe", 5);
+        press(buttons, "fight/elite", 5);
+        press(buttons, "fight/group", 5);
+    }
+
+    /** The small enemies as a player sees them: standing still from the front, the back and 20 blocks away, then in a fight. */
+    static void enemies(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "fight/safe", 5);
+        double floor = Playground.STAND_Y;
+        then(20, player -> {
+            for (int i = 0; i < 5; i++) pose(player, com.killclaude.enemy.EnemyEntities.TOKEN.get(), -1.9 + i * 1.2, 0, -17.2);
+            pose(player, com.killclaude.enemy.EnemyEntities.CURSOR.get(), 2.0, 0.5, -15.8);
+            pose(player, com.killclaude.enemy.EnemyEntities.SPINNER.get(), -1.0, 0, -15.8);
+        });
+        view(50, 0.5, floor, -20.5, 0, 16, false);
+        view(45, 0.5, floor, -12.5, 180, 22, false);
+        view(45, 0.5, floor, -36.5, 0, 3, false);
+        press(buttons, "fight/clear", 5);
+        for (String kind : new String[] {"token", "cursor", "spinner"}) {
+            KcEnemy[] one = {null};
+            then(5, player -> {
+                player.setGameMode(GameType.ADVENTURE);
+                player.teleportTo(player.serverLevel(), 0.5, floor, -20.5, 0f, 0f);
+                var e = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(KcIds.id(kind)).create(player.serverLevel());
+                e.moveTo(0.5, floor, kind.equals("token") ? -14.5 : -16.0, 180, 0);
+                player.serverLevel().addFreshEntity(e);
+                one[0] = (KcEnemy) e;
+                closeUp = true;
+            });
+            for (int i = 0; i < 50; i++) {
+                then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
+            }
+            then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
+                    KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 5000)));
+            then(20, player -> {
+                closeUp = false;
+                check("enemies: " + kind + " dies", !((Entity) one[0]).isAlive(), "");
+            });
+            press(buttons, "fight/clear", 5);
+        }
+        press(buttons, "fight/safe", 5);
+    }
+
+    static void pose(ServerPlayer player, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, double x, double up, double z) {
+        var e = type.create(player.serverLevel());
+        e.moveTo(x, Playground.STAND_Y + up, z, 180, 0);
+        e.yHeadRot = e.yBodyRot = 180;
+        e.setNoAi(true);
+        player.serverLevel().addFreshEntity(e);
+    }
+}

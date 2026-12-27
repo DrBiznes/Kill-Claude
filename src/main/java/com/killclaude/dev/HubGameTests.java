@@ -1,7 +1,7 @@
 package com.killclaude.dev;
 
-import static com.killclaude.dev.ArsenalGameTests.fakePlayer;
-import static com.killclaude.dev.ArsenalGameTests.floor;
+import static com.killclaude.dev.TestKit.fakePlayer;
+import static com.killclaude.dev.TestKit.floor;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
@@ -33,7 +33,7 @@ public final class HubGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void dummiesStayPut(GameTestHelper helper) {
-        ServerLevel level = ArsenalGameTests.arena(helper);
+        ServerLevel level = TestKit.arena(helper);
         BlockPos base = floor(helper, new BlockPos(40, 78, -10));
         Vec3 post = base.getCenter().add(0, 0.5, 0);
         ServerPlayer player = fakePlayer(helper.getLevel());
@@ -50,7 +50,7 @@ public final class HubGameTests {
             float health = dummy.getHealth();
             double moved = dummy.position().distanceTo(post);
             dummy.discard();
-            ArsenalGameTests.leave(player);
+            TestKit.leave(player);
             if (health >= PracticeDummy.HEALTH) helper.fail("the dummy took no damage");
             if (moved > 0.05) helper.fail("the dummy moved " + moved);
             helper.succeed();
@@ -61,7 +61,7 @@ public final class HubGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void railDummiesKeepToTheRail(GameTestHelper helper) {
-        ServerLevel level = ArsenalGameTests.arena(helper);
+        ServerLevel level = TestKit.arena(helper);
         Vec3 a = floor(helper, new BlockPos(40, 78, -10)).getCenter().add(0, 0.5, 0);
         ServerPlayer player = fakePlayer(helper.getLevel());
         player.teleportTo(level, a.x, a.y, a.z - 3, java.util.Set.of(), 0, 0);
@@ -76,7 +76,7 @@ public final class HubGameTests {
         helper.runAtTickTime(15, () -> dummy.knockback(2, -1, 3));
         helper.runAtTickTime(60, () -> {
             dummy.discard();
-            ArsenalGameTests.leave(player);
+            TestKit.leave(player);
             if (far[0] < 2.8 || far[0] > 3.01) helper.fail("it went " + far[0] + " of 3 blocks");
             if (far[1] > 0.05) helper.fail("it left the rail by " + far[1]);
             helper.succeed();
@@ -103,7 +103,7 @@ public final class HubGameTests {
         for (int i = 0; i < 4; i++) TrainingGround.use(player, i);
         TrainingGround.giveBack(player);
         if (count(inv) != 1 || inv.getItem(8).getCount() != 4) helper.fail("not everything went back, or too much");
-        ArsenalGameTests.leave(player);
+        TestKit.leave(player);
         helper.succeed();
     }
 

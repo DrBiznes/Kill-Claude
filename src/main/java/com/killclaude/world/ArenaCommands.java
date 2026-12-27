@@ -2,6 +2,8 @@ package com.killclaude.world;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
+import com.killclaude.enemy.Enemy;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.PlaygroundCommands;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -43,6 +45,8 @@ final class ArenaCommands {
     private static final int MAX_SPAWN_COUNT = 32;
 
     static void register(RegisterCommandsEvent event) {
+        LiteralArgumentBuilder<CommandSourceStack> spawn = Commands.literal("spawn");
+        for (Enemy<?> enemy : EnemyEntities.forSale()) spawn.then(spawnLiteral(enemy.id().getPath(), enemy.id()));
         LiteralArgumentBuilder<CommandSourceStack> arena = Commands.literal("arena")
                 .executes(ctx -> enter(ctx, List.of(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("enter")
@@ -53,10 +57,7 @@ final class ArenaCommands {
                         .executes(ctx -> leave(ctx, List.of(ctx.getSource().getPlayerOrException())))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> leave(ctx, EntityArgument.getPlayers(ctx, "targets")))))
-                .then(Commands.literal("spawn")
-                        .then(spawnLiteral("token", KcIds.TOKEN))
-                        .then(spawnLiteral("cursor", KcIds.CURSOR))
-                        .then(spawnLiteral("spinner", KcIds.SPINNER)))
+                .then(spawn)
                 .then(Commands.literal("wave")
                         .executes(ctx -> wave(ctx, ArenaSpawner.nextWave()))
                         .then(Commands.argument("n", IntegerArgumentType.integer(1, ArenaSpawner.WAVE_COUNT))

@@ -40,6 +40,8 @@ Before anything else, so that everything after it is chosen and mixed with it on
 - **What the built-in system can do:** volume and pitch over time, start, stop, fade, and several sounds at once. It can't cross-fade layers of one song or start in the middle. Check that before planning on more.
 - **Every level carries a normal Minecraft biome** (ROOM_KIT §2f), and those bring music, a loop in the Nether ones, and cave noises in dark places. Our system replaces the music. Cave noises are off unless a level
   asks for them, above all in sealed branches, where they would come up in any dark corner. A biome's loop may stay if it suits the world.
+- **The jukebox in the hub** (**Decided**, james, 2026-12-27): "as you play different layers you unlock the music tracks from those layers at the jukebox in the hub". So **every world has its list of tracks in one place in code,** with name and composer, and the music system and the jukebox both read it. **It only controls the music in the hub** (**Decided**, james), never in a run: it stops when a run starts. The rest is Claude's call:
+  the menu's and the hub's songs are there from the start, visiting a world adds its tracks, a boss's track comes with beating it. The whole party hears the same song, and it takes the place of the hub's own music, so that there is never more than one. A locked track shows as a blank disc, without its world's name.
 - **The Music slider rules it,** and at zero nothing is missed: no information is in the music alone.
 - In code: one place decides what should play (`client/sound`), from the world, the fight and the round. `MenuMusic` and its mixins become part of it. The server only says what is going on.
 
@@ -83,7 +85,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 - **So this thread changes how things sound without touching anyone's code.** The first job after §2 is the list of names and a small helper, `KcSounds`. New work by any thread uses it from then on: name the sound,
   point it at a Minecraft sound that is roughly right, done. The sound thread makes it good.
 - Old calls are moved over one package at a time, agreed with the thread that owns it.
-- Every name has a subtitle in `en_us.json`. Players who can't hear get the telegraphs too.
+- Every name has a subtitle in `src/main/lang/en_us/`. Players who can't hear get the telegraphs too.
 - Our own recordings: none for now. If a sound can't be built from Minecraft's, say so and ask james.
 
 ## 7. Jobs
@@ -95,6 +97,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 | S3 | Music system, tracks for layer 1, its bosses and finale | S1, and the run's events (clean-up, part 4) | james has picked the tracks |
 | S4 | Passes: telegraphs and enemies first, then weapons and spells, loot and chests, UI | S2; each when that thread's lot is in | james has heard each lot in the playground |
 | S5 | The director's moments | S2, harness D3 | §5, each told apart |
+| S7 | The jukebox: a model two blocks tall, built by a script, in Claude's house, with a small screen of tracks. Its spot comes from H2a | S3's lists, and the player's profile (dev/BRIEFS §21). Until then with the menu's songs | A track is unlocked by visiting a world, everyone hears the same one, it stops the hub's music, and a run starts with its own music |
 | S6 | The Sandbox's tracks and places | The layer stands together | |
 
 **Playground:** a sound board with a button for every name by family, one for every piece of music, "a fight's worth at once", and before and after for each pass.

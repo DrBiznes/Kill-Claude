@@ -56,15 +56,17 @@ fight.only("cursor")                                     // a room that teaches 
 
 - **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. Take that class **from PR 14's version**, which can already have several
   attacks per enemy, a fan telegraph, and a telegraph that moves with its owner (`telegraphOrigin`).
-- **One entry per enemy** in `enemy/EnemyList`: id, class, tags, cost, first layer, limit per wave, size, stand-in model. One loop over it registers types, attributes and renderers.
+- **One entry per enemy** in `enemy/EnemyEntities` (**built**): size, health, tags, cost, first layer, limit per wave, a stand-in model, and the sentence for the director. Types, health and renderers
+  are registered from it, and fights, the playground's board and `/killclaude arena spawn` find it by themselves. Bosses are entries too.
 
 ```java
-add("scraper", ScraperEntity::new).tags(GROUND, NORMAL, CHARGER).cost(4).fromLayer(1).perWave(2).size(1.2f, 1.1f).standIn("spinner");
+public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEntity::new).size(1.2f, 1.1f, 0.6f).health(45).speed(0.3)
+        .tags(GROUND, NORMAL, CHARGER).cost(4).perWave(2).standIn("spinner").says("Ploughs along a line it locked.").add();
 ```
 
 - Small helpers may be shared where they are plumbing: walking to a spot in a fanned-out crowd, blinking to a clear place, telegraph shapes, `EnemyProjectiles`. **Don't build an attack kit** that
   enemies are put together from; that is how they all end up feeling the same.
-- `Battle.Kind`, the hard-coded list of three, goes. `Battle` buys from `EnemyList`. `Site.Mode` (`GROUND`, `AIR`, `TURRET`) stays for markers, matches the Place tags, and gains `WALL`.
+- `Battle` buys from the list (**built**): fodder by default, now and then something strong, one that stands still if the room has a marker for it. **Not built yet:** a fight that asks for tags, the layer's cast, new faces (§3) and modifiers (§5). `Site.Mode` (`GROUND`, `AIR`, `TURRET`) stays for markers, matches the Place tags, and gains `WALL`.
 - **The Token, Cursor and Spinner keep their classes** and must play exactly as before. james likes the fights as they are.
 
 ## 3. When an enemy appears
@@ -177,7 +179,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 | **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | Someone who built none of it has reviewed it |
 
 - **Nobody waits for a model.** A stand-in is an existing model at another size and the floor telegraph, which is code. The model comes in later by its id and the stand-in line goes.
-- **`EnemyList` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
+- **`EnemyEntities` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
 - **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Still to add there: a **Modifier** button that goes round, and **Pretend layer**.
 - The Sandbox's three belong to whoever builds that world.
 
