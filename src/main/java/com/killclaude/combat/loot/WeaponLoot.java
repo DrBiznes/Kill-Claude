@@ -69,20 +69,16 @@ public final class WeaponLoot {
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.SPARK_WAND.get()));
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         add(out, Kind.WAND, () -> new ItemStack(SpellModule.FROST_WAND.get()));
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.ECHO_WAND.get()));
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.STATIC_WAND.get()));
 
         add(out, Kind.SUMMON, () -> new ItemStack(SummonModule.TAGGING_WHIP.get()));
         add(out, Kind.SUMMON, () -> new ItemStack(SummonModule.WOLF_WHISTLE.get()));
 
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FORK_BOMB.get()));
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FIREWALL.get()));
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_COLD_STORAGE.get()));
+        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
+        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
 
         add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_PULSE.get(), 3));
         add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get(), 1));
         add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_BLINK.get(), 3));
-        add(out, Kind.SCROLL, () -> new ItemStack(SpellModule.SCROLL_OF_SNAPSHOT.get(), 2));
 
         add(out, Kind.GRENADE, () -> new ItemStack(ThrownModule.HARD_RESET.get(), 4));
         add(out, Kind.GRENADE, () -> new ItemStack(ThrownModule.RATE_LIMITER.get(), 3));

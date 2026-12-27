@@ -62,6 +62,11 @@ public final class ImpactFx {
         }
     }
 
+    /** A shake for something big going off nearby, such as a spell. Never adds up with a running one. */
+    public static void kick(float degrees, int ticks) {
+        shake(degrees, ticks);
+    }
+
     public static void reset() {
         shakeAmp = 0f;
         fovAmp = 0f;

@@ -21,7 +21,7 @@ How it should look and what exists. Code notes for the first version: [m1/hud.md
 3. **Let items carry their own state on the hotbar.** There are no ability slots or extra
    cooldown boxes: we have no combat keys, only items and input combos (COMBAT §2, §2.5).
    - weapon cooldown (Blade rising slash) = vanilla item cooldown sweep;
-   - wand cooldown = vanilla item cooldown sweep;
+   - wand cooldown = vanilla item cooldown sweep, its big spell coming back = item bar;
    - spellbook charges = item bar;
    - scrolls (including Interrupts) = stack count;
    - offhand shield charge = item bar;

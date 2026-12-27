@@ -210,38 +210,12 @@ Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never whit
 
 ## 5. Spells
 
-As COMBAT §2.4. Built in this pass:
+Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges
+refill on `ON_ROOM_CLEAR` and from the playground's Refill button, statuses don't exist yet (Frost is vanilla Slowness, burns
+are delayed hits in `combat/arsenal/DelayedHits`).
 
-| Item | Kind | Numbers |
-|---|---|---|
-| Spark Wand | Wand, Shock | 7 ticks. Seeking spark, 5 dmg, 15% chain to a second enemy for 3 |
-| Ember Wand | Wand, Ignite | 20 ticks. Firebolt 8 dmg + 2 splash in 2 blocks; burn 3 ticks of 1 |
-| Frost Wand | Wand, Frost | 24 ticks. Cone of 5 shards, 3 dmg each, slow 2 s |
-| Echo Wand | Wand, Echo | 30 ticks. Orb 7 dmg; the hit repeats 1 s later |
-| Static Wand | Wand, Shock, Channel | Hold LMB: every 5 ticks arcs to up to 3 enemies in 10 blocks for 2; you move at 60% |
-| Book of Cold Storage | Book, 1 charge | Every enemy projectile in 24 blocks freezes for 2 s, then shatters |
-| Book of Fork Bomb | Book, 2 charges | Wind-up 0.5 s. Orb splits 1 → 2 → 4 → 8 explosions, 4 dmg each |
-| Book of Firewall | Book, 3 charges | A 7-wide wall of fire 4 blocks ahead for 5 s; deletes orange projectiles, 2 dmg/0.5 s to walkers |
-| Scroll of Interrupt | Scroll | Deletes every enemy projectile in 32 blocks, pushes enemies within 6 back. No damage |
-| Scroll of Pulse | Scroll | Knockback ring 5 blocks; deletes orange projectiles in 5 |
-| Scroll of Blink | Scroll | Teleport up to 8 blocks along your look, stopping before walls |
-| Scroll of Snapshot | Scroll | Marks position and HP; 4 s later snaps you back to both |
-
-- Spellbook charges are a data component shown as the item bar; they refill on `ON_ROOM_CLEAR`
-  (and, until rooms exist, from the playground's Heal button).
-- Statuses (Ignite, Shock, Frost, Echo) don't exist yet. Spells use plain pipeline hits, a vanilla
-  Slowness stand-in for Frost, and a delayed-hit queue (`combat/arsenal/DelayedHits`) for Echo and burns.
-- Every cast fires `ON_CAST`.
-- Later: Book of Turrets, Book of Decoys, Scroll of Overclock, Scroll of Garbage Collect.
-
-**Range (2026-12-25, for the Campus).** Wand bolts live 60 ticks instead of 40 and reach about 66 blocks
-(was 44). Guns needed no change: an Iron's Arms bullet keeps full damage for hundreds of blocks, and its
-spread is what limits it. **Enemies answer back:** they notice players at 48 blocks, but one hurt by a
-player targets out to 96 for 10 s, so a camp can't be cleared from outside its sight
-(`KcEnemyEntity.PROVOKED_RANGE`).
-
-**Rarities:** Common: Pulse. Uncommon: Interrupt, Blink. Rare: Snapshot. (Wands and books are set on
-their items in `SpellModule`.)
+**Enemies answer back.** They notice players at 48 blocks, but one hurt by a player targets out to 96 for 10 s, so a camp can't
+be cleared from outside its sight (`KcEnemyEntity.PROVOKED_RANGE`).
 
 ## 6. Blade combo feel (Zelda-style)
 
