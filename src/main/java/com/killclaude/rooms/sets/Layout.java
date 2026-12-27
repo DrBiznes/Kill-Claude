@@ -265,7 +265,7 @@ public final class Layout {
             site.fights.add(new Site.Fight(f.id(), t.at(f.trigger()), f.locks(), f.opens(), f.spawns().stream().map(s -> new Site.Spawn(t.at(s.pos()), s.mode())).toList(), f.budget(), f.waves(),
                     f.elite(), f.poi(), f.onClear(), f.asks()));
         }
-        from.bosses.forEach((id, b) -> site.bosses.put(id, new Site.Boss(b.entity(), t.at(b.at()), b.onEnter(), b.onRound(), b.ready())));
+        from.bosses.forEach((id, b) -> site.bosses.put(id, new Site.Boss(b.entity(), t.at(b.at()), b.onEnter(), b.onRound(), b.ready(), b.crowd())));
         for (Site.Supply s : from.supplies) site.supplies.add(new Site.Supply(s.id(), t.at(s.pos()), t.at(s.facing()), s.kind()));
         for (Site.Portal p : from.portals) site.portals.add(new Site.Portal(p.id(), t.at(p.volume()), p.party(), p.to()));
         for (Site.Arrival a : from.arrivals.values()) site.arrivals.put(a.id(), new Site.Arrival(a.id(), t.at(a.pos()), t.yaw(a.yaw())));

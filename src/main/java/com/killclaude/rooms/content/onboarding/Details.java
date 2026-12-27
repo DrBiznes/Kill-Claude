@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The last pass over The Terraces (docs/layers/onboarding/TERRAIN.md §6): what joins the separate builders' work.
- * Paths that reach every door, signposts where they fork, beds round the lake, green on the cliffs.
+ * Paths that reach every door, beds round the lake, green on the cliffs.
  */
 final class Details {
     private Details() {}
@@ -22,7 +22,6 @@ final class Details {
     static void build(Site site, Sculpt s, Land land) {
         paths(s);
         beds(s);
-        signposts(s, land);
         benches(s, land);
         shopYard(s);
         practice(s);
@@ -130,34 +129,6 @@ final class Details {
                 s.set(x, g + 1, z, rim ? Sculpt.AIR : kinds[(x < 0 ? 0 : 1) + (z < 0 ? 2 : 0)].defaultBlockState());
             }
         }
-    }
-
-    // ---- Where to go ---------------------------------------------------------------------------
-
-    /** Three signs on a board under a small roof: left, straight on, right. It faces whoever comes up to the fork. */
-    private static void signposts(Sculpt s, Land land) {
-        signpost(s, land, "lawn", 8, 73, Direction.SOUTH);
-        signpost(s, land, "lake", -10, 47, Direction.SOUTH);
-        signpost(s, land, "west", -47, 9, Direction.EAST);
-        signpost(s, land, "east", 47, -4, Direction.WEST);
-    }
-
-    private static void signpost(Sculpt s, Land land, String id, int x, int z, Direction faces) {
-        boolean alongX = faces.getAxis() == Direction.Axis.Z;
-        int[] at = spot(s, land, x, z, alongX ? 2 : 1, alongX ? 1 : 2, 4);
-        if (at == null) throw new IllegalStateException("No room for the signpost " + id);
-        Direction right = faces.getCounterClockWise();
-        int f = at[1] + 1;
-        for (int w = -2; w <= 2; w++) {
-            int px = at[0] + right.getStepX() * w, pz = at[2] + right.getStepZ() * w;
-            boolean post = Math.abs(w) == 2;
-            for (int h = 0; h < 3; h++) if (post || h > 0) s.set(px, f + h, pz, post ? h == 0 ? Blocks.CUT_SANDSTONE.defaultBlockState() : Cottage.TRIM : Blocks.BIRCH_PLANKS.defaultBlockState());
-            s.set(px, f + 3, pz, Sculpt.slab(Blocks.BRICK_SLAB, false));
-            if (post) continue;
-            s.wallSign(px + faces.getStepX(), f + 2, pz + faces.getStepZ(), faces, "killclaude.sign.way_" + id + (w < 0 ? "_left" : w == 0 ? "_on" : "_right"), 4);
-        }
-        s.set(at[0], f + 4, at[2], Blocks.LANTERN);
-        s.set(at[0], f + 3, at[2], Blocks.TERRACOTTA);
     }
 
     /** The nearest level piece of lawn, {@code rx} by {@code rz} to each side, that no road, plot, water or tree needs. */

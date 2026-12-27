@@ -151,7 +151,7 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 | One branch | Also `runRunSelfTest -Pruns=1 -Pwing=<id>` |
 | A boss, or the finale | Also `runRunSelfTest -Pboss=<branch>`, or `-Pfinale=terraces` |
 | Run flow, `LiveSite`, physics | Also one whole robot run: `runRunSelfTest -Pruns=1` |
-| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
+| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `pack`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
 | The playground's own code | The full button test, about 8 minutes. The only time it is needed |
 
 - **The merging thread:** build and game tests after each merge, one whole robot run for each batch.
@@ -206,3 +206,38 @@ Decide:      anything else. Write down why
 - Work that can't go on without an answer: pick the option that is easiest to undo, note it in ROADMAP §5, go on.
 - Don't build three layers at once on a method that hasn't survived one. The third starts when the second stands as one map (BIG_ROUND §2).
 - At the end of a stretch, update ROADMAP: what landed, what is next, what waits for james.
+
+## 9. What the rounds taught us
+
+Each of these cost a day or a playtest. They hold for every world and every agent.
+
+**Working side by side**
+
+- **A brief before a thread.** What to build, what to read, what is yours, who to agree with, when it is done (§7). Threads with a full brief came back with the right thing; one line of request came back with questions.
+- **One writer, one integrator, one trunk.** Whoever builds hands to the integrator, who merges small pieces often and doesn't redesign them. Nobody merges their own work past it.
+- **Shared code first and alone.** Split big shared files, and turn "add a case in six places" into one entry in a list, before ten agents need them.
+- **Announce, don't hook.** Stats, director, saving and progress all listen to the same events of a run (§3).
+- **Say your numbers, then go on.** Nobody waits for a yes on what can be undone.
+- **The person's words go in the log, word for word** ([PLAYTESTS.md](../PLAYTESTS.md)), with what came of them. Only a commit makes a row "Built", only james makes it "Confirmed".
+
+**Checking**
+
+- **A robot is told the answer.** It turned the right valve every time, and james "just didnt know how to do this boss at all". A robot proves that something *can* be done, never that it explains itself or is fun.
+- **Prove an opening with every starting weapon,** melee and gun, from the place you are meant to stand. Two bosses in a row had an opening nobody could hit.
+- **Look at the pictures.** Checks passed on a door with slabs hanging across it and on a hole into the void under a lift.
+- **Test what the player sees, not only what the server knows.** The Tutorial's body was drawn 113 degrees away from the one you could hit.
+- **A test cleans up what it built,** and doesn't count on an empty floor. One left a stone floor in the air, and another failed now and then for a day.
+
+**Building for a player**
+
+- **A boss gets room,** never a small platform. **What opens him is met earlier in the branch,** in safety. If the wool isn't where he fell, Claude gives a hint after a while.
+- **A thing you use looks like the thing.** A valve is a model with a wheel, not a light. It shows whether it is open and what it does.
+- **Text floats.** Signs only where the sign itself is the thing (ROOM_KIT §4c).
+- **A fight leaves nothing behind,** water and waterlogged blocks included.
+- **Walkers don't belong in a room with a big moving floor.** Use flyers. Look under every lift and platform for holes into the void.
+- **Movement comes from items** (COMBAT §2.5). Main paths and branches need only basic movement, unless a branch lends a move at its door. Nothing can be skipped with one, because anybody may have any of them. **Tools stay in their branch** (COMBAT §2.7), so nothing outside may count on one, final bosses included.
+- **Every item has a kind** (COMBAT §2, `items/ItemKind`), and the kind says where it may go. Give items through the inventory's own `add`. No chests or items in branches: they give money and supplies.
+- **A move that carries you goes where the movement keys point,** and nowhere if none is held.
+- **Final bosses have attacks of their own.** One borrowed from a branch gets its own look.
+- **Name the places worth a waypoint** in your level's list. The map shows only the zone you are in.
+- **Hidden branches are plain,** landmark buildings and the main area are rich (ROOM_KIT §3c).

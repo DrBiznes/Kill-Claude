@@ -3,7 +3,12 @@ package com.killclaude.playground.lab;
 import com.killclaude.KcIds;
 import com.killclaude.director.Battle;
 import com.killclaude.enemy.Cast;
+import com.killclaude.enemy.Enemy;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.Tag;
+import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
 import com.killclaude.playground.PlaygroundEntities;
 import com.killclaude.rooms.level.Site;
@@ -74,6 +79,7 @@ public final class EnemyLab {
     private static Group group = Group.ONE;
     private static Size size = Size.MIDDLE;
     private static boolean elite;
+    private static @Nullable Modifier modifier;
     private static boolean frozen;
 
     // The fight going on, if any.
@@ -93,6 +99,7 @@ public final class EnemyLab {
             layer = 1;
             cast = null;
             elite = frozen = false;
+            modifier = null;
         });
     }
 
@@ -129,6 +136,19 @@ public final class EnemyLab {
 
     public static void toggleElite(ServerPlayer player) {
         elite = !elite;
+        if (elite) modifier = null;
+    }
+
+    public static String modifierLabel() {
+        return modifier == null ? "none" : modifier.id();
+    }
+
+    /** Goes round all of them. An enemy is elite or has one of these, never both. */
+    public static void nextModifier(ServerPlayer player) {
+        List<Modifier> all = List.copyOf(Modifiers.all());
+        int next = modifier == null ? 0 : all.indexOf(modifier) + 1;
+        modifier = next < all.size() ? all.get(next) : null;
+        if (modifier != null) elite = false;
     }
 
     public static boolean isFrozen() {
@@ -151,7 +171,7 @@ public final class EnemyLab {
         groups.add(new ArenaSpawner.Group(type, group.count));
         if (group.tokens > 0) groups.add(new ArenaSpawner.Group(KcIds.TOKEN, group.tokens));
         // Only the enemy being tested is made elite, not the Tokens round it.
-        spawn(player.serverLevel(), groups, elite ? type : null);
+        spawn(player.serverLevel(), groups, elite || modifier != null ? type : null);
     }
 
     public static void wave(ServerPlayer player, int n) {
@@ -193,7 +213,11 @@ public final class EnemyLab {
         int[] left = {elites == null ? 0 : group.count};
         ArenaSpawner.spawn(level, groups, entity -> {
             if (!(entity instanceof LivingEntity living)) return;
-            if (left[0]-- > 0) Modifiers.makeElite(living);
+            if (left[0]-- > 0) {
+                Enemy<?> entry = EnemyEntities.of(living.getType());
+                if (modifier == null) Modifiers.makeElite(living);
+                else if (living instanceof KcEnemyEntity enemy && (entry == null || !entry.has(Tag.NO_MODIFIER))) Modifiers.put(enemy, modifier);
+            }
             if (frozen && living instanceof Mob mob) mob.setNoAi(true);
             alive.add(living);
             sent++;
@@ -236,7 +260,10 @@ public final class EnemyLab {
             forget();
             return;
         }
+        List<LivingEntity> heirs = new ArrayList<>();
+        for (LivingEntity e : alive) if (e.isDeadOrDying() && e instanceof KcEnemyEntity enemy) heirs.addAll(enemy.heirs());
         alive.removeIf(e -> e.isRemoved() || e.isDeadOrDying());
+        for (LivingEntity heir : heirs) if (!alive.contains(heir)) alive.add(heir);
         if (tickMixed(level) || !alive.isEmpty()) return;
         double seconds = (level.getGameTime() - startedAt) / 20.0;
         double total = hurtBy.values().stream().mapToDouble(Double::doubleValue).sum();

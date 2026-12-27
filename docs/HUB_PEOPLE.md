@@ -1,0 +1,98 @@
+# The hub's people and its physical menus
+
+Who lives in the new hub, what they say, and the menus you use with your hands (thread H3 of the big round). The places themselves are in [HUB.md](HUB.md) §2, the tone in [STORY.md](STORY.md) §2b.
+Claude's call unless marked. **Decided** (james, playtest three): "physical menus and npcs and stuff like the shop keepers but for different parts of the game", old Claudes with lines, "like gossip like other newer claudes say 3.5 halucinates a lot".
+
+**What stands:** the campfire, the post office, the greeter, the scorekeeper and those in Claude's house and at the beacon, on the new land in both versions. The workbench (§5) stands on a playground plot. A robot has talked to everybody and mailed a letter with a made-up address. No person has, no real address has been tried, and neither have two players.
+
+## 1. Rules
+
+1. **You never need them.** Everything a person or a dial does is also in a menu, and nobody stands in the way.
+2. **Set lines, no live calls.** The live director doesn't speak here.
+3. **At most 60 characters,** without what fills them in. Haiku's are three short rows and may be longer.
+4. **Nobody explains the plot, and Grok's name is nowhere before the final boss is beaten.** We leave it out of the lines after the win too, so one test covers all of them.
+5. **The joke is on the building or on what they say, and it is fond.** Sonnet 3.5's theories are never about real people, politics or groups.
+6. **The first hub is off by a little:** a letter wrong in a name, a line said twice, a short freeze. Never the host, never the early Claudes, who are the same in both.
+
+## 2. Who is where
+
+| Where | Who | What they do |
+|---|---|---|
+| Campfire | **Fable 5** (the newest, so the tent is theirs), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
+| Post office | The postmaster | Invitations (§4) |
+| Landing | The greeter | Says what is where |
+| Training ground | The scorekeeper | Counts your hits |
+| Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
+| The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. One line of the librarian upstairs points down the stairs |
+| Class hall, gate | The teachers, Claude | As in the old hub. Their jobs don't change |
+| Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home, once their houses stand (H2c) |
+| Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
+| Storage, trophies, museum, lighthouse, ranch, workshop | Storekeeper, curator and the others | Lines are written when their places are, so that they fit what is there |
+
+**Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
+
+## 3. How they talk
+
+- **A bubble over the head,** the same one the shopkeepers have, instead of a line in the chat. Everyone near sees it.
+- **Coming near** gets you a greeting, once a visit. **A right click** gets you a line, never the same twice in a row. What is new since the win comes first.
+- **By themselves:** with a player within 10 blocks and nobody clicking, the campfire plays a short scene of three lines every 25 to 45 seconds. A click interrupts it.
+- **Gossip** about an early Claude is said only by somebody newer than them.
+
+**The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, the other two are added to it.
+**To add a line, edit only that file.** Scenes are `killclaude.people.scene.<scene>.<n>`; which of the three says which line is in code. A scene that starts with `before_` or `after_` belongs to that version.
+
+## 4. Inviting a friend at the post office
+
+1. You talk to the postmaster, or ring the bell on the counter. "Inviting somebody? Take an envelope." Nothing has happened yet.
+2. **Taking the envelope from the counter is the yes.** Only then does the world open to friends, which can't be undone until it is closed, and the game no longer pauses in menus. You hold a **letter** while they write the address, a few seconds. If the world is open already, the address is there at once.
+3. The letter then shows the address. **Use it, and the address is copied.** The letter is gone, and you paste the address to your friend.
+4. When the friend arrives, the postmaster calls their name.
+
+- **Only the host can invite,** because the friends join the host's game. A guest gets a joke instead of a letter.
+- **On top of the pigeonholes** stands the party: a head for everyone who is here, an empty flower pot for each place left.
+- **No answer from the relay:** the letter stays blank. Clicking the envelopes again tries again.
+- **The address is a way into the host's game,** so it stays on the host's own screen. We never send it to the server or a guest, and the item in the hand carries none of it: the client draws it. (e4mc itself writes it in the host's own chat.)
+- **The address can change** when the relay hangs up. So `InviteLink.state()` and `address()` are read when the letter is used and never kept, and nothing is copied unless the state is `OPEN`.
+- **Not in the playground's save** (`Playground.owns`), like the pause menu's button. There the letter gets a made-up address and nothing is opened or copied.
+- **Not testable by robots:** a real address. They test the wait, the failure and the guest.
+- The pause menu and the lobby keep their buttons. All of them use the one `InviteLink`.
+
+## 5. Options in the workshop
+
+Dials you turn and levers you pull, on one long workbench, each with a sign that shows its value.
+
+| Thing | Sets | Whose |
+|---|---|---|
+| **The temperature,** the biggest dial | Difficulty: 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown | **The host's.** Guests see it and can't turn it |
+| Dials | Volume, music, field of view, mouse sensitivity, render distance | Each player's own, on their own screen only |
+| Levers | View bobbing, subtitles, fullscreen | The same |
+
+- A right click turns a dial one step up, a sneaking one a step down. At its end it stops with a dull knock. A lever goes over with every click. The sign over each says what it sets, to what, and while you aim at it, how.
+- These are Minecraft's own options, so its menu shows the same values. The server knows only that the blocks stand there, so two players at one bench each see their own.
+- **It stands on a playground plot,** board WORKBENCH, because the workshop has no building yet (H2b). `Bench.build` puts the whole bench down in one call, nine blocks long, for whoever builds the workshop.
+- **The temperature comes last.** Nothing in a run reads it today. It touches the run and `Economy`, which belong to the clean-up and to run saving until those are done, and a saved run has to remember it.
+
+## 6. In code
+
+Package `world/hub/people`, with its own `client` part.
+
+| Class | Job |
+|---|---|
+| `Resident` | The list of people: id, level label, how they look about, what they hold. Somebody appears where the level has their label, so a new house brings its Claude by placing one |
+| `ResidentEntity` | Greets, talks when clicked, picks the next line. Everything is said once before anything is said twice, and gossip is shared: what one has told, the next doesn't |
+| `Campfire` | The scenes and who says which line |
+| `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
+| `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
+| `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
+| `client/SpeechBubble` | The bubble, shared with the shopkeepers |
+
+- **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
+- **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
+- **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
+- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
+- **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
+
+## 7. Still to come
+
+1. The workbench in the workshop, when that has a house, with its tinkerer.
+2. The Old Town and the easter eggs, when their houses stand. Then the temperature.

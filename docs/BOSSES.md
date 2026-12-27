@@ -42,7 +42,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 
 | Layer | First | Second | Later |
 |---|---|---|---|
-| **The Terraces** | **The Tutorial** (§15). Built. **james fought it in playtest three and couldn't hurt it,** and wants more attacks of its own (PLAYTESTS). It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
+| **The Terraces** | **The Tutorial** (§15). Built, now with three attacks of its own. **It gets redesigned once more** (**Decided**, james, playtest four): nobody brings a branch's tool to it any more, and its Greenhouse lesson follows the new Greenhouse. It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
@@ -102,8 +102,14 @@ there: a round floor in three rings over a drop, anchors in the ceiling, the way
 - **Down, it is solid.** You ride it down standing on its lid. When the last piece bursts it pushes you off, so it can lift.
 - **Round 3 asks for level with it, not far above it** (built 2026-12-27): a robot letting go beside it missed four out of
   five times when it had to be above, because you fall while the hook flies.
-- **Hooked wrong**, the hook clinks off and the right spot flashes.
-- After each round a piece of the box comes off, a few Tokens drop in (they carry ammo and healing), and the next ring of
+- **Hooked wrong**, the hook clinks off, the right spot flashes, and a line says what to do instead.
+- **What to do is shown on it** (james, playtest four: "telegraphing for what you need to do with the hookshot to beat him could be better"). Teal is always your turn.
+  *When it can be hooked from where you are,* a teal ring sits round the eye or handle, with "Hook the eye!" over it. Round the eye the ring closes in as the time runs out.
+  *Round 2:* a teal fan on the floor turns with it and shows where "behind it" is. *Round 3:* the lit anchors sparkle. *After 8 seconds in a round without bringing it down,* words over it say
+  what to do next. Claude explains each round 7 seconds into it, instead of after 25.
+- **The anchors:** six in a ring and one higher up in the middle of the room, which can be reached from anywhere on the floor.
+- **Who joins it:** round 1 two Tokens and a Ping, round 2 a Cursor and two Pop-ups, round 3 two Pings and a Pop-up. All of them can drop ammo and healing. One more for each friend. Any boss can name its own crowd (`Site.Boss.crowd`).
+- After each round a piece of the box comes off, the next few enemies drop in, and the next ring of
   floor cracks, then goes. It does nothing for those four seconds.
 - **Free:** the last piece falls through the middle of the floor and takes it along. The Stargazer wakes up, floats to the
   way out and lights it for you. It stays there and watches you go. You leave by the ceiling anchors, as before.
@@ -685,7 +691,7 @@ when the party was over.
 
 ## 18. The Catherine Wheel
 
-The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** Robots beat it, no person has. Claude let it off once and it is still going.
+The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built.** james has fought it and likes the fight as it is (2026-12-27). Its model is §20. Claude let it off once and it is still going.
 
 **It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
 rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
@@ -753,10 +759,10 @@ Until then the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for
 
 ## 20. Model brief: the Catherine Wheel
 
-GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **The stand-in has exactly these bones, sizes and lengths** (`art/scripts/catherine_wheel.py`), so the model can take its place without a change in code. The script goes then.
+GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **Made** by `art/scripts/catherine_wheel.py`, exported from Blockbench. The fight's timing is in the lengths below: don't change them.
 
 **Look.**
-- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round hub with the same face on both sides, because it never knows which side you are on. The face stays upright while the wheel turns.
+- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round paper lantern for a hub, with the same face on both sides, because it never knows which side you are on. Paper sails between the spokes show how fast it turns. The face stays upright while the wheel turns.
 - *The renovation:* four gray rockets strapped to the rim that keep it going, and a gray clamp round the hub. What it needed was somebody to stop it.
 
 Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It rolls toward −Z: the top of the wheel moves forward.
@@ -769,7 +775,9 @@ Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It ro
 | `box_1a`, `box_1b` | `wheel` | 0,24,0 | two rockets, opposite each other. Gone after round 1 |
 | `box_2a`, `box_2b` | `wheel` | 0,24,0 | the other two. Gone after round 2 |
 | `hub` | `tilt` | 0,24,0 | the hub, does not turn |
-| `face`, `face_glad` | `hub` | 0,24,0 | the face on both sides, dizzy and glad. The animations scale one of them to nothing |
+| `face`, `face_dizzy`, `face_glad` | `hub` | 0,24,0 | the face on both sides: alarmed while it rolls, dizzy when it's down, glad once free. The animations scale two of them to nothing |
+| `pupils` | `face` | 0,25.5,0 | look where it is going |
+| `flame_1a` to `flame_2b` | their `box_*` | at the nozzles | the rockets' fire. It grows before an attack, coughs while it's down, and goes with its rocket |
 | `box_3` | `hub` | 0,24,0 | the clamp round the hub. Gone at the end |
 
 Code hides the `box_*` bones and nothing else. The faces and the rockets' burning ends glow.
@@ -781,10 +789,11 @@ Code hides the `box_*` bones and nothing else. The faces and the rockets' burnin
 | `spawn` | 2.0 s | once | Spins up from nothing |
 | `telegraph_sparks` | 0.6 s | hold | Rolls on, leans away |
 | `attack_sparks` | 0.5 s | once | Leans in, contact at 0.1 s |
-| `telegraph_turn` | 0.8 s | hold | Brakes, slides, rocks back |
+| `telegraph_turn` | 0.8 s | hold | Locks and slides, nose down, fires out; tips back and winds up the other way |
 | `attack_turn` | 0.4 s | once | Off the other way |
 | `telegraph_dash` | 1.2 s | hold | Stands still and spins faster and faster |
-| `attack_dash` | 0.4 s | loop | One full turn, upright |
+| `attack_dash` | 0.4 s | loop | One full turn, tipped forward |
+| `strain`, `yanked` | 1.0 s, 0.5 s | loop | Every boss has them; this fight doesn't use them |
 | `stunned` | 2.0 s | loop | Leans over at about 28°, wobbling, barely turning |
 | `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, upright at the end |
 | `hurt` | 0.25 s | once | `root` only |

@@ -1,11 +1,13 @@
 package com.killclaude.ai;
 
+import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
+import com.killclaude.world.Playground;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +34,7 @@ public final class Directors {
 
         public String label() {
             return switch (this) {
-                case PAGE -> Setup.get().on && Setup.get().complete() ? "the real one" : "stand-in";
+                case PAGE -> real() ? "the real one" : "stand-in";
                 case PRETEND -> "pretend Claude";
                 case OFF -> "off";
                 case STAND_IN -> "stand-in";
@@ -57,7 +60,11 @@ public final class Directors {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick());
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Paid.world(Playground.owns(event.getServer())));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            Paid.world(false);
+            // What the playground's board chose ends with that world.
+            mode = start(System.getProperty("killclaude.dev.director", ""));
             run = null;
             director = null;
         });
@@ -99,9 +106,14 @@ public final class Directors {
         rehearse = card;
     }
 
+    /** Whether a run that starts now asks the host's real model. */
+    public static boolean real() {
+        return Setup.get().on && Setup.get().complete() && Paid.allowed();
+    }
+
     private static @Nullable Brain brain(Run run) {
         return switch (mode) {
-            case PAGE -> Setup.get().on && Setup.get().complete() ? ModelBrain.host() : new StandIn();
+            case PAGE -> real() ? ModelBrain.host() : new StandIn();
             case OFF -> null;
             case STAND_IN -> new StandIn();
             case CHAOS -> new Chaos(run.seed());

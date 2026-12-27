@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.study.client;
 
+import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.hud.Ui;
@@ -303,7 +304,7 @@ public final class StudyClient {
             answer(h, p);
             return;
         }
-        Component state = p.awake() ? text("awake") : !p.on() ? text("asleep") : p.key() == KeyState.NONE ? text("no_key") : text("no_model");
+        Component state = p.on() && !p.example() && !Paid.allowed() ? text("locked") : p.awake() ? text("awake") : !p.on() ? text("asleep") : p.key() == KeyState.NONE ? text("no_key") : text("no_model");
         if (p.bell() == Bell.THINKING) state = text("thinking");
         double w = h.width(state, 0.14) / 2 + 0.1;
         h.panel(-w, 2.76, w, 3.0, 0, Holo.alpha(p.awake() ? GOOD : Ui.PLATE, 0.8));

@@ -117,6 +117,10 @@ public final class PlaygroundSelfTest {
             Map.entry("shop", ShopScripts::shop),
             // The buttons that lead to both hubs, and the one that leads back.
             Map.entry("hub", HubScript::hub),
+            // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
+            Map.entry("people", HubPeopleScript::people),
+            // The hub's workbench: every dial a step and back, by hand.
+            Map.entry("bench", BenchScript::bench),
             // The Hookshot range, with the marks, the model and a full crossing.
             Map.entry("hookshot", HookshotScript::hookshot),
             // The small enemies posed side by side, then each one attacking and dying, close-up shots.
@@ -133,6 +137,9 @@ public final class PlaygroundSelfTest {
             Map.entry("progress", ProfileScript::progress),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
+            Map.entry("pack", ItemScripts::pack),
+            // The Hotfix held down in a real client's hand, Patches, an Update and the healing passives.
+            Map.entry("healing", HotfixScript::healing),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
             // Just the room shots, for looking at a kit change in a minute.
@@ -147,6 +154,8 @@ public final class PlaygroundSelfTest {
             Map.entry("toys", ToyScript::toys),
             // Weapons used on the crates of the physics toys.
             Map.entry("pushes", PushScript::pushes),
+            // The sand yacht: a ride with each sail, a fall overboard, and the bell.
+            Map.entry("yacht", YachtScript::yacht),
             // The Play a run console, a starting pedestal and the way out.
             Map.entry("run", RunScripts::runs)));
 
@@ -297,7 +306,7 @@ public final class PlaygroundSelfTest {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the room sets (sets).
-                if (b.command().contains("killclaude run ") || List.of("claude/run", "claude/dare", "claude/swap", "claude/delivery").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("room_sets/")) continue;
+                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("room_sets/")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);
@@ -321,7 +330,7 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d and j for jump. */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump and u for a right click. */
     public static volatile String walk = "";
     /** The walk-backwards key. */
     public static volatile boolean holdBack;

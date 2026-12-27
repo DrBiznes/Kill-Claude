@@ -37,18 +37,7 @@ public class ParcelRenderer extends EntityRenderer<ParcelEntity> {
     }
 
     private static void box(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, int rgb, int alpha) {
-        side(buffer, pose, rgb, 0.8f, alpha, -x, -y, -z, -x, -y, z, -x, y, z, -x, y, -z);
-        side(buffer, pose, rgb, 0.8f, alpha, x, -y, -z, x, y, -z, x, y, z, x, -y, z);
-        side(buffer, pose, rgb, 0.62f, alpha, -x, -y, -z, x, -y, -z, x, -y, z, -x, -y, z);
-        side(buffer, pose, rgb, 1f, alpha, -x, y, -z, -x, y, z, x, y, z, x, y, -z);
-        side(buffer, pose, rgb, 0.9f, alpha, -x, -y, -z, -x, y, -z, x, y, -z, x, -y, -z);
-        side(buffer, pose, rgb, 0.9f, alpha, -x, -y, z, x, -y, z, x, y, z, -x, y, z);
-    }
-
-    private static void side(VertexConsumer buffer, PoseStack.Pose pose, int rgb, float shade, int alpha, float x0, float y0, float z0, float x1, float y1, float z1,
-                             float x2, float y2, float z2, float x3, float y3, float z3) {
-        KcRenderTypes.quad(buffer, pose, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3,
-                (int) ((rgb >> 16 & 0xFF) * shade), (int) ((rgb >> 8 & 0xFF) * shade), (int) ((rgb & 0xFF) * shade), alpha);
+        KcRenderTypes.box(buffer, pose, -x, -y, -z, x, y, z, rgb, alpha);
     }
 
     @Override

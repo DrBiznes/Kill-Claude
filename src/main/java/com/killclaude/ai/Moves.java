@@ -3,8 +3,8 @@ package com.killclaude.ai;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.enemy.Cast;
 import com.killclaude.enemy.Enemy;
-import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Passive;
@@ -55,12 +55,10 @@ final class Moves {
                 case SWAP -> party.forEach(p -> swaps(out, watcher, p));
                 case CHEST_NOTE -> party.forEach(p -> chest(out, watcher, p));
                 case RIVAL -> {
-                    if (fight) for (Enemy<?> kind : EnemyEntities.forSale()) {
-                        // An elite is a kind of modifier.
-                        if (kind.has(Tag.NO_MODIFIER)) continue;
-                        String enemy = kind.id().getPath();
-                        out.add(new Legal(card, enemy, Legal.ALL, true, 0, "An elite " + enemy + " with a name joins the next fight and pays double."));
-                    }
+                    if (fight) rivals(out, watcher);
+                }
+                case HOUSE_RULE -> {
+                    if (fight) for (House house : House.values()) out.add(new Legal(card, house.id(), Legal.ALL, true, 0, house.says));
                 }
                 case LAST_BET -> {
                     if (watcher.run.mountains() == 0) {
@@ -70,6 +68,23 @@ final class Moves {
             }
         }
         return out;
+    }
+
+    /** Three from this run's cast that they have met. A name comes with each. */
+    private static void rivals(List<Legal> out, Watcher watcher) {
+        Cast cast = Cast.of(watcher.run, watcher.run.layer(), watcher.run.seed());
+        List<Enemy<?>> kinds = new ArrayList<>(cast.members().stream().filter(e -> !e.has(Tag.NO_MODIFIER) && cast.hasMet(e)).toList());
+        Collections.shuffle(kinds, new Random(watcher.run.seed()));
+        for (Enemy<?> kind : kinds.subList(0, Math.min(3, kinds.size()))) {
+            String id = kind.id().getPath();
+            out.add(new Legal(Card.RIVAL, id, Legal.ALL, true, 0, "A big " + id + " called " + rivalName(watcher.run.seed(), id) + " joins the next fight and pays double."));
+        }
+    }
+
+    /** The same one each time, so that he can talk about it before it comes. */
+    static String rivalName(long seed, String enemy) {
+        String name = StandIn.say(Act.Voice.CLAUDE, "rival", "", new Random(seed * 31 + enemy.hashCode()));
+        return name == null ? enemy : name;
     }
 
     private static void dares(List<Legal> out, Watcher watcher, Purse purse, ServerPlayer player) {

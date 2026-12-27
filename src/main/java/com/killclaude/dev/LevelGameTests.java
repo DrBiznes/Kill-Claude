@@ -4,16 +4,19 @@ import com.killclaude.KillClaude;
 import com.killclaude.director.Economy;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LevelChecks;
+import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.sets.Layouts;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
+import com.killclaude.run.Temperature;
 import com.killclaude.run.save.Facts;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.AABB;
@@ -72,7 +75,11 @@ public final class LevelGameTests {
         for (String id : Levels.ids()) {
             Site site = Levels.get(id).join();
             if (site.dimension == com.killclaude.KcIds.RUN) run.add(site);
+            Reachable reach = site.places.isEmpty() ? null : new Reachable(site).flood(BlockPos.containing(site.arrivals.get("in").pos()));
             for (Site.Place place : site.places) {
+                BlockPos feet = site.standNear(place.way());
+                check(problems, feet != null, id + ": nowhere to stand at the place " + place.id());
+                check(problems, feet == null || reach.reached(feet), id + ": travelling to the place " + place.id() + " leaves you at " + feet + ", cut off from the rest");
                 check(problems, site.zone().contains(site.world(place.pos())), id + ": the place " + place.id() + " is outside the level");
                 check(problems, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), id + ": the place " + place.id() + " has no name");
                 check(problems, Levels.at(site.dimension, site.world(place.pos())) == site, id + ": another level stands at the place " + place.id());
@@ -118,6 +125,28 @@ public final class LevelGameTests {
     }
 
     /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    /** Text in the air says something on every line it promises (rooms/text). */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void floatingTextIsWritten(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        int texts = 0;
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+                net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
+                if (!site.authored(at).is(com.killclaude.rooms.text.TextModule.BLOCK.get())) continue;
+                texts++;
+                String key = entry.getValue().getString("key");
+                for (int i = 1; i <= entry.getValue().getInt("lines"); i++) {
+                    check(problems, net.minecraft.locale.Language.getInstance().has(key + "." + i), id + ": the text at " + at.toShortString() + " has no line " + key + "." + i);
+                }
+            }
+        }
+        check(problems, texts > 0, "no level has any text");
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void woolsAndMonumentsAreWhole(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
@@ -225,12 +254,25 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** At the end of this layer, after the usual run. */
+    private static double whole(Temperature temperature, int layer) {
+        return Economy.difficulty(temperature.pace, layer, 2 * layer, 4 * 1200 * layer);
+    }
+
     /** Time in a branch is free; finished branches and time in the main area are not. */
     @GameTest(template = "empty", batch = BATCH)
     public static void difficultySteps(GameTestHelper helper) {
-        helper.assertTrue(Economy.difficulty(0, 0) == 1, "a run does not start at 1");
-        helper.assertTrue(Math.abs(Economy.difficulty(2, 8 * 1200) - 1.5) < 1e-9, "two branches and 8 minutes give " + Economy.difficulty(2, 8 * 1200));
-        helper.assertTrue(Economy.difficulty(6, 1_000_000) == Economy.MAX_DIFFICULTY, "no cap");
+        for (Temperature t : Temperature.values()) {
+            helper.assertTrue(Economy.difficulty(t.pace, 1, 0, 0) == 1, t + " does not start at 1");
+            helper.assertTrue(Economy.difficulty(t.pace, 6, 12, 1_000_000) == Economy.MAX_DIFFICULTY, t + " has no cap");
+        }
+        double normal = Economy.difficulty(1, 1, 2, 8 * 1200);
+        helper.assertTrue(Math.abs(normal - 1.36) < 1e-9, "two branches and 8 minutes give " + normal);
+        helper.assertTrue(Math.abs(Economy.difficulty(1, 2, 2, 8 * 1200) - 1.36 * 1.15) < 1e-9, "a layer does not multiply");
+        // Forty minutes: four layers with two branches and four minutes outside in each. Normal is at the top by the end, hard sooner, easy never.
+        helper.assertTrue(whole(Temperature.WARM, 4) == Economy.MAX_DIFFICULTY && whole(Temperature.WARM, 3) < Economy.MAX_DIFFICULTY, "normal is at the top at the wrong time");
+        helper.assertTrue(whole(Temperature.HOT, 3) == Economy.MAX_DIFFICULTY, "hard is not at the top after three layers: " + whole(Temperature.HOT, 3));
+        helper.assertTrue(whole(Temperature.COOL, 4) < Economy.MAX_DIFFICULTY, "easy gets to the top");
         helper.succeed();
     }
 

@@ -28,6 +28,8 @@ public record Happening(int tick, Kind kind, String who, String where, String wh
         BET_WON("won your bet"),
         BET_LOST("lost your bet"),
         TRADED("took your trade"),
+        RIVAL_DOWN("they beat your rival"),
+        RULES_DONE("they won by your rules"),
         LET_GO("left your note hanging"),
         FINALE("the finale started"),
         WON("they won the layer"),
