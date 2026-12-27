@@ -2,6 +2,7 @@ package com.killclaude.director;
 
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.level.Site;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -81,7 +82,20 @@ public final class Economy {
     /** A coin pays everyone, and each player after the first brings 60% more enemies. Most of that comes off again, so that a big party is not rich. */
     private static final double LESS_PER_PLAYER = 0.45;
 
-    /** What an enemy with this much health pays each of so many players. */
+    /** As much threat as a branch's fights can have before each enemy pays less: otherwise one that is all fighting pays five times what a quiet one does. */
+    private static final double FULL_PAY_BUDGET = 30;
+
+    /** What part of its coins an enemy pays in this level's fights. A main area pays in full. */
+    public static double share(Site site) {
+        if (!site.chestSpots.isEmpty()) return 1;
+        return Math.min(1, FULL_PAY_BUDGET / Math.max(1, site.fights.stream().mapToInt(Site.Fight::budget).sum()));
+    }
+
+    /**
+     * What an enemy pays each of so many players.
+     *
+     * @param health its most, times its {@link #share}
+     */
     public static int worth(double health, int party, int layer) {
         return Math.max(1, (int) Math.round(health / HP_PER_TOKEN * Math.pow(COINS_PER_LAYER, Math.max(0, layer - 1)) / (1 + LESS_PER_PLAYER * (Math.max(1, party) - 1))));
     }

@@ -28,6 +28,9 @@ import net.minecraft.world.phys.Vec3;
 public final class Tokens {
     private Tokens() {}
 
+    /** On an enemy: the part of its coins it pays ({@link Economy#share}). Without it, all of them. */
+    public static final String SHARE = "killclaude_token_share";
+
     public static int balance(ServerPlayer player) {
         return player.hasData(ItemModule.TOKENS.get()) ? player.getData(ItemModule.TOKENS.get()) : 0;
     }
@@ -67,8 +70,9 @@ public final class Tokens {
     /** What an enemy is worth. By max HP, so elite versions pay more without a table. */
     public static int worth(LivingEntity enemy) {
         int party = enemy.level() instanceof ServerLevel level ? paid(level).size() : 1;
+        double share = enemy.getPersistentData().contains(SHARE) ? enemy.getPersistentData().getDouble(SHARE) : 1;
         Run run = RunManager.current();
-        return Economy.worth(enemy.getMaxHealth(), party, run == null ? 1 : run.layer()) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
+        return Economy.worth(enemy.getMaxHealth() * share, party, run == null ? 1 : run.layer()) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
     }
 
     /** Everyone a collected coin pays. */

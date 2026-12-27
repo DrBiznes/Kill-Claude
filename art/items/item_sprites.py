@@ -208,6 +208,48 @@ item("failover_necklace", [  # two gems on one chain: the first is out, the seco
     ".k............k.", "kyk..........kyk", ".kyk........kyk.", ".kyk........kyk.", "..kyk......kyk..", "..kykkkkkkkkyk..", "...kysSSskkyk...", "...ksSkkSsktk...",
     "...kSkssktTtk...", "...kSkskttTttk..", "...ksSkkttttdk..", "....ksskdttdk...", ".....kkkkddk....", "..........kk....", "................", "................"])
 
+item("cascading_failure", [  # a warning sign that has blown its top, and set off the next
+    ".......kk.......", "......kYYk...k..", "......kyyk..kak.", ".....kYyyyk.kk..", ".....kykkyk....k", "....kYykkyyk..ka", "....kyykkyyk...k", "...kYyykkyyyk...",
+    "...kyyyyyyyyk.k.", "..kYyyykkyyyykak", "..kyyyykkyyyykk.", ".kYyyyyyyyyyyyk.", ".kooooooooooook.", ".kkkkkkkkkkkkkk.", "..rk..kr..rk....", "................"])
+item("rounding_ring", [  # an earring with a flat cut at the bottom
+    ".....kkkkk......", "....kGgggGk.....", "....kgkkkgk.....", "....kgk.kgk.....", "...kkk...kkk....", "..kYyk....kyyk..", ".kYyk......kyyk.", ".kyk........kyk.",
+    ".kyk........kyk.", ".kyk........kyk.", ".kyykkkkkkkkyyk.", ".kooooooooooook.", ".kkkkkkkkkkkkkk.", "...ktk.ktk.ktk..", "....k...k...k...", "................"])
+item("grace_period", [  # an umbrella on a pin
+    ".......kk.......", "......kGGk......", "....kkttttkk....", "..kkTTttttddkk..", ".kTTttttttttddk.", ".kTtttttttttddk.", "kTttkttkkttktddk", "kttk.kk.kk.kk.kk",
+    "kk.....kGk....k.", ".......kGk......", ".......kGk......", ".......kGk......", "....kk.kGk......", "...kbk.kbk......", "....kbbbk.......", ".....kkk........"])
+
+# What builds are made of (docs/COMBAT_AND_ITEMS.md §3a).
+item("lucky_seed", [  # a seed with a four-leafed clover growing out of it
+    "....kkk.kkk.....", "...klllklllk....", "...klLlklLlk....", "...kllllllek....", "....klleelk.....", "...kllleellk....", "...klLlklLlk....", "...kleekkeek....",
+    "....kkkekkk.....", ".......kek......", "......kkekk.....", ".....kyyeyok....", "....kyYyyyook...", "....kyYyyyook...", ".....kyyyook....", "......kkkkk....."])
+item("memory_leak", [  # a memory chip that drips
+    "................", "..k..k..k..k....", ".kgkkgkkgkkgk...", ".kkkkkkkkkkkkk..", ".kssssssssssSk..", ".kskkkkkkkkkSk..", ".kskrrRrrrrkSk..", ".kskkkkkkkkkSk..",
+    ".ksssssssssSSk..", ".kkkkkkrkkkkkk..", ".kgkkgkrkgkkgk..", "..k..krrrk..k...", ".....krRrrk.....", ".....krrrmk.....", "......krmk......", ".......kk......."])
+item("high_confidence", [  # a gauge that is nearly full
+    "................", ".....kkkkkk.....", "...kkrryyllkk...", "..krrrkyyklllk..", ".krrkkkkkkkktlk.", ".krkGGGGGGkttkk.", "kkkGGwwwwkttkGkk", "krkGwwwwkttkwGke",
+    "krkGwwwkttkwwGke", "krkGwwktTkwwwGke", "krkGwwkttkwwwGke", "kkkkkkkkkkkkkkkk", ".kGgggggggggggk.", ".kssssssssssssk.", "..kkkkkkkkkkkk..", "................"])
+item("positive_feedback", [  # two arrows that chase each other round a plus
+    "................", ".....kkkkkk.k...", "...kkttttttktk..", "..kttTkkkkttTtk.", ".kttkk....ktTtk.", ".ktk..kkk.kkkkk.", ".kk..kkwkk......", ".....kwwwk...kk.",
+    ".kk..kkwkk..kak.", "......kkk...kak.", ".kkkkk....kkaak.", ".kaAak...kkaak..", ".kaAaakkkkaak...", "..kakaaaaaakk...", "...k.kkkkkk.....", "................"])
+item("burn_rate", [  # a graph that only goes up, in flames
+    "...........a....", "..........aa.a..", "..........aAaa..", ".kk.....a.aAYa..", ".kGk...aa.kkkk..", ".kGk...aAakrrk..", ".kGk....kkkrrk..", ".kGk.a..krrkrk..",
+    ".kGkaaa.krrkrk..", ".kGkkkkkkrrkrk..", ".kGkrrkrkrrkrk..", ".kGkrrkrkrrkrk..", ".kGkkkkkkkkkkkk.", ".kGGGGGGGGGGGGk.", ".kkkkkkkkkkkkkk.", "................"])
+item("chain_of_thought", [  # thought bubbles with lightning from one to the next
+    "...kkkkk........", "..kwwwwwk.......", ".kwWwwwwwk......", ".kwwwwwwwk......", "..kwwwwwk.......", "...kkkTk..kkkk..", ".....ktTkkwwwwk.", "......kttTwwwwk.",
+    ".......kkkwwwwk.", ".....kk.ktkkkk..", "....kwwkttk.....", "...kwwwwTk......", "...kwwwwk.......", "....kwwk........", ".....kk.........", "................"])
+item("webhook", [  # a hook on a thread of a web
+    "k......k......k.", ".kG....G....Gk..", "..kG...G...Gk...", "...kGGGGGGGk....", "...kGkkTkkGk....", "...kGkkTk.Gk....", "..kGGGkTkGGGk...", "......ktk.......",
+    "......ktk.......", "......ktk..k....", "..kk..ktk.ktk...", ".kttk.ktk.......", ".ktTk.ktk.......", "..kttkttk.......", "...kttttk.......", "....kkkk........"])
+item("bug_report", [  # a page with a beetle on it
+    "..kkkkkkkkkk....", "..kwwwwwwwwkk...", "..kwssssswwkWk..", "..kwwwwwwwwkkkk.", "..kwwkwwkwwwwWk.", "..kwwwkkwwwwwWk.", "..kwkwrrwkwwwWk.", "..kwwkrrkwwwwWk.",
+    "..kwkrRrrkwwwWk.", "..kwwrrrrwwwwWk.", "..kwkrrrrkwwwWk.", "..kwwkrrkwwwwWk.", "..kwwwwwwwwwwWk.", "..kwssssssswwWk.", "..kWWWWWWWWWWWk.", "..kkkkkkkkkkkkk."])
+item("segfault", [  # a cracked core that bleeds
+    "................", "...kkkkkkkkkk...", "..kssssskSSSSk..", ".kskkkkkRkkkkSk.", ".kskmmmkRkmmkSk.", ".kskmrrkRrkmkSk.", ".kskrrkRrrkrkSk.", ".kskkkRRkkkkkSk.",
+    ".kskrkrRrkrrkSk.", ".kskmrkrrkrmkSk.", ".kskkkkkrkkkkSk.", "..kSSSSkrkSSSk..", "...kkkkkrkkkk...", ".......krrk.....", ".......krmk.....", "........kk......"])
+item("orphan_process", [  # three bolts that fly out of an empty chair of light
+    ".......kk.......", "......kTTk......", "......kttk......", ".......tt.......", ".......dt.......", ".......d........", ".......kk.......", "......kvvk......",
+    ".....kvVVvk.....", ".....kvVVvk.....", "..d...kvvk...d..", ".ttd...kk...dtt.", "kttd........dttk", "kTTk........kTTk", ".kkk........kkk.", "................"])
+
 # The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
 def mark(name, main, light, inner):
     """Four corner brackets, 21 px, and a sign in the middle."""

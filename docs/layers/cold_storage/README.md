@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | A frozen lake, then a shore of snow, then glacier in broad steps of 12 to 14 |
 | **Blocks** | Packed ice, snow, spruce. Accent: brick red on ship, chimneys and doors. Plant: spruce with snow on it. Light: lanterns and warm froglights behind windows |
 | **"Water"** | The ice itself. Open black water only where the ship broke it, and round the arena in the finale |
-| **Sky** | Clear night, stars, a green aurora that moves slowly. It never gets light. Needs a sky of its own in `client/RunSky`: ask for it |
+| **Sky** | Clear night, stars, a green aurora that moves slowly. It never gets light. Built: `client/NightSky` |
 | **Biome** | `ice_spikes` (ROOM_KIT §2f). Snowfall and freezing are off |
 | **Motif** | Tracks in the snow: skates, sleds, small boots. Never the person |
 
@@ -354,7 +354,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 4. **The doors are lost in the wall.** From a path you should see each from 40 blocks: a bank of snow round it, a lamp on both sides, the red door taller.
 5. **The ship hardly tilts.** 7 degrees is about 5 blocks from one side of the deck to the other.
 
-**Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: yes, Claude builds it.
+**Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: built (`client/NightSky`). It hangs over this map only, and `scripts/cloud-client.sh roomShots -Proom=level:cold_storage` shows it. Seen there: paths and doors can be found by their lamps, and the stripes of the glacier are still busy at night.
 
 **Then,** once james has walked the land: step 3. Don't start it before.
 

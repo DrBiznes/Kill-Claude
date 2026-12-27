@@ -294,13 +294,16 @@ public final class Run {
         return facts.changes() * 31 + progress.changes();
     }
 
-    /** Everyone here is in the main area and nothing is going on: the only moments that are saved. Not before anything has happened. */
+    /**
+     * Everyone here is in the main area and nothing is going on around them: the only moments that are saved. A fight they walked away
+     * from doesn't count, or it would keep the rest of the run from being saved. It is whole again for whoever comes back.
+     */
     boolean quietNow() {
         List<ServerPlayer> party = party();
         // What hangs on somebody's cursor is in no pack.
         if (party.stream().anyMatch(p -> !p.containerMenu.getCarried().isEmpty())) return false;
-        return outcome == null && !examStarted && building == null && !hub.fighting() && !party.isEmpty() && (underWay() || facts.changes() > 0)
-                && party.stream().allMatch(p -> where.get(p.getUUID()) == hub);
+        return outcome == null && !examStarted && building == null && !party.isEmpty()
+                && party.stream().allMatch(p -> where.get(p.getUUID()) == hub && hub.fightsAround(p.position()).isEmpty());
     }
 
     /** What everybody has, also those who dropped out, and where they stand in the main area. */
@@ -906,11 +909,6 @@ public final class Run {
     private void bigChestFor(ServerPlayer player) {
         if (!progress.hadBigChest.add(player.getUUID())) return;
         hub.loot().big(player, LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits()));
-    }
-
-    /** Past choosing a starting set: a wing was entered or something was found. */
-    public boolean underWay() {
-        return progress.wingsEntered || progress.chests > 0 || progress.rooms > 0;
     }
 
     public boolean bigChestOpen() {

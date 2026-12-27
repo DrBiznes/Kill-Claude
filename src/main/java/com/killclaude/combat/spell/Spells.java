@@ -5,6 +5,7 @@ import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
@@ -147,7 +148,7 @@ public final class Spells {
                 fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
                 KitFx.sound(level, bolt.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5f, 1.8f);
                 hit(owner, target, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.SPARK_DAMAGE * bolt.share(), bolt, push, true, 1);
-                if (owner.getRandom().nextDouble() < SpellTuning.SPARK_CHAIN_CHANCE) {
+                if (Luck.roll(owner, SpellTuning.SPARK_CHAIN_CHANCE)) {
                     enemiesNear(owner, center(target), SpellTuning.SPARK_CHAIN_RANGE).stream()
                             .filter(e -> e != target)
                             .min(Comparator.comparingDouble(e -> e.distanceToSqr(target)))

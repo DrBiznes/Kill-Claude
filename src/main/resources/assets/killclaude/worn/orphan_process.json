@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/orphan_process",
+  "places": [
+    {"bone": "body", "at": [0, -1, 7.5]}
+  ]
+}

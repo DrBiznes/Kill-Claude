@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.LootTuning;
@@ -35,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link #register} what can be rolled from their own modules, at mod construction or common setup.
  *
  * <p>What a source gives is a recipe of {@link Kind}s; an entry is then drawn by weight among the
- * entries of that kind whose tiers and sources fit. Same player inventory, source, tier and seed: same
+ * entries of that kind whose tiers and sources fit. Same player inventory (their luck with it), source, tier and seed: same
  * result. Entries registered with {@link #fallback} are only used while a kind has no real entry,
  * so the levels work before the other modules land.
  */
@@ -221,7 +222,7 @@ public final class LootRolls {
     private static void draw(List<ItemStack> out, Set<String> used, @Nullable ServerPlayer player, Source source, int grade, RandomSource random, Kind kind, Tier least) {
         List<Entry> pool = pool(kind, source, grade, used, false);
         if (player != null) pool.removeIf(entry -> !entry.useful().test(player));
-        pool = rollTier(pool, kind, grade, random, least);
+        pool = rollTier(pool, kind, grade, Luck.of(player), random, least);
         if (pool.isEmpty()) pool = pool(kind, source, grade, used, true);
         while (!pool.isEmpty()) {
             double total = 0;
@@ -260,10 +261,10 @@ public final class LootRolls {
     }
 
     /** Of a kind with tiers, the entries of the tier that comes up. If this player can't use any of those, one tier lower, or else higher. */
-    private static List<Entry> rollTier(List<Entry> pool, Kind kind, int grade, RandomSource random, Tier least) {
+    private static List<Entry> rollTier(List<Entry> pool, Kind kind, int grade, double luck, RandomSource random, Tier least) {
         if (pool.isEmpty() || pool.get(0).tier() == null) return pool;
         Tier[] tiers = Tier.values();
-        int rolled = LootOdds.atLeast(least, LootOdds.CARRIED.roll(grade, held(kind), random)).ordinal();
+        int rolled = LootOdds.atLeast(least, LootOdds.CARRIED.roll(grade, held(kind), luck, random)).ordinal();
         List<Integer> order = new ArrayList<>();
         for (int t = rolled; t >= least.ordinal(); t--) order.add(t);
         for (int t = rolled + 1; t < tiers.length; t++) order.add(t);

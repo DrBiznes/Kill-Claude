@@ -10,6 +10,7 @@ import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.items.Tokens;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.Mode;
 import com.killclaude.rooms.level.Site.Spawn;
@@ -460,6 +461,7 @@ public final class Battle implements Encounter {
         if (scale != null && rules.size() != 1) scale.setBaseValue(scale.getBaseValue() * rules.size());
         if (p.order().name() != null) entity.setCustomName(p.order().name());
         if (rules.payday() || p.order().name() != null) entity.addTag(FightRules.DOUBLE);
+        entity.getPersistentData().putDouble(Tokens.SHARE, Economy.share(site));
         if (!level.addFreshEntity(entity)) return;
         alive.add(entity.getUUID());
         lastSeen.put(entity.getUUID(), entity.blockPosition());

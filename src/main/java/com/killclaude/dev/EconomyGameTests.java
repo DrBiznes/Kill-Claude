@@ -42,7 +42,7 @@ public final class EconomyGameTests {
                 var enemy = EnemyEntities.all().stream().filter(e -> e.id().equals(KcIds.id(id))).findFirst().orElseThrow();
                 double health = DefaultAttributes.getSupplier(enemy.get()).getBaseValue(Attributes.MAX_HEALTH) * Economy.health(difficulty);
                 if (!name.equals(id)) health = Math.max(Modifiers.LEAST_HEALTH, health * Modifiers.HEALTH);
-                sum += Economy.worth(health, party, layer);
+                sum += Economy.worth(health * Economy.share(site), party, layer);
             }
         }
         return sum;

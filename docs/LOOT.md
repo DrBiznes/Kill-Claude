@@ -92,6 +92,7 @@ The loot of the last fight goes along into the next layer, also what nobody had 
 
 - **Later layers:** everything paid is half as much again on each. An enemy pays 1.3 times as much on top of its own greater health, because there are also more of them.
 - **In a party** everyone is paid in full for every coin. Each player after the first brings 60% more enemies, so each enemy pays less: divided by 1 + 0.45 for each further player. Everyone ends up with about the same as alone.
+- **A branch full of fights** pays less for each enemy: once its fights ask for more than 30 threat together, 30 divided by that sum (`Economy.share`). Otherwise High Noon paid five times what a branch of puzzles does. It still pays more than twice as much.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
 
 ### The sums
@@ -102,12 +103,12 @@ players, and fails outside 70% to 110%. It writes each branch to the log: look f
 | Alone, at the usual pace | The Terraces | The Sandbox |
 |---|---|---|
 | Combat shrine | 63 | 128 |
-| One branch: coins and pay | 88 + 106 | 228 + 122 |
-| **Earned,** with two branches | **450** | **828** |
-| All chests, and the shop | 385 + 100 | 708 + 138 |
-| So it pays for | 93% | 98% |
+| One branch: coins and pay | 81 + 106 | 193 + 121 |
+| **Earned,** with two branches | **437** | **755** |
+| All chests, and the shop | 385 + 101 | 708 + 142 |
+| So it pays for | 90% | 89% |
 
-It counts every coin as picked up and leaves out food, rerolls, a third branch and what you bring along. High Noon pays far more than the others (its last room is still an ordinary fight without a boss), which lifts The Sandbox's average.
+It counts every coin as picked up and leaves out food, rerolls, a third branch and what you bring along. High Noon and The Toy Chest still pay the most (about 300 in coins, the others 122 to 186): their last rooms are ordinary fights until they have a boss.
 
 **Supply chests** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
 
