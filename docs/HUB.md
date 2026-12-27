@@ -173,7 +173,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 **In code:** `rooms/content/hub/HubOldTown`, `HubShed` for Sonnet 3.7, `HubRedBridge`, and `HubOddments` for stall, mine and jetty. All signs are in `hub_old_town.json`. A game test holds the seven houses to being block for block the same in both versions.
 **Labels for the people,** the plot's id for each of the seven: `opus_35` is closed in under the sheet, so `opus_35_voice` marks the ground in front of it. Then `claudius`, `bridge`, `lost`, `jetty`, and `archivist` where the lane begins.
-**Trying it:** playground, board OLD TOWN.
+**Trying it:** playground, board OLD TOWN. The robot that presses its buttons: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=old_town_board scripts/cloud-client.sh`.
 
 **Gossip,** at the campfire and elsewhere. Every line fits on a sign, about 60 characters:
 

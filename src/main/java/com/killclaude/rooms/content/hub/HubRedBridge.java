@@ -63,8 +63,7 @@ final class HubRedBridge {
             anchor(s, middle(ANCHOR_S) + side, ANCHOR_S);
         }
         bay(site, s);
-        s.sign(middle(NORTH) - RAIL - 1, Homestead.YARD + 1, NORTH - 1, Direction.NORTH, HubOldTown.SIGN + "bridge", 4);
-        s.sign(middle(SOUTH) + RAIL + 1, Homestead.YARD - 1, SOUTH + 1, Direction.SOUTH, HubOldTown.SIGN + "bridge.back", 4);
+        s.note(middle(NORTH) - RAIL - 1, Homestead.YARD + 1, NORTH - 3, HubOldTown.SIGN + "bridge", 3);
         Lodge.path(s, 81, 75.5, middle(NORTH) + 0.5, NORTH - 1, Homestead.YARD, 2);
         Lodge.path(s, middle(SOUTH) + 0.5, SOUTH + 1, 97.5, 108, Homestead.YARD - 2, 2);
         site.arrival("red_bridge", 83.5, Homestead.YARD + 1, 74.5, -18);
