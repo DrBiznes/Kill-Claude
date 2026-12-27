@@ -13,8 +13,10 @@ import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
 import com.killclaude.enemy.boss.SproutEntity;
+import com.killclaude.enemy.boss.StackerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
+import com.killclaude.enemy.boss.SweeperEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import java.util.Collection;
 import java.util.Collections;
@@ -182,6 +184,13 @@ public final class EnemyEntities {
 
     public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
             .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();
+
+    /** The bosses of The Sandbox's two hidden Hookshot branches, on borrowed models until they have their own. */
+    public static final Enemy<SweeperEntity> SWEEPER = Enemy.boss("sweeper", SweeperEntity::new, SweeperEntity.HP_PER_ROUND)
+            .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();
+
+    public static final Enemy<StackerEntity> STACKER = Enemy.boss("stacker", StackerEntity::new, StackerEntity.HP_PER_ROUND)
+            .size(3.0f, 4.0f, 1.8f).shadow(1.4f).standIn("high_striker").add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

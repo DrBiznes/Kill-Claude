@@ -197,14 +197,15 @@ public final class Halls {
     }
 
     /** Where a wing starts: the lift behind you, one way on. The room is round, 21 across. */
-    public static void lobby(Site site, Sculpt s, int cx, int cz, int feet, Direction on, String sign) {
+    public static void lobby(Site site, Sculpt s, int cx, int cz, int feet, Direction on, @org.jetbrains.annotations.Nullable String sign) {
         Space.build(s, Sdf.cylinder(cx + 0.5, cz + 0.5, 10.3, feet, feet + 9), Space.dome(cx + 0.5, cz + 0.5, 10.3, feet + 4, 6), feet, Space.Bays.round(cx + 0.5, cz + 0.5, 12));
         int bx = cx - on.getStepX() * 5, bz = cz - on.getStepZ() * 5;
         car(s, bx, bz, feet - 1, on);
         backPortal(site, "start_back", bx, bz, feet);
         site.arrival("in", cx + 0.5 + on.getStepX() * 2, feet, cz + 0.5 + on.getStepZ() * 2, on.toYRot());
         Direction side = on.getClockWise();
-        s.sign(cx + on.getStepX() * 7 + side.getStepX() * 4, feet, cz + on.getStepZ() * 7 + side.getStepZ() * 4, on.getOpposite(), sign, 4);
+        // Newer branches have floating text instead.
+        if (sign != null) s.sign(cx + on.getStepX() * 7 + side.getStepX() * 4, feet, cz + on.getStepZ() * 7 + side.getStepZ() * 4, on.getOpposite(), sign, 4);
         Onb.planter(s, cx - side.getStepX() * 7 - 1, feet, cz - side.getStepZ() * 7 - 1, cx - side.getStepX() * 7 + 1, cz - side.getStepZ() * 7 + 1);
         Onb.planter(s, cx + side.getStepX() * 7 - 1, feet, cz + side.getStepZ() * 7 - 1, cx + side.getStepX() * 7 + 1, cz + side.getStepZ() * 7 + 1);
     }

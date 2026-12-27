@@ -1,4 +1,4 @@
-package com.killclaude.client.menu;
+package com.killclaude.sound.client;
 
 import com.mojang.blaze3d.audio.Channel;
 import java.util.Collections;
@@ -50,6 +50,6 @@ public final class OneSong {
     }
 
     private static boolean isMusic(@Nullable SoundInstance sound) {
-        return sound != null && sound.getSource() == SoundSource.MUSIC;
+        return sound != null && sound.getSource() == SoundSource.MUSIC && !(sound instanceof Pulse.Beat);
     }
 }

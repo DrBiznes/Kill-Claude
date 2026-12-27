@@ -1,7 +1,9 @@
 package com.killclaude.run;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.combat.Move;
-import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
@@ -19,6 +21,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,8 +53,8 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> temperatures = Commands.literal("temperature");
         for (Temperature t : Temperature.values()) temperatures.then(Commands.literal(t.id()).executes(ctx -> temperature(ctx, t)));
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (Wings.Wing wing : Wings.all()) {
-            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, wing.id())));
+        for (Wings.Wing wing : Iterables.concat(Wings.all(), Wings.hidden())) {
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, Wings.hidden().contains(wing) ? "terraces" : mapWith(wing), null, wing.id())));
         }
         LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
         for (Wings.Wing wing : Wings.all()) {
@@ -73,7 +76,7 @@ final class RunCommands {
                 .then(branches)
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    for (Move move : Move.values()) MoveServer.grant(player, move);
+                    for (Move move : Move.values()) player.getInventory().placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.of(move))));
                     return 1;
                 }))
                 .then(Commands.literal("leave").executes(ctx -> {

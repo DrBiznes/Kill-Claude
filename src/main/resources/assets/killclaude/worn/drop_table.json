@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/drop_table",
+  "places": [
+    {"bone": "right_leg", "at": [0, -2.4, -2.3], "armor": {"slot": "legs", "at": [0, -2.4, -2.9]}}
+  ]
+}

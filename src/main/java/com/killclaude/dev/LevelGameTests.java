@@ -58,6 +58,16 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** Whoever comes in with Leap, Wall Kick and Slam still has to open a door before they get to a wool. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void noMoveSkipsAWing(GameTestHelper helper) {
+        List<String> open = new ArrayList<>();
+        for (String id : Levels.ids()) for (String wool : LevelChecks.unguarded(Levels.get(id).join())) open.add(id + ": " + wool);
+        KillClaude.LOGGER.info("[levels] with every move and no door open, in reach: {}", open);
+        helper.assertTrue(open.isEmpty(), "moves alone reach " + open);
+        helper.succeed();
+    }
+
     /** The minimap can't tell a glass roof from the sky: every level with a roof has to say so (HUD_AND_UI §3). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void minimapLooksInside(GameTestHelper helper) {
