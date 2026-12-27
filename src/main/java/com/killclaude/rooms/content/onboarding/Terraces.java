@@ -289,6 +289,18 @@ public final class Terraces {
         s.fill(cave.grow(3).cut(cave).cut(Sdf.box(20, 0, -90, 60, 120, -60)), Garden.ROCK);
         s.carve(cave.and(Sdf.box(0, SHORE + 1, -120, 80, 90, -86)));
         s.paint(cave.grow(1.6).and(Sdf.box(0, SHORE, -120, 80, SHORE, -89)), Mix.patches(Blocks.MOSS_BLOCK, 3, Blocks.CALCITE, 1));
+        // The fall comes all the way down in front of it. Where it ended on a ledge, the game let it run on as it liked:
+        // sometimes over the way in, sometimes not.
+        for (int x = 28; x <= 40; x++) {
+            for (int z = -92; z <= -86; z++) {
+                if (s.v.at(x, SPRING - 2, z) != Land.FALLING) continue;
+                for (int y = WATER + 1; y < SPRING - 2; y++) s.set(x, y, z, Land.FALLING);
+                s.set(x, WATER, z, Land.WATER);
+                if (s.v.isAir(x, WATER - 1, z)) s.set(x, WATER - 1, z, Garden.ROCK);
+                // And no rock stands before it.
+                for (int front = z + 1; front <= -86 && s.v.at(x, SPRING - 2, front) != Land.FALLING; front++) s.clear(x, SHORE + 1, front, x, SPRING - 3, front);
+            }
+        }
         for (int[] l : new int[][] {{39, -95}, {48, -96}}) s.set(l[0], SHORE + 1, l[1], Blocks.LANTERN);
     }
 

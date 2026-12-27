@@ -44,7 +44,7 @@ final class Details {
                     int out = 1;
                     while (out < 6 && s.v.isFull(x + d.getStepX() * out, y - 1, z + d.getStepZ() * out)) out++;
                     int px = x + d.getStepX() * out, pz = z + d.getStepZ() * out;
-                    if (land.top(px, pz) > y - 6 || land.toRoad(px, pz) < 4.5 || land.nearWater(px, pz, 3) || land.onPlot(px, pz)) continue;
+                    if (land.top(px, pz) > y - 6 || land.toRoad(px, pz) < 4.5 || land.nearWater(px, pz, 3) || Math.hypot(px - 36, pz + 88) < 16 || land.onPlot(px, pz)) continue;
                     int length = 1 + (int) ((thick - 0.5) * 14 * s.roll(px, y, pz, 972));
                     for (int h = 0; h < length; h++) {
                         if (!s.v.isAir(px, y - h, pz)) break;
@@ -98,7 +98,8 @@ final class Details {
                     if (best > half) continue;
                     int g = y + 3;
                     while (g > y - 3 && !s.v.isFull(x, g, z)) g--;
-                    boolean kerb = best > half - 0.9;
+                    // A narrow one is all path: with two kerbs nothing would be left between them.
+                    boolean kerb = half > 2 && best > half - 0.9;
                     BlockState ground = s.v.at(x, g, z);
                     if (!(natural(ground) || !kerb && (ground.is(Blocks.SMOOTH_SANDSTONE) || ground.is(Blocks.CUT_SANDSTONE)) && half > 3) || !flower(s.v.at(x, g + 1, z))) continue;
                     s.set(x, g, z, kerb ? Garden.PATH_EDGE : Garden.PATH);
@@ -153,7 +154,7 @@ final class Details {
             for (int h = 0; h < 3; h++) if (post || h > 0) s.set(px, f + h, pz, post ? h == 0 ? Blocks.CUT_SANDSTONE.defaultBlockState() : Cottage.TRIM : Blocks.BIRCH_PLANKS.defaultBlockState());
             s.set(px, f + 3, pz, Sculpt.slab(Blocks.BRICK_SLAB, false));
             if (post) continue;
-            s.wallSign(px + faces.getStepX(), f + 1, pz + faces.getStepZ(), faces, "killclaude.sign.way_" + id + (w < 0 ? "_left" : w == 0 ? "_on" : "_right"), 4);
+            s.wallSign(px + faces.getStepX(), f + 2, pz + faces.getStepZ(), faces, "killclaude.sign.way_" + id + (w < 0 ? "_left" : w == 0 ? "_on" : "_right"), 4);
         }
         s.set(at[0], f + 4, at[2], Blocks.LANTERN);
         s.set(at[0], f + 3, at[2], Blocks.TERRACOTTA);
