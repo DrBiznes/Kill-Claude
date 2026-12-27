@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Every branch of The Terraces, one entry each, and which of them a run gets (docs/FIRST_PLAYABLE.md §3). A new one is its
+ * Every branch, one entry each, and which of them a run gets (docs/FIRST_PLAYABLE.md §3). A new one is its
  * level or building, its entry here, its front on the map (BranchFronts) and its text.
  */
 public final class Wings {
