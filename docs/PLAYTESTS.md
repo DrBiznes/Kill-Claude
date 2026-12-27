@@ -14,9 +14,26 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
-## Playtest five
+## Playtest six
 
-**Build:** `700ee92`, 2026-12-27. Opened right after playtest four. james is still in it, in the playground.
+**Build:** `ef094060`, 2026-12-27. james is playing it.
+**New to james in it:** every row below that says "for playtest six". Among them:
+- **The new hub is the game's hub now,** with Old Town and its early Claudes, the miniature worlds and a difficulty dial.
+- **The Greenhouse as one garden** with its new boss fight, **The Tutorial without tools,** and a clearer Stargazer.
+- Seven kinds of chest, item kinds with ammo slots, the refillable Hotfix, difficulty levels, no armour.
+- More enemies, modifiers, the live director's newest cards, the sand yacht in the playground, and a stats file for every run.
+
+**Not in it yet:** movement as items, harder kegs for the Party Popper and the Firework Shed in runs (PR 89), the Hookshot branches (PR 92), music (PR 93), a run that crosses layers (PR 80).
+
+| james said | What was done | Now |
+|---|---|---|
+| Picking classes on the new Singleplayer screen "sets the mouse back to the middle of the screen it shouldnt do that you should be able to switch classes smooth" | | **Open:** "Redesign the game's UI" |
+| There, "more info like the exact items you get for each class and the ability to hover over them for tooltips and a brief description" | | **Open:** the same |
+| On the hub's map "the names of waypoints shouldnt be visible until you hover over the icon same for all world maps we should do this globally" | A rule for every map | **Open:** "Add the Diorama minimap" |
+
+## Playtest five, 2026-12-27
+
+**Build:** `700ee92`. Mostly in the playground.
 **New to james in it:**
 - **The Tutorial's three attacks of his own,** and his Line of Sight lesson without the Hookshot (buttons The Tutorial 1, 2 and 3 on the Play a run console).
 - The base blade stands still when no movement key is held. Weapons, spells and kegs push loose things.
@@ -29,13 +46,13 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 | james said | What was done | Now |
 |---|---|---|
-| "disable api usage in the playground unless you use the button to turn it on explicity i dont want it urnning when i test bosses and weapons" | Off at every start, until you switch it on at the CLAUDE board (`eb8ba4c6`) | **Waiting** |
-| The Catherine Wheel "just needs some animation and model detail work pass again" | A model of its own (`2d31069a`) | **Waiting** |
+| "disable api usage in the playground unless you use the button to turn it on explicity i dont want it urnning when i test bosses and weapons" | Off at every start, until you switch it on at the CLAUDE board (`eb8ba4c6`) | **Built**, for playtest six |
+| The Catherine Wheel "just needs some animation and model detail work pass again" | A model of its own (`2d31069a`) | **Built**, for playtest six |
 | **The Party Popper** is "a little too difficult to get tnt over to him maybe the tnt should move a bit more when you hit it or more tnt in the room idk" | Kegs are easier to get to him (PR 89) | **Waiting** |
 | In that fight, "maybe more enemies or more damange it was a bit too easy damage wise" | He hits harder (PR 89) | **Waiting** |
-| "im feeling like we should remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items" | **Decided** (COMBAT §2.9). It is gone from loot, slots and HUD (`b14bb3fd`, PR 84) | **Waiting** |
-| "for the difficulty names we should use cool names like ror2" | They have names of their own (`fcdc29da`) | **Waiting** |
-| "food is a hotbar item too right in our items change?" | Yes. All food goes on the hotbar first, like other consumables (`c235e20`) | **Waiting** |
+| "im feeling like we should remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items" | **Decided** (COMBAT §2.9). It is gone from loot, slots and HUD (`b14bb3fd`, PR 84) | **Built**, for playtest six |
+| "for the difficulty names we should use cool names like ror2" | They have names of their own (`fcdc29da`) | **Built**, for playtest six |
+| "food is a hotbar item too right in our items change?" | Yes. All food goes on the hotbar first, like other consumables (`c235e20`) | **Built**, for playtest six |
 
 ## Playtest four, 2026-12-27
 
@@ -52,23 +69,23 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | The leaves light up and Claude says it, then again after 35 s | **Waiting:** "Rework the greenhouse and its boss" |
 | Blocks round the wool stay waterlogged after the fight | Every block goes back as it was, and the wool is out of the water | **Waiting:** "Rework the greenhouse and its boss" |
 | "double jump interaction with water is weird" | Water gives the double jump back, and you can jump off its surface | **Waiting:** "Rework the greenhouse and its boss" |
-| Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | It does (`5bca6e8f`) | **Waiting** |
-| A song for the playground | It has one (`5bca6e8f`). It moves to the music thread later | **Waiting** |
-| **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | Every item has a kind that says where it may go, and there are slots for ammo (`3883b4fb`) | **Waiting** |
-| **Healing and consumables done again:** fewer kinds of healing, better in use and design, perhaps with levels or items that improve it, and grenades and utility with it. "dont be afraid to remove stuff and redo all of it", "you decide" | One refillable Hotfix with charges, which gets better in five versions, with Patches and Updates for it and three passives (Backport, Hot Reload, Rollback). Consumables are down to Hard Reset, Rate Limiter and the Scroll of Interrupt (`1f9daed`, PR 73) | **Waiting** |
-| **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | Levels to choose from, with a curve like theirs (`0fbd29b7`) | **Waiting** |
-| Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | They do (`e736e710`) | **Waiting** |
-| Item rarity and chest rarity "should be paired better and matter more and chest type" | Seven kinds of chest, each with its own odds and loot (`e736e710`, CHESTS) | **Waiting** |
-| Click a place on the hub's big map to teleport there. Only on the big map | A click on its icon or name takes you there (`f27509d`, HUD_AND_UI §3) | **Waiting** |
-| Players see each other: on the locator bar, and as a head on the minimap and the map | Heads on all three. A friend in another branch is a dimmed head at its gate (`f27509d`) | **Waiting** |
-| The double jump mark swelling with every jump "is annoying it should just flash or not even" | It stays calm (`1dedd6b6`) | **Waiting** |
-| "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build (ROOM_KIT §4c), and the sign posts that stood are floating text now (`1dedd6b6`) | **Waiting** |
+| Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | It does (`5bca6e8f`) | **Built**, for playtest six |
+| A song for the playground | It has one (`5bca6e8f`). It moves to the music thread later | **Built**, for playtest six |
+| **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | Every item has a kind that says where it may go, and there are slots for ammo (`3883b4fb`) | **Built**, for playtest six |
+| **Healing and consumables done again:** fewer kinds of healing, better in use and design, perhaps with levels or items that improve it, and grenades and utility with it. "dont be afraid to remove stuff and redo all of it", "you decide" | One refillable Hotfix with charges, which gets better in five versions, with Patches and Updates for it and three passives (Backport, Hot Reload, Rollback). Consumables are down to Hard Reset, Rate Limiter and the Scroll of Interrupt (`1f9daed`, PR 73) | **Built**, for playtest six |
+| **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | Levels to choose from, with a curve like theirs (`0fbd29b7`) | **Built**, for playtest six |
+| Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | They do (`e736e710`) | **Built**, for playtest six |
+| Item rarity and chest rarity "should be paired better and matter more and chest type" | Seven kinds of chest, each with its own odds and loot (`e736e710`, CHESTS) | **Built**, for playtest six |
+| Click a place on the hub's big map to teleport there. Only on the big map | A click on its icon or name takes you there (`f27509d`, HUD_AND_UI §3) | **Built**, for playtest six |
+| Players see each other: on the locator bar, and as a head on the minimap and the map | Heads on all three. A friend in another branch is a dimmed head at its gate (`f27509d`) | **Built**, for playtest six |
+| The double jump mark swelling with every jump "is annoying it should just flash or not even" | It stays calm (`1dedd6b6`) | **Built**, for playtest six |
+| "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build (ROOM_KIT §4c), and the sign posts that stood are floating text now (`1dedd6b6`) | **Built**, for playtest six |
 | "the hookshot is really fun now we should def have more harder hookshot branches for the later layers", one or two of them "as hidden options in layer 2" | Two for The Sandbox are built, Garbage Collection and Pull Request: board HOOK BRANCHES (PR 92). Ideas for later worlds are in ROOMS §2c | **Waiting** |
-| The Hookshot "targets any sable moving platform as a valid hookshot block instead of just the top of the moving platform where the target block is" | Only the anchor block on a platform can be caught now (`b904946`, PR 71) | **Waiting** |
-| **The Stargazer:** "telegraphing for what you need to do with the hookshot to beat him could be better or just better chat hints idk" | Clearer (`e94f58fa`) | **Waiting** |
-| In that fight, "just one more" hanging hook "in the middle of the room high up" | There is one (`e94f58fa`) | **Waiting** |
-| In that fight, "more enemy variety that should spawn not just tokens" | More than Tokens come now (`e94f58fa`) | **Waiting** |
-| **The Tutorial:** "we are going to have to redesign the tutorial boss a lot again since we are getting rid of tool items outside of there rooms and we are redoing the greenhouse" | His lessons work without any tool, and the Greenhouse one follows the new Greenhouse (`7f8b281d`). His three new attacks stay | **Waiting** |
+| The Hookshot "targets any sable moving platform as a valid hookshot block instead of just the top of the moving platform where the target block is" | Only the anchor block on a platform can be caught now (`b904946`, PR 71) | **Built**, for playtest six |
+| **The Stargazer:** "telegraphing for what you need to do with the hookshot to beat him could be better or just better chat hints idk" | Clearer (`e94f58fa`) | **Built**, for playtest six |
+| In that fight, "just one more" hanging hook "in the middle of the room high up" | There is one (`e94f58fa`) | **Built**, for playtest six |
+| In that fight, "more enemy variety that should spawn not just tokens" | More than Tokens come now (`e94f58fa`) | **Built**, for playtest six |
+| **The Tutorial:** "we are going to have to redesign the tutorial boss a lot again since we are getting rid of tool items outside of there rooms and we are redoing the greenhouse" | His lessons work without any tool, and the Greenhouse one follows the new Greenhouse (`7f8b281d`). His three new attacks stay | **Built**, for playtest six |
 | Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 
 ## Playtest three, 2026-12-27
@@ -90,8 +107,8 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | james said | What was done | Now |
 |---|---|---|
 | "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | The land is built, and its nine main places wait to be merged (PR 51). People, the mail tubes, the Old Town and the rest come with the big round. The game still uses the old hub | **Open:** "Rebuild the hub world bigger" |
-| The two hubs should be alike: "minor changes and griefing from grok like cracks showing but not obvious" | Both are built side by side, and the game uses them (`2f0af1c1`) | **Waiting** |
-| The early Claudes should talk, as the shopkeepers do. Newer ones gossip that 3.5 hallucinates a lot; he says crazy conspiracy stuff, or Grok stuff in the first hub | They live in Old Town and talk (`4e02ce24`) | **Waiting** |
+| The two hubs should be alike: "minor changes and griefing from grok like cracks showing but not obvious" | Both are built side by side, and the game uses them (`2f0af1c1`) | **Built**, for playtest six |
+| The early Claudes should talk, as the shopkeepers do. Newer ones gossip that 3.5 hallucinates a lot; he says crazy conspiracy stuff, or Grok stuff in the first hub | They live in Old Town and talk (`4e02ce24`) | **Built**, for playtest six |
 | The dummies in the hub take knockback. They should stay in place | They stand still (`600c8ea`) | **Built**, for playtest four |
 | You shouldn't lose hunger in the hub | You don't (`600c8ea`) | **Built**, for playtest four |
 | A bit of food in each starter kit | 4 Bread in every kit (`600c8ea`) | **Built**, for playtest four |
@@ -100,7 +117,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, for playtest four |
 | "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, for playtest four |
 | The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point (`bcb1677`). In playtest four: "if you are not holding a movement key it shouldnt leap anywhere". Now it doesn't | **Built**, for playtest five |
-| Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | Every run leaves a file, and `playtestReport` makes one page from them (`a2d25ccf`, dev/PLAYTEST_STATS) | **Waiting** |
+| Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | Every run leaves a file, and `playtestReport` makes one page from them (`a2d25ccf`, dev/PLAYTEST_STATS) | **Built**, for playtest six |
 | The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | A starburst with free rays, everywhere the squished one was | **Built**, for playtest four |
 | Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | They are our own marks; Diorama's are off. They were rounded to coarse pixels, now they stay on their spot (HUD_AND_UI §2a) | **Built**, for playtest four |
 | The hub gets the minimap and the locator bar too. Its waypoints show only in the locator bar, not big in the world, because there will be too many | Both are in the hub, old and new, with its places by name on the bar | **Built**, for playtest four |

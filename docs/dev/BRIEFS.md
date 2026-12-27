@@ -38,7 +38,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **8** | Build The Sandbox, layer 2 | Running. Land and site list are in the trunk (`c78aabe3`). The dunes wait until james has ridden the yacht, the way in from layer 1 for 0's pull request |
 | **13** | Rework the game's sound and music | Running. Sound Physics, the music system and the jukebox are built (PR 93). **james picks the songs** on the board MUSIC. Next: the full list of sound names, the passes over each lot, the director's sounds, The Sandbox's songs |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
-| **9, 10, 11, 12** | New threads | **Now:** the site list is in the trunk, every plot is tested to be flat, empty and in reach. Numbers in `Sandbox.PLOTS`, chests and secrets in `Finds`. Whoever builds on a plot takes its stand-in out of `Massing` |
+| **9, 10, 11, 12** | A thread each | Running: the site list is in the trunk, every plot is tested to be flat, empty and in reach. Numbers in `Sandbox.PLOTS`, chests and secrets in `Finds`. Whoever builds on a plot takes its stand-in out of `Massing` |
 | **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
 | **H2c** | Build Old Town in the hub | In the trunk |
 | **H7** | Add miniature worlds to the hub | In the trunk, with The Terraces |
