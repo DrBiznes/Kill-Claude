@@ -1,0 +1,189 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.stargazer",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 5,
+				"visible_bounds_height": 5.25,
+				"visible_bounds_offset": [0, 1.375, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "root",
+					"pivot": [0, 21, 0],
+					"cubes": [
+						{"origin": [-11, 10, -11], "size": [22, 22, 22], "uv": [8, 7]},
+						{"origin": [-14, 10, -6], "size": [28, 22, 12], "uv": [12, 17]},
+						{"origin": [-14, 15, -11], "size": [28, 12, 22], "uv": [2, 12]},
+						{"origin": [-11, 7, -6], "size": [22, 28, 12], "uv": [18, 14]},
+						{"origin": [-6, 7, -11], "size": [12, 28, 22], "uv": [18, 4]},
+						{"origin": [-11, 15, -14], "size": [22, 12, 28], "uv": [2, 6]},
+						{"origin": [-6, 10, -14], "size": [12, 22, 28], "uv": [12, 1]},
+						{"origin": [-16, 13, -8], "size": [32, 16, 16], "uv": [4, 16]},
+						{"origin": [-8, 5, -8], "size": [16, 32, 16], "uv": [20, 8]},
+						{"origin": [-8, 13, -14], "size": [16, 16, 30], "uv": [6, 2]},
+						{"origin": [-7, 3, -13], "size": [14, 8, 1], "pivot": [0, 8, -13], "rotation": [30, 0, 0], "uv": [96, 116]},
+						{"origin": [-4, 37, -4], "size": [8, 2, 8], "uv": [84, 0]},
+						{"origin": [-4, 17, 16], "size": [8, 8, 3], "uv": [104, 27]}
+					]
+				},
+				{
+					"name": "fin_left",
+					"parent": "body",
+					"pivot": [15, 24, 0],
+					"cubes": [
+						{"origin": [15, 22, -4], "size": [2, 12, 8], "pivot": [15, 24, 0], "rotation": [0, 0, 32], "uv": [0, 103], "mirror": true},
+						{"origin": [14, 21, -3], "size": [4, 6, 6], "uv": [74, 97], "mirror": true}
+					]
+				},
+				{
+					"name": "fin_right",
+					"parent": "body",
+					"pivot": [-15, 24, 0],
+					"cubes": [
+						{"origin": [-17, 22, -4], "size": [2, 12, 8], "pivot": [-15, 24, 0], "rotation": [0, 0, -32], "uv": [0, 103]},
+						{"origin": [-18, 21, -3], "size": [4, 6, 6], "uv": [74, 97]}
+					]
+				},
+				{
+					"name": "barrel",
+					"parent": "body",
+					"pivot": [0, 21, -14],
+					"cubes": [
+						{"origin": [-7, 28, -23], "size": [14, 3, 14], "uv": [50, 56]},
+						{"origin": [-7, 11, -23], "size": [14, 3, 14], "uv": [50, 56]},
+						{"origin": [7, 14, -23], "size": [3, 14, 14], "uv": [92, 42], "mirror": true},
+						{"origin": [-10, 14, -23], "size": [3, 14, 14], "uv": [92, 42]},
+						{"origin": [-7, 14, -18], "size": [14, 14, 1], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "eye",
+					"parent": "barrel",
+					"pivot": [0, 21, -18],
+					"cubes": [
+						{"origin": [-5, 16, -20], "size": [10, 10, 1], "uv": [84, 10]}
+					]
+				},
+				{
+					"name": "lid_top",
+					"parent": "barrel",
+					"pivot": [0, 28, -21],
+					"cubes": [
+						{"origin": [-7, 26, -22], "size": [14, 2, 1], "uv": [88, 125]}
+					]
+				},
+				{
+					"name": "lid_bottom",
+					"parent": "barrel",
+					"pivot": [0, 14, -21],
+					"cubes": [
+						{"origin": [-7, 14, -22], "size": [14, 1, 1], "uv": [66, 123]},
+						{"origin": [-4, 15, -22], "size": [8, 1, 1], "uv": [0, 15]}
+					]
+				},
+				{
+					"name": "box_1",
+					"parent": "body",
+					"pivot": [0, 21, 0],
+					"rotation": [0, 0, 3],
+					"cubes": [
+						{"origin": [-22, 30, -20], "size": [22, 7, 3], "uv": [0, 93]},
+						{"origin": [0, 30, -20], "size": [22, 7, 3], "uv": [0, 93], "mirror": true},
+						{"origin": [-22, 3, -19], "size": [12, 27, 3], "uv": [50, 73]},
+						{"origin": [10, 3, -19], "size": [12, 27, 3], "uv": [50, 73], "mirror": true},
+						{"origin": [-11, 4, -20], "size": [22, 7, 3], "uv": [0, 93]},
+						{"origin": [-22, 3, -16], "size": [3, 34, 11], "uv": [95, 70]},
+						{"origin": [19, 3, -16], "size": [3, 34, 11], "uv": [95, 70], "mirror": true},
+						{"origin": [2, 31, -23], "size": [10, 5, 3], "uv": [100, 0]}
+					]
+				},
+				{
+					"name": "box_2",
+					"parent": "body",
+					"pivot": [0, 21, 0],
+					"rotation": [0, -2, -2.5],
+					"cubes": [
+						{"origin": [-22, 3, 19], "size": [22, 34, 3], "uv": [0, 56]},
+						{"origin": [0, 3, 19], "size": [22, 34, 3], "uv": [0, 56], "mirror": true},
+						{"origin": [-22, 3, 8], "size": [3, 34, 11], "uv": [95, 70]},
+						{"origin": [19, 3, 8], "size": [3, 34, 11], "uv": [95, 70], "mirror": true},
+						{"origin": [-23, 17, 9], "size": [1, 11, 8], "pivot": [-22, 27, 13], "rotation": [-7, 0, 0], "uv": [108, 8]}
+					]
+				},
+				{
+					"name": "handle_back",
+					"parent": "box_2",
+					"pivot": [0, 21, 22],
+					"cubes": [
+						{"origin": [-7, 18, 22], "size": [14, 6, 1], "uv": [66, 116]},
+						{"origin": [-5, 20, 23], "size": [2, 2, 2], "uv": [84, 0]},
+						{"origin": [3, 20, 23], "size": [2, 2, 2], "uv": [84, 0]},
+						{"origin": [-5, 20, 25], "size": [10, 2, 2], "uv": [80, 73]}
+					]
+				},
+				{
+					"name": "box_3",
+					"parent": "body",
+					"pivot": [0, 37, 0],
+					"rotation": [-1.5, 5, -2],
+					"cubes": [
+						{"origin": [-22, 37, -22], "size": [22, 3, 22], "uv": [0, 103]},
+						{"origin": [0, 37, -22], "size": [22, 3, 22], "uv": [0, 103], "mirror": true},
+						{"origin": [-22, 37, 0], "size": [22, 3, 22], "uv": [0, 103]},
+						{"origin": [0, 37, 0], "size": [22, 3, 22], "uv": [0, 103], "mirror": true}
+					]
+				},
+				{
+					"name": "handle_top",
+					"parent": "box_3",
+					"pivot": [0, 40, 0],
+					"cubes": [
+						{"origin": [-7, 40, -3], "size": [14, 1, 6], "uv": [66, 109]},
+						{"origin": [-5, 41, -1], "size": [2, 2, 2], "uv": [84, 0]},
+						{"origin": [3, 41, -1], "size": [2, 2, 2], "uv": [84, 0]},
+						{"origin": [-5, 43, -1], "size": [10, 2, 2], "uv": [80, 73]}
+					]
+				},
+				{
+					"name": "cable_1",
+					"parent": "body",
+					"pivot": [7, 8, -6],
+					"rotation": [18, 0, -22],
+					"cubes": [
+						{"origin": [6, -2, -7], "size": [2, 11, 2], "uv": [96, 11]},
+						{"origin": [5.5, -4, -7.5], "size": [3, 2, 3], "uv": [104, 10]}
+					]
+				},
+				{
+					"name": "cable_2",
+					"parent": "body",
+					"pivot": [-7, 8, -6],
+					"rotation": [18, 0, 22],
+					"cubes": [
+						{"origin": [-8, 0, -7], "size": [2, 9, 2], "uv": [117, 14]},
+						{"origin": [-8.5, -2, -7.5], "size": [3, 2, 3], "uv": [104, 10]}
+					]
+				},
+				{
+					"name": "cable_3",
+					"parent": "body",
+					"pivot": [0, 8, 8],
+					"rotation": [-26, 0, 0],
+					"cubes": [
+						{"origin": [-1, -4, 7], "size": [2, 13, 2], "uv": [112, 38]},
+						{"origin": [-1.5, -6, 6.5], "size": [3, 2, 3], "uv": [104, 10]}
+					]
+				}
+			]
+		}
+	]
+}
