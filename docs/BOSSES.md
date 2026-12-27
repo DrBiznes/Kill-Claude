@@ -230,7 +230,8 @@ A round little toy engine that ran the shuttles in Moving Parts. It taught peopl
 in the middle of the engine shed and runs the timetable for itself.
 
 **The room:** the engine shed: radius 17, a turntable round the pole, three lifts with ledges at 8, 14 and 20 up. At 8 and at
-14 two round decks circle the pole, a double jump away from the ledge, so a sword can reach it.
+14 two round decks circle the pole, so a sword can reach it. The gap from the ledge is under four blocks: a robot on real keys
+missed every jump when it was five and a half.
 
 **Shut:** it hangs on the pole at one ledge's height, turning to face someone. An amber coupling on its back holds it there.
 
@@ -295,4 +296,77 @@ Hitbox 2.6 × 3.0. The pole passes 24 px behind the middle, so nothing but the c
 | `hurt` | 0.25 s | once | `root` only |
 | `freed` | 3.0 s | once | Looks at its own wheels, tries them, a happy bounce |
 | `happy` | 4.0 s | loop | Rocks, puffs, tips its cap |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 9. The Dockhand
+
+A toy crane that stacked the crates in Load Test, hanging from the rail over the yard. It taught people to lift with their
+knees. Now a gray counterweight makes it throw things.
+
+**The room:** the yard, 37 by 37, open floor. The press spot is in the middle, under the rail, with a floor plate on each of its four
+sides. Six crates stand by the walls.
+
+**Shut:** it hangs six blocks up, running along the rail to stay near someone.
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Drop** | 1.0 s, white ring where it will land | Lets a crate fall. The crate stays: it is yours now | Step out, then use it |
+| **Swing** | 0.9 s, white line across the yard | Sweeps low along its rail with the claw open | Jump, or stand off the line |
+| **Snatch** (round 3) | 1.2 s, the claw opens over a crate | Takes a crate back, the one nearest a plate | Hit the claw and it lets go |
+
+**Opening it:** push a crate onto a lit plate. It can't leave a crate alone: it rushes to the middle to grab it, and the press in the
+roof comes down on it. It lies there for 7 seconds. The crate is used up.
+
+| Round | Plates lit | Crates |
+|---|---|---|
+| 1 | All four, one is enough | Six |
+| 2 | Two, both needed | It only drops new ones when fewer than three are left |
+| 3 | One at a time, moving on every 12 seconds | The same, and it takes them back |
+
+There is always a crate to be had, so the fight can't get stuck. **Free:** it sets the last crate down very gently.
+
+## 10. Model brief: the Dockhand
+
+GeckoLib Animated Model, object id `dockhand`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a toy crane cab hanging from a trolley: a round-cornered cream cab with a big windscreen face (two dot eyes, a smile
+  on the bumper under it), terracotta roof and a birch hard hat. Under it a thick brass arm ending in a three-fingered claw, like a
+  mitten. The trolley has two brass wheels that sit on the rail.
+- *The renovation:* a gray counterweight block strapped to its back, a gray shutter over the windscreen, and gray steel talons over the
+  claw's fingers. Cold lamp on the shutter, work order on the counterweight.
+- No real crane brand.
+
+Hitbox 3.0 × 3.2. The top of the trolley wheels is 52 px up. The rail and any cable above that are the room's.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `trolley` | `root` | 0,50,0 | trolley and wheels. Stays level |
+| `body` | `trolley` | 0,46,0 | the cab, swings from the trolley |
+| `arm` | `body` | 0,22,0 | the arm |
+| `claw_1`, `claw_2`, `claw_3` | `arm` | at each knuckle | the fingers |
+| `box_1` | `arm` | 0,8,0 | the talons, open with the fingers. Gone after round 1 |
+| `box_2` | `body` | 0,36,−14 | the shutter with the lamp. Gone after round 2 |
+| `box_3` | `body` | 0,34,14 | the counterweight. Gone at the end |
+
+If the talons must follow each finger, use `box_1a` to `box_1c` under the claws and say so in the notes.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Sways, fingers flex |
+| `move` | 1.0 s | loop | Rolls, cab trailing behind |
+| `spawn` | 2.0 s | once | Rolls in and brakes, cab swings, claw snaps |
+| `telegraph_drop` | 1.0 s | hold | Arm drawn up, claw shut round a load |
+| `attack_drop` | 0.5 s | once | Claw springs open, cab bounces up |
+| `telegraph_swing` | 0.9 s | hold | Cab swung far back, claw open |
+| `attack_swing` | 1.0 s | once | Sweeps down and through, back up at the end |
+| `telegraph_snatch` | 1.2 s | hold | Arm lowers, claw opens wide |
+| `attack_snatch` | 0.5 s | once | Snaps shut and up |
+| `strain` | 1.0 s | loop | Reaching down with the whole body for something, eager |
+| `stunned` | 2.0 s | loop | Flat on the floor under the press, off its rail, fingers twitching |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Rises, tries its fingers one by one, claps them |
+| `happy` | 4.0 s | loop | Sways and waves with the claw |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
