@@ -23,9 +23,11 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -60,8 +62,8 @@ public final class HubSelfTest {
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == KcIds.HUB_BEFORE, "a new save starts in " + mc.player.level().dimension().location());
-            people(7);
         });
+        people(KcIds.HUB_BEFORE, 7);
         tour("hub_before");
         server("back to the start", player -> check(Home.toHub(player), "could not go back to the arrival"));
         StartingSet pick = StartingSet.values()[2];
@@ -95,7 +97,7 @@ public final class HubSelfTest {
         step("win it", () -> inWorld() && RunManager.current() != null, 60,
                 () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB, 45, () -> shot("welcome"));
-        step("everyone is home", HubSelfTest::inWorld, 160, () -> people(11));
+        people(KcIds.HUB, 11);
         tour("hub");
     }
 
@@ -149,15 +151,17 @@ public final class HubSelfTest {
         step(name, () -> inWorld() && Minecraft.getInstance().levelRenderer.hasRenderedAllSections(), 50, () -> shot(name));
     }
 
-    /** How many different people the client can see in the world, wherever it stands. The server knows all of them. */
-    private static void people(int expected) {
+    /** Everybody who should live here turns up. They come once the ground around them is awake, which takes a slow machine a while. */
+    private static void people(ResourceKey<Level> dimension, int expected) {
         Minecraft mc = Minecraft.getInstance();
-        var dimension = mc.player.level().dimension();
-        mc.getSingleplayerServer().execute(() -> {
-            int n = 0;
-            for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity instanceof ClaudeEntity) n++;
-            check(n == expected, n + " people in " + dimension.location() + " instead of " + expected);
-        });
+        step(expected + " people in " + dimension.location(), () -> {
+            if (!inWorld() || mc.player.level().dimension() != dimension) return false;
+            int[] n = {0};
+            mc.getSingleplayerServer().submit(() -> {
+                for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity instanceof ClaudeEntity) n[0]++;
+            }).join();
+            return n[0] == expected;
+        }, 20, () -> {});
     }
 
     private static void talk(String role) {

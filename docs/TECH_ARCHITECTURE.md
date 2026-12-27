@@ -70,7 +70,7 @@
 - `killclaude:lobby` — the invite lobby.
 - `killclaude:run` — void world the levels are stamped into, a slice per tick, before the party arrives (ROOM_KIT §1). One active run per server.
 - `killclaude:playground` and `killclaude:arena` — for testing.
-- The hub gets its own with the hub work. Until then the playground stands in for it.
+- `killclaude:hub_before` and `killclaude:hub` — the hub before and after the first win ([HUB.md](HUB.md)).
 
 Adventure mode everywhere, no mob spawns of vanilla's own.
 
@@ -81,8 +81,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
 - **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
   it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
-  A door with no arrival falls back to the hub, and the hub to the playground, which stands in for it
-  until the hub worlds are built. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
+  A door with no arrival falls back to the hub, and the hub to the playground. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
   which is only written to a brand-new world. In any other world a release build turns players away a
   second after login with a message. A dev build only logs a warning.
