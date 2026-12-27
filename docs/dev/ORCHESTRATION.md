@@ -232,7 +232,7 @@ Each of these cost a day or a playtest. They hold for every world and every agen
 
 - **A boss gets room,** never a small platform. **What opens him is met earlier in the branch,** in safety. If the wool isn't where he fell, Claude gives a hint after a while.
 - **A thing you use looks like the thing.** A valve is a model with a wheel, not a light. It shows whether it is open and what it does.
-- **Text floats.** Signs only where the sign itself is the thing (ROOM_KIT §4c).
+- **Little text, and the right kind** (ROOM_KIT §4c): vanilla signs where a real place has one, chat bubbles for requests to Claude, floating text only where the game must explain something.
 - **A fight leaves nothing behind,** water and waterlogged blocks included.
 - **Walkers don't belong in a room with a big moving floor.** Use flyers. Look under every lift and platform for holes into the void.
 - **Movement comes from items** (COMBAT §2.5). Main paths and branches need only basic movement, unless a branch lends a move at its door. Nothing can be skipped with one, because anybody may have any of them. **Tools stay in their branch** (COMBAT §2.7), so nothing outside may count on one, final bosses included.

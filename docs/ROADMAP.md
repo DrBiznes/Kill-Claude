@@ -23,6 +23,13 @@ something, updates it in the same pull request.
 | Small fixes from playtests, now the class screen and the maps | The hub's remaining buildings and people, the ranch and the other four pets |
 | The hand-over to Gemini for Cold Storage and The Cache | The rest of the sound work, splitting the robot that plays runs |
 
+**First in line when there is usage again** (james, playtest six):
+
+1. **The chests once more:** closer to Minecraft's own style but still cool, an unlock animation like Risk of Rain 2's or Zelda's, their lighting fixed, another look for the health chest.
+2. **Less floating text:** vanilla signs for shops and the like, and the worker notes as requests to Claude in chat bubbles (ROOM_KIT §4c).
+
+**The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
+
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
 **The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. The nine places a game needs stand; the rest are marked, empty plots. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is still in the playground (HUB §8).
