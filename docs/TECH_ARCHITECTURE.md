@@ -20,11 +20,11 @@
   - Every call goes through `physics/SableBridge`.
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
-- **Diorama** (client only) draws the minimap ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
+- **Diorama** (client only) draws the minimap and the big map ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - **Sound Physics Remastered** (planned, client only): installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys are the allowed exception (COMBAT §2).
+- Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys and Diorama's map key are the allowed exceptions (COMBAT §2).
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)

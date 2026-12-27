@@ -1,4 +1,4 @@
-# Diorama (minimap)
+# Diorama (minimap and big map)
 
 **Adopted 2026-12-27** as a client dependency, for the minimap ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3). The user's pick.
 
@@ -9,7 +9,7 @@
 
 ## How we use it
 
-It has an addon API, but not for what we need most (choosing the cave view, nothing saved, no keys). So we set its settings at startup and mix
+It has an addon API, but not for what we need most (choosing the cave view, nothing saved, none of its keys but one). So we set its settings at startup and mix
 into five places (`mixin/client/map`):
 
 | Where | What for |
@@ -17,8 +17,10 @@ into five places (`mixin/client/map`):
 | `MapSession.updateUnderground` | The level says whether the map looks inside |
 | `WorldKey.current` | No world name, so nothing is written to disk and every run starts blank |
 | `ServerRules.mapOff` | No map and no work outside our dimensions |
-| `DioramaClient.<clinit>` | Its keys never reach the Controls screen |
+| `DioramaClient.<clinit>` | Of its keys only "open map" reaches the Controls screen, and `Minimap` answers it with our own screen |
 | `MinimapHud.effectIconsStarting` | We move the effect icons ourselves |
+
+The big map is a screen of ours that draws with its `MapViewport`, cut to the level.
 
 Those are internals, so **the version is pinned**. On a bump: look at the map in The Terraces and in a branch, and at the Controls screen.
 
