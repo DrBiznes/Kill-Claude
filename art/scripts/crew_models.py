@@ -83,7 +83,8 @@ def cursor():
         for y in range(1,im.size[1]-1): im.putpixel((im.size[0]//2,y),OR)
     B=[Bone('root',None,(0,0,0)),
      Bone('body','root',(0,15,0),[
-       Cube((-1,18,-1),(2,6,2),'slate'),Cube((-1,6,-1),(2,6,2),'slate'),
+       # The stems stop at the end pieces: overlapping them would make the sides flicker.
+       Cube((-1,18,-1),(2,5,2),'slate'),Cube((-1,7,-1),(2,5,2),'slate'),
        Cube((-4,24,-1),(3,2,2),'ivory'),Cube((1,24,-1),(3,2,2),'ivory'),Cube((-1,23,-1.5),(2,2,3),'ivory'),
        Cube((-4,4,-1),(3,2,2),'ivory'),Cube((1,4,-1),(3,2,2),'ivory'),Cube((-1,5,-1.5),(2,2,3),'ivory')]),
      Bone('core','body',(0,15,0),[Cube((-3,12,-3),(6,6,5),'ivory',{'north':rim})]),
