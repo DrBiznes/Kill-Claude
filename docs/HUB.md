@@ -24,6 +24,7 @@ You arrive in the south and look north at the tree, with the gate behind it.
 | Where | What |
 |---|---|
 | The way in | Claude's early builds, oldest first, the same in both versions: dirt house, cobblestone castle, oak house, and something under a sheet |
+| The arrival | **The meeting place.** A copper strip under the pergola where a party waits, and a wooden landing stage behind it, out over the clouds |
 | Middle | The big cherry and its square |
 | North, up the stairs | The gate, Claude, and the wall of requests |
 | East | The class hall: a bay and a teacher for each class |
@@ -43,6 +44,8 @@ whose halves miss each other, a bridge over a lawn, a cottage built into a cotta
   The run starts when everybody in the hub stands in the gate. While a run is going he says so and opens nothing.
 - **Talk.** The people after the win have three to five lines each. The two before it have one, and repeat it. Now and then they freeze.
 - **Fall off.** The clouds bring you back. Nothing can hurt you for good.
+- **Meet your friends.** The party invite happens at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). `HubPlan.MEET` is the middle of the row,
+  `MEET_CAMERA` and `MEET_LOOK` are the picture. Keep what lies between them clear. The invite itself is in [LOBBY.md](LOBBY.md).
 - Furniture can't be used, only doors.
 
 Still to come: the logbook, challenge board, temperature dial, memorial wall and hub monument (GAME_DESIGN §2.2), and the Keepers moving in (STORY §6).
