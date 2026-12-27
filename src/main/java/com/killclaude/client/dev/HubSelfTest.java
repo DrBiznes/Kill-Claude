@@ -61,6 +61,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * first hub, walks to the class hall and picks a class, walks to Claude, asks, goes through the gate and into a run, leaves it,
  * comes back to it, throws it away, wins the next (the exam is handed to it), and comes home to the second hub, where it photographs everybody.
  * {@code -Pland=before} or {@code after} instead photographs the places of one version and tries the training ground.
+ * {@code -Pland=won} opens a save that has a win already, also one from an older build.
  * Pictures go to {@code build/selftest/hub/screenshots}; look for {@code [hubTest] PASS}. Delete {@code build/selftest/hub/saves} first ({@code scripts/cloud-client.sh} does).
  */
 public final class HubSelfTest {
@@ -69,7 +70,7 @@ public final class HubSelfTest {
     private static final int TIMEOUT = 20 * 240;
     private static final double EYE = 1.62;
     /** Who is counted. Others come and go with the places they belong to. */
-    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "fisher", "stargazer", "blade", "revolver", "wand", "chakram");
+    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "stargazer", "blade", "revolver", "wand", "chakram");
 
     private record Step(String name, BooleanSupplier until, int settle, Runnable then) {}
 
@@ -93,6 +94,7 @@ public final class HubSelfTest {
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
         else if (land.equals("unlocks")) unlocks();
+        else if (land.equals("won")) won();
         else land(land.equals("after"));
     }
 
@@ -180,8 +182,46 @@ public final class HubSelfTest {
                 () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
         overTheMiddle(at);
-        people(at.dimension(true), 10);
+        people(at.dimension(true), 9);
         portraits(at);
+    }
+
+    /**
+     * A save that already has a win ({@code -Pland=won}), also one from an older build: it opens in the second hub, everybody is
+     * there, and on foot the class hall and the gate lead into a run. Put the save in {@code build/selftest/hub/saves} first.
+     */
+    private static void won() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.GAME;
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
+            Setup.get().asked = Setup.get().on = false;
+            press("killclaude.menu.play");
+        });
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        step("the second hub", HubSelfTest::inWorld, 200, () -> {
+            check(mc.player.level().dimension() == at.dimension(true), "a save with a win opens in " + mc.player.level().dimension().location());
+            check(mc.player.position().distanceTo(at.world(at.row())) < 6, "it opens at " + mc.player.position());
+            shot("won_arrive");
+        });
+        server("the win counts", player -> check(Home.claudeSaved(player.server), "the save has forgotten its win"));
+        overTheMiddle(at);
+        people(at.dimension(true), 9);
+        server("back to the landing", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            check(Home.toHub(player), "could not go back to the arrival");
+        });
+        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 40, () -> {});
+        StartingSet pick = StartingSet.values()[2];
+        toClassHall(at);
+        talk(pick.id());
+        server("the class is mine", player -> check(Loadouts.get(player) == pick, "the teacher did not give me " + pick.id()));
+        along(at, 42.5, 17.5, 38, 14.5, 30, 14.5, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        noThanks();
+        for (int i = 0; i < 3; i++) talk("host");
+        step("the gate is open", HubSelfTest::inWorld, 40, () -> shot("won_gate"));
+        throughGate(at);
+        step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
     }
 
     /** From where everybody's ground is awake. People only turn up where a player is near. */

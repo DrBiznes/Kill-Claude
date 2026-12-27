@@ -1,0 +1,102 @@
+package com.killclaude.subagent.client;
+
+import com.killclaude.KcIds;
+import com.killclaude.subagent.SubagentEntity;
+import com.killclaude.subagent.SubagentSkin;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+
+/** One model for every kind, with only the gear of its own kind showing, painted in its skin. */
+final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
+    private static final Map<SubagentSkin, ResourceLocation> SKINS = new EnumMap<>(SubagentSkin.class);
+    private static final String GEAR = "gear_", HURT = "hurt";
+    private static final float ON_SHOULDER = 0.62f;
+
+    static {
+        for (SubagentSkin skin : SubagentSkin.values()) SKINS.put(skin, KcIds.id("textures/entity/subagent/" + skin.id() + ".png"));
+    }
+
+    private final ItemRenderer items;
+
+    SubagentRenderer(EntityRendererProvider.Context context) {
+        super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent")));
+        this.items = context.getItemRenderer();
+        this.shadowRadius = 0.3f;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(SubagentEntity pet) {
+        return SKINS.get(pet.skin());
+    }
+
+    private static @Nullable Player carrier(SubagentEntity pet) {
+        return pet.mode() == SubagentEntity.Mode.RIDE ? pet.owner() : null;
+    }
+
+    /** Not right in front of the eyes of whoever carries it. */
+    @Override
+    public boolean shouldRender(SubagentEntity pet, Frustum frustum, double x, double y, double z) {
+        Minecraft game = Minecraft.getInstance();
+        Player carrier = carrier(pet);
+        if (carrier != null && carrier == game.getCameraEntity() && game.options.getCameraType().isFirstPerson()) return false;
+        return super.shouldRender(pet, frustum, x, y, z);
+    }
+
+    /** Sits on the shoulder as it is drawn in this frame, not where it was at the last tick. */
+    @Override
+    public Vec3 getRenderOffset(SubagentEntity pet, float partialTick) {
+        Player carrier = carrier(pet);
+        return carrier == null ? super.getRenderOffset(pet, partialTick) : SubagentEntity.shoulder(carrier, partialTick).subtract(pet.getPosition(partialTick));
+    }
+
+    @Override
+    public void preRender(PoseStack pose, SubagentEntity pet, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
+            boolean isReRender, float partialTick, int light, int overlay, int colour) {
+        super.preRender(pose, pet, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+        // The model is shared, so every bone is set for every pet.
+        String own = GEAR + pet.kind().id();
+        model.getBone("body").ifPresent(body -> dress(body, own, pet.mode() == SubagentEntity.Mode.DOWN));
+    }
+
+    private static void dress(GeoBone bone, String own, boolean down) {
+        String name = bone.getName();
+        if (name.startsWith(GEAR)) bone.setHidden(!name.equals(own) && !name.startsWith(own + "_"));
+        if (name.equals(HURT)) bone.setHidden(!down);
+        for (GeoBone child : bone.getChildBones()) dress(child, own, down);
+    }
+
+    @Override
+    public void render(SubagentEntity pet, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        if (carrier(pet) != null) pose.scale(ON_SHOULDER, ON_SHOULDER, ON_SHOULDER);
+        super.render(pet, yaw, partialTick, pose, buffers, light);
+        ItemStack held = pet.held();
+        if (!held.isEmpty()) {
+            float age = pet.tickCount + partialTick;
+            pose.translate(0, 1.35 + Math.sin(age * 0.08) * 0.04, 0);
+            pose.mulPose(Axis.YP.rotationDegrees(age * 2));
+            pose.scale(0.5f, 0.5f, 0.5f);
+            items.renderStatic(held, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, pet.level(), pet.getId());
+        }
+        pose.popPose();
+    }
+}

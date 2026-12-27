@@ -87,25 +87,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 ## 4. The subagents
 
-**Decided** (james, 2026-12-27): the pets are subagents. They are earned, kept between runs, and they help. The rest of this section is **Proposed,** and H5 brings it to james as a page of its own before code.
-
-- **What.** Little clay creatures, knee high, in Claude's color. Very eager. Each has one job, says so at once, and reports back at too much length.
-- **Finding one.** Now and then one is lost in a run, sitting in a corner with a task nobody remembers giving it. Get it to the end of that layer, and it is waiting at the ranch when you are back. Losing the run afterwards doesn't lose it.
-- **One comes along** with each player:
-
-  | Kind | In a run |
-  |---|---|
-  | Fetch | Brings you drops from a few blocks further away |
-  | Scout | Sits up and looks when a secret is close |
-  | Distract | Waves at one enemy now and then, which looks at it for a moment |
-  | Carry | Holds one spare thing for you |
-
-- **The others run errands** while you are away. You say where to, and they come back with clothes, something for the ranch, or news from a world you will visit.
-- **Dressing them up** is half the fun: hats and scarves, found and brought home.
-- **They help a little and are never raw power.** No damage, no health, nothing a run is balanced on. They can't die. They sit down and wait for you.
-- **At the ranch** (**Decided**, james, 2026-12-27: it stays on the main island) those at home run around in the clothes you gave them. You watch them play, dress them and pick who comes next. There are things for them that roll and tip (GAME_DESIGN §1b).
-
-Open, for H5: how rare they are, whether a kind can grow, what is saved (with dev/SAVING).
+**Decided** (james, 2026-12-27): the pets of the ranch. They are found in runs, kept, and one comes along with each player. Everything about them is in [SUBAGENTS.md](SUBAGENTS.md); what they need from the ranch is its §6.
 
 ## 4a. The miniature worlds, and the jukebox
 
@@ -191,7 +173,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 **In code:** `rooms/content/hub/HubOldTown`, `HubShed` for Sonnet 3.7, `HubRedBridge`, and `HubOddments` for stall, mine and jetty. All signs are in `hub_old_town.json`. A game test holds the seven houses to being block for block the same in both versions.
 **Labels for the people,** the plot's id for each of the seven: `opus_35` is closed in under the sheet, so `opus_35_voice` marks the ground in front of it. Then `claudius`, `bridge`, `lost`, `jetty`, and `archivist` where the lane begins.
-**Trying it:** playground, board OLD TOWN.
+**Trying it:** playground, board OLD TOWN. The robot that presses its buttons: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=old_town_board scripts/cloud-client.sh`.
 
 **Gossip,** at the campfire and elsewhere. Every line fits on a sign, about 60 characters:
 

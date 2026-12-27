@@ -26,6 +26,7 @@ base package `com.killclaude`.
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
+| The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
@@ -76,6 +77,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
+| `subagent` | The pets that follow a player: who has which, their body, one job for each kind |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |

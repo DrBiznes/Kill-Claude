@@ -58,10 +58,8 @@ public final class Modifiers {
         return ALL.values().stream().filter(m -> m.fromLayer() <= layer).toList();
     }
 
-    /** What an enemy costs with a modifier on it. */
-    public static int cost(int plain) {
-        return plain * 2 + 3;
-    }
+    /** What a modifier costs on top of the enemy: about as many Tokens stay away. */
+    public static final int COST = 3;
 
     /** Puts a modifier on an enemy that isn't in the world yet. */
     public static void put(KcEnemyEntity enemy, Modifier modifier) {

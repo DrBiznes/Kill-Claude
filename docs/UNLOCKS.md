@@ -10,7 +10,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 
 - **Always the host's items,** for everybody in the run, whoever has more. It is settled when the run begins and saved with it. A guest reads in the chat whose items these are and how many.
 - **Everybody earns for themselves,** also in a friend's run. A guest who does what an item asks for keeps it at home.
-- **An item without a condition is there from the start.** On 2026-12-27 that was 26 of 36. A game test keeps it at three in five or more, and keeps at least one item from the start in every tier of weapons, passives and accessories, so nobody rolls a Legendary and gets something worse.
+- **An item without a condition is there from the start.** On 2026-12-27 that was 30 of 40. A game test keeps it at three in five or more, and keeps at least one item from the start in every tier of weapons, passives and accessories, so nobody rolls a Legendary and gets something worse.
 - **Unlocking never changes the odds of a tier** ([TIERS.md](TIERS.md) §9). It makes a tier more varied.
 - **An item once earned stays earned,** also if its condition changes later.
 - **Losing counts.** At least one condition comes to you by playing at all, and one by going down.
