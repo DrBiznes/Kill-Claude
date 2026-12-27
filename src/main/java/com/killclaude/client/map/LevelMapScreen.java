@@ -122,7 +122,7 @@ final class LevelMapScreen extends Screen {
     private void marks(GuiGraphics g, ScreenRectangle map, int mouseX, int mouseY, float partialTick) {
         // The most important last: it is drawn on top, and keeps its name when two are too close for both.
         List<Mark> marks = new ArrayList<>();
-        for (MapViewPayload.Place place : Minimap.places()) {
+        for (MapViewPayload.Place place : Minimap.places().reversed()) {
             marks.add(mark(place.pos(), place.name(), Ui.PLATE, () -> Ui.place(g, new ItemStack(place.icon()), Ui.PLATE)));
         }
         List<Mark> friends = new ArrayList<>();
