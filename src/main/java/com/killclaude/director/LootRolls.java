@@ -177,10 +177,7 @@ public final class LootRolls {
             }
             case MEDICAL_CHEST -> {
                 draw(out, used, player, source, t, random, Kind.HEALING);
-                int before = out.size();
-                // And a stack of what lies about for free.
-                draw(out, used, player, Source.CHEST, t, random, Kind.HEALING);
-                if (out.size() > before) out.get(before).setCount(out.get(before).getCount() * LootTuning.MEDICAL_STACK);
+                draw(out, used, player, source, t, random, Kind.CONSUMABLE);
                 if (random.nextInt(100) < LootTuning.MEDICAL_HEART) draw(out, used, player, source, t, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
