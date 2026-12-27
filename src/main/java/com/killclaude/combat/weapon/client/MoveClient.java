@@ -2,6 +2,7 @@ package com.killclaude.combat.weapon.client;
 
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.Momentum;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.Move.Tuning;
 import com.killclaude.combat.weapon.KitFx;
@@ -10,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -41,6 +43,9 @@ final class MoveClient {
     private static Direction lastKickWall;
     private static int ticks;
     private static int leapReadyTick;
+    private static double slamFromY;
+    private static double slamHeight;
+    private static int slamLandedTick = Integer.MIN_VALUE / 2;
 
     static void reset() {
         jumpWasDown = false;
@@ -51,6 +56,7 @@ final class MoveClient {
         kickSlowTicks = 0;
         lastKickWall = null;
         leapReadyTick = 0;
+        slamLandedTick = Integer.MIN_VALUE / 2;
         clearHud();
     }
 
@@ -94,6 +100,10 @@ final class MoveClient {
                 || player.isPassenger() || player.isInWater() || player.isInLava() || player.onClimbable();
         boolean onGround = player.onGround();
 
+        if (slamming && onGround) {
+            slamHeight = Math.max(0, slamFromY - player.getY());
+            slamLandedTick = ticks;
+        }
         if (onGround || blocked) {
             slamming = false;
             kickSlowTicks = 0;
@@ -135,8 +145,16 @@ final class MoveClient {
         return false;
     }
 
+    /** The speed a jump now leaves with because a Slam has just landed, or 0. */
+    static double slamDash(Vec3 leaving, Vec3 wish) {
+        double speed = Momentum.slamDash(slamHeight, ticks - slamLandedTick, leaving, wish);
+        if (speed > 0) slamLandedTick = Integer.MIN_VALUE / 2;
+        return speed;
+    }
+
     private static void slam(LocalPlayer player) {
         slamming = true;
+        slamFromY = player.getY();
         kickSlowTicks = 0;
         player.setDeltaMovement(0, -Tuning.SLAM_SPEED, 0);
         player.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.5f, 0.6f);
@@ -147,7 +165,12 @@ final class MoveClient {
         lastKickWall = wall;
         kickSlowTicks = Tuning.WALL_KICK_SLOW_TICKS;
         Direction away = wall.getOpposite();
-        player.setDeltaMovement(away.getStepX() * Tuning.WALL_KICK_PUSH, Tuning.WALL_KICK_UP, away.getStepZ() * Tuning.WALL_KICK_PUSH);
+        // Off the wall at a fixed speed; what you had along it comes with you.
+        Vec3 m = player.getDeltaMovement();
+        double along = Mth.clamp(away.getStepX() != 0 ? m.z : m.x, -Tuning.WALL_KICK_ALONG, Tuning.WALL_KICK_ALONG);
+        player.setDeltaMovement(away.getStepX() != 0 ? away.getStepX() * Tuning.WALL_KICK_PUSH : along, Tuning.WALL_KICK_UP,
+                away.getStepZ() != 0 ? away.getStepZ() * Tuning.WALL_KICK_PUSH : along);
+        AirJumpClient.refill();
         player.hasImpulse = true;
         player.resetFallDistance();
         player.playSound(SoundEvents.STONE_STEP, 0.8f, 1.4f);
@@ -164,6 +187,7 @@ final class MoveClient {
         Vec3 dir = look.lengthSqr() < 1.0e-4 ? Vec3.ZERO : look.normalize();
         player.setDeltaMovement(dir.x * Tuning.LEAP_SPEED, Tuning.LEAP_UP, dir.z * Tuning.LEAP_SPEED);
         player.hasImpulse = true;
+        AirJumpClient.leap();
         player.playSound(SoundEvents.ENDER_DRAGON_FLAP, 0.4f, 1.2f);
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4.0;

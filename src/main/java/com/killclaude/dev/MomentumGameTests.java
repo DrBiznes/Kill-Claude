@@ -2,6 +2,7 @@ package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Momentum;
+import com.killclaude.combat.Move;
 import com.killclaude.items.tool.HookMotion;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,30 +24,35 @@ public final class MomentumGameTests {
 
     @GameTest(template = "empty")
     public static void doubleJumpTurnsAndAddsSpeed(GameTestHelper helper) {
-        near(helper, "from a stand", Momentum.airJump(Vec3.ZERO, SOUTH).z, Momentum.PUSH);
-        near(helper, "no keys, no push", Momentum.airJump(SOUTH.scale(0.3), Vec3.ZERO).z, 0.3);
-        Vec3 turned = Momentum.airJump(SOUTH.scale(0.3), EAST);
+        near(helper, "from a stand", Momentum.airJump(Vec3.ZERO, SOUTH, 0).z, Momentum.PUSH);
+        near(helper, "no keys, no push", Momentum.airJump(SOUTH.scale(0.3), Vec3.ZERO, 0).z, 0.3);
+        Vec3 turned = Momentum.airJump(SOUTH.scale(0.3), EAST, 0);
         near(helper, "a right-angle turn keeps the speed", turned.x, 0.3 + Momentum.PUSH);
         near(helper, "and none of the old way", turned.z, 0);
-        near(helper, "straight back loses some", Momentum.airJump(SOUTH.scale(0.6), SOUTH.scale(-1)).z, -(0.6 * Momentum.REVERSE_KEEP + Momentum.PUSH));
-        near(helper, "stops at the cap", Momentum.airJump(SOUTH.scale(0.6), SOUTH).z, Momentum.CAP);
-        near(helper, "off a rope it is kept, not raised", Momentum.airJump(SOUTH.scale(HookMotion.RELEASE_MAX_SIDE), SOUTH).z, HookMotion.RELEASE_MAX_SIDE);
+        near(helper, "straight back loses some", Momentum.airJump(SOUTH.scale(0.6), SOUTH.scale(-1), 0).z, -(0.6 * Momentum.REVERSE_KEEP + Momentum.PUSH));
+        near(helper, "stops at the cap", Momentum.airJump(SOUTH.scale(0.45), SOUTH, 0).z, Momentum.CAP);
+        near(helper, "off a rope it is kept, not raised", Momentum.airJump(SOUTH.scale(HookMotion.RELEASE_MAX_SIDE), SOUTH, 0).z, HookMotion.RELEASE_MAX_SIDE);
         helper.succeed();
     }
 
     @GameTest(template = "empty")
     public static void speedCarriesAndHops(GameTestHelper helper) {
         Vec3 v = SOUTH.scale(0.5);
-        Vec3 bent = Momentum.carry(v, EAST);
+        Vec3 bent = Momentum.carry(v, EAST, Momentum.CAP, Momentum.GLIDE);
         near(helper, "steering costs no speed", bent.length(), 0.5);
         helper.assertTrue(bent.x > 0 && bent.z > 0, "steers toward the keys: " + bent);
-        near(helper, "holding back brakes", Momentum.carry(v, SOUTH.scale(-1)).z, 0.5 * HookMotion.BRAKE);
-        for (int i = 0; i < 200; i++) v = Momentum.carry(v, SOUTH);
+        near(helper, "holding back brakes", Momentum.carry(v, SOUTH.scale(-1), Momentum.CAP, Momentum.GLIDE).z, 0.5 * HookMotion.BRAKE);
+        for (int i = 0; i < 200; i++) v = Momentum.carry(v, SOUTH, Momentum.CAP, Momentum.GLIDE);
         helper.assertTrue(v.length() <= Momentum.CAP, "carrying never passes the cap: " + v.length());
-        near(helper, "a hop in time keeps the landing speed", Momentum.hop(0.6, 1, SOUTH, SOUTH), 0.6);
-        near(helper, "up to a limit", Momentum.hop(1.3, 1, SOUTH, SOUTH), Momentum.HOP_KEEP);
-        near(helper, "too late", Momentum.hop(0.6, Momentum.HOP_WINDOW + 1, SOUTH, SOUTH), 0);
-        near(helper, "a plain sprint jump is as it was", Momentum.hop(0.28, 1, SOUTH, SOUTH), 0);
+        near(helper, "a hop in time keeps the landing speed", Momentum.hop(0.6, 1, SOUTH, SOUTH, 1), 0.6);
+        near(helper, "up to a limit", Momentum.hop(1.3, 1, SOUTH, SOUTH, 1), Momentum.HOP_KEEP);
+        near(helper, "too late", Momentum.hop(0.6, Momentum.HOP_WINDOW + 1, SOUTH, SOUTH, 1), 0);
+        near(helper, "without a Tail Call a landing is a landing", Momentum.hop(0.6, 1, SOUTH, SOUTH, 0), 0);
+        near(helper, "a Tail Call pushes harder", Momentum.airJump(SOUTH.scale(0.3), SOUTH, 1).z, 0.3 + Momentum.TAIL_PUSH);
+        for (int n = 1; n < 64; n++) helper.assertTrue(Momentum.cap(n + 1) >= Momentum.cap(n) && Momentum.cap(n) <= Momentum.TAIL_CAP_LIMIT, "each copy adds, up to a limit");
+        near(helper, "a high Slam turns into speed", Momentum.slamDash(30, 1, SOUTH, SOUTH), Move.Tuning.SLAM_DASH_MAX);
+        near(helper, "but not for long", Momentum.slamDash(30, Move.Tuning.SLAM_DASH_WINDOW + 1, SOUTH, SOUTH), 0);
+        near(helper, "a plain sprint jump is as it was", Momentum.hop(0.28, 1, SOUTH, SOUTH, 1), 0);
         helper.succeed();
     }
 }

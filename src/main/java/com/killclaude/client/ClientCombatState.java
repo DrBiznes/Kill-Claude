@@ -26,6 +26,8 @@ public final class ClientCombatState {
     public static boolean jumpTaken;
     /** On a Hookshot rope or gliding off one: the Hookshot decides the speed, the double jump's momentum stays out. */
     public static boolean roped;
+    /** Tail Calls carried ({@code combat/Momentum}). */
+    public static int tailCalls;
     /** Owned movement upgrades, {@code Move.bit()} mask. */
     public static int moveMask;
     /** True on the ticks where pressing the move's input would perform it. */
@@ -37,7 +39,8 @@ public final class ClientCombatState {
     /** Leap cooldown, 0 = ready, 1 = just used. */
     public static float leapCooldown;
 
-    public static void setMoves(int mask, int airJumps) {
+    public static void setMoves(int mask, int airJumps, int tails) {
+        tailCalls = tails;
         moveMask = mask;
         airJumpsMax = Math.max(0, airJumps);
     }
@@ -79,6 +82,7 @@ public final class ClientCombatState {
         slamReady = false;
         leapReady = false;
         roped = false;
+        tailCalls = 0;
         heightAboveFloor = 0;
         leapCooldown = 0;
     }

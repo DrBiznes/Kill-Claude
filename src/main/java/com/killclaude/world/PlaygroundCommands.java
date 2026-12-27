@@ -1,5 +1,9 @@
 package com.killclaude.world;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import com.killclaude.items.Passive;
+import com.killclaude.items.ItemModule;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
@@ -28,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code /killclaude playground}: what the playground's command blocks run for things that are not
  * already an arena command. Nobody is meant to type these; they are the wiring behind the buttons.
  */
-final class PlaygroundCommands {
+public final class PlaygroundCommands {
     private PlaygroundCommands() {}
 
     static LiteralArgumentBuilder<CommandSourceStack> branch() {
@@ -68,7 +72,26 @@ final class PlaygroundCommands {
                 .then(Commands.literal("all").executes(ctx -> allMoves(ctx, true)))
                 .then(Commands.literal("none").executes(ctx -> allMoves(ctx, false)))
                 .then(Commands.literal("air_jump").executes(PlaygroundCommands::cycleAirJumps))
+                .then(Commands.literal("tail_call").executes(PlaygroundCommands::cycleTailCalls))
                 .then(Commands.literal("course").executes(PlaygroundCommands::jumpCourse));
+    }
+
+    /** Tail Calls carried: none, one, three, then none again. */
+    private static int cycleTailCalls(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = playgroundPlayer(ctx.getSource());
+        if (player == null) return 0;
+        int had = player.getInventory().countItem(ItemModule.item(Passive.TAIL_CALL)), now = had == 0 ? 1 : had < 3 ? 3 : 0;
+        setTailCalls(player, now);
+        ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.tail_calls", now), true);
+        return 1;
+    }
+
+    /** Public for the self-test. */
+    public static void setTailCalls(ServerPlayer player, int count) {
+        Item item = ItemModule.item(Passive.TAIL_CALL);
+        player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), -1, player.inventoryMenu.getCraftSlots());
+        if (count > 0) player.getInventory().add(new ItemStack(item, count));
+        player.inventoryMenu.broadcastChanges();
     }
 
     /** To the start of the jump course. */
@@ -106,7 +129,10 @@ final class PlaygroundCommands {
             if (on) MoveServer.grant(player, move);
             else MoveServer.revoke(player, move);
         }
-        if (!on) MoveServer.setExtraAirJumps(player, 0);
+        if (!on) {
+            MoveServer.setExtraAirJumps(player, 0);
+            setTailCalls(player, 0);
+        }
         ctx.getSource().sendSuccess(() -> Component.translatable(on ? "killclaude.playground.moves.all" : "killclaude.playground.moves.none"), true);
         return 1;
     }

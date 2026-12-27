@@ -25,7 +25,10 @@ final class JumpRobot {
     static void tick(Minecraft mc, String how) {
         LocalPlayer player = mc.player;
         if (how == null) {
-            if (doing != null) keys(mc, false, false);
+            if (doing != null) {
+                keys(mc, false, false);
+                mc.options.keyShift.setDown(false);
+            }
             doing = null;
             back = false;
             return;
@@ -62,11 +65,26 @@ final class JumpRobot {
         else airTicks++;
         wasOnGround = ground;
 
-        boolean forward = true, jump = false;
+        boolean forward = true, jump = false, sneak = false;
         switch (how) {
             case "run" -> {}
             case "single" -> jump = ground && groundTicks > 10 && jumps == 0;
             case "double" -> jump = ground ? groundTicks > 10 && jumps == 0 : doubleNow(player);
+            // As late as a Leap's longer flight allows.
+            case "late" -> jump = ground ? groundTicks > 10 && jumps == 0 : airTicks == 12;
+            case "slam" -> {
+                sneak = !ground && jumps == 0 && airTicks > 3;
+                jump = jumps == 0 ? sneak : ground && jumps < 2 || !ground && airTicks > 9;
+            }
+            // Slam, jump as it lands, then double jump: how far a Slam can carry someone.
+            case "slamfar" -> {
+                sneak = !ground && jumps == 0 && airTicks > 3;
+                jump = jumps == 0 ? sneak : ground ? jumps < 2 : doubleNow(player);
+            }
+            case "climb" -> {
+                forward = false;
+                jump = ground ? jumps == 0 && groundTicks > 3 : ClientCombatState.wallKickReady && player.getDeltaMovement().y < 0.15;
+            }
             // Holds the key from just before landing, as a player does.
             case "chain" -> jump = ground ? jumps > 0 || groundTicks > 10 : doubleNow(player) || airTicks > 20;
             // Taps too early, three ticks above the ground, and lets go again: the press should wait for the ground.
@@ -100,11 +118,12 @@ final class JumpRobot {
                     Vec3 next = at.add(player.getDeltaMovement().multiply(2.2, 0, 2.2));
                     boolean edge = next.x < q[0] - 0.2 || next.x > q[2] + 1.2 || next.z < q[1] - 0.2 || next.z > q[3] + 1.2;
                     boolean last = pad == PlaygroundBuilder.JUMP_PADS.size() - 1;
-                    jump = ground ? edge || pad > 1 : doubleNow(player) || airTicks > 20 && !last;
+                    jump = ground ? edge || pad > 1 && ClientCombatState.tailCalls > 0 : doubleNow(player) || airTicks > 20 && !last && ClientCombatState.tailCalls > 0;
                 }
             }
             default -> {}
         }
+        mc.options.keyShift.setDown(sneak);
         keys(mc, forward, jump);
     }
 
