@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -60,6 +61,37 @@ public final class LevelGameTests {
         helper.assertTrue(hub.mapInside(hub.arrivals.get("boss_greenhouse").pos()), "the map shows the Greenhouse's roof");
         helper.assertTrue(!hub.mapInside(hub.arrivals.get("gate_greenhouse").pos()) && !hub.mapInside(hub.arrivals.get("in").pos()), "the map looks inside out on The Terraces");
         helper.succeed();
+    }
+
+    /** What a level names stands inside it and has a name, and the big map can show a level without showing the next one (HUD_AND_UI §3). */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void mapsShowOneLevel(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        List<Site> run = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            if (site.dimension == com.killclaude.KcIds.RUN) run.add(site);
+            for (Site.Place place : site.places) {
+                check(problems, site.zone().contains(site.world(place.pos())), id + ": the place " + place.id() + " is outside the level");
+                check(problems, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), id + ": the place " + place.id() + " has no name");
+                check(problems, Levels.at(site.dimension, site.world(place.pos())) == site, id + ": another level stands at the place " + place.id());
+            }
+        }
+        check(problems, !Levels.get("hub").join().places.isEmpty() && !Levels.get("hub_before").join().places.isEmpty(), "the hub names no places");
+        for (Site a : run) {
+            for (Site b : run) {
+                if (a.id.compareTo(b.id) < 0) check(problems, !onMap(a).intersects(onMap(b)), a.id + " and " + b.id + " overlap on the map");
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** The part of the big map a level takes. It looks north and 50 degrees down, so what is high reaches up over what lies north of it. */
+    private static AABB onMap(Site site) {
+        AABB zone = site.zone();
+        double sin = Math.sin(Math.toRadians(50)), cos = Math.cos(Math.toRadians(50));
+        return new AABB(zone.minX, 0, zone.minZ * sin - zone.maxY * cos, zone.maxX, 1, zone.maxZ * sin - zone.minY * cos);
     }
 
     /** Whatever the seed: three different wings, each with a wool that is really there, and every wing turns up sometimes. */

@@ -70,6 +70,8 @@ public final class RunSelfTest {
     private static final @org.jetbrains.annotations.Nullable Card CARD = Card.byId(System.getProperty("killclaude.dev.director.card", ""));
     private static int cards;
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
+    /** What the robot starts The Tutorial with. */
+    private static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
@@ -90,6 +92,10 @@ public final class RunSelfTest {
     public static volatile boolean clickAttack;
     /** Keeps it down, as weapons want it. */
     public static volatile boolean holdAttack;
+    /** One press of the gun's reload key. */
+    public static volatile boolean reload;
+    /** Which way the boss looks on the screen, which is all a player has to go by. */
+    public static volatile float bossDrawnAt;
     /** And the right one. */
     public static volatile boolean clickUse;
     private static final float TICK_RATE = 80;
@@ -1501,7 +1507,7 @@ public final class RunSelfTest {
     /** Every lesson as a player would do it: on real keys where it is a jump, a fall or a hook. */
     private static void tutorial() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, SET, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -1517,7 +1523,9 @@ public final class RunSelfTest {
         waitTicks(30);
         quick("1_enters");
         waitTicks(40);
-        int began = ticks, round = 0, attacks = 0, tries = 0;
+        int began = ticks, round = 0, attacks = 0, tries = 0, since = 0;
+        float twist = 0;
+        int downs = 0;
         EnemyState last = EnemyState.IDLE;
         java.util.Set<String> shots = new java.util.HashSet<>();
         while (!on(boss::isFreed)) {
@@ -1533,14 +1541,18 @@ public final class RunSelfTest {
             if (state != last && state == EnemyState.TELEGRAPH) attacks++;
             boolean fresh = state != last;
             last = state;
+            if (state != EnemyState.OPEN && state != EnemyState.STUNNED) holdAttack = false;
             String shot = "r" + round + "_" + lesson.name().toLowerCase(java.util.Locale.ROOT) + "_" + state.name().toLowerCase(java.util.Locale.ROOT)
                     + (state == EnemyState.OPEN || state == EnemyState.STUNNED ? "" : "_" + on(boss::attackShown));
             if (state == EnemyState.STUNNED) {
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
-                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(5)).add(0, 0.1, 0), 0));
-                waitTicks(9);
-                if (shots.add(shot)) quick(shot);
-                magic(boss, 14);
+                if (fresh) {
+                    act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(4)).add(0, 0.1, 0), 0));
+                    downs++;
+                    if (shots.add(shot)) quick(shot);
+                }
+                attack();
+                waitTicks(1);
                 continue;
             }
             if (state == EnemyState.BREAKING || state == EnemyState.YANKED) {
@@ -1576,14 +1588,22 @@ public final class RunSelfTest {
                 waitTicks(4);
                 if (shots.add(shot)) quick(shot);
             } else if (lesson == Lesson.COUPLING && state == EnemyState.OPEN) {
-                // Stays where it is: the coupling comes by.
-                if (fresh) act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(4.2)), 0));
-                waitTicks(1);
-                if (on(() -> boss.isBehind(me(), 40))) {
+                // Stays where it is with the attack key down, as somebody would who has just been told to hit it.
+                if (fresh) {
                     tries++;
-                    quick("r" + round + "_coupling");
-                    magic(boss, 4);
+                    since = ticks;
+                    twist = 0;
+                    check(tries <= 6, "hit at its coupling in six spins, and it is still up");
+                    act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(SET == StartingSet.BLADE ? 4.2 : 9)), 0));
                 }
+                // Goes by what is on the screen: hits while the coupling as it is drawn can be seen from here.
+                float seen = on(() -> net.minecraft.util.Mth.degreesDifferenceAbs(KcEnemyEntity.yawOf(me().getX() - boss.getX(), me().getZ() - boss.getZ()), bossDrawnAt + 180));
+                twist = Math.max(twist, on(() -> net.minecraft.util.Mth.degreesDifferenceAbs(boss.getYRot(), bossDrawnAt)));
+                attack();
+                if (seen >= 60) holdAttack = false;
+                waitTicks(1);
+                if (seen < 20 && shots.add("r" + round + "_coupling")) quick("r" + round + "_coupling");
+                if (on(boss::getEnemyState) != EnemyState.OPEN) log("  spin over after {} ticks, drawn up to {} degrees off: {}", ticks - since, Math.round(twist), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "down" : "not hit");
             } else if (lesson == Lesson.CRATE && go && state != EnemyState.OPEN) {
                 act(() -> SableBridge.bodies(site.level).stream().filter(b -> !b.pinned() && b.mass() < 2 && b.box().getCenter().distanceTo(middle) < 20)
                         .min(java.util.Comparator.comparingDouble(b -> b.box().getCenter().distanceTo(middle))).ifPresent(b -> SableBridge.steer(site.level, b.id(),
@@ -1621,7 +1641,8 @@ public final class RunSelfTest {
                 if (shots.add(shot)) quick(shot);
             }
         }
-        log("  fought in {} s", (ticks - began) / 20);
+        holdAttack = false;
+        log("  fought in {} s with the {}, down {} times", (ticks - began) / 20, SET.id(), downs);
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, -1, 0);
         act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 20).scale(8)), 0));
         waitTicks(28);
@@ -1681,6 +1702,12 @@ public final class RunSelfTest {
         log("  fall from {}: {}, nearest {}", String.format("%.1f", top), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "rang the bell" : "missed", String.format("%.1f", nearest));
     }
 
+    /** The attack key as somebody would press it who wants to hit as often as they can. */
+    private static void attack() {
+        holdAttack = SET != StartingSet.REVOLVER && SET != StartingSet.CHAKRAM || ticks % 6 < 3; // those two go once for each press
+        if (SET == StartingSet.REVOLVER && ticks % 80 == 0) reload = true; // about six shots
+    }
+
     /** Beside it, a jump and a second one, and a hit at the top. */
     private static void lamp(Run run, TutorialEntity boss, Vec3 middle, java.util.Set<String> shots) {
         int before = on(boss::lampsOut);
@@ -1693,12 +1720,13 @@ public final class RunSelfTest {
             waitTicks(4);
         }
         double up = on(() -> me().getY() - middle.y);
-        magic(boss, 4);
+        for (int start = ticks; ticks - start < 16 && on(boss::lampsOut) == before; waitTicks(1)) attack();
+        holdAttack = false;
         int now = on(boss::lampsOut);
         log("  jump to {}: {} lamps out", String.format("%.1f", up), now);
         if (shots.add("r3_lamps" + now)) quick("r3_lamps" + now);
         // Keys pressed by a busy client come late: a jump that went nowhere is tried again, a good one has to count.
-        check(up < 2 || now > before || on(() -> boss.getEnemyState() == EnemyState.OPEN || boss.getEnemyState() == EnemyState.YANKED), "a double jump of " + up + " put out no lamp");
+        check(up < 2 || up > 3.5 || now > before || on(() -> boss.getEnemyState() == EnemyState.OPEN || boss.getEnemyState() == EnemyState.YANKED), "a double jump of " + up + " put out no lamp");
         waitTicks(14);
     }
 

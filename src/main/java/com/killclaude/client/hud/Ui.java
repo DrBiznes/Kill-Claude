@@ -32,6 +32,15 @@ public final class Ui {
     private static final ResourceLocation PANEL = KcIds.id("hud/ui/panel"), EDGES = KcIds.id("hud/ui/edge"), PAGE = KcIds.id("hud/ui/page");
     private static final ResourceLocation[] STARS = {KcIds.id("hud/ui/star_0"), KcIds.id("hud/ui/star_1"), KcIds.id("hud/ui/star_2"), KcIds.id("hud/ui/star_3")};
 
+    /**
+     * The nearest whole pixel of the screen, in gui pixels. A gui pixel is several of those, so a mark that follows something and is
+     * rounded to gui pixels hops about on it.
+     */
+    public static float snap(double gui) {
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        return (float) (Math.round(gui * scale) / scale);
+    }
+
     /** The HUD's dark box. */
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int edge) {
         RenderSystem.enableBlend();
@@ -77,6 +86,17 @@ public final class Ui {
         Minecraft mc = Minecraft.getInstance();
         PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(player);
         PlayerFaceRenderer.draw(g, info != null ? info.getSkin() : DefaultPlayerSkin.get(player), x, y, size);
+    }
+
+    /** Somewhere to find again: its item in a small dark box, 10 wide, around the origin. */
+    public static void place(GuiGraphics g, ItemStack icon, int edge) {
+        g.fill(-5, -5, 5, 5, edge);
+        g.fill(-4, -4, 4, 4, SLATE_2);
+        g.pose().pushPose();
+        g.pose().translate(-4, -4, 0);
+        g.pose().scale(0.5f, 0.5f, 0.5f);
+        g.renderItem(icon, 0, 0);
+        g.pose().popPose();
     }
 
     /** As much of the text as fits. */

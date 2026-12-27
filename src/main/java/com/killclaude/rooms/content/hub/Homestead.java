@@ -13,6 +13,8 @@ import com.killclaude.rooms.style.Wilds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +57,7 @@ public final class Homestead {
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
             plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 7, Direction.WEST),
             plot("class_hall", Kind.LANDMARK, 50, YARD, 14, 16, Direction.WEST),
-            plot("range", Kind.LANDMARK, 90, MEADOW - 1, -12, 14, Direction.WEST),
+            plot("range", Kind.LANDMARK, 90, MEADOW - 1, -18, 18, Direction.WEST),
             plot("storage", Kind.LANDMARK, 44, YARD, -24, 11, Direction.SOUTH),
             plot("trophies", Kind.LANDMARK, 38, YARD - 1, 50, 10, Direction.WEST),
             plot("museum", Kind.LANDMARK, 66, YARD - 2, 59, 12, Direction.SOUTH),
@@ -127,7 +129,35 @@ public final class Homestead {
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
         site.pits.add(Site.box(-400, -48, -400, 400, 78, 400));
         cameras(site);
+        places(site);
         return site;
+    }
+
+    /** What the locator bar and the map name. The easter eggs, the mine and the empty plots are for people to find. */
+    private static void places(Site site) {
+        place(site, "gate", Items.ENDER_EYE);
+        place(site, "landing", Items.OAK_BOAT);
+        place(site, "post_office", Items.WRITABLE_BOOK);
+        place(site, "claude_house", Items.RED_BED);
+        place(site, "campfire", Items.CAMPFIRE);
+        place(site, "hub_monument", Items.ORANGE_WOOL);
+        place(site, "class_hall", Items.IRON_SWORD);
+        place(site, "range", Items.TARGET);
+        place(site, "storage", Items.CHEST);
+        place(site, "trophies", Items.GOLDEN_HELMET);
+        place(site, "museum", Items.SKELETON_SKULL);
+        place(site, "ranch", Items.LEAD);
+        place(site, "workshop", Items.LEVER);
+        place(site, "lighthouse", Items.LANTERN);
+        place(site, "beacon", Items.BEACON);
+        place(site, "spare_yard", Items.BELL);
+        // One for the whole lane, in the middle of it.
+        site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
+    }
+
+    private static void place(Site site, String id, Item icon) {
+        Plot plot = plot(id);
+        site.place(id, plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5, icon);
     }
 
     // ---- Topography ----------------------------------------------------------------------------

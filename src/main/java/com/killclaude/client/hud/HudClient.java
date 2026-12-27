@@ -72,8 +72,13 @@ public final class HudClient {
         event.registerAbove(VanillaGuiLayers.TAB_LIST, KcIds.id("party_list"), CombatHud::renderPartyList);
     }
 
-    /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. */
+    /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. The item you pick is named over the name of a place. */
     private static void makeRoom(RenderGuiLayerEvent.Pre event) {
+        if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
+            event.getGuiGraphics().pose().pushPose();
+            if (LocatorBar.naming()) event.getGuiGraphics().pose().translate(0, -11, 0);
+            return;
+        }
         if (!event.getName().equals(VanillaGuiLayers.EFFECTS)) return;
         event.getGuiGraphics().pose().pushPose();
         if (!CombatHud.active(Minecraft.getInstance())) return;
@@ -82,7 +87,7 @@ public final class HudClient {
     }
 
     private static void madeRoom(RenderGuiLayerEvent.Post event) {
-        if (event.getName().equals(VanillaGuiLayers.EFFECTS)) event.getGuiGraphics().pose().popPose();
+        if (event.getName().equals(VanillaGuiLayers.EFFECTS) || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) event.getGuiGraphics().pose().popPose();
     }
 
     private static void tooltip(RenderTooltipEvent.Color event) {

@@ -82,25 +82,43 @@ One package of shared parts per layer makes separate builders' work read as one 
 `client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
 work here first.
 
-### 2e. Blocks of our own (not built)
+### 2e. Blocks of our own
 
 **Decided** (james, 2026-12-27): "a like factory black a yellow diagonal stripe industrial block", "useful in puzzles and as a potential border", and "other designed border blocks more custom
 texture blocks for you to use in the building phases". They don't want the stripe overused. The set and the rules are Claude's call.
 
-| Block | Shapes | For |
+All in `rooms/building/BuildingBlocks`. See them in the playground: **BLOCKS**, among the new things, beside the materials of The Terraces and The Sandbox.
+
+| Block | In code | For |
 |---|---|---|
-| **Hazard stripe,** black and yellow diagonals | Block, slab, a thin edge strip | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
-| **Edge strip,** plain, in light and dark | Thin strip, corner | The border of a platform or a path, in place of a row of slabs |
-| **Panel** with a frame | Block that joins its neighbours into one large panel | Machine walls, puzzle boards |
-| **Trim with a pattern,** one for each world | Block, corner | Door frames, the foot and top of pillars |
-| **Inset light,** neutral white | Block, strip | Light in a floor or a wall without a lamp |
-| **Puzzle tile,** off, on, done | Block | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language |
+| **Hazard stripe,** black and yellow diagonals | `HAZARD_STRIPE`, `HAZARD_STRIPE_SLAB`, `HAZARD_STRIP` | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
+| **Edge strip** | `EDGE_STRIP_LIGHT`, `EDGE_STRIP_DARK` | The border of a platform or a path, in place of a row of slabs |
+| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND` | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
+| **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
+| **Inset light,** neutral white | `INSET_LIGHT` (joins like a panel), `LIGHT_STRIP` | Light in a floor or a wall without a lamp |
+| **Puzzle tile** | `PUZZLE_TILE.get().showing(Mark.OFF / ON / DONE)` | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language. Each state has its own mark, not only its own colour |
+
+**Rules**
 
 - **The stripe always means the same.** Players learn it once. So never as decoration, and at most one or two uses in a room.
 - **Not on fight floors.** Its yellow is close to the orange that marks an attack.
-- **The diagonal runs on** from block to block, round corners and across slabs. Drawn at 16 pixels, by a script in `art/blocks/`, so a new colour is one line.
-- **Drawn to sit beside vanilla blocks.** Take a picture next to the materials of The Terraces and The Sandbox before calling one done.
-- In code: one package of their own (dev/ORCHESTRATION §3), usable from `Mix` and `Props` like any block, and a wall of them all in the playground.
+- The diagonal runs on from block to block, round the corners of a wall and across slabs.
+
+**Using them**
+
+```java
+s.box(x0, y0, z, x1, y1, z, BuildingBlocks.PANEL_DARK.get());                    // or in a Mix, like any block
+Edges.border(s, BuildingBlocks.HAZARD_STRIP.get(), x0, feet, z0, x1, z1);        // round a rectangle of floor
+Edges.outline(s, strip, Direction.DOWN, x0, y0, z0, x1, y1, z1, (x, y, z) -> …); // round any flat area; also on walls and ceilings
+Edges.doorFrame(s, BuildingBlocks.TERRACES, x, feet, z, faces, width, height);   // posts, corners, lintel
+BuildingBlocks.SANDBOX.along(Direction.Axis.X)                                   // one block of a band. Y stands upright
+```
+
+- **A strip lies in the cell in front of its surface,** one pixel thick, and nothing bumps into it: a player, an enemy or a crate goes over it as if it weren't there. It needs that cell to be free. On a moving deck
+  it is one layer on top, so the body's box is one higher.
+- **Panels join when the level is finished** (`Sculpt.connect`, which `Levels` calls). Look for a gap in a frame only at an inward corner: rectangles are what they are made for.
+- `levelViews` shows panels without their frames. `roomShots` shows them as they are.
+- **A new colour** is one line at the end of `art/blocks/building_blocks.py`, one in `BuildingBlocks` and its name in `building_blocks.json`. Every new world gets a trim of its own. Look at it on the plot before calling it done.
 
 ### 2f. The biome
 
@@ -327,6 +345,9 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
 - **To add one:** write its class in `rooms/content/<layer>`, give it one entry in `layout/Wings` (its level, boss, wool, colour and the sentence for the director), add its text in `src/main/lang/en_us/layers/<layer>/`, give it cameras, then run §9.
 
 **The minimap:** set `site.mapInside = true`, or it shows your roof. A big building or a cave in an open level gets a box in `site.mapInsides` ([HUD_AND_UI.md](HUD_AND_UI.md) §3).
+
+**Places to find again:** `site.place(id, x, y, z, item)`, the most important first, marks one on the locator bar and names it on the big map. Its name is `killclaude.hub.place.<id>`. For the hub; in a run the bar is for goals.
+The big map shows a level up to the edge of its blocks, and the game test `mapsShowOneLevel` fails if two levels of a run stand so close that one shows on the other's map.
 
 ## 9. Checks
 
