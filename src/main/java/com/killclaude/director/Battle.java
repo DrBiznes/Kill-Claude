@@ -299,6 +299,18 @@ public final class Battle {
         }
     }
 
+    /** What a fight that won't end is waiting for, for the self-test's log. */
+    public String describe() {
+        StringBuilder out = new StringBuilder("wave " + wave + "/" + waves.size() + ", " + pending.size() + " to come, next in " + (nextWaveAt - ticks));
+        for (UUID id : alive) {
+            Entity entity = level.getEntity(id);
+            BlockPos seen = lastSeen.get(id);
+            out.append("; ").append(entity == null ? "not loaded" : entity.toString()).append(", last seen ").append(seen == null ? "never" : seen.subtract(site.origin).toShortString())
+                    .append(seen != null && level.isPositionEntityTicking(seen) ? "" : " asleep");
+        }
+        return out.toString();
+    }
+
     public List<UUID> enemies() {
         return Collections.unmodifiableList(alive);
     }
