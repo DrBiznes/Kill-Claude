@@ -1201,7 +1201,7 @@ public final class RunSelfTest {
             });
         }
         if (wing.equals("greenhouse")) garden(run, site);
-        fights(run, site, f -> building ? f.id().startsWith(wing.substring(0, 4)) : true);
+        fights(run, site, f -> !building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter())));
         if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);
         BlockPos wool = site.site.wools.get(wing);
