@@ -29,6 +29,11 @@ flower: six leaves are the stairs, and the fallen petal is the way in.
 
 **Renovations** (STORY §3): one per sealed branch so far. A gray slab over the wall, scaffolding, a cold lamp and a work order.
 
+**Push crates** are `RoomBlocks.PUSH_CRATE`: orange frame, pale panel, arrows. Nothing else may look like that. Once the
+player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old long slide, higher stops sooner).
+
+**The ferry in Load Test** has a pier on each side with a Cursor on it, sent when someone boards. It locks nothing.
+
 ## 2. Looks: what a place is made of
 
 `rooms/style/Look` is a set of materials and two or three rules. `rooms/style/Looks` holds the six. An author sets

@@ -20,6 +20,10 @@ public final class RoomBlocks {
     public static final DeferredBlock<Block> GRAPPLE_ANCHOR = BLOCKS.registerSimpleBlock("grapple_anchor",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0f, 3600000.0f).sound(SoundType.COPPER).lightLevel(state -> 9));
 
+    /** The crate a player pushes by walking into it (docs/ROOMS_AND_PUZZLES.md). Sable takes its weight and grip from the {@code sable:light} tag. */
+    public static final DeferredBlock<Block> PUSH_CRATE = BLOCKS.registerSimpleBlock("push_crate",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD));
+
     // What a run's money goes into and comes out of (docs/LOOT.md).
     public static final DeferredBlock<LootBlock> SMALL_CHEST = loot("small_chest", MapColor.QUARTZ, 0, 2, 11);
     public static final DeferredBlock<LootBlock> LARGE_CHEST = loot("large_chest", MapColor.COLOR_CYAN, 4, 1, 14);
@@ -36,6 +40,7 @@ public final class RoomBlocks {
 
     static {
         ITEMS.registerSimpleBlockItem(GRAPPLE_ANCHOR);
+        ITEMS.registerSimpleBlockItem(PUSH_CRATE);
         for (var block : java.util.List.of(SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST, SUPPLY_CRATE, TOKEN_STASH, COMBAT_SHRINE, MOUNTAIN_SHRINE)) ITEMS.registerSimpleBlockItem(block);
     }
 

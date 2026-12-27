@@ -424,7 +424,9 @@ public final class RunSelfTest {
                     return id == null ? centre : centre.add(SableBridge.position(site.level, id).subtract(KinematicMover.home(site.level, id)));
                 };
                 if (on != null) {
-                    until("the platform with the anchor", 400, () -> site.bodyId(on.id()) != null && at.get().distanceTo(site.site.world(Vec3.atCenterOf(anchor))) < 0.4);
+                    // As a player would: go when it has just come in, not when it is about to leave.
+                    if (early) until("the platform to leave", 800, () -> site.bodyId(on.id()) != null && at.get().distanceTo(site.site.world(Vec3.atCenterOf(anchor))) > 1);
+                    until("the platform with the anchor", 800, () -> site.bodyId(on.id()) != null && at.get().distanceTo(site.site.world(Vec3.atCenterOf(anchor))) < 0.4);
                 }
                 PlaygroundSelfTest.aimAt = () -> at.get();
                 waitTicks(first ? 6 : 4);

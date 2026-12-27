@@ -152,15 +152,16 @@ public final class LineOfSight {
         Props.cloud(s, hall, -18);
         Halls.platform(s, hall, Sdf.box(-24, 8, 126, 24, 8, 137), 9);
         Halls.platform(s, hall, Sdf.box(-24, 8, 163, 24, 8, 180), 9);
-        // A deck with a mast: the anchor on it goes where the deck goes.
+        // A deck with a mast: the anchor on it goes where the deck goes. Wide, because who lets go early meets the mast
+        // and slides off to its side.
         int x0 = -12, z0 = 148;
-        for (int x = x0; x <= x0 + 4; x++) for (int z = z0; z <= z0 + 4; z++) {
-            s.set(x, 8, z, x == x0 || x == x0 + 4 || z == z0 || z == z0 + 4 ? s.look.deckRim.at(x, 8, z, s.seed, s.depth) : s.look.deck.at(x, 8, z, s.seed, s.depth));
+        for (int x = x0 - 1; x <= x0 + 5; x++) for (int z = z0; z <= z0 + 4; z++) {
+            s.set(x, 8, z, x == x0 - 1 || x == x0 + 5 || z == z0 || z == z0 + 4 ? s.look.deckRim.at(x, 8, z, s.seed, s.depth) : s.look.deck.at(x, 8, z, s.seed, s.depth));
         }
         for (int y = 9; y <= 13; y++) s.set(x0 + 2, y, z0 + 2, y == 12 ? s.look.light : s.look.shaft);
         s.set(x0 + 2, 14, z0 + 2, Halls.anchorBlock());
-        site.body(new Site.Body("mast", new BlockPos(x0, 8, z0), new BlockPos(x0 + 4, 14, z0 + 4), 100,
-                KinematicMover.shuttle(new Vec3(0.2, 0, 0), new Vec3(19.8, 0, 0), 2.6, 1.6), null, null));
+        site.body(new Site.Body("mast", new BlockPos(x0 - 1, 8, z0), new BlockPos(x0 + 5, 14, z0 + 4), 100,
+                KinematicMover.shuttle(new Vec3(0.2, 0, 0), new Vec3(19.8, 0, 0), 2.6, 2.8), null, null));
         Halls.anchor(s, 0, 16, 167);
         site.hook("mast", Site.mid(-4, 9, 137), new BlockPos(-10, 9, 148), new BlockPos(-10, 14, 150));
         site.hook("mast_on", Site.mid(-8, 9, 152), new BlockPos(0, 9, 166), new BlockPos(0, 16, 167));

@@ -135,7 +135,15 @@ public final class LoadTest {
             s.box(x, 4, z, x, 5, z, Blocks.STRIPPED_SPRUCE_WOOD);
             s.set(x, 5, z, Blocks.HAY_BLOCK);
         }
-        boat(s, -8, -18, 112);
+        boat(s, -1, -18, 112);
+        // A pier on either side of the crossing, and a Cursor on each once you are aboard. No doors shut: fight or ride on.
+        // Hopping over by way of a pier is fine, because the plate on the far side still wants a crate.
+        for (int x : new int[] {-10, 10}) {
+            s.box(x - 1, -20, 109, x + 1, 2, 111, s.look.base);
+            s.box(x - 2, 3, 108, x + 2, 3, 112, s.look.rim);
+            s.box(x - 1, 3, 109, x + 1, 3, 111, s.look.floor);
+        }
+        site.fights.add(new Site.Fight("ferry", box(-3, 4, 103, 3, 9, 118), List.of(), List.of(), List.of(air(-10, 5, 110), air(10, 5, 110)), 6, 1, false, null, null));
         Props.slungLoad(s, 9, 14, 110);
         Props.barrels(s, -12, 4, 129, Direction.EAST);
     }
