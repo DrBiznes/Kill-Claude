@@ -1,7 +1,6 @@
 package com.killclaude.enemy.client;
 
 import com.killclaude.enemy.boss.TutorialEntity;
-import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Locale;
@@ -16,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
-/** The Tutorial: the handle and the coupling show only in the lesson that uses them, and its lamps go out one by one. */
+/** The Tutorial: its screen, and lamps that go out one by one. */
 public class TutorialRenderer extends BossRenderer<TutorialEntity> {
     private static final float SCREEN_SCALE = 0.075f;
     private static final int SCREEN = 0xFF17201F, SCREEN_EDGE = 0xFFE8DFCB, SCREEN_TEXT = 0xFF7DF0D0;
@@ -29,8 +28,9 @@ public class TutorialRenderer extends BossRenderer<TutorialEntity> {
     public void preRender(PoseStack poseStack, TutorialEntity animatable, BakedGeoModel model, @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer,
             boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
         boolean whole = animatable.piecesLost() < 3;
-        hide(model, "handle", !whole || animatable.lesson() != Lesson.SIGHT);
-        hide(model, "coupling", !whole || animatable.lesson() != Lesson.COUPLING);
+        // From when it repeated the branches' lessons. Nothing uses them.
+        hide(model, "handle", true);
+        hide(model, "coupling", true);
         for (int i = 1; i <= 3; i++) hide(model, "lamp_" + i, !whole || i <= animatable.lampsOut());
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }

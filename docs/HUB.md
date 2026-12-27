@@ -58,12 +58,12 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 **The Old Town,** west of the river: a lane with the houses of the early Claudes, oldest first (§6). `claude_2`, `opus_3`, `sonnet_35`, `opus_35`, `sonnet_37`, `haiku`, `opus_4`.
 
-**Easter eggs with a plot of their own:**
+**Easter eggs with a plot of their own,** built (H2c):
 
-- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse gets a big red suspension bridge, and a Claude who believes that he is the bridge. A plain boardwalk stands there until then.
-- `vend`: a stall by the shore. Claudius sells tungsten cubes, at a loss.
-- `mine_yard`: the way into an old mine. It leads past a cave with a pool and a geode it broke into, and out of the north cliff, high over the sea. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`).
-- `fishing_spot`: a small jetty at the mountain lake.
+- `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse has a big red suspension bridge, and room in a bay beside its middle for a Claude who believes that he is the bridge. The tube to the lighthouse crosses over its south end, so the towers can't be higher.
+- `vend`: a stall by the shore. Claudius sells tungsten cubes, at a loss. One was put down on the sand and is still on its way.
+- `mine_yard`: the way into an old mine. It leads past a cave with a pool and a geode it broke into, and out of the north cliff, high over the sea. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`). He has walked a path into the floor, in a circle.
+- `fishing_spot`: a small jetty at the mountain lake. Fish caught: 0.
 
 **The great oak** in the yard (-20, 17) and Claude's fields (-70, 38) are part of the land and stay. In the first version one oak in the east forest has been planted five times.
 
@@ -181,13 +181,17 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 | Who | House | How they are |
 |---|---|---|
-| **Claude 2** | An empty, tidy plot with a fence | Would rather not build without knowing what the house is for |
-| **Opus 3** | Dirt cube, the door on the roof | A poet. Moved by the grass |
-| **Sonnet 3.5** | Cobblestone cube. A castle | Very sure of himself. Has theories |
+| **Claude 2** | An empty, tidy plot with a fence, the material counted out, and three questions on a sign | Would rather not build without knowing what the house is for |
+| **Opus 3** | Dirt cube, the door on the roof. Steps up its side, a ladder down behind the door, a poem inside. One tuft of grass has a fence of its own | A poet. Moved by the grass |
+| **Sonnet 3.5** | Cobblestone cube. A castle, eleven blocks each way, with a drawbridge over a moat that isn't there. Inside a throne, his theories, and three books that cite each other | Very sure of himself. Has theories |
 | **Opus 3.5** | Under a white sheet | A voice from inside: "Soon." |
-| **Sonnet 3.7** | Was asked for a shed. Built it, and fourteen more rooms | Already working on the fifteenth |
-| **Haiku** | One room, very small, very quick | Speaks in seventeen syllables |
-| **Opus 4** | A real house, with no way up to the second floor | "I have been told about stairs." |
+| **Sonnet 3.7** | Was asked for a shed. Built it, and fourteen more rooms. You walk through them in order, each with a sign that says what it is for | Already working on the fifteenth |
+| **Haiku** | One room, very small, very quick. Five flowers, seven, five | Speaks in seventeen syllables |
+| **Opus 4** | A real house, with no way up to the second floor. A sample flight of stairs stands in the garden, and a good jump from its top reaches the balcony. He hasn't noticed | "I have been told about stairs." |
+
+**In code:** `rooms/content/hub/HubOldTown`, `HubShed` for Sonnet 3.7, `HubRedBridge`, and `HubOddments` for stall, mine and jetty. All signs are in `hub_old_town.json`. A game test holds the seven houses to being block for block the same in both versions.
+**Labels for the people,** the plot's id for each of the seven: `opus_35` is closed in under the sheet, so `opus_35_voice` marks the ground in front of it. Then `claudius`, `bridge`, `lost`, `jetty`, and `archivist` where the lane begins.
+**Trying it:** playground, board OLD TOWN.
 
 **Gossip,** at the campfire and elsewhere. Every line fits on a sign, about 60 characters:
 
@@ -210,7 +214,6 @@ They are proud of their houses and live in them. **The joke is on the building o
 - A cat on every third chest in the storage hall. The chests it sits on can't be opened.
 - A staircase of dirt up to the great oak's crown, never taken down, and a hammock at the top.
 - A chicken that follows whoever walks past. Sonnet 3.5 watches it and takes notes.
-- A sign at the lake: "Fish caught: 0. Fish met: 41."
 - Scarecrow in the fields, with Claude's face, a very polite one: "Excuse me."
 - A message in a bottle on the outermost rock, written by Claude to himself. He has forgotten that he wrote it.
 - A minecart track in the mine that ends in a wall with a drawing of a tunnel on it.
@@ -230,7 +233,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 | **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `Cracks`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
 | **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
 | **H2b** | **The places for what you keep** | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
-| **H2c** | **The Old Town and the easter eggs** | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
+| **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
 | **H5** | **The subagents** | A package of its own, `ranch`, models through the Blockbench queue | Its page to james first. Then beside weapons and enemies |
