@@ -72,8 +72,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
 | `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
-| `lobby` | The invite lobby: lineup, fixed camera, starting sets, opening the world through e4mc |
-| `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
+| `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
+| `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Which branches a run gets (`Wings`) |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses, weapons, abilities, tools |

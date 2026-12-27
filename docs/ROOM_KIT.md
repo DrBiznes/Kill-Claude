@@ -120,7 +120,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
 | The Weights | `deep_dark` | |
-| The hubs | Chosen by the thread that builds them | Two states may be two biomes |
+| The hub | `windswept_hills` before the win, `forest` after | Built ([HUB.md](HUB.md)) |
 
 First choices, Claude's call. A taken-over layer keeps its biome.
 
@@ -140,7 +140,7 @@ First choices, Claude's call. A taken-over layer keeps its biome.
 **Atmospherics** and mods like it are something a player may install. We don't depend on it, copy from it or need it, and the game must look finished without. It is all rights reserved. Its page allows putting
 it unchanged into a modpack with credit, and that is a question for the day we make one.
 
-**Today:** The Terraces has a biome of our own, `killclaude:terraces`. Everything else, the sealed branches and both hub drafts included, is `minecraft:the_void`.
+**Today:** The Terraces has a biome of our own, `killclaude:terraces`. The sealed branches are `minecraft:the_void`. The hub has its normal ones.
 
 ## 3. The tools
 

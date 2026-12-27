@@ -10,7 +10,7 @@ This doc says what the game is. What we are working on is in [ROADMAP.md](ROADMA
 
 **Words we use.** A **run** is one attempt. A run crosses several **layers**. Each layer is one **world** with a **main area** and
 **branches** ("wings" in code and older notes). A branch ends in a boss and a piece of **wool** for the **monument**. The **Guardian** is the boss
-of the layer, fought in the main area; its fight is the **finale**.
+of the layer, fought in the main area; its fight is the **finale**. A layer can have several, one per run.
 
 ## 1. Pillars
 
@@ -35,7 +35,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   | Button | Does |
   |---|---|
   | Play | Opens the game's one save and puts you in the hub |
-  | Multiplayer | Opens the same save in the invite lobby ([LOBBY.md](LOBBY.md)) |
+  | Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |

@@ -271,7 +271,6 @@ public final class RunSelfTest {
         log("run {}: {} seed {} wings {}", number + 1, map, seed, run.dealt());
         waitTicks(20);
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
-        goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (GUEST) {
             check(on(() -> run.party().size()) == 2, "the friend did not come along");
             check(on(() -> friend().getInventory().countItem(Items.EMERALD)) == 0, "the friend's outside items came along");
@@ -280,6 +279,7 @@ public final class RunSelfTest {
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
         if (photos) shot("hub_start");
+        goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
 
         combatShrine(run, photos);
@@ -297,8 +297,8 @@ public final class RunSelfTest {
                 ghostInside = true;
             }
             wing(run, slots.get((w + number) % 3));
-            goals(run, "with a wool", Locator.Kind.MONUMENT);
             if (GUEST && w == 1) check(on(() -> !friend().isSpectator() && run.siteOf(friend()) == run.siteOf(me())), "neither the boss nor the wool brought the ghost back");
+            goals(run, "with a wool", Locator.Kind.MONUMENT);
             int placed = w;
             until("the wool on the monument", 200, () -> {
                 LiveSite hub = run.hub();
@@ -313,8 +313,8 @@ public final class RunSelfTest {
                 if (GUEST && number == 0) dropOut(run);
                 act(() -> click(run.hub(), run.hub().site.bigChest));
                 check(run.bigChestOpen(), "the big chest did not open");
-                goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (GUEST && number == 0) wears(run);
+                goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (dies) {
                     die(run);
                     after(map, seed, marker, before, Run.Outcome.WIPED, run);
