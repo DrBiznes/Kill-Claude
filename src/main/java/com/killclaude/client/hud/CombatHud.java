@@ -20,7 +20,7 @@ import org.joml.Matrix4f;
 /**
  * The combat-zone HUD additions: crosshair-adjacent indicators, the mobility strip beside the
  * hotbar, the locator bar in the XP bar's place, and the hurt vignette. Everything
- * else is vanilla: hearts, food, armour, air, and weapon cooldowns as the item cooldown sweep on the
+ * else is vanilla: hearts, food, air, and weapon cooldowns as the item cooldown sweep on the
  * hotbar (HUD_AND_UI §1). Animation runs on wall-clock time so it stays smooth regardless of tick
  * rate. Client thread only.
  */

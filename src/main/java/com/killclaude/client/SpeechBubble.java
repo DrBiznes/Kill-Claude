@@ -19,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SpeechBubble {
     private SpeechBubble() {}
 
-    private static final int WIDTH = 124;
+    /** How wide a line may be, and one that brings its own rows. */
+    private static final int WIDTH = 124, WIDE = 190;
     /** How big a letter's pixel is for each block of distance, and between which distances: further off it shrinks like anything else. */
     private static final float PIXEL = 0.0055f, NEAR = 2, FAR = 8;
     /** How far towards the camera the bubble hangs, so that no price tag or gun on the counter covers it. */
@@ -35,7 +36,7 @@ public final class SpeechBubble {
      */
     public static void draw(Entity entity, double top, String line, float age, float partialTick, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
         if (line.isEmpty() || dispatcher.distanceToSqr(entity) >= SEEN * SEEN) return;
-        List<String> rows = font.getSplitter().splitLines(FormattedText.of(line), WIDTH, Style.EMPTY).stream().map(FormattedText::getString).toList();
+        List<String> rows = font.getSplitter().splitLines(FormattedText.of(line), line.indexOf('\n') < 0 ? WIDTH : WIDE, Style.EMPTY).stream().map(FormattedText::getString).toList();
         int w = rows.stream().mapToInt(font::width).max().orElse(0) + 8, h = rows.size() * 10 + 6;
         pose.pushPose();
         Vec3 over = entity.getPosition(partialTick).add(0, top + 0.22, 0);
