@@ -1,0 +1,20 @@
+package com.killclaude.combat.keg;
+
+/** Numbers of the powder keg. A first guess, for james to play. */
+public final class KegTuning {
+    private KegTuning() {}
+
+    /** From the hit to the burst, in ticks. Long enough to get out of the ring. */
+    public static final int FUSE = 20;
+    /** A keg that another one sets off goes a little later, so that a row of them runs along. */
+    public static final int CHAIN_FUSE = 7;
+    public static final double RADIUS = 4;
+    /** To enemies in the middle; at the edge it is {@link #EDGE} of that. */
+    public static final double DAMAGE = 34;
+    public static final double EDGE = 0.55;
+    public static final double PLAYER_DAMAGE = 3;
+    /** How hard a blade knocks one away, along and up. It flies about six blocks. */
+    public static final double BAT = 0.95, BAT_UP = 0.36;
+    /** What a shot does to it. */
+    public static final double NUDGE = 0.12;
+}
