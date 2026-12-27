@@ -37,7 +37,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | The layer | The Terraces, six branches with a look and a boss of their own, The Tutorial in a lake that drains |
 | Fighting | Six guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
-| Money | Paid chests, shop, a canteen with cheap food, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
+| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen with cheap food, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
 | Getting about | A chairlift of our own on both cliffs |
 | Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
@@ -99,7 +99,6 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, a normal Minecraft biome. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c). | COMBAT §2.7, ROOMS §2d, ROOM_KIT §2f and §3c |
    | **Two more buildings on The Terraces,** one for each landmark spot, each a branch with a boss (**Decided**) | ROOMS §3b |
    | **Final bosses:** The Tutorial made worthy of ending a layer, a second one for The Terraces, the first for The Sandbox (**Decided**) | BOSSES §1a |
-   | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches and then two more buildings, its own final boss, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |

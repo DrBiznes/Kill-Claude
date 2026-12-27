@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** What a chest costs, what it is filled from and how its model moves (docs/CHESTS.md §3 and §6; the sizes and times are the model's). */
+/** What a chest costs, what it is filled from and how its model moves (docs/CHESTS.md §2 and §5; the sizes and times are the model's). */
 public enum ChestKind {
     SMALL("chest_small", Economy.SMALL_PRICE, LootRolls.Source.SMALL_CHEST, 0, 11, 9, 9, 6, 4),
     WEAPON("chest_weapon", Economy.WEAPON_PRICE, LootRolls.Source.WEAPON_CHEST, 3, 16, 7, 10, 7, 6),

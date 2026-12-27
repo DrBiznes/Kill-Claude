@@ -220,7 +220,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `next_crew.py` | Legacy, Linter, Uploader |
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
 | `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
-| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §6) |
+| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 
@@ -242,7 +242,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 1. Fixes to models that exist. The six branch bosses of layer 1 and The Tutorial are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
-3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
+3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §5. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).

@@ -338,6 +338,9 @@ public final class RunSelfTest {
                 if (GUEST && number == 0) dropOut(run);
                 act(() -> click(run.hub(), run.hub().site.bigChest));
                 check(run.bigChestOpen(), "the big chest did not open");
+                Run opened = run;
+                if (number == 0) shot("chest_big");
+                act(() -> party().forEach(p -> emptied(opened.hub(), "big_chest", p)));
                 if (GUEST && number == 0) wears(run);
                 goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (dies) {
@@ -757,6 +760,10 @@ public final class RunSelfTest {
         if (run.hub().site.goods.isEmpty()) return;
         check(run.hub().loot().offers().size() == run.hub().site.goods.size(), "the shop has empty stands");
         shopPhoto(run, "shop");
+        // The chests may have filled the pack, and what finds no room lies on the ground.
+        act(() -> party().forEach(p -> {
+            for (int i = 24; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
+        }));
         run.hub().loot().offers().forEach((pos, offer) -> {
             act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
             waitTicks(20);
@@ -2077,10 +2084,28 @@ public final class RunSelfTest {
                 var before = site.level.getBlockState(at);
                 check(!before.isAir(), site.site.id + ": supply " + supply.id() + " is missing");
                 party().forEach(p -> site.use(p, at));
+                if (supply.kind() == Site.SupplyKind.SUPPLY) {
+                    party().forEach(p -> emptied(site, "supply." + supply.id(), p));
+                    return;
+                }
                 // Once everyone had theirs, it is empty and looks different.
                 check(!site.level.getBlockState(at).equals(before), site.site.id + ": supply " + supply.id() + " gave nothing");
             });
         }
+    }
+
+    private static String bigChest(Run run) {
+        var chests = run.hub().loot().chests();
+        return chests.left(chests.spot("big_chest"), me().getUUID()).toString();
+    }
+
+    /** There is something of their own in this chest, and they take it with them. */
+    private static void emptied(LiveSite site, String id, ServerPlayer who) {
+        var chests = site.loot().chests();
+        var spot = chests.spot(id);
+        check(!chests.left(spot, who.getUUID()).isEmpty(), site.site.id + ": " + id + " has nothing for " + who.getScoreboardName());
+        chests.take(who, spot, com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        check(who.getInventory().getFreeSlot() < 0 || chests.left(spot, who.getUUID()).isEmpty(), site.site.id + ": " + id + " keeps " + chests.left(spot, who.getUUID()));
     }
 
     private static void die(Run run) {
@@ -2599,7 +2624,12 @@ public final class RunSelfTest {
         act(() -> click(mid.hub(), mid.hub().site.bigChest));
         check(run.bigChestOpen(), "the big chest did not open");
         waitTicks(40);
+        // What is in it stays for after the break.
+        var in = on(() -> bigChest(mid));
         run = again(run, "after one branch");
+        Run back = run;
+        check(in.length() > 2 && in.equals(on(() -> bigChest(back))), "the big chest held " + in + " and holds " + on(() -> bigChest(back)) + " after coming back");
+        act(() -> party().forEach(p -> emptied(back.hub(), "big_chest", p)));
 
         // Out of the middle of a branch: back to just before it.
         until("a moment to save before a branch", 600, run::saveNow);

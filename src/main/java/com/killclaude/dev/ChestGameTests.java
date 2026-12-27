@@ -46,7 +46,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
 
-/** The run's chests (docs/CHESTS.md §8): whose loot it is, that nothing is lost or doubled, and what a level is dealt. */
+/** The run's chests (docs/CHESTS.md §3): whose loot it is, that nothing is lost or doubled, and what a level is dealt. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class ChestGameTests {

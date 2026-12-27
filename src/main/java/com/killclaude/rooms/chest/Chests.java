@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What is in the chests of one place, for each player on their own (docs/CHESTS.md §4). Opening rolls and pays once, and is written
+ * What is in the chests of one place, for each player on their own (docs/CHESTS.md §3). Opening rolls and pays once, and is written
  * down before anything is shown; what a player doesn't take stays in there for them until the place is gone. Nothing of it is ever
  * an entity, so nothing can be left behind, seen or taken by somebody else. Server thread only.
  */
