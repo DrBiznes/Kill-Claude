@@ -5493,11 +5493,23 @@
 							"vector": [0, 0, 0]
 						},
 						"0.4": {
-							"vector": [-136, 0, -30],
+							"vector": [-140, 0, -32],
 							"easing": "easeOutCubic"
 						},
 						"3.3": {
-							"vector": [-136, 0, -30]
+							"vector": [-140, 0, -32]
+						}
+					},
+					"position": {
+						"0.0": {
+							"vector": [0, 0, 0]
+						},
+						"0.4": {
+							"vector": [-4, 13, -3],
+							"easing": "easeOutCubic"
+						},
+						"3.3": {
+							"vector": [-4, 13, -3]
 						}
 					}
 				},
