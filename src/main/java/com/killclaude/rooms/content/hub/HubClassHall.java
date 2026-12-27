@@ -164,11 +164,12 @@ public final class HubClassHall {
                 double d = Math.hypot(x - CX, z - CZ);
                 if (d > 3.3) continue;
                 s.set(x, F, z, Lodge.BRICK);
-                if (d < 1.2) s.set(x, F + 1, z, Blocks.CAMPFIRE);
+                // One real fire: more, and the smoke hides the teachers.
+                if (d < 0.5) s.set(x, F + 1, z, Blocks.CAMPFIRE);
+                else if (d < 1.2) s.set(x, F + 1, z, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, x == CX ? Direction.Axis.Z : Direction.Axis.X));
                 else if (d < 2.3) s.set(x, F + 1, z, slab(Blocks.STONE_BRICK_SLAB, false));
             }
         }
-        s.set(CX, F, CZ, Blocks.HAY_BLOCK);
         // Tables along the way in, and what people left on them.
         for (int side : new int[] {-1, 1}) {
             int z = CZ + side * 4;

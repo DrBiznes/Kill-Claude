@@ -2,6 +2,7 @@ package com.killclaude.world.hub;
 
 import com.killclaude.KcIds;
 import com.killclaude.rooms.content.hub.Homestead;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
@@ -70,6 +71,22 @@ final class LandWalk {
         player.displayClientMessage(Component.translatable("killclaude.hub.land.wait"), true);
     }
 
+    /** Whether that version stands. */
+    static boolean stands(boolean after) {
+        return WORK.containsKey(after) && WORK.get(after) == null;
+    }
+
+    /** For the game's own way in, which can't wait: whatever is still missing, at once. */
+    static Site finish(ServerLevel level, boolean after) {
+        Site site = Levels.get(id(after)).join();
+        if (!stands(after)) {
+            WORK.computeIfAbsent(after, k -> new SiteStamper(level, site)).work(Long.MAX_VALUE);
+            WORK.put(after, null);
+            if (Playground.owns(level.getServer())) wayBack(level);
+        }
+        return site;
+    }
+
     private static String id(boolean after) {
         return after ? "homestead" : "homestead_before";
     }
@@ -106,8 +123,7 @@ final class LandWalk {
                 if (Playground.owns(server)) wayBack(level);
             }
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-                if (!WAITING.remove(player.getUUID(), after) || !Hub.visit(player, after)) continue;
-                place(player, level, after);
+                if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, HubLayout.LAND, after);
             }
             WAITING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         }
@@ -125,7 +141,7 @@ final class LandWalk {
 
     /** The green button beside the landing. */
     private static BlockPos button() {
-        return Homestead.ORIGIN.offset(4, Homestead.LANDING + 2, 86);
+        return HubLayout.LAND.world(HubLayout.LAND.back());
     }
 
     private static void wayBack(ServerLevel level) {

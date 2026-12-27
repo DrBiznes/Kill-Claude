@@ -231,10 +231,15 @@ final class Lodge {
 
     /** What a building leaves of its plot becomes a lawn again. Whatever is not trodden plot ground stays. */
     static void lawn(Sculpt s, Plot p) {
+        lawn(s, p, (x, z) -> false);
+    }
+
+    /** @param bare earth that is meant to stay bare */
+    static void lawn(Sculpt s, Plot p, java.util.function.BiPredicate<Integer, Integer> bare) {
         for (int x = p.x() - p.radius() - 1; x <= p.x() + p.radius() + 1; x++) {
             for (int z = p.z() - p.radius() - 1; z <= p.z() + p.radius() + 1; z++) {
                 BlockState there = s.v.at(x, p.y(), z);
-                if (Math.hypot(x - p.x(), z - p.z()) > p.radius() + 0.5 || !(Wilds.soil(there) || there.is(Blocks.ROOTED_DIRT)) || !s.v.isAir(x, p.y() + 1, z)) continue;
+                if (Math.hypot(x - p.x(), z - p.z()) > p.radius() + 0.5 || !(Wilds.soil(there) || there.is(Blocks.ROOTED_DIRT)) || !s.v.isAir(x, p.y() + 1, z) || bare.test(x, z)) continue;
                 s.set(x, p.y(), z, Blocks.GRASS_BLOCK);
                 double k = s.roll(x, p.y(), z, 1211), drift = Noise.at(s.seed + 1212, x / 4.0, 0, z / 4.0);
                 if (drift > 0.6 && k < 0.45) flower(s, x, p.y() + 1, z);

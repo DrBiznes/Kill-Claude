@@ -66,6 +66,8 @@ public final class HubLanding {
                 if (d < 7.6) s.set(x, G, z, d > 6.6 ? Mix.of(Blocks.STONE_BRICKS) : stones);
             }
         }
+        // Bare all the way to the pier: the camera stands low.
+        for (int x = CX - 5; x <= CX + 5; x++) for (int z = CZ + 4; z <= CZ + 12; z++) if (Wilds.soil(s.v.at(x, G, z)) || s.v.at(x, G, z).is(Blocks.ROOTED_DIRT)) s.set(x, G, z, stones);
         Lodge.path(s, CX + 0.5, CZ - 6, CX + 0.5, CZ - 11, G, 3.4);
         Lodge.path(s, CX + 6, CZ - 1, CX + 10, CZ - 5, G, 2);
         Lodge.path(s, CX - 6, CZ - 2, CX - 10, CZ - 5, G, 2);
@@ -134,6 +136,7 @@ public final class HubLanding {
         Lodge.clutter(s, CX + 4, G + 1, END - 2, Direction.WEST);
         s.set(CX + 4, G + 1, END - 4, Blocks.CARTOGRAPHY_TABLE);
         Lodge.bench(s, CX, G + 1, END - 3, Direction.SOUTH);
+        site.labels.put("fisher", new Vec3(CX - 3.5, G + 1, END - 0.5));
     }
 
     /** The ship he came with: small, round, one sail. The hull is a lathe along its keel, cut off flat at the deck. */

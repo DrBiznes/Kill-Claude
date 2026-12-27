@@ -488,7 +488,7 @@ public final class PlaygroundSelfTest {
             inHub(key.equals("land_before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
             then(60, player -> {
                 KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", player.getX() > 700 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
-                BlockPos back = com.killclaude.rooms.content.hub.Homestead.ORIGIN.offset(4, com.killclaude.rooms.content.hub.Homestead.LANDING + 2, 86);
+                BlockPos back = com.killclaude.rooms.content.hub.HubLayout.LAND.world(com.killclaude.rooms.content.hub.HubLayout.LAND.back());
                 player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
                         new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
             });

@@ -60,6 +60,7 @@ public final class HubGate {
         frame();
         wall();
         castingYard();
+        site.labels.put("host", HOST);
         Lodge.path(s, CX + 0.5, PLOT.z() + 16, CX + 0.5, PLOT.z() + 5, G, 3.6);
         Lodge.path(s, CX + 3, PLOT.z() + 10, WX + 5, WZ + 2, G, 1.8);
         Lodge.path(s, CX - 3, PLOT.z() + 10, CX - 8, PLOT.z() + 7, G, 1.8);
