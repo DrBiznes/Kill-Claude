@@ -1,6 +1,7 @@
 package com.killclaude.rooms.sets;
 
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
+import com.killclaude.rooms.content.sets.sand.SandWorks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
@@ -15,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Layouts {
     private Layouts() {}
 
-    public static final List<RoomSet> SETS = List.of(FireworkShed.SET);
+    public static final List<RoomSet> SETS = List.of(FireworkShed.SET, SandWorks.SET);
     /** Short enough to read out and type in on a board. */
     public static final int SEEDS = 10_000;
 

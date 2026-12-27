@@ -48,7 +48,7 @@ public final class HubOldTown {
     /** A few words where the lane begins, with whoever shows people round, and his latest sign where it ends. */
     private static void lane(Site site, Sculpt s, Land land) {
         int[] in = Homestead.beside(s, land, -50, 70);
-        s.note(in[0], in[1] + 1, in[2], SIGN + "lane", 2);
+        s.sign(in[0], in[1] + 1, in[2], Direction.EAST, SIGN + "lane", 2);
         int[] guide = Homestead.beside(s, land, in[0] - 2, in[2]);
         site.labels.put("archivist", Site.mid(guide[0], guide[1] + 1, guide[2]));
         // On the lane past the footbridge: over the brook the land's height is the bed.

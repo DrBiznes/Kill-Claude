@@ -96,9 +96,9 @@ final class BranchFronts {
         site.labels.put("gate_" + id, new Vec3(x + 0.5 + faces.getStepX() * 1.6, f + 5.6, z + 0.5 + faces.getStepZ() * 1.6));
     }
 
-    /** Claude's own cheerful words by the path. What was done to the place since is on the work order at the renovation. */
+    /** Claude's own cheerful words by the path. What was done to the place since is in the chat at the renovation. */
     void notice(int x, int f, int z, Direction faces, String id) {
-        s.note(x, f, z, "killclaude.sign.front_" + id, 4);
+        s.sign(x, f, z, faces, "killclaude.sign.front_" + id, 4);
         Direction right = faces.getCounterClockWise();
         s.set(x - right.getStepX() * 3, f, z - right.getStepZ() * 3, Blocks.OXEYE_DAISY);
     }

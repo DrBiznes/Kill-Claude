@@ -1,6 +1,7 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.SpeechBubble;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentSkin;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -98,5 +99,10 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
             items.renderStatic(held, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, pet.level(), pet.getId());
         }
         pose.popPose();
+        if (pet instanceof RanchPet home) SpeechBubble.draw(pet, 0.95, home.says(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+    }
+
+    static ResourceLocation texture(SubagentSkin skin) {
+        return SKINS.get(skin);
     }
 }

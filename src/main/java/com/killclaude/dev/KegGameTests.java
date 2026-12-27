@@ -48,6 +48,7 @@ public final class KegGameTests {
     public static void aRevolverOpensThePopper(GameTestHelper helper) {
         opens(helper, new BlockPos(-20, 94, -10), 6, s -> {
             s.player.setItemInHand(InteractionHand.MAIN_HAND, StartingSet.REVOLVER.startingItems().getFirst());
+            ArtificeBridge.readyForTest(s.player);
             s.check(ArtificeBridge.fireForTest(s.player, s.player.getLookAngle()), "it did not fire");
         });
     }
@@ -71,6 +72,7 @@ public final class KegGameTests {
     /** A keg beside the boss, hit with the real weapon from {code away} blocks, brings it down. The weapon itself does nothing to it. */
     private static void opens(GameTestHelper helper, BlockPos base, double away, Consumer<Stage> attack) {
         Stage s = new Stage(helper, base);
+        s.cannotDie();
         PartyPopperEntity boss = popper(s);
         KegEntity[] keg = {null};
         boolean[] done = {false};
@@ -99,6 +101,7 @@ public final class KegGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
     public static void aKegIsSentToThePopperFromFar(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-20, 142, -10));
+        s.cannotDie();
         PartyPopperEntity boss = popper(s);
         KegEntity[] keg = {null};
         boolean[] turned = {false};
@@ -118,6 +121,27 @@ public final class KegGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isDown(), "the keg never got there: " + (keg[0] == null ? null : keg[0].position().subtract(boss.position())));
             finish(s, boss);
+        });
+    }
+
+    /** In the room with the paper store: a blow from behind, a good way off to the side, still takes it to the wall. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void aKegFliesToThePaperWall(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(16, 142, -10));
+        Vec3 wall = Vec3.atBottomCenterOf(s.base.offset(0, 1, 15));
+        KegEntity keg = KegEntity.drop(s.level, wall.add(0, 0, -12.5));
+        keg.meantFor(List.of(wall));
+        Vec3[] burst = {null};
+        keg.onBurst((at, by) -> burst[0] = at);
+        s.player.teleportTo(keg.getX(), keg.getY(), keg.getZ() - 1.5);
+        s.player.setYRot(30);
+        s.player.setXRot(0);
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> s.hit(keg, 1));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(burst[0] != null, "it has not burst");
+            helper.assertTrue(burst[0].distanceTo(wall) < 3.5, "it burst " + burst[0].distanceTo(wall) + " blocks from the wall");
+            s.player.getServer().getPlayerList().remove(s.player);
         });
     }
 
@@ -161,6 +185,7 @@ public final class KegGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
     public static void thePopperIsBeatenInThreeRounds(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(16, 94, -10));
+        s.cannotDie();
         PartyPopperEntity boss = popper(s);
         int[] kegs = new int[4];
         KegEntity[] live = {null};
@@ -180,7 +205,11 @@ public final class KegGameTests {
             float before = boss.getHealth();
             s.hit(boss, 50);
             s.check(boss.getHealth() == before, "hurt while shut");
-            if (live[0] != null && !live[0].isRemoved()) return;
+            if (live[0] != null && !live[0].isRemoved()) {
+                // Nor can it walk off while the fuse burns.
+                if (round == 3 && live[0].isLit()) boss.setPos(live[0].getX() + 2, boss.getY(), live[0].getZ());
+                return;
+            }
             if (round < 3) {
                 if (kegs[round] == 1) s.check(boss.isCracked(), "one keg left no mark in round " + round);
                 live[0] = KegEntity.drop(s.level, boss.position().add(1.5, 0, 0));
@@ -203,6 +232,7 @@ public final class KegGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
     public static void theWheelIsBeatenByTiming(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(16, 126, -10));
+        s.cannotDie();
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         CatherineWheelEntity wheel = EnemyEntities.CATHERINE_WHEEL.get().create(s.level);
         double r = 8;
@@ -237,7 +267,7 @@ public final class KegGameTests {
             live[0].light(s.player, Vec3.ZERO);
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(wheel.isFreed(), "round " + wheel.round() + ", " + wheel.getEnemyState() + ", kegs " + java.util.Arrays.toString(kegs));
+            helper.assertTrue(wheel.isFreed(), "round " + wheel.round() + ", " + wheel.getEnemyState() + ", kegs " + java.util.Arrays.toString(kegs) + ", removed " + wheel.getRemovalReason());
             KillClaude.LOGGER.info("[kegs] the wheel took {} kegs by round", java.util.Arrays.toString(kegs));
             s.level.getEntitiesOfClass(KegEntity.class, wheel.getBoundingBox().inflate(24, 4, 24)).forEach(KegEntity::discard);
             wheel.discard();

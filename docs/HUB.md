@@ -46,7 +46,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `storage` | **The storage hall** | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
-| `ranch` | **The ranch** | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
+| `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The workshop** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
@@ -238,7 +238,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
-| **H5** | **The subagents** | A package of its own, `ranch`, models through the Blockbench queue | Its page to james first. Then beside weapons and enemies |
+| **H5** | **The subagents** | Package `subagent`. **Built:** the pets and the ranch. Open: finding them, errands and clothes | Its page to james first. Then beside weapons and enemies |
 | **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the `table_*` plots | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
 | **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
 

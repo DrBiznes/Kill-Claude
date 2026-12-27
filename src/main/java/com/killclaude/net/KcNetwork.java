@@ -32,6 +32,8 @@ public final class KcNetwork {
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
     /** Wired by world.hub.Hub. */
     public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
+    /** Wired by subagent.Ranch. */
+    public static volatile BiConsumer<RanchPayload, ServerPlayer> onRanch = (payload, player) -> {};
     /** Wired by world.hub.study.Study. */
     public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
 
@@ -102,6 +104,9 @@ public final class KcNetwork {
         });
         registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onTravel.accept(payload, player);
+        });
+        registrar.playToServer(RanchPayload.TYPE, RanchPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onRanch.accept(payload, player);
         });
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));

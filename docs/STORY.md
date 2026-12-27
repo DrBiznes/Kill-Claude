@@ -16,7 +16,7 @@ That is all of it. Five things to know:
   cake all belong in one game.
 - **He is still building.** It is just Claude playing Minecraft, so every world has scaffolding and half-finished corners (§3a).
 - **A Keeper** is the Claude who looks after a world. Each one is locked inside that world's Guardian.
-- **The renovations** are the damage. Each has a work order on it, signed *Claude*. He never signed any.
+- **The renovations** are the damage. Beside each hangs a chat: what somebody asked for, and an answer signed with Claude's star. He never wrote any, and the star is gray instead of orange. These are the "work orders" (ROOM_KIT §4c).
 - **Grok** did it. It hacked in, it has been ruining Claude's worlds, and during a run it gets into Claude too. Nobody says its name before the final boss.
 
 ### 1a. ClaudeCraft, and how he got good
@@ -199,7 +199,7 @@ campus in the sky, with a garden, a view and a lesson in every building.
 
 Every lesson was changed to be "more efficient". A gray slab poured
 over part of a flower bed, five identical trees in a row, a welcome arch reading *WELCOM*, cold lamps.
-The scaffolding round the buildings is Claude's own (§3a). Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
+The scaffolding round the buildings is Claude's own (§3a). Work order: *"make the playground more fun"*, answered *"Fun removed. Saves 4 minutes."*
 
 ### 5c. The map
 

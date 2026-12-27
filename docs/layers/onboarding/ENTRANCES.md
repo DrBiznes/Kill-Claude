@@ -18,7 +18,7 @@ Written 2026-12-27. They stand on [The Terraces](TERRAIN.md), in the look each b
 ## How the doors join
 
 - A slot is named after its branch. Its door, label, arrival and portal are all `gate_<branch>`.
-- The Firework Shed is a themed set's (ROOMS §3c) and has a file of its own, `ShedFront`. Its door is always open.
+- The Firework Shed is a themed set's (ROOMS §3c) and has a file of its own, `ShedFront`. It is open in some runs and shut in others, like the rest.
 - The sealed branches have the same glass lift car in the building as in the branch's lobby, in the same materials.
 - A branch that is not in this run keeps its building, lights and yard. Only the door stays shut, with the label the run gives it.
 - You come back out four blocks in front of the door, facing away from it.

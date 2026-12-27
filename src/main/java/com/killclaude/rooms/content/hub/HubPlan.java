@@ -300,7 +300,7 @@ public final class HubPlan {
         for (int i = 0; i < 9; i++) s.wallSign(5 + i % 5, TERRACE + 3 - i / 5, -37, Direction.SOUTH, "killclaude.hub.card." + (i + 1), 4);
         if (off) {
             scaffold(-10, TERRACE, -45, 7);
-            s.sign(-8, TERRACE, -42, Direction.SOUTH, "killclaude.hub.order.gate", 4);
+            s.workOrder(-8, TERRACE, -42, "killclaude.hub.order.gate");
         }
         site.labels.put("host", new Vec3(3.5, TERRACE, -37.5));
     }
@@ -575,7 +575,7 @@ public final class HubPlan {
         // A second bridge, for the lawn.
         if (off) {
             bridge(-19, 36);
-            s.sign(-15, F, 40, Direction.EAST, "killclaude.hub.order.bridge", 4);
+            s.workOrder(-15, F, 40, "killclaude.hub.order.bridge");
         }
         site.labels.put("fisher", new Vec3(-17.5, F, 28.5));
         bench(-17, F, 31, Direction.WEST);
@@ -671,7 +671,7 @@ public final class HubPlan {
         if (off) {
             cottage(-39, -35, true);
             scaffold(-41, s.top(-41, -30, G + 12, G - 4) + 1, -30, 6);
-            s.sign(-29, s.top(-29, -24, G + 12, G - 4) + 1, -24, Direction.SOUTH, "killclaude.hub.order.cottage", 4);
+            s.workOrder(-29, s.top(-29, -24, G + 12, G - 4) + 1, -24, "killclaude.hub.order.cottage");
         }
         cottage(16, -45, false);
         site.labels.put("gardener", new Vec3(-18.5, s.top(-19, -27, G + 9, G) + 1, -26.5));
@@ -733,7 +733,7 @@ public final class HubPlan {
     private void renovations() {
         // Front doors for somebody a storey up, and for a room that is not there.
         door(WX1, F + 4, 6, Direction.EAST);
-        s.sign(WX1 + 2, F, 7, Direction.EAST, "killclaude.hub.order.door", 4);
+        s.workOrder(WX1 + 2, F, 7, "killclaude.hub.order.door");
         door(-17, F, 10, Direction.NORTH);
         // A gray slab over half a flower bed, and the lawn it was meant for.
         for (int x = 14; x <= 20; x++) {
@@ -752,7 +752,7 @@ public final class HubPlan {
             s.fillAir(Sdf.box(x - 1, y + 3, z - 1, x + 1, y + 5, z + 1), Mix.of(Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)));
         }
         scaffold(HX0 - 4, F, 13, 5);
-        s.sign(HX0 - 4, F, 11, Direction.WEST, "killclaude.hub.order.stairs", 4);
+        s.workOrder(HX0 - 4, F, 11, "killclaude.hub.order.stairs");
     }
 
     /** What the renovation leaves standing about. */

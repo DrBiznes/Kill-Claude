@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
+import com.killclaude.enemy.boss.CoreDumperEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.EggTimerEntity;
 import com.killclaude.enemy.boss.FriendEntity;
@@ -187,6 +188,10 @@ public final class EnemyEntities {
 
     public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
             .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();
+
+    /** On the Hall Monitor's model until it has its own. */
+    public static final Enemy<CoreDumperEntity> CORE_DUMPER = Enemy.boss("core_dumper", CoreDumperEntity::new, CoreDumperEntity.HP_PER_ROUND)
+            .size(2.8f, 3.0f, 2.4f).shadow(1.4f).standIn("hall_monitor").add();
 
     // The Sandbox's. Both on other bosses' models until they have their own.
     public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)

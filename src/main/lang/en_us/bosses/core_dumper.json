@@ -1,0 +1,11 @@
+{
+  "entity.killclaude.core_dumper": "The Core Dumper",
+  "killclaude.boss.core_dumper.sub": "It never looks where it parks",
+  "killclaude.boss.core_dumper.enter": "That's the Core Dumper. It carries sand to the castle. Nobody told it the castle is finished.",
+  "killclaude.boss.core_dumper.hint1": "It drives to where you stand and stops there to wind up. Stand on a belt, then hit the target so the belt takes it under the press.",
+  "killclaude.boss.core_dumper.hint2": "It winds up faster now. Get it to park closer to the press.",
+  "killclaude.boss.core_dumper.hint3": "It drives twice before it stops. Be on a belt for the second one.",
+  "killclaude.boss.core_dumper.round1": "Flat! Well, flatter. It's winding up quicker now.",
+  "killclaude.boss.core_dumper.round2": "One more! It doesn't stop after the first drive any more.",
+  "killclaude.boss.core_dumper.free": "Its spring ran down. I think it needed that."
+}

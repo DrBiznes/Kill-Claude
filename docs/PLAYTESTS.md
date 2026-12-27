@@ -33,7 +33,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "remove starting kit selector at the start of layer 1 that should be only in the hub" | | **Open:** "Rebuild the hub world bigger" |
 | The stand by the hub's portal, "the one with the thing about obsidian that is funny but it should be moved somewhere else it blocks the path up the hill to the future glider spot" | | **Open:** the same |
 | **The new chests** "are just a bit boring" and "werent really what I was thinking they should fit minecraft style more but still be cool and have a coo unlock animation like ror2 or zelda". Their lighting "is a bit messed up", and the health chest needs a different look | Light (a gun on display left the menu's light on for the whole world), size, a shaft of light, an unlock moment, ten spots out of 34 (CHESTS §3) | **Built**, but for the new models (CHESTS §5a) |
-| **"there are too many text display entities now** some should be vanilla signs like shop signs". The worker notes "can be like messages in the anthropic chat message bubble style of requests for claude to build things kinda like it already is but new" | The rule in ROOM_KIT §4c is changed | **Open:** second in line |
+| **"there are too many text display entities now** some should be vanilla signs like shop signs". The worker notes "can be like messages in the anthropic chat message bubble style of requests for claude to build things kinda like it already is but new" | Notes and work orders are chats with Claude now, in two bubbles. Shops, lessons and places have vanilla signs. Floating text is left only where the game explains something (ROOM_KIT §4c) | **Built,** not played yet |
 
 ## Playtest five, 2026-12-27
 

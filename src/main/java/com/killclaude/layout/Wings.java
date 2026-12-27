@@ -1,5 +1,8 @@
 package com.killclaude.layout;
 
+import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.rooms.content.sets.sand.SandWorks;
+import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sets.Layouts;
 import java.util.List;
@@ -7,6 +10,7 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
 /** Every branch of every layer, by id. Which layer has which is in {@link Layer}. */
@@ -34,6 +38,9 @@ public final class Wings {
         }
     }
 
+    /** Started from the playground only, until james has played it (docs/sets/SAND_WORKS.md). */
+    private static final Wing SAND_WORKS = new Wing(SandWorks.SET.id(), () -> Levels.get(SandWorks.SET.id()).join(), EnemyEntities.CORE_DUMPER.id(), Blocks.BROWN_WOOL, 0xB07A4A, SandWorks.SET.says());
+
     /** One that two layers share is in here once. */
     public static List<Wing> all() {
         return Layers.ALL.stream().flatMap(layer -> layer.branches().stream()).distinct().toList();
@@ -41,10 +48,11 @@ public final class Wings {
 
     /** Whether this build still has it: a saved run may be older. */
     public static boolean exists(String id) {
-        return all().stream().anyMatch(wing -> wing.id().equals(id));
+        return all().stream().anyMatch(wing -> wing.id().equals(id)) || id.equals(SAND_WORKS.id());
     }
 
     public static Wing get(String id) {
+        if (id.equals(SAND_WORKS.id())) return SAND_WORKS;
         return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

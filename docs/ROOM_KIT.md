@@ -174,7 +174,7 @@ it unchanged into a modpack with credit, and that is a question for the day we m
 | `s.paintTops` | Change the top layer: moss on ledges, paths |
 | `s.box`, `set`, `clear`, `top` | Block by block |
 | `s.flight`, `spiral`, `cable`, `ringRail` | Stairs, rails |
-| `s.text`, `note` | Text in the air (§4c). `sign`, `wallSign` only where the sign is the thing |
+| `s.text`, `chat`, `workOrder` | Text and chat bubbles in the air (§4c). `sign`, `wallSign`, `hangingSign` where a real place has one |
 | `Noise` | Smooth seeded noise for terrain and patches |
 
 `Sculpt.connect()` runs by itself at the end: it joins panes and fences and stops leaves, vines and fluids from changing later.
@@ -249,15 +249,17 @@ Every such line is a promise nobody checks, so try it in the game.
 
 | Kind | For | Looks like |
 |---|---|---|
-| **A sign** | What would have one in a real place: a shop, a house, a door, a work order | Vanilla, on a wall or hanging. No sign posts that point the way or explain |
-| **A request to Claude** | The workers' notes, and the request each world was built from | A floating chat message bubble, like one you send Claude. **To be built** |
-| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`, as below |
+| **A sign** | What would have one in a real place: a shop, a house, a lesson, a desk | Vanilla: `sign`, `wallSign`, `hangingSign`. No sign posts that point the way |
+| **A chat with Claude** | What somebody asked for, beside what he built, and the request each world was built from | `s.chat`: two bubbles, the request on the right and his answer below it with his star. **Built** |
+| **A renovation** | The same, where the culprit was at work (STORY §3) | `s.workOrder`: the answer takes the request wrong, and its star is **gray**. Never say so anywhere: players may notice |
+| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`: our dark box |
 
 If the place explains itself, write nothing.
 
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
-s.note(x, feet, z, "killclaude.sign.<level>.shop", 4);    // somebody who lives here wrote it: ivory paper
+s.chat(x, feet, z, "killclaude.sign.<level>.turtle");     // the keys .ask and .reply
+s.workOrder(x, feet, z, "killclaude.sign.<level>.order"); // the same, at a renovation
 live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during a run; live.hide("door") takes it away
 ```
 
@@ -265,9 +267,11 @@ live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during
 - **It is a block** (`rooms/text`) that nobody sees, touches or bumps into. It fills the cell above `feet`: leave that one free. A level stamps it and puts it back like any other, in the hubs too.
 - **Text that differs between players,** or has a picture in it, is drawn by its own renderer in the same box: `rooms/text/client/FloatingBox`. The miniature worlds do (HUB §4a).
 - **One at a time.** If two can be read from one spot, one of them is too many. Names of places are the tracker's and the map's.
-- `s.sign`, `wallSign` and `hangingSign` are for signs that are things: a work order at a renovation, an early Claude's house, the sign over a wool.
+- **A chat:** the request in small letters without a full stop, as people type. The answer is one or two short sentences. Lines break by themselves.
+- **A sign** cuts off what doesn't fit, without a word: about 15 letters to a line, 10 on a hanging one. The game test `signsShowEveryWord` measures them. A sign on a post says the same on both sides.
+- **Look at them all:** `roomShots -Proom=level:<id>/texts`, or `/signs`, or `/signs/shop,desk` for some.
 
-Texts, signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+Texts and signs are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
 
 ### 4e. Chairlifts
 

@@ -1,7 +1,6 @@
 package com.killclaude.layout;
 
 import com.killclaude.rooms.level.Site;
-import com.killclaude.rooms.sets.Layouts;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -109,8 +108,7 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
 
     /**
      * Deals branches to a map's slots: three open. A slot named after a branch always holds that one; the others take sealed
-     * ones that have no slot of their own. Where a map has a door for a branch made from a set, one is always open, with two
-     * handmade ones beside it (docs/ROOMS_AND_PUZZLES.md §3c).
+     * ones that have no slot of their own. One made from a set takes its turn like the others (docs/ROOMS_AND_PUZZLES.md §3c).
      *
      * @return slot to branch id; a slot that stays shut is missing
      */
@@ -122,12 +120,8 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
 
     private Map<String, String> draw(List<String> slots, long seed) {
         Random random = new Random(seed ^ 0x3A11);
-        List<String> made = slots.stream().filter(Layouts::has).toList();
         List<String> open = new ArrayList<>(slots);
-        open.removeAll(made);
-        while (open.size() > (made.isEmpty() ? 3 : 2)) open.remove(random.nextInt(open.size()));
-        // Drawn apart, so that one set more changes nothing about the others.
-        if (!made.isEmpty()) open.add(made.get(new Random(seed ^ 0x5E75).nextInt(made.size())));
+        while (open.size() > 3) open.remove(random.nextInt(open.size()));
         List<String> pool = new ArrayList<>(sealed());
         pool.removeAll(slots);
         Collections.shuffle(pool, random);
