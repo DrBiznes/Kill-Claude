@@ -48,6 +48,11 @@ public final class Layouts {
         return held == null ? null : held.plan;
     }
 
+    /** The branches held now, some perhaps still being built. */
+    public static List<CompletableFuture<Site>> sites() {
+        return HELD.values().stream().map(Held::site).toList();
+    }
+
     /** A plan nobody would take for the last one: other rooms first and last, and another boss if there is one. */
     public static Layout.Plan fresh(RoomSet set, RandomGenerator random) {
         Layout.Plan last = held(set), next = null;

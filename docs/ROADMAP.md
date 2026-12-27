@@ -10,13 +10,13 @@ something, updates it in the same pull request.
 | | What | james plays |
 |---|---|---|
 | 1 | **Running:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **When PR 49, the clean-up's lists, is in:** weapons and items, enemies, building blocks | Small lots in the playground, to balance |
+| 2 | **Running:** weapons and items, enemies. The building blocks are done and on their way into the trunk; james hasn't looked at them yet | Small lots in the playground, to balance |
 | 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). Its land and plan are built, bare, and can be walked from the playground once PR 47 is in; no person has yet. The game still uses the old hub.
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). Its land and plan are built, bare, and can be walked from the playground; no person has yet. The game still uses the old hub.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
@@ -51,9 +51,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **The clean-up** (§3, step 1) | Review the mod's code structure |
 | **The Tutorial can't be hurt,** then new attacks for him. The train boss's room is fixed and handed over | Build custom bosses for layer 1 |
 | **Waypoints, the map in the hub and a world map** | Add the Diorama minimap |
-| **Water left behind in the arena** | Build the layer 1 finale arena |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are in the game, played by robots only. The save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
-| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is in playtest three: what he sees, what he may do, the check on his answers, a stand-in, a playground board. Job D2 is built, not merged yet: the real Claude and other companies' models, on the host's own key, with caps and a page in the options. **No real model has been asked yet: that takes james's key.** Playing a card only shows a preview so far. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
+| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first three cards, a bet, a trade and a crate (D3). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |
 
 Finished means a person has tried it: the hub alone, the lobby and playing together with two.
@@ -96,7 +95,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    |---|---|
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
-   | **The live AI director on layer 1:** jobs D2 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
+   | **The live AI director on layer 1:** jobs D4 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
    | **A generator for combat branches,** from themed sets of handmade rooms. One set first, more once james finds it fun (**Decided**) | ROOMS §3c |
    | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, a normal Minecraft biome. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c). | COMBAT §2.7, ROOMS §2d, ROOM_KIT §2f and §3c |
    | **Two more buildings on The Terraces,** one for each landmark spot, each a branch with a boss (**Decided**) | ROOMS §3b |
@@ -113,7 +112,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-5. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
+5. **Unlocks,** on top of the profile that thread 21 of the round builds: logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 

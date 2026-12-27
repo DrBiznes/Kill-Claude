@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.KillClaude;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.hub.Homestead;
@@ -16,6 +17,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.Util;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Every level, by id. A level is sculpted from code off the server thread the first time it is
@@ -52,6 +58,18 @@ public final class Levels {
 
     public static List<String> ids() {
         return List.copyOf(ALL.keySet());
+    }
+
+    /** The level somebody stands in, run or not, or null. Only levels that have been needed already. */
+    public static @Nullable Site at(ResourceKey<Level> dimension, Vec3 pos) {
+        for (CompletableFuture<Site> built : Iterables.concat(BUILT.values(), Layouts.sites())) {
+            Site site = built.isCompletedExceptionally() ? null : built.getNow(null);
+            if (site == null || site.dimension != dimension) continue;
+            // Above and below it still counts: falling, or flying over it.
+            AABB zone = site.zone();
+            if (pos.x >= zone.minX && pos.x <= zone.maxX && pos.z >= zone.minZ && pos.z <= zone.maxZ) return site;
+        }
+        return null;
     }
 
     /** A branch made from a set is the one {@link Layouts} holds now, so only that one is kept. */

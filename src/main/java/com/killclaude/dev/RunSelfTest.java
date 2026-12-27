@@ -66,7 +66,12 @@ public final class RunSelfTest {
     /** Instead of whole runs: only this map's finale. */
     private static final String FINALE = System.getProperty("killclaude.dev.runSelfTest.finale", "");
     /** Every run on this map instead of the usual ones in turn. */
+    /** Every run is about this card of the director's, or null. */
+    private static final @org.jetbrains.annotations.Nullable Card CARD = Card.byId(System.getProperty("killclaude.dev.director.card", ""));
+    private static int cards;
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
+    /** What the robot starts The Tutorial with. */
+    private static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
@@ -87,6 +92,12 @@ public final class RunSelfTest {
     public static volatile boolean clickAttack;
     /** Keeps it down, as weapons want it. */
     public static volatile boolean holdAttack;
+    /** One press of the gun's reload key. */
+    public static volatile boolean reload;
+    /** Which way the boss looks on the screen, which is all a player has to go by. */
+    public static volatile float bossDrawnAt;
+    /** And the right one. */
+    public static volatile boolean clickUse;
     private static final float TICK_RATE = 80;
 
     private static final class Failed extends RuntimeException {
@@ -380,6 +391,22 @@ public final class RunSelfTest {
         until("the finale's countdown", 300, hub.run::finaleBegan);
     }
 
+    /** Drained means drained: no water between the walls, and nothing hanging where the island was. */
+    private static void nothingLeft(LiveSite hub) {
+        BlockPos middle = BlockPos.containing(hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre()));
+        List<String> left = on(() -> {
+            List<String> out = new ArrayList<>();
+            for (BlockPos p : BlockPos.betweenClosed(middle.offset(-45, -1, -45), middle.offset(44, 24, 44))) {
+                double r = Math.hypot(p.getX() - middle.getX() + 0.5, p.getZ() - middle.getZ() + 0.5);
+                boolean wet = r < 36 && !hub.level.getFluidState(p).isEmpty();
+                boolean stray = r < 11 && p.getY() >= middle.getY() && !hub.level.getBlockState(p).isAir();
+                if (wet || stray) out.add(p.subtract(hub.site.origin).toShortString() + " " + hub.level.getBlockState(p));
+            }
+            return out;
+        });
+        check(left.isEmpty(), left.size() + " blocks were left in the drained lake: " + left.stream().limit(12).toList());
+    }
+
     /** Into the last fight, by walking in or by the bell, and through it. */
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
@@ -419,6 +446,7 @@ public final class RunSelfTest {
             }
             follow = true;
             log("  rode down to {}", at);
+            nothingLeft(hub);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
             // It may set them down on a pier, which is fine too.
@@ -1479,7 +1507,7 @@ public final class RunSelfTest {
     /** Every lesson as a player would do it: on real keys where it is a jump, a fall or a hook. */
     private static void tutorial() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, SET, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -1495,7 +1523,9 @@ public final class RunSelfTest {
         waitTicks(30);
         quick("1_enters");
         waitTicks(40);
-        int began = ticks, round = 0, attacks = 0, tries = 0;
+        int began = ticks, round = 0, attacks = 0, tries = 0, since = 0;
+        float twist = 0;
+        int downs = 0;
         EnemyState last = EnemyState.IDLE;
         java.util.Set<String> shots = new java.util.HashSet<>();
         while (!on(boss::isFreed)) {
@@ -1511,14 +1541,18 @@ public final class RunSelfTest {
             if (state != last && state == EnemyState.TELEGRAPH) attacks++;
             boolean fresh = state != last;
             last = state;
+            if (state != EnemyState.OPEN && state != EnemyState.STUNNED) holdAttack = false;
             String shot = "r" + round + "_" + lesson.name().toLowerCase(java.util.Locale.ROOT) + "_" + state.name().toLowerCase(java.util.Locale.ROOT)
                     + (state == EnemyState.OPEN || state == EnemyState.STUNNED ? "" : "_" + on(boss::attackShown));
             if (state == EnemyState.STUNNED) {
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
-                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(5)).add(0, 0.1, 0), 0));
-                waitTicks(9);
-                if (shots.add(shot)) quick(shot);
-                magic(boss, 14);
+                if (fresh) {
+                    act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(4)).add(0, 0.1, 0), 0));
+                    downs++;
+                    if (shots.add(shot)) quick(shot);
+                }
+                attack();
+                waitTicks(1);
                 continue;
             }
             if (state == EnemyState.BREAKING || state == EnemyState.YANKED) {
@@ -1554,14 +1588,22 @@ public final class RunSelfTest {
                 waitTicks(4);
                 if (shots.add(shot)) quick(shot);
             } else if (lesson == Lesson.COUPLING && state == EnemyState.OPEN) {
-                // Stays where it is: the coupling comes by.
-                if (fresh) act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(4.2)), 0));
-                waitTicks(1);
-                if (on(() -> boss.isBehind(me(), 40))) {
+                // Stays where it is with the attack key down, as somebody would who has just been told to hit it.
+                if (fresh) {
                     tries++;
-                    quick("r" + round + "_coupling");
-                    magic(boss, 4);
+                    since = ticks;
+                    twist = 0;
+                    check(tries <= 6, "hit at its coupling in six spins, and it is still up");
+                    act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(SET == StartingSet.BLADE ? 4.2 : 9)), 0));
                 }
+                // Goes by what is on the screen: hits while the coupling as it is drawn can be seen from here.
+                float seen = on(() -> net.minecraft.util.Mth.degreesDifferenceAbs(KcEnemyEntity.yawOf(me().getX() - boss.getX(), me().getZ() - boss.getZ()), bossDrawnAt + 180));
+                twist = Math.max(twist, on(() -> net.minecraft.util.Mth.degreesDifferenceAbs(boss.getYRot(), bossDrawnAt)));
+                attack();
+                if (seen >= 60) holdAttack = false;
+                waitTicks(1);
+                if (seen < 20 && shots.add("r" + round + "_coupling")) quick("r" + round + "_coupling");
+                if (on(boss::getEnemyState) != EnemyState.OPEN) log("  spin over after {} ticks, drawn up to {} degrees off: {}", ticks - since, Math.round(twist), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "down" : "not hit");
             } else if (lesson == Lesson.CRATE && go && state != EnemyState.OPEN) {
                 act(() -> SableBridge.bodies(site.level).stream().filter(b -> !b.pinned() && b.mass() < 2 && b.box().getCenter().distanceTo(middle) < 20)
                         .min(java.util.Comparator.comparingDouble(b -> b.box().getCenter().distanceTo(middle))).ifPresent(b -> SableBridge.steer(site.level, b.id(),
@@ -1599,7 +1641,8 @@ public final class RunSelfTest {
                 if (shots.add(shot)) quick(shot);
             }
         }
-        log("  fought in {} s", (ticks - began) / 20);
+        holdAttack = false;
+        log("  fought in {} s with the {}, down {} times", (ticks - began) / 20, SET.id(), downs);
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, -1, 0);
         act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 20).scale(8)), 0));
         waitTicks(28);
@@ -1659,6 +1702,12 @@ public final class RunSelfTest {
         log("  fall from {}: {}, nearest {}", String.format("%.1f", top), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "rang the bell" : "missed", String.format("%.1f", nearest));
     }
 
+    /** The attack key as somebody would press it who wants to hit as often as they can. */
+    private static void attack() {
+        holdAttack = SET != StartingSet.REVOLVER && SET != StartingSet.CHAKRAM || ticks % 6 < 3; // those two go once for each press
+        if (SET == StartingSet.REVOLVER && ticks % 80 == 0) reload = true; // about six shots
+    }
+
     /** Beside it, a jump and a second one, and a hit at the top. */
     private static void lamp(Run run, TutorialEntity boss, Vec3 middle, java.util.Set<String> shots) {
         int before = on(boss::lampsOut);
@@ -1671,12 +1720,13 @@ public final class RunSelfTest {
             waitTicks(4);
         }
         double up = on(() -> me().getY() - middle.y);
-        magic(boss, 4);
+        for (int start = ticks; ticks - start < 16 && on(boss::lampsOut) == before; waitTicks(1)) attack();
+        holdAttack = false;
         int now = on(boss::lampsOut);
         log("  jump to {}: {} lamps out", String.format("%.1f", up), now);
         if (shots.add("r3_lamps" + now)) quick("r3_lamps" + now);
         // Keys pressed by a busy client come late: a jump that went nowhere is tried again, a good one has to count.
-        check(up < 2 || now > before || on(() -> boss.getEnemyState() == EnemyState.OPEN || boss.getEnemyState() == EnemyState.YANKED), "a double jump of " + up + " put out no lamp");
+        check(up < 2 || up > 3.5 || now > before || on(() -> boss.getEnemyState() == EnemyState.OPEN || boss.getEnemyState() == EnemyState.YANKED), "a double jump of " + up + " put out no lamp");
         waitTicks(14);
     }
 
@@ -1894,6 +1944,7 @@ public final class RunSelfTest {
     private static void fights(Run run, LiveSite site, java.util.function.Predicate<Site.Fight> which) {
         for (Site.Fight fight : site.site.fights) {
             if (!which.test(fight) || site.isCleared(fight.id())) continue;
+            card();
             if (fight.trigger().minX > -900) {
                 act(() -> {
                     BlockPos spot = spotIn(site.site, fight);
@@ -1912,6 +1963,33 @@ public final class RunSelfTest {
                 }
             }
             slay(site.site.id + "/" + fight.id(), run, site, () -> site.isCleared(fight.id()));
+        }
+    }
+
+    /** Says yes to whatever the director offers. When the run is about one card, waits a moment for it first. */
+    private static void card() {
+        for (int i = 0; i < (CARD == null ? 1 : 15); i++) {
+            boolean taken = on(() -> {
+                Director director = Directors.last();
+                Entity note = director == null ? null : director.note(me());
+                // The robot may have been carried off since.
+                if (note == null || note.distanceTo(me()) > 4) return false;
+                check(me().hasLineOfSight(note), "a note out of sight");
+                Vec3 middle = note.getBoundingBox().getCenter();
+                PlaygroundSelfTest.aimAt = () -> middle;
+                return true;
+            });
+            if (taken) {
+                waitTicks(20);
+                if (cards++ == 0) picture(CARD == null ? "note" : "note_" + CARD.id());
+                // A real click, with whatever is in the hand.
+                clickUse = true;
+                waitTicks(20);
+                PlaygroundSelfTest.aimAt = null;
+                check(on(() -> Directors.last().note(me()) == null), "the click did not reach the note");
+                return;
+            }
+            if (CARD != null) waitTicks(20);
         }
     }
 
@@ -2278,10 +2356,17 @@ public final class RunSelfTest {
         check(saw.count(Kind.ARRIVED) == (GUEST ? 2 : 1) && saw.count(Kind.WOOL) == wools && saw.count(Kind.PLACED) == wools, "the director saw " + saw.count(Kind.ARRIVED) + " arrive, "
                 + saw.count(Kind.WOOL) + " wools taken and " + saw.count(Kind.PLACED) + " placed");
         check(saw.count(want == Run.Outcome.WON ? Kind.WON : Kind.WIPED) == 1, "the director missed how it ended");
-        check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
+        // A trial of the finale alone has no branches to fight through and opens no chests.
+        boolean whole = FINALE.isEmpty();
+        if (whole) check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
                 + saw.count(Kind.FIGHT_WON) + " wins");
-        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && saw.count(Kind.CHEST) > 0, "the director missed the finale or the chests");
-        check(director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && (!whole || saw.count(Kind.CHEST) > 0), "the director missed the finale or the chests");
+        check(CARD != null || director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        int won = director.count(Kind.BET_WON), lost = director.count(Kind.BET_LOST), traded = director.count(Kind.TRADED);
+        log("director's cards: {} bets won, {} lost, {} trades, {} let go", won, lost, traded, director.count(Kind.LET_GO));
+        if (CARD == Card.DARE) check(won > 0, "no bet was won");
+        if (CARD == Card.SWAP) check(traded > 0, "nothing was traded");
+        if (CARD != null) check(director.played() > 1, "the card came " + director.played() + " times");
         if (Directors.mode() == Directors.Mode.PRETEND) {
             check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
             check(director.money() != null && director.money().run() > 0, "nobody counted the play money");

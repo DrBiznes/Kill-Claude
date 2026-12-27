@@ -15,12 +15,16 @@ import dev.diorama.MapSession;
 import dev.diorama.MinimapHud;
 import dev.diorama.Projection;
 import dev.diorama.Settings;
+import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -29,10 +33,12 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The minimap (HUD_AND_UI §3): Diorama draws the ground, we decide when and how it looks at it, and put our frame and
- * our marks on top. Its world map, waypoints, radar and keys are off. This package and {@code mixin/client/map} are the
+ * our marks on top. Its waypoints and radar are off, and of its keys only the one that opens
+ * the map is left, which opens ours ({@link LevelMapScreen}). This package and {@code mixin/client/map} are the
  * only places that touch Diorama. Client thread only.
  */
 public final class Minimap {
@@ -52,6 +58,10 @@ public final class Minimap {
     private static final MapFeed.View[] VIEWS = MapFeed.View.values();
     private static MapFeed.View view = MapFeed.View.NONE;
     private static int run = -1;
+    private static @Nullable AABB zone;
+    private static List<MapViewPayload.Place> places = List.of();
+    /** The world all of this was said about. */
+    private static @Nullable ClientLevel level;
     private static boolean settled;
 
     public static void init(IEventBus modBus) {
@@ -60,15 +70,31 @@ public final class Minimap {
         modBus.addListener(EventPriority.LOWEST, FMLClientSetupEvent.class, event -> event.enqueueWork(Minimap::settle));
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(ClientTickEvent.Pre.class, event -> tick());
-        bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> view = MapFeed.View.NONE);
+        bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> forget());
         bus.addListener(RenderGuiLayerEvent.Post.class, event -> {
-            if (event.getName().equals(Diorama.id("minimap"))) renderOver(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            if (event.getName().equals(Diorama.id("minimap"))) renderOver(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(true));
         });
     }
 
     /** Whether the map cuts the level off above the player's head, for {@code MapSessionMixin}. */
     public static boolean inside() {
         return view == MapFeed.View.INSIDE;
+    }
+
+    /** The level the player is in, in world coordinates; null when there is none to show. */
+    static @Nullable AABB zone() {
+        return zone;
+    }
+
+    /** What the level wants to be found again. On the locator bar and the big map, not on the minimap: they are too many for it. */
+    public static List<MapViewPayload.Place> places() {
+        return places;
+    }
+
+    private static void forget() {
+        view = MapFeed.View.NONE;
+        zone = null;
+        places = List.of();
     }
 
     /** The first free row under the map, or {@code otherwise} while it isn't there. The map is drawn after the HUD, so this is where it was a frame ago. */
@@ -82,11 +108,14 @@ public final class Minimap {
         if (run != payload.run() && run >= 0) MapSession.close(false);
         run = payload.run();
         view = VIEWS[Mth.clamp(payload.view(), 0, VIEWS.length - 1)];
+        zone = payload.zone();
+        places = payload.places();
+        level = Minecraft.getInstance().level;
     }
 
     /** What we need of Diorama's settings. Quality and drawing on the graphics card stay the player's choice. */
     private static void settle() {
-        for (KeyMapping key : new KeyMapping[] {DioramaClient.OPEN_MAP, DioramaClient.NEW_WAYPOINT, DioramaClient.WAYPOINT_LIST, DioramaClient.ZOOM_IN, DioramaClient.ZOOM_OUT}) {
+        for (KeyMapping key : new KeyMapping[] {DioramaClient.NEW_WAYPOINT, DioramaClient.WAYPOINT_LIST, DioramaClient.ZOOM_IN, DioramaClient.ZOOM_OUT}) {
             key.setKey(InputConstants.UNKNOWN);
         }
         KeyMapping.resetMapping();
@@ -125,8 +154,14 @@ public final class Minimap {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (!settled) return;
-        boolean zone = CombatZones.isCombatZone(mc.level);
-        if (!zone) view = MapFeed.View.NONE;
+        if (mc.level != level || !CombatZones.isCombatZone(mc.level)) {
+            level = mc.level;
+            forget();
+        }
+        // Before Diorama looks at it.
+        while (DioramaClient.OPEN_MAP.consumeClick()) {
+            if (mc.screen == null && zone != null) mc.setScreen(new LevelMapScreen());
+        }
         Settings s = Settings.get();
         s.minimap = view != MapFeed.View.NONE;
         s.minimapPixelsPerBlock = inside() ? ZOOM_INSIDE : ZOOM_OPEN;
@@ -141,6 +176,14 @@ public final class Minimap {
         int x = at[0], y = at[1], size = at[2];
         g.renderOutline(x - 1, y - 1, size + 2, size + 2, Ui.SLATE);
         Ui.edge(g, x - FRAME, y - FRAME, size + 2 * FRAME, size + 2 * FRAME, Ui.EDGE);
+
+        if (!places.isEmpty() && !DioramaClient.OPEN_MAP.isUnbound()) {
+            // Where there is time to learn it: in the hub.
+            Component key = DioramaClient.OPEN_MAP.getTranslatedKeyMessage();
+            int w = mc.font.width(key) + 7;
+            Ui.panel(g, x + size - w, y + size - 13, w, 13, Ui.PLATE);
+            g.drawString(mc.font, key, x + size - w + 4, y + size - 10, Ui.IVORY, false);
+        }
 
         Vec3 centre = mc.player.getPosition(partialTick);
         double zoom = Settings.get().zoom();
@@ -159,18 +202,21 @@ public final class Minimap {
                 dx /= over;
                 dy /= over;
             }
-            int px = (int) Math.round(x + size / 2.0 + dx), py = (int) Math.round(y + size / 2.0 + dy);
+            g.pose().pushPose();
+            g.pose().translate(Ui.snap(x + size / 2.0 + dx), Ui.snap(y + size / 2.0 + dy), 0);
             if (teammate) {
                 boolean blink = entry.downed() && Util.getMillis() / BLINK_MS % 2 == 0;
-                dot(g, px, py, !entry.downed() ? Ui.HEALTH : blink ? Ui.RED : 0xFF701818);
+                dot(g, !entry.downed() ? Ui.HEALTH : blink ? Ui.RED : 0xFF701818);
             } else {
-                LocatorBar.icon(g, kind, entry.colour(), px - 4, py - 4, 1, 1);
+                g.pose().translate(-4.5f, -4.5f, 0);
+                LocatorBar.icon(g, kind, entry.colour(), 0, 0, 1, 1);
             }
+            g.pose().popPose();
         }
     }
 
-    private static void dot(GuiGraphics g, int x, int y, int colour) {
-        g.fill(x - 2, y - 2, x + 3, y + 3, Ui.SLATE);
-        g.fill(x - 1, y - 1, x + 2, y + 2, colour);
+    private static void dot(GuiGraphics g, int colour) {
+        g.fill(-2, -2, 3, 3, Ui.SLATE);
+        g.fill(-1, -1, 2, 2, colour);
     }
 }

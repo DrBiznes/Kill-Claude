@@ -12,6 +12,7 @@ import com.killclaude.rooms.content.onboarding.Terraces;
 import com.killclaude.world.Playground;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -100,8 +101,12 @@ public final class PlaygroundSelfTest {
                 LabScripts.range(buttons);
                 LabScripts.lab(buttons);
             }),
+            // Our building blocks beside the materials of both worlds, and what moves.
+            Map.entry("blocks", BuildingScript::blocks),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
+            // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
+            Map.entry("tubes", TubeScript::tubes),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
@@ -118,6 +123,8 @@ public final class PlaygroundSelfTest {
             Map.entry("jumps", MoveScripts::jumps),
             // The third swing leaps where the movement keys point (client/dev/BladeRobot).
             Map.entry("blade", MoveScripts::blade),
+            // The progress board: what a player keeps between runs, on a copy.
+            Map.entry("progress", ProfileScript::progress),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
@@ -280,7 +287,7 @@ public final class PlaygroundSelfTest {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the room sets (sets).
-                if (b.command().contains("killclaude run ") || b.key().equals("claude/run") || b.key().startsWith("hub/") || b.key().startsWith("room_sets/")) continue;
+                if (b.command().contains("killclaude run ") || List.of("claude/run", "claude/dare", "claude/swap", "claude/delivery").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("room_sets/")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);
