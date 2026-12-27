@@ -60,7 +60,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 ### Testing enemies
 
 - **ENEMIES** has one button for every enemy the mod registers, bosses aside. A new enemy shows up by itself.
-- **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Freeze** (they stand
+- **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Modifier** (goes round the five of [../ENEMIES.md](../ENEMIES.md) §5; never together with Elite), **Freeze** (they stand
   still, to look at them) and **Can't be hurt**. Also Wave 1 to 4 and Clear.
 - **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big, **Its enemies** from layer 1 to layer 2. Clear ends it.
 - When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.

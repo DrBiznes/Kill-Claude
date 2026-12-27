@@ -56,7 +56,27 @@ public final class EnemyProjectiles {
         EnemyProjectileEntity projectile = new EnemyProjectileEntity(EnemyEntities.ENEMY_PROJECTILE.get(), level);
         projectile.configure(owner, center, direction.normalize().scale(speed), color, damage, sourceId, lifetimeTicks, groundWave);
         level.addFreshEntity(projectile);
+        if (!again && owner instanceof KcEnemyEntity enemy && enemy.modifier() != null) {
+            enemy.modifier().onShot(enemy, new Shot(center, direction, blocksPerSecond, color, damage, sourceId, lifetimeTicks, groundWave));
+        }
         return projectile;
+    }
+
+    /** All there is to know about a shot, for a {@link com.killclaude.enemy.mod.Modifier} that wants more of them. */
+    public record Shot(Vec3 center, Vec3 direction, double blocksPerSecond, ProjectileColor color, float damage, ResourceLocation sourceId, int lifetimeTicks, boolean groundWave) {}
+
+    /** Set while a shot is repeated, so that no modifier hears of its own shots. */
+    private static boolean again;
+
+    /** The same shot once more, turned this far to the right. Under the same cap, and unheard by modifiers. */
+    public static void again(ServerLevel level, KcEnemyEntity owner, Shot shot, float degrees) {
+        again = true;
+        try {
+            Vec3 way = degrees == 0 ? shot.direction() : shot.direction().yRot(-degrees * Mth.DEG_TO_RAD);
+            spawn(level, owner, shot.center(), way, shot.blocksPerSecond(), shot.color(), shot.damage(), shot.sourceId(), shot.lifetimeTicks(), shot.groundWave());
+        } finally {
+            again = false;
+        }
     }
 
     public static @Nullable EnemyProjectileEntity spawn(ServerLevel level, @Nullable LivingEntity owner, Vec3 center, Vec3 direction,

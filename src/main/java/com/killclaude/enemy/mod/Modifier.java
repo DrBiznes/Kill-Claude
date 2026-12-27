@@ -1,6 +1,7 @@
 package com.killclaude.enemy.mod;
 
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.KcEnemyEntity;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +37,10 @@ public abstract class Modifier {
     /** Its telegraph is over and the attack begins. */
     public void onAttack(KcEnemyEntity enemy) {}
 
-    /** One of its hits reached a player. {@code hit} is what they took. */
+    /** It fired one shot. Not called for shots a modifier adds. */
+    public void onShot(KcEnemyEntity enemy, EnemyProjectiles.Shot shot) {}
+
+    /** One of its hits reached a player. {@code hit} is what they took. Burns don't count. */
     public void onHitPlayer(KcEnemyEntity enemy, Player player, DamageEvent hit) {}
 
     /** It was hurt and is still alive. */
