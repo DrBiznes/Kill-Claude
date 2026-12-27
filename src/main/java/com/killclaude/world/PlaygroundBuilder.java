@@ -371,6 +371,7 @@ public final class PlaygroundBuilder {
                         ChatFormatting.DARK_PURPLE, List.of(
                         buttonSub("items_passives", "execute as @p run killclaude playground items passives"),
                         buttonSub("items_accessories", "execute as @p run killclaude playground items accessories"),
+                        buttonSub("items_many", "execute as @p run killclaude playground items many"),
                         buttonSub("items_healing", "execute as @p run killclaude playground items healing"),
                         buttonSub("items_container", "execute as @p run killclaude playground items container"),
                         buttonSub("items_pieces", "execute as @p run killclaude playground items pieces"),

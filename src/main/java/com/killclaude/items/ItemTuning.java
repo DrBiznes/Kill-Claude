@@ -24,7 +24,7 @@ public final class ItemTuning {
     /** Coins pop out and are visible for a moment before they fly to anyone. */
     public static final int COIN_FREE_TICKS = 12;
 
-    // Passives, per copy. Accessories stack in a slot like the others; only their effect falls off.
+    // Passives and accessories: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;
     public static final double HEADROOM_HP = 2;
     public static final double LOW_LATENCY_SPEED = 0.10;
@@ -38,20 +38,21 @@ public final class ItemTuning {
     public static final double RETRY_CHANCE = 0.15;
     public static final double FINE_TUNE_PER_HIT = 0.05;
     public static final double FINE_TUNE_CAP = 0.40;
-    /** Extra cap for each copy after the first. */
+    /** Extra cap for each copy's worth after the first. */
     public static final double FINE_TUNE_CAP_PER_COPY = 0.20;
     public static final int FINE_TUNE_MEMORY_TICKS = 80;
     public static final double AIR_GAP_DAMAGE = 0.20;
     public static final double AIR_GAP_REDUCTION = 0.15;
+    /** Its damage has no limit, its protection does: 37.5%, or you could float through anything. */
+    public static final Stacking AIR_GAP_REDUCTION_STACKING = Stacking.upTo(2.5);
     public static final double DESCENT_MIN_FALL = 2.5;
     public static final double DESCENT_MAX_FALL = 12;
     public static final double DESCENT_DAMAGE_PER_BLOCK = 2;
     public static final double DESCENT_RADIUS = 2.5;
-    /** Crit damage added to a Zero-Shot by each copy after the first. */
+    /** Crit damage added to a Zero-Shot by each copy's worth after the first. */
     public static final double ZERO_SHOT_PER_COPY = 0.5;
 
     // Accessories
-    public static final double ACCESSORY_FALLOFF = 0.7;
     public static final double CHECKSUM_REDUCTION = 0.06;
     public static final int RATE_LIMIT_WINDOW = 20;
     public static final double RATE_LIMIT_DAMAGE = 6;

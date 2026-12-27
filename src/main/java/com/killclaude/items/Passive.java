@@ -16,38 +16,40 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 /**
  * Every item that works by being carried (COMBAT_AND_ITEMS §2.9, §3). {@link ItemServer} counts the
  * copies in the inventory; what only changes numbers is applied here, what reacts to a trigger is in
- * {@link PassiveTriggers}. Passives stack in full; accessories give 70% of the previous copy.
+ * {@link PassiveTriggers}. What a second copy is worth is the item's {@link Stacking}.
  */
 public enum Passive {
     // Passives
-    HEADROOM("headroom", Tier.COMMON, false),
-    LOW_LATENCY("low_latency", Tier.COMMON, false),
-    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, false),
-    STACK_TRACE("stack_trace", Tier.COMMON, false),
-    WARM_CACHE("warm_cache", Tier.COMMON, false),
-    LAZY_LOADING("lazy_loading", Tier.COMMON, false),
-    FINE_TUNE("fine_tune", Tier.UNCOMMON, false),
-    AIR_GAP("air_gap", Tier.UNCOMMON, false),
-    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false),
-    RETRY("retry", Tier.COMMON, false),
-    ZERO_SHOT("zero_shot", Tier.RARE, false),
+    HEADROOM("headroom", Tier.COMMON, false, Stacking.LINEAR),
+    LOW_LATENCY("low_latency", Tier.COMMON, false, Stacking.upTo(20)),
+    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, false, Stacking.LINEAR),
+    STACK_TRACE("stack_trace", Tier.COMMON, false, Stacking.LINEAR),
+    WARM_CACHE("warm_cache", Tier.COMMON, false, Stacking.upTo(6)),
+    LAZY_LOADING("lazy_loading", Tier.COMMON, false, Stacking.upTo(20)),
+    FINE_TUNE("fine_tune", Tier.UNCOMMON, false, Stacking.LINEAR),
+    AIR_GAP("air_gap", Tier.UNCOMMON, false, Stacking.LINEAR),
+    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false, Stacking.LINEAR),
+    RETRY("retry", Tier.COMMON, false, Stacking.upTo(5)),
+    ZERO_SHOT("zero_shot", Tier.RARE, false, Stacking.LINEAR),
     /** Works on the player's own client: {@code combat/Momentum}. */
-    TAIL_CALL("tail_call", Tier.RARE, false),
+    TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2)),
     // Accessories
-    CHECKSUM_RING("checksum_ring", Tier.COMMON, true),
-    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true),
-    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true);
+    CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4)),
+    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8)),
+    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5));
 
     public final String id;
     public final Tier tier;
     public final boolean accessory;
+    public final Stacking stacking;
     /** StatSheet and attribute modifier source, and the attack id of the item's own damage. */
     public final ResourceLocation source;
 
-    Passive(String id, Tier tier, boolean accessory) {
+    Passive(String id, Tier tier, boolean accessory, Stacking stacking) {
         this.id = id;
         this.tier = tier;
         this.accessory = accessory;
+        this.stacking = stacking;
         this.source = KcIds.id("item/" + id);
     }
 
@@ -62,8 +64,7 @@ public enum Passive {
 
     /** How many full-strength copies {@code count} copies are worth. */
     public double strength(int count) {
-        if (count <= 0) return 0;
-        return accessory ? (1 - Math.pow(ItemTuning.ACCESSORY_FALLOFF, count)) / (1 - ItemTuning.ACCESSORY_FALLOFF) : count;
+        return stacking.of(count);
     }
 
     /** Sets (or, at 0 copies, removes) everything this item changes just by being carried. */
@@ -77,7 +78,7 @@ public enum Passive {
                 gun(player, "fire_rate", n * ItemTuning.LOW_LATENCY_SPEED);
             }
             case LAZY_LOADING -> gun(player, "reload_speed_multiplier", n * ItemTuning.LAZY_LOADING_SPEED);
-            case RETRY -> gun(player, "ammo_consume_chance", Math.pow(1 - ItemTuning.RETRY_CHANCE, n) - 1);
+            case RETRY -> gun(player, "ammo_consume_chance", -n * ItemTuning.RETRY_CHANCE);
             case CHECKSUM_RING -> stat(sheet, Stat.DAMAGE_REDUCTION, Op.ADD, n * ItemTuning.CHECKSUM_REDUCTION, n);
             // Applied and removed as the player leaves and touches the ground.
             case AIR_GAP -> sheet.removeModifiers(source);
@@ -87,8 +88,8 @@ public enum Passive {
 
     void setAirborne(ServerPlayer player, int count) {
         StatSheet sheet = Combat.api().stats(player);
-        sheet.setModifier(source, Stat.DAMAGE, Op.ADD, count * ItemTuning.AIR_GAP_DAMAGE);
-        sheet.setModifier(source, Stat.DAMAGE_REDUCTION, Op.ADD, count * ItemTuning.AIR_GAP_REDUCTION);
+        sheet.setModifier(source, Stat.DAMAGE, Op.ADD, strength(count) * ItemTuning.AIR_GAP_DAMAGE);
+        sheet.setModifier(source, Stat.DAMAGE_REDUCTION, Op.ADD, ItemTuning.AIR_GAP_REDUCTION_STACKING.of(count) * ItemTuning.AIR_GAP_REDUCTION);
     }
 
     private void stat(StatSheet sheet, Stat stat, Op op, double value, double n) {

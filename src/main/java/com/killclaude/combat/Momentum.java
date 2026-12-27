@@ -1,5 +1,6 @@
 package com.killclaude.combat;
 
+import com.killclaude.items.Passive;
 import com.killclaude.items.tool.HookMotion;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,7 +17,7 @@ public final class Momentum {
     /** What a double jump adds, and the speed past which it adds nothing. Faster (off a rope) is kept, never raised. */
     public static final double PUSH = 0.12;
     public static final double CAP = 0.5;
-    /** The same with one Tail Call. Each further copy adds half as much as the one before, up to the limits, so 17 blocks stay out of reach (ROOMS §2d). */
+    /** The same with one Tail Call. Further copies raise the cap towards its limit by the item's Stacking, so 17 blocks stay out of reach (ROOMS §2d). */
     public static final double TAIL_PUSH = 0.22;
     public static final double TAIL_CAP = 0.65;
     public static final double TAIL_CAP_LIMIT = 0.7;
@@ -44,8 +45,13 @@ public final class Momentum {
     /** The same with no double jump left to spend. */
     public static final int BUFFER_TICKS_SPENT = 4;
 
+    /** From 0 with one Tail Call towards 1 with many. */
+    private static double tail(int tailCalls) {
+        return (Passive.TAIL_CALL.strength(tailCalls) - 1) / (Passive.TAIL_CALL.stacking.limit() - 1);
+    }
+
     public static double cap(int tailCalls) {
-        return tailCalls <= 0 ? CAP : TAIL_CAP + (TAIL_CAP_LIMIT - TAIL_CAP) * (1 - Math.pow(0.5, tailCalls - 1));
+        return tailCalls <= 0 ? CAP : TAIL_CAP + (TAIL_CAP_LIMIT - TAIL_CAP) * tail(tailCalls);
     }
 
     /** The flat velocity after a double jump. */
