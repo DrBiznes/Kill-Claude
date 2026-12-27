@@ -139,7 +139,7 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 Claude's face and one word: **Hi!**, **Helpful**, **Eager**, **Keen**, **Clingy**, **Help.** One mood for each 0.25 of
 difficulty from 1.0 (GAME_DESIGN §3). Six small segments; the one that is filling is the **time to the next mood**. While the clock stands still (nobody in
 the main area) he naps and the segments go grey. He blinks and looks about, jumps when his mood changes, and from
-Clingy on he can't keep still.
+Clingy on he can't keep still. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the segments stay readable through any glitch.
 
 ## 2f. Item procs
 

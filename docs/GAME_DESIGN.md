@@ -17,8 +17,8 @@ of the layer, fought in the main area; its fight is the **finale**.
 1. **Your build is the story of the run.** Early item luck pushes you toward a build; later choices commit to it.
 2. **Hand-made places, shuffled per run.** Every space, puzzle and fight is authored and playtested. A run shuffles which worlds
    and branches you get and what is in the chests; the rooms inside a branch keep their order.
-3. **Claude is a character, not a feature.** He talks, remembers and bargains. In the last world a bad copy
-   takes his place, and he needs your help.
+3. **Claude is a character, not a feature.** He talks, remembers and bargains. But somebody is hacking him while
+   you play, and in the end he needs your help.
 4. **Readable chaos.** Bullet-hell-lite: lots on screen, everything telegraphed, vanilla-plus movement.
 5. **Cheap to run.** A full run should cost cents. With no API key the game still works.
 6. **Vanilla-plus, CTM heritage.** It should feel like Minecraft with more, not a different game: full
@@ -121,11 +121,11 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 | Beat | What the game does |
 |---|---|
 | Every shop | A "Claude" behind the counter, a copy that is worse on each layer, full Grok on the last (AI_DIRECTOR, "The shopkeeper") |
-| Layers 1 to 3 | Claude is warm and honest. The face at the top right shows the difficulty (HUD §2e) |
+| Claude, the live director | **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, the bad copy on 4. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
 | A Guardian falls, on every layer | It opens, and the Keeper inside climbs out. In the hub that world is put right |
 
 ### 2.6 The last world starts
-- Straight from layer 3, without an ending in between. **The face in the corner is swapped for the bad copy,** silently. From here on the voice is **Grok** using Claude's name. The players aren't told.
+- Straight from layer 3, without an ending in between. Claude is no longer himself: the voice, the face and the cards are **Grok**'s, under Claude's name, and nobody says so. His own face flickers through.
 - **The Rebalance** (**Open**, james has been asked): it takes one item or weapon from each player, something your build leans on but can survive without. The boss uses them against you, and you get them back in the last phase.
 
 ### 2.7 Layer 4, taken over
