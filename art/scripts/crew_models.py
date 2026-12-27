@@ -281,7 +281,9 @@ def bbmodel(name,bones,anims,box,tex,size=(64,64),texture=None):
                     if e and e[0]=='easeOutBack': k['easingArgs']=[1]
                     keys.append(k)
             animators[uid('bone',bone)]={'name':bone,'type':'bone','keyframes':keys}
-        out.append({'uuid':uid('anim',an),'name':an,'loop':loop,'override':False,'length':length,'snapping':20,'selected':False,'saved':True,'path':'','scope':0,
+        # Blockbench moves keyframes onto this grid when it exports: 1/20 s, or 1/40 s for a quarter step of a walk.
+        snap=20 if all(abs(k['time']*20-round(k['time']*20))<1e-6 for a in animators.values() for k in a['keyframes']) else 40
+        out.append({'uuid':uid('anim',an),'name':an,'loop':loop,'override':False,'length':length,'snapping':snap,'selected':False,'saved':True,'path':'','scope':0,
             'anim_time_update':'','blend_weight':'','start_delay':'','loop_delay':'','animators':animators})
     textures=[{'name':n,'path':'','folder':'','namespace':'','id':str(i),'group':'','scope':0,'width':size[0],'height':size[1],'uv_width':size[0],'uv_height':size[1],'particle':False,
         'use_as_default':False,'layers_enabled':False,'sync_to_project':'','file_format':'png','render_mode':'default','render_sides':'auto','wrap_mode':'limited','pbr_channel':'color',
