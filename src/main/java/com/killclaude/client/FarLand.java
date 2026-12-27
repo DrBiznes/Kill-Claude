@@ -1,7 +1,7 @@
 package com.killclaude.client;
 
-import com.killclaude.KcIds;
 import com.killclaude.rooms.content.hub.Homestead;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.sculpt.Noise;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -20,6 +20,7 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -45,15 +46,26 @@ final class FarLand {
     private static @Nullable VertexBuffer buffer;
 
     static void init(IEventBus bus) {
+        // The chunks' own haze is softer here, or it would lie on the water as a white ring, with blue behind it.
+        bus.addListener((ViewportEvent.RenderFog event) -> {
+            if (event.getMode() != FogRenderer.FogMode.FOG_TERRAIN || event.getType() != FogType.NONE || !here()) return;
+            float far = event.getFarPlaneDistance();
+            event.setNearPlaneDistance(far * 0.5f);
+            event.setFarPlaneDistance(far * 1.35f);
+            event.setCanceled(true);
+        });
         bus.addListener((RenderLevelStageEvent event) -> {
             if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
-            var level = Minecraft.getInstance().level;
-            if (level == null || level.dimension() != KcIds.HOMESTEAD && level.dimension() != KcIds.HOMESTEAD_BEFORE) return;
+            if (!here()) return;
             // Under water there is only water to see.
             if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
             Vec3 eye = event.getCamera().getPosition();
             render(eye.x, eye.y, eye.z, event.getModelViewMatrix(), event.getProjectionMatrix());
         });
+    }
+
+    private static boolean here() {
+        return HubLayout.of(Minecraft.getInstance().level) == HubLayout.LAND;
     }
 
     private static void render(double camX, double camY, double camZ, Matrix4f modelView, Matrix4f projection) {
@@ -120,12 +132,12 @@ final class FarLand {
         }
         for (int x = -EDGE; x < EDGE; x += TILE) for (int z = -EDGE; z < EDGE; z += TILE) if (Math.max(Math.abs(x + TILE / 2), Math.abs(z + TILE / 2)) > 192) level(out, x, z, TILE, false);
         // Where the island is, whatever is not loaded of it is at least green.
-        for (int x = -192; x < 192; x += 16) for (int z = -192; z < 192; z += 16) level(out, x, z, 16, Homestead.out(x + 8, z + 8) < -26);
+        for (int x = -192; x < 192; x += 16) for (int z = -192; z < 192; z += 16) level(out, x, z, 16, Homestead.out(x + 8, z + 8) + (Noise.at(0xFA4, x / 50.0, 0, z / 50.0) - 0.5) * 50 < -32);
         return out.buildOrThrow();
     }
 
     private static void level(BufferBuilder out, int x, int z, int wide, boolean land) {
-        float y = land ? 6 : SURFACE;
+        float y = SURFACE;
         for (int[] c : new int[][] {{0, 0}, {0, wide}, {wide, wide}, {wide, 0}}) {
             out.addVertex(x + c[0], y, z + c[1]).setUv(0.5f, 0.5f).setColor(land ? 0.27f : 0.13f, land ? 0.42f : 0.24f, land ? 0.22f : 0.55f, 1).setNormal(0, 1, 0);
         }

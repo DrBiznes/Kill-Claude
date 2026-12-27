@@ -2,7 +2,9 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubPlan;
+import com.killclaude.rooms.content.hub.HubRange;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
@@ -10,7 +12,9 @@ import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Home;
 import com.killclaude.world.hub.ClaudeEntity;
+import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
+import com.killclaude.world.hub.TrainingGround;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.Set;
@@ -53,7 +57,9 @@ public final class HubSelfTest {
 
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
-        script();
+        String land = System.getProperty("killclaude.dev.hubLand", "");
+        if (land.isEmpty()) script();
+        else land(land.equals("after"));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
 
@@ -101,6 +107,80 @@ public final class HubSelfTest {
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB, 45, () -> shot("welcome"));
         people(KcIds.HUB, 11);
         tour("hub");
+    }
+
+    /**
+     * The new land, while the game still uses the old hub ({@code -Pland=before} or {@code after}): arrive, pick a class, borrow a
+     * weapon and lose it again by leaving, hit a dummy, and start a run at the gate. All on foot.
+     */
+    private static void land(boolean after) {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        ResourceKey<Level> dimension = at.dimension(after);
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
+        server("off to the land", player -> Hub.toLand(player, after));
+        step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
+        Site site = Levels.get(at.id(after)).join();
+        server("tour", player -> player.setGameMode(GameType.SPECTATOR));
+        step("hide the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = true);
+        for (Site.Camera camera : site.cameras) {
+            if (java.util.Arrays.stream(System.getProperty("killclaude.dev.hubShots").split(",")).anyMatch(camera.name()::startsWith)) picture("land_" + camera.name(), site, camera.eye(), camera.look());
+        }
+        server("count the dummies", player -> {
+            Vec3 middle = at.world(HubRange.MIDDLE);
+            player.teleportTo(middle.x, middle.y, middle.z);
+        });
+        step("awake", HubSelfTest::inWorld, 60, () -> {});
+        server("all there", player -> {
+            int n = player.serverLevel().getEntitiesOfClass(PracticeDummy.class, player.getBoundingBox().inflate(24)).size();
+            check(n == at.dummies().size(), n + " practice dummies");
+        });
+        step("show the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = false);
+        server("back to the landing", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            Hub.toLand(player, after);
+        });
+        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 40, () -> {});
+        StartingSet pick = StartingSet.values()[2];
+        along(at, 0.5, 64, 1, 44, 0.5, 28, 0.5, 13.5, 30, 14.5, 38, 14.5, 42.5, 17.5, 44.5, 20.5);
+        talk(pick.id());
+        server("the class is mine", player -> check(Loadouts.get(player) == pick && player.getInventory().contains(pick.startingItems().get(0)), "the teacher did not give me " + pick.id()));
+        along(at, 47, 18.5, 54, 18.5, 60, 14.5, 70, 14.5, 71, -8, 73, -17.5, 78, -17.5);
+        int rack = 2;
+        Vec3 stand = TrainingGround.before(rack);
+        walk(stand);
+        step("take one", HubSelfTest::inWorld, 10, () -> {
+            var pos = at.world(HubRange.RACKS.get(rack));
+            Vec3 eye = mc.player.getEyePosition(), d = Vec3.atCenterOf(pos).subtract(eye);
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.EAST, pos, false));
+        });
+        int[] had = {0};
+        server("borrowed", player -> {
+            had[0] = player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem());
+            check(had[0] > 0, "nothing came off the rack");
+        });
+        step("in hand", HubSelfTest::inWorld, 15, () -> shot("walk_borrowed"));
+        along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
+        server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
+        along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        for (int i = 0; i < 3; i++) talk("host");
+        walk(at.world(new Vec3(0.5, 0, -82)));
+        step("the gate is open", HubSelfTest::inWorld, 60, () -> {
+            mc.player.setYRot(180);
+            mc.player.setXRot(-20);
+        });
+        step("lit", HubSelfTest::inWorld, 10, () -> shot("walk_gate"));
+        walkUntil(at.world(at.gateMiddle()), () -> RunManager.busy());
+        step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
+        server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
+    }
+
+    /** From spot to spot, x and z in level coordinates. */
+    private static void along(HubLayout at, double... xz) {
+        for (int i = 0; i < xz.length; i += 2) walk(at.world(new Vec3(xz[i], 0, xz[i + 1])));
     }
 
     /** Every camera, and then everybody who stands there. */

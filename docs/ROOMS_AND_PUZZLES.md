@@ -11,7 +11,7 @@ particular to layer 1 is in [layers/onboarding/README.md](layers/onboarding/READ
 - Every space is built by hand in code and is the same every time. Nothing a player has to solve is made at runtime.
 - **Shuffled per run:** the worlds, which three branches are open, which chest spots are used and what is in them, enemy mixes, the move in the
   big chest.
-- A branch keeps its rooms and their order. A slot in it may have alternates later.
+- A branch keeps its rooms and their order. **Except a combat branch from a themed set** (§3c): its rooms are handmade too, but which of them, and in what order, changes each run.
 - A space is whatever size and shape its idea needs.
 
 ## 2. Layer anatomy
@@ -74,7 +74,8 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 |---|---|
 | **Puzzle** | One puzzle family (§5) built up over the rooms |
 | **Idea** | Built round a tool found in its first room and handed back at the end |
-| **Combat** | An arena shape and an enemy lesson that escalate |
+| **Combat, handcrafted** | Fighting tied deeply to one other mechanic, in rooms that teach it, build on it and test it, as the train in Moving Parts does |
+| **Combat, from a themed set** | Laid out anew each run from handmade rooms (§3c) |
 | **Parkour** | The movement moves, moving platforms |
 | **Novelty** (later, rare) | A classic map idea with our twist: a dropper you steer, a glider course, an ice boat race, mini golf with a physics ball |
 
@@ -102,7 +103,8 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
 - **The second building of a spot** comes on top: on The Terraces two more fights, in The Sandbox whatever that spot doesn't have yet.
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
   one or two of a world's four, so that a tool stays a treat.
-- **No combat branch is a row of plain fights.** Each has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
+- **Some of the ten fights come from themed sets** (§3c), once the first set has proved to be fun. The handcrafted ones are then the special ones.
+- **No combat branch is a row of plain fights.** Each handcrafted one has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
   can't say in one sentence what is new about it, it isn't ready to build. Usually that element is the floor:
 
 | Floor idea | How it plays |
@@ -183,6 +185,31 @@ How, all **Claude's call**:
 - **In code:** a map with a choice in it is one level for each combination, four for two spots, under ids of their own (`terraces/clock/greenhouse`), or everything that keeps levels by id would hand out the wrong one. All of them go through
   `LevelChecks` and `Reachable`. The seed picks, or the director through the same path, before the map is built, and the save keeps the pick.
 
+### 3c. Themed sets: combat branches that are different every run
+
+**Decided** (james, 2026-12-27). Their idea: "instead of just creating a bunch of basic combat branches that are always the same we can ahve our basic combat branch generator so it never gets boring". They agreed to these rules:
+
+- **A set belongs together:** a look, handmade rooms, enemies that suit it, one twist, and the bosses that fit. Rooms and bosses are only ever mixed **within** a set, so a branch still feels designed.
+- **Nothing is invented at runtime.** The game picks and orders handmade rooms. **Boss rooms stay handmade.** Only the way there changes.
+- **The twist is simple and works in any order:** conveyor floors, lights that go out, barrels everywhere.
+- **It comes from the run's main seed,** so the whole party has the same branch, and a layout that breaks can be built again.
+- **Robots try many layouts,** so nobody gets stuck in a bad one.
+- **Handcrafted combat branches stay beside them,** fighting tied deeply to another mechanic. Puzzle, movement and landmark branches stay fully handmade as well.
+- **A run has one or two handcrafted combat branches,** and generated ones with them.
+- **They feed each other:** a mechanic that was fun in a handcrafted branch can become the next set's twist, in a simple version.
+- **One set first,** in the playground, with a button for a new layout. **More sets only once james finds that one fun.**
+
+How, **Claude's call:**
+
+- **The branch keeps its shape** (§2b): four rooms or so, one of them without enemies, a safe place with supplies before the boss, about five minutes, everything the party rules ask for (PLAYING_TOGETHER). Each room has a **role** (way in, fight, breather, before the boss), and a layout fills the roles.
+- **One doorway for all rooms of a set,** same size, height and markings, so that any two fit. A room may still go up, down or round a corner.
+- **It gets harder along the way,** whichever rooms come: the Pacer's budget grows with the place in the branch, not with the room.
+- **A sealed branch, plain on purpose** (ROOM_KIT §3c). Landmark spots never come from a set.
+- **The first set** has about eight rooms and two bosses. Fewer, and one recognises everything on the second visit.
+- **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The save keeps set and layout. The director may choose the set and the boss through the same path as the seed.
+- **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
+- **Open until the first set is fun:** where its door is on The Terraces, whose four fronts all have a branch of their own. In The Sandbox a general entrance takes it as it is.
+
 ## 4. Puzzle design rules
 
 1. One idea per room. Solvable in 1–3 minutes once understood.
@@ -206,7 +233,7 @@ Every mechanic follows **introduce → practise → twist → exam**, and later 
 | Final | The layer's Guardian, in the main area | Draws on the branches the party finished (COMBAT §4). Always winnable without the third. |
 | Carry on | Later layers | What carries over is moves and skill, never a tool. A later branch may use a move only if every party has it by then. |
 
-A branch *is* this table: its rooms are written in this order and never shuffled.
+A branch *is* this table: its rooms are written in this order and never shuffled. A mechanic that has to be taught needs that order, which is why a themed set (§3c) only has a twist that needs no teaching.
 
 Rules that make this work with shuffled rooms:
 

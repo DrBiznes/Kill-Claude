@@ -2,6 +2,7 @@ package com.killclaude.world.hub;
 
 import com.killclaude.KcIds;
 import com.killclaude.rooms.content.hub.Homestead;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
@@ -38,7 +39,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Walking the hub's new land from the playground while nothing is built on it (docs/HUB.md §7). It has two
+ * Walking the hub's new land from the playground until the game moves over (docs/HUB.md §8). It has two
  * dimensions of its own. When the hub moves over, this goes and its rules move into {@link Hub}.
  */
 final class LandWalk {
@@ -72,12 +73,28 @@ final class LandWalk {
         player.displayClientMessage(Component.translatable("killclaude.hub.land.wait"), true);
     }
 
+    /** Whether that version stands. */
+    static boolean stands(boolean after) {
+        return WORK.containsKey(after) && WORK.get(after) == null;
+    }
+
+    /** For the game's own way in, which can't wait: whatever is still missing, at once. */
+    static Site finish(ServerLevel level, boolean after) {
+        Site site = Levels.get(id(after)).join();
+        if (!stands(after)) {
+            WORK.computeIfAbsent(after, k -> new SiteStamper(level, site)).work(Long.MAX_VALUE);
+            WORK.put(after, null);
+            if (Playground.owns(level.getServer())) wayBack(level);
+        }
+        return site;
+    }
+
     private static String id(boolean after) {
         return after ? "homestead" : "homestead_before";
     }
 
-    static boolean isLand(Level level) {
-        return level.dimension() == KcIds.HOMESTEAD || level.dimension() == KcIds.HOMESTEAD_BEFORE;
+    private static boolean isLand(Level level) {
+        return HubLayout.of(level) == HubLayout.LAND;
     }
 
     private static boolean onLand(ServerPlayer player) {
@@ -92,7 +109,6 @@ final class LandWalk {
                 place(player, player.serverLevel(), player.level().dimension() == KcIds.HOMESTEAD);
                 player.displayClientMessage(Component.translatable("killclaude.hub.current"), true);
             }
-            player.getFoodData().setFoodLevel(20);
             // The beacon's doing (docs/HUB.md §2).
             if (server.getTickCount() % 20 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, true, false, false));
         }
@@ -103,7 +119,7 @@ final class LandWalk {
         for (boolean after : new boolean[] {false, true}) {
             if (!WAITING.containsValue(after)) continue;
             CompletableFuture<Site> plan = Levels.get(id(after));
-            ServerLevel level = server.getLevel(after ? KcIds.HOMESTEAD : KcIds.HOMESTEAD_BEFORE);
+            ServerLevel level = server.getLevel(HubLayout.LAND.dimension(after));
             if (level == null || !plan.isDone()) continue;
             if (!WORK.containsKey(after)) WORK.put(after, new SiteStamper(level, plan.join()));
             SiteStamper stamper = WORK.get(after);
@@ -113,8 +129,7 @@ final class LandWalk {
                 if (Playground.owns(server)) wayBack(level);
             }
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-                if (!WAITING.remove(player.getUUID(), after) || !Hub.visit(player, after)) continue;
-                place(player, level, after);
+                if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, HubLayout.LAND, after);
             }
             WAITING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         }
@@ -132,7 +147,7 @@ final class LandWalk {
 
     /** The green button beside the landing. */
     private static BlockPos button() {
-        return Homestead.ORIGIN.offset(4, Homestead.LANDING + 2, 86);
+        return HubLayout.LAND.world(HubLayout.LAND.back());
     }
 
     private static void wayBack(ServerLevel level) {

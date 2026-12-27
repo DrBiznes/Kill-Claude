@@ -3,6 +3,7 @@ package com.killclaude.world.hub.client;
 import com.killclaude.KcIds;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.HubShows;
 import com.killclaude.world.hub.PracticeDummy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +32,8 @@ public final class HubClient {
                     return skin(entity.skin());
                 }
             });
+            event.registerEntityRenderer(HubShows.LIGHT.get(), ctx -> new DisplayRenderer.BlockDisplayRenderer(ctx) {});
+            event.registerEntityRenderer(HubShows.RACKED.get(), ctx -> new DisplayRenderer.ItemDisplayRenderer(ctx) {});
             event.registerEntityRenderer(Hub.DUMMY.get(), ctx -> new Person<PracticeDummy>(ctx) {
                 @Override
                 public ResourceLocation getTextureLocation(PracticeDummy entity) {

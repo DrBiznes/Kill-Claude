@@ -1,7 +1,7 @@
 package com.killclaude.client;
 
-import com.killclaude.KcIds;
 import com.killclaude.rooms.content.hub.Homestead;
+import com.killclaude.rooms.content.hub.HubLayout;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -21,8 +21,7 @@ final class HomeCurrent {
     }
 
     private static void tick(LocalPlayer player) {
-        var where = player.level().dimension();
-        if (where != KcIds.HOMESTEAD && where != KcIds.HOMESTEAD_BEFORE || player.isSpectator()) return;
+        if (HubLayout.of(player.level()) != HubLayout.LAND || player.isSpectator()) return;
         double out = Homestead.out(player.getX(), player.getZ());
         if (out <= 0) return;
         Vec3 back = Homestead.back(player.getX(), player.getZ()), moving = player.getDeltaMovement();
