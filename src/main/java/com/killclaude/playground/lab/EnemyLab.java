@@ -159,7 +159,7 @@ public final class EnemyLab {
         startedAt = level.getGameTime();
         for (int i = 0; i < battle.plan().size(); i++) {
             Map<String, Long> kinds = battle.plan().get(i).stream().collect(Collectors.groupingBy(id -> id, TreeMap::new, Collectors.counting()));
-            String wave = kinds.entrySet().stream().map(e -> e.getValue() + " " + Component.translatable("entity.killclaude." + e.getKey()).getString()).collect(Collectors.joining(", "));
+            String wave = kinds.entrySet().stream().map(e -> e.getValue() + " x " + Component.translatable("entity.killclaude." + e.getKey()).getString()).collect(Collectors.joining(", "));
             player.sendSystemMessage(Component.literal("Wave " + (i + 1) + ": " + wave));
         }
     }
