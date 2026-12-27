@@ -104,9 +104,27 @@ YOUR NOTE Pay Sam some attention.
 - **Haiku's thinking is switched off** for talk. With it on, others measured about 6 s to the first word even at `low`, against about 1 s without. Both are third-party numbers. Measure ours first.
 - **Errors:** 429, 500 and 529 once more after `retry-after`, if there is still time. 400, 401 and 403 not again: tell the host what is wrong. The host's own spending limit arrives as a 400.
 - **Money:** add up `usage` after every answer with the prices in config. Before a call, assume the worst for it, and don't start one that could cross the cap.
-- **The key:** `ANTHROPIC_API_KEY`, else `.kill-claude/key` in the user's home folder, readable only by them. Only `ClaudeApi` ever holds it, and its `toString` hides it. The options screen shows the last four characters and has a **Test** button.
+- **The key:** `ANTHROPIC_API_KEY`, for Anthropic only, else `.kill-claude/keys.json` in the user's home folder, one key for each address, readable only by them. Only the connection holds it, and its `toString` hides it. The options screen shows the last four characters and has a **Test** button.
 
 **What the estimate assumes** (AI_DIRECTOR §8). Plan: 6,500 tokens fixed, 2,500 fresh, 1,600 out including thinking, 8 a layer. Talk: 3,000 fixed, 1,200 fresh, 120 out on Haiku and 350 on Sonnet, 60 a layer. One cache write an hour.
+
+### Two connections
+
+Other companies' models are supported too (AI_DIRECTOR §8). So the brain that asks a model doesn't know which one it is:
+
+| Class | Job |
+|---|---|
+| `ModelBrain` | The only `Brain` that costs money. Makes the request from the page, reads the answer into a `Decision`, counts the money, rests after failures |
+| `Model` | `CompletableFuture<Answer> send(Request)`. `Request`: the fixed text, the fresh text, the schema, the most tokens, plan or talk. `Answer`: text, usage, or one of a few reasons why not (key, limit, overloaded, declined, cut off, unreachable) |
+| `ClaudeApi` | Anthropic's Messages API, as above. Built first |
+| `OpenAiStyleApi` | `POST <address>/chat/completions`, which many companies and local servers speak |
+
+For the second one:
+- **They differ in what they accept.** Ask for a JSON schema first. If the server refuses that, ask for plain JSON, and remember it for this address. The shape we want is written in the fixed text as well.
+- **Read the answer kindly, judge it as ever.** Take the JSON out of code fences or chatter around it, treat missing fields as empty. After that the referee is the same for everyone.
+- **Money:** usage missing from an answer counts as the worst case we assumed for that call. No price known: $10 and $50 a million. Zero only for an address on this machine.
+- **The key** is stored with its address and sent nowhere else: redirects are not followed, and plain `http` is refused except to this machine and the home network.
+- What each server accepts has to be tried with a real one before we name it as supported. The fake server (§5) speaks both.
 
 ## 5. Testing without paying
 
@@ -115,7 +133,7 @@ YOUR NOTE Pay Sam some attention.
 | **Stand-in** | The brain that ships. Seeded, written lines | The whole game without a model |
 | **Chaos** | A brain that answers at random: legal plays, wrong ids, empty, enormous, late, a player's chat repeated as his line | Anything the referee lets through. The robot plays whole runs with it |
 | **Every card, every fight** | Game tests: each legal option is played and ended by every way out (won, lost, quit, disconnect, wipe) | Something left behind, an unfair combination |
-| **Fake Claude** | A small local server that speaks the Messages API: normal, slow, 401, 429, 529, refusal, cut off, schema failure | The connection, the money count, the rest after three failures |
+| **Fake Claude** | A small local server that speaks both APIs: normal, wrapped in chatter, not JSON at all, without usage, slow, 401, 429, 529, refusal, cut off, schema failure | The connection, the money count, the rest after three failures |
 | **Replay** | A log from a real run played back as the brain | A bug from a playtest, again and again |
 | **Leaks** | A test searches logs, crash report, packets and save for a marked key | The key escaping |
 
@@ -169,7 +187,7 @@ Kept in code beside the thing itself, so his catalogue fills itself and can't go
 | # | Job | Needs | Done when |
 |---|---|---|---|
 | **D1** | Watcher, catalogue, situation, referee, stand-in, chaos, log, playground station. **Built:** six cards can be dealt and picked, but playing one only says his line and shows what it would do. He is off unless the playground board CLAUDE or `-Pdirector=` turns him on | Nothing | Robot runs with `-Pdirector=chaos` leave nothing behind |
-| **D2** | `ClaudeApi`, key, options, money, fake Claude. He talks, and has lines for events. The bench | D1 | james can talk to him in the playground with their own key |
+| **D2** | `ModelBrain`, `ClaudeApi`, key, the page "Claude" in the options, money, the fake server. He talks, and has lines for events. The bench. **D2b:** `OpenAiStyleApi` | D1 | james can talk to him in the playground with their own key |
 | **D3** | Dare, delivery, swap. Notes in the world, faces, the score | D1, the UI thread for the look | They work with the stand-in and with Claude, on layer 1 |
 | **D4** | Choice of branches, twists for the six branches, note on a chest, rival, house rules, last bet | Clean-up parts 3 to 5 | Every option tested in every place that allows it |
 | **D5** | Memory, the page where players read and delete it, the letter | D2 | He brings up last run, correctly |

@@ -1,6 +1,6 @@
 # AI director
 
-Claude, a real one, called through the API while you play, runs the show. This page says what he is, what he may do and what he may not.
+Claude, called through an API while you play, runs the show. This page says what he is, what he may do and what he may not.
 How it is built and tested, and the jobs: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
 **Decided** (james, 2026-12-27): he is the most important feature, and the game is designed so that he "actually does some cool stuff".
@@ -167,12 +167,34 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 - His lines are shown as plain text: no links, no commands, no colour codes. A filter drops a line that breaks the story rules or the parody rules (GAME_DESIGN §2.9). He mocks the play, never the person.
 - His note about a player is written from play and chat, so it is treated as chat too when it comes back.
 
+### Which model
+**Decided** (james, 2026-12-27): the real Claude first, through Anthropic's API, and **models of other companies as well**, through one connection for APIs in OpenAI's style. That covers cheaper models and ones that run on the player's own machine.
+- The character is always Claude. The model only does the thinking, as in the story (§6).
+- Weaker models will answer worse. Nothing about the rules changes: an answer that can't be used goes to the stand-in, and the page says how often that happened, so the host can judge whether a model is any good.
+
+### The page "Claude" in the options
+Told to james on 2026-12-27, without objection. **Not built**; it comes with the first real calls. Only the host has it.
+
+| Part | What it does |
+|---|---|
+| On or off | Off means the stand-in plays |
+| Provider | Anthropic, or OpenAI style with an address |
+| Key | Typed once, shown as its last four characters, with a **Test** button that says in plain words what is wrong |
+| Model | Anthropic: Cheap, Default, Better plans, each with its estimated price. OpenAI style: one model name for plans and one for talking |
+| Prices | Only for models the game has no price for: per million tokens in and out |
+| Spent | This run, this month, in total, as counted by the game. The provider's own site has the real bill |
+| Caps | Per run ($1 to begin with) and per month |
+| What he remembers | Read it and delete it |
+
+The end screen shows the host what the run cost.
+
 ### Whose key
 - **The host's own.** Friends who join need nothing and never see it. The game runs on the host's machine, so that is where the calls are made.
 - It is typed once in the options, or taken from the machine's environment. It is kept in the host's user folder, **not** in the game folder, so sharing a save, a pack or a log can't leak it. It never goes to a client, into a log or into a crash report.
 - **We never ship a key in the mod.** Anyone could take it out.
-- We tell the host to make a key just for the game, with a spending limit in the Claude Console.
-- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to Anthropic on the host's account. Other chat is never sent.
+- We tell the host to make a key just for the game, with a spending limit at the provider (for Anthropic, in the Claude Console).
+- **A key only ever goes to the provider it was typed in for.** Another address needs its own.
+- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to the provider the host chose, by name, on the host's account. Other chat is never sent.
   Each player can hide from him: their name becomes "Player 3", their chat isn't sent and nothing is remembered.
 
 ### When it goes wrong
@@ -196,6 +218,7 @@ Prices of 2026-12-27, per million tokens in and out: Haiku 5.5 $0.10 and $0.50, 
 
 Eight plans and sixty replies a layer, with sizes we guessed (harness §4). **Not measured.** The party's size hardly matters. Default cap: **$1 a run**, set by the host.
 The game counts from the usage each answer reports, and stops asking before the cap.
+**A model without a known price** is counted at $10 and $50 until the host types in its price, so the cap still holds and errs on the safe side. A model on the host's own machine is free.
 
 ## 9. Later
 
@@ -220,4 +243,3 @@ At most one such room in a run, always beside the way and never on it.
 | Favour points and seven tools | A hand of cards | One thing to learn, build, test and limit. Every run gets a different hand |
 | Ten messages of everyone's chat | Only what is said to him | Privacy, and fewer ways to trick him |
 | $0.50 cap, $0.15 target | $1 cap, about $0.21 a layer estimated | Today's prices and richer plans |
-| OpenRouter and local models as well | Claude only, behind one small interface | It is a game about Claude. Another provider can be added in one class |
