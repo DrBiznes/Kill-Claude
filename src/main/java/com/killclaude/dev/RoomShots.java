@@ -1,6 +1,5 @@
 package com.killclaude.dev;
 
-import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.RoomLibrary;
 import com.killclaude.rooms.RoomReview;
@@ -106,14 +105,14 @@ public final class RoomShots {
     private static void levelScript(MinecraftServer server, String target) {
         String[] parts = target.split("/");
         List<String> ids = parts[0].equals("all") ? Levels.ids() : List.of(parts[0].split(","));
-        ServerLevel level = server.getLevel(KcIds.RUN);
         // All of them before anyone looks: a client keeps the chunks it has already been sent.
         STEPS.add(new Step(5, player -> {
             player.setGameMode(GameType.SPECTATOR);
-            ids.forEach(id -> new SiteStamper(level, Levels.get(id).join()).work(Long.MAX_VALUE));
+            ids.forEach(id -> new SiteStamper(server.getLevel(Levels.get(id).join().dimension), Levels.get(id).join()).work(Long.MAX_VALUE));
         }));
         for (String id : ids) {
             Site site = Levels.get(id).join();
+            ServerLevel level = server.getLevel(site.dimension);
             boolean[] first = {true};
             for (Site.Camera camera : site.cameras) {
                 if (parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
