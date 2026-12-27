@@ -39,16 +39,16 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | You shouldn't lose hunger in the hub | You don't (`600c8ea`) | **Built**, after the build james is playing |
 | A bit of food in each starter kit | 4 Bread in every kit (`600c8ea`) | **Built**, after the build james is playing |
 | The door of Moving Parts "has some weird slabs across it" | A window sill was left hanging there. Gone, and a test now fails if anything hangs across a door (`f2c3d9f`) | **Built**, after the build james is playing |
-| The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | | **Open:** "Build custom bosses for layer 1" |
-| Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | | **Open:** the same |
-| "a hole to the void under the first elevator in the boss room" | | **Open:** the same |
+| The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | A sword reaches it from the decks (`343ad57`) | **Built**, after the build james played, for playtest four |
+| Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, after the build james played, for playtest four |
+| "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, after the build james played, for playtest four |
 | The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point, and forward when none is held (`bcb1677`) | **Built**, after the build james is playing |
 | Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | A thread of its own, with a brief (dev/BRIEFS §19). It starts right after the clean-up and run saving, before the big round | **Open:** thread 19, "Playtest stats" |
 | The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | | **Open:** "Add the Diorama minimap" |
 | Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | | **Open:** the same |
 | The hub gets the minimap and the locator bar too. Its waypoints show only in the locator bar, not big in the world, because there will be too many | | **Open:** the same, with the new hub |
 | Maybe Diorama's world map as well, in the hub and in runs. You only see the zone you are in, and it resets between runs | | **Open:** the same |
-| Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | | **Open:** "Build the layer 1 finale arena" |
+| Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | All of it drains (`56ae2bc`) | **Built**, after the build james played, for playtest four |
 | **The Tutorial can't be beaten.** While he spins, neither the sword nor the gun seemed to hit him, "idk if thats just broken" | | **Open:** "Build custom bosses for layer 1" |
 | The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | | **Open:** the same |
 | A generator for the basic combat branches, with its own rooms and bosses to mix, "that way each combat branch is different every time". Their worry: "not handcrafting each combat and boss fight branch ending together so its less cohesive". And "some special traditionally hand crafted combat branches too that deeply integrate combat with a different mechanic" | **Decided:** themed sets of handmade rooms, with handcrafted branches beside them (ROOMS §3c). "okay good add that to the big orchestration for the next round of playtesting" | **Open:** thread 20 of the big round |
