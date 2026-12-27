@@ -296,8 +296,12 @@ public final class ItemGameTests {
         s.check(s.player.getInventory().countItem(ItemModule.HEART_PIECE.get()) == 0, "pieces left over");
         s.check(s.player.getInventory().countItem(ItemModule.HEART_CONTAINER.get()) == 1, "no container made");
         s.player.setHealth(3);
+        s.player.getFoodData().setFoodLevel(4);
+        s.player.getFoodData().setSaturation(0);
         s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemModule.HEART_CONTAINER.get()));
         ItemModule.HEART_CONTAINER.get().use(s.level, s.player, InteractionHand.MAIN_HAND);
+        s.near(s.player.getFoodData().getFoodLevel(), 20, "hunger");
+        s.near(s.player.getFoodData().getSaturationLevel(), 20, "saturation");
         for (int i = 0; i < 3; i++) s.tick();
         s.near(s.player.getMaxHealth(), 24, "max health");
         s.near(s.player.getHealth(), 24, "health");
