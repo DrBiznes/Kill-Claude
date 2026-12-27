@@ -13,8 +13,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** From the playground straight to the Old Town and the hub's small finds. */
-final class OddPlaces {
+/** From the playground straight to the Old Town, the ranch and the hub's small finds. */
+public final class OddPlaces {
     private OddPlaces() {}
 
     private record Going(boolean after, String arrival) {}
@@ -29,7 +29,7 @@ final class OddPlaces {
     }
 
     /** @param arrival one of the level's arrivals */
-    static void visit(ServerPlayer player, String arrival, boolean after) {
+    public static void visit(ServerPlayer player, String arrival, boolean after) {
         GOING.put(player.getUUID(), new Going(after, arrival));
         Hub.toLand(player, after);
     }

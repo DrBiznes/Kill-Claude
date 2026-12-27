@@ -16,6 +16,9 @@ import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.items.ItemModule;
 import com.killclaude.subagent.DistractJob;
+import com.killclaude.meta.Profiles;
+import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.Ranch;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.SubagentSkin;
@@ -298,6 +301,29 @@ public final class SubagentGameTests {
         leave(player);
         check(helper, player.getInventory().countItem(blade.getItem()) == 1, "its owner left without the blade");
         Subagents.sendHome(player);
+        helper.succeed();
+    }
+
+    /** Whoever had one along finds it at their side when they come back, in its paint. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_ranch", timeoutTicks = 60)
+    public static void subagentComesBack(GameTestHelper helper) {
+        arena(helper);
+        ServerPlayer player = owner(helper, floor(helper, new BlockPos(-16, 94, -10)));
+        Herd.One one = new Herd.One(SubagentKind.ROCKET, SubagentSkin.SAND);
+        Ranch.back(player);
+        check(helper, Subagents.body(player) == null, "one comes along that nobody owns");
+        Herd.give(player.getUUID(), SubagentKind.ROCKET, SubagentSkin.SAND);
+        Herd.givePaint(player.getUUID(), SubagentSkin.MAGMA);
+        Herd.take(player, one.key());
+        Ranch.paint(player, SubagentSkin.GOLD);
+        Ranch.paint(player, SubagentSkin.MAGMA);
+        Ranch.back(player);
+        SubagentEntity body = Subagents.body(player);
+        check(helper, body != null && body.kind() == SubagentKind.ROCKET && body.skin() == SubagentSkin.MAGMA, "back is " + (body == null ? null : body.kind() + " in " + body.skin()));
+        Ranch.home(player);
+        check(helper, Subagents.body(player) == null && Profiles.get(player, Herd.PART).with().isEmpty() && Profiles.get(player, Herd.PART).has(SubagentKind.ROCKET, SubagentSkin.SAND), "it did not stay at home");
+        leave(player);
         helper.succeed();
     }
 }

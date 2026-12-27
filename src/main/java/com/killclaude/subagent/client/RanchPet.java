@@ -1,0 +1,146 @@
+package com.killclaude.subagent.client;
+
+import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.SubagentEntity;
+import com.killclaude.subagent.SubagentModule;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/** A Subagent at home. It is only in its owner's game, and {@link RanchLife} tells it what to do. */
+final class RanchPet extends SubagentEntity {
+    /** What it is busy with. */
+    enum Doing { ROAM, GREET, BALL, SEESAW, BARREL, NAP }
+
+    /** Far from any number the server gives out. */
+    private static int nextId = -1_000_000;
+
+    private final String key;
+    private Herd.One one;
+    Doing doing = Doing.ROAM;
+    /** Ticks until it has another idea. */
+    int rest;
+    /** On a toy, which moves it. */
+    boolean seated;
+    private @Nullable Vec3 goal;
+    private double speed, fall;
+    private int still;
+    private Component says = Component.empty();
+    private int saysSince, quietAt;
+
+    RanchPet(ClientLevel level, Herd.One one, Vec3 at) {
+        super(SubagentModule.SUBAGENT.get(), level);
+        setId(nextId--);
+        this.key = one.key();
+        moveTo(at.x, at.y, at.z, random.nextFloat() * 360, 0);
+        yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = getYRot();
+        wear(one);
+    }
+
+    String key() {
+        return key;
+    }
+
+    /** What it is painted with can change while it is here. */
+    void wear(Herd.One now) {
+        if (now.equals(one)) return;
+        one = now;
+        look(now.isA(), now.look());
+        setCustomName(Component.translatable("killclaude.ranch.name", now.isA().title(), now.look().title()).withStyle(now.isA().rare() ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+    }
+
+    void nap() {
+        doing = Doing.NAP;
+        pose(Mode.RIDE);
+    }
+
+    // ---- Getting around ------------------------------------------------------------------------------
+
+    void go(Vec3 to, double fast) {
+        goal = to;
+        speed = fast;
+    }
+
+    void stop() {
+        goal = null;
+        still = 0;
+    }
+
+    boolean going() {
+        return goal != null;
+    }
+
+    /** Stuck behind something for a while. */
+    boolean stuck() {
+        return still > 25;
+    }
+
+    double from(Vec3 at) {
+        return Math.hypot(at.x - getX(), at.z - getZ());
+    }
+
+    void turn(Vec3 to, float most) {
+        if (from(to) > 0.05) setYRot(Mth.approachDegrees(getYRot(), KcEnemyEntity.yawOf(to.x - getX(), to.z - getZ()), most));
+    }
+
+    /** Off the ground and down again by itself. */
+    void hop(double up) {
+        fall = up;
+    }
+
+    @Override
+    public void tick() {
+        if (!seated && doing != Doing.NAP) step();
+        super.tick();
+        yHeadRot = getYRot();
+        if (tickCount >= quietAt) says = Component.empty();
+    }
+
+    private void step() {
+        Vec3 way = Vec3.ZERO;
+        if (goal != null) {
+            double far = from(goal);
+            if (far < 0.3) stop();
+            else {
+                turn(goal, 24);
+                float off = Math.abs(Mth.degreesDifference(getYRot(), KcEnemyEntity.yawOf(goal.x - getX(), goal.z - getZ())));
+                way = KcEnemyEntity.dirOfYaw(getYRot()).scale(Math.min(far, off < 60 ? speed : speed * 0.3));
+            }
+        }
+        fall = onGround() && fall <= 0 ? -0.08 : fall - 0.06;
+        Vec3 before = position();
+        move(MoverType.SELF, new Vec3(way.x, fall, way.z));
+        still = goal != null && position().subtract(before).horizontalDistance() < speed * 0.25 ? still + 1 : 0;
+    }
+
+    void puff() {
+        for (int i = 0; i < 6; i++) level().addParticle(ParticleTypes.POOF, getRandomX(0.6), getY() + random.nextDouble() * 0.6, getRandomZ(0.6), 0, 0.02, 0);
+    }
+
+    // ---- Talking -------------------------------------------------------------------------------------
+
+    void say(Component line) {
+        says = line;
+        saysSince = tickCount;
+        quietAt = tickCount + 60 + line.getString().length();
+    }
+
+    String says() {
+        return says.getString();
+    }
+
+    int saysFor() {
+        return tickCount - saysSince;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+}
