@@ -51,6 +51,7 @@ final class StatsCheck {
         tried = true;
         ItemStack held = player.getMainHandItem().copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.SIX_SHOOTER));
+        ArtificeBridge.readyForTest(player);
         if (!ArtificeBridge.fireForTest(player, player.getLookAngle())) KillClaude.LOGGER.error("[runtest] PROBLEM the robot's gun didn't fire");
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
         Combat.api().damage(DamageEvent.of(null, player, KcIds.id("cursor_beam"), DamageEvent.Kind.RANGED, 3).noCrit().hitStop(0));

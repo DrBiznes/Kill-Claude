@@ -301,6 +301,11 @@ public final class ArtificeBridge {
         return io.redspace.irons_artifice.item.GunplayManager.tryFire(shooter, direction) == io.redspace.irons_artifice.item.FireOutcome.FIRED;
     }
 
+    /** Forgets the wait after an earlier shot. It only runs out while a gun is held, and a gun made for a test shares it with the last one. */
+    public static void readyForTest(ServerPlayer shooter) {
+        io.redspace.irons_artifice.item.FireDelayState.clear(shooter);
+    }
+
     /** Starts a reload as if the player pressed the key. */
     public static void reloadForTest(ServerPlayer player) {
         io.redspace.irons_artifice.item.GunplayManager.attemptStartReload(player, player.getMainHandItem());
