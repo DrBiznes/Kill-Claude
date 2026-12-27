@@ -13,26 +13,27 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | # | Send it to | Can start when |
 |---|---|---|
 | 0 | Review the mod's code structure | Running |
-| 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
+| 15 | Build run saving and rejoining | In the trunk (PR 59) |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
-| **20** | Build the combat branch generator | Running |
-| **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons is put in by 1, once 14's call is in the trunk |
-| H2a | Build the new hub's main places | Built, PR 51. The monument fills once 21 keeps finished branches |
-| **H4** | Build the hub's mail tubes | Running |
-| **1** | Add new weapons and items | Running. First lot handed over (PR 54). Next: weapon hits push loose things, with 14's call |
+| **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
+| **14** | Add more physics to play with | Running. First slice in the trunk: Push, a rolling barrel, a stone that tips into a bridge, a swing for two. No person has played it; frame rate and two players are unchecked. Next: one line for a level to place them, then the yacht. The push from weapons is put in by 1, once 14's call is in the trunk |
+| H2a | Build the new hub's main places | Done, in the trunk |
+| H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |
+| **H3** | Fill the hub with characters. The settings house: Build Claude's settings house in the hub | Running |
+| **1** | Add new weapons and items | Running. First lot in the trunk. Next: weapon hits push loose things, with 14's call |
 | **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
-| 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
-| **19** | A new thread | **0 is done and 15 is connected to the run** |
-| 6 | A new thread | The same, because it changes the files 15 is working in |
-| 7 | A new thread | The same |
+| **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
+| **19** | A new thread | 15 is connected. **Waits only for 0.** The events it needs are in PR 62 |
+| **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
+| 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs waits for 15. Before H5, H7 and the jukebox |
-| H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
+| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs can go on now that 15 is in. Before H5, H7 and the jukebox |
+| H2b, H2c, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
@@ -45,7 +46,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
 5. **Say what a run must remember** of it ([SAVING.md](SAVING.md)), and **what the live director sees and can do** with it (ORCHESTRATION §3a). In the design, not afterwards.
-   **If it gives or takes** ammo, health, food or Tokens, announce that as a run event, so the playtest stats (19) count it.
+   **If it gives or takes** ammo, health, food or Tokens, tell 19 how, so the playtest stats count it. What a run announces already is in `run/RunEvent`.
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
@@ -54,7 +55,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
-- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two, once 15 has given back `Run` and `RunManager`; the robot that plays runs, once 17 is done with The Tutorial; Plateau and Campus go, once 15 has moved their ambush.
+- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), built, PR 62; the robot that plays runs, split by feature; Plateau and Campus go.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
@@ -98,6 +99,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the most important feature of the game. A friend watching can tell that he did it, and it is funny.
 - **Read:** your own [AI_DIRECTOR.md](../AI_DIRECTOR.md) and [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md). STORY §2 for how he is hacked, layer by layer.
 - **Do:** D2 and D3 now, D4 after the clean-up, D5, then D6 with james on layer 1.
+- **Two hooks are yours** (0 leaves them to you): `FightRules`, handed to a fight, which touches `director/Battle` and so is agreed with 2; and `RunChoices`, for which 0 leaves a place in the layer definition.
 - **New in this round:** four more things he may pick when a run is made, through the same path as the seed: the building at each landmark spot, the final boss, the shop's theme, and the set and boss of a generated combat branch (20).
 - **Agree with:** every design thread. They send you their "For the director" part before they build. Answer quickly, or they go on without you.
 - **Done when:** james has played whole runs with him on both layers, and with him switched off nothing is missing.
@@ -115,7 +117,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** opening a chest is a small event, and each player gets their own loot.
 - **Read:** [CHESTS.md](../CHESTS.md), all of it. TIERS §3, §4 and §10, LOOT, SAVING.
 - **Do:** in the order of CHESTS §7. Push the call `secret(...)` in the first days, because 7 and 12 build on it.
-- **Agree with:** 3, seven models. 4, the director's note on a chest. 15, what is saved, and that loot lying about isn't lost.
+- **Models:** all seven are finished, so no stand-ins.
+- **Agree with:** 4, the director's note on a chest. 15, what is saved, and that loot lying about isn't lost.
 - **Done when:** CHESTS §8.
 
 ## 7. Layer 1 revisions
@@ -126,7 +129,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   1. The normal biome, with the switches for spawning, weather and freezing that every later level needs. Compare pictures: it must look as good as now.
   2. What playtest three showed and is still open (PLAYTESTS). The bosses' rooms, the arena's water and the map have threads of their own.
   3. Tools stay in their branch.
-  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves.
+  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves. The call, from 6: `site.secret(id, x, y, z, facing, move)`, move being `Move.WALL_KICK`, `LEAP` or `SLAM`, the position the empty block the chest stands in, with floor under it. List every spot, two or more for each move. The seed fills two the party can open, one golden and one large chest. With fewer than two spots for the party's move, a `HIDDEN` chest spot holds the golden chest, as today.
   5. The director's twists for the six branches, with 4.
   6. Something to push, tip or ride in two places of the main area (GAME_DESIGN §1b), once 14 has the pieces. In the open, not in the hidden branches.
 - **Watch for:** no more decoration in the hidden branches (james). Works in progress and scaffolding stay.
@@ -182,7 +185,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Read:** 8's brief, ROOMS §2a, §2d and §3b, ROOM_KIT §3c, STORY §3 and §3a, ENEMIES §4 "A world's own".
 - **Do:** the general entrances of the hidden branches with a sign for what is behind them today, the landmark, shop and food with a place behind each counter, shrines, Claude's works in progress, the renovation's marks, six or more secret spots, easter eggs. Then Kite,
   Digger and Bucket.
-- **Agree with:** 6 and 7, `secret(...)` and the checks. 2 and 3, the enemies. "Add Claude shopkeepers", the counter.
+- **Agree with:** 6 and 7, `site.secret(...)` (how: brief 7, step 4) and the checks. 2 and 3, the enemies. "Add Claude shopkeepers", the counter.
 - **Done when:** the level checks know every secret, and from the entry you can tell where to go without a sign.
 
 ## 13. Sound and music
@@ -199,7 +202,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** loose things that answer to everything you do, and the thing each world is remembered for and that players use, as the chairlift on The Terraces.
 - **Read:** GAME_DESIGN §1b, COMBAT §2.7a. ROOM_KIT §4e and §4f, §5a on physics, research/SABLE. `rooms/lift` as the example.
 - **First: whatever hits a loose thing moves it** (GAME_DESIGN §1b). Guns, spells, explosions, melee and Slam, and enemies' shots push Sable bodies, through one call beside `SableBridge` that takes a point, a direction and a strength. The last one who pushed it gets the kill, as with
-  Tool Use. Then a barrel that rolls and a barrel that bursts, a hinged pillar that falls, a rope swing. All on a playground plot with every weapon at hand. Watch the frame rate with twelve bodies and a fast gun.
+  Tool Use. Then a barrel that rolls (the one that bursts is 20's powder keg, `combat/keg`), a hinged pillar that falls, a rope swing. All on a playground plot with every weapon at hand. Watch the frame rate with twelve bodies and a fast gun.
 - **Then:** **the sand yacht,** on a playground plot: a rut through dunes, three landings, a deck for four, a sail you set. Then ask james whether it is fun. Then the bellows for The Workshop.
 - **Watch for:** draw everything yourself. Create and Aeronautics are for looking at; code only after reading the licence, with its notice. No flying.
 - **Agree with:** 0, when to touch the damage code. 1, how hard each weapon pushes. 2, 9 to 12 and 16: what they want to throw about. 8, the yacht's size and how steep it may be, before the dunes are shaped.
@@ -261,11 +264,12 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   4. **A playground button** that writes a made-up run, and one that shows the last real one.
 - **Watch for:** it changes nothing in the game and never slows a tick: written off the server thread, and a failed write is one line in the log. Files stay on the host's machine, nothing is sent anywhere, and players appear as P1 to P4, without names, ids or chat. Robot, playground and practice runs are marked, and left out of the report unless asked for.
 - **What it is not:** it doesn't change any number by itself. It shows, james and the owner of the number decide: 1 for weapons, 6 for loot and prices, 2 for enemies, 4 for what the director is told.
-- **With run saving** (15's answer; check it in the code, it wasn't pushed yet on 2026-12-27):
+- **With run saving** (in the trunk, PR 59; rules in SAVING):
   - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
-  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet. Practice runs have an id too: `run.kept()` tells a real one.
+  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet, and the file goes on when the same id returns. Practice runs have an id too: `run.counts()` is true only for real ones. `run.away()` lists who dropped out and can still come back.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
+- **What a run announces** (0's, PR 62): `RunEvents.listen((run, event) -> …)` once at load; `run/RunEvent` lists the events. **Damage, healing, ammo and things picked up from the ground are not in it,** so measuring those is your work, in `stats/`, with the smallest hooks you can.
 - **With the live director** (4's answer):
   - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.
   - "Short of" health, food or bullets means the same for both: one set of thresholds in one place, taken from the Watcher.

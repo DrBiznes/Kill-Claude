@@ -10,7 +10,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **The round is open** (2026-12-27). james's condition, "wait to start big orchestration until my playtest three feedback is in too", is met: "im done with my playtest three". It is logged in [PLAYTESTS.md](../PLAYTESTS.md) and worked into the briefs.
 
-**The clean-up (0) and run saving (15) aren't done yet.** Until they are, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
+**The clean-up (0) isn't done yet;** run saving (15) is in the trunk. Until it is, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
@@ -20,10 +20,10 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 | When | Threads | james plays |
 |---|---|---|
-| **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial's new attacks | **Playtest four:** The Tutorial again, the map in the hub |
+| **Running** | 0. Clean-up · 4. Live AI director · 17. The Tutorial's new attacks | **Playtest four:** The Tutorial again, the map in the hub |
 | **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
-| **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
-| **Wave 3, when 0 is done and 15 is connected** | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain · 6. Chests | Layer 1 with what is new in it, recorded |
+| **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 6. Chests, now that 15 is in · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
+| **Wave 3, when 0 is done.** 15 is in | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain | Layer 1 with what is new in it, recorded |
 | **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
 | **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers,** recorded by 19 |
