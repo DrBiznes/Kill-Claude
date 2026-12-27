@@ -27,7 +27,7 @@
 							"vector": [0, 0, 0]
 						},
 						"1.0": {
-							"vector": [0, -0.4, 0],
+							"vector": [0, 0.4, 0],
 							"easing": "easeInOutSine"
 						},
 						"2.0": {
