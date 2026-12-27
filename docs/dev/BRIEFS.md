@@ -16,7 +16,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
-| **20** | Build the combat branch generator | Running |
+| **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
 | **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons is put in by 1, once 14's call is in the trunk |
 | H2a | Build the new hub's main places | Built, PR 51. The monument fills once 21 keeps finished branches |
 | **H4** | Build the hub's mail tubes | Running |
@@ -199,7 +199,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** loose things that answer to everything you do, and the thing each world is remembered for and that players use, as the chairlift on The Terraces.
 - **Read:** GAME_DESIGN §1b, COMBAT §2.7a. ROOM_KIT §4e and §4f, §5a on physics, research/SABLE. `rooms/lift` as the example.
 - **First: whatever hits a loose thing moves it** (GAME_DESIGN §1b). Guns, spells, explosions, melee and Slam, and enemies' shots push Sable bodies, through one call beside `SableBridge` that takes a point, a direction and a strength. The last one who pushed it gets the kill, as with
-  Tool Use. Then a barrel that rolls and a barrel that bursts, a hinged pillar that falls, a rope swing. All on a playground plot with every weapon at hand. Watch the frame rate with twelve bodies and a fast gun.
+  Tool Use. Then a barrel that rolls (the one that bursts is 20's powder keg, `combat/keg`), a hinged pillar that falls, a rope swing. All on a playground plot with every weapon at hand. Watch the frame rate with twelve bodies and a fast gun.
 - **Then:** **the sand yacht,** on a playground plot: a rut through dunes, three landings, a deck for four, a sail you set. Then ask james whether it is fun. Then the bellows for The Workshop.
 - **Watch for:** draw everything yourself. Create and Aeronautics are for looking at; code only after reading the licence, with its notice. No flying.
 - **Agree with:** 0, when to touch the damage code. 1, how hard each weapon pushes. 2, 9 to 12 and 16: what they want to throw about. 8, the yacht's size and how steep it may be, before the dunes are shaped.

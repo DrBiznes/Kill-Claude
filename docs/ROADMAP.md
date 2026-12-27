@@ -9,7 +9,7 @@ something, updates it in the same pull request.
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Running:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 1 | **Running:** threads that need only new files. The first set of the combat branch generator (The Firework Shed, first version in PR 57), physics, the hub's first places (PR 51) and its mail tubes (PR 56). Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
 | 2 | **Running:** weapons and items, enemies. The first lot of items is built and waits for james: Force Push, Attention Head, Backprop and the Ensemble (PR 54). Ping, Pop-up and Scraper fight on stand-in models, fights ask for tags and a run draws a cast; not in the trunk yet, and only a robot has met them. The building blocks are done and on their way into the trunk; james hasn't looked at them yet | Small lots in the playground, to balance |
 | 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
@@ -136,6 +136,8 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes, after this round. The goal now is two whole layers |
+| **The combat branch generator:** is a layout of The Firework Shed fun, and does the next one feel different? (Playground, board FIREWORK SHED, once PR 57 is in the build) | It goes on to a full set, seven rooms to about eight and a second boss. No second set and no place in a run until the answer |
+| **The Tutorial's own attacks:** the ideas "Build custom bosses for layer 1" sent | Nothing of them is built |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer
