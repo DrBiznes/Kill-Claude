@@ -45,6 +45,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
+- How it is built, and which of the places below stand in it so far: [HUB.md](HUB.md).
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
 - One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
 - You leave by quitting. Nothing holds you there.
