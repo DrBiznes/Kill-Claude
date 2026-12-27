@@ -32,6 +32,10 @@ public final class RoomBlocks {
     public static final DeferredBlock<Block> PUSH_CRATE = BLOCKS.registerSimpleBlock("push_crate",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD));
 
+    /** A valve that raises water: the Greenhouse's, and whoever repeats its lesson. */
+    public static final DeferredBlock<ValveBlock> VALVE = BLOCKS.registerBlock("valve", ValveBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
+            .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.COPPER).lightLevel(state -> state.getValue(ValveBlock.LOOK) == ValveBlock.Look.READY ? 9 : 0));
+
     // What a run's money goes into and comes out of (docs/LOOT.md).
     public static final DeferredBlock<LootBlock> SMALL_CHEST = loot("small_chest", MapColor.QUARTZ, 0, 2, 11);
     public static final DeferredBlock<LootBlock> LARGE_CHEST = loot("large_chest", MapColor.COLOR_CYAN, 4, 1, 14);

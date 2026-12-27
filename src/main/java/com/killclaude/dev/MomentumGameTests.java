@@ -48,6 +48,16 @@ public final class MomentumGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void waterIsLikeGround(GameTestHelper helper) {
+        helper.assertTrue(Momentum.offWater(0, false, 0, 100), "a press near the surface jumps off the water");
+        helper.assertTrue(!Momentum.offWater(0, true, 0, 100), "a press deep down swims");
+        helper.assertTrue(Momentum.offWater(2, false, 0.1, 100), "bobbing out of it is still the surface");
+        helper.assertTrue(!Momentum.offWater(2, false, 0.4, 2), "the next press after a jump off the water is the double jump");
+        helper.assertTrue(!Momentum.offWater(Momentum.SURFACE_TICKS + 1, false, -0.2, 100), "a press well above the water is the double jump");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void speedCarriesAndHops(GameTestHelper helper) {
         Vec3 v = SOUTH.scale(0.5);
         Vec3 bent = Momentum.carry(v, EAST, Momentum.CAP, Momentum.GLIDE);

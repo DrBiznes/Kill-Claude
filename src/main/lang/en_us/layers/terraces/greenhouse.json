@@ -13,8 +13,14 @@
   "killclaude.sign.order_green.4": "- Claude",
   "killclaude.wing.greenhouse": "Greenhouse",
   "killclaude.wing.greenhouse.sub": "Watered daily, trimmed never",
-  "killclaude.sign.greenhouse.1": "The plants want",
-  "killclaude.sign.greenhouse.2": "more water.",
-  "killclaude.sign.greenhouse.3": "Three valves.",
-  "killclaude.sign.greenhouse.4": "Lowest first."
+  "killclaude.greenhouse.thirsty": "Thirsty! Fill the garden,\nswim up, hit the bloom",
+  "killclaude.greenhouse.turn": "Right-click the wheel\nto let water in",
+  "killclaude.greenhouse.pull": "Right-click to pull\nthe roots off, then turn",
+  "killclaude.greenhouse.lesson1": "That flower looks thirsty. Turn a red valve wheel, swim up, and hit its bloom while it drinks.",
+  "killclaude.greenhouse.watered1": "It opened! Something else noticed the water, though.",
+  "killclaude.greenhouse.lesson2": "Next flower! The pressure is down, so one valve only fills half. Turn a second one before the water runs out.",
+  "killclaude.greenhouse.watered2": "Two down. The thing in the middle likes this too.",
+  "killclaude.greenhouse.lesson3": "Roots got into the valves. Click once to pull them off, then again to turn. You still need two.",
+  "killclaude.greenhouse.watered3": "All three are open! And the one in the middle is getting big. Really big.",
+  "killclaude.greenhouse.wool": "The wool is still up in the big pink flower. Climb its glowing leaves, starting at the edge of the garden."
 }

@@ -602,6 +602,7 @@ public final class Run {
         Site.Arrival at = site.site.arrivals.get(site == hub ? "boss_" + wing : "boss");
         if (at == null) return;
         progress.wingsEntered = true;
+        site.memory().put("practise", wing);
         for (ServerPlayer player : party()) {
             site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
             Vec3 spot = site.site.world(at.pos());

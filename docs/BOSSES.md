@@ -57,7 +57,7 @@ last as long as it deserves?
 | **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
-| **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Fill the flower's crown with water and swim up to its bloom | It takes more valves, and roots hold them shut |
+| **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
@@ -482,29 +482,43 @@ Hitbox 3.0 × 4.0. The board and bell may go up to 104 px. The pad is 48 px acro
 
 A flowerpot that looked after everything under the glass. It taught people to look after something. Now it only prunes.
 
-**The room:** the crown of the giant flower, a bowl 18 across with petals for walls. The flower stays shut until
-the last water comes, opens for you, and closes again behind you. Three valves stand by the wall. The bowl fills four deep and drains again by
-itself. The wool is in a bud by the wall.
+**The room** (**Decided**, james, playtest four: one space for puzzle, fights and boss, and only the wool up top; the shape is Claude's call): a round garden 28 across, in a pond, on the floor of the dome.
+Three valves stand round it. It floods four deep and drains by itself. What the place is and how it was built: layers/onboarding/BRANCHES.md §5a.
+
+**You learn it first.** Three thirsty flowers in pots stand between the valves, and one after another asks for water. Each opens exactly as the Gardener does in the round of the same number, because both run on the same class
+(`Waterworks`). A flower never attacks, so there is time to find out how. A bush grows in the middle after each flower: the third time it is the Gardener.
+
+| | What you learn | Then |
+|---|---|---|
+| Flower 1 | Turn a valve, swim up, hit the bloom while it drinks | A fight in the garden |
+| Flower 2 | One valve fills half, so turn a second before the water runs out | A bigger fight |
+| Flower 3 | Roots hold all valves but one. A click pulls them off, the next turns the wheel | The Gardener, from the middle |
 
 **Shut:** it is rooted in the middle and turns to face you. Its bloom is five blocks up on a stalk, out of reach from the floor.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Lash** | 0.9 s, white fan, 70 degrees, to the wall | Whips a leaf across the floor | Get out of the fan, or swim over it |
+| **Lash** | 0.9 s, white fan, 70 degrees, 9 blocks | Whips a leaf across the floor | Get out of the fan, or swim over it |
 | **Seeds** | 0.9 s, bloom swells | A ring of slow seeds at the height you are at, two rings from round 2 | Between them |
 | **Roots** | 1.0 s, white rings at your feet | Roots come up there. In round 3 they also hold a valve shut | Step off. Pull the roots off the valve with a click |
 
-**Opening it:** turn valves until the bowl is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
+**Opening it:** turn valves until the garden is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
 over, the water runs out, and it lies there for 7 seconds.
 
-| Round | Water | Also |
-|---|---|---|
-| 1 | One valve fills it | |
-| 2 | A valve fills half, and it starts to drain after 8 seconds | You need two |
-| 3 | The same | Roots hold valves shut |
+| Round | Water | It stands for | Also |
+|---|---|---|---|
+| 1 | One valve fills it | 16 s after the last turn | |
+| 2 | A valve fills half | 13 s | You need two |
+| 3 | The same | 12 s | Roots hold valves shut |
 
-A valve rests for 6 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks. **Free:** it waters
-the flower, and the bud with the wool opens.
+A valve rests for 10 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks.
+
+**A valve shows its state by its shape** (`RoomBlocks.VALVE`), not by a light: a big red wheel with yellow marks can be turned, a gray one with its gauge at empty is resting, and one with roots across it is held. Water shoots from its pipe
+when it turns. It takes either mouse button, with a weapon in hand too.
+
+**Free:** the bud round the wool opens, the leaves up the giant flower light up, and Claude says where to go. If nobody has gone up, he says it again after 35 seconds and then every 50 (PLAYTESTS, playtest four).
+
+**Afterwards everything is dry.** Water that spreads by itself soaks fences and stairs and leaves them so. `GardenLessons.water` sets every block of a layer and puts each back as it was built.
 
 ## 14. Model brief: the Gardener
 
@@ -549,6 +563,8 @@ Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of th
 | `freed` | 3.0 s | once | Straightens, sniffs, waters itself with the can |
 | `happy` | 4.0 s | loop | Sways, waters left and right |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+**The thirsty flowers** (`sprout`) are its small sisters: the same skeleton, animations and texture without the face, the hat, the can and the renovation. The model is made from the Gardener's by `art/scripts/sprout.py`; don't edit it by hand.
 
 ## 15. The Tutorial
 

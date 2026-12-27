@@ -382,6 +382,7 @@ that turns your speed with a small push, and keeping speed through landings is a
 - **A double jump turns all your speed** to where the keys point. Turning back the way you came keeps half. The height is 2 blocks, whatever you carry.
 - **For 20 ticks after it the speed holds up** while you hold a direction, and the keys bend the flight 5° a tick at no cost. Holding back brakes.
 - **A press just before the ground waits for the ground** (2 ticks, or 4 with no double jump left), so a slightly early tap doesn't waste the double jump.
+- **Water is like ground** (after playtest four): being in it gives the double jump back, and a press at the surface jumps off it, high enough for a bank one block up, with the double jump still to come. Half a block or more under, Space swims up as always.
 - **With the Hookshot:** its own glide decides for 24 ticks after letting go. A double jump keeps the rope's speed and turns it, never raises it. Running on into hops needs a Tail Call.
 - The view widens a little with speed, and the jump sounds higher the faster you go.
 

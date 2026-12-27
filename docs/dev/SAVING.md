@@ -14,7 +14,7 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 | What the party did in the run as a whole: wools, big chest, clock, results | `run/Progress`, plain fields, because the clock changes every tick |
 | What a level needs for the moment: a boss that is alive, when a button was last pressed | `live.memory()`. Never saved |
 
-**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate`, `trace` (lunch, fishing), `progress` (hook, water).
+**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate`, `trace` (lunch, fishing), `progress` (hook, garden).
 A new kind goes on this list. A game test checks that every spot has an id of its own.
 
 ## The idea
@@ -34,7 +34,7 @@ A new kind goes on this list. A game test checks that every spot has an id of it
 | A field in a class that holds run state | `@Saved("facts")` or `@NotSaved("why it may be lost")` on it. A test fails until one is there |
 | State that is not a fact, like a plan | One `SavePart`: an id, a version, `save`, `load`. Hand it to `run.keep(part)` once, before you use it: if the run goes on from a save, it is loaded when `keep` returns |
 | A door, a water level, anything a fact changes in the level | `site.onSetup.add(live -> ...)` puts it as the facts say. The doors of won fights and finished branches, used chests and shrines, and wools need nothing |
-| A button that starts a fight | Think of leaving between the two: in `onSetup`, let it be pressed again if the fight isn't won (`Greenhouse.refill`) |
+| Something that starts a fight | Think of leaving between the two: work out what comes next from the facts, so an unwon fight starts again (`GardenLessons.tick`) |
 | An item | Nothing, if all it knows is in the stack's components. Otherwise it is state of the player and belongs in their pack |
 | An enemy, a boss, a fight | Nothing. Only the win is a fact |
 
