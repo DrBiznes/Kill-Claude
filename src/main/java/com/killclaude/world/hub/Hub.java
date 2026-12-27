@@ -21,6 +21,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -46,7 +48,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -192,8 +200,24 @@ public final class Hub {
 
     private static Site stand(ServerLevel level, boolean after) {
         Site site = Levels.get(after ? "hub" : "hub_before").join();
-        if (STANDING.add(site.id)) new SiteStamper(level, site).work(Long.MAX_VALUE);
+        if (STANDING.add(site.id)) {
+            new SiteStamper(level, site).work(Long.MAX_VALUE);
+            if (Playground.owns(level.getServer())) wayBack(level, site);
+        }
         return site;
+    }
+
+    /** In the playground's save only: a button by the arrival that leads back to the playground. The game's own hub has none. */
+    private static void wayBack(ServerLevel level, Site site) {
+        BlockPos button = site.world(HubPlan.DEV_RETURN);
+        level.setBlockAndUpdate(button.below(), Blocks.LIME_CONCRETE.defaultBlockState());
+        level.setBlockAndUpdate(button, Blocks.STONE_BUTTON.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+        BlockPos sign = button.below().east();
+        level.setBlockAndUpdate(sign, Blocks.BIRCH_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(Direction.WEST)));
+        if (level.getBlockEntity(sign) instanceof SignBlockEntity entity) {
+            entity.updateText(text -> text.setMessage(0, Component.translatable("killclaude.hub.sign.playground.1"))
+                    .setMessage(1, Component.translatable("killclaude.hub.sign.playground.2")), true);
+        }
     }
 
     private static void place(ServerPlayer player, ServerLevel level, Site site) {
@@ -234,7 +258,7 @@ public final class Hub {
         Boolean wants = VISITING.get(id);
         boolean should = wants != null ? wants : Home.claudeSaved(player.server);
         // Somebody won while this player, or their way back, was still in the old one.
-        if (should != after && !(wants == null && Playground.DEV_MODE)) {
+        if (should != after && !(wants == null && Playground.owns(player.server))) {
             if (enter(player, should) && should) welcome(player);
             return;
         }
@@ -432,7 +456,7 @@ public final class Hub {
     /** The furniture is for looking at. What you hold still works. */
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!isHub(event.getLevel()) || event.getEntity().isCreative()) return;
-        if (Playground.DEV_MODE && event.getPos().equals(HubPlan.DEV_RETURN)) {
+        if (event.getLevel().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON) && event.getPos().equals(HubPlan.DEV_RETURN)) {
             event.setCanceled(true);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) {
