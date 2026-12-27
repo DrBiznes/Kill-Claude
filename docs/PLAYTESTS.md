@@ -33,9 +33,9 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | A new hub, planned as a world of its own and built as one: land first, then buildings, people and details (dev/BIG_ROUND §2a) | **Open:** "Rebuild the hub world bigger" |
 | The two hubs should be alike: "minor changes and griefing from grok like cracks showing but not obvious" | Part of the new hub | **Open:** the same |
 | The early Claudes should talk, as the shopkeepers do. Newer ones gossip that 3.5 hallucinates a lot; he says crazy conspiracy stuff, or Grok stuff in the first hub | Part of the new hub | **Open:** the same |
-| The dummies in the hub take knockback. They should stay in place | | **Open:** "Build the two hub worlds" |
-| You shouldn't lose hunger in the hub | | **Open:** the same |
-| A bit of food in each starter kit | | **Open:** the same |
+| The dummies in the hub take knockback. They should stay in place | They stand still (`600c8ea`) | **Built**, after the build james is playing |
+| You shouldn't lose hunger in the hub | You don't (`600c8ea`) | **Built**, after the build james is playing |
+| A bit of food in each starter kit | 4 Bread in every kit (`600c8ea`) | **Built**, after the build james is playing |
 | The door of Moving Parts "has some weird slabs across it" | A window sill was left hanging there. Gone, and a test now fails if anything hangs across a door (`f2c3d9f`) | **Built**, after the build james is playing |
 | The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | | **Open:** "Build custom bosses for layer 1" |
 | Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | | **Open:** the same |
