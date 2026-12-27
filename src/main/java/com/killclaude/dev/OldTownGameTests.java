@@ -51,6 +51,12 @@ public final class OldTownGameTests {
                 if (!site.labels.containsKey(id)) problems.add(level + ": nobody can live at " + id);
                 else if (reach.reached(BlockPos.containing(site.labels.get(id))) == id.equals("opus_35")) problems.add(level + ": " + id + (id.equals("opus_35") ? " can be reached" : " is out of reach"));
             }
+            // Where the playground's board leads: on dry ground, and not walled in.
+            for (String arrival : List.of("old_town", "shed", "red_bridge", "stall", "lost", "jetty")) {
+                BlockPos at = BlockPos.containing(site.arrivals.get(arrival).pos());
+                if (site.authored(at) != null && !site.authored(at).getFluidState().isEmpty()) problems.add(level + ": " + arrival + " arrives under water");
+                if (!reach.reached(at)) problems.add(level + ": " + arrival + " arrives out of reach at " + at.toShortString());
+            }
             List<BlockPos> inside = new ArrayList<>(HubShed.feet());
             // Down in the dirt cube, before the throne, and up where Opus 4 has never been.
             inside.add(Homestead.plot("opus_3").feet());

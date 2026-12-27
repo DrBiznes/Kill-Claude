@@ -83,6 +83,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **MINIATURE WORLDS** (New things) | The worktables on the hub's path to the gate ([../HUB.md](../HUB.md) §4a), on a copy of your progress that every button starts anew. **Nothing yet**, **After a visit** (the sheet comes off when you look at it), **After a win** (off, then finished), **Two worlds won**, and **After a visit** in the hub before Claude is saved |
 | **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
 | **HUB PEOPLE** (New things) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
+| **SUBAGENTS** (New things) | Calls Fetch, Carry, Distract or the Scout, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **MOVES** | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
@@ -320,6 +321,8 @@ the button that leads to The Terraces.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
 
+**Subagents only.** `KC_SELFTEST_ONLY='subagents'` has each do its work beside a real client, sit on the shoulder, be knocked out and get up, and Carry take a blade by right click. About a minute.
+
 **The Sandbox only.** `KC_SELFTEST_ONLY='sandbox'` has a real client walk from the way in to the castle, fall into the canyon and come back. About a minute and a half.
 
 **Physics toys only.** `KC_SELFTEST_ONLY='toys'` has a real client push a barrel, tip the stone, cross it, ride the swing and let go. About 80 seconds.
@@ -327,6 +330,8 @@ the button that leads to The Terraces.
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
+
+**Defensive accessories only.** `KC_SELFTEST_ONLY='defence'` trips the Circuit Breaker in a crowd of Tokens and brings out the Failover Necklace's shield. 15 seconds.
 
 **First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head, the Ensemble and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 

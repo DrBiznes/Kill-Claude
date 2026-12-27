@@ -78,6 +78,9 @@ def ping_anims():
 
 # ---- Pop-up: hitbox 0.9 x 0.8 ----------------------------------------------------------------------------------------
 
+# Four loose cables hang from it and trail behind when it swims, like a jellyfish's arms: (x, z, length).
+CORDS = {'cord_1': (-5, -.5, 6), 'cord_2': (-2, .5, 8), 'cord_3': (1.5, -.5, 7), 'cord_4': (4.5, .5, 6)}
+
 def pop_up():
     calm = ["............", "...ii..ii...", "...ii..ii...", "............", "...i....i...", "....iiii....", "............"]
     mad = ["............", "..oo....oo..", "...oo..oo...", "............", "....oooo....", "...o....o...", "............"]
@@ -93,7 +96,9 @@ def pop_up():
             Bone('cross', 'window', (5.5, 11.5, 0), [Cube((4, 10, -2), (3, 3, 4), 'orange', cross)]),
             # Its mistake: two buttons, and both say OK. One of them is from the wrong box.
             Bone('button_left', 'window', (-3, 0, 0), [Cube((-6, -1, -2), (5, 2, 2), 'oat', {'north': label})]),
-            Bone('button_right', 'window', (3, 0, 0), [Cube((1, -1, -2), (5, 2, 2), 'grey', {'north': label})])]
+            Bone('button_right', 'window', (3, 0, 0), [Cube((1, -1, -2), (5, 2, 2), 'grey', {'north': label})]),
+            *[Bone(n, 'window', (x + .5, 1, z), [Cube((x, 1 - l, z - .5), (1, l, 1), 'slate')]) for n, (x, z, l) in CORDS.items()],
+            *[Bone(n + '_end', n, (x + .5, 1 - l, z), [Cube((x, -1 - l, z - .5), (1, 2, 1), 'orange')]) for n, (x, z, l) in CORDS.items()]]
 
 def pop_up_anims():
     F = lambda l, *s: faces(['face', 'face_mad'], l, s)
@@ -101,12 +106,23 @@ def pop_up_anims():
     blink = lambda a, b, step: [(0, ON)] + [(round(a + i * step, 2), (1.5, 1.5, 1.5) if i % 2 == 0 else ON) for i in range(int((b - a) / step))] + [(b, (1.5, 1.5, 1.5))]
     # Closing a window: it folds to a line and the line to a dot.
     gone = {'root': {'scale': [(0, ON), (.1, big, OUT), (.2, flat, IN), (.35, OFF, IN), (.6, OFF)]}}
+    full = (1.6, 1.6, 1.6)
+    # The cables: in step, each a little after the one before.
+    def cords(make): return {k: v for i, n in enumerate(CORDS) for k, v in {n: {'rotation': make(i, 1)}, n + '_end': {'rotation': make(i, 1.6)}}.items()}
+    dangle = lambda l, a: cords(lambda i, m: [(0, (0, 0, a * m * (-1) ** i)), (l / 2, (a * m, 0, -a * m * (-1) ** i), SINE), (l, (0, 0, a * m * (-1) ** i), SINE)])
+    flare = lambda l, a: cords(lambda i, m: [(0, OFF), (l * .8, (0, 0, a * m * (i - 1.5)), OUT), (l, (0, 0, a * m * (i - 1.5)))])
     return {
-        'idle': (3, 'loop', {'window': {'position': [(0, OFF), (.75, (0, 1, 0), SINE), (2.25, (0, -1, 0), SINE), (3, OFF, SINE)], 'rotation': [(0, OFF), (1, (0, 8, 3), SINE), (2, (0, -8, -3), SINE), (3, OFF, SINE)]},
+        # One push through the air: it squashes, shoots forward, and the cables come after. Played over idle and move, once per push.
+        'swim': (1.2, 'once', {'root': {'scale': [(0, ON), (.15, (1.2, .78, 1.2), OUT), (.35, (.85, 1.22, .85), SINE), (.7, (1.03, .97, 1.03), SINE), (1.2, ON, SINE)]},
+                               **cords(lambda i, m: [(0, OFF), (.15, (0, 0, 9 * m * (i - 1.5)), OUT), (.4, (38 * m, 0, 0), OUT), (1.2, OFF, SINE)])}),
+        'idle': (3, 'loop', {**dangle(3, 7), 'window': {'position': [(0, OFF), (.75, (0, 1, 0), SINE), (2.25, (0, -1, 0), SINE), (3, OFF, SINE)], 'rotation': [(0, OFF), (1, (0, 8, 3), SINE), (2, (0, -8, -3), SINE), (3, OFF, SINE)]},
                              'button_left': {'position': [(0, OFF), (2, OFF), (2.1, (0, 0, 1)), (2.3, OFF), (3, OFF)]}, **F(3, (0, 'face'))}),
-        'move': (1, 'loop', {'window': {'rotation': [(0, (-10, 0, 0)), (.25, (-10, 0, 5), SINE), (.75, (-10, 0, -5), SINE), (1, (-10, 0, 0), SINE)], 'position': [(0, OFF), (.5, (0, 1, 0), SINE), (1, OFF, SINE)]}, **F(1, (0, 'face'))}),
-        'telegraph_burst': (.8, 'hold', {'window': {'rotation': shiver(2, 6, .1, .8), 'scale': [(0, ON), (.1, (.9, .9, .9)), (.8, big, IN)]}, 'cross': {'scale': blink(.1, .8, .1)}, **F(.8, (0, 'face'), (.05, 'face_mad'))}),
-        'attack_burst': (.35, 'hold', {'root': {'scale': [(0, big), (.05, (1.5, 1.5, 1.5)), (.2, flat, IN), (.35, OFF, IN)]}, **F(.35, (0, 'face_mad'))}),
+        'move': (1, 'loop', {**dangle(1, 5), 'window': {'rotation': [(0, (-10, 0, 0)), (.25, (-10, 0, 5), SINE), (.75, (-10, 0, -5), SINE), (1, (-10, 0, 0), SINE)], 'position': [(0, OFF), (.5, (0, 1, 0), SINE), (1, OFF, SINE)]}, **F(1, (0, 'face'))}),
+        # Three breaths, each bigger, with the cables standing out: seen from across a room.
+        'telegraph_burst': (1.2, 'hold', {**flare(1.2, 22), 'window': {'rotation': shiver(2, 6, .6, 1.2), 'scale': [(0, ON), (.1, (.85, .85, .85)), (.35, (1.2, 1.2, 1.2), OUT), (.5, (1.05, 1.05, 1.05), SINE),
+                                                                      (.75, (1.4, 1.4, 1.4), OUT), (.85, (1.25, 1.25, 1.25), SINE), (1.2, full, IN)], 'position': [(0, OFF), (1.2, (0, 6, 0), SINE)]},
+                                          'cross': {'scale': blink(.1, 1.2, .1)}, **F(1.2, (0, 'face'), (.05, 'face_mad'))}),
+        'attack_burst': (.35, 'hold', {'window': {'position': hold((0, 6, 0), 0, .35)}, 'root': {'scale': [(0, full), (.05, (2, 2, 2)), (.2, flat, IN), (.35, OFF, IN)]}, **F(.35, (0, 'face_mad'))}),
         'hurt': (.25, 'once', HURT),
         'death': (.6, 'hold', {**gone, **F(.6, (0, 'face_mad'))}),
         # It opens the way it closes.
