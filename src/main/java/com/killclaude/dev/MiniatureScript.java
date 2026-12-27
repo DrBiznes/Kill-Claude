@@ -30,7 +30,10 @@ final class MiniatureScript {
     }
 
     private static void look(Map<String, PlacedButton> buttons, String key, int... stages) {
-        press(buttons, "miniatures/" + key, key.equals("covered") || key.equals("renovated") ? 500 : 80);
+        // Up to it: a button far from everybody does nothing.
+        BlockPos front = buttons.get("miniatures/" + key).buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "miniatures/" + key, key.equals("covered") || key.equals("renovated") ? 440 : 60);
         then(40, player -> check(key + " leads to the tables", player.position().distanceTo(HubLayout.LAND.world(HubTables.BEFORE_THEM).with(net.minecraft.core.Direction.Axis.Y, player.getY())) < 2,
                 "at " + player.blockPosition().toShortString()));
         for (int i = 0; i < stages.length; i++) {
