@@ -108,7 +108,7 @@ public final class Homestead {
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "table_1", "table_2");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -152,6 +152,7 @@ public final class Homestead {
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
+        HubTables.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
@@ -184,6 +185,8 @@ public final class Homestead {
         place(site, "lighthouse", Items.LANTERN);
         place(site, "beacon", Items.BEACON);
         place(site, "spare_yard", Items.BELL);
+        // One for all the worktables, on the path between them: how many there are is nobody's business.
+        site.place("worlds", 0.5, 130, -44, Items.CRAFTING_TABLE);
         // One for the whole lane, in the middle of it.
         site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
     }

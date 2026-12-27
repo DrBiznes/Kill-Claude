@@ -36,6 +36,11 @@ public record ProfilePart<T>(String id, int version, Codec<T> codec, T empty, Up
         this(id, version, codec, empty, (from, old) -> old);
     }
 
+    /** Whether this can be an id, of a part or of anything in one. For a part's constructor, which drops what can't. */
+    public static boolean isId(String id) {
+        return ProfileData.isId(id);
+    }
+
     CompoundTag write(T value) {
         CompoundTag tag = new CompoundTag();
         tag.putInt(VERSION, version);
