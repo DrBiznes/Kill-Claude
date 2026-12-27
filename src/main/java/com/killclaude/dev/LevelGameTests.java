@@ -120,6 +120,15 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** Water takes what is not solid, and some loot stands under water. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void waterLeavesLootAlone(GameTestHelper helper) {
+        for (var block : List.of(com.killclaude.rooms.block.RoomBlocks.TOKEN_STASH, com.killclaude.rooms.block.RoomBlocks.SUPPLY_CRATE, com.killclaude.rooms.block.RoomBlocks.SMALL_CHEST)) {
+            helper.assertTrue(block.get().defaultBlockState().isSolid(), block.getId() + " would be washed away");
+        }
+        helper.succeed();
+    }
+
     /** Time in a branch is free; finished branches and time in the main area are not. */
     @GameTest(template = "empty", batch = BATCH)
     public static void difficultySteps(GameTestHelper helper) {

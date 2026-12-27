@@ -157,10 +157,7 @@ public final class LiveSite {
     public void stage(String id) {
         Site.Stage stage = site.stages.get(id);
         if (stage == null) throw new IllegalArgumentException(site.id + " has no stage " + id);
-        // Loot stays where it is, whatever the level does round it: rising water does not wash a stash away.
-        stage.blocks().forEach((pos, state) -> {
-            if (!loot.holds(pos)) set(pos, state);
-        });
+        stage.blocks().forEach(this::set);
     }
 
     /** Undoes a stage: its blocks go back to what was authored. */
