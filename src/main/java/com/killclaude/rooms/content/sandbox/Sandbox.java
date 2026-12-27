@@ -1,0 +1,215 @@
+package com.killclaude.rooms.content.sandbox;
+
+import static com.killclaude.rooms.level.Site.box;
+
+import com.killclaude.rooms.level.Plot;
+import com.killclaude.rooms.level.Plot.Kind;
+import com.killclaude.rooms.level.Plot.Reach;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Land;
+import com.killclaude.rooms.sculpt.Land.Lobe;
+import com.killclaude.rooms.sculpt.Noise;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Beach;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * The Sandbox, layer 2's main area (docs/layers/sandbox/README.md): the biggest sandcastle ever, on a hill in a wooden
+ * sandbox 300 blocks across, with the canyon round its south side that the sand was dug out of.
+ *
+ * <p><b>A rough shape for james to look at.</b> The land is a first pass; everything standing on it is a stand-in from
+ * {@link Massing}. x is east, z is south. You arrive in the south and look north. The castle is at (0, 0).
+ */
+public final class Sandbox {
+    private Sandbox() {}
+
+    /** Ground block of the flat sand, the castle hill, the canyon's floor and the ledge halfway down. */
+    public static final int BEACH = 60, COURT = 72, CANYON = 26, LEDGE = 43;
+    /** The finale's floor, round (0, 0), at {@link #COURT}. */
+    public static final double ARENA = 26;
+    /** Inside of the sandbox's frame, on all four sides. */
+    public static final int FRAME = 146;
+
+    public static final BlockPos ORIGIN = new BlockPos(0, 48, 3072);
+    /** How the castle looks once it has been knocked down for the finale. Only for pictures: in a run it will be a stage. */
+    static final boolean FALLEN = false;
+    static final int HALF = 158;
+    private static final int UNDER = 0;
+
+    /** The middle of the canyon, west to east. */
+    private static final double[][] GORGE = {{-170, -64}, {-124, -20}, {-90, 34}, {-44, 66}, {4, 74}, {54, 64}, {96, 28}, {126, -18}, {170, -62}};
+
+    private static Plot plot(String id, Kind kind, int x, int y, int z, int r, Direction faces, int ax, int ay, int az) {
+        return new Plot(id, kind, x, y, z, r, faces, new BlockPos(ax, ay, az), Reach.PLAIN);
+    }
+
+    public static final List<Plot> PLOTS = List.of(
+            plot("entry", Kind.ENTRY, 0, BEACH, 134, 9, Direction.NORTH, 0, 61, 124),
+            plot("combat_shrine", Kind.SHRINE, 38, BEACH, 118, 11, Direction.WEST, 26, 61, 118),
+            plot("canteen", Kind.SHOP, -20, BEACH, 108, 5, Direction.EAST, -14, 61, 108),
+            plot("spade", Kind.LANDMARK, -52, BEACH, 100, 6, Direction.EAST, -45, 61, 104),
+            plot("tall_spot", Kind.BRANCH, -92, BEACH + 6, -56, 24, Direction.EAST, -66, 67, -52),
+            plot("wide_spot", Kind.BRANCH, 82, BEACH + 4, -50, 30, Direction.WEST, 50, 65, -46),
+            plot("bucket", Kind.SHOP, 54, BEACH + 4, 26, 13, Direction.WEST, 40, 65, 24),
+            plot("door_south", Kind.BRANCH, -96, BEACH, 104, 10, Direction.EAST, -84, 61, 104),
+            plot("door_west", Kind.BRANCH, -108, CANYON, 26, 9, Direction.EAST, -97, 27, 28),
+            plot("door_east", Kind.BRANCH, 114, CANYON, 20, 9, Direction.WEST, 103, 27, 20),
+            plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
+            plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
+            plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
+
+    public static Plot plot(String id) {
+        return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
+    }
+
+    public static Site build() {
+        Site site = new Site("sandbox", ORIGIN, 0x5A4DB0L);
+        site.biome = Biomes.DESERT;
+        Sculpt s = site.sculpt;
+        Land land = shape();
+        land.build(s, Beach.SKIN);
+        river(s, land);
+        runners(s, land);
+        Massing.build(s, land);
+        plants(s, land);
+        Plot entry = plot("entry");
+        site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
+        site.pits.add(box(-400, -48, -400, 400, 12, 400));
+        cameras(site);
+        return site;
+    }
+
+    // ---- Land ------------------------------------------------------------------------------------
+
+    /** The yacht's way: a closed loop round the back of the castle, with height for its crests. */
+    static double[][] rut() {
+        int n = 72;
+        double[][] way = new double[n + 1][];
+        for (int i = 0; i <= n; i++) {
+            double a = i * Math.PI * 2 / n, c = Math.cos(a), si = Math.sin(a);
+            double x = Math.signum(c) * Math.pow(Math.abs(c), 0.8) * 104, z = -104 + Math.signum(si) * Math.pow(Math.abs(si), 0.8) * (si > 0 ? 17 : 30);
+            // Level at the three landings, dunes between them.
+            double calm = Math.min(1, Math.min(Math.hypot(x, z + 87), Math.min(Math.hypot(x + 96, z + 112), Math.hypot(x - 96, z + 112))) / 40);
+            way[i] = new double[] {x, z, BEACH + 3 + Math.max(0, calm - 0.35) * 3.2 * (1 + Math.sin(i * Math.PI * 2 / 6))};
+        }
+        return way;
+    }
+
+    static Land shape() {
+        Land land = new Land(HALF, UNDER, 0x5A4D);
+        land.terrace(BEACH, 9, 0, new Lobe(-60, 0, 60, 0, 230));
+        // Dunes: long crests across the wind, a gentle back and a steep face, higher towards the frame.
+        land.reshape((x, z, h) -> {
+            double bend = (Noise.fbm(91, x / 60.0, z / 60.0, 2) - 0.5) * 60, across = (z * 0.86 + x * 0.42 + bend) / 34, part = across - Math.floor(across);
+            double wave = part < 0.72 ? Noise.step(0, 0.72, part) : Noise.step(1, 0.72, part);
+            double edge = Math.max(Math.abs(x), Math.abs(z)), north = Noise.step(-40, -90, z);
+            return h + wave * (3 + 7 * Noise.step(70, 140, edge) + 6 * north) * (z > 80 ? Noise.step(16, 62, Math.abs(x)) : 1) * (0.4 + Noise.at(92, x / 38.0, 0, z / 38.0));
+        });
+        land.terrace(COURT, 0.62, 2, Lobe.of(0, 0, 37));
+        land.reshape((x, z, h) -> {
+            double d = toGorge(x, z) + (Noise.fbm(93, x / 24.0, z / 24.0, 3) - 0.5) * 12;
+            double wide = 17 + Noise.at(94, x / 50.0, 0, z / 50.0) * 5;
+            if (d > wide + 14) return h;
+            // Floor, a wall, a ledge in places, another wall.
+            double ledge = 9 * Noise.step(0.42, 0.62, Noise.at(95, x / 34.0, 0, z / 34.0));
+            double cut = d < wide - 4 ? CANYON + Noise.at(96, x / 12.0, 0, z / 12.0) * 2 : d < wide ? Noise.lerp((d - wide + 4) / 4, CANYON + 1, LEDGE) : d < wide + ledge ? LEDGE : LEDGE + (d - wide - ledge) * 8;
+            return Math.min(h, cut);
+        });
+        land.roads();
+        double broad = 3.4, path = 2.6;
+        land.road(broad, 5, new double[][] {{0, 130, BEACH}, {0, 112, BEACH}, {0, 99, BEACH + 1}});
+        land.road(broad, 6, new double[][] {{0, 48, BEACH + 5}, {0, 38, COURT - 1}, {0, 30, COURT}});
+        // Round the castle, along the canyon's inner rim.
+        double[][] ring = new double[33][];
+        for (int i = 0; i < 33; i++) {
+            double a = i * Math.PI / 16;
+            ring[i] = new double[] {Math.cos(a) * 49, Math.sin(a) * 45 - 3, BEACH + 4};
+        }
+        land.road(path, 5, ring);
+        land.road(path, 6, new double[][] {{-47, -14, BEACH + 4}, {-56, -34, BEACH + 5}, {-68, -52, BEACH + 6}});
+        land.road(path, 6, new double[][] {{47, -14, BEACH + 4}, {48, -32, BEACH + 4}, {50, -46, BEACH + 4}});
+        land.road(path, 6, new double[][] {{0, -30, COURT}, {0, -48, BEACH + 4}, {0, -76, BEACH + 4}});
+        // Along the south shore, and down into the canyon at both ends of it.
+        land.road(path, 5, new double[][] {{0, 114, BEACH}, {-20, 116, BEACH}, {-46, 112, BEACH}, {-84, 104, BEACH}});
+        land.road(path, 5, new double[][] {{0, 114, BEACH}, {28, 118, BEACH}, {64, 112, BEACH}, {92, 92, BEACH}});
+        land.road(path, 6, new double[][] {{-84, 104, BEACH}, {-84, 88, 56}, {-72, 76, 48}, {-52, 74, 38}, {-60, 58, CANYON + 3}, {-76, 48, CANYON + 1}});
+        land.road(path, 6, new double[][] {{92, 92, BEACH}, {94, 76, 55}, {82, 64, 46}, {64, 70, 37}, {72, 52, CANYON + 3}, {84, 42, CANYON + 1}});
+        land.road(3.8, 7, rut());
+        for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
+        land.plot(0, 0, 33, COURT, 5);
+        return land.settle();
+    }
+
+    static double toGorge(double x, double z) {
+        double best = 1e9;
+        for (int i = 0; i + 1 < GORGE.length; i++) {
+            double ax = GORGE[i][0], az = GORGE[i][1], dx = GORGE[i + 1][0] - ax, dz = GORGE[i + 1][1] - az;
+            double t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+            best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+        }
+        return best;
+    }
+
+    /** The river of sand on the canyon's floor. */
+    private static void river(Sculpt s, Land land) {
+        for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= FRAME; z++) {
+            int y = land.top(x, z);
+            if (y == Land.NONE || y > CANYON + 4) continue;
+            double d = toGorge(x, z) + (Noise.at(97, x / 14.0, 0, z / 14.0) - 0.5) * 6;
+            if (land.paved(x, z) || land.onPlot(x, z)) continue;
+            s.set(x, y, z, d > 7 ? Blocks.RED_SAND : d > 6 ? Blocks.SMOOTH_SANDSTONE : Blocks.SAND);
+        }
+    }
+
+    /** The ground of the yacht's way, with the lines its runners have worn. */
+    private static void runners(Sculpt s, Land land) {
+        double[][] way = rut();
+        for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= -60; z++) {
+            double best = 1e9;
+            for (int i = 0; i + 1 < way.length; i++) {
+                double dx = way[i + 1][0] - way[i][0], dz = way[i + 1][1] - way[i][1], t = Math.max(0, Math.min(1, ((x - way[i][0]) * dx + (z - way[i][1]) * dz) / (dx * dx + dz * dz)));
+                best = Math.min(best, Math.hypot(x - way[i][0] - dx * t, z - way[i][1] - dz * t));
+            }
+            int y = land.top(x, z);
+            if (best > 4.2 || y == Land.NONE) continue;
+            s.set(x, y, z, best > 1.6 && best < 2.7 ? Blocks.RED_SANDSTONE : Blocks.SMOOTH_SANDSTONE);
+            s.set(x, y + 1, z, Sculpt.AIR);
+        }
+    }
+
+    private static void plants(Sculpt s, Land land) {
+        int[][] trees = {{-30, 128, 8}, {-34, 96, 9}, {60, 126, 9}, {110, 108, 8}, {-120, 122, 8}, {-64, 122, 7}, {-62, 8, 8}, {30, -62, 7}, {-34, -64, 8}, {120, 70, 8}, {-118, 70, 9}};
+        for (int[] t : trees) if (land.top(t[0], t[1]) > LEDGE && !land.paved(t[0], t[1])) Beach.acacia(s, t[0], land.top(t[0], t[1]) + 1, t[1], t[2]);
+        for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= FRAME; z++) {
+            int y = land.top(x, z);
+            if (land.kept(x, z) > 0 || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
+            double roll = s.roll(x, y, z, 41);
+            if (roll < 0.0016) {
+                for (int h = 1; h <= 2 + (int) (roll * 1200); h++) s.set(x, y + h, z, Blocks.CACTUS);
+            } else if (roll > 0.994) s.set(x, y + 1, z, Blocks.DEAD_BUSH);
+        }
+    }
+
+    private static void cameras(Site site) {
+        site.camera("map_above", 0, 285, 120, 0, 50, 6);
+        site.camera("map_corner", -215, 215, 235, 0, 50, 0);
+        site.camera("arrive", 2, 66, 137, 0, 84, 0);
+        site.camera("hero", -30, 92, 142, 2, 74, 0);
+        site.camera("bridge", 14, 78, 106, 0, 86, 0);
+        site.camera("canyon_west", -84, 31, 40, 0, 58, 66);
+        site.camera("canyon_east", 36, 40, 74, -10, 48, 74);
+        site.camera("bucket", 26, 58, 92, 52, 66, 36);
+        site.camera("spade", -8, 82, 126, -54, 82, 92);
+        site.camera("court", 3, 80, 44, 0, 92, 0);
+        site.camera("hourglass", -40, 78, -20, -92, 92, -56);
+        site.camera("boat", 36, 80, -8, 84, 74, -52);
+        site.camera("dunes", 60, 96, -40, -40, 58, -112);
+        site.camera("rut", -66, 82, -92, 30, 64, -112);
+        site.camera("arena", 26, 122, 62, 0, 72, -4);
+        site.camera("back", 20, 110, -140, 0, 80, 0);
+    }
+}
