@@ -33,9 +33,10 @@ public final class Garden {
     public static final Mix SHORE = Mix.patches(Blocks.SMOOTH_SANDSTONE, 3, Blocks.CALCITE, 2, Blocks.MOSS_BLOCK, 2);
     public static final Mix STREAM_BED = Mix.patches(Blocks.CALCITE, 3, Blocks.SMOOTH_SANDSTONE, 3, Blocks.CLAY, 1, Blocks.MOSS_BLOCK, 1);
     public static final Mix PATH = Mix.patches(Blocks.PACKED_MUD, 5, Blocks.MUD_BRICKS, 3, Blocks.PACKED_MUD, 3);
-    public static final Mix PATH_EDGE = Mix.patches(Blocks.PACKED_MUD, 3, Blocks.COARSE_DIRT, 2, Blocks.MOSS_BLOCK, 2, Blocks.SMOOTH_SANDSTONE, 2);
+    /** A pale kerb, overgrown here and there: a road has to show from the next shelf up. */
+    public static final Mix PATH_EDGE = Mix.patches(Blocks.SMOOTH_SANDSTONE, 4, Blocks.CUT_SANDSTONE, 3, Blocks.MOSS_BLOCK, 1);
     /** Bare ground where a building will stand, so it is plain in the world what is still free. */
-    public static final Mix PLOT = Mix.patches(Blocks.MOSS_BLOCK, 4, Blocks.COARSE_DIRT, 1, Blocks.GRASS_BLOCK, 4, Blocks.PACKED_MUD, 1);
+    public static final Mix PLOT = Mix.patches(Blocks.MOSS_BLOCK, 4, Blocks.COARSE_DIRT, 1, Blocks.GRASS_BLOCK, 4, Blocks.ROOTED_DIRT, 1);
 
     /**
      * Pale rock in wide level beds that dip across the island, with a thin warm seam between them, going darker

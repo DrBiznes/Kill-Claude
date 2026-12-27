@@ -4,6 +4,7 @@ import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 
+import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
@@ -16,6 +17,7 @@ import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -64,7 +66,7 @@ final class BranchFronts {
 
     /** For {@code levelViews} and {@code roomShots}: every front from its road, and from far enough to judge its outline. */
     static void cameras(Site site) {
-        site.camera("front_station", 70, 85, -70, 80, 94, -96).camera("front_station_far", 52, 98, -66, 80, 92, -98).camera("front_station_back", 60, 92, -116, 84, 85, -102).camera("front_station_in", 78, 85, -87, 77, 85, -98)
+        site.camera("front_station", 70, 85, -70, 80, 94, -96).camera("front_station_far", 52, 98, -66, 80, 92, -98).camera("front_station_back", 63, 91, -112, 84, 85, -102).camera("front_station_in", 78, 85, -87, 77, 85, -98)
                 .camera("front_playground", -76, 71, -2, -104, 76, -6).camera("front_playground_far", -78, 90, 26, -108, 72, -8).camera("front_playground_in", -88, 74, 6, -112, 72, -10)
                 .camera("front_warehouse", -50, 50, 58, -76, 56, 63).camera("front_warehouse_far", -34, 64, 98, -74, 52, 70).camera("front_warehouse_in", -69, 50, 57, -90, 52, 65).camera("front_quay", -54, 49, 76, -66, 52, 92)
                 .camera("front_observatory", -72, 94, -72, -78, 101, -100).camera("front_observatory_far", -48, 104, -72, -78, 102, -100).camera("front_observatory_in", -78, 93, -90, -78, 97, -104)
@@ -125,7 +127,7 @@ final class BranchFronts {
             for (int z = p.z() - r; z <= p.z() + r; z++) {
                 if (Math.hypot(x - p.x(), z - p.z()) > r || !s.v.isAir(x, p.y() + 1, z)) continue;
                 BlockState there = s.v.at(x, p.y(), z);
-                if (!there.is(Blocks.COARSE_DIRT) && !there.is(Blocks.GRASS_BLOCK) && !there.is(Blocks.MOSS_BLOCK) && !there.is(Blocks.PACKED_MUD)) continue;
+                if (!there.is(Blocks.COARSE_DIRT) && !there.is(Blocks.GRASS_BLOCK) && !there.is(Blocks.MOSS_BLOCK) && !there.is(Blocks.ROOTED_DIRT)) continue;
                 s.set(x, p.y(), z, Garden.GROUND);
                 double k = s.roll(x, p.y(), z, 951), drift = com.killclaude.rooms.sculpt.Noise.at(952, x / 6.0, 0, z / 6.0);
                 if (k < 0.16) s.set(x, p.y() + 1, z, Blocks.SHORT_GRASS);
@@ -347,6 +349,9 @@ final class BranchFronts {
         s.box(tunnel - 1, f + 7, track - 1, tunnel - 1, f + 7, track + 1, Blocks.POLISHED_DEEPSLATE);
         s.box(west - 1, f, track - 2, west - 1, f + 1, track + 2, Blocks.STRIPPED_SPRUCE_WOOD);
         s.set(west, f + 1, track, Blocks.SEA_LANTERN);
+        // Where the line ends: what was left over from laying it.
+        for (int i = 0; i < 3; i++) s.box(west - 4, f + i, track - 1 + i, west - 2, f + i, track + 2, log(Blocks.SPRUCE_LOG, Direction.Axis.X));
+        s.box(west - 5, f - 1, track - 3, west - 1, f - 1, track + 3, Blocks.TUFF);
         Props.signal(s, 62, f, -104, Direction.EAST, 7);
         Props.signal(s, 93, f, -103, Direction.WEST, 7);
         // The train: an engine and two carriages, waiting.
@@ -791,20 +796,23 @@ final class BranchFronts {
         cone(x + 2.5, z + 2.5, 3.9, f + 5, 5, Blocks.YELLOW_CONCRETE, Blocks.WHITE_CONCRETE, 8);
     }
 
+    /** It turns, slowly, and you can ride it: everything above the ground is one platform. */
     private void carousel(int x, int f, int z) {
         double cx = x + 0.5, cz = z + 0.5;
         s.clear(x - 6, f, z - 6, x + 6, f + 14, z + 6);
         s.fill(Sdf.cylinder(cx, cz, 5.6, f - 1, f - 1), (bx, y, bz, seed, depth) -> (Math.hypot(bx - x, bz - z) > 4.6 ? Blocks.WHITE_CONCRETE : Blocks.BIRCH_PLANKS).defaultBlockState());
+        s.fill(Sdf.cylinder(cx, cz, 5.2, f, f), (bx, y, bz, seed, depth) -> slab(Math.hypot(bx - x, bz - z) > 4.2 ? Blocks.SMOOTH_SANDSTONE_SLAB : Blocks.BIRCH_SLAB, false));
         s.fill(Sdf.cylinder(cx, cz, 1.5, f, f + 5), (bx, y, bz, seed, depth) -> y == f + 3 ? s.look.light : (y - f) % 2 == 0 ? Blocks.YELLOW_CONCRETE.defaultBlockState() : Blocks.WHITE_CONCRETE.defaultBlockState());
         for (int i = 0; i < 8; i++) {
             double a = i / 8.0 * Math.PI * 2;
             int px = (int) Math.floor(cx + Math.cos(a) * 4), pz = (int) Math.floor(cz + Math.sin(a) * 4);
-            for (int h = 0; h < 6; h++) s.set(px, f + h, pz, Blocks.BIRCH_FENCE);
+            for (int h = 1; h < 6; h++) s.set(px, f + h, pz, Blocks.BIRCH_FENCE);
             // A horse, if you are kind about it.
             if (i % 2 == 0) s.set(px, f + 1 + i / 2 % 2, pz, i % 4 == 0 ? Blocks.CHERRY_PLANKS : Blocks.WHITE_CONCRETE);
         }
         s.fill(Sdf.cylinder(cx, cz, 5.8, f + 6, f + 6), (bx, y, bz, seed, depth) -> Math.hypot(bx - x, bz - z) > 4.8 ? (bx + bz) % 2 == 0 ? s.look.light : Blocks.WHITE_CONCRETE.defaultBlockState() : Blocks.BIRCH_PLANKS.defaultBlockState());
         cone(cx, cz, 5.8, f + 7, 5, Blocks.YELLOW_CONCRETE, Blocks.WHITE_CONCRETE, 8);
+        site.body(new Site.Body("carousel", new BlockPos(x - 6, f, z - 6), new BlockPos(x + 6, f + 15, z + 6), 100, KinematicMover.turntable(Vec3.ZERO, 0.22), null, null));
     }
 
     // ---- The Greenhouse ------------------------------------------------------------------------------
@@ -844,6 +852,9 @@ final class BranchFronts {
         walls(x0, z0, x1, z1, f, 5, 6, false);
         gable(x0, z0, x1, z1, f + 5, 1, true, Blocks.BRICK_STAIRS, Blocks.BRICK_SLAB, s.look.body, Blocks.STRIPPED_BIRCH_WOOD);
         s.clear(x0 - 1, f, z0 + 2, x0, f + 2, z0 + 4);
+        // The smile, on the gable towards the road.
+        for (int side : new int[] {-1, 1}) s.set(x0, f + 6, z0 + 3 + side, s.look.light);
+        for (int w = -1; w <= 1; w++) s.set(x0, f + 5, z0 + 3 + w, Blocks.BROWN_TERRACOTTA);
         s.set(x0 + 1, f + 3, z0 + 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         s.box(x0 + 3, f, z1 - 1, x1 - 1, f, z1 - 1, Blocks.COMPOSTER);
         s.set(x0 + 4, f + 1, z1 - 1, Blocks.POTTED_FERN);
