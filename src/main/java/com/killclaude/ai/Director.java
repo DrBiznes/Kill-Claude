@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.model.Model;
@@ -11,6 +12,9 @@ import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
+import com.killclaude.run.save.NotSaved;
+import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -18,8 +22,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +40,12 @@ import org.jetbrains.annotations.Nullable;
  * He, during one run: asks the {@link Brain} at the right moments, keeps its plan, and plays it when the openings come. Never waits
  * for an answer. What a card does once it is played is the {@link Table}'s. Server thread only.
  */
-public final class Director {
+public final class Director implements SavePart {
+    /** His part of a saved run. Never the key, and nothing about the connection. */
+    static final String PART = "director";
+    private static final Gson GSON = new Gson();
+    private static final String AGAIN = "he gets a new chance after coming back", BRIEF = "only matters for a few seconds", OWN = "made anew";
+
     /** How long an answer may take before the stand-in does it. */
     private static final long PLAN_NANOS = 20_000_000_000L, TALK_NANOS = 8_000_000_000L;
     /** Failures in a row before he rests, and for how long. */
@@ -45,35 +61,68 @@ public final class Director {
 
     private record Pending(Ask ask, Situation situation, CompletableFuture<Decision> answer, long started, boolean fallback) {}
 
+    @Saved(PART)
     public final Watcher watcher;
+    @Saved(PART)
     final Table table;
     /** The one card this run is for, or null. */
+    @NotSaved("a run for trying out one card goes on as an ordinary one that only has that card")
     private final @Nullable Card rehearsal;
+    @NotSaved("the run itself")
     private final Run run;
+    @NotSaved("given when the run is opened")
     private final int layer;
+    @NotSaved("follows from the layer")
     private final Act act;
+    @NotSaved("which slip comes next doesn't matter")
     private final java.util.Random slips;
+    @NotSaved("the host's choice at the moment")
     private final Brain brain;
+    @NotSaved(OWN)
     private final Brain standIn = new StandIn();
-    private final Purse purse;
+    @Saved(PART)
+    private Purse purse;
     /** Null when he only watches. */
+    @NotSaved("a file of its own, a new one each time")
     private final @Nullable DirectorLog log;
+    @Saved(PART)
     private Decision plan = Decision.NOTHING;
+    @Saved(PART)
     private String note = "";
+    /** A plan that is still on its way is asked for again. */
+    @NotSaved("an answer finds nobody once the run is left")
     private @Nullable Pending planning, talking;
-    private int plannedAt, lastLine = -LINE_GAP, talks, failures, played, asked, hiccup;
+    @Saved(PART)
+    private int plannedAt, lastLine = -LINE_GAP, talks, played, asked, hiccup;
+    @NotSaved(AGAIN)
+    private int failures;
+    @NotSaved(AGAIN)
     private long restUntil;
+    @NotSaved(AGAIN)
     private boolean resting;
-    /** Whether there has been a plan. */
-    private boolean arrived;
-    /** No key, or no money: he doesn't come back in this run. */
+    /** No key, or no money: he doesn't come back until the run is opened again. */
+    @NotSaved(AGAIN)
     private boolean gone;
+    /** Whether there has been a plan. */
+    @Saved(PART)
+    private boolean arrived;
+    @NotSaved("whoever comes back is told again")
+    private boolean noticed;
+    @Saved(PART)
     private int answers, missed;
+    /** What this run had cost when it was left. Only kept in case the model is off for a while. */
+    @Saved(PART)
+    private double spentBefore;
+    @NotSaved(BRIEF)
     private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
+    @NotSaved(BRIEF)
     private final Map<String, Integer> spoke = new HashMap<>();
+    @Saved(PART)
     private final Map<Happening.Kind, Integer> counts = new EnumMap<>(Happening.Kind.class);
     /** Who was given something to trade. */
-    private final Set<java.util.UUID> prepared = new java.util.HashSet<>();
+    @Saved(PART)
+    private final Set<UUID> prepared = new TreeSet<>();
+    @NotSaved("for the playground's board")
     private List<String> lastPage = List.of();
 
     /**
@@ -99,7 +148,92 @@ public final class Director {
             start.addProperty("brain", brain.name());
             log.write(start);
         }
-        if (brain instanceof ModelBrain model) model.money.newRun();
+        if (brain instanceof ModelBrain model) model.money.newRun(run.seed());
+        run.keep(this);
+    }
+
+    // ---- Leaving a run and coming back -----------------------------------------------------------
+
+    /** The numbers and small things, next to the plan, the purse and what he has seen. */
+    record State(int plannedAt, int lastLine, int talks, int played, int asked, int hiccup, boolean arrived, int answers, int missed, String note, double spent,
+            Map<Happening.Kind, Integer> counts, Set<UUID> prepared) {}
+
+    @Override
+    public String id() {
+        return PART;
+    }
+
+    @Override
+    public CompoundTag save(HolderLookup.Provider registries) {
+        // An opening he planned for the arrival is over by the time anyone comes back.
+        return pack(new State(planning != null ? 0 : plannedAt, lastLine, talks, played, asked, hiccup, arrived, answers, missed, note, money() == null ? spentBefore : money().run(),
+                new EnumMap<>(counts), new TreeSet<>(prepared)), later(plan), purse.saved(table.open()), table.saved(), watcher.saved());
+    }
+
+    static CompoundTag pack(State state, Decision plan, Purse.State purse, @Nullable Table.State table, Watcher.State seen) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("State", GSON.toJson(state));
+        tag.putString("Purse", GSON.toJson(purse));
+        if (table != null) tag.putString("Bet", GSON.toJson(table));
+        tag.put("Plays", list(plan.plays()));
+        tag.put("Lines", list(plan.lines()));
+        // One by one: a long run has more of them than fit in one text.
+        tag.put("Happened", list(seen.all()));
+        tag.putString("Seen", GSON.toJson(new Watcher.State(seen.players(), seen.taken(), List.of(), seen.wools(), seen.mountains(), seen.bell())));
+        return tag;
+    }
+
+    private static ListTag list(List<?> things) {
+        ListTag out = new ListTag();
+        for (Object thing : things) out.add(StringTag.valueOf(GSON.toJson(thing)));
+        return out;
+    }
+
+    private static <T> List<T> list(CompoundTag tag, String key, Class<T> of) {
+        List<T> out = new ArrayList<>();
+        for (Tag one : tag.getList(key, Tag.TAG_STRING)) out.add(read(one.getAsString(), of));
+        return out;
+    }
+
+    private static <T> T read(String json, Class<T> of) {
+        return java.util.Objects.requireNonNull(GSON.fromJson(json, of), of.getSimpleName());
+    }
+
+    @Override
+    public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
+        State state = read(tag.getString("State"), State.class);
+        Purse newPurse = new Purse(read(tag.getString("Purse"), Purse.State.class));
+        Table.State bet = tag.contains("Bet") ? read(tag.getString("Bet"), Table.State.class) : null;
+        // What is no longer in the game reads as null.
+        List<Decision.Play> plays = list(tag, "Plays", Decision.Play.class).stream().filter(p -> p.card() != null && p.opening() != null).toList();
+        List<Decision.Line> lines = list(tag, "Lines", Decision.Line.class).stream().filter(l -> l.on() != null).toList();
+        Watcher.State s = read(tag.getString("Seen"), Watcher.State.class);
+        Watcher.State seen = new Watcher.State(List.copyOf(s.players()), Set.copyOf(s.taken()), list(tag, "Happened", Happening.class), s.wools(), s.mountains(), s.bell());
+        Map<Happening.Kind, Integer> newCounts = new EnumMap<>(Happening.Kind.class);
+        state.counts.forEach((kind, n) -> {
+            if (kind != null) newCounts.put(kind, n);
+        });
+        Set<UUID> newPrepared = new TreeSet<>(state.prepared);
+
+        watcher.load(seen);
+        purse = newPurse;
+        table.load(bet);
+        plan = new Decision("", plays, lines, null);
+        note = String.valueOf(state.note);
+        plannedAt = state.plannedAt;
+        lastLine = state.lastLine;
+        talks = state.talks;
+        played = state.played;
+        asked = state.asked;
+        hiccup = state.hiccup;
+        arrived = state.arrived;
+        answers = state.answers;
+        missed = state.missed;
+        counts.putAll(newCounts);
+        prepared.addAll(newPrepared);
+        spentBefore = state.spent;
+        if (money() != null) money().goOn(run.seed(), state.spent);
+        write("goes on", "from a save");
     }
 
     /** Everybody hears once where their words go. */
@@ -155,7 +289,10 @@ public final class Director {
         table.tick();
         // Not before he has seen who is there.
         boolean ask = plannedAt == 0 && watcher.knowsEverybody();
-        if (ask) notice();
+        if (!noticed && watcher.knowsEverybody()) {
+            noticed = true;
+            notice();
+        }
         for (Happening happening : news) {
             write("happened", happening.text());
             switch (happening.kind()) {
