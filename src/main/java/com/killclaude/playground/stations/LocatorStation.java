@@ -25,6 +25,6 @@ public final class LocatorStation extends BasicStation {
                 StationButton.command("exit", "Exit", "high up", "killclaude playground locator exit"),
                 StationButton.command("clear", "Clear", "all markers", "killclaude playground locator clear"),
                 StationButton.toggle("view", "Map view", () -> MapFeed.extraInside ? "inside" : "from the sky", player -> MapFeed.extraInside = !MapFeed.extraInside),
-                StationButton.action("forget", "Forget map", "as a new run does", player -> MapFeed.forget()));
+                StationButton.action("forget", "Forget map", "as in a new run", player -> MapFeed.forget()));
     }
 }
