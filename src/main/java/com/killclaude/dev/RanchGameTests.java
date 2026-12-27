@@ -31,17 +31,17 @@ public final class RanchGameTests {
     @GameTest(template = "empty")
     public static void herdIsKept(GameTestHelper helper) {
         Herd.One scout = new Herd.One(SubagentKind.SCOUT, SubagentSkin.MOSS), later = new Herd.One("juggler", "plaid", "glitter");
-        Herd herd = new Herd(List.of(scout, scout, later, new Herd.One("Not An Id!", "clay", "")), scout.key(), List.of("gold", "gold", "???"));
+        Herd herd = new Herd(List.of(scout, scout, later, new Herd.One("Not An Id!", "clay", "")), scout.key(), List.of("gold", "gold", "???"), 1, 2);
         check(helper, herd.all().equals(List.of(scout, later)), "kept " + herd.all());
         check(helper, herd.paints().equals(List.of("gold")), "paints " + herd.paints());
         check(helper, later.isA() == null && later.look() != null, "a kind of a later build is known here");
-        check(helper, new Herd(List.of(scout), "carry.clay", List.of()).with().isEmpty(), "one comes along that nobody owns");
+        check(helper, new Herd(List.of(scout), "carry.clay", List.of(), 0, 0).with().isEmpty(), "one comes along that nobody owns");
         Tag tag = Herd.PART.codec().encodeStart(NbtOps.INSTANCE, herd).getOrThrow();
         check(helper, Herd.PART.codec().parse(NbtOps.INSTANCE, tag).getOrThrow().equals(herd), "it comes back as something else");
         // Every kind in every skin, painted, is kept.
         List<Herd.One> all = new ArrayList<>();
         for (SubagentKind kind : SubagentKind.values()) for (SubagentSkin skin : SubagentSkin.values()) all.add(new Herd.One(kind.id(), skin.id(), "terracotta"));
-        check(helper, new Herd(all, "", List.of()).all().size() == all.size(), "not all of them fit");
+        check(helper, new Herd(all, "", List.of(), 0, 0).all().size() == all.size(), "not all of them fit");
         helper.succeed();
     }
 
@@ -60,6 +60,34 @@ public final class RanchGameTests {
                     check(helper, site.volume.isFull(x, feet - 1, z), site.id + ": no ground at " + x + " " + z);
                     check(helper, !site.volume.isFull(x, feet + 1, z), site.id + ": something stands in the meadow at " + x + " " + z);
                 }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Every find is new, kinds you miss come first, a super rare one is never far off, and a skin that lives elsewhere isn't found here. */
+    @GameTest(template = "empty")
+    public static void findsAreNew(GameTestHelper helper) {
+        for (long seed = 0; seed < 20; seed++) {
+            Herd herd = Herd.NONE;
+            int since = 0;
+            for (int i = 0; i < 80; i++) {
+                String layer = i % 2 == 0 ? "terraces" : "sandbox";
+                Herd next = herd.found(seed * 1000 + i, layer);
+                if (next.all().size() == herd.all().size()) {
+                    helper.fail("nothing found with " + herd.all().size());
+                    return;
+                }
+                Herd.One one = next.all().getLast();
+                check(helper, one.wrapped() && next.without() == 0, "found " + one);
+                check(helper, one.found() != (i % 2 == 0 ? SubagentSkin.SAND : SubagentSkin.MOSS), one + " in " + layer);
+                Herd had = herd;
+                boolean missing = java.util.Arrays.stream(SubagentKind.values()).anyMatch(k -> k.rare() == one.isA().rare() && had.all().stream().noneMatch(o -> o.isA() == k));
+                check(helper, !missing || had.all().stream().noneMatch(o -> o.isA() == one.isA()), "another " + one.kind() + " before all kinds were found");
+                since = one.isA().rare() ? 0 : since + 1;
+                check(helper, since <= 12, "no super rare one in " + since);
+                herd = next;
+                if (next.all().size() == 60) break;
             }
         }
         helper.succeed();

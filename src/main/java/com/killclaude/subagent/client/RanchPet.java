@@ -4,6 +4,7 @@ import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentModule;
+import com.killclaude.subagent.SubagentSkin;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
@@ -50,9 +51,24 @@ final class RanchPet extends SubagentEntity {
     /** What it is painted with can change while it is here. */
     void wear(Herd.One now) {
         if (now.equals(one)) return;
+        boolean opened = one != null && one.wrapped() && !now.wrapped();
         one = now;
+        if (now.wrapped()) {
+            look(now.isA(), SubagentSkin.CLAY);
+            setCustomName(Component.translatable("killclaude.ranch.wrapped"));
+            return;
+        }
+        if (opened) {
+            hop(0.42);
+            say(Component.translatable("killclaude.ranch.opened"));
+        }
         look(now.isA(), now.look());
         setCustomName(Component.translatable("killclaude.ranch.name", now.isA().title(), now.look().title()).withStyle(now.isA().rare() ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+    }
+
+    @Override
+    public boolean wrapped() {
+        return one.wrapped();
     }
 
     void nap() {

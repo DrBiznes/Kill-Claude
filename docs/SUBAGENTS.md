@@ -3,7 +3,7 @@
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 **Decided** (james, 2026-12-27): the design as a whole, after one round of changes. **Every number is a first guess.** The code is `subagent`; its numbers are in `SubagentTuning` and the table below, change both together.
 
-**Built, awaiting playtest:** the ranch, keeping them between runs, all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
+**Built, awaiting playtest:** finding one in a run, the ranch, keeping them between runs, all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
 
 ## 1. What they are
 
@@ -53,6 +53,16 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 - **Super rare:** one find in ten, and certain after twelve without. Missing kinds come first, and never the same kind in the same skin twice.
 - Everybody in the party gets a roll of their own, also who lost the connection. A super rare one is announced to all. If the run is lost before the final boss, the next one has one for certain.
 
+**Built** (`subagent/Lost`, one for each layer of a run):
+
+- **Three tasks,** drawn by seed. *Flowers:* click each of five pots, and it counts along. *A letter:* it gives you the letter, and its letterbox glitters within sight. *Waiting:* stay beside it for eight seconds.
+- **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.
+- **Corners are authored:** `site.lost(id, feet, letterbox)`. The run fills one or none and mows the grass round it. A new layer needs three or more, away from fights, paths and the monument. `LevelChecks` tests that everything about them can be reached. A layer without any counts for nobody.
+- **Who decides:** one corner for the whole party. If anybody in it is owed one (`Herd.without`), there is one, otherwise the seed says one in three. A new player starts with one owed. A layer that had one nobody helped doesn't count as one without.
+- **Missing kinds come first within their group,** so all three plain kinds are found before the second of any, and the same with the five super rare ones.
+- **At the ranch** a new one carries a bundle, first in line on the meadow. Click it, and it unpacks: only then its name, its gear and its skin show, and the album has it.
+- **The director** hears that it was helped (`Happening.HELPED`), and nothing else. He has no card for it yet.
+
 ## 5. Skins, clothes and errands
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
@@ -69,7 +79,6 @@ They greet you with a report. Click one to take it along or send it home, withou
 - **Toys:** walk into the ball to kick it. Two ride the seesaw, and whoever sits at the other end flies when you step on it. One runs on top of the rolling barrel. Nothing of it can be broken or pushed out.
 - **The album** is a board of faces, one for each kind in each skin. A question mark is one you don't have.
 - **Paint:** click a pot with one along, and it is painted. The same pot again washes it off. An empty pot says how it is earned.
-- **Nobody can find one yet** outside the playground, so the real ranch is empty until step 4.
 
 **What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, paint, album, toys, postcards and errands.
 In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who is knocked out, and what Carry holds. Only the last exists so far (save part `subagents`): whoever comes back finds it in their pack.
@@ -79,7 +88,7 @@ In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who
 1. Fetch, Carry, Distract and the Scout. **Built.** The playground's board also lends one that you don't own; that one is forgotten when the game closes.
 2. Torch, Rocket, Wizard and Medic. **Built.**
 3. The ranch, the skins, and keeping them. **Built:** the profile part is `Herd`, the place `HubRanch`, the server's side `Ranch`.
-4. Finding one in a run.
+4. Finding one in a run. **Built:** §4.
 5. Errands and clothes.
 
 ## 8. For whoever works on it
@@ -87,4 +96,4 @@ In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who
 - **A new kind** is one line in `SubagentKind`, a `Job`, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
 - **The model** comes from `art/scripts/subagents.py`, which paints the skins and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
-- **Tests:** `SubagentGameTests`, `RanchGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents` and `ranch`.
+- **Tests:** `SubagentGameTests`, `RanchGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch` and `lost`. `runRunSelfTest` helps every lost one it meets and counts what came home.

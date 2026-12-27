@@ -30,5 +30,11 @@
   "killclaude.ranch.toy.2": "Up is confirmed. Checking down.",
   "killclaude.ranch.toy.3": "I will stop when I am finished.",
   "killclaude.ranch.nap.1": "zzz... page 2 of 14...",
-  "killclaude.ranch.nap.2": "zzz... on it... zzz..."
+  "killclaude.ranch.nap.2": "zzz... on it... zzz...",
+  "killclaude.ranch.wrapped": "New here. Click to unpack",
+  "killclaude.ranch.opened": "Ta-da! It's me!",
+  "killclaude.ranch.rare": "%s has a super rare Subagent at the ranch: %s",
+  "killclaude.ranch.bundle.1": "I brought everything. Shall I unpack?",
+  "killclaude.ranch.bundle.2": "I'm new! Click me and I'll show you.",
+  "killclaude.ranch.bundle.3": "I haven't touched anything. I was waiting for you."
 }

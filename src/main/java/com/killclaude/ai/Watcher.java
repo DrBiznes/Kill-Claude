@@ -153,6 +153,11 @@ public final class Watcher {
             mountains++;
             tell(Happening.Kind.MOUNTAIN, "", "", "");
         }
+        if (count(Happening.Kind.HELPED) == 0) {
+            for (Site.Lost lost : run.hub().site.lost) {
+                for (UUID who : run.hub().facts().players("lost", lost.id())) tell(Happening.Kind.HELPED, players.containsKey(who) ? players.get(who).tag : "", "", "");
+            }
+        }
         if (!bell && bellReady()) {
             bell = true;
             tell(Happening.Kind.BELL, "", "", "");

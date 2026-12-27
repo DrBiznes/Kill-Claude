@@ -129,6 +129,7 @@ public final class RanchLife {
         });
         // Whoever was found last is out on the meadow. The others take turns.
         List<Herd.One> order = new ArrayList<>(home.reversed());
+        order.sort(Comparator.comparing(one -> !one.wrapped()));
         for (Herd.One one : order) {
             if (HOME.containsKey(one.key())) continue;
             boolean back = !first && lastWith != null && one.key().equals(before);
@@ -236,7 +237,7 @@ public final class RanchLife {
                 else {
                     pet.stop();
                     pet.turn(player.position(), 20);
-                    if (far < 5 && ticks > talkAt) speak(pet, "report", random);
+                    if (far < 5 && ticks > talkAt) speak(pet, pet.wrapped() ? "bundle" : "report", random);
                     else if (pet.onGround() && random.nextInt(30) == 0) pet.hop(0.3);
                 }
                 if (--pet.rest <= 0) {
@@ -254,7 +255,7 @@ public final class RanchLife {
         List<RanchPet> near = HOME.values().stream().filter(p -> p.distanceTo(player) < 7).toList();
         if (near.isEmpty()) return;
         RanchPet pet = near.get(random.nextInt(near.size()));
-        speak(pet, pet.doing == RanchPet.Doing.NAP ? "nap" : pet.seated ? "toy" : "chat", random);
+        speak(pet, pet.wrapped() ? "bundle" : pet.doing == RanchPet.Doing.NAP ? "nap" : pet.seated ? "toy" : "chat", random);
     }
 
     private static void speak(RanchPet pet, String event, RandomSource random) {

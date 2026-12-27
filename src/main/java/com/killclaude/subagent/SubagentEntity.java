@@ -128,6 +128,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         entityData.set(MODE, (byte) mode.ordinal());
     }
 
+    /** Nobody knows yet what it is: it shows no gear, and carries a bundle. */
+    public boolean wrapped() {
+        return false;
+    }
+
     /** What a Carry has in its box. */
     public ItemStack held() {
         return entityData.get(HELD);
@@ -459,7 +464,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         KitFx.sound(this, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, pitch);
     }
 
-    private void puff(int count) {
+    void puff(int count) {
         if (level() instanceof ServerLevel server) KitFx.particles(server, ParticleTypes.POOF, position().add(0, 0.35, 0), count, 0.2, 0.02);
     }
 

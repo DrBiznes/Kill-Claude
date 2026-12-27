@@ -447,6 +447,9 @@ public final class RunSelfTest {
 
         if (run.layer() == 1) act(() -> StatsCheck.tryOut(me()));
         combatShrine(run, photos);
+        LostRobot.help(run, name -> {
+            if (photos) picture(name);
+        });
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -484,6 +487,7 @@ public final class RunSelfTest {
                 goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (dies) {
                     die(run);
+                    LostRobot.after(false);
                     return false;
                 }
             }
@@ -524,6 +528,7 @@ public final class RunSelfTest {
         }
         moves(run);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
+        LostRobot.after(true);
         return true;
     }
 

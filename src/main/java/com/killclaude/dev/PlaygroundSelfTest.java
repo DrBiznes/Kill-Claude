@@ -175,6 +175,8 @@ public final class PlaygroundSelfTest {
             Map.entry("subagents", SubagentScript::subagents),
             // The ranch: a full one, taking one along with a real click, paint, and home again.
             Map.entry("ranch", RanchScript::ranch),
+            // A lost Subagent in a run: each task with real clicks.
+            Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.

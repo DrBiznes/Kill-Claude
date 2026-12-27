@@ -133,6 +133,7 @@ public final class Terraces {
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
         // Off the edge: into the clouds.
         site.pits.add(box(-400, -48, -400, 400, 24, 400));
+        lost(site);
         cameras(site);
         BranchFronts.cameras(site);
         return site;
@@ -413,11 +414,18 @@ public final class Terraces {
         return true;
     }
 
+    /** Quiet corners off the paths, for a lost Subagent (docs/SUBAGENTS.md §4). */
+    private static void lost(Site site) {
+        site.lost("meadow", -101, 47, 73, -93, 47, 87).lost("wood", -96, 68, -49, -98, 68, -33).lost("shelf", 119, 68, 30, 131, 68, 19).lost("shore", 61, 39, 131, 57, 39, 117);
+    }
+
     private static void cameras(Site site) {
         site.camera("entry", 10, 40.7, 131, -4, 74, -60).camera("hero", 40, 104, 150, -8, 62, -30).camera("above", 0, 190, 100, 0, 40, -14).camera("shore", 6, 60, 44, -14, 74, -66)
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)
                 .camera("east", 40, 62, 10, 106, 78, -40).camera("harbour", -34, 66, 104, -78, 48, 74).camera("lookout", -36, 41, 112, -58, 46, 122).camera("greenhouse", 34, 56, 60, 90, 50, 74)
                 .camera("tower", 6, 66, -22, -14, 96, -66).camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
+        site.camera("lost_meadow", -96, 50, 66, -101, 47, 73).camera("lost_wood", -91, 71, -57, -96, 68, -49).camera("lost_shelf", 112, 71, 36, 119, 68, 30)
+                .camera("lost_shore", 66, 42, 124, 61, 39, 131);
     }
 }

@@ -70,7 +70,7 @@ final class RanchBoard {
         Font font = Minecraft.getInstance().font;
         SubagentKind[] kinds = SubagentKind.values();
         float wide = ((float) HubRanch.ALBUM_WIDE - LABELS - MARGIN * 2) / SKINS.size(), high = ((float) HubRanch.ALBUM_HIGH - TITLE - HEADS - MARGIN * 2) / kinds.length;
-        long has = Stream.of(kinds).mapToLong(kind -> SKINS.stream().filter(skin -> herd.has(kind, skin)).count()).sum();
+        long has = Stream.of(kinds).mapToLong(kind -> SKINS.stream().filter(skin -> herd.knows(kind, skin)).count()).sum();
         text(pose, buffers, font, Component.translatable("killclaude.ranch.album", has, kinds.length * SKINS.size()), (float) HubRanch.ALBUM_WIDE / 2, 0.2f, LETTER * 2, Ui.IVORY, light, true);
         for (int x = 0; x < SKINS.size(); x++) text(pose, buffers, font, SKINS.get(x).title(), LABELS + MARGIN + wide * (x + 0.5f), MARGIN + TITLE + 0.08f, LETTER * 1.1f, Ui.OAT, light, true);
         // A face is ten by seven.
@@ -80,7 +80,7 @@ final class RanchBoard {
             text(pose, buffers, font, kinds[y].title(), MARGIN + 0.1f, top + faceHigh / 2 - 0.08f, LETTER * 1.6f, kinds[y].rare() ? 0xFFF2B632 : Ui.IVORY, light, false);
             for (int x = 0; x < SKINS.size(); x++) {
                 float left = LABELS + MARGIN + wide * (x + 0.5f) - faceWide / 2;
-                boolean own = herd.has(kinds[y], SKINS.get(x));
+                boolean own = herd.knows(kinds[y], SKINS.get(x));
                 quad(buffers.getBuffer(own ? RenderType.entityCutoutNoCull(SubagentRenderer.texture(SKINS.get(x))) : RenderType.entityCutoutNoCull(WHITE)), pose, left, top, faceWide, faceHigh, own ? -1 : EMPTY, own, light);
                 if (!own) text(pose, buffers, font, Component.literal("?"), left + faceWide / 2, top + faceHigh / 2 - 0.07f, LETTER * 1.6f, UNKNOWN, light, true);
             }

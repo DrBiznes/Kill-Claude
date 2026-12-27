@@ -20,6 +20,10 @@ public final class SubagentModule {
             () -> EntityType.Builder.<SubagentEntity>of(SubagentEntity::new, MobCategory.MISC).sized(0.6f, 0.7f).eyeHeight(0.5f)
                     .clientTrackingRange(8).fireImmune().noSave().noSummon().build("subagent"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<LostEntity>> LOST = ENTITIES.register("lost_subagent",
+            () -> EntityType.Builder.<LostEntity>of(LostEntity::new, MobCategory.MISC).sized(0.6f, 0.7f).eyeHeight(0.5f)
+                    .clientTrackingRange(8).fireImmune().noSave().noSummon().build("lost_subagent"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<RocketEntity>> ROCKET = ENTITIES.register("subagent_rocket",
             () -> EntityType.Builder.<RocketEntity>of(RocketEntity::new, MobCategory.MISC).sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(1)
                     .fireImmune().noSave().noSummon().build("subagent_rocket"));
@@ -27,8 +31,10 @@ public final class SubagentModule {
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(SUBAGENT.get(), SubagentEntity.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(LOST.get(), SubagentEntity.attributes().build()));
         Fights.init();
         Subagents.init(NeoForge.EVENT_BUS);
         Ranch.init(NeoForge.EVENT_BUS);
+        Lost.init(NeoForge.EVENT_BUS);
     }
 }

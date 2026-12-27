@@ -295,6 +295,16 @@ public final class Site {
         }
     }
 
+    /** @param letterbox within sight of {@code feet}, a short walk away */
+    public record Lost(String id, BlockPos feet, BlockPos letterbox) {
+        private static final int[][] ROUND = {{3, 1}, {1, 3}, {-2, 3}, {-3, -1}, {1, -3}};
+
+        /** Round its feet, where the flowers stand that it counts. */
+        public List<BlockPos> round() {
+            return java.util.Arrays.stream(ROUND).map(at -> feet.offset(at[0], 0, at[1])).toList();
+        }
+    }
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -335,6 +345,7 @@ public final class Site {
     public final List<Weight> weights = new ArrayList<>();
     public final List<Handle> handles = new ArrayList<>();
     public final List<Smile> smiles = new ArrayList<>();
+    public final List<Lost> lost = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
     /** The stand each wool is on, by wing id. */
@@ -544,6 +555,12 @@ public final class Site {
     /** Every shop and every food stand has one; the game test {@code everyShopIsStaffed} asks for him. */
     public Site clerk(Trade trade, int x, int y, int z, Direction faces, int reach) {
         clerks.add(new Clerk(trade.name().toLowerCase(java.util.Locale.ROOT), trade, new BlockPos(x, y, z), faces, reach));
+        return this;
+    }
+
+    /** A quiet corner for a lost Subagent, and where its letterbox would stand. The run fills one of them, or none. */
+    public Site lost(String id, int x, int y, int z, int boxX, int boxY, int boxZ) {
+        lost.add(new Lost(id, new BlockPos(x, y, z), new BlockPos(boxX, boxY, boxZ)));
         return this;
     }
 

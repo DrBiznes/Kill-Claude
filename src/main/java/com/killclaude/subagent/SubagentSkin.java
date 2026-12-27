@@ -21,6 +21,22 @@ public enum SubagentSkin {
         return ordinal() >= GOLD.ordinal();
     }
 
+    /** How often it is found, against the others. */
+    int often() {
+        return switch (this) {
+            case CLAY, CREAM, TERRACOTTA -> 55;
+            case COPPER, MOSS, SAND -> 45;
+            case PAPER, FIRST_DRAFT -> 18;
+            case STARRY -> 9;
+            case GOLD, WOOL, MAGMA -> 0;
+        };
+    }
+
+    /** Whether one can be found in it in this layer. Two of them are at home in one world only. */
+    boolean in(String layer) {
+        return !earned() && (this != MOSS || layer.equals("terraces")) && (this != SAND || layer.equals("sandbox"));
+    }
+
     /** Null for a skin of another build. */
     public static @Nullable SubagentSkin byId(String id) {
         for (SubagentSkin skin : values()) if (skin.id().equals(id)) return skin;

@@ -23,6 +23,14 @@ public final class RanchStation extends BasicStation {
                 StationButton.action("new", "Nobody yet", "a new player", player -> go(player, 0, false)),
                 StationButton.action("few", "Three", "of them", player -> go(player, 3, false)),
                 StationButton.action("many", "Twenty", "and all paints", player -> go(player, 20, true)),
+                StationButton.action("bundles", "Three bundles", "to unpack", player -> {
+                    fill(player, 0, false);
+                    for (int i = 0; i < 3; i++) {
+                        if (i == 2) Herd.rareNext(player.getUUID());
+                        Herd.find(player.getUUID(), player.getRandom().nextLong(), "terraces");
+                    }
+                    OddPlaces.visit(player, "ranch", true);
+                }),
                 StationButton.action("before", "The first hub", "twenty", player -> {
                     fill(player, 20, true);
                     OddPlaces.visit(player, "ranch", false);

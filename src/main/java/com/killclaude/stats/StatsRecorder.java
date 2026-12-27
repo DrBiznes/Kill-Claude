@@ -213,6 +213,7 @@ public final class StatsRecorder {
             }
             case RunEvent.WoolTaken e -> now.file.write(at(who("wool_taken", e.player()), e.branch()));
             case RunEvent.WoolPlaced e -> now.file.write(at(who("wool_placed", e.player()), e.branch()));
+            case RunEvent.Helped e -> now.file.write(who("helped", e.player()));
             case RunEvent.MountainRaised e -> now.file.write(now.line("mountain"));
             case RunEvent.FinaleBegan e -> now.file.write(now.line("finale"));
             case RunEvent.Over e -> over(e.outcome());

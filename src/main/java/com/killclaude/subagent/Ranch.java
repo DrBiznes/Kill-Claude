@@ -16,8 +16,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -149,11 +154,29 @@ public final class Ranch {
         }
         Herd.One one = Profiles.get(player, Herd.PART).get(payload.key());
         if (one == null || one.isA() == null) return;
+        if (one.wrapped()) {
+            unpack(player, one, payload.at());
+            return;
+        }
         Herd.take(player, one.key());
         // Where it stood, if that is a place it can stand on.
         Vec3 from = payload.at();
         boolean near = at(player.level(), from) && from.closerThan(player.position(), REACH) && player.level().noCollision(SubagentModule.SUBAGENT.get().getDimensions().makeBoundingBox(from.add(0, 0.05, 0)));
         Subagents.call(player, one.isA(), one.look(), near ? from : null);
+    }
+
+    /** A new one opens its bundle, and only now anybody sees what it is. A super rare one is news for everybody. */
+    private static void unpack(ServerPlayer player, Herd.One one, Vec3 at) {
+        Herd.unwrap(player, one.key());
+        boolean rare = one.isA().rare();
+        Component name = Component.translatable("killclaude.ranch.name", one.isA().title(), one.look().title()).withStyle(rare ? ChatFormatting.GOLD : ChatFormatting.WHITE);
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 50, 15));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.subagent." + one.kind() + ".does")));
+        player.connection.send(new ClientboundSetTitleTextPacket(name));
+        if (rare) player.server.getPlayerList().broadcastSystemMessage(Component.translatable("killclaude.ranch.rare", player.getDisplayName(), name), false);
+        Vec3 burst = at.closerThan(player.position(), REACH) ? at : player.position();
+        player.serverLevel().sendParticles(rare ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.FIREWORK, burst.x, burst.y + 0.6, burst.z, 40, 0.2, 0.3, 0.2, rare ? 0.35 : 0.12);
+        player.level().playSound(null, BlockPos.containing(burst), rare ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.2f);
     }
 
     /** The one with this player stays at the ranch. */

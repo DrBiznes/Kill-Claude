@@ -43,6 +43,11 @@ public final class LevelChecks {
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
+        for (Site.Lost c : site.lost) {
+            stand(out, reach, "lost one " + c.id(), c.feet());
+            loot(out, site, reach, "letterbox of " + c.id(), c.letterbox());
+            for (BlockPos p : c.round()) loot(out, site, reach, "flower of " + c.id(), p);
+        }
         site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
         for (BlockPos p : site.monument) touch(out, reach, "monument", p);
         if (site.bigChest != null) touch(out, reach, "big chest", site.bigChest);

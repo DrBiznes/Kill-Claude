@@ -33,7 +33,8 @@ public record Happening(int tick, Kind kind, String who, String where, String wh
         LET_GO("left your note hanging"),
         FINALE("the finale started"),
         WON("they won the layer"),
-        WIPED("everybody went down");
+        WIPED("everybody went down"),
+        HELPED("helped a lost Subagent, which now waits at the monument");
 
         public final String says;
 
