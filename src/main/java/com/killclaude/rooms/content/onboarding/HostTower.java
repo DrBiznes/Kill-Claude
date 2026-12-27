@@ -54,6 +54,7 @@ final class HostTower {
         stair(s);
         lobby(s);
         study(s);
+        timber(s);
         renovation(s);
         site.camera("desk", CX, GROUND + 3.2, Z + 14.5, CX, GROUND + 2.5, Z).camera("study", X - 9, HEAD + 3, Z + 8, X + 6, HEAD + 5, Z - 10).camera("context", CX - 1.5, LOFT + 3, CZ - 8.5, CX + 14, LOFT - 14, CZ - 54);
         Cottage.lawn(s, X, Z, PLOT.radius(), GROUND, Blocks.OXEYE_DAISY);
@@ -383,6 +384,37 @@ final class HostTower {
             for (int side = -1; side <= 1; side += 2) Cottage.hang(s, X + side * (dz == 0 ? 9 : 5), EAVE - 1, Z + dz, dz < 0 ? 3 : dz == 0 ? 14 : 9);
         }
         for (int side = -1; side <= 1; side += 2) Cottage.hang(s, X + side * 5, LOFT - 1, Z - 8, 1);
+    }
+
+    /** Posts, a rail and a boarded foot on the inside walls of hall and study, and beams under the hall's ceiling. The outside stays plain. */
+    private static void timber(Sculpt s) {
+        for (int x = X - 13; x <= X + 13; x++) {
+            for (int z = Z - 13; z <= Z + 13; z++) {
+                double d = Math.hypot(x + 0.5 - CX, z + 0.5 - CZ), a = (Math.atan2(z + 0.5 - CZ, x + 0.5 - CX) / (Math.PI * 2) + 1) * 12, off = Math.abs(a - Math.floor(a) - 0.5) * Math.PI * 2 * d / 12;
+                for (int y = GROUND + 1; y < HALL_TOP; y++) {
+                    if (d < 10 || d > HALL || !bare(s, x, y, z)) continue;
+                    int h = y - GROUND;
+                    if (h == 8 || h == 14) s.set(x, y, z, Cottage.TRIM);
+                    else if (h > 8 && off < 0.6) s.set(x, y, z, Blocks.STRIPPED_BIRCH_LOG);
+                }
+                if (d > WELL && d < 11.4 && off < 0.6 && s.v.isAir(x, HALL_TOP - 1, z)) s.set(x, HALL_TOP - 1, z, Cottage.TRIM);
+                for (int y = HEAD + 1; y < EAVE; y++) {
+                    if (Math.abs(x - X) < WIDE - 2 && Math.abs(z - Z) < DEEP - 2 || z > Z + DEEP - 2 || !bare(s, x, y, z)) continue;
+                    int h = y - HEAD;
+                    boolean post = Math.floorMod(x - X, 8) == 4 && Math.abs(z - Z) >= DEEP - 2 || Math.floorMod(z - Z, 8) == 0 && Math.abs(x - X) >= WIDE - 2;
+                    if (h == 3 || h == 10) s.set(x, y, z, Cottage.TRIM);
+                    else if (h < 3) s.set(x, y, z, Blocks.BIRCH_PLANKS);
+                    else if (post) s.set(x, y, z, Blocks.STRIPPED_BIRCH_LOG);
+                }
+            }
+        }
+    }
+
+    /** Plain wall with a room in front of it, on the side towards the middle. */
+    private static boolean bare(Sculpt s, int x, int y, int z) {
+        BlockState wall = s.v.at(x, y, z);
+        if (!wall.is(Blocks.SMOOTH_SANDSTONE) && !wall.is(Blocks.WHITE_TERRACOTTA)) return false;
+        return s.v.isAir(x - Integer.signum(x - X), y, z) || s.v.isAir(x, y, z - Integer.signum(z - Z));
     }
 
     static void bed(Sculpt s, int x, int y, int z, Direction head) {

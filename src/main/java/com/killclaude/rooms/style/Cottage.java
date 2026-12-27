@@ -167,12 +167,12 @@ public final class Cottage {
         }
     }
 
-    /** Turns the bare ground a building left over into the lawn around it: moss and grass, with one kind of flower in drifts. */
+    /** Turns the bare ground a building left over into the lawn around it: moss and grass, with one kind of flower in drifts. Paths stay. */
     public static void lawn(Sculpt s, int cx, int cz, int r, int y, Block flower) {
         for (int x = cx - r - 1; x <= cx + r + 1; x++) {
             for (int z = cz - r - 1; z <= cz + r + 1; z++) {
                 BlockState ground = s.v.at(x, y, z);
-                boolean rough = ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.PACKED_MUD) || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.GRASS_BLOCK);
+                boolean rough = ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.ROOTED_DIRT) || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.GRASS_BLOCK);
                 if (Math.hypot(x - cx, z - cz) > r + 0.5 || !rough || !s.v.isAir(x, y + 1, z)) continue;
                 s.set(x, y, z, Garden.GROUND);
                 double k = s.roll(x, y, z, 71), drift = Noise.at(s.seed + 72, x / 4.0, 0, z / 4.0);

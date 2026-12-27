@@ -32,6 +32,7 @@ public final class KillClaudeClient {
         EnemyClient.init(modBus);
         HudClient.init(modBus);
         RunSky.init(modBus);
+        com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init();
         ClickClient.init();

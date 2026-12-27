@@ -42,6 +42,11 @@ public final class Terraces {
     public static final int BED = 46, WATER = 55, SHELF = 54;
     public static final double ARENA = 26, LAKE = 32, ISLAND = 9;
 
+    /** Where the level stands in the run dimension. */
+    public static final BlockPos ORIGIN = new BlockPos(0, 48, 2048);
+    /** Where falling water lands, and how wide: spray hangs there ({@code client/fx/Spray}). */
+    public static final List<Vec3> SPRAY = List.of(new Vec3(36, SHORE + 0.2, -88), new Vec3(-37, LAWN + 0.2, 61)), SPRAY_SIZE = List.of(new Vec3(6, 3, 2.5), new Vec3(3, 1.5, 2));
+
     private static final int HALF = 170, UNDER = 0;
 
     // ---- What goes where -----------------------------------------------------------------------
@@ -102,7 +107,7 @@ public final class Terraces {
     }
 
     public static Site build() {
-        Site site = new Site("terraces", new BlockPos(0, 48, 2048), 0x7E44ACEL);
+        Site site = new Site("terraces", ORIGIN, 0x7E44ACEL);
         site.biome = ResourceKey.create(Registries.BIOME, KcIds.id("terraces"));
         Sculpt s = site.sculpt;
         Land land = shape();
@@ -115,9 +120,11 @@ public final class Terraces {
         Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);
         growth(s, land);
+        Details.cliffs(s, land);
         Grounds.build(site, s);
         finds(site, s);
         BranchFronts.build(site, s);
+        Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
@@ -282,6 +289,22 @@ public final class Terraces {
         s.fill(cave.grow(3).cut(cave).cut(Sdf.box(20, 0, -90, 60, 120, -60)), Garden.ROCK);
         s.carve(cave.and(Sdf.box(0, SHORE + 1, -120, 80, 90, -86)));
         s.paint(cave.grow(1.6).and(Sdf.box(0, SHORE, -120, 80, SHORE, -89)), Mix.patches(Blocks.MOSS_BLOCK, 3, Blocks.CALCITE, 1));
+        // The fall comes all the way down in front of it. Where it ended on a ledge, the game let it run on as it liked:
+        // sometimes over the way in, sometimes not.
+        for (int x = 28; x <= 40; x++) {
+            boolean falls = false;
+            for (int z = -92; z <= -86; z++) {
+                BlockState high = s.v.at(x, SPRING - 2, z);
+                // Behind the first sheet, whatever holds up the stream's own bed goes too, and its water comes down with the rest.
+                boolean bed = falls && high == Land.WATER;
+                if (high == Land.FALLING || bed) {
+                    falls = true;
+                    for (int y = WATER + 1; y < SPRING - 2; y++) s.set(x, y, z, Land.FALLING);
+                    s.set(x, WATER, z, Land.WATER);
+                    if (s.v.isAir(x, WATER - 1, z)) s.set(x, WATER - 1, z, Garden.ROCK);
+                } else if (falls) s.clear(x, SHORE + 1, z, x, SPRING - 3, z);
+            }
+        }
         for (int[] l : new int[][] {{39, -95}, {48, -96}}) s.set(l[0], SHORE + 1, l[1], Blocks.LANTERN);
     }
 

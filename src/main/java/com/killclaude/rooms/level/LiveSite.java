@@ -85,6 +85,7 @@ public final class LiveSite {
     private final Map<UUID, Ride> rides = new HashMap<>();
     private final List<Later> later = new ArrayList<>();
     private final Set<String> openGates = new HashSet<>();
+    private @Nullable AABB catches;
     private final Map<String, Object> memory = new HashMap<>();
     /** Bodies that are gone for the rest of the run. */
     private final Set<String> dropped = new HashSet<>();
@@ -193,6 +194,28 @@ public final class LiveSite {
         PhysicsRegistry.remove(level, owner + "/" + id);
         bodies.remove(id);
         dropped.add(id);
+    }
+
+    /**
+     * Builds a loose one-block body here in the world instead of where it was authored, taking it out of wherever it was.
+     *
+     * @return false if the spot is not free
+     */
+    public boolean putBody(String id, BlockPos at) {
+        Site.Body body = site.bodies.get(id);
+        if (!level.getBlockState(at).isAir()) return false;
+        dropBody(id);
+        dropped.remove(id);
+        level.setBlock(at, site.authored(body.from()), FLAGS);
+        UUID made = SableBridge.assemble(level, at, at, at, bodyName(id));
+        if (made == null) {
+            level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), FLAGS);
+            return false;
+        }
+        SableBridge.setMass(level, made, body.mass());
+        PhysicsRegistry.track(level, owner + "/" + id, made);
+        bodies.put(id, made);
+        return true;
     }
 
     public @Nullable UUID bodyId(String id) {
@@ -646,13 +669,20 @@ public final class LiveSite {
         Vec3 at = player.position().subtract(site.origin.getX(), site.origin.getY(), site.origin.getZ());
         boolean fell = at.y < site.volume.bounds()[1] - 6;
         for (AABB pit : site.pits) fell |= pit.contains(at.x, at.y + 0.1, at.z);
-        if (!fell) return;
         Vec3 back = safeGround.get(player.getUUID());
+        // Someone who fell off a high place; not someone who is still on the way up.
+        fell |= catches != null && back != null && back.y > catches.maxY && catches.contains(player.position());
+        if (!fell) return;
         if (back == null) back = run.entryOf(this);
         player.stopRiding();
         run.teleport(player, back, player.getYRot());
         Combat.api().damage(DamageEvent.of(null, player, KcIds.id("pit"), DamageEvent.Kind.STATUS, PIT_DAMAGE).noCrit().hitStop(0));
         level.playSound(null, BlockPos.containing(back), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.8f);
+    }
+
+    /** While a fight in a high place lasts: brings back whoever falls into this box from above it. Null takes it away. World coordinates. */
+    public void net(@Nullable AABB net) {
+        this.catches = net;
     }
 
     /** Where a player who falls from now on is put back, until they stand on solid ground again. World coordinates. */

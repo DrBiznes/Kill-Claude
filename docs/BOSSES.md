@@ -30,10 +30,10 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 | **Line of Sight**, "looking up" | **The Stargazer**, a floating telescope eye | Hookshot | You hook it and drag it out of the air | The floor falls away, ring by ring |
 | **Containment**, "sharing the playground" | **The Hall Monitor**, a big toy guard with a gate for a shield | Pure combat | Bait its charge into a post | It loses the gate, then its patience: faster, longer strings |
 | **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
-| **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It drops crates at you; shove one onto the plate under it and the press comes down | Fewer crates, and it starts taking them back |
-| **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell. Slam does it from lower down | The bell goes up a stage each round, with more wind |
-| **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Turn a valve to float up to its flower | Higher water, smaller islands, roots that shut valves again |
-| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It stops announcing its attacks. The last hit opens it and the Keeper climbs out |
+| **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
+| **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
+| **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Fill the flower's crown with water and swim up to its bloom | It takes more valves, and roots hold them shut |
+| **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
 Gardener), two about a thing you handle (Stargazer, Dockhand). No two open the same way.
@@ -303,27 +303,31 @@ Hitbox 2.6 × 3.0. The pole passes 24 px behind the middle, so nothing but the c
 A toy crane that stacked the crates in Load Test, hanging from the rail over the yard. It taught people to lift with their
 knees. Now a gray counterweight makes it throw things.
 
-**The room:** the yard, 37 by 37, open floor. The press spot is in the middle, under the rail, with a floor plate on each of its four
-sides. Six crates stand by the walls.
+**The room:** the yard, 37 by 37, open floor. The press hangs in the middle, in two halves with the rail between them. On the floor
+there is a plate on each of its four sides, seven blocks out. Six crates stand by the walls. A lit plate is bright, a plate with a crate on it green.
 
-**Shut:** it hangs six blocks up, running along the rail to stay near someone.
+**Shut:** it hangs from the rail on a long chain, six blocks up, and runs along the rail to stay near someone.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Drop** | 1.0 s, white ring where it will land | Lets a crate fall. The crate stays: it is yours now | Step out, then use it |
-| **Swing** | 0.9 s, white line across the yard | Sweeps low along its rail with the claw open | Jump, or stand off the line |
-| **Snatch** (round 3) | 1.2 s, the claw opens over a crate | Takes a crate back, the one nearest a plate | Hit the claw and it lets go |
+| **Drop** | 1.0 s, white disc where it will land, 2.2 across from the middle | Throws a crate at you. The crate stays: it is yours now | Step out, then use it |
+| **Swing** | 0.9 s, white line of 20 blocks through you | Swings low on its chain like a wrecking ball. Any direction, not only along the rail | Step off the line |
+| **Snatch** (round 3) | 1.2 s, the claw opens over a crate | Takes the crate nearest a lit plate, and throws it next | Hit it and it lets go |
 
-**Opening it:** push a crate onto a lit plate. It can't leave a crate alone: it rushes to the middle to grab it, and the press in the
-roof comes down on it. It lies there for 7 seconds. The crate is used up.
+A swing comes once in round 1 and twice in a row after that. It never throws a crate onto a plate: the pushing is yours to do.
 
-| Round | Plates lit | Crates |
-|---|---|---|
-| 1 | All four, one is enough | Six |
-| 2 | Two, both needed | It only drops new ones when fewer than three are left |
-| 3 | One at a time, moving on every 12 seconds | The same, and it takes them back |
+**Opening it:** push a crate onto a lit plate. The plate slides it under the press. It can't leave a crate alone: it rushes there and reaches
+down for it, and the press comes down on it. The press stops well over a player's head, so it never hurts anyone. The Dockhand lies there for
+7 seconds. The crates on the plates are used up.
 
-There is always a crate to be had, so the fight can't get stuck. **Free:** it sets the last crate down very gently.
+| Round | Plates lit |
+|---|---|
+| 1 | All four, one is enough |
+| 2 | Two across from each other, both needed. A plate that has had its crate stays green |
+| 3 | One at a time, moving on every 12 seconds |
+
+It throws a crate that is out of play, or else it fetches the one furthest from everybody. So there is always one to be had, and the fight can't get stuck.
+**Free:** it goes back on its rail by the way out, and waves.
 
 ## 10. Model brief: the Dockhand
 
@@ -370,3 +374,242 @@ If the talons must follow each finger, use `box_1a` to `box_1c` under the claws 
 | `freed` | 3.0 s | once | Rises, tries its fingers one by one, claps them |
 | `happy` | 4.0 s | loop | Sways and waves with the claw |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 11. The High Striker
+
+A fairground strength machine that cheered for everybody, at the top of the Drop Tower. It taught people to try something scary. Now it only
+counts the strong ones.
+
+**The room:** the tower's deck, 25 across, with stands over its edge at 6, 10 and 14 up. The wool is in a cage until it is free.
+
+**Shut:** it shuffles about the deck. If you are on a stand it comes and waits below the edge, its pad toward you.
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Hammer** | 0.9 s, white disc round it, 5 blocks | Bangs its mallet on the deck | Be further off, or up on a stand |
+| **Pucks** | 0.9 s, white rings at your feet | Shoots pucks up that come down on the rings. They reach the stands | Step out |
+| **Gust** (from round 2) | 1.0 s, streaks across the deck | Blows two seconds one way, over deck and stands alike | Lean into it, or jump with it |
+
+**Opening it:** land on its pad after a fall from the stand that is lit, or from as high. The puck flies up, the bell rings, and it is
+dizzy for 7 seconds. Landing on the pad never hurts. Too low, and it buzzes and a line says so.
+It never moves during an attack, so a telegraph is a good moment to jump. A net brings back whoever is blown off the tower.
+
+| Round | The lit stand | Also |
+|---|---|---|
+| 1 | 6 up | |
+| 2 | 10 up | Gusts |
+| 3 | 14 up | Gusts more often, and it goes to another corner of the stand after each attack |
+
+**Free:** it rings its own bell for you.
+
+## 12. Model brief: the High Striker
+
+GeckoLib Animated Model, object id `high_striker`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a toy strength tester: a round-cornered cream and yellow striped booth as a body, with two dot eyes and a smile, on four stubby birch
+  feet. From its back rises a birch board with a brass rail, a red puck on it and a brass bell on top. In front, on the floor, a big round terracotta
+  pad with a glowing amber ring: that is the part to use. Two short arms; the right one holds a wooden mallet.
+- *The renovation:* a gray steel block over the mallet's head, a gray shutter over the face with the cold lamp, and a gray clamp with
+  weights round the board, work order on it. No numbers or words on the board.
+
+Hitbox 3.0 × 4.0. The board and bell may go up to 104 px. The pad is 48 px across, its middle 40 px in front (z −40) and 6 px high, and lies on the floor.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,8,0 | booth, face, feet |
+| `pad` | `root` | 0,0,−40 | the pad. Stays on the floor |
+| `board` | `body` | 0,40,12 | board and rail |
+| `puck` | `board` | 0,42,8 | the puck, slides up 52 px |
+| `bell` | `board` | 0,102,8 | the bell |
+| `arm_left`, `arm_right` | `body` | at the sides | arms; the mallet is on the right one |
+| `box_1` | `arm_right` | at the mallet's head | the steel block. Gone after round 1 |
+| `box_2` | `body` | 0,26,−14 | the shutter. Gone after round 2 |
+| `box_3` | `board` | 0,60,8 | the clamp with weights. Gone at the end. The puck goes past behind it |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 2.0 s | loop | Rocks, taps the mallet |
+| `move` | 0.8 s | loop | Waddles, board swaying behind |
+| `spawn` | 2.0 s | once | Drops in, bounces, the bell shakes |
+| `telegraph_hammer` | 0.9 s | hold | Mallet high over its head, leaning back |
+| `attack_hammer` | 0.6 s | once | Down on the floor at 0.1 s, everything jumps |
+| `telegraph_pucks` | 0.9 s | hold | Squats, looks up, the puck trembles |
+| `attack_pucks` | 0.5 s | once | Springs up, the puck shoots to the top and drops back |
+| `telegraph_gust` | 1.0 s | hold | Draws a deep breath, swells |
+| `attack_gust` | 2.0 s | once | Blows forward, trembling |
+| `strain` | 1.0 s | loop | Looks up, pats its pad: come on |
+| `yanked` | 1.0 s | loop | The pad is pressed flat, the puck shoots up by 0.25 s, the bell swings wildly |
+| `stunned` | 2.0 s | loop | Sat down, leaning, dizzy, the bell still swinging |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Looks up at its bell, taps the pad with the bare mallet, rings it, delighted |
+| `happy` | 4.0 s | loop | Claps, a small ring now and then |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 13. The Gardener
+
+A flowerpot that looked after everything under the glass. It taught people to look after something. Now it only prunes.
+
+**The room:** the crown of the giant flower, a bowl 18 across with petals for walls. The flower stays shut until
+the last water comes, opens for you, and closes again behind you. Three valves stand by the wall. The bowl fills four deep and drains again by
+itself. The wool is in a bud by the wall.
+
+**Shut:** it is rooted in the middle and turns to face you. Its bloom is five blocks up on a stalk, out of reach from the floor.
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Lash** | 0.9 s, white fan, 70 degrees, to the wall | Whips a leaf across the floor | Get out of the fan, or swim over it |
+| **Seeds** | 0.9 s, bloom swells | A ring of slow seeds at the height you are at, two rings from round 2 | Between them |
+| **Roots** | 1.0 s, white rings at your feet | Roots come up there. In round 3 they also hold a valve shut | Step off. Pull the roots off the valve with a click |
+
+**Opening it:** turn valves until the bowl is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
+over, the water runs out, and it lies there for 7 seconds.
+
+| Round | Water | Also |
+|---|---|---|
+| 1 | One valve fills it | |
+| 2 | A valve fills half, and it starts to drain after 8 seconds | You need two |
+| 3 | The same | Roots hold valves shut |
+
+A valve rests for 6 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks. **Free:** it waters
+the flower, and the bud with the wool opens.
+
+## 14. Model brief: the Gardener
+
+GeckoLib Animated Model, object id `gardener`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a fat round terracotta flowerpot with two dot eyes and a smile and a birch rim, full of moss. Two big leaves for arms, the left one
+  holds a small brass watering can. A thick green stalk rises from the pot and ends in a big daisy bloom, cream petals round a glowing amber heart:
+  that is the part to use. A tiny straw hat sits on the pot's rim.
+- *The renovation:* gray shears clamped on the right leaf, a gray shutter over the face with the cold lamp, and a gray concrete collar round the
+  pot, work order on it.
+
+Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of the bloom at 82 px.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `pot` | `root` | 0,0,0 | pot, face, hat |
+| `stalk_1` | `pot` | 0,32,0 | lower half of the stalk |
+| `stalk_2` | `stalk_1` | 0,54,0 | upper half |
+| `bloom` | `stalk_2` | 0,78,0 | heart and petals, facing forward and a little up |
+| `leaf_left`, `leaf_right` | `pot` | at the rim | leaves; the can is on the left one |
+| `box_1` | `leaf_right` | at its tip | the shears. Gone after round 1 |
+| `box_2` | `pot` | 0,18,−20 | the shutter. Gone after round 2 |
+| `box_3` | `pot` | 0,10,0 | the collar. Gone at the end |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Stalk sways, leaves stir |
+| `move` | 2.0 s | loop | Like idle, but watchful: bloom low and forward |
+| `spawn` | 2.0 s | once | The pot settles, the stalk grows out of it, the bloom opens |
+| `telegraph_lash` | 0.9 s | hold | Right leaf drawn far back, pot twisted |
+| `attack_lash` | 0.8 s | once | Whips across from right to left, 0.1 s to 0.4 s |
+| `telegraph_seeds` | 0.9 s | hold | Bloom closes and swells |
+| `attack_seeds` | 0.5 s | once | Bursts open |
+| `telegraph_roots` | 1.0 s | hold | Both leaves up, pot pressing down |
+| `attack_roots` | 0.6 s | once | Leaves slap the ground |
+| `strain` | 1.0 s | loop | Bends the bloom down and forward to 60 px high, drinking greedily |
+| `stunned` | 2.0 s | loop | Stalk flopped over forward, the bloom near the floor, water dripping from it |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Straightens, sniffs, waters itself with the can |
+| `happy` | 4.0 s | loop | Sways, waters left and right |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 15. The Tutorial
+
+The world's own greeter, who told every new arrival what to press. Now the Keeper is locked inside it, and you can see them through a window.
+
+**The room:** the finale arena (layers/onboarding/TERRAIN.md §4): a round floor with four piers. The fight needs only a middle, a radius and
+the piers, so any final exam will do for it. It takes the slot of the four waves.
+
+**It gives lessons.** Rounds 1 and 2 each repeat the lesson of a branch you finished, in the order you finished them. A bright part shows on it, or a
+prop rises from the floor. Round 3 is always the first lesson anybody gets, double jump and hit, so nobody can be missing something for it. If you finished
+the third branch as well, its lesson works in round 3 too, as an easier way in.
+
+| Lesson | What it does | How it opens |
+|---|---|---|
+| Line of Sight | Reaches up, the handle on its back glows | Hook the handle from behind and it is pulled over |
+| Containment | Runs at you, 1.1 s line | Let it run into a pier |
+| Moving Parts | The floor plate under it turns it round and round | Hit the coupling on its back as it comes past |
+| Load Test | Throws crates | Push a crate onto the lit plate; it reaches for it and tips over |
+| Drop Tower | Holds out its pad | Land on it from a pier or higher |
+| Greenhouse | Two valves rise by the piers | Turn both. A spout comes up beside it: ride it and hit its lamp from the air |
+| Round 3, for everybody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Stamp** | 0.9 s, white disc, 5.5 blocks | Bangs its foot down | Be further off |
+| **Pointer** | 0.8 s, white line of 18 | Its pointer stabs across the floor | Step aside |
+| **Questions** | 0.9 s, its screen flickers | Two rings of slow shots | Between them |
+
+**What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
+is painted on the floor never lies.
+
+**The end.** The last hit opens the window's door and the Keeper climbs out. The Tutorial is itself again and says hello to you by name.
+Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
+
+## 16. Model brief: The Tutorial
+
+GeckoLib Animated Model, object id `tutorial`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a big friendly greeter, like a round wooden wardrobe that learned to stand. A cream egg-shaped body with terracotta trim on two short
+  birch legs with big feet, and a wide cream head with a screen for a face: two dot eyes and a smile on it. A brass bell on top. Two long arms with mitten hands, the
+  right one holds a birch pointer as long as the body. In its belly a big round window with a birch frame, a small dim lit room behind it.
+- *In the window:* the Keeper, 14 px tall: a small round soft figure in terracotta orange with two dot eyes and a tiny work apron. Our own shape: no logo and no
+  letter anywhere.
+- *The renovation:* gray bars over the window, gray steel boots, a gray cabinet with three cold lamps round the head like a helmet, open at the
+  face. Work order on the cabinet's back. A gray handle on the back between the shoulders with an amber ring, and a coupling below it with an amber pin.
+
+Hitbox 3.4 × 5.0. Up to 92 px high without the bell. It must read from 25 blocks away.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,14,0 | belly, window frame, back |
+| `leg_left`, `leg_right` | `root` | at the hips | legs and feet |
+| `head` | `body` | 0,58,0 | head and screen |
+| `bell` | `head` | 0,80,0 | the bell |
+| `arm_left`, `arm_right` | `body` | at the shoulders | arms; the pointer is on the right one |
+| `keeper` | `body` | 0,24,−8 | the Keeper in the window |
+| `door` | `body` | at the window's left edge | the window's glass and frame, swings open |
+| `handle` | `body` | 0,52,16 | handle on the back. Shown only in the lesson that uses it |
+| `coupling` | `body` | 0,32,16 | coupling and pin. The same |
+| `lamp_1`, `lamp_2`, `lamp_3` | `head` | front left, front right, back | the cabinet's lamps. Go out one by one |
+| `box_1a`, `box_1b` | `leg_left`, `leg_right` | at the feet | the boots. Gone after round 1 |
+| `box_2` | `head` | 0,66,0 | the cabinet, without the lamps |
+| `box_3` | `door` | at the window | the bars. Gone at the end |
+
+The cabinet goes at the end of round 3 with the bars, because its lamps are round 3's lesson; put a gray shutter over the right half of the screen on
+`box_2` that is gone after round 2, and the cabinet itself on `box_3b` under `head`, the bars on `box_3a` under `door`.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Stands, sways, the Keeper knocks on the glass |
+| `move` | 1.0 s | loop | Walks, heavy, the Keeper wobbles |
+| `spawn` | 3.0 s | once | Rises out of the floor, waves, then the lamps come on and the wave stops halfway |
+| `telegraph_stamp` | 0.9 s | hold | One foot up high |
+| `attack_stamp` | 0.6 s | once | Down at 0.1 s |
+| `telegraph_pointer` | 0.8 s | hold | Pointer drawn back at the shoulder |
+| `attack_pointer` | 0.6 s | once | Stabs forward at 0.1 s |
+| `telegraph_questions` | 0.9 s | hold | Arms spread, head back |
+| `attack_questions` | 0.6 s | once | Head snaps forward |
+| `telegraph_charge` | 1.1 s | hold | Head down, scraping a foot |
+| `attack_charge` | 0.6 s | loop | Runs, head down |
+| `strain` | 1.0 s | loop | Reaching up with both arms, back exposed |
+| `yanked` | 0.5 s | loop | Tipping over backward, arms wheeling |
+| `stunned` | 2.0 s | loop | Sat down hard, legs out, the Keeper waving at you from the window |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 5.0 s | once | The door swings open at 1.0 s, the Keeper climbs out to the floor in front by 3.0 s, both look at each other, then wave |
+| `happy` | 4.0 s | loop | Stands and waves, door open, `keeper` gone: from here the Keeper is its own entity |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+**Also needed:** the Keeper as a model of its own, object id `keeper`, the same figure at 14 px, hitbox 0.6 × 0.9, with `idle` 2.0 s, `move` 0.6 s, `wave` 2.0 s and
+`sit` 2.0 s loop. It walks off to the Host Tower after the fight, and later it lives in the hub.
+

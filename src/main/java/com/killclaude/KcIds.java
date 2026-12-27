@@ -49,6 +49,9 @@ public final class KcIds {
     public static final ResourceLocation STARGAZER = id("stargazer");
     public static final ResourceLocation HALL_MONITOR = id("hall_monitor");
     public static final ResourceLocation STATIONMASTER = id("stationmaster");
+    public static final ResourceLocation DOCKHAND = id("dockhand");
+    public static final ResourceLocation HIGH_STRIKER = id("high_striker");
+    public static final ResourceLocation GARDENER = id("gardener");
     public static final ResourceLocation ENEMY_PROJECTILE = id("enemy_projectile");
 
     // Attack ids (DamageEvent.sourceId)
@@ -66,4 +69,11 @@ public final class KcIds {
     public static final ResourceLocation ATK_HALL_MONITOR_WHISTLE = id("hall_monitor_whistle");
     public static final ResourceLocation ATK_STATIONMASTER_STEAM = id("stationmaster_steam");
     public static final ResourceLocation ATK_STATIONMASTER_LUGGAGE = id("stationmaster_luggage");
+    public static final ResourceLocation ATK_DOCKHAND_DROP = id("dockhand_drop");
+    public static final ResourceLocation ATK_DOCKHAND_SWING = id("dockhand_swing");
+    public static final ResourceLocation ATK_HIGH_STRIKER_HAMMER = id("high_striker_hammer");
+    public static final ResourceLocation ATK_HIGH_STRIKER_PUCK = id("high_striker_puck");
+    public static final ResourceLocation ATK_GARDENER_LASH = id("gardener_lash");
+    public static final ResourceLocation ATK_GARDENER_SEED = id("gardener_seed");
+    public static final ResourceLocation ATK_GARDENER_ROOT = id("gardener_root");
 }

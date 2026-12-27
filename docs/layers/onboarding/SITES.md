@@ -75,13 +75,7 @@ goes both ways, can't miss, and shows from the shore that there is something up 
 `cliff`, `peak` and `petals` are painted for one viewpoint: straight from there, stretched from anywhere else. `LevelChecks` fails if something is
 built in the way of any of the five.
 
-## 4. For the detail pass
+## 4. Keep free
 
-- **Keep free:** the view from the entry over the arch to the face, and the five views in §3.
-- The hall's ceiling at y 72 is plain, and so are the walls of the study at (-14, 102, -66).
-- The shop's north and east sides (56 to 62, 57, 6) want barrels, a cart or a hedge.
-- The practice ring could have a rack of wooden swords by its sign at (22, 47, 92).
-- The chairlift ropes hang in the air without a wheel or a seat. A moving seat would be the nicest single addition.
-- The mast tops at (-54, 65, -14) and (56, 65, -36) could carry a windsock.
-- The first house stays as it is: only dirt, oak and a torch (STORY §1a).
-- **Sounds:** a hum in the tower's study, a kettle in the shop, wind at the fishing spot.
+The view from the entry over the arch to the face, and the five views in §3. The first house stays as it is: only dirt, oak and a torch (STORY §1a).
+What the detail pass did and left is in [TERRAIN.md](TERRAIN.md) §6.

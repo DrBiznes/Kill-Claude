@@ -144,6 +144,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return 0.25f;
     }
 
+    /** Client: where the telegraph starts. Its height is {@link #telegraphFloorY}. */
+    public Vec3 telegraphOrigin(float partialTick) {
+        return getPosition(partialTick);
+    }
+
     /** Length of this enemy's telegraph in ticks. */
     public abstract int telegraphDuration();
 

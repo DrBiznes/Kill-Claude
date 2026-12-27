@@ -13,7 +13,6 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -161,7 +160,7 @@ final class Greenhouse {
         }
     }
 
-    /** The flower on the middle island: leaves for steps, a crown to stand in, and the wool at its heart. */
+    /** The flower on the middle island: leaves for steps, and a crown where the branch's boss grows (docs/BOSSES.md). */
     private void flower() {
         double cx = x + 0.5, cz = z + 0.5;
         int crown = rim + 13;
@@ -175,16 +174,8 @@ final class Greenhouse {
         }
         double[][] leaves = {{20, 1}, {90, 3}, {160, 5}, {230, 7}, {300, 9}, {330, 11}};
         for (double[] l : leaves) Props.leaf(s, cx, cz, l[0], 1.2, 5.6, rim + (int) l[1]);
-        // The way in is the fallen petal in the north-east.
-        com.killclaude.rooms.style.WoolStand.build(site, s, "greenhouse", x, crown, z, Direction.EAST);
-        // A bud stays shut round the wool and its stand until the last water comes: a fast player can jump here from the rim.
-        Sdf bud = Sdf.sphere(cx, crown + 1, cz, 5.8).cut(Sdf.sphere(cx, crown + 1, cz, 4.6));
-        List<BlockPos> petals = new ArrayList<>();
-        for (BlockPos at : BlockPos.betweenClosed(x - 6, crown, z - 6, x + 6, crown + 7, z + 6)) {
-            if (bud.at(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) <= 0 && s.v.isAir(at.getX(), at.getY(), at.getZ())) petals.add(at.immutable());
-        }
-        site.doors.put("bud", new Site.Door("bud", petals, Blocks.PINK_CONCRETE.defaultBlockState(), true));
-        for (BlockPos at : petals) s.set(at.getX(), at.getY(), at.getZ(), Blocks.PINK_CONCRETE);
+        // The crown stays shut until the last water comes: a fast player can jump to the leaves from the rim.
+        GardenerArena.build(site, s, x, crown, z);
         site.supply("greenhouse", x - 3, rim, z - 3, Direction.SOUTH);
     }
 
@@ -261,7 +252,7 @@ final class Greenhouse {
             });
         }
         if (id.equals("valve3")) {
-            live.openDoor("bud");
+            live.openDoor("crown");
             live.after(30, () -> live.start("greenhouse"));
         }
     }
