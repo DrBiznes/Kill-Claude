@@ -34,6 +34,8 @@ public class StationmasterEntity extends BossEntity {
     public static final double HP_PER_ROUND = 120;
     /** From the pole to its middle. */
     public static final double POLE = 1.5;
+    /** The same where it lands: lying down, its clamp must clear the pole. */
+    private static final double LANDS = 3.5;
 
     private static final int STEAM_TELEGRAPH = 20;     // 1.0 s
     private static final int LUGGAGE_TELEGRAPH = 18;   // 0.9 s
@@ -154,6 +156,13 @@ public class StationmasterEntity extends BossEntity {
                 if (this.target != null) enter(EnemyState.MOVE);
             }
             case MOVE -> {
+                double out = Math.hypot(getX() - arena().foot().x, getZ() - arena().foot().z);
+                if (out > POLE + 0.05) {
+                    // Back to the pole first, then up.
+                    Vec3 at = arena().foot().add(dirOfYaw(getYRot()).scale(Math.max(POLE, out - 0.2)));
+                    setPos(at.x, getY(), at.z);
+                    return;
+                }
                 double left = stopY() - getY();
                 float yaw = this.target == null ? getYRot() : Mth.approachDegrees(getYRot(), yawTo(this.target), 4);
                 hang(getY() + Mth.clamp(left, -0.25, 0.25), yaw);
@@ -172,7 +181,7 @@ public class StationmasterEntity extends BossEntity {
                 if (ticks >= RECOVER_TICKS) next(15);
             }
             case YANKED -> {
-                if (!rush(arena().foot().add(dirOfYaw(getYRot()).scale(POLE)), 0.9)) return;
+                if (!rush(arena().foot().add(dirOfYaw(getYRot()).scale(LANDS)), 0.9)) return;
                 shove(0);
                 enter(EnemyState.STUNNED);
                 if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 30, 1.2, 0.3, 1.2, 0.05);
@@ -274,7 +283,7 @@ public class StationmasterEntity extends BossEntity {
 
     /** The pin on its back. */
     public Vec3 coupling() {
-        return position().add(0, 1.25, 0).subtract(dirOfYaw(getYRot()).scale(1.6));
+        return position().add(0, 1.06, 0).subtract(dirOfYaw(getYRot()).scale(2.78));
     }
 
     private boolean offering(EnemyState state) {

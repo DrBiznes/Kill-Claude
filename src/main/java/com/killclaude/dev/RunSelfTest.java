@@ -611,6 +611,43 @@ public final class RunSelfTest {
         waitTicks(20);
     }
 
+    /** From a ledge onto a deck as it comes by, on real keys: walk, jump, jump again. */
+    private static void hop(Run run, LiveSite site, Vec3 foot, double degrees, double height) {
+        double a = Math.toRadians(degrees);
+        Vec3 edge = foot.add(Math.cos(a) * 13.4, height, Math.sin(a) * 13.4);
+        for (int attempt = 1; attempt <= 6; attempt++) {
+            act(() -> run.teleport(me(), edge.add(0, 0.05, 0), 0));
+            Supplier<Vec3> deck = () -> site.site.bodies.values().stream().filter(b -> b.id().startsWith("shed_ride") && site.bodyId(b.id()) != null)
+                    .map(b -> SableBridge.position(site.level, site.bodyId(b.id()))).filter(p -> Math.abs(p.y - edge.y) < 2)
+                    .min(java.util.Comparator.comparingDouble(p -> p.distanceTo(edge))).orElse(edge);
+            PlaygroundSelfTest.aimAt = () -> deck.get().add(0, 1.5, 0);
+            waitTicks(10);
+            until("a deck to come by", 600, () -> deck.get().distanceTo(edge) < 8.4);
+            PlaygroundSelfTest.holdForward = true;
+            waitTicks(3);
+            PlaygroundSelfTest.holdJump = true;
+            waitTicks(3);
+            PlaygroundSelfTest.holdJump = false;
+            waitTicks(6);
+            PlaygroundSelfTest.holdJump = true;
+            waitTicks(3);
+            PlaygroundSelfTest.holdJump = false;
+            int start = ticks;
+            StringBuilder path = new StringBuilder();
+            while (ticks - start < 30 && !on(() -> SableBridge.bodyUnder(me()) != null && me().onGround())) {
+                Vec3 now = on(() -> me().position().subtract(foot));
+                path.append(String.format(" %.1f/%.1f", Math.hypot(now.x, now.z), now.y - height));
+                waitTicks(3);
+            }
+            PlaygroundSelfTest.holdForward = false;
+            waitTicks(20);
+            boolean there = on(() -> SableBridge.bodyUnder(me()) != null && Math.abs(me().getY() - edge.y) < 1.5);
+            log("  jump onto the deck {} up, try {}: {}; out and up on the way:{}", height, attempt, there ? "made it" : "missed", path);
+            if (there) return;
+        }
+        problem("no jump from the ledge " + height + " up reached a deck");
+    }
+
     /** Rides the decks, steps on beside where the steam goes, and hits the coupling once it has been carried behind it. */
     private static void stationmaster() {
         act(() -> server.tickRateManager().setTickRate(20));
@@ -630,6 +667,9 @@ public final class RunSelfTest {
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         waitTicks(60);
         quick("1_enters");
+        hop(run, site, foot, 105, 7);
+        hop(run, site, foot, 195, 13);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         int began = ticks, round = 0, rides = 0, longest = 0, since = 0;
         boolean aboard = false;
         java.util.Set<String> shots = new java.util.HashSet<>();

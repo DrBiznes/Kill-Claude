@@ -27,7 +27,7 @@ final class StationmasterArena {
 
     /** Ledge heights above the shed's floor that it stops at. */
     private static final int[] STOPS = {8, 14};
-    private static final int ORBIT = 5;
+    private static final int ORBIT = 6, DECK = 3;
     private static final double DECK_MASS = 100, START_SPEED = 0.35;
 
     static void build(Site site, Sculpt s, int cx, int cz, int feet) {
@@ -43,7 +43,8 @@ final class StationmasterArena {
             }
         }
         site.arrival("boss", cx + 19.5, feet, cz + 0.5, 90);
-        site.fights.add(new Site.Fight("shed", box(cx - 9, feet, cz - 9, cx + 9, feet + 4, cz + 9), List.of("shed_in"), List.of("shed_out"),
+        // Anywhere past the door, the pit under the turntable and the ledges included.
+        site.fights.add(new Site.Fight("shed", box(cx - 14, feet - 1, cz - 14, cx + 14, feet + 22, cz + 14), List.of("shed_in"), List.of("shed_out"),
                 List.of(ground(cx - 13, feet, cz + 4), ground(cx - 13, feet, cz - 4)), 0, BossEntity.ROUNDS, false, null,
                 live -> live.run.say(Component.translatable("killclaude.boss.stationmaster.free"))));
         site.bosses.put("shed", new Site.Boss(KcIds.STATIONMASTER, new Vec3(cx + 0.5, feet + 1 + STOPS[0], cz + 0.5 - StationmasterEntity.POLE),
@@ -56,15 +57,16 @@ final class StationmasterArena {
     }
 
     private static void deck(Site site, Sculpt s, String id, int x, int z, int feet, Vec3 from) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                if (Math.abs(dx) + Math.abs(dz) == 4) continue;
-                boolean rim = Math.max(Math.abs(dx), Math.abs(dz)) == 2 || Math.abs(dx) + Math.abs(dz) == 3;
+        for (int dx = -DECK; dx <= DECK; dx++) {
+            for (int dz = -DECK; dz <= DECK; dz++) {
+                double r = Math.hypot(dx, dz);
+                if (r > DECK + 0.3) continue;
+                boolean rim = r > DECK - 0.8;
                 s.set(x + dx, feet - 1, z + dz, (rim ? s.look.deckRim : s.look.deck).at(x + dx, feet - 1, z + dz, s.seed, s.depth));
             }
         }
         s.set(x, feet - 1, z, s.look.light);
-        site.body(new Site.Body(id, new BlockPos(x - 2, feet - 1, z - 2), new BlockPos(x + 2, feet - 1, z + 2), DECK_MASS, orbit(from, START_SPEED), null, null));
+        site.body(new Site.Body(id, new BlockPos(x - DECK, feet - 1, z - DECK), new BlockPos(x + DECK, feet - 1, z + DECK), DECK_MASS, orbit(from, START_SPEED), null, null));
     }
 
     /** Round the pole for ever. @param from where it is now, seen from the pole */
