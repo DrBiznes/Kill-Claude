@@ -36,6 +36,10 @@ public record Resident(String id, String label, float yaw, int roam, boolean sit
             new Resident("stargazer", "stargazer", -90, 0, false, false, false, false, () -> new ItemStack(Items.SPYGLASS)),
             new Resident("fisher", "jetty", -90, 0, false, false, false, false, () -> new ItemStack(Items.FISHING_ROD)),
             new Resident("archivist", "archivist", -90, 0, false, true, false, false, () -> new ItemStack(Items.OAK_PLANKS)),
+            // Where the things you keep are.
+            new Resident("tinkerer", "tinkerer", 45, 0, false, true, false, true, () -> new ItemStack(Items.COMPARATOR)),
+            new Resident("curator", "curator", 90, 0, false, true, false, true, () -> new ItemStack(Items.FEATHER)),
+            new Resident("lighthouse_keeper", "lighthouse_keeper", -90, 0, false, false, false, true, () -> new ItemStack(Items.WRITABLE_BOOK)),
             // The Old Town, oldest first.
             old("claude_2", 0, Items.OAK_FENCE),
             old("opus_3", -90, Items.POPPY),

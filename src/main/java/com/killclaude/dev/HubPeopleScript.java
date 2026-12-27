@@ -61,7 +61,7 @@ final class HubPeopleScript {
             then(5, player -> check(!letter(player), "the letter is gone once the address is copied"));
             portrait("greeter");
             portrait("scorekeeper");
-            for (String id : new String[] {"baker", "gardener", "librarian", "stargazer"}) {
+            for (String id : new String[] {"baker", "gardener", "librarian", "stargazer", "tinkerer", "curator", "lighthouse_keeper"}) {
                 if (Resident.ALL.stream().anyMatch(r -> r.id().equals(id) && r.home(after))) portrait(id);
                 else then(0, player -> check(find(player, id) == null, id + " isn't home, " + version));
             }

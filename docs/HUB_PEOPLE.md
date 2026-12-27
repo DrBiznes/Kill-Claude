@@ -28,7 +28,9 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
 | Start of the lane, jetty | The archivist, the fisher | After the win only, as in the old hub. One shows people round the Old Town, one would rather nothing bit |
-| Storage, trophies, museum, lighthouse, ranch, workshop | Storekeeper, curator and the others | Lines are written when their places are, so that they fit what is there |
+| Workshop | The tinkerer | Says what the dials do (§5) |
+| Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken, and every case is still under its cloth. The keeper writes everything down. When bestiary and logs are real, a few of their lines change |
+| Storage, trophies, ranch | The storekeeper and the others | Lines are written when their places are, so that they fit what is there |
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
 
@@ -70,7 +72,7 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 
 - A right click turns a dial one step up, a sneaking one a step down. At its end it stops with a dull knock. A lever goes over with every click. The sign over each says what it sets, to what, and while you aim at it, how.
 - These are Minecraft's own options, so its menu shows the same values. Of the small ones the server knows only that they stand there, so two players at one bench each see their own.
-- **It stands on a playground plot,** board WORKBENCH, because the workshop has no building yet (H2b). `Bench.build` puts the whole bench down in one call, eleven blocks long, for whoever builds the workshop.
+- **It stands in the workshop** (`HubWorkshop`) and on a playground plot, board WORKBENCH. `Bench.build` puts the whole bench down in one call, eleven blocks long.
 - **The temperature belongs to the world,** so the server turns it (`Temperature.choose`, the same as the party screen and the question at the gate) and every player sees the same big dial. A guest's click only says that the host picks. It stands in the middle, two blocks high with a gap on either side.
 
 ## 6. In code
@@ -95,4 +97,8 @@ Package `world/hub/people`, with its own `client` part.
 
 ## 7. Still to come
 
-1. The workbench in the workshop, when that has a house, with its tinkerer.
+**Paused on 2026-12-27** (james: cheaper work first). Pick it up here:
+
+1. **Bring in the tinkerer, the curator and the lighthouse keeper.** They are written, with skins and lines, on `claude/project-thread-0tla29`, which contains the rooms they stand in (`claude/project-thread-w0wglb`). The robot `people` met them in both hubs. Still to do: look at its pictures, run the game tests, and open a pull request after the rooms' own.
+2. A person's try: a real invitation at the post office with a friend, a guest at the temperature dial, the fullscreen lever.
+3. The storekeeper and the others, when their places stand. New lines for curator and keeper when bestiary and logs are real.
