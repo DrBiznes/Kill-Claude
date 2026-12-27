@@ -30,7 +30,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 |---|---|---|
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
 | Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
-| Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
+| Story and design language | `claude/project-thread-v2867z`, PR 9 | **Approved by james.** Ready for review |
 | These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
 | Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
@@ -67,7 +67,7 @@ james wants larger orchestration and independent development from here. The orde
    | Finish | Where it is |
    |---|---|
    | **Multiplayer:** the invite lobby | PR 10 |
-   | **Total conversion:** menu, save, everything that still shows Minecraft | PR 7 |
+   | **Total conversion:** menu, save, everything that still shows Minecraft. The menu's two states: *ClaudeCraft* as slop with *Ward*, then *Kill Claude* with *Wait* (STORY §2a) | PR 7 |
    | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
@@ -95,10 +95,7 @@ When a choice is cheap to undo, make it and go on. Bring james a short list of r
 
 ## 5. Waiting for james
 
-| Question | Until then we assume |
-|---|---|
-| Is the **story** right: every world is a request Claude granted, Grok "renovates" it and signs Claude's name? | Yes. All of layer 1 is being built on it |
-| Do later runs keep the same story once Claude has been saved? | STORY §2, "Later runs" |
+Nothing right now. The story and the second world are both settled (2026-12-27). Add a row here, with what we assume meanwhile, when something needs them.
 
 ## 6. Open, for a playtest to answer
 

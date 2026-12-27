@@ -165,6 +165,7 @@ does is in GAME_DESIGN §2.1.
 
 - **Main menu** (`MainMenuScreen`). A column on the left; the Host Tower on the right, drifting slowly.
   Vanilla buttons and font, by the same rule as the HUD (§1).
+- **To change** (**Decided**, STORY §2a): before the win the logo reads *ClaudeCraft* as AI slop and *Ward* plays; after it, *Kill Claude* and *Wait*. The table is what is built now.
 - **Two looks,** picked from the save by `Menus.claudeSaved()`:
   | | Before Claude is saved | After |
   |---|---|---|

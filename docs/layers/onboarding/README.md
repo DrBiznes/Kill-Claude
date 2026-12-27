@@ -1,7 +1,7 @@
 # Layer 1: Onboarding
 
 The brief for the version built for playtest two. Status is in [../../ROADMAP.md](../../ROADMAP.md) §2; the method in
-[../../dev/ORCHESTRATION.md](../../dev/ORCHESTRATION.md). The look is STORY §5 (**Proposed**; built on because it is cheap to change in the palettes).
+[../../dev/ORCHESTRATION.md](../../dev/ORCHESTRATION.md). The look is STORY §5 (approved by james).
 
 **The request:** *"somewhere nice for a first day."* The first world Claude ever made: a warm garden campus in the sky, a bit too eager to help.
 
