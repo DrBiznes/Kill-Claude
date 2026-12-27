@@ -7,6 +7,10 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.playground.BoardLayout.Board;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.playground.PlaygroundBuilder;
+import com.killclaude.world.Playground;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
@@ -19,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +49,30 @@ final class StatsCheck {
             if (event instanceof RunEvent.FightBegan) fights++;
             if (event instanceof RunEvent.Got got) paid += got.price();
         });
+    }
+
+    /** The playground board, for {@link PlaygroundSelfTest}: what its buttons leave in the folder. */
+    static void buttons(Map<String, PlacedButton> buttons) {
+        Path page = FMLPaths.GAMEDIR.get().resolve("logs/runs/report.html");
+        int[] before = new int[1];
+        // In front of it: a command block far from everybody does nothing.
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("stats")).findFirst().orElseThrow();
+        BlockPos front = buttons.get("stats/made_up").buttonPos().relative(board.facing(), 6);
+        PlaygroundSelfTest.view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), -8, false);
+        PlaygroundSelfTest.then(60, player -> before[0] = files(page));
+        PlaygroundSelfTest.press(buttons, "stats/made_up", 20);
+        PlaygroundSelfTest.press(buttons, "stats/report_all", 40);
+        PlaygroundSelfTest.then(1, player -> {
+            PlaygroundSelfTest.check("a made-up run is one more file", files(page) == before[0] + 1, before[0] + " before, " + files(page) + " now");
+            PlaygroundSelfTest.check("the report page is there", Files.isRegularFile(page), page.toString());
+        });
+        PlaygroundSelfTest.press(buttons, "stats/last", 20);
+        PlaygroundSelfTest.press(buttons, "stats/report", 40);
+    }
+
+    private static int files(Path page) {
+        String[] names = page.getParent().toFile().list((folder, name) -> name.endsWith(".jsonl"));
+        return names == null ? 0 : names.length;
     }
 
     /** What the robot never does by itself, since its hits are magic and nothing hurts it: shooting, eating, healing. All in one tick. */

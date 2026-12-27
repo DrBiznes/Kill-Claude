@@ -284,6 +284,7 @@ came to rest. That says whether riding works at all. It does not say how riding 
 **Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the small enemies side by side, then lets each attack and die, with close-up shots. `KC_SELFTEST_ENEMIES='linter,legacy'` looks at those only, and for longer: one run stops at 240 pictures.
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
+`KC_SELFTEST_ONLY='stats'` presses the four buttons of the PLAYTEST STATS board.
 This is the one to run after adding a board. About two minutes.
 
 **Rooms only.** To look at a kit or room change without the whole four minutes:
