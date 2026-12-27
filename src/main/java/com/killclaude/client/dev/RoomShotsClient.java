@@ -52,9 +52,6 @@ public final class RoomShotsClient {
                 for (var key : mc.options.keyMappings) if (key.getName().contains("reload")) net.minecraft.client.KeyMapping.click(key.getKey());
             }
             if (com.killclaude.dev.RunSelfTest.enabled()) {
-                for (var entity : mc.level.entitiesForRendering()) {
-                    if (entity instanceof com.killclaude.enemy.boss.BossEntity boss) com.killclaude.dev.RunSelfTest.bossDrawnAt = boss.yBodyRot;
-                }
                 mc.options.keyAttack.setDown(com.killclaude.dev.RunSelfTest.holdAttack);
                 mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
