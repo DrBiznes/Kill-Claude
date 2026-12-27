@@ -38,6 +38,7 @@ public final class KillClaude {
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
         com.killclaude.world.hub.Hub.init(modBus);
+        com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
         com.killclaude.lobby.Lobby.init();
         com.killclaude.rooms.RoomsModule.init(modBus);

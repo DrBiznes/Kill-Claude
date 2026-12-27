@@ -152,6 +152,7 @@ public final class Homestead {
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
+        HubPeople.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
