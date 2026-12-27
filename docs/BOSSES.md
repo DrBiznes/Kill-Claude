@@ -691,7 +691,7 @@ when the party was over.
 
 ## 18. The Catherine Wheel
 
-The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** james: "really good", "the attacks themselves and mechanics are great". Only its model and animations get another pass. Claude let it off once and it is still going.
+The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built.** james has fought it and likes the fight as it is (2026-12-27). Its model is §20. Claude let it off once and it is still going.
 
 **It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
 rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
@@ -759,10 +759,10 @@ Until then the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for
 
 ## 20. Model brief: the Catherine Wheel
 
-GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **The stand-in has exactly these bones, sizes and lengths** (`art/scripts/catherine_wheel.py`), so the model can take its place without a change in code. The script goes then.
+GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **Made** by `art/scripts/catherine_wheel.py`, exported from Blockbench. The fight's timing is in the lengths below: don't change them.
 
 **Look.**
-- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round hub with the same face on both sides, because it never knows which side you are on. The face stays upright while the wheel turns.
+- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round paper lantern for a hub, with the same face on both sides, because it never knows which side you are on. Paper sails between the spokes show how fast it turns. The face stays upright while the wheel turns.
 - *The renovation:* four gray rockets strapped to the rim that keep it going, and a gray clamp round the hub. What it needed was somebody to stop it.
 
 Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It rolls toward −Z: the top of the wheel moves forward.
@@ -775,7 +775,9 @@ Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It ro
 | `box_1a`, `box_1b` | `wheel` | 0,24,0 | two rockets, opposite each other. Gone after round 1 |
 | `box_2a`, `box_2b` | `wheel` | 0,24,0 | the other two. Gone after round 2 |
 | `hub` | `tilt` | 0,24,0 | the hub, does not turn |
-| `face`, `face_glad` | `hub` | 0,24,0 | the face on both sides, dizzy and glad. The animations scale one of them to nothing |
+| `face`, `face_dizzy`, `face_glad` | `hub` | 0,24,0 | the face on both sides: alarmed while it rolls, dizzy when it's down, glad once free. The animations scale two of them to nothing |
+| `pupils` | `face` | 0,25.5,0 | look where it is going |
+| `flame_1a` to `flame_2b` | their `box_*` | at the nozzles | the rockets' fire. It grows before an attack, coughs while it's down, and goes with its rocket |
 | `box_3` | `hub` | 0,24,0 | the clamp round the hub. Gone at the end |
 
 Code hides the `box_*` bones and nothing else. The faces and the rockets' burning ends glow.
@@ -787,10 +789,11 @@ Code hides the `box_*` bones and nothing else. The faces and the rockets' burnin
 | `spawn` | 2.0 s | once | Spins up from nothing |
 | `telegraph_sparks` | 0.6 s | hold | Rolls on, leans away |
 | `attack_sparks` | 0.5 s | once | Leans in, contact at 0.1 s |
-| `telegraph_turn` | 0.8 s | hold | Brakes, slides, rocks back |
+| `telegraph_turn` | 0.8 s | hold | Locks and slides, nose down, fires out; tips back and winds up the other way |
 | `attack_turn` | 0.4 s | once | Off the other way |
 | `telegraph_dash` | 1.2 s | hold | Stands still and spins faster and faster |
-| `attack_dash` | 0.4 s | loop | One full turn, upright |
+| `attack_dash` | 0.4 s | loop | One full turn, tipped forward |
+| `strain`, `yanked` | 1.0 s, 0.5 s | loop | Every boss has them; this fight doesn't use them |
 | `stunned` | 2.0 s | loop | Leans over at about 28°, wobbling, barely turning |
 | `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, upright at the end |
 | `hurt` | 0.25 s | once | `root` only |
