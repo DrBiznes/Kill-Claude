@@ -129,7 +129,7 @@ public final class MovingParts {
         site.fights.add(new Site.Fight("lifts", box(-13, 10, 142, -3, 13, 147), List.of(), List.of(), List.of(air(0, 20, 154), air(-9, 18, 156), air(9, 14, 134), air(-2, 24, 136)), 9, 2,
                 false, null, null));
         // One that never left: the engine stands on a stretch of its own track.
-        for (int z = 132; z <= 142; z++) s.box(11, 0, z, 13, 0, z, z % 2 == 0 ? Blocks.SPRUCE_PLANKS : Blocks.GRAVEL);
+        for (int z = 132; z <= 142; z++) s.box(11, 0, z, 13, 0, z, z % 2 == 0 ? Blocks.SPRUCE_PLANKS : Blocks.COBBLESTONE);
         Props.engine(s, 12, 1, 137, Direction.SOUTH);
         Props.lampPost(s, 8, 1, 131, 4);
         Props.bench(s, -14, 1, 132, Direction.EAST, 3);
@@ -164,7 +164,7 @@ public final class MovingParts {
         Halls.lift(site, s, "shaft_lift2", -12, 181, -9, 184, 46, 12, 3.4, 1.4);
         Halls.platform(s, hall, Sdf.box(-20, 57, 186, 4, 57, 212).cut(Sdf.cylinder(0.5, 192.5, 9, 57, 57)), 58);
         Onb.drips(s, -18, 28, 174, 18, 60, 211, 0.02);
-        site.supply("shaft", -4, 46, 175, Direction.SOUTH, SupplyKind.MONEY);
+        site.supply("shaft", 1, 46, 176, Direction.SOUTH, SupplyKind.MONEY);
         Onb.plants(s, -18, 27, 174, 18, 27, 211, 0.9);
         site.fights.add(new Site.Fight("shaft", box(4, 46, 203, 16, 50, 211), List.of(), List.of(), List.of(air(0, 52, 192), air(-9, 50, 201), air(9, 54, 185), air(-3, 56, 184)), 12, 2,
                 false, null, null));
@@ -181,7 +181,7 @@ public final class MovingParts {
         Space.build(s, hall, Space.dome(cx, cz, 17, SHED_FEET + 20, 8.5), SHED_FEET, Space.Bays.round(cx, cz, 12));
         s.fill(Sdf.cylinder(cx, cz, 12.2, SHED_FEET - 4, SHED_FEET - 1), Mix.of(Blocks.BRICKS));
         s.carve(Sdf.cylinder(cx, cz, 11.2, SHED_FEET - 1, SHED_FEET - 1));
-        s.fill(Sdf.cylinder(cx, cz, 11.2, SHED_FEET - 2, SHED_FEET - 2), Mix.of(Blocks.GRAVEL));
+        s.fill(Sdf.cylinder(cx, cz, 11.2, SHED_FEET - 2, SHED_FEET - 2), Mix.of(Blocks.COBBLESTONE));
         s.fill(Sdf.torus(cx, SHED_FEET - 1.5, cz, 8.5, 0.6), Mix.of(Blocks.WAXED_COPPER_BLOCK));
         Halls.turntable(site, s, "shed_disc", SHED, SHED_Z, SHED_FEET + 1, 0.18);
         ledge(s, cx, cz, 75, 135, SHED_FEET + 8);

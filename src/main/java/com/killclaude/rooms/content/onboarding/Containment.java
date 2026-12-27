@@ -188,7 +188,7 @@ public final class Containment {
         List<Site.Spawn> spawns = List.of(air(66, 16, -34), air(52, 16, -26), air(80, 16, -26), air(66, 18, -22), ground(66, 7, -28), ground(60, 7, -26), ground(73, 7, -26), ground(66, 13, -34), ground(80, 13, -22),
                 turret(66, 13, -35));
         site.fights.add(new Site.Fight("floors", box(50, 7, -36, 82, 18, -8), Halls.ids("floors_in"), Halls.ids("floors_out"), spawns, 18, 2, false, null, null));
-        site.supply("floors", 66, 7, -30, Direction.SOUTH);
+        site.supply("floors", 63, 7, -31, Direction.SOUTH);
         site.supply("floors_up", 82, 13, -14, Direction.WEST, SupplyKind.MONEY);
         Onb.drips(s, 48, 8, -38, 84, 22, -4, 0.03);
     }

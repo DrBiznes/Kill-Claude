@@ -126,7 +126,7 @@ public final class Props {
             if (Math.abs(z - gone) < 3 + s.roll(x, 0, z, 63) * 2) continue;
             int u = Math.floorMod(z - z0, 10) - 5;
             for (int w = -2; w <= 2; w++) {
-                s.set(x + w, y, z, Math.abs(w) == 2 ? Blocks.BRICKS : Blocks.GRAVEL);
+                s.set(x + w, y, z, Math.abs(w) == 2 ? Blocks.BRICKS : Blocks.COBBLESTONE);
                 s.set(x + w, y - 1, z, Blocks.BRICKS);
                 int arch = (int) Math.round(Math.sqrt(Math.max(0, 16 - u * u)));
                 for (int d = y - 2; d >= bottom; d--) if (Math.abs(u) >= 4 || d > y - 7 + arch) s.set(x + w, d, z, Blocks.BRICKS);

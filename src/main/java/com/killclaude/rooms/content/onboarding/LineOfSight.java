@@ -101,15 +101,16 @@ public final class LineOfSight {
         Props.cloud(s, hall, -24);
         Halls.platform(s, hall, Sdf.box(-20, 0, 16, 20, 0, 28), 1);
         Halls.platform(s, hall, Sdf.box(-20, 0, 46, 20, 0, 60), 1);
-        Halls.platform(s, hall, Sdf.slabRound(7, 0, 34, 20, 0, 40, 2), 1);
+        // Three lower than both sides: you can jump down to it, but only the Hookshot gets you on.
+        Halls.platform(s, hall, Sdf.slabRound(7, -3, 34, 20, -3, 40, 2), -2);
         Halls.anchor(s, 0, 7, 49);
         Halls.anchor(s, 0, 7, 25);
         Halls.anchor(s, 10, 6, 37);
         site.hook("gap", Site.mid(0, 1, 28), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
         site.hook("gap_back", Site.mid(0, 1, 46), new BlockPos(0, 1, 27), new BlockPos(0, 7, 25));
-        site.hook("gap_side", Site.mid(3, 1, 27), new BlockPos(10, 1, 36), new BlockPos(10, 6, 37));
-        site.hook("gap_side_on", Site.mid(8, 1, 38), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
-        site.supply("gap", 12, 1, 37, Direction.WEST, SupplyKind.MONEY);
+        site.hook("gap_side", Site.mid(3, 1, 27), new BlockPos(10, -2, 36), new BlockPos(10, 6, 37));
+        site.hook("gap_side_on", Site.mid(8, -2, 38), new BlockPos(0, 1, 47), new BlockPos(0, 7, 49));
+        site.supply("gap", 12, -2, 37, Direction.WEST, SupplyKind.MONEY);
         s.sign(4, 1, 24, Direction.NORTH, "killclaude.sign.hook_gap", 4);
         Props.telescope(s, -9, 1, 22, Direction.SOUTH);
         Props.renovation(s, -12, 1, 57, Direction.NORTH, "killclaude.sign.order_sight");

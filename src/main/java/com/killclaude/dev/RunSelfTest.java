@@ -180,6 +180,8 @@ public final class RunSelfTest {
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
         if (number == 0) shot("hub_start");
 
+        combatShrine(run, number == 0);
+
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
         List<String> slots = new ArrayList<>(run.dealt().keySet());
@@ -209,6 +211,29 @@ public final class RunSelfTest {
         // Every camp and chest that is live.
         fights(run, run.hub(), f -> f.poi() != null && run.livePoi(f.poi()));
         chests(run, run.hub());
+        check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
+        check(on(run::difficulty) > 1.3, "two branches did not raise the difficulty: " + run.difficulty());
+        act(() -> com.killclaude.items.Tokens.add(me(), 500));
+        int bought = 0;
+        java.util.Set<com.killclaude.rooms.level.SiteLoot.Size> seen = new java.util.HashSet<>();
+        for (var chest : run.hub().loot().dealt().entrySet()) {
+            Site.ChestSpot spot = chest.getKey();
+            String size = chest.getValue().name().toLowerCase(java.util.Locale.ROOT);
+            boolean fresh = number == 0 && seen.add(chest.getValue());
+            if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size);
+            if (buy(run, spot, chest.getValue().price)) bought++;
+            if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size + "_open");
+        }
+        log("  opened {} of {} chests", bought, run.hub().loot().dealt().size());
+        if (number % 2 == 0) {
+            Site.Shrine mountain = shrine(run, Site.ShrineKind.MOUNTAIN);
+            act(() -> {
+                stand(run.hub(), mountain.pos().offset(0, 0, 2));
+                click(run.hub(), mountain.pos());
+                click(run.hub(), mountain.pos());
+            });
+            check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
+        }
         act(() -> {
             Vec3 at = examSpot(run.hub().site);
             run.teleport(me(), run.hub().site.world(at), 0);
@@ -217,6 +242,64 @@ public final class RunSelfTest {
         if (number < 2) shot("exam_" + map);
         slay("the exam", run, run.hub(), () -> run.outcome() != null);
         after(map, seed, marker, before, Run.Outcome.WON, run);
+    }
+
+    private static Site.Shrine shrine(Run run, Site.ShrineKind kind) {
+        return run.hub().site.shrines.stream().filter(s -> s.kind() == kind).findFirst().orElseThrow();
+    }
+
+    /** The shrine by the start, and a chest from what it pays. */
+    private static void combatShrine(Run run, boolean photos) {
+        Site.Shrine shrine = shrine(run, Site.ShrineKind.COMBAT);
+        LiveSite hub = run.hub();
+        if (photos) {
+            photo(run, shrine.pos(), shrine.facing(), "combat_shrine");
+            Site.Shrine mountain = shrine(run, Site.ShrineKind.MOUNTAIN);
+            photo(run, mountain.pos(), mountain.facing(), "mountain_shrine");
+        }
+        act(() -> {
+            stand(hub, shrine.pos().offset(0, 0, 2));
+            click(hub, shrine.pos());
+            check(hub.fighting(), "the combat shrine started no fight");
+        });
+        slay("the combat shrine", run, hub, () -> !hub.fighting());
+        int paid = on(() -> com.killclaude.items.Tokens.balance(me()));
+        check(paid >= com.killclaude.director.Economy.COMBAT_PAY, "the combat shrine paid " + paid);
+        log("  the combat shrine paid {}, coins on the ground not counted", paid);
+        act(() -> {
+            click(hub, shrine.pos());
+            check(!hub.fighting(), "the combat shrine worked twice");
+        });
+        hub.loot().dealt().entrySet().stream().filter(e -> e.getValue() == com.killclaude.rooms.level.SiteLoot.Size.SMALL).findFirst()
+                .ifPresent(e -> check(buy(run, e.getKey(), e.getValue().price), "the first chest did not open"));
+    }
+
+    /** What someone sees who walks up to it from the front. */
+    private static void photo(Run run, BlockPos local, net.minecraft.core.Direction facing, String name) {
+        act(() -> {
+            me().setXRot(22);
+            Vec3 at = Vec3.atBottomCenterOf(local.relative(facing, 3));
+            run.teleport(me(), run.hub().site.world(at), facing.getOpposite().toYRot());
+        });
+        shot(name);
+    }
+
+    /** @return false if it was opened before */
+    private static boolean buy(Run run, Site.ChestSpot chest, int price) {
+        act(() -> stand(run.hub(), chest.pos().above()));
+        waitTicks(6);
+        return on(() -> {
+            int had = com.killclaude.items.Tokens.balance(me());
+            click(run.hub(), chest.pos());
+            int paid = had - com.killclaude.items.Tokens.balance(me());
+            check(paid == price || paid == 0, "chest " + chest.id() + " took " + paid);
+            long out = run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, me().getBoundingBox().inflate(6)).stream()
+                    .filter(i -> i.getTags().contains(Site.RUN_TAG)).count();
+            check(paid == 0 || out >= 2, "chest " + chest.id() + " gave " + out + " stacks");
+            click(run.hub(), chest.pos());
+            check(com.killclaude.items.Tokens.balance(me()) == had - paid, "chest " + chest.id() + " was paid for twice");
+            return paid > 0;
+        });
     }
 
     private static void laps() {
@@ -520,6 +603,18 @@ public final class RunSelfTest {
                 var entity = site.level.getBlockEntity(site.site.world(chest.pos()));
                 boolean loot = entity instanceof net.minecraft.world.Container c && !c.isEmpty();
                 check(loot, site.site.id + ": chest " + chest.id() + " is empty or missing");
+            });
+        }
+        for (Site.Supply supply : site.site.supplies) {
+            BlockPos at = site.site.world(supply.pos());
+            act(() -> stand(site, supply.pos().above()));
+            waitTicks(6);
+            act(() -> {
+                var before = site.level.getBlockState(at);
+                check(!before.isAir(), site.site.id + ": supply " + supply.id() + " is missing");
+                click(site, supply.pos());
+                // Alone, one click empties it, and an empty one looks different.
+                check(!site.level.getBlockState(at).equals(before), site.site.id + ": supply " + supply.id() + " gave nothing");
             });
         }
     }
