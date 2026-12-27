@@ -39,7 +39,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code gradlew runMenuSelfTest}: goes through the main menu as a player would. Opens the playground and wins a run there,
  * which must change nothing in the game. Then makes the game's save with Play, lands in the hub, wins a run (the exam is handed to us), quits from the pause menu, checks that the menu's look and music
  * have changed, and opens the save again through Multiplayer. Screenshots go to {@code build/selftest/menu/screenshots}; look for {@code [menuTest] PASS}.
- * Delete {@code build/selftest/menu/saves} first: it tests a first launch.
+ * It tests a first launch: Gradle deletes {@code build/selftest/menu/saves} beforehand.
  */
 public final class MenuSelfTest {
     private MenuSelfTest() {}

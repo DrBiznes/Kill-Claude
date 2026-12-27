@@ -272,6 +272,11 @@ tasks.register('roomSim') {
     dependsOn 'runGameTestServer'
 }
 
+// The menu robot tests a first launch, so it starts without saves.
+tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
+    doFirst { delete 'build/selftest/menu/saves' }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

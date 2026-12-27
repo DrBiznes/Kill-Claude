@@ -6,7 +6,8 @@
   "mixins": [
     "DisplayAccess",
     "JumpKeyAccess",
-    "OpenModifierMenuMixin"
+    "OpenModifierMenuMixin",
+    "UnloadQueueMixin"
   ],
   "client": [
     "client.ActionLineMixin",
