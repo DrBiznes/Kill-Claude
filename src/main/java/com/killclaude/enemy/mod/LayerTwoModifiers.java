@@ -117,7 +117,8 @@ final class LayerTwoModifiers {
         @Override
         public void onAttack(KcEnemyEntity enemy) {
             Vec3 at = enemy.position().add(KcEnemyEntity.dirOfYaw(enemy.getYRot()).scale(0.6));
-            PatchEntity.place(PatchEntity.Kind.ECHO, enemy, at, PatchEntity.Kind.ECHO.radius + enemy.getBbWidth() * 0.5f);
+            PatchEntity echo = PatchEntity.place(PatchEntity.Kind.ECHO, enemy, at, PatchEntity.Kind.ECHO.radius + enemy.getBbWidth() * 0.5f);
+            if (echo != null) echo.showGhost(enemy);
         }
 
         @Override

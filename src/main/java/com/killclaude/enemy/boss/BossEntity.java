@@ -123,7 +123,9 @@ public abstract class BossEntity extends KcEnemyEntity {
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (!isDown()) {
-            if (!isFreed() && source.getEntity() != null && !knockedOpen(source)) clink();
+            // Only a player's own hit opens it, not one of a companion's.
+            boolean players = !(source.getDirectEntity() instanceof com.killclaude.combat.PlayerAlly);
+            if (!isFreed() && source.getEntity() != null && !(players && knockedOpen(source))) clink();
             return false;
         }
         boolean applied = super.hurt(source, Math.min(amount, getHealth() - roundFloor()));

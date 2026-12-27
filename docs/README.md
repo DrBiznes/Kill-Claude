@@ -24,7 +24,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
-| A themed set of combat rooms: its rooms, how it is laid out and checked | `sets/`, now [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) |
+| A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
@@ -34,6 +34,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
+| The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
 | Sound and music | [SOUND.md](SOUND.md) |

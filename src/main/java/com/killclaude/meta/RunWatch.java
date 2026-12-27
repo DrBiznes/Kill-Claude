@@ -25,7 +25,7 @@ final class RunWatch {
 
     /** What was noted of this run already. A run that was left and gone on with is a new one here; the profile knows better. */
     private static @Nullable Run watched;
-    private static String map = "";
+    private static String world = "";
     private static final Set<UUID> SEEN = new HashSet<>();
     private static final Set<String> DONE = new HashSet<>();
     private static boolean won;
@@ -39,12 +39,12 @@ final class RunWatch {
         if (run != watched) {
             forget();
             watched = run;
-            if (run != null) map = run.map();
+            if (run != null) world = run.world().id();
         }
         if (run == null) return;
         List<UUID> here = run.party().stream().map(ServerPlayer::getUUID).toList();
         for (UUID player : here) {
-            if (SEEN.add(player)) Worlds.visit(player, map, run.id());
+            if (SEEN.add(player)) Worlds.visit(player, world, run.id());
             if (run.outcome() == null) SECONDS.merge(player, 1, Integer::sum);
         }
         Set<UUID> all = new LinkedHashSet<>(here);
@@ -52,15 +52,15 @@ final class RunWatch {
         for (String branch : run.dealt().values()) {
             if (run.isDone(branch) && DONE.add(branch)) all.forEach(player -> Branches.finish(player, branch));
         }
-        if (run.outcome() == Run.Outcome.WON && !won) {
+        if ((run.outcome() == Run.Outcome.WON || run.outcome() == Run.Outcome.NEXT) && !won) {
             won = true;
-            all.forEach(player -> Worlds.beaten(player, map));
+            all.forEach(player -> Worlds.beaten(player, world));
         }
         if (ticks % (LOOK * COLLECT) == 0) pay();
     }
 
     private static void pay() {
-        SECONDS.forEach((player, seconds) -> Worlds.played(player, map, seconds));
+        SECONDS.forEach((player, seconds) -> Worlds.played(player, world, seconds));
         SECONDS.clear();
     }
 

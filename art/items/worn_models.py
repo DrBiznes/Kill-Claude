@@ -180,6 +180,20 @@ MODELS = {
         box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", 45, (0, 0, 0))), box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", -45, (0, 0, 0))),
         box(-0.5, -0.5, -0.5, 0.5, 0.4, 0, "y")]
         + pixels([".rr.rr.", "rRrrrrr", "rRrrrrr", ".rrrrr.", "..rrr..", "...r..."], 0.62, -1, 0, y=-2.1),
+    # A brick band with a flame that stands on it.
+    "firewall_bracelet": band(2.3, 2.3, -0.9, 0.9, 0.45, "o") + band(2.3, 2.3, -0.15, 0.15, 0.55, "W")
+        + pixels(["..a..", ".aa.a", ".aAaa", "aAYAa", "aYYYa", ".aYa."], 0.5, -3.3, -2.8, y=0.6),
+    # A steel band round the ankle; the bars on it get shorter.
+    "backoff_anklet": band(2.15, 2.15, -0.8, 0.8, 0.35, "g") + band(2.15, 2.15, -1, -0.7, 0.5, "t")
+        + pixels(["r....", "r....", "r.r..", "r.r.r"], 0.6, -2.9, -2.5, y=0.6),
+    # A switch box on the wrist, its red lever down.
+    "circuit_breaker": band(2.3, 2.3, -0.5, 0.5, 0.35, "k") + [
+        box(-1.5, -1.8, -3.3, 1.5, 1.8, -2.6, "G"), box(-0.8, -1.3, -3.4, 0.8, 1.3, -3.3, "k"), box(-0.55, -1.2, -4, 0.55, -0.2, -3.4, "r"),
+        box(-0.25, 0.4, -3.5, 0.25, 0.9, -3.4, "t")],
+    # A chain at the collar with two gems, one out and one on.
+    "failover_necklace": band(2.7, 1.9, -0.3, 0.3, 0.35, "y", z=2.2) + [
+        box(0.1, -1.7, -0.6, 1.7, -0.3, 0, "s"), box(0.4, -1.4, -0.75, 1.4, -0.6, -0.6, "k"),
+        box(-1.7, -1.9, -0.7, -0.1, -0.3, 0, "y"), box(-1.45, -1.65, -0.95, -0.35, -0.55, -0.7, "t")],
 }
 
 
