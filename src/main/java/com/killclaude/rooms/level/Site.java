@@ -1,6 +1,7 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.director.LootRolls.Source;
+import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
@@ -13,6 +14,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -42,6 +44,16 @@ public final class Site {
      */
     public record Fight(String id, AABB trigger, List<String> locks, List<String> opens, List<Spawn> spawns, int budget, int waves, boolean elite,
             @Nullable String poi, @Nullable Consumer<LiveSite> onClear) {}
+
+    /**
+     * The boss of the fight with this id, instead of waves. The fight's spawns and rules still hold; its budget doesn't.
+     *
+     * @param at      where it comes in
+     * @param onEnter before it is added to the world: what it needs to know of the room
+     * @param onRound a round was lost, from 1. The last one is the fight's {@code onClear}
+     * @param ready   what a player must hold to fight it, for practice
+     */
+    public record Boss(ResourceLocation entity, Vec3 at, BiConsumer<LiveSite, BossEntity> onEnter, BiConsumer<LiveSite, Integer> onRound, Consumer<ServerPlayer> ready) {}
 
     /** Cells that fill with {@code closed} when shut and empty when open. */
     public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
@@ -97,6 +109,8 @@ public final class Site {
     public final Sculpt sculpt;
 
     public final List<Fight> fights = new ArrayList<>();
+    /** By fight id. */
+    public final Map<String, Boss> bosses = new LinkedHashMap<>();
     public final Map<String, Door> doors = new LinkedHashMap<>();
     public final List<Chest> chests = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();

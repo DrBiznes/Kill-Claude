@@ -468,6 +468,10 @@ public final class RunSelfTest {
                 for (Entity e : List.copyOf(enemies(site.level))) {
                     if (e.tickCount < 40) continue;
                     seen[0]++;
+                    if (e instanceof com.killclaude.enemy.boss.BossEntity boss && !boss.isDown()) {
+                        boss.forceDown();
+                        continue;
+                    }
                     Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 30).noCrit().hitStop(0));
                 }
             });
@@ -479,7 +483,7 @@ public final class RunSelfTest {
 
     private static List<Entity> enemies(ServerLevel level) {
         List<Entity> out = new ArrayList<>();
-        for (Entity e : level.getAllEntities()) if (e instanceof KcEnemy && e.isAlive()) out.add(e);
+        for (Entity e : level.getAllEntities()) if (e instanceof KcEnemy enemy && e.isAlive() && !enemy.isSpent()) out.add(e);
         return out;
     }
 

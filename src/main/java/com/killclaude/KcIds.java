@@ -43,6 +43,7 @@ public final class KcIds {
     public static final ResourceLocation TOKEN = id("token");
     public static final ResourceLocation CURSOR = id("cursor");
     public static final ResourceLocation SPINNER = id("spinner");
+    public static final ResourceLocation STARGAZER = id("stargazer");
     public static final ResourceLocation ENEMY_PROJECTILE = id("enemy_projectile");
 
     // Attack ids (DamageEvent.sourceId)
@@ -53,4 +54,6 @@ public final class KcIds {
     public static final ResourceLocation ATK_TOKEN_BITE = id("token_bite");
     public static final ResourceLocation ATK_CURSOR_BEAM = id("cursor_beam");
     public static final ResourceLocation ATK_SPINNER_SPIRAL = id("spinner_spiral");
+    public static final ResourceLocation ATK_STARGAZER_STARE = id("stargazer_stare");
+    public static final ResourceLocation ATK_STARGAZER_DROP = id("stargazer_drop");
 }

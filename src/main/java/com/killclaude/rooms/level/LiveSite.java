@@ -5,6 +5,8 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.director.Battle;
+import com.killclaude.director.BossBattle;
+import com.killclaude.director.Encounter;
 import com.killclaude.director.LootRolls;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
@@ -60,7 +62,7 @@ public final class LiveSite {
 
     private final Set<BlockPos> touched = new HashSet<>();
     private final Set<String> cleared = new HashSet<>();
-    private final Map<String, Battle> battles = new HashMap<>();
+    private final Map<String, Encounter> battles = new HashMap<>();
     private final Map<String, ServerBossEvent> bars = new HashMap<>();
     private final Map<BlockPos, Site.Chest> chests = new HashMap<>();
     private final Set<String> opened = new HashSet<>();
@@ -192,9 +194,10 @@ public final class LiveSite {
     }
 
     /** A wave fight outside the authored list: the final exam. */
-    public void fight(Site.Fight fight, Battle battle, Component title) {
+    public void fight(Site.Fight fight, Encounter battle, Component title) {
         battles.put(fight.id(), battle);
-        ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+        ServerBossEvent bar = new ServerBossEvent(title, BossEvent.BossBarColor.WHITE,
+                battle.title() == null ? BossEvent.BossBarOverlay.PROGRESS : BossEvent.BossBarOverlay.NOTCHED_6);
         bars.put(fight.id(), bar);
         for (String lock : fight.locks()) shutDoor(lock);
     }
@@ -206,6 +209,13 @@ public final class LiveSite {
     }
 
     private void begin(Site.Fight fight, List<ServerPlayer> here) {
+        Site.Boss boss = site.bosses.get(fight.id());
+        if (boss != null) {
+            BossBattle battle = new BossBattle(this, boss, fight.spawns(), here.size(), run.seed() ^ fight.id().hashCode());
+            fight(fight, battle, battle.title());
+            here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
+            return;
+        }
         fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.pressure(), run.seed() ^ fight.id().hashCode()),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
@@ -398,7 +408,7 @@ public final class LiveSite {
 
     /** Takes everything this run did out again. */
     public void end() {
-        battles.values().forEach(Battle::end);
+        battles.values().forEach(Encounter::end);
         battles.clear();
         bars.values().forEach(ServerBossEvent::removeAllPlayers);
         bars.clear();
@@ -453,13 +463,13 @@ public final class LiveSite {
 
     private void tickBattles(List<ServerPlayer> here) {
         for (Site.Fight fight : site.fights) {
-            Battle battle = battles.get(fight.id());
+            Encounter battle = battles.get(fight.id());
             if (battle == null) continue;
             List<ServerPlayer> fighters = here.stream().filter(p -> !p.isSpectator()).toList();
             if (!tickBattle(fight.id(), battle, fighters, here)) continue;
             finish(fight, here);
         }
-        Battle exam = battles.get(Run.EXAM);
+        Encounter exam = battles.get(Run.EXAM);
         if (exam != null && tickBattle(Run.EXAM, exam, here.stream().filter(p -> !p.isSpectator()).toList(), here)) {
             battles.remove(Run.EXAM);
             bars.remove(Run.EXAM).removeAllPlayers();
@@ -467,7 +477,7 @@ public final class LiveSite {
         }
     }
 
-    private boolean tickBattle(String id, Battle battle, List<ServerPlayer> fighters, List<ServerPlayer> here) {
+    private boolean tickBattle(String id, Encounter battle, List<ServerPlayer> fighters, List<ServerPlayer> here) {
         int before = battle.wave();
         int killed = battle.killed();
         boolean done = battle.tick(fighters, run.pacer().intensity());
@@ -480,7 +490,7 @@ public final class LiveSite {
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
             near.forEach(bar::addPlayer);
         }
-        if (battle.wave() != before) {
+        if (battle.wave() != before && battle.title() == null) {
             if (bar != null) {
                 bar.setName(id.equals(Run.EXAM) ? Component.translatable("killclaude.run.exam.wave" + battle.wave())
                         : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));

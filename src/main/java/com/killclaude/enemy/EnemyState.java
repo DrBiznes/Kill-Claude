@@ -17,7 +17,17 @@ public enum EnemyState {
     /** Punish window after the attack. */
     RECOVER,
     /** Playing {@code death}; removed when it ends. */
-    DYING;
+    DYING,
+    /** Bosses: the weak spot is offered. Still takes no damage. */
+    OPEN,
+    /** Bosses: caught, on the way down. */
+    YANKED,
+    /** Bosses: down, and everything hurts it. */
+    STUNNED,
+    /** Bosses: a round is lost and a piece comes off. */
+    BREAKING,
+    /** Bosses: beaten and itself again. Stays that way. */
+    FREED;
 
     private static final EnemyState[] VALUES = values();
 

@@ -1,6 +1,7 @@
 package com.killclaude.enemy;
 
 import com.killclaude.combat.CombatZones;
+import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -111,6 +112,24 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     /** Server, once per executed AI tick, in every state except SPAWNING and DYING. */
     protected abstract void tickState(EnemyState state, int ticks);
 
+    /** Every attack with its own {@code telegraph_} and {@code attack_} animation. */
+    protected List<String> attackNames() {
+        return List.of(attackName());
+    }
+
+    protected int spawnDuration() {
+        return EnemyTimings.SPAWN_ANIMATION;
+    }
+
+    /** What the action controller holds for as long as this state lasts, or null for nothing. */
+    protected @Nullable RawAnimation stateAnimation(EnemyState state) {
+        return switch (state) {
+            case SPAWNING -> ANIM_SPAWN;
+            case DYING -> ANIM_DEATH;
+            default -> null;
+        };
+    }
+
     public TelegraphShape telegraphShape() {
         return TelegraphShape.NONE;
     }
@@ -196,7 +215,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         checkHealthDrop();
         if (state == EnemyState.DYING) return;
         if (state == EnemyState.SPAWNING) {
-            if (this.stateTicks >= EnemyTimings.SPAWN_ANIMATION) setEnemyState(EnemyState.IDLE);
+            if (this.stateTicks >= spawnDuration()) setEnemyState(EnemyState.IDLE);
             return;
         }
         updateTarget();
@@ -397,16 +416,15 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        String telegraph = "telegraph_" + attackName();
-        String attack = "attack_" + attackName();
-        RawAnimation attackAnim = attackAnimLoops() ? RawAnimation.begin().thenLoop(attack) : RawAnimation.begin().thenPlay(attack);
-
         controllers.add(new AnimationController<>(this, CTRL_BASE, 3, this::baseAnimation));
         // No transition blend on the action controller: the telegraph animation must start on the tick it is triggered.
-        controllers.add(new AnimationController<>(this, CTRL_ACTION, 0, this::actionAnimation)
-                .triggerableAnim(telegraph, RawAnimation.begin().thenPlayAndHold(telegraph))
-                .triggerableAnim(attack, attackAnim)
-                .triggerableAnim("death", ANIM_DEATH));
+        AnimationController<KcEnemyEntity> action = new AnimationController<>(this, CTRL_ACTION, 0, this::actionAnimation);
+        for (String name : attackNames()) {
+            String telegraph = "telegraph_" + name, attack = "attack_" + name;
+            action.triggerableAnim(telegraph, RawAnimation.begin().thenPlayAndHold(telegraph));
+            action.triggerableAnim(attack, attackAnimLoops() ? RawAnimation.begin().thenLoop(attack) : RawAnimation.begin().thenPlay(attack));
+        }
+        controllers.add(action.triggerableAnim("death", ANIM_DEATH));
         controllers.add(new AnimationController<KcEnemyEntity>(this, CTRL_HURT, 0, state -> PlayState.STOP)
                 .triggerableAnim("hurt", ANIM_HURT));
     }
@@ -416,11 +434,8 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     }
 
     private PlayState actionAnimation(AnimationState<KcEnemyEntity> state) {
-        return switch (getEnemyState()) {
-            case SPAWNING -> state.setAndContinue(ANIM_SPAWN);
-            case DYING -> state.setAndContinue(ANIM_DEATH);
-            default -> PlayState.STOP;
-        };
+        RawAnimation held = stateAnimation(getEnemyState());
+        return held == null ? PlayState.STOP : state.setAndContinue(held);
     }
 
     @Override

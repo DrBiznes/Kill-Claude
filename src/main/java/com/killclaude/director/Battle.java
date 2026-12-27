@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * One room's or camp's fight: waves paid for from a threat budget (AI_DIRECTOR §2). The next wave comes
  * when the last one is nearly dead, a little later if the party is hurting. Owns its enemies.
  */
-public final class Battle {
+public final class Battle implements Encounter {
     private static final ResourceLocation ELITE = KcIds.id("elite");
     private static final double MIN_DISTANCE = 7;
     /** A spot is marked this long before something appears on it. */
@@ -143,28 +143,34 @@ public final class Battle {
         return out;
     }
 
+    @Override
     public int wave() {
         return wave;
     }
 
+    @Override
     public int waveCount() {
         return waves.size();
     }
 
     /** How much of the current wave is still standing, 0 to 1. */
+    @Override
     public float remaining() {
         return waveSize == 0 ? 0 : Math.min(1f, (alive.size() + pending.size()) / (float) waveSize);
     }
 
+    @Override
     public int killed() {
         return killed;
     }
 
+    @Override
     public Vec3 centre() {
         return centre;
     }
 
     /** @return true once every wave is dead */
+    @Override
     public boolean tick(Collection<ServerPlayer> fighters, double intensity) {
         ticks++;
         for (Pending p : List.copyOf(pending)) {
@@ -283,11 +289,13 @@ public final class Battle {
         }
     }
 
+    @Override
     public List<UUID> enemies() {
         return Collections.unmodifiableList(alive);
     }
 
     /** Takes whatever is left out of the world. */
+    @Override
     public void end() {
         for (UUID id : alive) {
             Entity entity = level.getEntity(id);

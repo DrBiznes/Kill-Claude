@@ -36,10 +36,13 @@ final class RunCommands {
                 return 1;
             }));
         }
+        LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
+        for (String wing : List.of("line_of_sight")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "plateau", null, wing)));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(sets)
-                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed())))
+                .then(bosses)
+                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     for (Move move : Move.values()) MoveServer.grant(player, move);
@@ -53,9 +56,13 @@ final class RunCommands {
     }
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {
+        return start(ctx, map, seed, null);
+    }
+
+    private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed, @Nullable String boss) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.start(source.getServer(), players, map, seed, set);
+        Component problem = RunManager.start(source.getServer(), players, map, seed, set, boss);
         if (problem != null) {
             source.sendFailure(problem);
             return 0;

@@ -1,0 +1,27 @@
+package com.killclaude.enemy.client;
+
+import com.killclaude.enemy.boss.BossEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+
+/** A boss: the bones {@code box_1} to {@code box_3} are gone once that round is lost. */
+public class BossRenderer<T extends BossEntity> extends KcEnemyRenderer<T> {
+    public BossRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
+        super(context, id, shadowRadius);
+    }
+
+    @Override
+    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer,
+            boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
+        for (int i = 1; i <= BossEntity.ROUNDS; i++) {
+            boolean gone = i <= animatable.piecesLost();
+            model.getBone("box_" + i).ifPresent(bone -> bone.setHidden(gone));
+        }
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+    }
+}

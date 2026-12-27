@@ -393,7 +393,7 @@ public final class ItemGameTests {
     // --- helpers --------------------------------------------------------------------------------
 
     /** A floor in the arena dimension with a player standing on it, facing +Z. */
-    private static final class Stage {
+    static final class Stage {
         final GameTestHelper helper;
         final ServerLevel level;
         final BlockPos base;

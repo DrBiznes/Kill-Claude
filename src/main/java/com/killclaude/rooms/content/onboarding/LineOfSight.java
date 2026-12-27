@@ -27,15 +27,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Line of Sight, the idea wing (FIRST_PLAYABLE §3): find the Hookshot, cross one gap with it, swing from
- * anchor to anchor, hook a platform that moves, then fight on a floor that falls away and leave by the ceiling.
+ * anchor to anchor, hook a platform that moves, then free the Stargazer on a floor that falls away and leave by the ceiling.
  */
 public final class LineOfSight {
     private LineOfSight() {}
-
-    /** The exam floor's rings, outside in, by radius. The ledge by the entrance stays. */
-    private static final double[] RINGS = {18.6, 13, 7.5, -1};
-    private static final int LEDGE = 197;
-    private static final Vec3 LEDGE_SPOT = new Vec3(0.5, 9, 193.5);
 
     public static Site build() {
         Site site = new Site("line_of_sight", new BlockPos(1024, 112, 1152), 0x51647L);
@@ -168,64 +163,11 @@ public final class LineOfSight {
         Sdf hall = Sdf.cylinder(0.5, 212.5, 22, -14, 38);
         Halls.hall(s, hall, 9, Halls.round(0.5, 212.5, 16));
         Halls.pool(s, hall, -14);
-        Halls.platform(s, hall, Sdf.box(-24, 8, 188, 24, 8, LEDGE), 9);
+        Halls.platform(s, hall, Sdf.box(-24, 8, 188, 24, 8, 197), 9);
         Halls.platform(s, hall, Sdf.box(-24, 22, 226, 24, 22, 238), 23);
-        for (int x = -20; x <= 20; x++) {
-            for (int z = LEDGE + 1; z <= 233; z++) {
-                double r = Math.hypot(x, z - 212);
-                // Seams of a darker block show where it will come apart.
-                if (r <= RINGS[0]) s.set(x, 8, z, seam(r) ? Blocks.GRAY_CONCRETE.defaultBlockState() : Onb.FLOOR.at(x, 8, z, s.seed, s.depth));
-            }
-        }
-        for (int ring = 0; ring < 3; ring++) {
-            int at = ring;
-            site.stage("crack_" + ring, o -> ring(o, at, true));
-            site.stage("drop_" + ring, o -> ring(o, at, false));
-        }
-        for (int[] c : new int[][] {{-11, 208}, {11, 208}, {-9, 220}, {9, 220}}) Halls.cover(s, c[0], 9, c[1]);
-        Halls.anchor(s, -9, 20, 207);
-        Halls.anchor(s, 9, 26, 215);
-        Halls.anchor(s, 0, 30, 229);
-        site.hook("exam", LEDGE_SPOT, new BlockPos(0, 23, 228), new BlockPos(-9, 20, 207), new BlockPos(9, 26, 215), new BlockPos(0, 30, 229));
+        StargazerArena.build(site, s);
         site.chest("exam", 9, 23, 230, Direction.WEST, Source.CHEST, 2, "exam");
         s.sign(4, 9, 190, Direction.NORTH, "killclaude.sign.hook_exam", 4);
-        site.fights.add(new Site.Fight("exam", box(-17, 9, 199, 17, 13, 230), List.of("exam_in"), List.of("exam_out"),
-                List.of(ground(-13, 9, 214), ground(13, 9, 214), ground(0, 9, 226), ground(5, 9, 222), air(-12, 18, 218), air(12, 18, 206), air(0, 20, 222)), 16, 3, true, null,
-                LineOfSight::collapse));
         site.pits.add(box(-24, -20, 186, 24, 3, 238));
-    }
-
-    private static boolean seam(double r) {
-        for (int i = 0; i < 3; i++) if (r <= RINGS[i] && r > RINGS[i] - 1) return true;
-        return false;
-    }
-
-    private static void ring(Sculpt o, int ring, boolean crack) {
-        for (int x = -20; x <= 20; x++) {
-            for (int z = LEDGE + 1; z <= 233; z++) {
-                double r = Math.hypot(x, z - 212);
-                if (r > RINGS[ring] || r <= RINGS[ring + 1]) continue;
-                o.set(x, 8, z, crack ? ((x + z & 1) == 0 ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.CRACKED_STONE_BRICKS).defaultBlockState() : Sculpt.AIR);
-                // Whatever stands on it goes too.
-                if (!crack) for (int y = 9; y <= 11; y++) o.set(x, y, z, Sculpt.AIR);
-            }
-        }
-    }
-
-    /** The last wave is down: the floor goes, outside in. Whoever falls is back on the ledge by the entrance. */
-    private static void collapse(LiveSite live) {
-        live.run.say(Component.translatable("killclaude.run.say.floor"));
-        for (int ring = 0; ring < 3; ring++) {
-            int at = ring;
-            live.after(50 + ring * 50, () -> {
-                live.stage("crack_" + at);
-                live.sound(new BlockPos(0, 9, 212), SoundEvents.DEEPSLATE_BREAK, 3f, 0.5f);
-            });
-            live.after(90 + ring * 50, () -> {
-                live.stage("drop_" + at);
-                live.sound(new BlockPos(0, 9, 212), SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.6f);
-                for (ServerPlayer player : live.playersHere()) live.safeAt(player, live.site.world(LEDGE_SPOT));
-            });
-        }
     }
 }
