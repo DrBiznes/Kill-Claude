@@ -56,7 +56,10 @@ public final class SiteLoot {
         }
     }
 
-    /** Something in the shop and its price. The same for everyone; each player can buy it once. */
+    /** A held button clicks again every four ticks. It should buy one meal and not five. */
+    private static final int HOLD_TICKS = 7;
+
+    /** Something in the shop and its price. The same for everyone; each player can buy it once, or a meal as often as they like. */
     public record Offer(Site.Goods goods, ItemStack stack, int price) {}
 
     private final LiveSite live;
@@ -67,6 +70,8 @@ public final class SiteLoot {
     private Map<BlockPos, Offer> offers = Map.of();
     /** Who has had what is at a place. */
     private final Map<BlockPos, Set<UUID>> had = new HashMap<>();
+    /** When each player last clicked on a meal. */
+    private final Map<UUID, Integer> ordered = new HashMap<>();
 
     SiteLoot(LiveSite live) {
         this.live = live;
@@ -106,6 +111,10 @@ public final class SiteLoot {
         // Nobody in particular: the shelves must not depend on what one player carries.
         ServerPlayer nobody = FakePlayerFactory.getMinecraft(level);
         for (Site.Goods goods : site.goods) {
+            if (goods.meal() != null) {
+                out.put(goods.pos(), new Offer(goods, goods.meal().stack(), goods.meal().price));
+                continue;
+            }
             ItemStack stack = LootRolls.one(nobody, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
             if (stack.isEmpty()) continue;
             int price = switch (goods.kind()) {
@@ -148,7 +157,9 @@ public final class SiteLoot {
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
-            sign(pos, Component.empty().append(offer.stack().getHoverName()).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
+            int count = offer.stack().getCount();
+            Component name = count == 1 ? offer.stack().getHoverName() : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
+            sign(pos, Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
         });
     }
 
@@ -204,6 +215,12 @@ public final class SiteLoot {
 
     private void buy(ServerPlayer player, Offer offer) {
         BlockPos pos = offer.goods().pos();
+        boolean meal = offer.goods().meal() != null;
+        if (meal) {
+            int now = live.level.getServer().getTickCount();
+            Integer last = ordered.put(player.getUUID(), now);
+            if (last != null && now - last < HOLD_TICKS) return;
+        }
         Set<UUID> buyers = had.computeIfAbsent(pos, p -> new HashSet<>());
         if (buyers.contains(player.getUUID())) {
             refuse(player, Component.translatable("killclaude.loot.bought"));
@@ -213,8 +230,12 @@ public final class SiteLoot {
             refuse(player, Component.translatable("killclaude.loot.poor", offer.price(), Tokens.balance(player)));
             return;
         }
-        buyers.add(player.getUUID());
         toss(player, pos, offer.stack());
+        if (meal) {
+            live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);
+            return;
+        }
+        buyers.add(player.getUUID());
         if (GunKit.isGun(offer.stack())) WeaponLoot.ammoFor(offer.stack()).forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
         finishIfAllHad(pos);

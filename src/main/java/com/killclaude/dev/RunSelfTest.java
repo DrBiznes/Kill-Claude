@@ -570,9 +570,23 @@ public final class RunSelfTest {
             });
             waitTicks(60);
             check(on(() -> me().getInventory().items.stream().anyMatch(i -> i.is(offer.stack().getItem())) || me().getOffhandItem().is(offer.stack().getItem())), offer.stack() + " did not arrive");
+            if (offer.goods().meal() != null) {
+                act(() -> {
+                    int had = com.killclaude.items.Tokens.balance(me());
+                    click(run.hub(), pos);
+                    check(com.killclaude.items.Tokens.balance(me()) == had - offer.price(), "no second helping of " + offer.stack());
+                });
+            }
             log("  bought {} for {}", offer.stack().getHoverName().getString(), offer.price());
         });
         shopPhoto(run, "shop_sold");
+        run.hub().site.goods.stream().filter(g -> g.meal() == com.killclaude.director.Meal.STEAK).findFirst().ifPresent(g -> {
+            act(() -> {
+                me().setXRot(4);
+                run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(g.pos().offset(0, -1, 5))), 180);
+            });
+            shot("canteen");
+        });
     }
 
     private static void shopPhoto(Run run, String name) {
