@@ -152,6 +152,10 @@ public final class SmokeGameTests {
             command(server, player, "killclaude arena clear");
             command(server, player, "killclaude arena heal");
             check(helper, count(player, KcEnemy.class) == 0, "arena clear left enemies behind");
+        });
+        // Each part starts two ticks after the last one is cleared. A player who dies on the tick of the clearing is reset
+        // at the end of that tick, which removes every enemy, so new ones must not be there yet.
+        helper.runAtTickTime(222, () -> {
             command(server, player, "killclaude arena spawn token 3");
             KcNetwork.onActionInput.accept(new ActionInputPayload(ActionSlot.PRIMARY, true), player);
         });
@@ -169,8 +173,8 @@ public final class SmokeGameTests {
             KcNetwork.onActionInput.accept(new ActionInputPayload(ActionSlot.PRIMARY, false), player);
             command(server, player, "killclaude arena clear");
             command(server, player, "killclaude arena heal");
-            command(server, player, "killclaude arena wave 4");
         });
+        helper.runAtTickTime(482, () -> command(server, player, "killclaude arena wave 4"));
         helper.runAtTickTime(580, () -> {
             int projectiles = count(player, KcEnemyProjectile.class);
             KillClaude.LOGGER.info("[smoke] mixed wave +100: enemies {}, live projectiles {}, hits taken total {}, health {}",
