@@ -861,3 +861,157 @@ The question mark needs two: orange (`#FF8A1E`, step aside) and blue (`#2E9BFF`,
 | `attack_order` | 0.6 s | once | Stands up straight with a jolt, as a teacher claps |
 
 The four `order` poses must be told apart from 15 blocks away, from in front and from behind: in round 3 they are the only thing players have to go by.
+
+## 22. The Egg Timer
+
+The Hourglass's boss (`EggTimerEntity`). A round wind-up kitchen timer that taught people to take their time. Now it goes off at everybody. **Built,** on a stand-in model. No person has fought it.
+
+**The room** (thread 9): the upper glass. The fight stands on high sand, 32 across. A dark ring lies over the neck in the middle and stays on top of the sand at every height. A wheel hangs on the wall to the east and to the west.
+
+**It is too fat for the neck.** If it stands on the ring when the sand runs out, it gets stuck there for 7 seconds. Then the glass fills again and lifts everybody. This is the branch's lesson, *the floor runs out*, used as a weapon.
+It is not opened from high sand, as the README first had it, because the Gardener is already opened that way with water.
+
+**You learn it first,** in the lower glass: a heavy stone figure stands on the ring there. Turn the wheel, and it gets stuck in the neck and is your step to the way on.
+
+| Round | How it gets about | Who empties the glass |
+|---|---|---|
+| 1 | Walks at you | You: any hit on a wheel empties it in 3 s. Stand by one with the ring between you and it |
+| 2 | Only hops, to where you stood. After a hop it rests 2¼ s | You. Stand on the ring, step off when it jumps, then the wheel |
+| 3 | Walks and hops | The glass, by itself, in 12 s, again and again. The wheels turn nothing. For its last 4 to 5 s it only walks after you, and the glass ticks |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Clock hand** | 1.1 s, white line | A red hand sweeps once round the whole room, low over the sand. Two of them from round 2 | Jump it |
+| **Tick, tock** | 1.1 s, then 0.9 s each | The floor is a clock face. Every other hour strikes, then the hours between: 2, 3 and 4 beats | Step across to the next hour |
+| **Hop** (from round 2) | 1.2 s, white disc of 3.2 | Lands on it | Step off |
+| **Buzz** | 0.8 s, white disc of 4 | Rings at whoever stays close for 1½ s. Never twice in a row | Step back |
+
+- **What to do is shown.** *When a wheel would catch it,* the ring lights up teal and "Turn a wheel!" stands over it. *In round 3,* "Keep it on the ring!" for as long as the ticking lasts. *After 8 seconds without an opening,* "Lead it onto the ring".
+- **A wheel turned too early** costs about 10 seconds, no health. It can still step onto the ring in the first half second.
+- **Nobody gets stuck:** the glass always fills again, and in round 3 it always runs out again.
+- **Free:** the glass fills, it rides up with you, and the wheels are the room's again.
+
+Numbers (first guess): 130 health a round, hand and hour 4, hop 5, buzz 3. **Saved:** nothing but that the branch is done. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because a jump over the hand would take too long.
+
+## 23. Model brief: the Egg Timer
+
+GeckoLib Animated Model, object id `egg_timer`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a fat round kitchen timer with two short feet. A cream lower half that stands still and a terracotta upper half that turns on it, twelve birch notches round the seam and one brass pointer. Two dot eyes and a smile on
+  the lower half. A brass wind-up knob on top, two small brass bells beside it like ears.
+- *The renovation:* a gray digital clock strapped over its forehead with the cold lamp, always showing the wrong time in bars that are no real digits; a gray iron belt that makes it even fatter; gray clamps over both bells. Work order on its back.
+
+Hitbox 3.0 × 3.4. About 46 px wide, 54 px high. The belt is what gets stuck, so it is the widest part. It must read from 25 blocks.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,8,0 | lower half, face |
+| `dial` | `body` | 0,26,0 | upper half, notches, pointer. Turns about Y |
+| `knob` | `dial` | 0,46,0 | the wind-up knob |
+| `bell_left`, `bell_right` | `dial` | at their feet | the bells |
+| `foot_left`, `foot_right` | `root` | at the ankles | the feet |
+| `box_1a`, `box_1b` | `bell_left`, `bell_right` | at the bells | the clamps. Gone after round 1 |
+| `box_2` | `body` | 0,30,−20 | the digital clock with the lamp. Gone after round 2 |
+| `box_3` | `body` | 0,20,0 | the belt. Gone at the end |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 2.0 s | loop | Stands, the dial ticks on by one notch every half second |
+| `move` | 0.8 s | loop | Waddles, two steps |
+| `spawn` | 2.0 s | once | Winds itself up: the dial goes round once, bells ring |
+| `telegraph_hand` | 1.1 s | hold | Leans back, the dial winds the wrong way |
+| `attack_hand` | 1.0 s | loop | The dial goes round once a second, feet planted |
+| `telegraph_tick` | 1.1 s | hold | Rises on its toes |
+| `attack_tick` | 0.9 s | loop | Stamps at 0.05 s, rises again |
+| `telegraph_hop` | 1.2 s | hold | Squats deeper and deeper |
+| `attack_hop` | 0.7 s | once | Stretched in the air, lands squashed at the end. Code moves it |
+| `telegraph_buzz` | 0.8 s | hold | The bells tremble |
+| `attack_buzz` | 0.6 s | once | Shakes all over from 0.1 s |
+| `strain` | 1.0 s | loop | Every boss has it; this fight doesn't use it |
+| `yanked` | 0.5 s | loop | Sinking: arms-out panic with its feet, looking down |
+| `stunned` | 2.0 s | loop | Stuck to the belt, tilted 8°, feet out of sight, wriggling |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, pops up at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | The dial runs down to nought, one clean *ding*, a happy hop |
+| `happy` | 4.0 s | loop | Ticks calmly, sways |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+Until then it wears the Party Popper's model. When this one is in, the names in `EggTimerEntity.Attack` and `attackNames` change, and `standIn` goes.
+
+## 24. The Skipper
+
+The Toy Boat's boss (`SkipperEntity`). A roly-poly sailor with a weighted bottom, who taught people to keep their balance. It can't fall over, but it slides. **Built,** on a stand-in model. No person has fought it.
+
+**The room** (thread 9): the boat's deck, 37 by 21, open edges, one mast in the middle. It tips sideways, up to about 12 degrees in 1½ s, to wherever players stand. The boss has no weight, or one player could never tip it.
+
+**It opens when it slides into the mast.** Get the mast between you and it: the deck tips to your side and it comes sliding. It lies there for 7 seconds. A slow bump doesn't count.
+
+**You learn it first** in a quiet room, where you tip the floor to slide a heavy trunk into a post.
+
+| Round | What holds it | What tips the deck |
+|---|---|---|
+| 1 | Nothing, except while it attacks | You |
+| 2 | Its anchor. **Only while it has thrown that, 5½ s, does it slide** | You |
+| 3 | The same | You and a swell, over and back in 7 s. With the wave it goes fast, against it hardly at all |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Rock** | 0.9 s, then 0.7 s, white line of 6 | Slams down in front, swings back and slams down behind. In round 3 in front once more | Beside it. Getting behind it is wrong |
+| **Anchor** (from round 2, every other attack) | 1.1 s, white disc of 2.2 | Lands there and stays. Then 0.9 s, white line, and it is dragged back along it | Off the disc, later off the line |
+| **Cannonballs** | 1.2 s, white lines | 3, 4 or 5 roll across the deck, from the high side to the low one | Between the lanes |
+
+- **Sliding, it knocks you aside** for 3. Behind the mast you are safe, which is where you should be.
+- **What to do is shown.** *When it is loose and level with the mast,* a teal ring round the mast's foot and "Tip the deck! Slide it into the mast". *After 8 seconds without an opening,* "Get the mast between you and it", or "Make it throw its anchor".
+- **Its marks lie on the tipped deck,** not level in the air (`FloorMarks`).
+- **For a party:** the deck goes where most of you stand. Four people on four sides tip nothing, so they have to talk.
+
+Numbers (first guess): 130 health a round, Rock 5, Anchor 4, balls and sliding 3. **Saved:** nothing but that the branch is done. **The director sees** the rounds, crashes and who went overboard; **never here:** low gravity, over open edges.
+
+## 25. Model brief: the Skipper
+
+GeckoLib Animated Model, object id `skipper`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a roly-poly toy: one big round wooden bottom like half a ball, a smaller round upper body, a round head. Cream face with terracotta cheeks, two dot eyes, a smile, a short birch beard. A terracotta jacket painted on, two rows of brass buttons,
+  a flat cream sailor's cap. Short mitten arms. No legs at all.
+- *The renovation:* a gray iron ring round its bottom like ballast, a gray box over the cap with the cold lamp, and a gray steel plate on its back with the work order, which the anchor's chain comes out of. The anchor itself is drawn by code while it is out; on the back plate it hangs as a
+  bone.
+- No navy, no badges, no real branding.
+
+Hitbox 2.8 × 3.6. The bottom about 44 px across, 58 px high in all.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `tilt` | `root` | 0,0,0 | the whole figure rocks about this |
+| `body` | `tilt` | 0,12,0 | bottom and jacket |
+| `head` | `body` | 0,42,0 | face, beard, cap |
+| `arm_left`, `arm_right` | `body` | at the shoulders | the arms |
+| `anchor` | `body` | 0,28,18 | the anchor on its back. Code hides it while it is out |
+| `box_1` | `head` | 0,56,0 | the box with the lamp. Gone after round 1 |
+| `box_2` | `body` | 0,28,14 | the back plate. Gone after round 2: the anchor then hangs from a rope over its shoulder |
+| `box_3` | `body` | 0,8,0 | the iron ring. Gone at the end |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 2.0 s | loop | Rocks a little |
+| `move` | 1.0 s | loop | Rolls along, leaning into it |
+| `spawn` | 2.0 s | once | Lies on its side, swings upright, overshoots, settles |
+| `telegraph_rock` | 0.9 s | hold | Leans far back |
+| `attack_rock` | 1.6 s | once | Down flat in front at 0.1 s, flat behind at 0.8 s, in front again at 1.5 s. Code ends it early in rounds 1 and 2 |
+| `telegraph_anchor` | 1.1 s | hold | Swings the anchor round over its head |
+| `attack_anchor` | 0.5 s | once | Lets go at 0.05 s, leans after it |
+| `telegraph_balls` | 1.2 s | hold | One arm up, cheeks full |
+| `attack_balls` | 0.6 s | once | Arm down at 0.1 s: *fire* |
+| `slide` | 0.6 s | loop | Tipped back, arms wheeling. Code plays it while it slides |
+| `strain`, `yanked` | 1.0 s, 0.5 s | loop | Every boss has them; this fight doesn't use them |
+| `stunned` | 2.0 s | loop | Lying against the mast at 60°, head rolling |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, swings upright |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Rocks wide, slower and slower, stands dead still, salutes with its cap |
+| `happy` | 4.0 s | loop | Rocks gently, as if at sea |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+Until then it wears the Hall Monitor's model.
