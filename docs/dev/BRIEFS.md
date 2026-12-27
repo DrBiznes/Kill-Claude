@@ -16,7 +16,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 15 | Build run saving and rejoining | In the trunk (PR 59) |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
-| **20** | Build the combat branch generator | Running. james finds the Firework Shed "pretty fun". Now into real runs, then a second set |
+| **20** | Build the combat branch generator | Running. With PR 89 the Firework Shed is in every run, behind its own door on The Terraces. Next: **The Sand Works** for The Sandbox, a toy quarry whose moving belts carry you and the enemies, with a switch that turns them round |
 | **14** | Add more physics to play with | Running. The toys and Push are in the trunk. The sand yacht is built in the playground (`e79f98c`, not merged yet) and stays **Proposed** until james has ridden it. Its sizes and the calls that place it, which 8 needs, are in ROOM_KIT §4h on that branch. Next: the bellows, one line for a level to place toys and yacht, then a model for the yacht if james likes it. No person has played any of it |
 | H2a | Build the new hub's main places | Done, in the trunk |
 | H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |

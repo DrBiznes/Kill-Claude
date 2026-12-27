@@ -31,8 +31,8 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 |---|---|---|
 | "disable api usage in the playground unless you use the button to turn it on explicity i dont want it urnning when i test bosses and weapons" | | **Open:** "Design the live AI director" |
 | The Catherine Wheel "just needs some animation and model detail work pass again" | | **Open:** "Make the new models in Blockbench" |
-| **The Party Popper** is "a little too difficult to get tnt over to him maybe the tnt should move a bit more when you hit it or more tnt in the room idk" | | **Open:** "Build the combat branch generator" |
-| In that fight, "maybe more enemies or more damange it was a bit too easy damage wise" | | **Open:** the same |
+| **The Party Popper** is "a little too difficult to get tnt over to him maybe the tnt should move a bit more when you hit it or more tnt in the room idk" | Kegs are easier to get to him (PR 89) | **Waiting** |
+| In that fight, "maybe more enemies or more damange it was a bit too easy damage wise" | He hits harder (PR 89) | **Waiting** |
 | "im feeling like we should remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items" | **Decided** (COMBAT §2.9). It is gone from loot, slots and HUD (`b14bb3fd`, PR 84) | **Waiting** |
 | "for the difficulty names we should use cool names like ror2" | They have names of their own (`fcdc29da`) | **Waiting** |
 | "food is a hotbar item too right in our items change?" | Yes. All food goes on the hotbar first, like other consumables (`c235e20`) | **Waiting** |

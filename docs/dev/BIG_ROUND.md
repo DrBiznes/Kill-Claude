@@ -112,7 +112,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11, 17 and 2 | Shared enemy classes belong to 2, what final bosses share to 17. 11 starts from 17's shape |
-| Combat branches | 20, and 9, 10, 16, 18, 27 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
+| Combat branches | 20, and 9, 10, 16, 18, 27 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one. **Taken:** powder kegs, conveyor belts (20); crumbling anchors, pulled drawers (27); the table in The Sandbox's brief (9, 10). Free: lights that go out |
 | `rooms/level/Levels`, the list of branches | 0 until it is done, then 8, 16, 20 | One line each. A generated branch goes in as one entry, not one per layout |
 | A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
 | Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
