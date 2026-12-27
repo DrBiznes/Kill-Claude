@@ -71,7 +71,10 @@ public final class BossBattle implements Encounter {
         BossEntity entity = live.level.getEntity(boss) instanceof BossEntity b && !b.isRemoved() ? b : null;
         if (entity == null) {
             // Asleep with its chunk is not gone. Really gone, it is put back in the round it was in.
-            if (live.level.isPositionEntityTicking(BlockPos.containing(lastSeen)) && ++missing > 40) enter();
+            // So does one whose chunk sleeps for ten seconds with a player close by: nobody could fight it there.
+            boolean awake = live.level.isPositionEntityTicking(BlockPos.containing(lastSeen));
+            if (awake || fighters.stream().anyMatch(f -> f.position().closerThan(lastSeen, 64))) missing++;
+            if (missing > (awake ? 40 : 200)) enter();
             return false;
         }
         missing = 0;

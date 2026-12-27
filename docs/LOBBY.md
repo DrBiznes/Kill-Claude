@@ -66,7 +66,7 @@ the game ends for all.
 
 ## 4. Not done
 
-- The hub is paused, so the party lands in the playground for now, all on one spot.
+- The hub isn't built yet, so the party lands in the playground for now, all on one spot.
 - No kick button. e4mc gives the host `/ban` and `/whitelist`.
 
 ## 5. Testing

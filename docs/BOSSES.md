@@ -524,8 +524,9 @@ Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of th
 
 The world's own greeter, who told every new arrival what to press. Now the Keeper is locked inside it, and you can see them through a window.
 
-**The room:** the finale arena (layers/onboarding/TERRAIN.md §4): a round floor with four piers. The fight needs only a middle, a radius and
-the piers, so any final exam will do for it. It takes the slot of the four waves.
+**The room:** the finale arena (layers/onboarding/TERRAIN.md §4): a round floor with four piers. You ring the bell twice,
+ride the island down, and it drops in when the gates open. The fight needs only a middle, a radius and the piers, so any final exam will do for it.
+It takes the slot of the four waves.
 
 **It gives lessons.** Rounds 1 and 2 each repeat the lesson of a branch you finished, in the order you finished them. A bright part shows on it, or a
 prop rises from the floor. Round 3 is always the first lesson anybody gets, double jump and hit, so nobody can be missing something for it. If you finished
@@ -550,7 +551,7 @@ the third branch as well, its lesson works in round 3 too, as an easier way in.
 **What it says.** Round 1: a line on your screen tells you the right answer to every attack. Round 2: it tells you the wrong one. Round 3: nothing. What
 is painted on the floor never lies.
 
-**The end.** The last hit opens the window's door and the Keeper climbs out. The Tutorial is itself again and says hello to you by name.
+**The end.** The last hit opens the window's door and the Keeper climbs out, waves, and walks up the steps towards the Host Tower while the run ends. The Tutorial is itself again and says hello to you by name.
 Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
 
 **How it is built.** `TutorialEntity` against its `Arena`; `TutorialArena` puts everything a lesson needs on the floor and takes it away again, so a

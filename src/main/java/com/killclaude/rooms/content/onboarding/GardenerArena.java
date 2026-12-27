@@ -46,8 +46,8 @@ final class GardenerArena {
             }
         }
 
-        BlockPos wool = new BlockPos(x, crown + 1, z + BUD_Z);
         WoolStand.build(site, s, "greenhouse", x, crown, z + BUD_Z, Direction.NORTH);
+        BlockPos wool = site.wools.get("greenhouse");
         List<BlockPos> bud = new ArrayList<>();
         for (BlockPos at : BlockPos.betweenClosed(wool.offset(-1, -1, -1), wool.offset(1, 1, 1))) {
             if (!at.equals(wool) && s.v.isAir(at.getX(), at.getY(), at.getZ())) bud.add(at.immutable());
