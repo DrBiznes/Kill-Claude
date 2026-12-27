@@ -162,6 +162,8 @@ public final class PlaygroundSelfTest {
             Map.entry("sets", SetScripts::sets),
             // The physics toys: pushes barrels, tips the stone, crosses it, rides the swing and lets go.
             Map.entry("toys", ToyScript::toys),
+            // The Subagents: each at its work, on the shoulder, knocked out and back.
+            Map.entry("subagents", SubagentScript::subagents),
             // Weapons used on the crates of the physics toys.
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
