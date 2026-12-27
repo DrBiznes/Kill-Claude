@@ -89,13 +89,13 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
 HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
-Every HP figure in this doc is on that scale. Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
+Every HP figure in this doc is on that scale. Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. The Hotfix replaces potions,
 and armour slots and accessories are used (§2.9).
 
 ### 2.1 Classes are starting item sets
 
 The player picks a **class**, in the invite lobby or in the hub's class room, and can switch there between runs.
-A class is a **starting item set** and nothing more: a weapon, sometimes one small extra,
+A class is a **starting item set** and nothing more: a weapon, a Hotfix (§2.9),
 1 Scroll of Interrupt and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
 - It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
@@ -106,7 +106,7 @@ A class is a **starting item set** and nothing more: a weapon, sometimes one sma
 |---|---|---|
 | **Blade set** | Blade (M1) | Melee and air combos; rising slash launches enemies |
 | **Revolver set** | Blackpowder Revolver, starter build (§2.2), 128 bullets | Mid-range, steady fire |
-| **Wand set** | Spark Wand + 1 Pulse scroll | Juggling cooldowns across several wands |
+| **Wand set** | Spark Wand | Juggling cooldowns across several wands |
 | **Chakram set** | Chakram | Ricochet angles and catching your own weapon |
 
 The Revolver set comes with 128 bullets on top of the loaded six. The starting revolver uses ammo like
@@ -262,7 +262,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
-| **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
+| **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
 
@@ -327,8 +327,6 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 | **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
 | **Book of Garbage Collection** | Book, 2 | Void | A black hole drags enemies together, swallows their shots, then bursts |
 | **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
-| **Scroll of Pulse** | Scroll | None | Knockback ring, clears orange projectiles near you |
-| **Scroll of Blink** | Scroll | None | Teleport a short way where you look |
 | **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 
 They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
@@ -336,7 +334,7 @@ They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice
 **Later, one at a time and with the same care:** an echo wand whose hits repeat, turrets, decoys, Overclock.
 
 Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
-never swap items to dodge. Extra mobility can be an item, though, such as a Blink scroll or the
+never swap items to dodge. Extra mobility can be an item, though, such as the
 Glider, because that's traversal or a panic button rather than your dodge.
 
 ### 2.5 Movement: input combos and movement items
@@ -364,8 +362,7 @@ find, buy and choose like any other. No movement key. **Being built** by "Turn m
 - Lent and owned are kept apart: a lent move never counts as a copy, and leaving, dying or quitting takes back only the lent one.
 - Tiers, stacking curves and what the big chest gives instead are worked out in the thread that builds it.
 
-**Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
-teleport in the look direction). They're never required, and no secret counts on them.
+**The Glider** is ordinary loot. It's never required, and no secret counts on it. The Scroll of Blink is gone: with a double jump it crossed gaps nobody should cross.
 
 Leap is **sprint + jump** (user call 2026-11-30, replacing sneak + jump, which misfired for players
 who sneak to a ledge and then jump). Once you have Leap, every sprint jump off cooldown is a Leap;
@@ -418,6 +415,7 @@ that turns your speed with a small push, and keeping speed through landings is a
 
 The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy projectile in the
 room (all colours) and pushes nearby enemies back. It deals no damage.
+It is the only scroll: Pulse was a weaker Interrupt, and Snapshot never found a use.
 - It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
   items under pressure, so there's no dedicated key.
 - All starting items include 1. Claude hands each player 1 more at the start of every layer ("in case you
@@ -557,7 +555,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Chakram | 3 a bounce |
 | Force Push | 14, more when charged |
-| Ember's splash, Full Stop's shockwave, Backprop, Pulse and Interrupt | 3, 8, 8, 8 |
+| Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
 | Black hole | Pulls light things in, then 12 |
@@ -592,19 +590,28 @@ food. The goal is still that regen tops you up between rooms, not mid-fight.
 **Food** drops from chests, some enemies and shops: vanilla food, plus a few of our own named foods
 (e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
 
-**Healing items replace potions.** Vanilla potions never appear in run loot. Brewing isn't possible
-in runs. Instead:
+**One healing item, the Hotfix** (built 2026-12-27, awaiting playtest). james after playtest four: "we dont need so many different types of healing items", better versions of one
+or items that improve it, "you decide". So it is both, and vanilla potions, golden apples and golden carrots never appear in runs.
 
-| Item | Use | Effect |
+| Item | What it does | Where from |
 |---|---|---|
-| **Hotfix** | Instant (0.5 s use) | Heal 5 HP (2.5 hearts) |
-| **Patch** | 1 s use | Heal 8 HP (4 hearts) over 8 s. Stops if you're hit by an orange projectile |
-| **Rollback** | Instant | Restore the HP you lost in the last 3 s |
-| **Hot Reload** | Instant | Heal 3 HP and refill the held gun's magazine |
-| **Golden Apple** (vanilla) | Eat | Rare; vanilla regen + absorption, as in survival |
+| **Hotfix** | Hold either mouse button for 0.6 s, at full walking speed, and a charge heals you. It is never used up and can't be thrown away. Its icon shows the charges, red at 0 | Everyone starts with one |
+| **Patch** | One charge back. With all charges full and hurt, it heals at once instead. If you need neither, it stays on the ground for a friend | Enemies, supply crates, deliveries, chests, the canteen |
+| **Update** | The next version, and all charges | Chests only. Not offered at version 5 |
 
-Healing items stack to 8. They come from chests, shops and the Guardian, and there's a room-clear
-heal tick. Revive and death rules are unchanged.
+| Version | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Hearts a charge | 3 | 4 | 5 | 6 | 7 |
+| Charges | 3 | 3 | 4 | 4 | 5 |
+
+- **Everybody's Hotfix fills up** when a branch's wool is taken and when the finale begins. So a branch starts with a known amount of healing, and level design may count on it.
+- **Why hold, and why at full speed:** healing in a fight should cost a moment without shooting, not standing still. Letting go early costs nothing.
+- **Three passives make it better** (§3): *Backport* heals the friends near you as well, *Hot Reload* turns a heal into an attack, *Rollback* spends it on a hit that would have killed you.
+- **For the director:** `Hotfix.charges(player)` of `Hotfix.capacity(player)`. "No healing left" means 0. A delivery of healing is Patches, and someone with an empty Hotfix counts as in need.
+- **Saved** on the item itself, version and charges, so a run has nothing extra to remember. A run from an older build turns its Hotfixes into one and its Patches into charges.
+- All healing goes through `CombatApi.heal`. Code `items/Hotfix`, numbers in `ItemTuning`.
+
+The food bar is the slow way back between fights, the Hotfix the quick one inside them. Revive and death rules are unchanged.
 
 **Armour slots are used.** Armour is run loot:
 - **Vanilla armour** (leather to diamond) found early. Armour points convert to our `DAMAGE_REDUCTION`
@@ -676,8 +683,8 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
-Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch, Heart Container,
-Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 

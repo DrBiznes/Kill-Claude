@@ -317,6 +317,10 @@ public final class ArtificeBridge {
         return out;
     }
 
+    static void fill(ItemStack gun) {
+        if (gun.getItem() instanceof GunItem item) GunItem.setMagazine(gun, GunItem.getMagazine(gun).with(item.magazineCapacity()));
+    }
+
     public static int magazineCapacity(ItemStack gun) {
         return gun.getItem() instanceof GunItem item ? item.magazineCapacity() : 0;
     }

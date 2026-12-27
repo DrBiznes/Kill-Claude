@@ -39,6 +39,10 @@ public enum Passive {
     /** Opens closed pack slots: {@link PackRules}. */
     SWAP_SPACE("swap_space", Tier.UNCOMMON, false, Stacking.LINEAR, Set.of()),
     ENSEMBLE("ensemble", Tier.LEGENDARY, false, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.WAND)),
+    // What makes the Hotfix better: HotfixPassives
+    BACKPORT("backport", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
+    HOT_RELOAD("hot_reload", Tier.UNCOMMON, false, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.WAND)),
+    ROLLBACK("rollback", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
@@ -93,6 +97,9 @@ public enum Passive {
             case CHECKSUM_RING -> stat(sheet, Stat.DAMAGE_REDUCTION, Op.ADD, n * ItemTuning.CHECKSUM_REDUCTION, n);
             // Applied and removed as the player leaves and touches the ground.
             case AIR_GAP -> sheet.removeModifiers(source);
+            case HOT_RELOAD -> {
+                if (n == 0) setHot(player, false);
+            }
             default -> {}
         }
     }
@@ -101,6 +108,13 @@ public enum Passive {
         StatSheet sheet = Combat.api().stats(player);
         sheet.setModifier(source, Stat.DAMAGE, Op.ADD, strength(count) * ItemTuning.AIR_GAP_DAMAGE);
         sheet.setModifier(source, Stat.DAMAGE_REDUCTION, Op.ADD, ItemTuning.AIR_GAP_REDUCTION_STACKING.of(count) * ItemTuning.AIR_GAP_REDUCTION);
+    }
+
+    /** Hot Reload, for as long as it lasts. */
+    void setHot(ServerPlayer player, boolean on) {
+        double speed = on ? ItemTuning.HOT_RELOAD_SPEED : 0;
+        stat(Combat.api().stats(player), Stat.ATTACK_SPEED, Op.ADD, speed, speed);
+        gun(player, "fire_rate", speed);
     }
 
     private void stat(StatSheet sheet, Stat stat, Op op, double value, double n) {
