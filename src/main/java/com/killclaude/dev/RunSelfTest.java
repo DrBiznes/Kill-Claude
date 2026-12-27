@@ -274,8 +274,8 @@ public final class RunSelfTest {
                 }
             }
             for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
-                // One that asks for a tool or for light: through that one alone, played for real.
-                if (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING))) {
+                // One that asks for a tool or for light: through that one alone, played for real. With a map, a run that has it.
+                if (MAP.isEmpty() && (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING)))) {
                     try {
                         if (NoonRobot.knows(WING)) NoonRobot.branch(WING);
                         else HookRobot.branch(WING);

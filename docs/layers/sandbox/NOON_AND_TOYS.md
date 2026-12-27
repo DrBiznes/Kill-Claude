@@ -56,7 +56,7 @@ You borrow Tool Use from a stand. Every room asks for a crate somewhere and neve
 ## 4. Checked, and not checked
 
 - **High Noon:** a robot with the real client went from door to wool, was burned, stayed whole in the shade, cooked enemies in every light, and melted both blocks of ice. It turns mirrors by clicking; a game test shows that a swing and a bullet hit such a block. It was moved through the parasol room in the shade, so nobody has jumped the gaps.
-- **The Toy Chest:** a robot won every room with the real grab, carry and throw, from door to wool. Two seconds of marbles cost 5 hearts, the whole way under a crate nothing. A thrown crate took 7 of a Token's 12 health. It carries in small steps, and loses its grip now and then.
+- **The Toy Chest:** a robot won every room with the real grab, carry and throw, from door to wool. Two seconds of marbles cost 5 hearts, the whole way under a crate nothing. A thrown crate took 7 of a Token's 12 health. It carries in small steps, and loses its grip now and then. It also won a whole Sandbox run with this branch behind a door (`-Pmap=sandbox -Pwing=toy_chest`).
 - **How hard they are:** unknown. The robot can't die.
 - **Not checked:** no person has played either. Two players at once.
 - **For the detail pass:** whether a mirror's pointer is read from across the hall, and the beams, which look thin against pale walls.
