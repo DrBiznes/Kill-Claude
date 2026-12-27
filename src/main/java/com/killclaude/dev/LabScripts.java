@@ -140,7 +140,8 @@ final class LabScripts {
                 e.setNoAi(true);
                 player.serverLevel().addFreshEntity(e);
                 var kind = com.killclaude.enemy.PatchEntity.Kind.values()[i];
-                com.killclaude.enemy.PatchEntity.place(kind, e, new net.minecraft.world.phys.Vec3(-3.5 + i * 2, floor, -18));
+                var patch = com.killclaude.enemy.PatchEntity.place(kind, e, new net.minecraft.world.phys.Vec3(-3.5 + i * 2, floor, -18));
+                if (kind == com.killclaude.enemy.PatchEntity.Kind.ECHO) patch.showGhost(e);
             }
         });
         view(12, 0.5, floor, -21.5, 0, 12, false);
