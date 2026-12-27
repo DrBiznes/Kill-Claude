@@ -1,6 +1,7 @@
 package com.killclaude.client.menu;
 
 import com.killclaude.KillClaude;
+import com.killclaude.client.hud.KcInventoryScreen;
 import com.killclaude.world.Home;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtAccounter;
@@ -60,6 +62,8 @@ public final class Menus {
             event.setNewScreen(new MainMenuScreen());
         } else if (next.getClass() == PauseScreen.class && ((PauseScreen) next).showsPauseMenu()) {
             event.setNewScreen(new KcPauseScreen());
+        } else if (next.getClass() == InventoryScreen.class) {
+            event.setNewScreen(new KcInventoryScreen(Minecraft.getInstance().player));
         } else if (next.getClass() == JoinMultiplayerScreen.class) {
             // Vanilla goes to the server list after leaving a friend's game. We have none.
             event.setNewScreen(new MainMenuScreen());

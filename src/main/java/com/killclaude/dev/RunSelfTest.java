@@ -17,6 +17,7 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.Locator;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.StartingSet;
@@ -220,6 +221,7 @@ public final class RunSelfTest {
         waitTicks(20);
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
         if (number == 0) shot("hub_start");
+        goals(run, "at the start", Locator.Kind.BRANCH, Locator.Kind.BRANCH, Locator.Kind.BRANCH);
         if (number == 0) sights(run);
 
         combatShrine(run, number == 0);
@@ -231,6 +233,7 @@ public final class RunSelfTest {
         if (number == 0 && !WING.isEmpty()) slots.sort(java.util.Comparator.comparing(s -> !WING.equals(run.dealt().get(s))));
         for (int w = 0; w < 2; w++) {
             wing(run, slots.get((w + number) % 3));
+            goals(run, "with a wool", Locator.Kind.MONUMENT);
             int placed = w;
             until("the wool on the monument", 200, () -> {
                 LiveSite hub = run.hub();
@@ -244,6 +247,7 @@ public final class RunSelfTest {
                 fights(run, run.hub(), f -> f.id().equals("ambush"));
                 act(() -> click(run.hub(), run.hub().site.bigChest));
                 check(run.bigChestOpen(), "the big chest did not open");
+                goals(run, "after one branch", Locator.Kind.BRANCH, Locator.Kind.BRANCH);
                 if (dies) {
                     die(run);
                     after(map, seed, marker, before, Run.Outcome.WIPED, run);
@@ -251,6 +255,8 @@ public final class RunSelfTest {
                 }
             }
         }
+        goals(run, "after two branches", run.hub().site.examBell == null ? Locator.Kind.GUARDIAN : Locator.Kind.BELL, Locator.Kind.BRANCH);
+        if (number == 0) shot("hub_bell");
         // Every camp and chest that is live.
         fights(run, run.hub(), f -> f.poi() != null && run.livePoi(f.poi()));
         chests(run, run.hub());
@@ -280,6 +286,12 @@ public final class RunSelfTest {
         }
         exam(run, number < 2);
         after(map, seed, marker, before, Run.Outcome.WON, run);
+    }
+
+    /** What the locator bar points at now. */
+    private static void goals(Run run, String when, Locator.Kind... wanted) {
+        List<Locator.Kind> got = on(() -> run.goals(me()).stream().map(Locator.Mark::kind).toList());
+        check(got.equals(List.of(wanted)), "the locator points at " + got + " " + when);
     }
 
     /** The bell that starts the last fight: once to ask, once more to start. From its far side, where the ring once went unheard. */

@@ -607,6 +607,8 @@ public final class LiveSite {
         ServerBossEvent bar = bars.get(id);
         if (bar != null) {
             bar.setProgress(done ? 0 : battle.remaining());
+            com.killclaude.run.HudFeed.fight(level.getServer(), new com.killclaude.net.HudPayload.Fight(bar.getId(), battle.title() != null,
+                    battle.wave(), battle.waveCount(), battle.left(), battle.waveSize()));
             Set<ServerPlayer> near = new HashSet<>();
             for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < 80 * 80) near.add(p);
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
