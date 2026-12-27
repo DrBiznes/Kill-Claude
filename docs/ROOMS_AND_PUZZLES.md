@@ -354,7 +354,7 @@ Tool Use.
 
 - **Wildcard rooms:** authored shells with a live AI element. Listed in AI_DIRECTOR §9.
 - **Secret rooms:** §2d. Some unlock challenges or hold a bonus objective.
-- **Signs and books.** Hints, jokes and lore are vanilla signs and written books, CTM style. The text
+- **Floating texts and books.** Hints, jokes and lore hang in the air as text or are in written books. Few signs (ROOM_KIT §4c). The text
   is authored and Claude may rephrase it in character, but it never gives a solution (rule 4).
 
 ## 8. The hijack pass

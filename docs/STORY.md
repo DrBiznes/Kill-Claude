@@ -106,7 +106,7 @@ his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md
 ### 2b. Rules for writers
 
 - **Nobody explains the plot.** Show it with places, shopkeepers and the hub.
-- **Every line we write fits on a sign:** four short lines, about 60 characters in all. (What the AI director says live has its own limit, AI_DIRECTOR §5.)
+- **Every line we write is as short as a sign:** four short lines, about 60 characters in all, also as floating text (ROOM_KIT §4c). (What the AI director says live has its own limit, AI_DIRECTOR §5.)
 - **A player who reads nothing still gets it:** broken world, machine opens, Claude climbs out.
 - Claude never lies, and he knows no more than you do. What the hacker says through him is easy to tell apart: short, smug, no warmth.
 - "Grok" appears nowhere before the mask cracks. Claude calls it "the renovations".
