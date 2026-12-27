@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 
 /**
@@ -23,10 +24,15 @@ import net.minecraft.Util;
 public final class Levels {
     private Levels() {}
 
-    public static final List<String> MAPS = List.of("plateau", "campus");
+    public static final List<String> MAPS = List.of("terraces");
 
-    /** Maps being built: you can walk them from the playground, but no run picks one by itself. */
-    public static final List<String> DRAFTS = List.of("terraces");
+    /** The maps The Terraces replaced. No run picks one by itself; the playground still starts them, to compare. */
+    public static final List<String> OLD_MAPS = List.of("plateau", "campus");
+
+    /** Every main area a run can start on. */
+    public static List<String> mainAreas() {
+        return Stream.concat(MAPS.stream(), OLD_MAPS.stream()).toList();
+    }
 
     private static final Map<String, Supplier<Site>> ALL = new LinkedHashMap<>();
     private static final Map<String, CompletableFuture<Site>> BUILT = new ConcurrentHashMap<>();
@@ -34,7 +40,7 @@ public final class Levels {
     static {
         ALL.put("plateau", Plateau::build);
         ALL.put("campus", Campus::build);
-        // Layer 1's new main area. Terrain only so far, so runs do not use it yet (docs/layers/onboarding/TERRAIN.md).
+        // Layer 1's main area (docs/layers/onboarding/TERRAIN.md).
         ALL.put("terraces", Terraces::build);
         ALL.put("moving_parts", MovingParts::build);
         ALL.put("containment", Containment::build);

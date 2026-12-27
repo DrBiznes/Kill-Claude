@@ -54,7 +54,7 @@ public final class LevelGameTests {
     /** Whatever the seed: three different wings, each with a wool that is really there, and every wing turns up sometimes. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsThreeWings(GameTestHelper helper) {
-        for (String map : Levels.MAPS) {
+        for (String map : Levels.mainAreas()) {
             Site hub = Levels.get(map).join();
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 2000; seed++) {
@@ -88,7 +88,7 @@ public final class LevelGameTests {
                     check(problems, site.volume.isOpen(front.getX(), front.getY(), front.getZ()), id + ": the wool of " + wing + " can't come out, " + front.toShortString() + " is in the way");
                 }
             });
-            if (!Levels.MAPS.contains(id) && !Levels.DRAFTS.contains(id)) continue;
+            if (!Levels.mainAreas().contains(id)) continue;
             check(problems, site.dial != null && site.dial.sockets().size() == 3 && site.dial.marks().size() == 12, id + ": the monument is not whole");
             if (site.dial == null) continue;
             Set<net.minecraft.core.BlockPos> beds = new HashSet<>();
@@ -119,7 +119,7 @@ public final class LevelGameTests {
     /** Whatever the seed: money can be spent right by the combat shrine, and there is one golden chest where a spot is hidden. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedDealsChests(GameTestHelper helper) {
-        for (String map : Levels.MAPS) {
+        for (String map : Levels.mainAreas()) {
             Site hub = Levels.get(map).join();
             helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
             Set<String> used = new HashSet<>();

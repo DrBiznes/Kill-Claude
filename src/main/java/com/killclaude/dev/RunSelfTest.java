@@ -49,7 +49,7 @@ public final class RunSelfTest {
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
     /** Instead of whole runs: through Moving Parts this often, watching its platforms. */
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
-    /** The first run goes through this wing: a sealed one first on the Plateau, a building on the Campus among the two it does. */
+    /** The first run goes through this wing: it is one of the two it does. */
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
     private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
@@ -174,16 +174,12 @@ public final class RunSelfTest {
             }
             if (SHOW) wools();
             for (int i = 0; LAPS == 0 && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
-                boolean building = i == 0 && Wings.buildings().contains(WING);
-                String map = !MAP.isEmpty() ? MAP : building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
+                String map = !MAP.isEmpty() ? MAP : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
-                    if (building) {
-                        List<String> slots = Levels.get(map).join().slots;
-                        while (!new ArrayList<>(Wings.deal(slots, seed).keySet()).subList(0, 2).contains(WING)) seed++;
-                    } else {
-                        while (i == 0 && !WING.isEmpty() && !WING.equals(Wings.deal(List.of("west", "north", "east"), seed).get("west"))) seed++;
-                    }
+                    // The first run does the first two.
+                    List<String> slots = Levels.get(map).join().slots;
+                    while (i == 0 && !WING.isEmpty() && !new ArrayList<>(Wings.deal(slots, seed).values()).subList(0, 2).contains(WING)) seed++;
                     run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);
@@ -347,7 +343,7 @@ public final class RunSelfTest {
     }
 
     private static void wools() {
-        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(4), "killclaude run trial wool plateau"));
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(4), "killclaude run trial wool terraces"));
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         act(() -> server.tickRateManager().setTickRate(20));
         Run run = RunManager.current();

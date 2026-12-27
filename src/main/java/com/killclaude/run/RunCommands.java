@@ -9,7 +9,6 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
-import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -23,7 +22,7 @@ final class RunCommands {
 
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
-        for (String map : Stream.concat(Levels.MAPS.stream(), Levels.DRAFTS.stream()).toList()) {
+        for (String map : Levels.mainAreas()) {
             start.then(Commands.literal(map).executes(ctx -> start(ctx, map, null))
                     .then(Commands.argument("seed", LongArgumentType.longArg()).executes(ctx -> start(ctx, map, LongArgumentType.getLong(ctx, "seed")))));
         }
@@ -31,7 +30,7 @@ final class RunCommands {
         for (Run.Trial trial : Run.Trial.values()) {
             if (trial == Run.Trial.NONE) continue;
             LiteralArgumentBuilder<CommandSourceStack> on = Commands.literal(trial.name().toLowerCase(java.util.Locale.ROOT));
-            for (String map : Stream.concat(Levels.MAPS.stream(), Levels.DRAFTS.stream()).toList()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
+            for (String map : Levels.mainAreas()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
             trials.then(on);
         }
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
@@ -43,7 +42,7 @@ final class RunCommands {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (String wing : List.of("line_of_sight", "containment", "moving_parts")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "plateau", null, wing)));
+        for (String wing : List.of("line_of_sight", "containment", "moving_parts")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)
