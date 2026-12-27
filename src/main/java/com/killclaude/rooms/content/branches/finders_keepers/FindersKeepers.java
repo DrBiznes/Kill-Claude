@@ -48,7 +48,11 @@ public final class FindersKeepers {
             base = Mix.of(Blocks.POLISHED_ANDESITE);
             body = Mix.of(Blocks.SMOOTH_STONE);
             course = frieze = Mix.of(Blocks.STONE_BRICKS);
-            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 0 || Math.floorMod(z, 6) == 0 ? Blocks.SMOOTH_STONE : Blocks.OAK_PLANKS).defaultBlockState();
+            floor = (x, y, z, seed, depth) -> {
+                int mx = Math.floorMod(x, 6), mz = Math.floorMod(z, 6);
+                if ((mx == 0 && mz == 0) || (mx == 3 && mz == 3)) return com.killclaude.rooms.building.BuildingBlocks.INSET_LIGHT.get().defaultBlockState();
+                return (mx == 0 || mz == 0 ? Blocks.SMOOTH_STONE : Blocks.OAK_PLANKS).defaultBlockState();
+            };
             border = Mix.of(Blocks.POLISHED_ANDESITE);
             dark = Mix.of(Blocks.DARK_OAK_PLANKS);
             ceiling = Mix.of(Blocks.SMOOTH_STONE);
@@ -114,7 +118,7 @@ public final class FindersKeepers {
                 .camera("counter", -10, 8, 20, 2, 2, 33)
                 .camera("counter_low", -6, 3, 21, 5, 2, 32)
                 .camera("shelves", -13, 10, 56, 2, 2, 73)
-                .camera("shelves_holes", 0, 6, 84, 0, 2, 71)
+                .camera("shelves_holes", 5, 5, 76, 15, 2, 70)
                 .camera("shelves_low", 0, 3, 56, 0, 2, 74)
                 .camera("wool", 6, 5, 95, -2, 2, 104);
         return site;
@@ -132,6 +136,8 @@ public final class FindersKeepers {
 
     private static void counter(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-12, 1, 18, 12, 11, 44, 2), null, 1, Space.Bays.STRAIGHT);
+        // Seal rounded ceiling corners so no diagonal sunlight pinholes leak onto the floor.
+        s.box(-14, 13, 16, 14, 13, 46, Blocks.STONE_BRICKS);
 
         // Central treasure plinth at (0, 1, 31).
         plinth(s, 0, 1, 31);
@@ -161,6 +167,8 @@ public final class FindersKeepers {
 
     private static void shelves(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-16, 1, 54, 16, 12, 88, 2), null, 1, Space.Bays.STRAIGHT);
+        // Seal rounded ceiling corners so no diagonal sunlight pinholes leak onto the floor.
+        s.box(-18, 14, 52, 18, 14, 90, Blocks.STONE_BRICKS);
 
         // Central treasure plinth at (0, 1, 71).
         plinth(s, 0, 1, 71);

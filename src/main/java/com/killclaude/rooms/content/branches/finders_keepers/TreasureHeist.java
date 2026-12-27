@@ -541,13 +541,21 @@ public final class TreasureHeist {
             }
         }
 
+        private final Map<UUID, Vec3> thiefWaypoints = new HashMap<>();
+
         private void steerToward(Entity entity, Vec3 targetWorld, double speed) {
-            Vec3 goal = targetWorld;
-            if (entity instanceof TokenEntity mob && t % 5 == 0) {
-                Path path = mob.getNavigation().createPath(BlockPos.containing(targetWorld), 0);
-                if (path != null && !path.isDone() && path.getNodeCount() > 1) {
-                    goal = path.getEntityPosAtNode(mob, Math.min(1, path.getNodeCount() - 1));
+            UUID id = entity.getUUID();
+            Vec3 goal = thiefWaypoints.get(id);
+            boolean needRefresh = goal == null || t % 5 == 0 || entity.position().distanceToSqr(goal) < 0.36;
+            if (needRefresh) {
+                goal = targetWorld;
+                if (entity instanceof TokenEntity mob) {
+                    Path path = mob.getNavigation().createPath(BlockPos.containing(targetWorld), 0);
+                    if (path != null && !path.isDone() && path.getNodeCount() > 1) {
+                        goal = path.getEntityPosAtNode(mob, Math.min(1, path.getNodeCount() - 1));
+                    }
                 }
+                thiefWaypoints.put(id, goal);
             }
             double dx = goal.x - entity.getX();
             double dz = goal.z - entity.getZ();
