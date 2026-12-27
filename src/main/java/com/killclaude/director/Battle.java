@@ -132,7 +132,7 @@ public final class Battle implements Encounter {
 
     /** On layer 1, with everyone it has. */
     public static Battle of(ServerLevel level, Site site, Site.Fight fight, int party, double difficulty, long seed) {
-        return of(level, site, fight, party, difficulty, Cast.everyone(1), seed);
+        return of(level, site, fight, party, difficulty, Cast.everyone(Cast.Home.of(1)), seed);
     }
 
     private boolean has(Mode mode) {
@@ -196,8 +196,8 @@ public final class Battle implements Encounter {
     private List<Enemy<?>> allowed() {
         List<Enemy<?>> from = asks.only().isEmpty() ? cast.members() : EnemyEntities.forSale().stream().filter(e -> asks.only().contains(e.id().getPath())).toList();
         List<Enemy<?>> out = narrow(from);
-        // The cast has nobody for this room: anyone the layer knows.
-        if (out.isEmpty()) out = narrow(EnemyEntities.forSale().stream().filter(e -> e.isOn(cast.layer())).toList());
+        // The cast has nobody for this room: anyone at home there.
+        if (out.isEmpty()) out = narrow(EnemyEntities.forSale().stream().filter(cast.home()::has).toList());
         return out.isEmpty() ? List.of(EnemyEntities.SPINNER) : out;
     }
 
@@ -293,8 +293,8 @@ public final class Battle implements Encounter {
     /** From layer 2: a few of the wave get a modifier, paid for with fodder that stays away. Strong ones first, since a Token
      *  is dead before anyone sees what it can do. */
     private List<Order> dress(List<Order> orders) {
-        List<Modifier> modifiers = Modifiers.on(cast.layer());
-        for (int i = 1; i < cast.layer() && !modifiers.isEmpty(); i++) {
+        List<Modifier> modifiers = Modifiers.on(cast.home().layer());
+        for (int i = 1; i < cast.home().layer() && !modifiers.isEmpty(); i++) {
             List<Order> can = orders.stream().filter(o -> o.modifier() == null && !o.enemy().has(Tag.NO_MODIFIER) && cast.hasMet(o.enemy())).toList();
             List<Order> strong = can.stream().filter(o -> !o.enemy().has(Tag.FODDER)).toList();
             if (!strong.isEmpty()) can = strong;

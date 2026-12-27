@@ -13,6 +13,8 @@ public final class EnemyModule {
         LinterEntity.init();
         CaptchaEntity.init();
         BucketEntity.init();
+        DriftEntity.init();
+        ColdStartEntity.init();
         DaemonEntity.init();
     }
 }

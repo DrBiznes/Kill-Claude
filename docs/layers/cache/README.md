@@ -300,7 +300,7 @@ james: few, and shared between layers (ENEMIES). Eight from the list, one of its
 |---|---|---|---|---|---|
 | **Evictor** | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Picks up the nearest loose thing, a barrel, a dropped Token, the treasure in Finders Keepers, and carries it over its head. If you come close, it throws it, 3, after 0.7 s. With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a little more money than it took |
 
-It belongs to "Add new enemies for the next layers". Until it is there, a Token that walks to the plinth and back stands in.
+Built, on a borrowed model (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. For Finders Keepers call `steal(holes, gone)` on it: then it is the thief.
 
 ## 9. Models Claude makes
 

@@ -46,8 +46,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * late, steps out of it, and otherwise goes for the nearest. What it reports compares enemies with each other: it says nothing
  * about how hard a fight is for a person.
  *
- * <p>Each run of the tests plays one short fight for each layer, to see that they end. {@code KC_MIX_FIGHTS=20} plays that many
- * long ones with each weapon and writes a table to the log: look for {@code [mix]}. {@code KC_MIX_ONLY=2-BLADE} plays only those:
+ * <p>Each run of the tests plays one short fight for each world, to see that they end. {@code KC_MIX_FIGHTS=20} plays that many
+ * long ones with each weapon and writes a table to the log: look for {@code [mix]}. {@code KC_MIX_ONLY=cache-BLADE} plays only those:
  * two copies of the project side by side are done in half the time.
  */
 @GameTestHolder(KillClaude.MODID)
@@ -56,7 +56,7 @@ public final class MixGameTests {
     private MixGameTests() {}
 
     private static final BlockPos FLOOR = new BlockPos(20, 86, -10);
-    private static final int LAYERS = 2, HALF = 15;
+    private static final int HALF = 15;
     /** About what a run has reached halfway through each layer (director/Economy). */
     private static final double[] DIFFICULTY = {Economy.difficulty(1, 1, 1, 5 * 1200), Economy.difficulty(1, 2, 3, 12 * 1200)};
     private static final int FIGHTS_PER_RUN = 5;
@@ -106,13 +106,14 @@ public final class MixGameTests {
         List<Trial> trials = new ArrayList<>();
         Map<String, Object> casts = new HashMap<>();
         String only = System.getenv("KC_MIX_ONLY");
-        for (int layer = 1; layer <= LAYERS; layer++) {
+        for (Cast.Home home : Cast.HOMES) {
+            // Unasked it is a check that fights end, one for each world.
             for (Weapon weapon : Weapon.values()) {
-                if (asked == null ? weapon.ordinal() != layer % 2 : only != null && !only.equals(layer + "-" + weapon)) continue;
+                if (asked == null ? weapon.ordinal() != Cast.HOMES.indexOf(home) % 2 : only != null && !only.equals(home.world() + "-" + weapon)) continue;
                 for (int i = 0; i < fights; i++) {
-                    Trial trial = new Trial(layer, weapon, 100 + i, asked == null ? 1 : 2);
+                    Trial trial = new Trial(home, weapon, 100 + i, asked == null ? 1 : 2);
                     // So many fights make one run: only its first ones have to introduce everybody.
-                    trial.cast = Cast.of(casts.computeIfAbsent(layer + "-" + weapon + "-" + i / FIGHTS_PER_RUN, k -> new Object()), layer, 100 + i);
+                    trial.cast = Cast.of(casts.computeIfAbsent(home.world() + "-" + weapon + "-" + i / FIGHTS_PER_RUN, k -> new Object()), home, 100 + i);
                     trials.add(trial);
                 }
             }
@@ -169,7 +170,7 @@ public final class MixGameTests {
     }
 
     private static final class Trial {
-        final int layer;
+        final Cast.Home home;
         final Weapon weapon;
         final long seed;
         final int waves;
@@ -183,8 +184,8 @@ public final class MixGameTests {
         int ticks, side = 1, readyAt;
         double fall;
 
-        Trial(int layer, Weapon weapon, long seed, int waves) {
-            this.layer = layer;
+        Trial(Cast.Home home, Weapon weapon, long seed, int waves) {
+            this.home = home;
             this.weapon = weapon;
             this.seed = seed;
             this.waves = waves;
@@ -193,6 +194,12 @@ public final class MixGameTests {
 
         void begin(ServerLevel world, ServerPlayer player) {
             TAKEN.clear();
+            var ground = switch (home.world()) {
+                case "sandbox", "cache" -> Blocks.SANDSTONE;
+                case "cold_storage" -> Blocks.PACKED_ICE;
+                default -> Blocks.STONE;
+            };
+            for (BlockPos at : BlockPos.betweenClosed(FLOOR.offset(1 - HALF, 0, 1 - HALF), FLOOR.offset(HALF - 1, 0, HALF - 1))) world.setBlock(at, ground.defaultBlockState(), 2);
             player.removeAllEffects();
             player.teleportTo(world, FLOOR.getX() + 0.5, FLOOR.getY() + 1, FLOOR.getZ() + 0.5, 0, 0);
             player.hasChangedDimension();
@@ -203,7 +210,7 @@ public final class MixGameTests {
                 spawns.add(new Site.Spawn(at, i == 4 || i == 12 ? Site.Mode.TURRET : i % 2 == 0 ? Site.Mode.GROUND : Site.Mode.AIR));
             }
             Site.Fight fight = new Site.Fight("mix", new AABB(0, 0, 0, 1, 1, 1), List.of(), List.of(), spawns, 8 * waves, waves, false, null, null);
-            battle = Battle.of(world, new Site("mix", FLOOR.above(), 1), fight, 1, DIFFICULTY[layer - 1], cast, seed);
+            battle = Battle.of(world, new Site("mix", FLOOR.above(), 1), fight, 1, DIFFICULTY[home.layer() - 1], cast, seed);
         }
 
         /** @return whether it is over */
@@ -266,7 +273,7 @@ public final class MixGameTests {
             for (KcEnemyEntity enemy : enemies) {
                 boolean warns = enemy.getEnemyState() == EnemyState.TELEGRAPH && enemy.tickCount % 64 != 0, hits = enemy.getEnemyState() == EnemyState.ATTACK;
                 if (!warns && !hits || warns && !seen(enemy)) continue;
-                Vec3 from = me.subtract(enemy.position()).multiply(1, 0, 1);
+                Vec3 from = me.subtract(enemy.telegraphOrigin(1)).multiply(1, 0, 1);
                 double far = from.length();
                 Vec3 away = far < 0.01 ? new Vec3(1, 0, 0) : from.scale(1 / far);
                 switch (enemy.telegraphShape()) {
@@ -331,7 +338,7 @@ public final class MixGameTests {
         }
 
         String line() {
-            return String.format(Locale.ROOT, "layer %d %s seed %d: %.0f s, took %.1f %s, waves %s", layer, weapon, seed, ticks / 20.0,
+            return String.format(Locale.ROOT, "%s %s seed %d: %.0f s, took %.1f %s, waves %s", home.world(), weapon, seed, ticks / 20.0,
                     taken.values().stream().mapToDouble(Double::doubleValue).sum(), rounded(taken), battle.plan());
         }
     }
@@ -343,10 +350,9 @@ public final class MixGameTests {
     }
 
     private static void report(List<Trial> trials) {
-        for (int l = 1; l <= LAYERS; l++) {
+        for (Cast.Home home : Cast.HOMES) {
             for (Weapon weapon : Weapon.values()) {
-                int layer = l;
-                List<Trial> these = trials.stream().filter(t -> t.layer == layer && t.weapon == weapon).toList();
+                List<Trial> these = trials.stream().filter(t -> t.home.equals(home) && t.weapon == weapon).toList();
                 if (these.isEmpty()) continue;
                 Map<String, Double> taken = new TreeMap<>();
                 Map<String, Tally> kinds = new TreeMap<>();
@@ -358,7 +364,7 @@ public final class MixGameTests {
                         sum.ticks += v.ticks;
                     });
                 }
-                KillClaude.LOGGER.info("[mix] ==== layer {} {}: {} fights, {} s and {} damage each", layer, weapon, these.size(), Math.round(these.stream().mapToInt(t -> t.ticks).average().orElse(0) / 20),
+                KillClaude.LOGGER.info("[mix] ==== {} {}: {} fights, {} s and {} damage each", home.world(), weapon, these.size(), Math.round(these.stream().mapToInt(t -> t.ticks).average().orElse(0) / 20),
                         Math.round(taken.values().stream().mapToDouble(Double::doubleValue).sum() / these.size()));
                 KillClaude.LOGGER.info("[mix] damage over all fights: {}", rounded(taken));
                 kinds.forEach((k, v) -> KillClaude.LOGGER.info("[mix]   {} came, lived {} s: {}", v.count, String.format(Locale.ROOT, "%.1f", v.ticks / 20.0 / v.count), k));

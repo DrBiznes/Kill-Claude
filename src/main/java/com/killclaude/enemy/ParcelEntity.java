@@ -55,6 +55,7 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
     private static final int SAND_TICKS = 40;
 
     private @Nullable LivingEntity owner;
+    private ResourceLocation attack = ATTACK;
 
     public ParcelEntity(EntityType<? extends ParcelEntity> type, Level level) {
         super(type, level);
@@ -63,17 +64,18 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
     }
 
     static ParcelEntity lob(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 to) {
-        return lob(level, owner, from, to, false);
+        return lob(level, owner, from, to, ATTACK);
     }
 
     static ParcelEntity sand(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 to) {
-        return lob(level, owner, from, to, true);
+        return lob(level, owner, from, to, BucketEntity.ATTACK);
     }
 
-    private static ParcelEntity lob(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 to, boolean sand) {
+    static ParcelEntity lob(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 to, ResourceLocation attack) {
         ParcelEntity parcel = new ParcelEntity(EnemyEntities.PARCEL.get(), level);
         parcel.owner = owner;
-        parcel.entityData.set(DATA_SAND, sand);
+        parcel.attack = attack;
+        parcel.entityData.set(DATA_SAND, attack.equals(BucketEntity.ATTACK));
         parcel.entityData.set(DATA_FROM, from.toVector3f());
         parcel.entityData.set(DATA_TO, to.toVector3f());
         parcel.entityData.set(DATA_RISE, (float) parcel.rise(from, to));
@@ -142,7 +144,7 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
             Vec3 off = player.position().subtract(at);
             if (off.horizontalDistance() > RADIUS + 0.15 || off.y > TALL || off.y < -2) continue;
             Vec3 away = new Vec3(off.x, 0, off.z);
-            Combat.api().damage(DamageEvent.of(this.owner, player, isSand() ? BucketEntity.ATTACK : ATTACK, DamageEvent.Kind.AREA, isSand() ? SAND_DAMAGE : DAMAGE).direct(this)
+            Combat.api().damage(DamageEvent.of(this.owner, player, this.attack, DamageEvent.Kind.AREA, isSand() ? SAND_DAMAGE : DAMAGE).direct(this)
                     .knockback((away.lengthSqr() < 0.01 ? Vec3.ZERO : away.normalize().scale(0.35)).add(0, 0.25, 0)));
             if (isSand()) Statuses.slow(player, SAND_SLOW, SAND_TICKS);
         }

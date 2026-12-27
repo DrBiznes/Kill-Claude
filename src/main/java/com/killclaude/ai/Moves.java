@@ -73,7 +73,7 @@ final class Moves {
 
     /** Three from this run's cast that they have met. A name comes with each. */
     private static void rivals(List<Legal> out, Watcher watcher) {
-        Cast cast = Cast.of(watcher.run, watcher.run.layer(), watcher.run.seed());
+        Cast cast = Cast.of(watcher.run, new Cast.Home(watcher.run.layer(), watcher.run.world().id()), watcher.run.seed());
         List<Enemy<?>> kinds = new ArrayList<>(cast.members().stream().filter(e -> !e.has(Tag.NO_MODIFIER) && cast.hasMet(e)).toList());
         Collections.shuffle(kinds, new Random(watcher.run.seed()));
         for (Enemy<?> kind : kinds.subList(0, Math.min(3, kinds.size()))) {
