@@ -125,6 +125,12 @@ Built (H2b), a robot has photographed them, no person has walked them. The stora
 
 **Trying it:** playground, board HUB BUILDINGS.
 
+**Paused here** (james, 2026-12-27, to save usage). The five shells are finished and can be merged as they are. To pick it up:
+
+1. Run `runHubSelfTest` once from the first start to a first win. After these buildings only the version before the win was photographed.
+2. The people: the labels `tinkerer`, `curator` and `lighthouse_keeper` are set, nobody stands there yet (H3).
+3. The contents, at the constants above, each drawn on the player's own screen as `world/hub/client/MonumentWool` does: figures (bestiary), trophies (achievements), the log (`stats`), the Keepers.
+
 ## 4b. Brief for the models of §4a
 
 For the Blockbench thread (ENEMIES §8). All are **block entities**, because each player sees their own progress. Sizes are the most they may take, in pixels (16 to a block), wide × high × deep. Loops unless it says once.
