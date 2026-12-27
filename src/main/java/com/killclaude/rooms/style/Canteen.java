@@ -57,6 +57,8 @@ public final class Canteen {
             int px = x + side.getStepX() * u - faces.getStepX(), pz = z + side.getStepZ() * u - faces.getStepZ();
             s.set(px, feet + 3, pz, Cottage.HANGING);
         }
+        // One step aside, so that the dish in the middle does not hide his face.
+        site.clerk(Site.Trade.FOOD, x + side.getStepX() - faces.getStepX(), feet, z + side.getStepZ() - faces.getStepZ(), faces, 1);
         s.wallSign(x + faces.getStepX(), feet, z + faces.getStepZ(), faces, "killclaude.sign.canteen", 4);
     }
 

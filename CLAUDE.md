@@ -11,7 +11,7 @@ base package `com.killclaude`.
 
 | Task | Read |
 |---|---|
-| **Designing anything**: our direction, what we take from Zelda, Risk of Rain 2 and the others | `docs/GAME_DESIGN.md` §1 and §1a |
+| **Designing anything**: our direction, what we take from Zelda, Risk of Rain 2 and the others | `docs/GAME_DESIGN.md` §1 to §1b (physics) |
 | Any part of a level | `docs/STORY.md` (the look), `docs/layers/<layer>/README.md` (the brief), `docs/ROOM_KIT.md` (how) |
 | **Changing anything james has played** | `docs/PLAYTESTS.md` |
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
@@ -37,6 +37,7 @@ The **hub** is the place between runs.
 ./gradlew build          # compile + jar -> build/libs/killclaude-<version>.jar
 ./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
+./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
@@ -83,7 +84,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
-| `ai` | The live director: what he sees, decides and plays, the stand-in, the connection to Claude (`docs/dev/DIRECTOR_HARNESS.md`). Being built |
+| `ai` | The live director: what he sees, decides and plays, the stand-in (`docs/dev/DIRECTOR_HARNESS.md`). `ai/model` is the connection to Claude and others, the host's key and the money |
 | `meta` | Unlocks, challenges, per-player save data |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |

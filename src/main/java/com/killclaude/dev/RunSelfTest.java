@@ -2240,13 +2240,17 @@ public final class RunSelfTest {
         }
         Watcher saw = director.watcher;
         int wools = want == Run.Outcome.WON ? 2 : 1;
-        check(saw.count(Kind.ARRIVED) == 1 && saw.count(Kind.WOOL) == wools && saw.count(Kind.PLACED) == wools, "the director saw " + saw.count(Kind.ARRIVED) + " arrive, "
+        check(saw.count(Kind.ARRIVED) == (GUEST ? 2 : 1) && saw.count(Kind.WOOL) == wools && saw.count(Kind.PLACED) == wools, "the director saw " + saw.count(Kind.ARRIVED) + " arrive, "
                 + saw.count(Kind.WOOL) + " wools taken and " + saw.count(Kind.PLACED) + " placed");
         check(saw.count(want == Run.Outcome.WON ? Kind.WON : Kind.WIPED) == 1, "the director missed how it ended");
         check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
                 + saw.count(Kind.FIGHT_WON) + " wins");
         if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && saw.count(Kind.CHEST) > 0, "the director missed the finale or the chests");
         check(director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
+        if (Directors.mode() == Directors.Mode.PRETEND) {
+            check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
+            check(director.money() != null && director.money().run() > 0, "nobody counted the play money");
+        }
         log("director: {}, {} cards played. The last page:", Directors.mode().label(), director.played());
         director.lastPage().forEach(line -> log("  | {}", line));
     }

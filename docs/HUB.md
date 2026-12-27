@@ -55,4 +55,4 @@ Still to come: the logbook, challenge board, temperature dial, memorial wall and
 - **Playground:** GO TO, New things, the board THE HUB: Before, The first win, After. The green button beside the arrival leads back.
 - **Robot:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win and photographs everything (`client/dev/HubSelfTest`). About four minutes.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
-- **Skins:** `python3 art/scripts/claude_skins.py` paints them all.
+- **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.

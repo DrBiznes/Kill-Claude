@@ -157,6 +157,11 @@ public final class Run {
         return seed;
     }
 
+    /** Which layer this is, from 1. A run has only one so far. */
+    public int layer() {
+        return 1;
+    }
+
     public String map() {
         return map;
     }
@@ -241,7 +246,7 @@ public final class Run {
     }
 
     /** Playtest shortcuts, from the playground's Loot run console. */
-    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT }
+    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP }
 
     void trial(Trial trial) {
         if (trial == Trial.LOOT) {
@@ -262,6 +267,16 @@ public final class Run {
             toBell();
         } else if (trial == Trial.WOOL) {
             skipToWool();
+        } else if (trial == Trial.SHOP) {
+            party().forEach(p -> Tokens.add(p, 40));
+            hub.site.clerks.stream().filter(c -> c.trade() == Site.Trade.SHOP).findFirst().ifPresent(clerk -> {
+                // Far enough off to be waved in.
+                Vec3 at = hub.site.world(Vec3.atBottomCenterOf(clerk.pos().relative(clerk.faces(), 13)));
+                for (ServerPlayer player : party()) {
+                    hub.forgetGround(player, at);
+                    teleport(player, at, clerk.faces().getOpposite().toYRot());
+                }
+            });
         } else if (trial == Trial.LIFT && !hub.site.lifts.isEmpty()) {
             // Behind the lower wheel, looking up the line.
             Lift lift = hub.site.lifts.get(0);

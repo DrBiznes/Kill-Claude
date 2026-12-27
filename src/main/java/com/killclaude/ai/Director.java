@@ -2,6 +2,8 @@ package com.killclaude.ai;
 
 import com.google.gson.JsonObject;
 import com.killclaude.KillClaude;
+import com.killclaude.ai.model.Model;
+import com.killclaude.ai.model.Money;
 import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
@@ -55,6 +57,9 @@ public final class Director {
     private int plannedAt, lastLine = -LINE_GAP, talks, failures, played, asked, hiccup;
     private long restUntil;
     private boolean resting;
+    /** No key, or no money: he doesn't come back in this run. */
+    private boolean gone;
+    private int answers, missed;
     private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
     private final Map<String, Integer> spoke = new HashMap<>();
     private List<String> lastPage = List.of();
@@ -79,6 +84,37 @@ public final class Director {
             start.addProperty("brain", brain.name());
             log.write(start);
         }
+        if (brain instanceof ModelBrain model) model.money.newRun();
+    }
+
+    /** Everybody hears once where their words go. */
+    private void notice() {
+        if (!(brain instanceof ModelBrain model)) return;
+        Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
+        run.party().forEach(p -> p.sendSystemMessage(text));
+    }
+
+    /** Only whoever opened the world hears about keys and money. */
+    private void tellHost(Component text) {
+        // Not the party: nobody is left in it when the run is over.
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (server.isSingleplayerOwner(p.getGameProfile())) p.sendSystemMessage(text.copy().withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** How many answers came, and how many the stand-in had to give. */
+    public int answers() {
+        return answers;
+    }
+
+    public int missed() {
+        return missed;
+    }
+
+    public @Nullable Money money() {
+        return brain instanceof ModelBrain model ? model.money : null;
     }
 
     /** What he would read now. */
@@ -104,6 +140,7 @@ public final class Director {
         Legal gone = purse.tick(now);
         if (gone != null) write("off the table", gone.card().id() + " " + gone.option() + " " + gone.who());
         boolean ask = plannedAt == 0 && !run.party().isEmpty();
+        if (ask) notice();
         for (Happening happening : news) {
             write("happened", happening.text());
             switch (happening.kind()) {
@@ -151,12 +188,16 @@ public final class Director {
         talking = null;
         plan = Decision.NOTHING;
         write("end", String.valueOf(run.outcome()));
+        Money money = money();
+        if (money == null) return;
+        write("cost", Money.text(money.run()) + ", " + missed + " of " + answers + " answers from the stand-in");
+        tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
     }
 
     // ---- Asking ----------------------------------------------------------------------------------
 
     private Pending ask(Ask ask) {
-        if (resting && System.nanoTime() - restUntil >= 0) {
+        if (resting && !gone && System.nanoTime() - restUntil >= 0) {
             resting = false;
             failures = 0;
         }
@@ -186,19 +227,22 @@ public final class Director {
     private @Nullable Pending poll(Pending p, long limit) {
         if (!p.answer.isDone()) {
             if (System.nanoTime() - p.started < limit) return p;
-            return failed(p, "too slow");
+            return failed(p, "too slow", Model.Problem.SLOW);
         }
         Decision raw;
         try {
             raw = p.answer.join();
         } catch (RuntimeException e) {
-            return failed(p, String.valueOf(e.getCause() == null ? e : e.getCause()));
+            return failed(p, String.valueOf(e.getCause() == null ? e : e.getCause()), ModelBrain.problem(e));
         }
         Referee.Checked checked = Referee.check(raw, p.situation, p.ask);
         Decision d = checked.decision();
         boolean empty = d.plays().isEmpty() && d.lines().isEmpty() && d.reply() == null;
-        if (empty && !checked.dropped().isEmpty()) return failed(p, "nothing usable: " + checked.dropped().getFirst());
-        if (!p.fallback) failures = 0;
+        if (empty && !checked.dropped().isEmpty()) return failed(p, "nothing usable: " + checked.dropped().getFirst(), Model.Problem.NONSENSE);
+        if (!p.fallback) {
+            failures = 0;
+            answers++;
+        }
         remember(p, checked);
         if (p.ask.isPlan()) {
             plan = d;
@@ -210,13 +254,19 @@ public final class Director {
     }
 
     /** This moment goes to the stand-in, which answers at once. */
-    private @Nullable Pending failed(Pending p, String why) {
+    private @Nullable Pending failed(Pending p, String why, Model.Problem problem) {
         write("failed", why);
         if (p.fallback) return null;
-        if (++failures >= FAILURES && !resting) {
+        answers++;
+        missed++;
+        failures++;
+        if (!resting && (failures >= FAILURES || problem.lasting())) {
             resting = true;
+            gone = problem.lasting();
             restUntil = System.nanoTime() + REST_NANOS;
-            KillClaude.LOGGER.warn("[director] {} failed {} times in a row and rests: {}", brain.name(), failures, why);
+            KillClaude.LOGGER.warn("[director] {} rests after {} failures: {}", brain.name(), failures, why);
+            if (brain instanceof ModelBrain) tellHost(Component.translatable("killclaude.director.rests", Component.translatable(problem.key())));
+            if (problem == Model.Problem.CAP) written(act.voice(asked), "tired");
         }
         return ask(p.ask, standIn);
     }
@@ -277,8 +327,9 @@ public final class Director {
         if (line != null) say(line);
     }
 
-    private void say(String text) {
+    private void say(String line) {
         lastLine = run.ticks();
+        String text = situation().named(line);
         run.say(Component.literal(text));
         write("said", text);
     }

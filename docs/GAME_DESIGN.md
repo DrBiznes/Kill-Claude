@@ -37,6 +37,7 @@ of this game. A better idea inside this direction is welcome. A new direction is
 | From | What we take | Not this | Match this |
 |---|---|---|---|
 | **Zelda** ("three times and you win sort of thing with a custom boss like in zelda games", "zelda floor layout") | A branch teaches one idea: introduce, practise, twist, exam. Its boss is the exam, in three rounds. A tool belongs to its branch ([ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §4a, [BOSSES.md](BOSSES.md) §1) | Tools you carry on, doors that need one from elsewhere | Line of Sight and the Stargazer; the Drop Tower and the High Striker, which james called "very fun" |
+| **Breath of the Wild, Tears of the Kingdom** ("big use of sable and physics stuff") | Things that obey one set of rules, several answers to one puzzle, the place as a weapon: §1b | Tools outside their branch, free flying | Load Test and the Dockhand |
 | **Enter the Gungeon** ("so you can fall like gungeon") | Every gun is a finished thing with a trick of its own. Bullets you can read. Floors you fall through to another fight (ROOMS_AND_PUZZLES §2c) | The dodge roll, for now. Building your own gun | The six guns |
 | **Risk of Rain 2** ("really good varied enemy types with simple attacks that are fun in large groups to take out") | Items that stack with falloff and show on your body ([TIERS.md](TIERS.md) §5). Paid chests, mostly low, now and then high. The Challenge of the Mountain. Enemies with one simple attack each, good in a crowd ([ENEMIES.md](ENEMIES.md) §1) | A clock that punishes taking your time. Chests with one item: ours give a few | Stacking, the Token in a crowd, the chests on The Terraces |
 | **Mario Odyssey,** and Mario's stories ("how mario travels the world to different crazy areas", "a mario level story is good") | Every world is somewhere else entirely, seen from far off. The story is small and only says why ([STORY.md](STORY.md) §4) | Long dialogue, lore you must read | The Terraces, for how much of a place it is. Not for its look: that belongs to layer 1 |
@@ -58,6 +59,40 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 6. **A few finished things over many half ones:** six guns, not thirty.
 7. **You can always tell what to do next.** james got stuck twice: how to take the wool, and how to start the last fight.
 8. **Funny and kind.** Claude is proud of his worlds. The jokes are short and on him.
+
+## 1b. Physics is a way to play
+
+**Decided** (james, 2026-12-27): "big use of sable and physics stuff like in botw and totk". Which ideas we take from *Breath of the Wild* and *Tears of the Kingdom*, and everything else below, is **Claude's reading and Claude's call.**
+
+| From those two | What we make of it |
+|---|---|
+| **Things obey one set of rules, everywhere** | A crate is a crate: it slides, falls, floats, rides a lift, holds down a plate and hurts what it lands on. **Whatever hits it moves it:** feet, a shot, a blast, a slam, a boss |
+| **You find your own answer** | A physics puzzle checks the result, not the way. If the plate is down, the door opens, whether by a crate, a friend or a lured enemy. An answer nobody planned is a success, as long as it can't lose the wool or lock anybody in |
+| **The place is a weapon** | Enemies die by a rolling barrel, a pushed crate, a tipped floor, a pit. The clever way is at least as quick as shooting |
+| **You can see what it will do** | Weight, hinge, rope and wheel are visible and exaggerated. The hazard stripe marks what moves |
+| **Grabbing, and building with what lies there** | A **tool, so in its branch only.** Tool Use, which grabs and throws, is built (COMBAT §2.7a). Sticking two things together as in *Tears of the Kingdom* is an idea for another branch (**Proposed**): nobody has tried joining two bodies in Sable |
+
+**Rules**
+
+1. **Outside a tool's branch it works with bare hands,** what you carry as a weapon, and the moves everybody has.
+2. **Something to push, tip or ride in every main area,** and one physics moment in most branches. Not in all: a room that is about something else stays about that.
+3. **Every room with loose things has a reset,** and nothing you need can be lost for good. One player can do it, two do it faster.
+4. **Within the budget:** about 12 loose bodies in one place, 64 blocks each. A few things worth moving, not a floor of rubble. No free flying (research/SABLE §4).
+5. **Fair:** what can hurt gives a warning, its damage is capped, and players are never ragdolled (ROOMS §6a).
+
+**Match these:** Load Test and its Dockhand, who throws crates (james played the branch twice and liked it both times). Moving Parts and its lifts. The chairlift, for a machine you can read, though it is not a Sable body.
+
+**Not there yet:** guns, spells, explosions and enemies' shots don't move loose bodies. Only feet, the Hookshot, Tool Use and the scripted throws of a boss do. That comes first in the big round (dev/BRIEFS, 14), because the rest rests on it.
+
+**What it means for each kind of work**
+
+| You make | Then |
+|---|---|
+| A layer | Two or three places in the open with something to push, tip or ride, one of them on the way to a secret. Its feature (ROOM_KIT §4f) may be one |
+| A branch | Pick from ROOMS §5a and §6a, or add to them. In each world at least one branch has physics as **its** one idea |
+| A boss | Ask first: can the room open it? A thrown, dropped or tipped thing beats a glowing spot. The Dockhand is the example |
+| An enemy | Say what it does with loose things: throws them, hides behind them, is swept away by them. Light ones fly, heavy ones stand |
+| A weapon, spell or item | Say how hard it pushes. Now and then one that is mostly about pushing |
 
 ## 2. The player journey
 

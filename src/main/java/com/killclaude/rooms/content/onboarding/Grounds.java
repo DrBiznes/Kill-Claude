@@ -299,6 +299,8 @@ final class Grounds {
         s.set(bar, f + 1, cz + 2, Blocks.LANTERN);
         s.set(bar, f + 1, cz - 2, Blocks.BELL);
         s.wallSign(bar - 1, f, cz, Direction.WEST, "killclaude.sign.shop", 4);
+        // Beside the middle stand and not behind it, where its gun would hide his face.
+        site.clerk(Site.Trade.SHOP, bar + 1, f, cz + 1, Direction.WEST, 2);
         for (int z = cz - 4; z <= cz + 4; z++) {
             for (int h = 0; h < 4; h++) {
                 double k = s.roll(z, h, 0, 951);

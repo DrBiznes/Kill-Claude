@@ -43,7 +43,7 @@ numbers once that is.
 Three things float over their stands with name and price, so here you choose what you pay for: a passive, a weapon
 (with ammo if it is a gun) and an accessory, at grade 2. The price follows the tier: a weapon 12, 20, 30 or 55, a passive 10, 15, 25 or 50, an accessory 8, 10, 20 or 40 ([TIERS.md](TIERS.md) §4). The seed picks them, they
 are the same for everyone, and each player can buy each of them once. A stand empties when the whole party has bought.
-It opens with the run. The sign on the counter: *Gift shop. One of each per new hire. No returns.*
+Who stands behind the counter, the shelf put aside and the theme of the shelves: [SHOPKEEPERS.md](SHOPKEEPERS.md). It opens with the run. The sign on the counter: *Gift shop. One of each per new hire. No returns.*
 
 Later (M3): more goods, ammo refills, a Heart Container.
 
@@ -112,6 +112,7 @@ There is no meter on screen yet.
 | `mountainShrine(id, x, y, z, facing)` | |
 | `supply(id, x, y, z, facing[, kind])` | `SUPPLY` (the default) or `MONEY`, a Token stash |
 | `meal(id, x, y, z, meal)` | One dish of a canteen. `Canteen.build` places all three |
+| `clerk(trade, x, y, z, faces, reach)` | Where the shopkeeper stands, and how far he may step to each side. Every shop needs one; the canteen brings its own |
 | `goods(id, x, y, z, kind)` | One stand of a shop. The level picks the kind of thing, the seed picks which |
 
 The position is the empty block the thing stands in. `LevelChecks` makes sure that it is open, has a floor and can be

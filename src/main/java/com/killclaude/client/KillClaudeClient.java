@@ -36,6 +36,7 @@ public final class KillClaudeClient {
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         RunSky.init(modBus);
         com.killclaude.world.hub.client.HubClient.init(modBus);
+        com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);

@@ -4,11 +4,13 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
+import com.killclaude.director.ShopPlan;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.world.shop.ShopkeeperEntity;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -69,6 +71,10 @@ public final class SiteLoot {
     private final Map<BlockPos, Site.Supply> supplies = new HashMap<>();
     private Map<Site.ChestSpot, Size> dealt = Map.of();
     private Map<BlockPos, Offer> offers = Map.of();
+    private final ShopStaff staff;
+    private ShopPlan plan = new ShopPlan(ShopPlan.Theme.ANYTHING, null, null, List.of());
+    /** Who something was put aside for, once the party is here. */
+    private UUID asideFor;
     /** Who has had what is at a place. */
     private final Map<BlockPos, Set<UUID>> had = new HashMap<>();
     /** When each player last clicked on a meal. */
@@ -76,6 +82,7 @@ public final class SiteLoot {
 
     SiteLoot(LiveSite live) {
         this.live = live;
+        this.staff = new ShopStaff(live);
     }
 
     /**
@@ -106,8 +113,13 @@ public final class SiteLoot {
         return out;
     }
 
-    /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
+    /** What the shop sells if nobody but the seed has a say. */
     public static Map<BlockPos, Offer> stock(Site site, long seed) {
+        return stock(site, seed, ShopPlan.bySeed(site, seed));
+    }
+
+    /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
+    public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan) {
         Map<BlockPos, Offer> out = new LinkedHashMap<>();
         for (Site.Goods goods : site.goods) {
             if (goods.meal() != null) {
@@ -115,7 +127,7 @@ public final class SiteLoot {
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
-            ItemStack stack = LootRolls.one(null, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
             if (stack.isEmpty()) continue;
             int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack));
             out.put(goods.pos(), new Offer(goods, stack, price));
@@ -154,16 +166,59 @@ public final class SiteLoot {
             place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
             supplies.put(supply.pos(), supply);
         }
-        offers = stock(live.site, live.run.seed());
+        plan = ShopPlan.of(live.site, live.run.seed());
+        offers = stock(live.site, live.run.seed(), plan);
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
-            int count = offer.stack().getCount();
-            Tier tier = ItemTiers.of(offer.stack());
-            // The label has one colour, so the name brings its own.
-            Component name = count == 1 ? tier == null ? offer.stack().getHoverName() : offer.stack().getHoverName().copy().withColor(tier.color) : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
-            sign(pos, Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
+            price(pos, offer, null);
         });
+    }
+
+    /** @param whose the player it was put aside for, or null */
+    private void price(BlockPos pos, Offer offer, Component whose) {
+        int count = offer.stack().getCount();
+        Tier tier = ItemTiers.of(offer.stack());
+        // The label has one colour, so the name brings its own.
+        Component name = count == 1 ? tier == null ? offer.stack().getHoverName() : offer.stack().getHoverName().copy().withColor(tier.color) : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
+        var text = Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price()));
+        if (whose != null) text.append("\n").append(Component.translatable("killclaude.loot.aside", whose));
+        sign(pos, text, 0xFFD98A);
+    }
+
+    /** Once a second while somebody is in the main area. */
+    void tick() {
+        if (asideFor == null) putAside();
+        staff.tick(plan, asideFor);
+    }
+
+    /** Waits for the party, because the seed's choice is one of them. */
+    private void putAside() {
+        List<ServerPlayer> party = live.run.party();
+        if (party.isEmpty()) return;
+        ServerPlayer whose = party.stream().filter(p -> p.getUUID().equals(plan.asideFor())).findFirst()
+                .orElseGet(() -> party.get((int) Math.floorMod(HashCommon.mix(live.run.seed()), (long) party.size())));
+        asideFor = whose.getUUID();
+        offers.forEach((pos, offer) -> {
+            if (!offer.goods().id().equals(plan.aside())) return;
+            live.hide(signId(pos));
+            live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
+            price(pos, offer, whose.getDisplayName());
+        });
+    }
+
+    void end() {
+        staff.end();
+    }
+
+    /** What was settled before the layer began. A saved run has to keep it. */
+    public ShopPlan plan() {
+        return plan;
+    }
+
+    /** Whoever is behind a counter right now. */
+    public List<ShopkeeperEntity> staff() {
+        return staff.all();
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {
@@ -224,15 +279,19 @@ public final class SiteLoot {
             Integer last = ordered.put(player.getUUID(), now);
             if (last != null && now - last < HOLD_TICKS) return;
         }
+        ShopkeeperEntity keeper = staff.of(offer.goods());
         Set<UUID> buyers = had.computeIfAbsent(pos, p -> new HashSet<>());
         if (buyers.contains(player.getUUID())) {
             refuse(player, Component.translatable("killclaude.loot.bought"));
+            if (keeper != null) keeper.alreadyHad();
             return;
         }
         if (!Tokens.spend(player, offer.price())) {
             refuse(player, Component.translatable("killclaude.loot.poor", offer.price(), Tokens.balance(player)));
+            if (keeper != null) keeper.tooPoor(offer.price() - Tokens.balance(player));
             return;
         }
+        if (keeper != null) keeper.bought();
         toss(player, pos, offer.stack());
         if (meal) {
             live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);

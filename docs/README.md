@@ -13,12 +13,13 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | What we work on now, what is next, what is undecided | [ROADMAP.md](ROADMAP.md) |
 | What james said in each playtest, what was done, what is open | [PLAYTESTS.md](PLAYTESTS.md) |
 | What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
-| Our direction: what we take from Zelda, Risk of Rain 2 and the others, and what to match | [GAME_DESIGN.md](GAME_DESIGN.md) §1a |
+| Our direction: what we take from Zelda, Risk of Rain 2 and the others, and what to match | [GAME_DESIGN.md](GAME_DESIGN.md) §1a, physics as a way to play in §1b |
 | The story, each world's look, Grok's look, both hubs | [STORY.md](STORY.md) |
 | Fighting, weapons, spells, movement, tools, items, enemies, the final boss | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
 | Ordinary enemies: spawn tags, when they appear, modifiers, the list, the model queue | [ENEMIES.md](ENEMIES.md) |
 | The boss of each branch, the final bosses of a layer | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
+| The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chest rework after playtest two: kinds, models, opening | [CHESTS.md](CHESTS.md) |
@@ -38,6 +39,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
+| Sending a build to a friend | [dev/PLAYTEST_PACK.md](dev/PLAYTEST_PACK.md) |
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |
 
 **Code notes** say how finished code works and what was tested: [m1/](m1/CONTRACT.md) (combat core, HUD, enemies, models),

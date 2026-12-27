@@ -2,9 +2,11 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
+**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15 and what already runs go on until then.
+
 **To start a thread,** send it this, with the number and the name filled in:
 
-> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/GAME_DESIGN.md` §1 and §1a (the direction, which stays as it is), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
+> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
 
 **The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
 
@@ -12,8 +14,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 |---|---|---|
 | 0 | Review the mod's code structure | Playtest three is out, and multiplayer, total conversion and the director's first part are merged |
 | 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
-| 14 | A new thread | Any time |
-| 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: any time) |
+| 14 | A new thread | The round is open |
+| 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: as soon as the round is open) |
 | 3 | Build custom bosses for layer 1. It has the queue and the worktree on the PC | The PC is on with Blockbench open |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 6 | A new thread | 0, part 4 |
@@ -28,7 +30,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **The goal of the round** (james): two whole layers, The Terraces and The Sandbox, with branches, two buildings for each landmark spot, enemies, bosses and final bosses, played together in multiplayer.
 
-0. **Keep the direction we have** (james: "what we have now is good"). [GAME_DESIGN.md](../GAME_DESIGN.md) §1 and §1a say what it is, what we take from Zelda, Risk of Rain 2, Gungeon, Mario and the others, and which finished parts to match. Read them first, whatever your job is.
+0. **Keep the direction we have** (james: "what we have now is good"). [GAME_DESIGN.md](../GAME_DESIGN.md) §1 to §1b say what it is, what we take from Zelda, Risk of Rain 2, Gungeon, Mario and the others, and which finished parts to match. Read them first, whatever your job is.
 1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
 2. **Before you build,** send your numbers to the threads your section names (ORCHESTRATION §2). Then go on without waiting for a yes.
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
@@ -56,7 +58,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   sentence for the director, a button, a place on the weapon range.
 - **First lot:** two Rare passives, one Legendary passive, one Rare melee weapon.
 - **Balance:** james says what is off in the playground, you change the numbers, then comes the next lot. Old weapon damage changes only when james says so.
-- **Agree with:** 2, which new enemy is a good test for what. 6, prices and odds are theirs. 13, name your sounds and point them at Minecraft ones.
+- **Agree with:** 2, which new enemy is a good test for what. 6, prices and odds are theirs. 13, name your sounds and point them at Minecraft ones. 14, how hard each thing pushes (GAME_DESIGN §1b).
 - **Done when:** the pool is near TIERS §9's numbers for the first complete run, and james has tried every lot.
 
 ## 2. New enemies
@@ -66,6 +68,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Do:** jobs E2 to E6, on stand-in models. Order: Ping and Pop-up, then Scraper, because layer 1 needs them. Then the ones from layer 2, for The Sandbox. Modifiers after the first six enemies.
 - **First lot:** Ping, Pop-up and Scraper in the enemy lab, one, three, six and a crowd.
 - **Agree with:** 3, the queue. 1, as above. 12, The Sandbox's own three: you give the frame, they are built there. 17 and 11, base classes.
+- **Physics:** each enemy's page says what it does with loose things, and at least two of the first nine use them, by throwing or by hiding behind them (GAME_DESIGN §1b).
 - **Done when:** a robot fights every cast on both layers, and somebody who built none of it has looked at the mix.
 
 ## 3. Blockbench, on james's PC
@@ -111,6 +114,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   3. Tools stay in their branch.
   4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves.
   5. The director's twists for the six branches, with 4.
+  6. Something to push, tip or ride in two places of the main area (GAME_DESIGN §1b), once 14 has the pieces. In the open, not in the hidden branches.
 - **Watch for:** no more decoration in the hidden branches (james). Works in progress and scaffolding stay.
 - **Not yours:** the second buildings (16), final bosses (17), chests (6), shopkeepers.
 - **Done when:** a robot wins runs with every combination of branches, and all level checks pass with the new biome.
@@ -120,7 +124,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the second world, *"the biggest sandcastle ever"*, somewhere else entirely than The Terraces. Then one run through both.
 - **Read:** STORY §2 to §4, ORCHESTRATION §1, ROOM_KIT §1 to §4f, ROOMS §2 and §3b, `docs/layers/onboarding/TERRAIN.md` §7 for what the first one taught.
 - **Do:**
-  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), the arena, the yacht's rut, three or more works in progress, the shopkeeper's place. Show james a page with
+  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
      pictures of the rough shape before the detail. That is the cheap moment to change it.
   2. **Ground:** dunes and a deep canyon, falling sand as its water. Topography, then biome (`desert`), then plants. A sky of its own, blazing noon.
   3. **The site list, early.** Each landmark spot's footprint has to fit either of two buildings.
@@ -133,7 +137,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** the two branches everybody remembers, standing on the map with real insides. The Drop Tower was james's favourite: be that for this world.
 - **Read:** 8's brief, ROOMS §2b, §2c, §3b and §6, ROOM_KIT §3b, §3c and §5a, PLAYING_TOGETHER (what it means for a branch).
-- **Do:** two fights, each with one floor idea nobody else has, over about four rooms and five minutes. **Say in one sentence what is new about each before you build it.** At least one room each that isn't a fight. A safe place before the boss.
+- **Do:** two fights, each with one floor idea nobody else has, over about four rooms and five minutes. **Say in one sentence what is new about each before you build it.** At least one room each that isn't a fight. One of the two uses physics as its floor idea (ROOMS §6a): a floor that tips, say. A safe place before the boss.
 - **Watch for:** the footprint is shared with a second building that comes later (18). Full detail, inside and out.
 - **Agree with:** 11, the boss of each and its room. 4, the twist. 5, blocks. 2, which enemies suit the floor.
 - **Done when:** a robot wins each from door to wool, both are fun alone, and pictures of every room have been looked at.
@@ -142,7 +146,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** one fight and one puzzle that are good because of what you do in them.
 - **Read:** as 9, and ROOMS §4 and §5 for the puzzle.
-- **Do:** the fight with its own floor idea, the puzzle with one family built up from "introduce" to "exam". It may have a tool, which stays there.
+- **Do:** the fight with its own floor idea. **The puzzle is the Tool Use branch** (Claude's call): grab, stack, carry, throw. The tool is built and its rooms are designed (ROOMS §5a, COMBAT §2.7a). The tool stays there. Accept every answer that works.
 - **Watch for:** **plain on purpose** (james): good walls, posts, a ceiling and light, then stop. What you must read is never plain.
 - **Agree with:** 9, so that no two floor ideas are alike. 11, 4, 5 as above. 12 builds the entrances.
 - **Done when:** as 9. The puzzle can't be broken, and one player can do all of it.
@@ -152,6 +156,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** four helpers to free, and a final boss worthy of ending a layer.
 - **Read:** [BOSSES.md](../BOSSES.md) §1, §1a and one boss as an example (§3 and §4), STORY §5e on helpers and Keepers, COMBAT §1.
 - **Do:** one page for each in BOSSES: idea, three rounds, attacks, model brief. Then the fights on stand-in models. The final boss uses only the arena's middle, radius and piers, so that a second one can follow without new ground.
+- **Physics:** the boss of the Tool Use branch is opened by throwing its own debris back (*Return to Sender*, ROOMS §5a). For the others, ask first whether the room can open them (GAME_DESIGN §1b).
 - **Watch for:** it must fight differently from The Tutorial and from whatever 17 designs.
 - **Agree with:** 17, the shared shape of a final boss: use it, don't write another. 9 and 10, what each branch teaches. 3, order of models. 8, the arena.
 - **Done when:** a robot beats each, each has a button on the boss board, and nobody can get stuck without an opening.
@@ -174,13 +179,15 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Agree with:** everybody names their own sounds; you make them good.
 - **Done when:** both layers have their music, and each lot of weapons, enemies and chests has had its pass.
 
-## 14. World features
+## 14. Physics and world features
 
-- **Goal:** the thing each world is remembered for and that players use, as the chairlift on The Terraces.
-- **Read:** ROOM_KIT §4e and §4f, §5a on physics, research/SABLE. `rooms/lift` as the example.
-- **Do:** **the sand yacht,** on a playground plot: a rut through dunes, three landings, a deck for four, a sail you set. Then ask james whether it is fun. Then the bellows for The Workshop.
+- **Goal:** loose things that answer to everything you do, and the thing each world is remembered for and that players use, as the chairlift on The Terraces.
+- **Read:** GAME_DESIGN §1b, COMBAT §2.7a. ROOM_KIT §4e and §4f, §5a on physics, research/SABLE. `rooms/lift` as the example.
+- **First: whatever hits a loose thing moves it** (GAME_DESIGN §1b). Guns, spells, explosions, melee and Slam, and enemies' shots push Sable bodies, through one call beside `SableBridge` that takes a point, a direction and a strength. The last one who pushed it gets the kill, as with
+  Tool Use. Then a barrel that rolls and a barrel that bursts, a hinged pillar that falls, a rope swing. All on a playground plot with every weapon at hand. Watch the frame rate with twelve bodies and a fast gun.
+- **Then:** **the sand yacht,** on a playground plot: a rut through dunes, three landings, a deck for four, a sail you set. Then ask james whether it is fun. Then the bellows for The Workshop.
 - **Watch for:** draw everything yourself. Create and Aeronautics are for looking at; code only after reading the licence, with its notice. No flying.
-- **Agree with:** 8, its size and how steep it may be, before the dunes are shaped.
+- **Agree with:** 0, when to touch the damage code. 1, how hard each weapon pushes. 2, 9 to 12 and 16: what they want to throw about. 8, the yacht's size and how steep it may be, before the dunes are shaped.
 - **Done when:** a robot rides it with others aboard, falls off, and it comes back for the next player. A level places it with one line.
 
 ## 15. Saving a run and playing together
@@ -195,7 +202,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** the map isn't the same every run (james). The tower's spot and the greenhouse's spot each get another building, a whole branch.
 - **Read:** ROOMS §2b, §2c and §3b, STORY §5a and §5e, ROOM_KIT §3b, §3c and §5a, `docs/layers/onboarding/BRANCHES.md` §5 for the footprints. `DropTower` and `Greenhouse` as examples.
-- **Do:** **The Clock Tower** and **The Playhouse** are suggestions in ROOMS §3b. Keep them or find something better, and tell james in one line each before you build. Both are fights, because layer 1 has only one. First the choice itself, with a gray box
+- **Do:** **The Clock Tower** and **The Playhouse** are suggestions in ROOMS §3b. Keep them or find something better, and tell james in one line each before you build. Both are fights, because layer 1 has only one. One of them has a physics idea: a clock tower's weights, gears and pendulum ask for it. First the choice itself, with a gray box
   on each spot, so that the rest of the game learns to live with it. Then one building, then the other.
 - **Watch for:** any branch can be a party's first, so no move and no tool from elsewhere. Everything on the map that points at the Drop Tower or the Greenhouse must follow the choice: signs, minimap, the director's list, cameras, tests, the practice buttons.
 - **Agree with:** 17, the two bosses. 7, who works on the same map. 4 and 15, who picks and who remembers.
