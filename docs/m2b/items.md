@@ -84,6 +84,9 @@ inventory become a container.
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
 | Swap Space | Uncommon | Opens two more slots in the pack, at most six (COMBAT §2). Not offered once all are open |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
+| Drop Table | Uncommon | Slam: sneak in the air. COMBAT §2.5 for this and the next two; `Passive.move()` says which move an item gives |
+| Bounce Buffer | Uncommon | Wall Kick: jump at a wall in the air. After a kick +15% damage for 3 s |
+| Skip Connection | Uncommon | Leap: jump while sprinting |
 | Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
 | Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
@@ -97,6 +100,7 @@ inventory become a container.
 **For the director,** one line each:
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
 - *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
+- *Drop Table:* for someone who is up high a lot and fights crowds. *Bounce Buffer:* for someone who keeps moving near walls. *Skip Connection:* for closing in with a blade, or for getting away with a gun.
 - *Swap Space:* for someone whose pack is nearly full. Nothing for a fight.
 - *Backport:* for whoever stays close to friends; little for someone alone who heals at full food.
 - *Hot Reload:* makes healing in the middle of a fight worth it. Best with a gun that is slow to reload.
@@ -112,6 +116,18 @@ What a run remembers of them is the item in the inventory. Backprop's store and 
 | Checksum Ring | Common | 6% less damage taken |
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
+| Firewall Bracelet | Uncommon | Enemy shots (`KcEnemyProjectile`) do 15% less |
+| Backoff Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over: the fifth in a row does 28% less |
+| Circuit Breaker | Rare | A hit trips it: 4 damage and a throw to everything within 5 blocks, loose objects too, and enemy shots there vanish. 10 s. Heavy enemies are only nudged. It clicks when it is ready |
+| Failover Necklace | Rare | A hit that would leave you with 6 HP or less brings 8 golden HP first, for 10 s. Ready after 60 s or a cleared room, with a hum |
+
+**For the director:**
+- *Firewall Bracelet:* against many who shoot; nothing against Tokens.
+- *Backoff Anklet:* for someone in the thick of it. The first hit always lands in full, so one big hit is still a threat.
+- *Circuit Breaker:* room to breathe in a swarm. For ten seconds after it trips, a swarm is dangerous again.
+- *Failover Necklace:* saves someone from a string of hits, not from one enormous hit. Rollback is what saves from that.
+
+A run remembers nothing of their cooldowns: after a break they are ready. Code: `items/Defences`, tests `dev/DefenceGameTests`, and `KC_SELFTEST_ONLY=defence` in a real client.
 
 ## Worn on the body
 
@@ -125,11 +141,12 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Beside the head | Attention Head, floating on the right |
 | Shoulders | Air Gap right, Autocomplete left |
 | Arms | Retry right, Backprop left |
-| Chest, belt, back | Heartbeat Pendant, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
-| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
+| Chest, belt, back | Heartbeat Pendant, Failover Necklace at the collar, Hot Reload as a badge, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
+| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
-| Thighs | Stack Trace right, Lazy Loading left |
-| Feet | Low Latency on the outside of both, Gradient Descent on both toes |
+| Thighs | Stack Trace and Drop Table right, Lazy Loading left |
+| Knees | Bounce Buffer, a spring on each |
+| Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.

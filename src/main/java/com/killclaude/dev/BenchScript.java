@@ -7,6 +7,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
+import com.killclaude.run.Temperature;
 import com.killclaude.world.hub.bench.Bench;
 import com.killclaude.world.hub.bench.BenchStation;
 import com.killclaude.world.hub.bench.Dial;
@@ -29,7 +30,7 @@ final class BenchScript {
         press(buttons, "bench/stand", 100);
         for (Dial dial : Dial.values()) {
             // Fullscreen changes the window the pictures are taken in.
-            if (dial == Dial.FULLSCREEN) continue;
+            if (dial == Dial.FULLSCREEN || dial == Dial.TEMPERATURE) continue;
             Vec3 at = Vec3.atCenterOf(Bench.at(left, Direction.NORTH, dial));
             then(12, p -> {
                 p.teleportTo(at.x, p.getY(), at.z - 1.9);
@@ -52,12 +53,37 @@ final class BenchScript {
                 PlaygroundSelfTest.walk = "";
             });
         }
+        temperature(left);
         press(buttons, "bench/stand", 50);
     }
 
+    /** From the coldest to the hottest and one too far, then back to what it was. */
+    private static void temperature(BlockPos left) {
+        Vec3 at = Vec3.atCenterOf(Bench.at(left, Direction.NORTH, Dial.TEMPERATURE));
+        Temperature[] was = {Temperature.WARM};
+        then(20, p -> {
+            was[0] = Temperature.next(p.server);
+            Temperature.choose(p.server, Temperature.COOL);
+            p.teleportTo(at.x, p.getY(), at.z - 2.6);
+            look(p, at.add(0, 0.4, 0));
+        });
+        for (Temperature expected : new Temperature[] {Temperature.WARM, Temperature.HOT, Temperature.HOT}) {
+            click();
+            then(20, p -> check("bench", Temperature.next(p.server) == expected, "a click makes the temperature " + Temperature.next(p.server)));
+        }
+        then(5, p -> PlaygroundSelfTest.walk = "c");
+        click();
+        then(20, p -> {
+            check("bench", Temperature.next(p.server) == Temperature.WARM, "a sneaking click makes it " + Temperature.next(p.server));
+            PlaygroundSelfTest.walk = "";
+            Temperature.choose(p.server, was[0]);
+        });
+    }
+
+    /** One press of the use key. Held, the Blade in the hand would leap away with the robot. */
     private static void click() {
-        then(2, p -> PlaygroundSelfTest.holdUse = true);
-        then(12, p -> PlaygroundSelfTest.holdUse = false);
+        then(6, p -> PlaygroundSelfTest.walk += "k");
+        then(10, p -> PlaygroundSelfTest.walk = PlaygroundSelfTest.walk.replace("k", ""));
     }
 
     private static String name(Dial dial) {

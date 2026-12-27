@@ -111,6 +111,7 @@ final class KegRack {
     private KegEntity put(Vec3 world, Runnable gone) {
         KegEntity keg = KegEntity.drop(live.level, world);
         keg.addTag(Site.RUN_TAG);
+        keg.meantFor(layout.plugs.stream().map(p -> live.site.world(p.at()).subtract(0, 1, 0)).toList());
         keg.onBurst((at, by) -> {
             gone.run();
             for (Piece.Plug plug : layout.plugs) {

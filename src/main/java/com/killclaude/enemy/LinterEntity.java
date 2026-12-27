@@ -119,6 +119,7 @@ public class LinterEntity extends KcEnemyEntity {
         if (this.target != null && (state == EnemyState.IDLE || state == EnemyState.MOVE)) {
             this.facing = Mth.approachDegrees(this.facing, yawOf(this.target.getX() - getX(), this.target.getZ() - getZ()), TURN);
         }
+        if (isDistracted()) this.facing = getYRot();
         faceYaw(this.facing);
     }
 

@@ -19,6 +19,7 @@ import com.killclaude.physics.Push;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -32,67 +33,116 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Server side of the movement upgrades (COMBAT_AND_ITEMS §2.5): who owns which, and the landings.
+ * Server side of the moves that come from items (COMBAT_AND_ITEMS §2.5): who has which, and the landings.
  * The client predicts the movement itself and reports it ({@link MovePayload}); the server only
- * checks ownership, then deals the Slam and Leap landing damage and plays the effects.
+ * checks that they have it, then deals the Slam and Leap landing damage and plays the effects.
  *
- * Upgrades are run state held in memory. They are dropped when the player leaves a combat zone or
- * logs out, so nothing outlives the run (CLAUDE.md: every inside-run change is undoable).
- * Until the run module exists, only the playground grants them. Server thread only.
+ * A move is there while its item is carried ({@link Passive#of(Move)}) or while a branch lends it
+ * ({@link #lend}). Both are looked up again every tick, so there is nothing to save and nothing to take
+ * back: a pack or a place that changes is enough. Server thread only.
  */
 public final class MoveServer {
     private MoveServer() {}
 
     /** Stat modifier source for extra air jumps granted by the playground. */
     private static final ResourceLocation EXTRA_JUMPS = KcIds.id("playground_air_jumps");
+    /** What somebody already carries as they come in, or gets back with a saved pack, is not news. */
+    private static final int SETTLE_TICKS = 20;
 
     private static final class State {
-        final EnumSet<Move> owned = EnumSet.noneOf(Move.class);
+        final int since;
+        /** Taken back by itself: {@link #lend} is called with the place a player is in. */
+        Set<Move> lent = Set.of();
+        /** Whose title card they have seen since they came in. */
+        final EnumSet<Move> shown = EnumSet.noneOf(Move.class);
         int extraJumps;
-        int sentMask = -1;
-        int sentJumps = -1;
-        int sentTails;
+        @Nullable MovesPayload sent;
         boolean slamming;
         double slamStartY;
         int slamStartTick;
         boolean leaping;
         int leapStartTick;
         int leapReadyAt;
+        /** Until when a Wall Kick makes them hit harder; 0 if it doesn't. */
+        int kickedUntil;
+
+        State(int since) {
+            this.since = since;
+        }
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
 
     private static State state(ServerPlayer player) {
-        return STATES.computeIfAbsent(player.getUUID(), id -> new State());
+        return STATES.computeIfAbsent(player.getUUID(), id -> new State(now(player)));
     }
 
     private static int now(ServerPlayer player) {
         return player.server.getTickCount();
     }
 
-    // ---- Public API (run module later; the playground now) ----------------------------------
+    // ---- Who has what -------------------------------------------------------------------------
 
     public static boolean has(ServerPlayer player, Move move) {
-        State s = STATES.get(player.getUUID());
-        return s != null && s.owned.contains(move);
+        return ItemServer.count(player, Passive.of(move)) > 0 || isLent(player, move);
     }
 
-    /** Grants a move with the title card naming it and its input. */
-    public static void grant(ServerPlayer player, Move move) {
+    public static boolean isLent(ServerPlayer player, Move move) {
+        State s = STATES.get(player.getUUID());
+        return s != null && s.lent.contains(move);
+    }
+
+    /** What their copies are worth. A lent move is worth one, and never adds to those they carry. */
+    private static double strength(ServerPlayer player, Move move) {
+        Passive item = Passive.of(move);
+        return item.strength(Math.max(1, ItemServer.count(player, item)));
+    }
+
+    /**
+     * What the place this player is in lends them, and nothing else: whatever it lent before and doesn't now goes back. A run
+     * calls this all the time ({@code Site.lend}), so leaving a branch in any way ends it.
+     */
+    public static void lend(ServerPlayer player, Set<Move> moves) {
+        State s = STATES.get(player.getUUID());
+        if (moves.equals(s == null ? Set.of() : s.lent)) return;
         if (!CombatZones.isCombatZone(player)) return;
-        if (state(player).owned.add(move)) {
-            player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 50, 15));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("killclaude.move." + move.id())));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.move." + move.id() + ".input")));
+        if (s == null) s = state(player);
+        Set<Move> before = s.lent;
+        s.lent = Set.copyOf(moves);
+        for (Move move : Move.values()) {
+            if (ItemServer.count(player, Passive.of(move)) > 0) continue;
+            if (s.lent.contains(move) && !before.contains(move)) {
+                s.shown.add(move);
+                card(player, move, Component.translatable("killclaude.move.lent", name(move)));
+            } else if (before.contains(move) && !s.lent.contains(move)) {
+                // The next one they find is news again.
+                s.shown.remove(move);
+                player.displayClientMessage(Component.translatable("killclaude.move.back", name(move)), true);
+            }
         }
-        sync(player, state(player));
+        sync(player, s);
     }
 
-    public static void revoke(ServerPlayer player, Move move) {
-        State s = STATES.get(player.getUUID());
-        if (s != null && s.owned.remove(move)) sync(player, s);
+    private static Component name(Move move) {
+        return Component.translatable("killclaude.move." + move.id());
+    }
+
+    /** Names a move and its input. */
+    private static void card(ServerPlayer player, Move move, Component title) {
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 50, 15));
+        player.connection.send(new ClientboundSetTitleTextPacket(title));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.move." + move.id() + ".input")));
+    }
+
+    /** A move they have just picked up shows its card, once. */
+    private static void introduce(ServerPlayer player, State s) {
+        boolean settling = now(player) - s.since < SETTLE_TICKS;
+        for (Move move : Move.values()) {
+            if (ItemServer.count(player, Passive.of(move)) > 0 && s.shown.add(move) && !settling) card(player, move, name(move));
+        }
     }
 
     /** Air jumps on top of Double Jump's one, from the playground. 0 removes them. */
@@ -119,11 +169,13 @@ public final class MoveServer {
         return s == null ? 0 : s.extraJumps;
     }
 
-    /** Takes every upgrade away and undoes the playground's extra jumps. */
+    /** Takes back what was lent and what a kick gave, and undoes the playground's extra jumps. Items are the inventory's business. */
     public static void forget(ServerPlayer player) {
         State s = STATES.remove(player.getUUID());
-        if (s != null && s.extraJumps > 0) Combat.api().stats(player).removeModifiers(EXTRA_JUMPS);
-        if (s != null) KcNetwork.sendToPlayer(player, new MovesPayload(0, airJumps(player), 0));
+        if (s == null) return;
+        if (s.extraJumps > 0) Combat.api().stats(player).removeModifiers(EXTRA_JUMPS);
+        if (s.kickedUntil > 0) Combat.api().stats(player).removeModifiers(Passive.BOUNCE_BUFFER.source);
+        KcNetwork.sendToPlayer(player, new MovesPayload(0, airJumps(player), 0, Tuning.LEAP_COOLDOWN));
     }
 
     static void onRespawn(ServerPlayer player) {
@@ -131,7 +183,7 @@ public final class MoveServer {
         if (s == null) return;
         s.slamming = false;
         s.leaping = false;
-        s.sentMask = -1;
+        s.sent = null;
         if (s.extraJumps > 0) setExtraAirJumps(player, s.extraJumps);
     }
 
@@ -145,15 +197,20 @@ public final class MoveServer {
 
     private static void sync(ServerPlayer player, State s) {
         int mask = 0;
-        for (Move move : s.owned) mask |= move.bit();
-        int jumps = airJumps(player);
-        // The double jump's momentum runs on the player's own client, so it has to know the count.
-        int tails = ItemServer.count(player, Passive.TAIL_CALL);
-        if (mask == s.sentMask && jumps == s.sentJumps && tails == s.sentTails) return;
-        s.sentMask = mask;
-        s.sentJumps = jumps;
-        s.sentTails = tails;
-        KcNetwork.sendToPlayer(player, new MovesPayload(mask, jumps, tails));
+        for (Move move : Move.values()) if (has(player, move)) mask |= move.bit();
+        // The double jump's momentum and the Leap's cooldown run on the player's own client, so it has to know the counts.
+        MovesPayload now = new MovesPayload(mask, airJumps(player), ItemServer.count(player, Passive.TAIL_CALL),
+                Tuning.leapCooldown(ItemServer.count(player, Passive.SKIP_CONNECTION)));
+        if (now.equals(s.sent)) return;
+        s.sent = now;
+        KcNetwork.sendToPlayer(player, now);
+    }
+
+    private static final java.util.List<java.util.function.Consumer<ServerPlayer>> SLAMS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Told whenever a Slam lands, with the player where they came down. Listen once, when the mod loads. */
+    public static void onSlam(java.util.function.Consumer<ServerPlayer> listener) {
+        SLAMS.add(listener);
     }
 
     // ---- Input and landings -----------------------------------------------------------------
@@ -161,7 +218,7 @@ public final class MoveServer {
     static void onMove(MovePayload payload, ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator() || !CombatZones.isCombatZone(player)) return;
         State s = STATES.get(player.getUUID());
-        if (s == null || !s.owned.contains(payload.move())) return;
+        if (s == null || !has(player, payload.move())) return;
         int now = now(player);
         ServerLevel level = player.serverLevel();
         player.resetFallDistance();
@@ -175,7 +232,7 @@ public final class MoveServer {
             }
             case LEAP -> {
                 if (now < s.leapReadyAt) return;
-                s.leapReadyAt = now + Tuning.LEAP_COOLDOWN;
+                s.leapReadyAt = now + Tuning.leapCooldown(ItemServer.count(player, Passive.SKIP_CONNECTION));
                 s.leaping = true;
                 s.leapStartTick = now;
                 KitFx.particlesExcept(level, player, KitFx.TEAL_SMALL, player.position(), 8, 0.25, 0);
@@ -183,6 +240,8 @@ public final class MoveServer {
             }
             case WALL_KICK -> {
                 KitServer.refillAirJumps(player);
+                s.kickedUntil = now + Tuning.WALL_KICK_DAMAGE_TICKS;
+                Combat.api().stats(player).setModifier(Passive.BOUNCE_BUFFER.source, Stat.DAMAGE, StatSheet.Op.ADD, strength(player, Move.WALL_KICK) * Tuning.WALL_KICK_DAMAGE);
                 KitFx.particlesExcept(level, player, KitFx.TEAL_SMALL, player.position().add(0, 0.8, 0), 6, 0.2, 0);
                 KitFx.sound(player, SoundEvents.STONE_STEP, 0.8f, 1.4f);
             }
@@ -195,10 +254,13 @@ public final class MoveServer {
             if (STATES.containsKey(player.getUUID())) forget(player);
             return;
         }
-        State s = STATES.get(player.getUUID());
-        if (s == null && ItemServer.count(player, Passive.TAIL_CALL) > 0) s = state(player);
-        if (s == null) return;
+        State s = state(player);
+        introduce(player, s);
         sync(player, s);
+        if (s.kickedUntil > 0 && now(player) >= s.kickedUntil) {
+            s.kickedUntil = 0;
+            Combat.api().stats(player).removeModifiers(Passive.BOUNCE_BUFFER.source);
+        }
         if (!player.isAlive()) {
             s.slamming = false;
             s.leaping = false;
@@ -231,7 +293,7 @@ public final class MoveServer {
     private static void slamLand(ServerPlayer player, double height) {
         double h = Math.min(height, Tuning.SLAM_FULL_HEIGHT);
         double radius = Tuning.SLAM_RADIUS_BASE + h * Tuning.SLAM_RADIUS_PER_BLOCK;
-        double damage = Tuning.SLAM_DAMAGE_BASE + h * Tuning.SLAM_DAMAGE_PER_BLOCK;
+        double damage = (Tuning.SLAM_DAMAGE_BASE + h * Tuning.SLAM_DAMAGE_PER_BLOCK) * strength(player, Move.SLAM);
         Push.blast(player.serverLevel(), player.position().add(0, 0.3, 0), radius, LooseHits.SLAM, player);
         shockwave(player, KcIds.ATK_SLAM, radius, damage, Tuning.SLAM_KNOCKBACK);
         ServerLevel level = player.serverLevel();
@@ -239,10 +301,11 @@ public final class MoveServer {
         ring(level, pos, radius);
         KitFx.particles(level, ParticleTypes.EXPLOSION, pos.add(0, 0.2, 0), 1, 0, 0);
         KitFx.sound(level, pos, h >= 6 ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, 1.0f, 1.0f);
+        SLAMS.forEach(listener -> listener.accept(player));
     }
 
     private static void leapLand(ServerPlayer player) {
-        shockwave(player, KcIds.ATK_LEAP, Tuning.LEAP_RADIUS, Tuning.LEAP_DAMAGE, Tuning.LEAP_KNOCKBACK);
+        shockwave(player, KcIds.ATK_LEAP, Tuning.LEAP_RADIUS, Tuning.LEAP_DAMAGE * strength(player, Move.LEAP), Tuning.LEAP_KNOCKBACK);
         ServerLevel level = player.serverLevel();
         ring(level, player.position(), Tuning.LEAP_RADIUS);
         KitFx.sound(level, player.position(), SoundEvents.MACE_SMASH_GROUND, 0.6f, 1.3f);

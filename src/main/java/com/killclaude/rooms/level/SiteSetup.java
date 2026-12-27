@@ -42,6 +42,7 @@ final class SiteSetup {
             live.set(wool.getValue(), stand == null ? run.woolBlock(wool.getKey()) : RoomBlocks.WOOL_SPOT.get().defaultBlockState());
             if (stand != null) live.idle(new IdleWool(live, wool.getKey(), stand));
         }
+        Lids.setup(live);
         live.loot().setup();
         // The main area is the one with the monument.
         if (!site.slots.isEmpty()) run.showPlaced(live);

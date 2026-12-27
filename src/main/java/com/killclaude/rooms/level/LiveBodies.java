@@ -160,7 +160,7 @@ final class LiveBodies {
     /** A platform that has been off its path for three seconds is stuck on something: it starts over. */
     private boolean lost(Site.Body body) {
         UUID id = bodies.get(body.id());
-        Vec3 at = SableBridge.position(level, id), want = KinematicMover.target(level, id);
+        Vec3 at = KinematicMover.at(level, id), want = KinematicMover.target(level, id);
         if (at == null || want == null || at.distanceTo(want) < 0.75) {
             offPath.remove(body.id());
             return false;
@@ -223,10 +223,11 @@ final class LiveBodies {
         }
         if (id == null) return;
         SableBridge.setMass(level, id, body.mass());
+        // First of all, because a path may ask for its body.
+        bodies.put(body.id(), id);
         KinematicMover.Path path = pathOverrides.getOrDefault(body.id(), body.path());
         if (path != null) KinematicMover.start(level, id, path);
         PhysicsRegistry.track(level, owner + "/" + body.id(), id);
-        bodies.put(body.id(), id);
     }
 
     private void removeBody(Site.Body body) {

@@ -5,6 +5,7 @@ import com.killclaude.enemy.boss.BossEntity;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -24,8 +25,9 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
     private final Set<Tag> tags = EnumSet.noneOf(Tag.class);
     private float width = 0.6f, height = 0.6f, eye = 0.4f, shadow = 0.3f;
     private double health = 20, speed, knockbackResistance, sight = 48;
-    private boolean everyTick, boss, first;
-    private int cost, fromLayer = 1, perWave = Integer.MAX_VALUE;
+    private boolean everyTick, boss, first, own;
+    private int cost, perWave = Integer.MAX_VALUE;
+    private Set<Integer> layers = Set.of();
     private String model, says;
     private @Nullable Supplier<EntityType<T>> type;
 
@@ -93,8 +95,15 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return this;
     }
 
-    Enemy<T> fromLayer(int layer) {
-        this.fromLayer = layer;
+    /** The layers it is at home on. Most are on several and none has to be on all (docs/ENEMIES.md §3). */
+    Enemy<T> layers(Integer... layers) {
+        this.layers = new TreeSet<>(Set.of(layers));
+        return this;
+    }
+
+    /** Belongs to one world and nowhere else: a fight there always knows it. */
+    Enemy<T> own() {
+        this.own = true;
         return this;
     }
 
@@ -163,6 +172,11 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return boss;
     }
 
+    /** Of one world only. */
+    public boolean isOwn() {
+        return own;
+    }
+
     public boolean isFirst() {
         return first;
     }
@@ -179,8 +193,13 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return cost;
     }
 
-    public int fromLayer() {
-        return fromLayer;
+    public boolean isOn(int layer) {
+        return layers.contains(layer);
+    }
+
+    /** Whether a run meets it on this layer for the first time. */
+    public boolean isNewOn(int layer) {
+        return isOn(layer) && layers.stream().noneMatch(l -> l < layer);
     }
 
     public int perWave() {

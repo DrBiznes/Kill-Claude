@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.KillClaude;
 import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.combat.Combat;
@@ -63,6 +64,7 @@ public final class Directors {
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Paid.world(Playground.owns(event.getServer())));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             Paid.world(false);
+            rehearse = null;
             // What the playground's board chose ends with that world.
             mode = start(System.getProperty("killclaude.dev.director", ""));
             run = null;
@@ -94,7 +96,10 @@ public final class Directors {
             // The last one stays readable until the next run starts.
             if (now != null) {
                 Card card = ALWAYS != null ? ALWAYS : rehearse;
-                director = new Director(now, card != null ? new StandIn() : brain(now), layer, card);
+                Brain brain = card != null ? new StandIn() : brain(now);
+                String why = brain instanceof StandIn ? card != null ? "board" : why(mode, Setup.get().on, Setup.get().complete(), Paid.allowed()) : null;
+                KillClaude.LOGGER.info("[director] {} directs this run{}", brain == null ? "nobody" : brain.name(), why == null ? "" : " (" + why + ")");
+                director = new Director(now, brain, layer, card, why);
                 rehearse = null;
             }
         }
@@ -104,6 +109,16 @@ public final class Directors {
     /** The next run is for trying out this card: he plays it as often as he can, with our lines. */
     public static void rehearse(Card card) {
         rehearse = card;
+    }
+
+    /**
+     * Why the stand-in directs, as the end of {@code killclaude.director.stand_in}, or null for a host who never set the real one up:
+     * they know no other. In playtest five nobody could tell why he wasn't there.
+     */
+    static @Nullable String why(Mode mode, boolean on, boolean complete, boolean allowed) {
+        if (mode != Mode.PAGE) return "board";
+        if (!on) return complete ? "off" : null;
+        return !complete ? "not_ready" : allowed ? null : "playground";
     }
 
     /** Whether a run that starts now asks the host's real model. */

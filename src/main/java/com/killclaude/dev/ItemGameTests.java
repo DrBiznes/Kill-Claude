@@ -23,6 +23,7 @@ import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookMotion;
 import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
+import com.killclaude.world.ArenaLayout;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -38,6 +39,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -352,6 +354,7 @@ public final class ItemGameTests {
                     level.setChunkForced(x, z, true);
                 }
             }
+            awaitEntityTicking();
             for (int x = -7; x <= 7; x++) {
                 for (int z = -6; z <= 18; z++) {
                     level.setBlock(base.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
@@ -365,9 +368,43 @@ public final class ItemGameTests {
             tick();
         }
 
+        /**
+         * In a new world the chunks around the stage are still being made, and until they are, an entity that moves
+         * into one of the stage's own chunks stands still there.
+         */
+        private void awaitEntityTicking() {
+            long giveUp = System.nanoTime() + 30_000_000_000L;
+            for (int x = (base.getX() - 7) >> 4; x <= (base.getX() + 7) >> 4; x++) {
+                for (int z = (base.getZ() - 6) >> 4; z <= (base.getZ() + 18) >> 4; z++) {
+                    BlockPos in = new BlockPos((x << 4) + 8, base.getY(), (z << 4) + 8);
+                    while (!level.isPositionEntityTicking(in)) {
+                        if (System.nanoTime() > giveUp) {
+                            check(false, "chunk " + x + ", " + z + " never woke up");
+                            return;
+                        }
+                        if (!level.getChunkSource().pollTask()) Thread.onSpinWait();
+                    }
+                }
+            }
+        }
+
         /** One player tick as the server runs it (a fake player's connection never does), so the items module sees it. */
         void tick() {
-            if (!player.isRemoved()) player.doTick();
+            if (player.isRemoved()) return;
+            Vec3 at = player.position();
+            float yaw = player.getYRot(), pitch = player.getXRot();
+            player.doTick();
+            // The arena takes whoever leaves its walls back to its spawn, and many stages lie above them.
+            if (ArenaLayout.inBounds(at.x, at.y, at.z) || !player.position().equals(ArenaLayout.playerSpawn())) return;
+            player.teleportTo(at.x, at.y, at.z);
+            player.setYRot(yaw);
+            player.setXRot(pitch);
+        }
+
+        /** For a fight in which the test's player isn't what is tested. A player who dies has the whole arena cleared, other tests' enemies too. */
+        void cannotDie() {
+            player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            player.setHealth(player.getMaxHealth());
         }
 
         void ride() {

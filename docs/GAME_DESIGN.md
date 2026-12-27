@@ -131,7 +131,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Museum | **Bestiary:** every enemy you have met, the rest covered |
   | Lighthouse | **Stats:** a log of every run, with an epitaph for those that ended badly |
   | Hub monument | One slot per branch in the game, filled the first time you finish it (§2.3a) |
-  | Ranch | The **subagents,** pets you find in runs, keep, and take along one at a time (**Decided**, james, 2026-12-27; HUB §4) |
+  | Ranch | The **subagents,** pets you find in runs, keep, and take along one at a time (**Decided**, james, 2026-12-27; SUBAGENTS) |
   | Mail tubes | The hub's own feature (**Decided**, james; HUB §3): ride with the mail from place to place |
   | Rules sign | Claude's "rules of the game". Later edited in another hand |
 
@@ -143,7 +143,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 ### 2.3a The monument (CTM)
 - Every main area has a **monument** with three wool slots, one for each branch on offer.
 - The end of a branch holds its **wool**: real vanilla wool, named and glowing. Taking and placing one works with either mouse button, whatever you hold, and is a small show.
-- **The first wool** opens the big chest. Moves are items now, so what is in it is being settled (COMBAT §2.5).
+- **The first wool** opens the big chest. Everyone chooses one of three things from it, one of them a movement item (COMBAT §2.5).
 - **The second wool** makes the monument ready. **The party starts the finale there when it chooses.** So "one more branch, or go now?" is a
   real choice: the third branch pays, and it makes everything harder (§3).
 - Beating the Guardian opens the way to the next layer.
@@ -157,7 +157,7 @@ A run is four layers and a boss layer. Times are guesses.
 | Phase | What | Target time |
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
-| Layer 2 | **One of three worlds,** drawn by the seed: The Sandbox and two more (**Decided**, james, 2026-12-27) | 12 to 15 min |
+| Layer 2 | **One of three worlds,** drawn by the seed: The Sandbox, Cold Storage or The Cache (**Decided**, james, 2026-12-27) | 12 to 15 min |
 | Layer 3 | Another world from the pool | 12 to 15 min |
 | Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
 | Boss layer | **The Weights** | 10 min |
@@ -247,7 +247,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
-- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, armour slots hold run armour, accessories and passive items work
+- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, accessories and passive items work
   from anywhere in the inventory (COMBAT §2.9).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).

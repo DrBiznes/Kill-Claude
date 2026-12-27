@@ -148,7 +148,7 @@ final class SetScripts {
         });
     }
 
-    /** Brings a keg to a paper wall and sets it off. */
+    /** Knocks a keg to a paper wall with one blow, as a player does: from behind it, and 20 degrees off. In the store the further of its two. */
     private static void plug(String door) {
         int[] ticks = {0};
         Vec3[] keg = {null};
@@ -169,13 +169,15 @@ final class SetScripts {
             }
             if (ticks[0] < 60) return false;
             if (keg[0] == null) {
-                KegEntity near = kegs(live, new AABB(middle, middle).inflate(26, 6, 26)).stream().min(Comparator.comparingDouble(k -> k.distanceToSqr(middle))).orElse(null);
-                if (near == null) return false;
-                keg[0] = near.position();
-                Vec3 side = keg[0].subtract(middle).multiply(1, 0, 1).normalize().scale(2.5);
-                near.setPos(middle.x + side.x, near.getY(), middle.z + side.z);
-                near.light(player, Vec3.ZERO);
+                List<KegEntity> kegs = kegs(live, new AABB(middle, middle).inflate(26, 6, 26)).stream().sorted(Comparator.comparingDouble(k -> k.distanceToSqr(middle))).toList();
+                if (kegs.isEmpty()) return false;
+                KegEntity one = kegs.get(door.endsWith("_store") && kegs.size() > 1 ? 1 : 0);
+                keg[0] = one.position();
+                Vec3 back = keg[0].subtract(middle).multiply(1, 0, 1).normalize().scale(1.5);
+                player.teleportTo(keg[0].x + back.x, keg[0].y, keg[0].z + back.z);
                 PlaygroundSelfTest.look(player, middle);
+                player.setYRot(player.getYRot() + 20);
+                Combat.api().damage(DamageEvent.of(player, one, KcIds.id("test"), DamageEvent.Kind.MELEE, 1).hitStop(0));
             }
             if (cells.stream().anyMatch(c -> !live.level.getBlockState(live.site.world(c)).isAir())) return false;
             check(door + " opens to a keg", true, "in " + ticks[0] + " ticks");

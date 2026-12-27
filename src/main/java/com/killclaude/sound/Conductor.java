@@ -1,0 +1,233 @@
+package com.killclaude.sound;
+
+import com.killclaude.KillClaude;
+import com.killclaude.layout.Wings;
+import com.killclaude.lobby.Lobby;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
+import com.killclaude.run.RunEvents;
+import com.killclaude.run.RunManager;
+import com.killclaude.world.Playground;
+import com.killclaude.world.hub.Hub;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+/** Decides what everybody should hear (docs/SOUND.md §3), from where they are and what is going on there. Server thread only. */
+public final class Conductor {
+    private Conductor() {}
+
+    private static final int EVERY = 5, SECOND = 20, MINUTE = 60 * SECOND;
+    /** How long after a boss the silence counts as cut and not faded. */
+    private static final int CUT = 2 * SECOND;
+    /** The pulse calms down one level at a time, this far apart. */
+    private static final int CALMER = 3 * SECOND;
+
+    private static int serials;
+    private static final Map<UUID, MusicPayload> SENT = new HashMap<>();
+    /** The hubs and the playground, by dimension. */
+    private static final Map<ResourceKey<Level>, Quiet> PLACES = new HashMap<>();
+    private static @Nullable Score score;
+
+    static int serial() {
+        return ++serials;
+    }
+
+    static void init(IEventBus bus) {
+        RunEvents.listen(Conductor::heard);
+        bus.addListener((ServerTickEvent.Post event) -> {
+            if (event.getServer().getTickCount() % EVERY == 0) tick(event.getServer());
+        });
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> SENT.remove(event.getEntity().getUUID()));
+        // The client forgets everything when it changes level.
+        bus.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> SENT.remove(event.getEntity().getUUID()));
+        bus.addListener((PlayerEvent.PlayerRespawnEvent event) -> SENT.remove(event.getEntity().getUUID()));
+        bus.addListener((ServerStoppedEvent event) -> {
+            SENT.clear();
+            PLACES.clear();
+            score = null;
+            Demo.off();
+        });
+    }
+
+    // ---- A run ----------------------------------------------------------------------------------
+
+    private record Fight(String place, String id, int serial, @Nullable Track boss) {}
+
+    /** What a run sounds like at the moment. None of it is saved: a run that is opened again starts with quiet. */
+    private static final class Score {
+        final Run run;
+        final Quiet calm;
+        final List<Fight> fights = new ArrayList<>();
+        /** Ticks left of a boss's cut, by place. */
+        final Map<String, Integer> cut = new HashMap<>();
+        int pulse, sinceCalmer;
+
+        Score(Run run) {
+            this.run = run;
+            calm = new Quiet(() -> Tracks.world(run.map()).calm().songs(), 25 * SECOND, 2 * MINUTE, 4 * MINUTE);
+        }
+    }
+
+    private static Score of(Run run) {
+        if (score == null || score.run != run) score = new Score(run);
+        return score;
+    }
+
+    private static void heard(Run run, RunEvent event) {
+        switch (event) {
+            case RunEvent.FightBegan f -> of(run).fights.add(new Fight(f.place(), f.fight(), serial(), f.boss() ? Tracks.boss(run.map(), f.place(), f.fight()) : null));
+            case RunEvent.FightOver f -> {
+                Score s = of(run);
+                s.fights.removeIf(fight -> fight.place().equals(f.place()) && fight.id().equals(f.fight()));
+                if (f.boss() && f.won()) s.cut.put(f.place(), CUT);
+            }
+            case RunEvent.Over over -> {
+                Score s = of(run);
+                s.fights.clear();
+                s.calm.stop();
+            }
+            default -> {}
+        }
+    }
+
+    /** The level a place is in: a branch that stands on the map is part of the map's. */
+    private static String level(Run run, String place) {
+        return Wings.exists(place) && Wings.get(place).building() ? run.map() : place;
+    }
+
+    private static void tick(Score s, List<ServerPlayer> party, Map<UUID, MusicPayload> out) {
+        Run run = s.run;
+        s.cut.replaceAll((place, left) -> left - EVERY);
+        s.cut.values().removeIf(left -> left <= 0);
+        int wants = (int) Math.clamp(run.pacer().intensity() * 5 - 0.5, 0, 4);
+        if (wants >= s.pulse) {
+            s.pulse = wants;
+            s.sinceCalmer = 0;
+        } else if ((s.sinceCalmer += EVERY) >= CALMER) {
+            s.pulse--;
+            s.sinceCalmer = 0;
+        }
+        boolean quietPlease = run.outcome() != null || run.finaleBegan();
+        Set<UUID> exploring = new HashSet<>();
+        Set<UUID> pressed = new HashSet<>();
+        for (ServerPlayer player : party) {
+            UUID id = player.getUUID();
+            String place = run.placeOf(player);
+            LiveSite site = run.siteOf(player);
+            Set<String> near = site == null ? Set.of() : site.fightsAround(player.position());
+            Fight boss = null;
+            for (Fight fight : s.fights) {
+                boolean here = level(run, fight.place()).equals(level(run, place)) && near.contains(fight.id());
+                if (fight.boss() != null && (here || fight.place().equals(place))) boss = fight;
+                else if (here) pressed.add(id);
+            }
+            if (boss != null) {
+                pressed.remove(id);
+                out.put(id, new MusicPayload(boss.serial(), boss.boss().id(), true, false, false, 0, -1));
+            } else if (!quietPlease && place.equals(run.map())) {
+                exploring.add(id);
+            }
+        }
+        s.calm.tick(EVERY, exploring, !pressed.isEmpty() && pressed.containsAll(exploring));
+        for (ServerPlayer player : party) {
+            UUID id = player.getUUID();
+            if (out.containsKey(id)) continue;
+            MusicPayload hears = exploring.contains(id) ? s.calm.heardBy(id) : MusicPayload.SILENCE;
+            if (s.cut.containsKey(run.placeOf(player)) && hears.track().isEmpty()) hears = new MusicPayload(0, "", false, false, true, 0, -1);
+            out.put(id, pressed.contains(id) ? hears.withPulse(s.pulse) : hears);
+        }
+    }
+
+    // ---- Everywhere else ------------------------------------------------------------------------
+
+    /** The music of a hub or the playground, or null for any other world: nobody puts a record on in a run. */
+    static @Nullable Quiet place(Level level) {
+        if (Hub.isHub(level)) return PLACES.computeIfAbsent(level.dimension(), key -> new Quiet(Tracks.HUB::songs, 20 * SECOND, 3 * MINUTE, 6 * MINUTE));
+        if (Playground.isPlayground(level)) return PLACES.computeIfAbsent(level.dimension(), key -> new Quiet(Tracks.PLAYGROUND::songs, 3 * SECOND, MINUTE, 2 * MINUTE));
+        return null;
+    }
+
+    /** Those there whose ears are free. In the lobby the menu's song goes on. */
+    static List<UUID> listeners(Level level) {
+        return level.players().stream().filter(p -> !(p instanceof ServerPlayer player && Lobby.waiting(player))).map(p -> p.getUUID()).toList();
+    }
+
+    private static void tick(MinecraftServer server) {
+        Map<UUID, MusicPayload> out = new HashMap<>();
+        Run run = RunManager.current();
+        if (run == null) score = null;
+        else tick(of(run), run.party(), out);
+        for (var level : server.getAllLevels()) {
+            Quiet quiet = place(level);
+            if (quiet == null) continue;
+            List<UUID> here = listeners(level);
+            quiet.tick(EVERY, here, Demo.on() && Playground.isPlayground(level));
+            for (UUID id : here) if (!out.containsKey(id)) out.put(id, Demo.on() && Playground.isPlayground(level) ? Demo.now() : quiet.heardBy(id));
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            MusicPayload now = out.getOrDefault(player.getUUID(), MusicPayload.SILENCE);
+            if (now.equals(SENT.put(player.getUUID(), now))) continue;
+            KillClaude.LOGGER.debug("[music] {} hears {}", player.getScoreboardName(), now);
+            KcNetwork.sendToPlayer(player, now);
+        }
+    }
+
+    /** What the playground's board plays to everybody there, instead of its own song. */
+    static final class Demo {
+        private Demo() {}
+
+        private static @Nullable MusicPayload now;
+        static @Nullable Tracks.Moment moment;
+
+        static boolean on() {
+            return now != null;
+        }
+
+        static MusicPayload now() {
+            return now;
+        }
+
+        static void play(Tracks.Moment what, Track track, boolean fight) {
+            moment = what;
+            now = new MusicPayload(serial(), track.id(), fight, false, false, 0, -1);
+        }
+
+        /** One round further, three in all. */
+        static void round() {
+            if (now != null && now.loop()) now = new MusicPayload(now.serial(), now.track(), true, false, false, (now.step() + 1) % 3, -1);
+        }
+
+        /** The small fight, one level more; after the highest it is won. */
+        static void pulse() {
+            int level = now == null ? 0 : now.pulse() + 1;
+            if (moment != null) level = 0;
+            moment = null;
+            now = level > 4 ? null : MusicPayload.SILENCE.withPulse(level);
+        }
+
+        static int round(Tracks.Moment what) {
+            return moment == what && now != null ? now.step() : 0;
+        }
+
+        static void off() {
+            now = null;
+            moment = null;
+        }
+    }
+}

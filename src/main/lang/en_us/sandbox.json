@@ -1,4 +1,10 @@
 {
+  "killclaude.map.sandbox": "The Sandbox",
+  "killclaude.map.sandbox.sub": "The biggest sandcastle ever",
+  "killclaude.sign.castle_bell.1": "Is it done?",
+  "killclaude.sign.castle_bell.2": "Ring to see it",
+  "killclaude.sign.castle_bell.3": "come down.",
+  "killclaude.sign.castle_bell.4": "(Best part.)",
   "killclaude.sandbox.wait": "Turning out the sandcastle. A few seconds.",
   "killclaude.sandbox.busy": "Not while there is a run."
 }

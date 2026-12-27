@@ -1,6 +1,6 @@
 # The Sand Works
 
-**Paused half done** (james, 2026-12-27, to save usage). The second themed set, for The Sandbox's general doors. In the playground only, on the SAND WORKS board. No run deals it (`Wings.TRIAL`), and no person has played it.
+**Half done.** The second themed set, for The Sandbox's general doors. In the playground only, on the SAND WORKS board. No run deals it (`Wings.TRIAL`), and no person has played it.
 How a set is made: [README.md](README.md). Everything here is **Claude's call**.
 
 **Twist:** moving belts carry you and the enemies. Hit a target on a post, and every belt of the room turns round. Belts lead into chutes, which end an enemy and put a player back, and under presses.

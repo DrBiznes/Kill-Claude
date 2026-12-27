@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class KillClaudeClient {
     public KillClaudeClient(IEventBus modBus, ModContainer container) {
         KcNetwork.onCooldown = p -> ClientCombatState.setCooldown(p.slot(), p.totalTicks(), p.remainingTicks());
-        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps(), p.tailCalls());
+        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps(), p.tailCalls(), p.leapCooldown());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientCombatState.tick());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
@@ -33,8 +33,11 @@ public final class KillClaudeClient {
         EnemyClient.init(modBus);
         com.killclaude.combat.keg.client.KegClient.init(modBus);
         com.killclaude.combat.belt.client.BeltClient.init(modBus);
+        com.killclaude.rooms.sand.client.SandClient.init(modBus);
+        com.killclaude.physics.deck.client.DeckClient.init();
         HudClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
+        com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         com.killclaude.rooms.text.client.FloatingTextRenderer.init(modBus);
@@ -49,11 +52,14 @@ public final class KillClaudeClient {
         com.killclaude.world.hub.bench.client.BenchClient.init(modBus);
         com.killclaude.world.hub.study.client.StudyClient.init();
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
+        com.killclaude.subagent.client.SubagentClient.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
+        com.killclaude.sound.client.SoundClient.init(modBus);
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();
+        com.killclaude.meta.unlock.client.UnlockClient.init();
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.RoomShotsClient.init();

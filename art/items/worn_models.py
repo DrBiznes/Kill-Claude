@@ -157,6 +157,18 @@ MODELS = {
     "swap_space": [
         box(-1, -1.5, -1.3, 1, 1.1, 0, "b"), box(-1.15, 0.4, -1.5, 1.15, 1.4, 0, "B"), box(-0.3, -0.1, -1.6, 0.3, 0.6, -1.4, "y"),
         box(-0.7, -0.75, -1.4, 0.7, -0.45, -1.3, "t"), box(-0.7, -1.2, -1.4, 0.7, -0.9, -1.3, "a")],
+    # A little table strapped to the thigh, with an arrow under it: this is going down.
+    "drop_table": band(2.15, 2.15, -0.4, 0.3, 0.3, "k", z=2.3) + [
+        box(-1.9, 0.6, -2.3, 1.9, 1.3, 0, "o"), box(-1.9, 1.3, -2.3, 1.9, 1.5, 0, "b"), box(-1.8, -1.9, -2.2, -1.2, 0.6, -1.6, "B"), box(1.2, -1.9, -2.2, 1.8, 0.6, -1.6, "B"),
+        box(-1.8, -1.9, -0.6, -1.2, 0.6, 0, "B"), box(1.2, -1.9, -0.6, 1.8, 0.6, 0, "B")] + pixels([".tt.", ".tt.", "tttt", ".tt."], 0.5, -1.4, -0.9, y=-0.5),
+    # A spring on each knee, with a pad to push off with.
+    "bounce_buffer": band(2.15, 2.15, -0.5, 0.5, 0.25, "k", z=2.3) + [
+        box(-1.3, -1.3, -0.4, 1.3, 1.3, 0, "s"), box(-0.8, -0.8, -0.8, 0.8, 0.8, -0.4, "y"), box(-1, -1, -1.2, 1, 1, -0.8, "o"), box(-0.8, -0.8, -1.6, 0.8, 0.8, -1.2, "y"),
+        box(-1.5, -1.5, -2.1, 1.5, 1.5, -1.6, "g"), box(-0.7, -0.7, -2.25, 0.7, 0.7, -2.1, "t")],
+    # Wings on the heels. They stand out behind, so the back is z = 0 and they grow towards +z.
+    "skip_connection": band(2.15, 2.15, -0.5, 0.4, 0.25, "a", z=-2.3) + [
+        box(s * 1 - 0.25, y, 0.2, s * 1 + 0.25, y + 0.75, 0.2 + deep, m) for s in (-1, 1)
+        for y, deep, m in ((-0.4, 1.6, "a"), (0.35, 2.6, "A"), (1.1, 3.6, "w"), (1.85, 2.4, "w"))],
     # A golden ring behind the head: the weapons that float there are its choir.
     "ensemble": pixels(["....yyyyy....", "..yyYYYYYyy..", ".yyY.....Yyy.", ".yY.......Yy.", "yY.........Yy", "yY.........Yy", "yY.........Yy", "yY.........Yy",
                         "yY.........Yy", ".yY.......Yy.", ".yyY.....Yyy.", "..yyYYYYYyy..", "....yyyyy...."], 1.1, -0.35, 0.35)
@@ -180,6 +192,20 @@ MODELS = {
         box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", 45, (0, 0, 0))), box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", -45, (0, 0, 0))),
         box(-0.5, -0.5, -0.5, 0.5, 0.4, 0, "y")]
         + pixels([".rr.rr.", "rRrrrrr", "rRrrrrr", ".rrrrr.", "..rrr..", "...r..."], 0.62, -1, 0, y=-2.1),
+    # A brick band with a flame that stands on it.
+    "firewall_bracelet": band(2.3, 2.3, -0.9, 0.9, 0.45, "o") + band(2.3, 2.3, -0.15, 0.15, 0.55, "W")
+        + pixels(["..a..", ".aa.a", ".aAaa", "aAYAa", "aYYYa", ".aYa."], 0.5, -3.3, -2.8, y=0.6),
+    # A steel band round the ankle; the bars on it get shorter.
+    "backoff_anklet": band(2.15, 2.15, -0.8, 0.8, 0.35, "g") + band(2.15, 2.15, -1, -0.7, 0.5, "t")
+        + pixels(["r....", "r....", "r.r..", "r.r.r"], 0.6, -2.9, -2.5, y=0.6),
+    # A switch box on the wrist, its red lever down.
+    "circuit_breaker": band(2.3, 2.3, -0.5, 0.5, 0.35, "k") + [
+        box(-1.5, -1.8, -3.3, 1.5, 1.8, -2.6, "G"), box(-0.8, -1.3, -3.4, 0.8, 1.3, -3.3, "k"), box(-0.55, -1.2, -4, 0.55, -0.2, -3.4, "r"),
+        box(-0.25, 0.4, -3.5, 0.25, 0.9, -3.4, "t")],
+    # A chain at the collar with two gems, one out and one on.
+    "failover_necklace": band(2.7, 1.9, -0.3, 0.3, 0.35, "y", z=2.2) + [
+        box(0.1, -1.7, -0.6, 1.7, -0.3, 0, "s"), box(0.4, -1.4, -0.75, 1.4, -0.6, -0.6, "k"),
+        box(-1.7, -1.9, -0.7, -0.1, -0.3, 0, "y"), box(-1.45, -1.65, -0.95, -0.35, -0.55, -0.7, "t")],
 }
 
 

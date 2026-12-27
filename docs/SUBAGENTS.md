@@ -1,0 +1,86 @@
+# The Subagents
+
+The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
+**Decided** (james, 2026-12-27): the design as a whole, after one round of changes. **Every number is a first guess.** The code is `subagent`; its numbers are in `SubagentTuning` and the table below, change both together.
+
+**Built, awaiting playtest:** all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
+
+## 1. What they are
+
+Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very eager. Each has one job, wears its gear on its body, and reports back at too much length.
+
+- **One comes along** with each player. The others stay at the ranch.
+- **They never get stronger** (**Decided**, james): no levels. You collect kinds and skins, not power. Fights don't scale up because somebody has a strong one.
+- **They can be hurt and knocked out, never lost** (**Decided**, james).
+
+## 2. The kinds
+
+**Helpers**
+
+| Kind | What it does | Numbers |
+|---|---|---|
+| **Fetch** | Runs to Tokens, bullets, food and patches and brings a basket of them. Never items or weapons, and nothing a player threw away | Up to 14 blocks from you, 6 things a trip, 3 s between trips. (The page said 8 blocks; Tokens come by themselves from 6, so that was next to nothing) |
+| **Carry** | Holds one thing out of your hand. Right click puts it in, takes it out, or swaps. It counts for nothing until you take it back | One slot. In a fight you have to sneak to reach the box, so that nobody hands over a weapon by accident |
+| **Distract** | Waves its flags at one enemy, which stands and looks for a moment | 2 s, every 20 s, within 12 blocks. Never a boss, never an enemy that is already attacking. Two of them in a party share the wait |
+
+**Super rare**
+
+| Kind | What it does | Numbers |
+|---|---|---|
+| **Scout** | A machine gun: short bursts at one enemy, also from your shoulder. The whip's tag tells it whom | 5 damage a second at 16 blocks, as much as one wolf, a third of the Spark Wand |
+| **Torch** | A flamethrower | About 3 a second to every enemy in the cone, 4 blocks long. It walks up to enemies within 9 blocks, so it is the one that gets hurt most |
+| **Rocket** | One homing rocket at a time, with a small blast. The rocket is never hurtful to players | 12 damage every 4 s from 18 blocks, 5 to whatever else stands within 2 |
+| **Wizard** | Turns between frost, which slows, and lightning, which jumps to three | A spell every 6 s from 14 blocks: 10 damage to the first, 5 to the others. Frost slows by almost half for 3 s |
+| **Medic** | Heals the most hurt of the party below 60% | Half a heart every 10 s, only in fights, within 16 blocks. Two Medics share the wait |
+
+- **Its hits count as yours** (**Decided**, james): you are the attacker in the damage pipeline, so your passive items work on them. What needs a certain weapon in your hand doesn't.
+- **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it, and the Scout doesn't shoot at a boss that is shut.
+
+## 3. Health and getting around
+
+- **10 hearts.** Any hit takes one, and then nothing for a second. Enemies never aim at it: it is hurt by an attack that touches it or a shot that flies through it, and the shot flies on.
+- **Knocked out** it sits down with a plaster over one eye. It gets up whole 3 seconds after the fight is won, in a boss fight at the very end. What Carry holds is safe.
+- **What a fight is** (`Fights`): in a run, from `FightBegan` to `FightOver`, also between waves. Anywhere else, enemies within 16 blocks that are after somebody.
+- **It walks behind you**, climbs onto your shoulder when you are off the ground for longer than a jump or ride something, and pops to your side when it falls behind or is stuck.
+- **It is in nobody's way:** no shot, sword, door or pressure plate notices it, and it pushes nothing.
+- **A few short lines**, over the hotbar. They can be hushed.
+
+## 4. Finding one
+
+- It sits in a quiet corner of the main area, mumbling over a task nobody remembers giving it: counting flowers, delivering a letter, waiting because it was told to wait. Helping takes less than a minute and needs no movement item. Then it walks to the monument and waits.
+- **Beat the layer's final boss and it is yours,** even if the run is lost later. It unpacks its bundle at the ranch, and only then you see kind and skin.
+- **How often:** the first run always has one on layer 1. After that about one layer in three, and never more than three in a row without.
+- **Super rare:** one find in ten, and certain after twelve without. Missing kinds come first, and never the same kind in the same skin twice.
+- Everybody in the party gets a roll of their own, also who lost the connection. A super rare one is announced to all. If the run is lost before the final boss, the next one has one for certain.
+
+## 5. Skins, clothes and errands
+
+- **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
+- **Three are earned** as pots of paint for any of them: Gold (win a full run), Wool (finish every branch), Magma (win a full run on Meltdown). An album at the rancher shows what is missing.
+- **Clothes:** a hat and a scarf each, about twelve pieces to begin with, and a name tag.
+- **Errands:** up to three of those at home go somewhere while you play and are back after a run with at least one finished branch. Shopping brings clothes, Digging something for the ranch, Travelling a postcard from a world you will visit.
+
+## 6. The ranch
+
+On the main island (**Decided**, james), HUB §2a's plot `ranch`. Up to twelve run around in their clothes, the rest nap in the barn. There are a ball, a barrel and a seesaw for them (GAME_DESIGN §1b).
+They greet you with a report. Click one to take it along or send it home, without a menu. The rancher is a Claude. Everybody sees their own at the ranch, and the ones that follow the others.
+
+**What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, paint, album, toys, postcards and errands.
+In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who is knocked out, and what Carry holds. Only the last exists so far (save part `subagents`): whoever comes back finds it in their pack.
+
+## 7. How it gets built
+
+1. Fetch, Carry, Distract and the Scout. **Built.** For now one is called from the playground's board, goes along everywhere, also into a run, and is forgotten when the game closes.
+2. Torch, Rocket, Wizard and Medic. **Built.**
+3. The ranch, the skins, and keeping them. **Paused half done** (2026-12-27, james: save usage). The code is a patch in the project's shared files, `subagents/ranch-wip/ranch.patch`, for `git am`. It compiles and has never been run.
+   - **In it:** the profile part (`Herd`), taking one along and painting it (`Ranch`), the place (`HubRanch`), and in the player's own game those at home, their toys, the album and the pots (`client/Ranch*`).
+   - **Missing:** every line of text (`killclaude.ranch.*`, `killclaude.subagent.line.home`), the rancher (a `Resident` at the label `rancher`, two skins, lines), a playground board that fills the copy of a profile, tests, `levelViews` of both hubs, a robot and pictures.
+4. Finding one in a run.
+5. Errands and clothes.
+
+## 8. For whoever works on it
+
+- **A new kind** is one line in `SubagentKind`, a `Job`, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
+- **The model** comes from `art/scripts/subagents.py`, which paints the skins and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
+- **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
+- **Tests:** `SubagentGameTests`, and `KC_SELFTEST_ONLY=subagents` for a real client.

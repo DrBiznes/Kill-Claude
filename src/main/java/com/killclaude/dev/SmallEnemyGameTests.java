@@ -6,18 +6,28 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.director.Battle;
 import com.killclaude.enemy.Cast;
 import com.killclaude.enemy.CrawlerEntity;
 import com.killclaude.enemy.DaemonEntity;
+import com.killclaude.enemy.DiggerEntity;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.EnemyProjectiles;
+import com.killclaude.enemy.BarrierEntity;
+import com.killclaude.enemy.BucketEntity;
+import com.killclaude.enemy.GuardrailEntity;
+import com.killclaude.enemy.CaptchaEntity;
+import com.killclaude.enemy.BroadcasterEntity;
+import com.killclaude.enemy.RaceConditionEntity;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.ForkEntity;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.enemy.KiteEntity;
 import com.killclaude.enemy.LegacyEntity;
 import com.killclaude.enemy.LinterEntity;
 import com.killclaude.enemy.ParcelEntity;
@@ -38,6 +48,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -48,6 +59,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -607,6 +619,7 @@ public final class SmallEnemyGameTests {
             helper.runAtTickTime(65 + round * 200L + 180, () -> {
                 for (KcEnemyEntity enemy : s.enemies) {
                     check(helper, enemy.modifierId().equals(modifier.id()), enemy.getType() + " has " + enemy.modifierId());
+                    if (enemy instanceof CaptchaEntity captcha) captcha.open();
                     for (int i = 0; i < 4 && enemy.isAlive(); i++) strike(s.player, enemy, 5000, Vec3.ZERO);
                     check(helper, enemy.isDeadOrDying(), modifier.id() + " " + enemy.getType() + " doesn't die");
                     enemy.heirs().forEach(Entity::discard);
@@ -665,6 +678,259 @@ public final class SmallEnemyGameTests {
             check(helper, now != null && now.x - before[0].x > 0.5, "the crate went from " + before[0] + " to " + now);
             SableBridge.removeNamed(s.world, "kc_pushed_crate");
             s.done();
+        });
+    }
+
+    // ---------------------------------------------------------------- met on layer 3 first
+
+    /** One is bought and two come, one on each side. Whoever stays is cut twice, a step forward is out of both, and the fight waits for the second. */
+    @GameTest(template = "empty", batch = "enemy_race", timeoutTicks = 700)
+    public static void raceConditionCutsFromBothSides(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        RaceConditionEntity first = s.add(EnemyEntities.RACE_CONDITION.get(), 0, 0, 8);
+        helper.runAtTickTime(65, () -> {
+            check(helper, first.twin() != null && first.twin().isMirrored(), "it came alone");
+            check(helper, first.heirs().equals(List.of(first.twin())) && first.twin().heirs().isEmpty(), "the fight doesn't know of the second");
+            s.enemies.add(first.twin());
+            s.enemies.forEach(e -> e.setNoAi(false));
+        });
+        int[] round = {0};
+        EnemyState[] last = {EnemyState.SPAWNING};
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 66 || first.twin() == null) return;
+            EnemyState now = first.getEnemyState();
+            if (now == EnemyState.TELEGRAPH && last[0] != now) {
+                s.player.setHealth(s.player.getMaxHealth());
+                Vec3 one = first.position().subtract(s.player.position()), two = first.twin().position().subtract(s.player.position());
+                check(helper, first.twin().getEnemyState() == now && one.x * two.x < 0 && Math.abs(one.z) < 0.2, "they stand at " + one + " and " + two);
+                // The second time, one step forward.
+                if (round[0] == 1) s.stand(0, 1.3);
+            }
+            if (now == EnemyState.RECOVER && last[0] == EnemyState.ATTACK) {
+                float lost = s.player.getMaxHealth() - s.player.getHealth();
+                float due = round[0] == 0 ? 2 * RaceConditionEntity.SLASH_DAMAGE : 0;
+                check(helper, Math.abs(lost - due) < 0.01, "round " + round[0] + " took " + lost + ", not " + due);
+                if (++round[0] == 2) {
+                    strike(s.player, first, 500, Vec3.ZERO);
+                    check(helper, first.heirs().size() == 1 && first.heirs().get(0).isAlive(), "the second one is gone with the first");
+                    s.done();
+                }
+            }
+            last[0] = now;
+        });
+    }
+
+    /** Its ring gets whoever stands still and leaves whoever goes to the gap. */
+    @GameTest(template = "empty", batch = "enemy_broadcaster", timeoutTicks = 700)
+    public static void broadcasterLeavesAGap(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        BroadcasterEntity broadcaster = s.add(EnemyEntities.BROADCASTER.get(), 0, 0, 5);
+        s.begin();
+        int[] rings = {0}, most = {0};
+        EnemyState[] last = {EnemyState.SPAWNING};
+        helper.onEachTick(() -> {
+            EnemyState now = broadcaster.getEnemyState();
+            most[0] = Math.max(most[0], s.shots().size());
+            if (now == EnemyState.TELEGRAPH && last[0] != now) {
+                float lost = s.player.getMaxHealth() - s.player.getHealth();
+                if (rings[0] == 1) check(helper, lost > 0, "a ring went by someone who stood still");
+                if (rings[0] == 2) {
+                    check(helper, lost == 0, "the gap took " + lost);
+                    check(helper, most[0] >= 20 && most[0] <= 40, most[0] + " shots at once");
+                    s.done();
+                    return;
+                }
+                s.player.setHealth(s.player.getMaxHealth());
+                if (rings[0] == 1) {
+                    double away = s.player.position().subtract(broadcaster.position()).horizontalDistance();
+                    Vec3 gap = broadcaster.position().add(KcEnemyEntity.dirOfYaw(broadcaster.aimYaw() + 180).scale(away));
+                    s.player.teleportTo(gap.x, gap.y, gap.z);
+                }
+                rings[0]++;
+            }
+            last[0] = now;
+        });
+    }
+
+    /** Only its panels, only from the front, only in order. Blasts do it too, slowly. Open, it is an enemy like any other. */
+    @GameTest(template = "empty", batch = "enemy_captcha", timeoutTicks = 500)
+    public static void captchaIsSolvedInOrder(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        CaptchaEntity captcha = s.add(EnemyEntities.CAPTCHA.get(), 0, 0, 3);
+        captcha.moveTo(captcha.getX(), captcha.getY(), captcha.getZ(), 180, 0);
+        helper.runAtTickTime(65, () -> captcha.setNoAi(false));
+        helper.runAtTickTime(95, () -> {
+            captcha.setNoAi(true);
+            press(s, captcha, 1);
+            check(helper, captcha.solved() == 0, "the second panel counted first");
+            press(s, captcha, 0);
+            press(s, captcha, 0);
+            check(helper, captcha.solved() == 1, "the first panel made it " + captcha.solved());
+            press(s, captcha, 2);
+            check(helper, captcha.solved() == 0, "the wrong one didn't light them again");
+            press(s, captcha, 0);
+            press(s, captcha, 1);
+            Vec3 back = captcha.position().subtract(KcEnemyEntity.dirOfYaw(captcha.getYRot()).scale(2));
+            Vec3 front = s.player.position();
+            s.player.teleportTo(back.x, back.y, back.z);
+            press(s, captcha, 2);
+            check(helper, captcha.solved() == 2, "a panel was hit through its back");
+            s.player.teleportTo(front.x, front.y, front.z);
+            check(helper, captcha.getHealth() == captcha.getMaxHealth(), "it was hurt while it was shut");
+            strike(s.player, captcha, 500, Vec3.ZERO);
+            check(helper, captcha.solved() == 2, "a blast was as quick as aiming");
+        });
+        helper.runAtTickTime(130, () -> {
+            strike(s.player, captcha, 500, Vec3.ZERO);
+            check(helper, captcha.isOpen() && captcha.isAlive(), "a blast didn't press the last one: " + captcha.solved());
+            strike(s.player, captcha, 500, Vec3.ZERO);
+            check(helper, !captcha.isAlive(), "open, it isn't hurt");
+            s.done();
+        });
+    }
+
+    private static void press(Stage s, CaptchaEntity captcha, int panel) {
+        s.player.lookAt(EntityAnchorArgument.Anchor.EYES, captcha.panelPosition(panel));
+        Combat.api().damage(DamageEvent.of(s.player, captcha, KcIds.id("test"), DamageEvent.Kind.MELEE, 5).noCrit().hitStop(0));
+    }
+
+    /** It raises its wall across your way. Nobody walks through, no shot of theirs flies through, and it goes again. In a narrow place there is none. */
+    @GameTest(template = "empty", batch = "enemy_guardrail", timeoutTicks = 500)
+    public static void guardrailBlocksTheWay(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        s.stand(0, -3);
+        GuardrailEntity guardrail = s.add(EnemyEntities.GUARDRAIL.get(), 0, 0, 7);
+        s.begin();
+        int[] stood = {0};
+        helper.onEachTick(() -> {
+            List<BarrierEntity> walls = s.world.getEntitiesOfClass(BarrierEntity.class, new AABB(s.base).inflate(24));
+            check(helper, walls.size() <= 1, walls.size() + " walls at once");
+            if (stood[0] > 0 && walls.isEmpty()) {
+                check(helper, stood[0] >= BarrierEntity.STANDS - 2, "it stood for " + stood[0]);
+                check(helper, s.player.getHealth() == s.player.getMaxHealth(), "a wall hurt someone");
+                s.done();
+                return;
+            }
+            if (walls.isEmpty()) return;
+            BarrierEntity wall = walls.get(0);
+            if (!wall.stands()) {
+                check(helper, !wall.canBeCollidedWith(), "it blocks before it stands");
+                return;
+            }
+            if (stood[0]++ != 2) return;
+            check(helper, wall.isAlongX() && wall.getZ() > s.player.getZ() && wall.getZ() < guardrail.getZ(), "it stands at " + wall.position().subtract(s.at(0, 0, 0)));
+            // A push of six blocks ends at the wall.
+            Vec3 from = s.player.position();
+            s.player.move(MoverType.SELF, new Vec3(0, 0, 6));
+            check(helper, s.player.getZ() < wall.getZ(), "somebody walked through it");
+            s.player.teleportTo(from.x, from.y, from.z);
+            var shot = EnemyProjectiles.spawn(s.world, guardrail, wall.position().add(0, 1, 1.5), new Vec3(0, 0, -1), 8, ProjectileColor.ORANGE, 2, KcIds.id("test"), 60);
+            helper.runAfterDelay(20, () -> check(helper, shot != null && shot.isRemoved() && s.player.getHealth() == s.player.getMaxHealth(), "a shot went through it"));
+        });
+    }
+
+    private static void cut(Stage s, LivingEntity target) {
+        Combat.api().damage(DamageEvent.of(s.player, target, KcIds.id("test"), DamageEvent.Kind.MELEE, 5).noCrit().hitStop(0));
+    }
+
+    /** It dives where you stood, hurts you once, sticks in the ground for two seconds and goes up again. A step aside is enough. */
+    @GameTest(template = "empty", batch = "enemy_kite", timeoutTicks = 700)
+    public static void kiteDivesAndSticks(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        KiteEntity kite = s.add(EnemyEntities.KITE.get(), 0, 4, 6);
+        s.begin();
+        EnemyState[] last = {EnemyState.IDLE};
+        int[] count = {0, 0};
+        float[] before = {0};
+        helper.onEachTick(() -> {
+            EnemyState now = kite.getEnemyState();
+            if (now == EnemyState.STUNNED) {
+                if (last[0] != now) count[0]++;
+                count[1]++;
+                check(helper, kite.getY() < s.at(0, 1, 0).y, "it sticks in the air at " + kite.position().subtract(s.at(0, 0, 0)));
+            }
+            if (now == EnemyState.TELEGRAPH && last[0] != now) {
+                before[0] = s.player.getHealth();
+                check(helper, kite.getY() > s.at(0, 1.5, 0).y, "it dives from the floor");
+                // Aside of its line: a step along it doesn't help.
+                Vec3 line = KcEnemyEntity.dirOfYaw(kite.getYRot()), from = s.player.position().subtract(s.at(0, 0, 0));
+                if (count[0] == 1) s.stand(from.x - line.z * 2.5, from.z + line.x * 2.5);
+            }
+            if (now != EnemyState.STUNNED && last[0] == EnemyState.STUNNED) {
+                check(helper, count[1] >= KiteEntity.STUCK_TICKS - 1, "stuck for " + count[1]);
+                float lost = before[0] - s.player.getHealth();
+                check(helper, count[0] == 1 ? lost > 1 && lost <= KiteEntity.DIVE_DAMAGE + 0.01 : lost <= 0, "dive " + count[0] + " took " + lost);
+                count[1] = 0;
+                if (count[0] == 2) s.done();
+            }
+            last[0] = now;
+        });
+    }
+
+    /** Under the sand it comes to you, and up where you stand. Planks under your feet keep it off, and on them it has to walk. */
+    @GameTest(template = "empty", batch = "enemy_digger", timeoutTicks = 900)
+    public static void diggerComesUpUnderYou(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        BlockPos under = BlockPos.containing(s.at(0, -1, 0));
+        for (BlockPos at : BlockPos.betweenClosed(under.offset(-7, 0, -8), under.offset(7, 0, 8))) s.world.setBlock(at, Blocks.SANDSTONE.defaultBlockState(), 3);
+        DiggerEntity digger = s.add(EnemyEntities.DIGGER.get(), 0, 0, 6);
+        s.begin();
+        boolean[] swam = {false};
+        int[] hurtAt = {0};
+        helper.onEachTick(() -> {
+            if (hurtAt[0] > 0) return;
+            swam[0] |= !digger.isOut() && digger.getBbHeight() < 0.6;
+            if (s.player.getHealth() == s.player.getMaxHealth()) return;
+            check(helper, swam[0] && digger.isOut(), "it never swam, or isn't out after its jump");
+            check(helper, Math.abs(s.player.getMaxHealth() - DiggerEntity.RISE_DAMAGE - s.player.getHealth()) < 0.01, "the player has " + s.player.getHealth());
+            hurtAt[0] = 1;
+            for (BlockPos at : BlockPos.betweenClosed(under.offset(-2, 0, -2), under.offset(2, 0, 2))) s.world.setBlock(at, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+            s.stand(0, 0);
+            float before = s.player.getHealth();
+            helper.runAfterDelay(25, () -> check(helper, digger.isOut() && digger.getEnemyState() == EnemyState.RECOVER, "it doesn't rest"));
+            helper.runAfterDelay(200, () -> {
+                check(helper, s.player.getHealth() >= before, "it came up through planks");
+                digger.moveTo(s.at(0, 0, 2));
+            });
+            helper.runAfterDelay(215, () -> {
+                check(helper, digger.isOut(), "it swims in planks");
+                for (BlockPos at : BlockPos.betweenClosed(under.offset(-7, 0, -8), under.offset(7, 0, 8))) s.world.setBlock(at, Blocks.STONE.defaultBlockState(), 3);
+                s.done();
+            });
+        });
+    }
+
+    /** Shut, a sword does nothing. While it throws it does, the sand makes you slow, and a blast takes the bucket for good. */
+    @GameTest(template = "empty", batch = "enemy_bucket", timeoutTicks = 500)
+    public static void bucketOpensToThrow(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        BucketEntity crab = s.add(EnemyEntities.BUCKET.get(), 0, 0, 7);
+        s.begin();
+        int[] step = {0};
+        helper.onEachTick(() -> {
+            if (step[0] == 0 && crab.getEnemyState() == EnemyState.MOVE) {
+                cut(s, crab);
+                check(helper, crab.getHealth() == crab.getMaxHealth(), "hurt through its bucket");
+                step[0] = 1;
+            } else if (step[0] == 1 && crab.isOpen()) {
+                cut(s, crab);
+                check(helper, crab.getHealth() < crab.getMaxHealth() && !crab.isBare(), "open, it isn't hurt");
+                step[0] = 2;
+            } else if (step[0] == 2 && s.player.getHealth() < s.player.getMaxHealth()) {
+                check(helper, Math.abs(s.player.getMaxHealth() - ParcelEntity.SAND_DAMAGE - s.player.getHealth()) < 0.01, "the player has " + s.player.getHealth());
+                check(helper, s.player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || s.player.getSpeed() < 0.09, "wet sand doesn't slow");
+                step[0] = 3;
+            } else if (step[0] == 3 && !crab.isOpen()) {
+                strike(s.player, crab, 1, Vec3.ZERO);
+                check(helper, crab.isBare(), "a blast leaves the bucket on");
+                float before = crab.getHealth();
+                helper.runAfterDelay(12, () -> {
+                    cut(s, crab);
+                    check(helper, crab.getHealth() < before, "without its bucket it isn't hurt");
+                    s.done();
+                });
+                step[0] = 4;
+            }
         });
     }
 }

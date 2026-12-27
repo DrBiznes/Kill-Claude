@@ -3,7 +3,6 @@ package com.killclaude.enemy.client;
 import com.killclaude.KcIds;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -26,6 +25,9 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.DOCKHAND.get(), ctx -> new DockhandRenderer(ctx, KcIds.DOCKHAND, EnemyEntities.DOCKHAND.shadow()));
         event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
         event.registerEntityRenderer(EnemyEntities.STARGAZER.get(), ctx -> new StargazerRenderer(ctx, KcIds.STARGAZER, EnemyEntities.STARGAZER.shadow()));
+        event.registerEntityRenderer(EnemyEntities.EGG_TIMER.get(), ctx -> new EggTimerRenderer(ctx, EnemyEntities.EGG_TIMER.model(), EnemyEntities.EGG_TIMER.shadow()));
+        event.registerEntityRenderer(EnemyEntities.CASTLE_KING.get(), ctx -> new CastleKingRenderer(ctx, EnemyEntities.CASTLE_KING.model(), EnemyEntities.CASTLE_KING.shadow()));
+        event.registerEntityRenderer(EnemyEntities.SKIPPER.get(), ctx -> new SkipperRenderer(ctx, EnemyEntities.SKIPPER.model(), EnemyEntities.SKIPPER.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.SPROUT.get(), SproutRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_KEY.get(), KeyCapRenderer::new);
@@ -34,8 +36,12 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
         event.registerEntityRenderer(EnemyEntities.PARCEL.get(), ParcelRenderer::new);
         event.registerEntityRenderer(EnemyEntities.CRAWLER.get(), ctx -> new CrawlerRenderer(ctx, EnemyEntities.CRAWLER.model(), EnemyEntities.CRAWLER.shadow()));
-        // Drawn with the telegraphs.
-        event.registerEntityRenderer(EnemyEntities.PATCH.get(), NoopRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.RACE_CONDITION.get(), ctx -> new RaceConditionRenderer(ctx, EnemyEntities.RACE_CONDITION.model(), EnemyEntities.RACE_CONDITION.shadow()));
+        event.registerEntityRenderer(EnemyEntities.CAPTCHA.get(), ctx -> new CaptchaRenderer(ctx, EnemyEntities.CAPTCHA.model(), EnemyEntities.CAPTCHA.shadow()));
+        event.registerEntityRenderer(EnemyEntities.KITE.get(), ctx -> new KiteRenderer(ctx, EnemyEntities.KITE.model(), EnemyEntities.KITE.shadow()));
+        event.registerEntityRenderer(EnemyEntities.BUCKET.get(), ctx -> new BucketRenderer(ctx, EnemyEntities.BUCKET.model(), EnemyEntities.BUCKET.shadow()));
+        event.registerEntityRenderer(EnemyEntities.BARRIER.get(), BarrierRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.PATCH.get(), GhostRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

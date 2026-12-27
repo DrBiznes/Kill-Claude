@@ -48,6 +48,7 @@ public final class BeltGameTests {
     public static void aRevolverHitsTheSwitch(GameTestHelper helper) {
         turns(helper, new BlockPos(-20, 94, -10), 8, s -> {
             s.player.setItemInHand(InteractionHand.MAIN_HAND, StartingSet.REVOLVER.startingItems().getFirst());
+            ArtificeBridge.readyForTest(s.player);
             s.check(ArtificeBridge.fireForTest(s.player, s.player.getLookAngle()), "it did not fire");
         });
     }
@@ -99,6 +100,8 @@ public final class BeltGameTests {
         s.player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         var token = TestKit.token(s.level, Vec3.atBottomCenterOf(s.base.offset(-2, 1, 2)));
         if (token instanceof net.minecraft.world.entity.Mob mob) mob.setNoAi(false);
+        // Other tests' players stand about, and it would walk to them.
+        token.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
         ItemEntity item = new ItemEntity(s.level, s.base.getX() + 2.5, s.base.getY() + 1, s.base.getZ() + 2.5, new ItemStack(Items.STICK), 0, 0, 0);
         s.level.addFreshEntity(item);
         double[] from = new double[2];
@@ -122,6 +125,7 @@ public final class BeltGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
     public static void theDumperIsBeatenByThePress(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(16, 126, -10));
+        s.cannotDie();
         CoreDumperEntity boss = EnemyEntities.CORE_DUMPER.get().create(s.level);
         Vec3 at = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.moveTo(at.x, at.y, at.z, 180, 0);
@@ -158,7 +162,7 @@ public final class BeltGameTests {
             }
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", presses " + java.util.Arrays.toString(presses));
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", presses " + java.util.Arrays.toString(presses) + ", removed " + boss.getRemovalReason());
             helper.assertTrue(honks[0] >= 4, "it honked " + honks[0] + " times");
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);

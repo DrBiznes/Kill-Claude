@@ -3,6 +3,7 @@ package com.killclaude.enemy;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.physics.BodyNavigation;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -14,10 +15,12 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -90,6 +93,9 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     private int retargetIn;
     private float lastKnownHealth = Float.NaN;
     private int deathTicks;
+    /** What it looks at instead of the players, and for how long. */
+    private @Nullable Entity lure;
+    private int lured;
 
     // Client-only telegraph clock (smooth between synced values).
     private EnemyState clientLastState = EnemyState.SPAWNING;
@@ -268,7 +274,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
             return;
         }
         updateTarget();
-        tickState(state, this.stateTicks);
+        if (this.lured > 0 && (state == EnemyState.IDLE || state == EnemyState.MOVE)) {
+            stare();
+        } else {
+            tickState(state, this.stateTicks);
+        }
         if (this.modifier != null) this.modifier.onTick(this);
     }
 
@@ -312,7 +322,41 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         this.target = best;
     }
 
+    // ---------------------------------------------------------------- distraction
+
+    /**
+     * For that long it only looks at the lure. Whoever is already attacking, or has something else going on, doesn't fall for it.
+     *
+     * @return whether it did
+     */
+    public boolean distract(Entity lure, int ticks) {
+        if (getEnemyState() != EnemyState.IDLE && getEnemyState() != EnemyState.MOVE) return false;
+        this.lure = lure;
+        this.lured = ticks;
+        return true;
+    }
+
+    protected boolean isDistracted() {
+        return this.lured > 0;
+    }
+
+    /** Stands and looks. Its own clock stands still, so it takes up afterwards where it was. */
+    private void stare() {
+        this.stateTicks--;
+        this.lured--;
+        getNavigation().stop();
+        setDeltaMovement(getDeltaMovement().multiply(0.5, 1, 0.5));
+        if (this.lure == null || this.lure.isRemoved()) this.lured = 0;
+        else faceYaw(yawOf(this.lure.getX() - getX(), this.lure.getZ() - getZ()));
+        if (this.lured == 0) this.lure = null;
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new BodyNavigation(this, level);
+    }
 
     /**
      * The body is drawn the way it faces. Minecraft's own lets the body of a mob that turns on the spot trail far behind,

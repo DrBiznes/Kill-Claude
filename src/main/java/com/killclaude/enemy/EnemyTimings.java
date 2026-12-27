@@ -9,7 +9,7 @@ package com.killclaude.enemy;
  *   cursor:  telegraph_beam,   attack_beam
  *   spinner: telegraph_spiral, attack_spiral (looping while it fires)
  *   ping:    telegraph_shot,   attack_shot
- *   pop_up:  telegraph_burst,  attack_burst
+ *   pop_up:  telegraph_burst,  attack_burst, and swim for every push
  *   scraper: telegraph_ram,    attack_ram (looping while it runs), and dazed (looping)
  *   linter:  telegraph_wave,   attack_wave
  *   uploader: telegraph_lob,   attack_lob
@@ -17,6 +17,13 @@ package com.killclaude.enemy;
  *   daemon:  telegraph_link,   attack_link, and linked (looping) while a cable is out
  *   fork:    telegraph_snap,   attack_snap (left jaw, then right), its half the same with one jaw
  *   crawler: telegraph_web,    attack_web
+ *   broadcaster: telegraph_ring, attack_ring
+ *   race_condition: telegraph_slash, attack_slash
+ *   captcha: telegraph_shot,   attack_shot, and open, opened (looping) once it is solved
+ *   guardrail: telegraph_raise, attack_raise
+ *   kite:    telegraph_dive,   attack_dive (looping while it dives), and stuck (looping)
+ *   digger:  telegraph_rise,   attack_rise
+ *   bucket:  telegraph_throw,  attack_throw
  *   legacy:  telegraph_slam,   attack_slam (its fists stay stuck for most of it)
  */
 public final class EnemyTimings {
@@ -26,7 +33,7 @@ public final class EnemyTimings {
     public static final int CURSOR_BEAM_TELEGRAPH = 16;     // 0.8 s
     public static final int SPINNER_SPIRAL_TELEGRAPH = 20;  // 1.0 s
     public static final int PING_SHOT_TELEGRAPH = 10;       // 0.5 s
-    public static final int POP_UP_BURST_TELEGRAPH = 16;    // 0.8 s
+    public static final int POP_UP_BURST_TELEGRAPH = 24;    // 1.2 s
     public static final int SCRAPER_RAM_TELEGRAPH = 20;     // 1.0 s
     public static final int LINTER_WAVE_TELEGRAPH = 16;     // 0.8 s
     public static final int UPLOADER_LOB_TELEGRAPH = 16;    // 0.8 s
@@ -35,6 +42,13 @@ public final class EnemyTimings {
     public static final int FORK_SNAP_TELEGRAPH = 12;       // 0.6 s
     public static final int CRAWLER_WEB_TELEGRAPH = 12;     // 0.6 s
     public static final int LEGACY_SLAM_TELEGRAPH = 24;     // 1.2 s
+    public static final int BROADCASTER_RING_TELEGRAPH = 16; // 0.8 s
+    public static final int RACE_SLASH_TELEGRAPH = 14;      // 0.7 s
+    public static final int CAPTCHA_SHOT_TELEGRAPH = 12;    // 0.6 s
+    public static final int GUARDRAIL_RAISE_TELEGRAPH = 16; // 0.8 s
+    public static final int KITE_DIVE_TELEGRAPH = 16;       // 0.8 s
+    public static final int DIGGER_RISE_TELEGRAPH = 16;     // 0.8 s
+    public static final int BUCKET_THROW_TELEGRAPH = 16;    // 0.8 s
     public static final int SPAWN_ANIMATION = 16;           // 0.8 s, enemy is harmless and untargetable-by-AI while spawning
     public static final int DEATH_ANIMATION = 12;           // 0.6 s
 

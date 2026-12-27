@@ -38,6 +38,9 @@ public class KegEntity extends LivingEntity {
     /** Told where it burst and who lit it. */
     private @Nullable BiConsumer<Vec3, ServerPlayer> onBurst;
 
+    /** Walls it can open. Hit roughly their way, it flies there. */
+    private List<Vec3> walls = List.of();
+
     public KegEntity(EntityType<? extends KegEntity> type, Level level) {
         super(type, level);
     }
@@ -54,6 +57,11 @@ public class KegEntity extends LivingEntity {
 
     public void onBurst(BiConsumer<Vec3, ServerPlayer> told) {
         onBurst = told;
+    }
+
+    /** @param walls what it can open here, the middle of each near the floor */
+    public void meantFor(List<Vec3> walls) {
+        this.walls = List.copyOf(walls);
     }
 
     public boolean isLit() {
@@ -108,10 +116,25 @@ public class KegEntity extends LivingEntity {
             nearest = gap;
             to = e;
         }
-        if (to == null) return null;
-        // The further, the higher. In the air a thing keeps 0.91 of its speed every tick, and falls 0.08 faster.
-        double up = 0.28 + 0.02 * nearest, air = up * 2 / 0.08;
-        return to.position().subtract(position()).multiply(1, 0, 1).normalize().scale((nearest + 1) * 0.09 / (1 - Math.pow(0.91, air))).add(0, up, 0);
+        if (to != null) return thrown(to.position(), nearest + 1);
+        Vec3 wall = null;
+        nearest = KegTuning.DRAW_WALL;
+        for (Vec3 w : walls) {
+            Vec3 there = w.subtract(position()).multiply(1, 0, 1);
+            if (there.length() > nearest || Math.abs(w.y - getY()) > 4 || there.length() > 0.1 && there.normalize().dot(way) < Math.cos(Math.toRadians(KegTuning.DRAW_ANGLE))) continue;
+            nearest = there.length();
+            wall = w;
+        }
+        return wall == null ? null : thrown(wall, nearest);
+    }
+
+    /** What sends it {@code far} blocks toward a place. */
+    private Vec3 thrown(Vec3 to, double far) {
+        // The further, the higher. The ground takes its share of the first tick (0.546 is left). In the air a thing keeps 0.91
+        // of its speed every tick, and falls 0.08 faster.
+        double up = 0.26 + 0.02 * far, air = up * 2 / 0.08 - 2;
+        double ticks = 1 + 0.546 * (1 - Math.pow(0.91, air)) / 0.09;
+        return to.subtract(position()).multiply(1, 0, 1).normalize().scale(far / ticks).add(0, up, 0);
     }
 
     @Override

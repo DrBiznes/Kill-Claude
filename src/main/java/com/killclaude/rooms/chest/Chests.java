@@ -250,11 +250,15 @@ public final class Chests implements SavePart {
         int best = best(box);
         // The big one opens for everybody at once.
         if (spot.kind() != ChestKind.BIG) showFriends(player, spot, best);
-        if (best < Tier.LEGENDARY.ordinal()) return;
+        // What is only there to choose from is nobody's find yet.
+        if (best < Tier.LEGENDARY.ordinal() || spot.kind().chooseOne()) return;
         ItemStack find = box.entries.get(box.entries.size() - 1).one.copy();
         // Not before they have seen it themselves.
-        later.add(new Later(ticks + spot.kind().reveal + 30, () -> host.party().forEach(p -> p.sendSystemMessage(
-                Component.translatable("killclaude.chest.legendary", player.getDisplayName(), find.getDisplayName()).withColor(Tier.LEGENDARY.color)))));
+        later.add(new Later(ticks + spot.kind().reveal + 30, () -> legendary(player, find)));
+    }
+
+    private void legendary(ServerPlayer player, ItemStack find) {
+        host.party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.chest.legendary", player.getDisplayName(), find.getDisplayName()).withColor(Tier.LEGENDARY.color)));
     }
 
     /** How it looks to the others when this player opens one: a glow, and nothing of what is in it. */
@@ -274,6 +278,8 @@ public final class Chests implements SavePart {
     public void take(ServerPlayer player, Spot spot, int what) {
         Box box = box(spot, player.getUUID());
         if (box == null || player.isSpectator() || !host.had(spot, player.getUUID())) return;
+        boolean choice = spot.kind().chooseOne() && box.entries.size() > 1;
+        if (choice && what == ChestUsePayload.ALL) return;
         boolean full = false, any = false;
         // The best first, in case there isn't room for everything.
         for (Entry entry : List.copyOf(box.entries).reversed()) {
@@ -290,8 +296,13 @@ public final class Chests implements SavePart {
                 break;
             }
             if (entry.count == 0) box.entries.remove(entry);
-            if (took > 0) host.took(player, spot, entry.one.copyWithCount(took));
-            any |= took > 0;
+            if (took == 0) continue;
+            any = true;
+            host.took(player, spot, entry.one.copyWithCount(took));
+            if (!spot.kind().chooseOne()) continue;
+            box.entries.clear();
+            if (tier(entry.one) == Tier.LEGENDARY.ordinal()) legendary(player, entry.one.copy());
+            break;
         }
         if (full) player.displayClientMessage(Component.translatable("killclaude.chest.full").withStyle(ChatFormatting.RED), true);
         if (any) player.inventoryMenu.broadcastChanges();
