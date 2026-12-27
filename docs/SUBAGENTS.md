@@ -71,8 +71,10 @@ In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who
 ## 7. How it gets built
 
 1. Fetch, Carry, Distract and the Scout. **Built.** For now one is called from the playground's board, goes along everywhere, also into a run, and is forgotten when the game closes.
-2. Torch, Rocket, Wizard and Medic. Their gear is already in the model.
-3. The ranch, the skins, and keeping them.
+2. Torch, Rocket, Wizard and Medic. **Built.**
+3. The ranch, the skins, and keeping them. **Paused half done** (2026-12-27, james: save usage). The code is a patch in the project's shared files, `subagents/ranch-wip/ranch.patch`, for `git am`. It compiles and has never been run.
+   - **In it:** the profile part (`Herd`), taking one along and painting it (`Ranch`), the place (`HubRanch`), and in the player's own game those at home, their toys, the album and the pots (`client/Ranch*`).
+   - **Missing:** every line of text (`killclaude.ranch.*`, `killclaude.subagent.line.home`), the rancher (a `Resident` at the label `rancher`, two skins, lines), a playground board that fills the copy of a profile, tests, `levelViews` of both hubs, a robot and pictures.
 4. Finding one in a run.
 5. Errands and clothes.
 
