@@ -52,6 +52,8 @@ final class DropTower {
         DropTower tower = new DropTower(site, s, x, z, floor);
         tower.pool();
         tower.base();
+        // Up to the deck, which is under the open sky.
+        site.mapInsides.add(Site.box(x - FRAME + 1, floor, z - FRAME + 1, x + FRAME - 1, tower.top - 2, z + FRAME - 1));
         tower.carousel();
         tower.climb();
         tower.deck();

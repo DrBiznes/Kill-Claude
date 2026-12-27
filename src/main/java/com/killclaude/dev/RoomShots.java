@@ -129,7 +129,63 @@ public final class RoomShots {
         }
     }
 
+    /** The minimap in the levels ({@code map:<id>,...}), and how much it costs: {@code client/dev/MapProbe}. */
+    public static final boolean MAP = ENABLED && TARGET.startsWith("map:");
+    /** What the map probe should measure now, or null. Named after the spot. */
+    public static volatile @Nullable String measuring;
+
+    /**
+     * {@code map:<id>[,<id>]}: with the HUD on, a picture at each arrival and in each fight's room, saved under {@code map/<id>/},
+     * then a flight at sprinting speed between them. The client logs what both cost.
+     */
+    private static void mapScript(MinecraftServer server, String target) {
+        List<String> ids = List.of(target.split(","));
+        ServerLevel level = server.getLevel(KcIds.RUN);
+        STEPS.add(new Step(5, player -> {
+            player.setGameMode(GameType.SPECTATOR);
+            ids.forEach(id -> new SiteStamper(level, Levels.get(id).join()).work(Long.MAX_VALUE));
+        }));
+        for (String id : ids) {
+            Site site = Levels.get(id).join();
+            var spots = new java.util.LinkedHashMap<String, Vec3>();
+            site.arrivals.forEach((name, arrival) -> spots.put(name, arrival.pos()));
+            for (Site.Fight fight : site.fights) {
+                if (!fight.spawns().isEmpty()) spots.put("fight_" + fight.id(), fight.spawns().getFirst().pos());
+            }
+            STEPS.add(new Step(0, player -> com.killclaude.run.MapFeed.standIn = site));
+            boolean first = true;
+            Vec3 before = null;
+            for (var spot : spots.entrySet()) {
+                Vec3 at = site.world(spot.getValue()).add(0, EYE_HEIGHT, 0);
+                if (before != null && before.distanceTo(at) < 200) {
+                    // 5.6 blocks a second.
+                    Vec3 from = before;
+                    int ticks = Math.min(200, (int) (from.distanceTo(at) / 0.28));
+                    STEPS.add(new Step(0, player -> measuring = id + "/to_" + spot.getKey()));
+                    for (int t = 1; t <= ticks; t++) {
+                        double part = (double) t / ticks;
+                        STEPS.add(new Step(0, player -> look(player, level, from.lerp(at, part), at.add(0.1, 0, 0.1))));
+                    }
+                    STEPS.add(new Step(0, player -> measuring = null));
+                }
+                STEPS.add(new Step(first ? 300 : 80, player -> look(player, level, at, at.add(1, -0.1, 1))));
+                STEPS.add(new Step(40, player -> measuring = id + "/at_" + spot.getKey()));
+                STEPS.add(new Step(4, player -> {
+                    measuring = null;
+                    shots++;
+                    pendingShot = Path.of(REVIEW_DIR, "map", id, spot.getKey() + ".png");
+                }));
+                before = at;
+                first = false;
+            }
+        }
+    }
+
     private static void script(MinecraftServer server) {
+        if (MAP) {
+            mapScript(server, TARGET.substring(4));
+            return;
+        }
         if (TARGET.startsWith("level:")) {
             levelScript(server, TARGET.substring(6));
             return;

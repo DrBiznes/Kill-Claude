@@ -40,6 +40,8 @@ public final class KcNetwork {
     public static volatile Consumer<MovesPayload> onMoves = payload -> {};
     /** OWNER: HUD agent (locator bar). */
     public static volatile Consumer<LocatorPayload> onLocator = payload -> {};
+    /** Wired by client.map.Minimap. */
+    public static volatile Consumer<MapViewPayload> onMapView = payload -> {};
     /** Wired by combat.spell.client.SpellFx. */
     public static volatile Consumer<SpellFxPayload> onSpellFx = payload -> {};
     /** Wired by lobby.client.LobbyClient. */
@@ -79,6 +81,7 @@ public final class KcNetwork {
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
+        registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
         registrar.playToClient(SpellFxPayload.TYPE, SpellFxPayload.CODEC, (payload, ctx) -> onSpellFx.accept(payload));
         registrar.playToClient(CooldownPayload.TYPE, CooldownPayload.CODEC, (payload, ctx) -> onCooldown.accept(payload));
