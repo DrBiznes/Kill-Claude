@@ -50,7 +50,7 @@ no model calls. With no API key it runs the whole game.
 | Hall ambushes | Small spawns when the party returns to the central hall with a wool. Build-up only |
 | Elites | Chance goes up when intensity has stayed low |
 | Health and food | Need-based: weighted by party HP and hunger, with a pity timer |
-| Ammo | From the magazines and reserves of the guns each player carries, with a pity timer |
+| Ammo | From the rounds each gun user has, loaded and carried. 96 is well stocked and gets none; below that the chance per kill rises to 50% for 16 bullets, with a pity timer of 6 kills. It feeds the neediest gun user within 48 blocks of the kill, whoever made it. **Rescue:** under 6 rounds for 2 s brings 24 bullets to their feet without a kill, at most every 15 s, so a sealed room never needs bullets nobody has (2026-12-27) |
 | Scrolls | Interrupt drops are likelier after a room where the projectile cap was hit |
 | Chest contents | Rolls the loot; leans toward kinds the player lacks (a second weapon before a fifth) |
 | Shop stock and Reroll Shrine rolls | Rolled here, so all loot comes from one place |

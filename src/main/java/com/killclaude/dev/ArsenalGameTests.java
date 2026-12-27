@@ -326,12 +326,15 @@ public final class ArsenalGameTests {
         });
     }
 
-    /** Every starting set is one weapon (plus a scroll for the Wand set) and a Scroll of Interrupt. */
+    /** Every starting set is one weapon (plus a scroll for the Wand set) and a Scroll of Interrupt; only the Revolver brings bullets. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void startingSets(GameTestHelper helper) {
         for (StartingSet set : StartingSet.values()) {
-            List<ItemStack> items = set.startingItems();
+            List<ItemStack> items = new java.util.ArrayList<>(set.startingItems());
+            int bullets = items.stream().filter(GunKit::isBullet).mapToInt(ItemStack::getCount).sum();
+            check(helper, bullets == (set == StartingSet.REVOLVER ? GunTuning.STARTING_BULLETS : 0), set.id() + ": " + bullets + " bullets");
+            items.removeIf(GunKit::isBullet);
             check(helper, items.size() >= 2 && items.size() <= 3, set.id() + ": " + items.size() + " items");
             check(helper, items.get(items.size() - 1).is(SpellModule.SCROLL_OF_INTERRUPT.get()), set.id() + ": no Interrupt last");
         }
