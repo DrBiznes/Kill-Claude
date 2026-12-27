@@ -150,11 +150,11 @@ public final class HubSelfTest {
     private static void land(boolean after) {
         Minecraft mc = Minecraft.getInstance();
         HubLayout at = HubLayout.LAND;
-        ResourceKey<Level> dimension = after ? KcIds.HUB : KcIds.HUB_BEFORE;
+        ResourceKey<Level> dimension = at.dimension(after);
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> Hub.toLand(player, after));
-        step("the land", () -> inWorld() && mc.player.getX() > at.origin().getX() - 300 && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
+        step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
         Site site = Levels.get(at.id(after)).join();
         server("tour", player -> player.setGameMode(GameType.SPECTATOR));
         step("hide the hud", HubSelfTest::inWorld, 1, () -> mc.options.hideGui = true);

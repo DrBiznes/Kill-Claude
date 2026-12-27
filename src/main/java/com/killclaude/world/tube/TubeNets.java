@@ -15,7 +15,7 @@ public final class TubeNets {
     public static @Nullable TubeNet of(Level level) {
         if (onTrial != null && level.dimension() == Level.OVERWORLD) return onTrial;
         if (level.dimension() == KcIds.PLAYGROUND) return TubePlot.net();
-        if (level.dimension() == KcIds.HUB) return HubTubes.inWorld(false);
-        return level.dimension() == KcIds.HUB_BEFORE ? HubTubes.inWorld(true) : null;
+        if (level.dimension() == KcIds.HOMESTEAD) return HubTubes.inWorld(false);
+        return level.dimension() == KcIds.HOMESTEAD_BEFORE ? HubTubes.inWorld(true) : null;
     }
 }
