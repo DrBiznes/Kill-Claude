@@ -1,0 +1,7 @@
+{
+  "model": "killclaude:worn/burn_rate",
+  "places": [
+    {"bone": "body", "at": [2.9, -8.8, 2]},
+    {"bone": "body", "at": [-2.9, -8.8, 2]}
+  ]
+}

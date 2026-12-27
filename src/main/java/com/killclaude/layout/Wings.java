@@ -1,6 +1,5 @@
 package com.killclaude.layout;
 
-import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sets.Layouts;
 import java.util.List;
@@ -46,7 +45,6 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
-        if (id.equals(SandboxLayer.TOY_CHEST.id())) return SandboxLayer.TOY_CHEST;
         return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

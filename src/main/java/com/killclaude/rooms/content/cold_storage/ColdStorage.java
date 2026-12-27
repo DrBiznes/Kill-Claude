@@ -1,0 +1,104 @@
+package com.killclaude.rooms.content.cold_storage;
+
+import static com.killclaude.rooms.level.Site.box;
+
+import com.killclaude.rooms.level.Plot;
+import com.killclaude.rooms.level.Plot.Kind;
+import com.killclaude.rooms.level.Plot.Reach;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Land;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Frost;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Cold Storage, an alternate layer 2 main area (docs/layers/cold_storage/README.md): "snow day. forever."
+ * A frozen lake in a stepped glacier bowl, with a tilted icebreaker stuck in the middle.
+ *
+ * <p>x is east, z is south, the arena is at (0, 0). You arrive in the south and look north.
+ */
+public final class ColdStorage {
+    private ColdStorage() {}
+
+    /** Ground block heights: frozen lake, snow shore, and the four glacier steps (top 118 to 130). */
+    public static final int LAKE = 60, SHORE = 64, STEP1 = 76, STEP2 = 90, STEP3 = 104, STEP4 = 118;
+    /** The finale's floe radius and outer breaking-ring radius round (0, 0), at {@link #LAKE}. */
+    public static final int ARENA = 26, ARENA_EDGE = 34;
+    /** Radius of the glacier bowl, and grid half-width. */
+    public static final int BOWL = 146, HALF = 158, UNDER = 0;
+
+    /** Reserved origin in the run dimension (docs/layers/NEW_WORLD.md §1). */
+    public static final BlockPos ORIGIN = new BlockPos(0, 48, -2048);
+
+    private static Plot plot(String id, Kind kind, int x, int y, int z, int r, Direction faces, int ax, int ay, int az) {
+        return new Plot(id, kind, x, y, z, r, faces, new BlockPos(ax, ay, az), Reach.PLAIN);
+    }
+
+    /** Every reserved place on the map (docs/layers/cold_storage/README.md §2). */
+    public static final List<Plot> PLOTS = List.of(
+            plot("entry", Kind.ENTRY, 0, 66, 130, 9, Direction.NORTH, 0, 67, 120),
+            plot("combat_shrine", Kind.SHRINE, 40, SHORE, 112, 11, Direction.WEST, 28, SHORE + 1, 112),
+            plot("cocoa_hut", Kind.SHOP, -32, SHORE, 108, 5, Direction.EAST, -26, SHORE + 1, 108),
+            plot("shop", Kind.SHOP, -56, LAKE, 40, 8, Direction.EAST, -47, LAKE + 1, 40),
+            plot("wide_spot", Kind.BRANCH, 92, 62, -14, 30, Direction.WEST, 61, 63, -14),
+            plot("tall_spot", Kind.BRANCH, -100, 66, -34, 24, Direction.EAST, -75, 67, -34),
+            plot("door_west", Kind.BRANCH, -104, SHORE, 56, 10, Direction.EAST, -93, SHORE + 1, 56),
+            plot("door_east", Kind.BRANCH, 104, SHORE, 66, 10, Direction.WEST, 93, SHORE + 1, 66),
+            plot("door_north", Kind.BRANCH, 12, STEP1, -126, 10, Direction.SOUTH, 12, STEP1 + 1, -115),
+            plot("door_high", Kind.BRANCH, 98, STEP2, -90, 10, Direction.SOUTH, 98, STEP2 + 1, -79),
+            plot("mountain_shrine", Kind.SHRINE, 42, LAKE, 38, 5, Direction.WEST, 36, LAKE + 1, 38),
+            plot("reroll_shrine", Kind.SHRINE, -26, LAKE, 60, 4, Direction.EAST, -21, LAKE + 1, 60));
+
+    /** Where a playground walk can start: at the entry, on the lake, by the ship, on the high glacier step. */
+    public static final Map<String, Site.Arrival> VISITS = Map.of(
+            "in", new Site.Arrival("in", new Vec3(0.5, 67, 130.5), 180),
+            "lake", new Site.Arrival("lake", new Vec3(0.5, LAKE + 1, 24.5), 180),
+            "ship", new Site.Arrival("ship", new Vec3(0.5, LAKE + 1, -34.5), 180),
+            "glacier", new Site.Arrival("glacier", new Vec3(98.5, STEP2 + 1, -79.5), 35));
+
+    public static Plot plot(String id) {
+        return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No plot " + id));
+    }
+
+    public static Site build() {
+        return build(false);
+    }
+
+    /** @param bare without stand-ins on the plots, to check the flat ground every builder gets */
+    public static Site build(boolean bare) {
+        Site site = new Site("cold_storage", ORIGIN, 0xC01D570L);
+        site.biome = Biomes.ICE_SPIKES;
+        Sculpt s = site.sculpt;
+        Land land = ColdLand.shape();
+        land.build(s, Frost.SKIN);
+        ColdLand.surface(s, land);
+        if (bare) site.plots.addAll(PLOTS);
+        else ColdMassing.build(s, land);
+        Plot entry = plot("entry");
+        site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
+        site.pits.add(box(-400, -48, -400, 400, 12, 400));
+        cameras(site);
+        return site;
+    }
+
+    private static void cameras(Site site) {
+        site.camera("map_above", 0, 290, 115, 0, 60, 0);
+        site.camera("map_corner", -215, 220, 230, 0, 60, 0);
+        site.camera("arrive", 0.5, 69.5, 126.5, 0, 74, -40);
+        site.camera("hero", -28, 86, 118, 0, 72, -20);
+        site.camera("ship", 14, 78, -14, 0, 76, -60);
+        site.camera("globe", 44, 82, 26, 92, 82, -14);
+        site.camera("hotel", -44, 88, 12, -100, 88, -34);
+        site.camera("arena", 24, 92, 46, 0, 62, -6);
+        site.camera("glacier", 56, 108, -28, 98, 92, -90);
+        site.camera("door_north", -10, 88, -94, 12, 78, -126);
+        site.camera("snowmen", -14, 76, 10, -42, 70, -22);
+        site.camera("grok", 36, 76, 94, 58, 66, 68);
+    }
+}

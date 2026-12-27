@@ -122,8 +122,8 @@ final class Works {
     /** Round the tower whose top is still to come. */
     private static void scaffold(Sculpt s) {
         int y = Sandbox.COURT + 1;
-        // As the game keeps it where every pole stands on the ground. Here the hill's edge falls away under some of them.
-        for (int x = 29; x <= 33; x++) for (int z = 17; z <= 21; z++) for (int under = y - 1; under > y - 12 && s.v.isAir(x, under, z); under--) s.set(x, under, z, Beach.SOIL);
+        // Firm ground under every pole, and then the poles as the game keeps them.
+        s.box(30, y - 1, 18, 32, y - 1, 20, Blocks.CUT_SANDSTONE);
         s.box(30, y, 18, 32, y + 26, 20, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
         s.box(29, y + 27, 17, 33, y + 27, 21, Sculpt.slab(Blocks.BIRCH_SLAB, false));
     }

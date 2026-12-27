@@ -83,7 +83,7 @@ public final class Marbles extends Show {
     }
 
     private void pour(AABB zone) {
-        int many = (int) Math.ceil(zone.getXsize() * zone.getZsize() / 14);
+        int many = (int) Math.ceil(zone.getXsize() * zone.getZsize() / 7);
         var marble = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SNOWBALL));
         for (int i = 0; i < many; i++) {
             double x = zone.minX + site.level.random.nextDouble() * zone.getXsize(), z = zone.minZ + site.level.random.nextDouble() * zone.getZsize();

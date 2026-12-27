@@ -19,7 +19,7 @@ public final class NoonStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(StationButton.action("high_noon", "High Noon", "from the door", player -> HookPlay.fromDoor("high_noon")),
                 StationButton.command("high_noon_end", "High Noon", "its last room", "killclaude run boss high_noon"),
-                StationButton.action("toy_chest", "Toy Chest", "unfinished", player -> HookPlay.fromDoor("toy_chest")),
-                StationButton.command("toy_chest_end", "Toy Chest", "unfinished, end", "killclaude run boss toy_chest"));
+                StationButton.action("toy_chest", "Toy Chest", "from the door", player -> HookPlay.fromDoor("toy_chest")),
+                StationButton.command("toy_chest_end", "Toy Chest", "its last room", "killclaude run boss toy_chest"));
     }
 }

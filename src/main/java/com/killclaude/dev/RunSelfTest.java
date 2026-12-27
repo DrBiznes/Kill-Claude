@@ -274,8 +274,8 @@ public final class RunSelfTest {
                 }
             }
             for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
-                // One that asks for a tool or for light: through that one alone, played for real.
-                if (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING))) {
+                // One that asks for a tool or for light: through that one alone, played for real. With a map, a run that has it.
+                if (MAP.isEmpty() && (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING)))) {
                     try {
                         if (NoonRobot.knows(WING)) NoonRobot.branch(WING);
                         else HookRobot.branch(WING);
@@ -3413,6 +3413,12 @@ public final class RunSelfTest {
     }
 
     private static Run again(Run run, String when, Snapshot was) {
+        Run back = back(run, when);
+        compare(when, was, Snapshot.of(back));
+        return back;
+    }
+
+    private static Run back(Run run, String when) {
         act(RunManager::leave);
         check(run.outcome() == Run.Outcome.LEFT, "leaving " + when + " ended the run: " + run.outcome());
         until("the way home", 400, () -> RunManager.current() == null);
@@ -3429,7 +3435,6 @@ public final class RunSelfTest {
         waitTicks(60);
         check(back.id().equals(run.id()), "another run came back");
         until("a moment to save after coming back " + when, 600, back::saveNow);
-        compare(when, was, Snapshot.of(back));
         return back;
     }
 
@@ -3457,7 +3462,11 @@ public final class RunSelfTest {
         Run run = startToLeave(SEED);
         // The next run would be another one. This one must not care.
         act(() -> Temperature.choose(server, Temperature.values()[(TEMPERATURE.ordinal() + 1) % Temperature.values().length]));
-        check(!kept(), "a run is kept before anything happened");
+        // Within a second, whatever comes first.
+        waitTicks(30);
+        check(kept(), "a new run is not kept");
+        run = again(run, "before anything happened");
+        run = quitFirstFight(run);
         combatShrine(run, false);
         chests(run, run.hub());
         Run first = run;
@@ -3519,7 +3528,7 @@ public final class RunSelfTest {
         until("the way home", 1000, () -> RunManager.current() == null);
         waitTicks(20);
         remembered(progress, run, List.of(run.dealt().get(slots.get(0)), wing));
-        StatsCheck.problems(run, 5, 1).forEach(RunSelfTest::problem);
+        StatsCheck.problems(run, 8, 2).forEach(RunSelfTest::problem);
         log("left at every stage and won");
 
         for (boolean dies : new boolean[] {true, false}) {
@@ -3537,6 +3546,35 @@ public final class RunSelfTest {
             StatsCheck.problems(run, 0, 0).forEach(RunSelfTest::problem);
         }
         log("a lost run and one given up are gone");
+    }
+
+    /** The game may be closed in the middle of the very first fight, or after walking away from it. */
+    private static Run quitFirstFight(Run run) {
+        Site.Shrine shrine = shrine(run, Site.ShrineKind.COMBAT);
+        Snapshot before = Snapshot.of(run);
+        LiveSite hub = run.hub();
+        pray(hub, shrine);
+        waitTicks(40);
+        check(!on(run::saveNow), "a run is saved in the middle of a fight");
+        Run back = again(run, "from inside the first fight", before);
+
+        LiveSite now = back.hub();
+        pray(now, shrine);
+        Vec3 fight = now.site.world(Vec3.atBottomCenterOf(shrine.pos()));
+        Vec3 far = now.site.arrivals.values().stream().map(a -> now.site.world(a.pos()))
+                .max(java.util.Comparator.comparingDouble(fight::distanceToSqr)).orElseThrow();
+        act(() -> party().forEach(p -> back.teleport(p, far, 0)));
+        check(on(now::fighting) && on(back::saveNow), "a fight " + Math.round(fight.distanceTo(far)) + " blocks away keeps the run from being saved");
+        // The next thing the robot does is to win this shrine's fight.
+        return back(back, "after walking away from a fight");
+    }
+
+    private static void pray(LiveSite hub, Site.Shrine shrine) {
+        act(() -> {
+            stand(hub, shrine.pos().offset(0, 0, 2));
+            click(hub, shrine.pos());
+            check(hub.fighting(), "the combat shrine started no fight");
+        });
     }
 
     /** What a player keeps between runs says what happened. */
