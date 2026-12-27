@@ -19,12 +19,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Draws the hub's people: vanilla's player model with skins of our own (art/scripts/claude_skins.py). */
 public final class HubClient {
     private HubClient() {}
 
     public static void init(IEventBus modBus) {
+        NeoForge.EVENT_BUS.addListener(MonumentWool::render);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(Hub.CLAUDE.get(), ctx -> new Person<ClaudeEntity>(ctx) {
                 @Override

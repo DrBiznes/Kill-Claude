@@ -3,7 +3,7 @@
 What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the plan of the place, who builds what, and how it works in code.
 Everything here is Claude's call unless marked.
 
-**Where it stands (2026-12-27).** The new land is built, in both versions: terrain, trees, paths, water, the mine, and a flat marked space for every building. H2a's nine places stand: landing, gate, class hall, training ground, Claude's house, post office, campfire, monument and beacon. The monument doesn't fill yet, because nothing saves which branches were finished. You can walk it from the playground (§9).
+**Where it stands (2026-12-27).** The new land is built, in both versions: terrain, trees, paths, water, the mine, and a flat marked space for every building. H2a's nine places stand: landing, gate, class hall, training ground, Claude's house, post office, campfire, monument and beacon. The monument shows each player the wool of the branches they have finished (dev/PROFILE); real runs don't count there yet. You can walk it from the playground (§9).
 **The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
 
 ## 1. What it is
@@ -179,7 +179,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **`rooms/content/hub/HubLayout`** says where a hub's life takes place: the teachers, who looks where, the dummies, the gate with its middle and size, the way back to the playground, the party's row. `OLD` and `LAND` are the two plans. `Hub`, `LobbyStage` and the training ground read from it. **`HubLayout.GAME` is the one line that moves the game over.** Who else lives in a hub goes into the level's `labels`, by role.
 - **The party's row** on the new land is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
-- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself.
+- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
 - **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there, for when there are unlocks. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
 - **The gate's light** and the weapons on the wall are Minecraft's display entities as types of ours that are never saved (`HubShows`).
 
