@@ -114,8 +114,8 @@ def bucket():
         W,H=im.size; im.paste(h('2F4A57'),(1,1,W-1,H-1)); im.paste(h('3E6172'),(3,3,W-3,H-3))
     P={f:worn for f in SIDES}; Q2={f:stars for f in SIDES}
     def leg(i):
-        s,z=LEGS[i]; x=4 if s>0 else -8
-        return Bone(f'leg_{i}','crab',(4*s,4,z),[Cube((x,3.5,z-.5),(4,1,1),'crab'),Cube((7.5 if s>0 else -8.5,0,z-.5),(1,4,1),'crab')])
+        s,z=LEGS[i]; x=3.5 if s>0 else -7.5
+        return Bone(f'leg_{i}','crab',(4*s,4,z),[Cube((x,3,z-.5),(4,1,1),'crab'),Cube((7.5 if s>0 else -8.5,0,z-.5),(1,4,1),'crab')])
     def claw(n,s,m): return Bone(n,'crab',(5*s,4,-4),[Cube((5*s-1,3,-7),(2,2,4),m),Cube((5*s-2,2,-10),(4,2,3),m),Cube((5*s-2,4.5,-10),(4,2,3),m)])
     eye=lambda n,z,m: Bone(n,'eyes',(0,4,-5),[Cube((x,3,z),(2,2,0),m,{'north':(lambda im:im.putpixel((1,1),INK)) if n=='face' else None} if n=='face' else None,['north']) for x in(-3,1)])
     return [Bone('root',None,Z),
@@ -123,11 +123,11 @@ def bucket():
      Bone('crab','body',(0,2,0),[Cube((-5,2,-4),(10,4,9),'crab'),Cube((-4,6,-3),(8,1,7),'crab',{'up':lambda im:[im.putpixel(p,h('F0957A')) for p in((2,2),(5,2),(3,4),(4,4))]})]),
      *[leg(i) for i in LEGS],
      claw('claw_left',-1,'crab'),claw('claw_right',1,'crab'),
-     Bone('ball','claw_right',(5,8,-9),[Cube((2.5,6.5,-11),(5,4,4),'wet'),Cube((3,6,-10.5),(4,5,3),'wet')]),
+     Bone('ball','claw_right',(5,8,-9),[Cube((2.5,6.5,-11),(5,4,4),'wet'),Cube((3.5,6,-10.5),(3,5,3),'wet')]),
      Bone('eyes','crab',(0,4,-4),[Cube((-3,2.5,-5),(2,3,2),'crab'),Cube((1,2.5,-5),(2,3,2),'crab')]),eye('face',-5.06,'ivory'),eye('face_mad',-5.12,'orange'),
      Bone('bucket','body',(0,6,8),[Cube((-8,6,-8),(16,2,16),'tin',{**P,'down':hollow}),Cube((-7,8,-7),(14,6,14),'fblue',Q2),Cube((-6,14,-6),(12,2,12),'fblue',P),
         # Its handle hangs down on one side.
-        Cube((-8,7.05,-1),(1,2,2),'brass'),Cube((7,7.05,-1),(1,2,2),'brass'),Cube((-7.5,8.5,7),(15,1,1),'tin'),Cube((-8.5,8.5,0),(1,1,8),'tin'),Cube((7.5,8.5,0),(1,1,8),'tin')])]
+        Cube((-8,8,-1),(1,2,2),'brass'),Cube((7,8,-1),(1,2,2),'brass'),Cube((-7.5,8.5,7),(15,1,1),'tin'),Cube((-8.5,8.5,0),(1,1,8),'tin'),Cube((7.5,8.5,0),(1,1,8),'tin')])]
 def bucket_anims():
     F=lambda l,*s: show('face','face_mad',l,s)
     none=lambda l: {'ball':{'scale':hold(OFF,0,l)}}
