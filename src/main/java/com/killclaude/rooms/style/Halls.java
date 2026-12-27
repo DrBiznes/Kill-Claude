@@ -24,7 +24,6 @@ public final class Halls {
     private Halls() {}
 
     /** A loose object's stand-in block and weight: the same in every room, so players know it at a glance. */
-    private static final BlockState CRATE = Blocks.OAK_PLANKS.defaultBlockState();
     private static final double CRATE_MASS = 0.5, DECK_MASS = 100;
 
     @FunctionalInterface
@@ -284,7 +283,7 @@ public final class Halls {
     }
 
     public static void crate(Site site, Sculpt s, String id, int x, int y, int z) {
-        s.set(x, y, z, CRATE);
+        s.set(x, y, z, com.killclaude.rooms.block.RoomBlocks.PUSH_CRATE.get().defaultBlockState());
         site.body(new Site.Body(id, new BlockPos(x, y, z), new BlockPos(x, y, z), CRATE_MASS, null, null, null));
     }
 
