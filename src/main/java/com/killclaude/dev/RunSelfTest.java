@@ -435,6 +435,8 @@ public final class RunSelfTest {
             check(on(() -> next.siteOf(p) == next.hub() && p.position().distanceTo(next.entryOf(next.hub())) < 6), p.getGameProfile().getName() + " arrived at " + p.position());
         }
         check(next.woolsPlaced() == 0 && !next.bigChestOpen() && next.mountains() == 0, "something of the last layer is done already");
+        // Leaving a won layer is no end of a run, and nobody comes back from errands.
+        if (!leaving) LostRobot.after(true);
         ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
         return next;
     }
@@ -532,7 +534,8 @@ public final class RunSelfTest {
         }
         moves(run);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
-        LostRobot.after(true);
+        // The errands are over once the next layer stands (cross).
+        if (run.layer() == LAYERS) LostRobot.after(true);
         return true;
     }
 
