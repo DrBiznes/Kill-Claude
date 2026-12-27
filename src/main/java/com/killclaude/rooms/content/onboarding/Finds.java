@@ -8,7 +8,9 @@ import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Onb;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
 
 /** Spots for chests and shrines on the ground of a main area (docs/LOOT.md). Placed last, on the land as it turned out. */
 final class Finds {
@@ -44,6 +46,14 @@ final class Finds {
     static void mountain(Site site, Sculpt s, String id, int x, int z, int feet, Direction facing) {
         paved(s, x, z, feet);
         site.mountainShrine(id, x, feet, z, facing);
+    }
+
+    /** The free chest that opens on the first wool, on a plinth. */
+    static void big(Site site, Sculpt s, int x, int z, int feet, Direction facing) {
+        paved(s, x, z, feet);
+        s.set(x, feet, z, Blocks.CHISELED_QUARTZ_BLOCK);
+        s.set(x, feet + 1, z, Sculpt.facing(Blocks.ENDER_CHEST, facing));
+        site.bigChest = new BlockPos(x, feet + 1, z);
     }
 
     private static void paved(Sculpt s, int x, int z, int feet) {
