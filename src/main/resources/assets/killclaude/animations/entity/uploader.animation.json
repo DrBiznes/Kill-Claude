@@ -373,11 +373,11 @@
 							"vector": [0, 0, 0]
 						},
 						"0.45": {
-							"vector": [0, 2, 0],
+							"vector": [0, 2.4, 0],
 							"easing": "easeOutCubic"
 						},
 						"0.8": {
-							"vector": [0, 1, 0]
+							"vector": [0, 1.4, 0]
 						}
 					}
 				},
@@ -536,7 +536,7 @@
 				"parcel": {
 					"position": {
 						"0.0": {
-							"vector": [0, 1, 0]
+							"vector": [0, 1.4, 0]
 						},
 						"0.1": {
 							"vector": [0, 12, 0],
