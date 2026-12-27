@@ -67,6 +67,10 @@ final class TubeScript {
         view(80, x + 60, 158, 60, 140, 28, true);
         view(80, x + 9, 126, -28, -35, 5, true);
         view(80, x + 4, 146, -66, -140, 5, true);
+        // The post office from its door and from above, and where the cards come out over the gate's wall.
+        view(80, x + 31, 116, 77, 18, -5, true);
+        view(80, x + 14, 138, 68, -40, 25, true);
+        view(80, x + 8, 146, -80, 185, 5, true);
         for (TubeNet.Line line : com.killclaude.rooms.content.hub.HubTubes.net(false).lines()) {
             for (int[] way : new int[][] {{line.from(), line.to()}, {line.to(), line.from()}}) {
                 then(200, player -> {
