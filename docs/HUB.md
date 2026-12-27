@@ -79,6 +79,9 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **In the first version** a card now and then goes the wrong way, and one ring rattles.
 - **Tried in the playground first,** on a short course with three stops: New things, MAIL TUBES. Built, ridden by a robot, not yet by a person.
 - **How you ride.** Stand on the copper pad under the pipe. With an address picked on the board behind it you go at once, without one after two seconds, to the gate. Everybody sits in a carrier of their own. Sneaking gets you out at the next station on the way. Whoever leaves the game inside a tube wakes up in front of the station they were going to.
+- **On the land:** all seven stations stand, in both versions, and a thin pipe carries cards from the gate's station to the wall there. `rooms/content/hub/HubTubes` makes the network from the plots and `Homestead.TUBES`, so a station moves with its plot. Posts keep off roads, plots and water. The longest ride, with every stop passed, is 17 seconds; one line is three to seven.
+- **In the first version** one name on each address board has a letter too many as well.
+- **Tests:** `TubeGameTests` holds the course clear of everything built, and sends a party of four of which one gets out and one drops out. `KC_SELFTEST_ONLY=hub_tubes` rides every line both ways, with pictures.
 - **In code,** `world/tube`: a `TubeNet` is the stops and lines, `TubePath` where a rider is at which tick, `TubeStation` the blocks (pad, board, posts). Glass, copper and cards are drawn by the client and cost no entity; nothing collides with them. Textures come from `art/tube/tube_textures.py`.
 - **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
 

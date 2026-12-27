@@ -59,6 +59,32 @@ final class TubeScript {
         then(5, player -> at(player, "an address picked on the board", 1));
     }
 
+    /** Every line of the hub, there and back, on the new land. */
+    static void hub(Map<String, PlacedButton> buttons) {
+        press(buttons, "hub/land_after", 600);
+        then(0, player -> check("on the new land", com.killclaude.world.hub.Hub.isHub(player.level()), player.blockPosition().toShortString()));
+        double x = com.killclaude.rooms.content.hub.Homestead.ORIGIN.getX();
+        view(80, x + 60, 158, 60, 140, 28, true);
+        view(80, x + 9, 126, -28, -35, 5, true);
+        view(80, x + 4, 146, -66, -140, 5, true);
+        // The post office from its door and from above, and where the cards come out over the gate's wall.
+        view(80, x + 31, 116, 77, 18, -5, true);
+        view(80, x + 14, 138, 68, -40, 25, true);
+        view(80, x + 8, 146, -80, 185, 5, true);
+        for (TubeNet.Line line : com.killclaude.rooms.content.hub.HubTubes.net(false).lines()) {
+            for (int[] way : new int[][] {{line.from(), line.to()}, {line.to(), line.from()}}) {
+                then(200, player -> {
+                    player.setGameMode(GameType.ADVENTURE);
+                    TubeNet net = TubeNets.of(player.level());
+                    Vec3 out = net.stops().get(way[0]).out();
+                    player.teleportTo(out.x, out.y, out.z);
+                    com.killclaude.world.tube.Tubes.send(player, net, way[0], way[1]);
+                });
+                then(0, player -> at(player, "from " + way[0] + " to " + way[1], way[1]));
+            }
+        }
+    }
+
     private static void at(ServerPlayer player, String what, int stop) {
         TubeNet net = TubeNets.of(player.level());
         double off = player.position().distanceTo(net.stops().get(stop).out());

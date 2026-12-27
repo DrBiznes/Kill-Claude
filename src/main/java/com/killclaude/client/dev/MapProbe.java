@@ -2,10 +2,13 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.dev.RoomShots;
+import dev.diorama.DioramaClient;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -39,6 +42,11 @@ final class MapProbe {
 
     private static void frame() {
         frames++;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && RoomShots.bigMap != (mc.screen != null)) {
+            if (mc.screen != null) mc.screen.onClose();
+            else KeyMapping.click(DioramaClient.OPEN_MAP.getKey());
+        }
         String now = RoomShots.measuring;
         if (java.util.Objects.equals(now, spot)) return;
         if (spot != null) report();

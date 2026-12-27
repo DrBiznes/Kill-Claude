@@ -20,11 +20,11 @@
   - Every call goes through `physics/SableBridge`.
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
-- **Diorama** (client only) draws the minimap ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
+- **Diorama** (client only) draws the minimap and the big map ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - **Sound Physics Remastered** (planned, client only): installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys are the allowed exception (COMBAT §2).
+- Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys and Diorama's map key are the allowed exceptions (COMBAT §2).
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)
@@ -224,7 +224,7 @@ How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What hold
 
 | Data | Where |
 |---|---|
-| Unlocks, challenge progress, worlds visited, subagents: all that a player keeps between runs | The player's profile (§8b), not built yet |
+| Unlocks, challenge progress, worlds visited, subagents: all that a player keeps between runs | The player's profile, a file on their own computer (§8b) |
 | What Claude remembers about each player | Server saved data (world folder) |
 | Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
 | Hub inventory and state during a run | Player data attachment, flushed on write |
@@ -239,7 +239,7 @@ The director saves his choices, his plan, the cards he has played and what he ha
 
 ### 8b. What a player keeps between runs
 
-**Claude's call.** Worlds visited and beaten, time played in each, subagents, and later unlocks, achievements, the bestiary and records all go into **one profile per player,** built once in `meta` (dev/BRIEFS §21). Nobody makes a store of their own for these.
+**Claude's call.** Worlds visited and beaten, time played in each, subagents, and later unlocks, achievements, the bestiary and records all go into **one profile per player,** in `meta`. Nobody makes a store of their own for these. How to add a part, and how it works: [dev/PROFILE.md](dev/PROFILE.md).
 
 - **It belongs to the player, not to the host's world.** Player data alone would stay in the save of whoever hosted, and a guest would come home with nothing. So each player's own game keeps their file, sends it to the host on joining, and gets every change back at once.
 - **It is not the saved run.** A run's save is the party's, and is deleted when the run ends (§8a). The profile only ever grows. What was earned stays earned when a run is lost.

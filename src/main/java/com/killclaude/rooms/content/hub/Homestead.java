@@ -13,6 +13,8 @@ import com.killclaude.rooms.style.Wilds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -105,7 +107,8 @@ public final class Homestead {
             plot("table_7", Kind.LANDMARK, 9, 137, -73, 2, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon");
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -147,6 +150,7 @@ public final class Homestead {
         HubClaudeHouse.build(site, before);
         HubPostOffice.build(site, before);
         HubCorners.build(site, before);
+        HubTubes.build(site, land, before);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
@@ -157,7 +161,35 @@ public final class Homestead {
             site.pits.add(Site.box(-400, SEA, Math.min(side * 180, side * 400), 400, 255, Math.max(side * 180, side * 400)));
         }
         cameras(site);
+        places(site);
         return site;
+    }
+
+    /** What the locator bar and the map name. The easter eggs, the mine and the empty plots are for people to find. */
+    private static void places(Site site) {
+        place(site, "gate", Items.ENDER_EYE);
+        place(site, "landing", Items.OAK_BOAT);
+        place(site, "post_office", Items.WRITABLE_BOOK);
+        place(site, "claude_house", Items.RED_BED);
+        place(site, "campfire", Items.CAMPFIRE);
+        place(site, "hub_monument", Items.ORANGE_WOOL);
+        place(site, "class_hall", Items.IRON_SWORD);
+        place(site, "range", Items.TARGET);
+        place(site, "storage", Items.CHEST);
+        place(site, "trophies", Items.GOLDEN_HELMET);
+        place(site, "museum", Items.SKELETON_SKULL);
+        place(site, "ranch", Items.LEAD);
+        place(site, "workshop", Items.LEVER);
+        place(site, "lighthouse", Items.LANTERN);
+        place(site, "beacon", Items.BEACON);
+        place(site, "spare_yard", Items.BELL);
+        // One for the whole lane, in the middle of it.
+        site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
+    }
+
+    private static void place(Site site, String id, Item icon) {
+        Plot plot = plot(id);
+        site.place(id, plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5, icon);
     }
 
     // ---- Topography ----------------------------------------------------------------------------
