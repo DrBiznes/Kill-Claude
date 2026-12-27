@@ -38,6 +38,8 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.CRAWLER.get(), ctx -> new CrawlerRenderer(ctx, EnemyEntities.CRAWLER.model(), EnemyEntities.CRAWLER.shadow()));
         event.registerEntityRenderer(EnemyEntities.RACE_CONDITION.get(), ctx -> new RaceConditionRenderer(ctx, EnemyEntities.RACE_CONDITION.model(), EnemyEntities.RACE_CONDITION.shadow()));
         event.registerEntityRenderer(EnemyEntities.CAPTCHA.get(), ctx -> new CaptchaRenderer(ctx, EnemyEntities.CAPTCHA.model(), EnemyEntities.CAPTCHA.shadow()));
+        event.registerEntityRenderer(EnemyEntities.KITE.get(), ctx -> new KiteRenderer(ctx, EnemyEntities.KITE.model(), EnemyEntities.KITE.shadow()));
+        event.registerEntityRenderer(EnemyEntities.BUCKET.get(), ctx -> new BucketRenderer(ctx, EnemyEntities.BUCKET.model(), EnemyEntities.BUCKET.shadow()));
         event.registerEntityRenderer(EnemyEntities.BARRIER.get(), BarrierRenderer::new);
         event.registerEntityRenderer(EnemyEntities.PATCH.get(), GhostRenderer::new);
     }
