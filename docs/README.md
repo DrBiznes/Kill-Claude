@@ -18,6 +18,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The boss of each branch and the finale of layer 1 | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
+| Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chest rework after playtest two: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |

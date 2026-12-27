@@ -572,13 +572,12 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 | Accessory | Kind | Rarity | Effect |
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
-| **Redundancy Ring** | Ring | Common | +1 heart (2 max HP) |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
 | **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP (half a heart) every 10 s |
 | **Failover Necklace** | Necklace | Rare | Once per room, a lethal hit leaves you at 1 HP instead |
-| **Warm Standby Locket** | Necklace | Rare | The room-clear heal tick is doubled |
+| **Warm Standby Locket** | Necklace | Uncommon | The room-clear heal tick is doubled |
 
 Rules:
 - Duplicates stack with diminishing returns: each extra copy of the same accessory gives 70% of the one
@@ -605,7 +604,7 @@ This is the only levelling in a run. There's no XP and no stat points. It's Zeld
   - about 1 Heart Piece is hidden per layer;
   - a shop sometimes sells a container at a steep Token price.
 - **Expected curve:** 4 Guardians plus about 1 container from pieces gives about 20 hearts (2 full
-  rows) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Redundancy Rings,
+  rows) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Headroom,
   every piece found. Past three rows should be rare and feel like a story.
 - Max HP is per run. It's stashed and restored like the rest of your state on exit.
 - Enemy damage is tuned against this curve. Layer N enemies assume about 10 + 2(N−1) hearts, since the Guardian's container comes at the end of the layer.
@@ -632,13 +631,16 @@ Zero-Shot; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Hotfix, Patch,
 Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
+
+What each tier means, the odds, and the tier of every item, weapons included: [TIERS.md](TIERS.md). It wins over the columns here.
+
 | Rarity | Item | Effect |
 |---|---|---|
 | Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
-| Common | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
+| Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
-| Common | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
+| Uncommon | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
 | Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
@@ -648,7 +650,7 @@ Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine siz
 | Uncommon | Air Gap | +20% damage and 15% damage reduction while airborne |
 | Uncommon | Fork | On kill, 20% chance your projectiles split in two for 3 s |
 | Uncommon | Gradient Descent | Landing deals damage that scales with fall distance |
-| Uncommon | Retry | 15% chance a shot uses no ammo |
+| Common | Retry | 15% chance a shot uses no ammo |
 | Uncommon | Ricochet Policy | Your projectiles (and Chakram) bounce once more off walls |
 | Rare | Recursion | Spell casts have a 15% chance to trigger again (Echo) |
 | Rare | Last Token | The last shot in a magazine deals triple damage |
@@ -656,7 +658,7 @@ Heart Piece. Bigger Context waits: Iron's Arms has no attribute for magazine siz
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
 | Rare | Backprop | Stores 30% of damage taken, releases it on your next spell |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
-| Legendary | Second Opinion | Your tool is used twice |
+| Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
 | Legendary | Ensemble | When you fire a gun, every other gun in your hotbar fires one free shot at 25% damage |
 | Cursed | Rate Limit | +80% damage, but all cooldowns are shared |
