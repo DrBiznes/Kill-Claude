@@ -21,10 +21,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -216,7 +216,7 @@ public final class Traces {
                 Vec3 dir = at.add(right.scale(u * size)).add(up.scale(v * size)).subtract(eye).normalize();
                 for (double t = far * 0.6; t < far + 60; t += 0.2) {
                     BlockPos p = BlockPos.containing(eye.add(dir.scale(t)));
-                    if (s.v.isOpen(p.getX(), p.getY(), p.getZ()) || s.v.at(p.getX(), p.getY(), p.getZ()).is(BlockTags.LEAVES)) continue;
+                    if (s.v.isOpen(p.getX(), p.getY(), p.getZ()) || s.v.at(p.getX(), p.getY(), p.getZ()).getBlock() instanceof LeavesBlock) continue;
                     hit.add(p);
                     break;
                 }
@@ -237,6 +237,10 @@ public final class Traces {
         return middle(id, hit, size, range);
     }
 
+    private static boolean grows(BlockState ground) {
+        return ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.GRASS_BLOCK);
+    }
+
     private static Smile petals(Sculpt s, String id, Vec3 eye, Vec3 at, double size, double range) {
         Set<BlockPos> hit = drawn(s, eye, at, size);
         Set<BlockPos> columns = new HashSet<>();
@@ -245,13 +249,13 @@ public final class Traces {
         for (BlockPos p : columns) {
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
                 int y = s.top(p.getX() + dx, p.getZ() + dz, 104, 90);
-                if (y == Integer.MIN_VALUE || !s.v.at(p.getX() + dx, y, p.getZ() + dz).is(BlockTags.DIRT)) continue;
+                if (y == Integer.MIN_VALUE || !grows(s.v.at(p.getX() + dx, y, p.getZ() + dz))) continue;
                 for (int up = 1; up <= 2; up++) s.set(p.getX() + dx, y + up, p.getZ() + dz, Sculpt.AIR);
             }
         }
         for (BlockPos p : columns) {
             int y = s.top(p.getX(), p.getZ(), 104, 90);
-            if (y == Integer.MIN_VALUE || !s.v.at(p.getX(), y, p.getZ()).is(BlockTags.DIRT)) continue;
+            if (y == Integer.MIN_VALUE || !grows(s.v.at(p.getX(), y, p.getZ()))) continue;
             s.set(p.getX(), y + 1, p.getZ(), Blocks.PINK_PETALS.defaultBlockState().setValue(PinkPetalsBlock.AMOUNT, 4));
         }
         return middle(id, hit, size, range);
@@ -290,7 +294,7 @@ public final class Traces {
             BlockPos p = BlockPos.containing(eye);
             // You can look through a window.
             BlockState there = site.volume.at(p.getX(), p.getY(), p.getZ());
-            if (there.canOcclude() && !there.is(Blocks.WATER) || there.is(BlockTags.LEAVES)) return false;
+            if (there.canOcclude() && !there.is(Blocks.WATER) || there.getBlock() instanceof LeavesBlock) return false;
         }
         return true;
     }
