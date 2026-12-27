@@ -195,20 +195,21 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 - Weaker models will answer worse. Nothing about the rules changes: an answer that can't be used goes to the stand-in, and the page says how often that happened, so the host can judge whether a model is any good.
 
 ### The page "Claude" in the options
-Told to james on 2026-12-27, without objection. **Not built**; it comes with the first real calls. Only the host has it.
+**Built** (told to james on 2026-12-27, without objection). A button in the options opens it, in the main menu and in the pause menu. Only the host has it. Changes count from the next run on.
 
 | Part | What it does |
 |---|---|
-| On or off | Off means the stand-in plays |
-| Provider | Anthropic, or OpenAI style with an address |
-| Key | Typed once, shown as its last four characters, with a **Test** button that says in plain words what is wrong |
-| Model | Anthropic: Cheap, Default, Better plans, each with its estimated price. OpenAI style: one model name for plans and one for talking |
-| Prices | Only for models the game has no price for: per million tokens in and out |
-| Spent | This run, this month, in total, as counted by the game. The provider's own site has the real bill |
-| Caps | Per run ($1 to begin with) and per month |
-| What he remembers | Read it and delete it |
+| Live Claude | On: a real model plays him. Off: the stand-in will, once his cards do something (harness §8, D3); until then nobody |
+| Provider | Anthropic, or another one with an address (OpenAI style) |
+| Key | Typed once, hidden as it is typed, shown as its last four characters, can be forgotten |
+| Model | Anthropic: Cheap, Normal, Better plans, each with its estimated price. Another one: a model name for plans and one for talking |
+| Prices | Only for another one: dollars per million tokens in and out |
+| Caps | Per run ($1 to begin with) and per month ($10 to begin with, **Claude's call**) |
+| Spent | Last run, this month, in total, as counted by the game. The provider's own site has the real bill |
+| Test | Asks him one question and shows his answer, or says in plain words what is wrong |
+| What he remembers | Comes with his memory (harness §8, D5): read it and delete it |
 
-The end screen shows the host what the run cost.
+After a run the host reads what it cost, and how many answers the stand-in had to give.
 
 ### Whose key
 - **The host's own.** Friends who join need nothing and never see it. The game runs on the host's machine, so that is where the calls are made.
@@ -216,8 +217,8 @@ The end screen shows the host what the run cost.
 - **We never ship a key in the mod.** Anyone could take it out.
 - We tell the host to make a key just for the game, with a spending limit at the provider (for Anthropic, in the Claude Console).
 - **A key only ever goes to the provider it was typed in for.** Another address needs its own.
-- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to the provider the host chose, by name, on the host's account. Other chat is never sent.
-  Each player can hide from him: their name becomes "Player 3", their chat isn't sent and nothing is remembered.
+- Everybody reads at the start of a run that Claude is an AI, and that how the run is going and **what they say to him** are sent to the provider the host chose, which is named. Other chat is never sent.
+  **Player names are not sent either:** he reads P1 to P4, and the game puts the names into his lines. Still to come: saying so in the lobby already, and a way for a player to keep what they say to him from being sent.
 
 ### When it goes wrong
 

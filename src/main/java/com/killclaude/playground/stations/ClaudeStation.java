@@ -7,9 +7,13 @@ import com.killclaude.ai.Chaos;
 import com.killclaude.ai.Director;
 import com.killclaude.ai.Directors;
 import com.killclaude.ai.Facts;
+import com.killclaude.ai.ModelBrain;
+import com.killclaude.ai.Pretend;
 import com.killclaude.ai.Referee;
 import com.killclaude.ai.Situation;
 import com.killclaude.ai.StandIn;
+import com.killclaude.ai.model.Money;
+import com.killclaude.ai.model.Setup;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
@@ -38,6 +42,9 @@ public final class ClaudeStation extends BasicStation {
                     Directors.mode(all[(Directors.mode().ordinal() + 1) % all.length]);
                 }),
                 StationButton.toggle("layer", "How hacked", () -> "as on layer " + Directors.layer(), player -> Directors.nextLayer()),
+                StationButton.toggle("pretend", "How it goes", () -> Pretend.manner().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '), player -> Pretend.nextManner()),
+                StationButton.toggle("style", "Pretend to be", () -> Pretend.style() == Setup.Provider.ANTHROPIC ? "Anthropic" : "another firm", player -> Pretend.nextStyle()),
+                StationButton.action("ask", "Say hello", "who thinks", ClaudeStation::hello),
                 StationButton.action("run", "Run with him", "cards: preview", ClaudeStation::run),
                 StationButton.action("page", "What he saw", "last run", ClaudeStation::lastPage),
                 StationButton.action("sample", "Ask him", "a made-up run", player -> sample(player, new StandIn())),
@@ -45,8 +52,27 @@ public final class ClaudeStation extends BasicStation {
                 StationButton.action("facts", "What he knows", "cards, items", player -> show(player, Facts.page())));
     }
 
+    /** One question to whoever is chosen, with a real or a pretend connection. A real one costs a little. */
+    private static void hello(ServerPlayer player) {
+        ModelBrain brain = switch (Directors.mode()) {
+            case PRETEND -> Pretend.brain();
+            case PAGE -> Setup.get().on && Setup.get().complete() ? ModelBrain.host() : null;
+            default -> null;
+        };
+        if (brain == null) {
+            player.sendSystemMessage(Component.literal("Who thinks: choose the pretend Claude, or put in a key under Options > Claude and switch him on."));
+            return;
+        }
+        long start = System.nanoTime();
+        brain.test().whenCompleteAsync((line, e) -> {
+            String took = String.format(java.util.Locale.ROOT, " (%.1f s, %s)", (System.nanoTime() - start) / 1e9, Money.text(brain.money.run()));
+            Component said = e == null ? Component.literal("Claude: " + line) : Component.literal("No answer: ").append(Component.translatable(ModelBrain.problem(e).key())).withStyle(ChatFormatting.RED);
+            player.sendSystemMessage(said.copy().append(Component.literal(took).withStyle(ChatFormatting.GRAY)));
+        }, player.server);
+    }
+
     private static void run(ServerPlayer player) {
-        if (Directors.mode() == Directors.Mode.OFF) Directors.mode(Directors.Mode.STAND_IN);
+        if (Directors.mode() == Directors.Mode.OFF || Directors.mode() == Directors.Mode.PAGE && !Setup.get().on) Directors.mode(Directors.Mode.STAND_IN);
         Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), "terraces", null, null);
         if (problem != null) player.sendSystemMessage(problem);
     }
