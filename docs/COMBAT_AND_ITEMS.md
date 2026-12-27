@@ -521,7 +521,7 @@ glitch sound, and never used in a room where it could soft-lock the puzzle.
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
   thrown), spell items, passives, accessories, armour, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
-- Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: `LOOT.md`, which arrives with the loot work. The Pacer rolls all of
+- Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
 - **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:
   - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
@@ -677,7 +677,7 @@ They should look like they belong next to vanilla mobs.
 ### Branch bosses
 
 Every branch ends in a boss of its own: three rounds, opened with what the branch taught (**Decided**, james, 2026-12-27). The rules and the fights are in
-`BOSSES.md`, which arrives with the boss work. You free them, you don't kill them (STORY §5e).
+[BOSSES.md](BOSSES.md). You free them, you don't kill them (STORY §5e).
 
 ### Guardians (one per world, fought in the main area)
 
