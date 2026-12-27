@@ -139,3 +139,84 @@ grips glow (glowmask).
 | `freed` | 3.0 s | once | Shudders, goes still, blinks twice, looks itself over, then a happy full turn |
 | `happy` | 4.0 s | loop | Slow bob, fins waggle, lids curved up like a smile, now and then looks up at the ceiling |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 5. The Hall Monitor
+
+A big wooden toy crossing guard, in the test chamber at the end of Containment. It taught people to share the playground. Now
+its school gate is a riot shield, and nobody may pass. Pure combat: you need nothing but your feet and your weapons.
+
+**The room:** the round test chamber, with six thick posts in a ring at radius 12 that slide in and out of the floor. They are
+cover, and they are the way to open it.
+
+**Shut:** it walks at you and everything clinks off it.
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Charge** | 1.1 s, white line on the floor, locked | Runs the line until it meets a post or the wall | Stand so that a post is behind you, step off the line late |
+| **Sweep** | 0.7 s, white fan, when you are close | Swings its arm across the front | Step back or get behind it |
+| **Whistle** (from round 2) | 0.9 s, white ring | Blue waves run out along the floor | Jump |
+
+**Opening it:** a charge into a post. It crashes, the post is knocked into the floor, and it sits there dazed for 7 seconds.
+A charge that meets the wall only costs it a second.
+
+| Round | It has | Charges in a row | Posts up |
+|---|---|---|---|
+| 1 | Gate, shoulder plates, helmet | 1 | All six |
+| 2 | Shoulder plates, helmet | 2, the second after 0.6 s | Three, every other one |
+| 3 | Helmet | 3, each after 0.6 s | Two, facing each other. Another two come up after each string |
+
+It aims again before every charge, so in rounds 2 and 3 you line up the next post while dodging the last one.
+**Free:** its helmet falls off, it blows a cheerful note, waves everyone through, and stands by the open door.
+
+Numbers (first guess): 130 health a round, Charge 5, Sweep 4, Whistle 3. It runs at 16 blocks a second.
+
+## 6. Model brief: the Hall Monitor
+
+GeckoLib Animated Model, object id `hall_monitor`, cubes only, box UV, texture 128×128 (256×256 if it needs it), 16 px a
+block, origin at the feet centre, front −Z. Same technical rules and same gray renovation colours, bolts, cold lamp and paper
+work order as the Stargazer (§4). They must look like the same people did this.
+
+**Look.**
+- *The helper:* a chunky wooden toy guard, nutcracker proportions: big square head, barrel chest, short legs, mitten hands. Cream
+  face with round terracotta cheeks, two dot eyes and a wide painted smile. Coat in terracotta `#B8623F`, cream sash
+  across the chest, brass buttons and a brass whistle on a cord, a flat birch cap. A brass wind-up key in its back.
+- *The renovation:* a gray barred gate held in front as a shield, too big and slightly crooked; two square gray shoulder plates; a
+  gray box helmet with a slit and the cold lamp, hiding the whole face.
+- No police look, no badges, no real branding.
+
+Hitbox 2.2 × 3.6. About 58 px tall, body no wider than 36 px, the gate up to 44 px wide.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,14,0 | chest, sash, buttons |
+| `head` | `body` | 0,38,0 | face, cap |
+| `arm_left`, `arm_right` | `body` | at the shoulders | arms with mittens. Left holds the gate, right sweeps |
+| `leg_left`, `leg_right` | `root` | at the hips | short legs |
+| `key` | `body` | on its back | wind-up key, turns about Z |
+| `whistle` | `body` | on the chest | whistle on its cord |
+| `box_1` | `arm_left` | at the left hand | the gate. Gone after round 1 |
+| `box_2` | `body` | 0,34,0 | both shoulder plates and the work order. Gone after round 2 |
+| `box_3` | `head` | 0,38,0 | the helmet with the lamp. Gone at the end |
+
+Each `box_*` must look finished with the others hidden, and so must the helper with all three hidden. Lamp and key hub glow.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Stiff toy breathing, key ticks round |
+| `move` | 1.0 s | loop | Heavy tin-soldier march, two steps |
+| `spawn` | 2.0 s | once | Marches on the spot, stamps, raises the gate |
+| `telegraph_charge` | 1.1 s | hold | Lowers behind the gate, paws the floor twice, key spins fast |
+| `telegraph_again` | 0.6 s | hold | The same pose at the end, reached fast from a skid |
+| `attack_charge` | 0.4 s | loop | Full run, leaning 20° forward |
+| `telegraph_sweep` | 0.7 s | hold | Right arm far back, body twisted |
+| `attack_sweep` | 0.5 s | once | Arm across the front, contact at 0.15 s |
+| `telegraph_whistle` | 0.9 s | hold | Whistle to the mouth, chest swells |
+| `attack_whistle` | 0.6 s | once | Blows and stamps, contact at 0.1 s |
+| `skid` | 1.0 s | once | Heels in, arms wheeling, back to standing |
+| `stunned` | 2.0 s | loop | Sitting on the floor, legs out, head rolling, key hanging slack |
+| `break` | 1.5 s | once | Starts seated, shakes 0.8 s, bursts at 1.0 s, on its feet at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Pats itself, finds its cap, salutes, one happy hop |
+| `happy` | 4.0 s | loop | Sways and waves people through with the right arm |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
