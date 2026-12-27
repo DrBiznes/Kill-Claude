@@ -84,7 +84,7 @@ public final class Home {
         return state != null && state.claudeSaved;
     }
 
-    /** Call when a run is won. */
+    /** Called when a run is won ({@code run/Run}). Does nothing in a world that is not ours, like the playground's own save. */
     public static void saveClaude(MinecraftServer server) {
         State state = data(server);
         if (state == null || state.claudeSaved) return;

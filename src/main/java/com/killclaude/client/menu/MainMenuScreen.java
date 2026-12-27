@@ -28,7 +28,7 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
  * The main menu (docs/HUD_AND_UI.md §6). It has two looks, like the hub: until this save has beaten the
- * game something is a little wrong with it, and afterwards it is put right.
+ * game it is a botched sign for ClaudeCraft, and afterwards a clean one for Kill Claude.
  */
 public final class MainMenuScreen extends TitleScreen {
     private static final ResourceLocation LOGO_BEFORE = KcIds.id("textures/gui/title/logo_before.png");
@@ -43,6 +43,11 @@ public final class MainMenuScreen extends TitleScreen {
     private static final float YAW = 24, PITCH = 4;
 
     private final long opened = Util.getMillis();
+
+    public MainMenuScreen() {
+        Menus.refresh();
+    }
+
     private boolean saved;
     private Component line = Component.empty();
     private int logoY, lineY;
@@ -50,7 +55,7 @@ public final class MainMenuScreen extends TitleScreen {
     @Override
     protected void init() {
         // No super: that is Minecraft's own menu.
-        saved = Menus.claudeSaved();
+        saved = Menus.saved();
         line = pickLine();
         boolean small = height < 250;
         logoY = small ? -4 : height / 10;
@@ -87,6 +92,10 @@ public final class MainMenuScreen extends TitleScreen {
         if (!FMLEnvironment.production) {
             addRenderableWidget(Button.builder(Component.translatable("killclaude.menu.dev_worlds"), b -> minecraft.setScreen(new SelectWorldScreen(this)))
                     .bounds(width - 84, 4, 80, 20).build());
+            addRenderableWidget(Button.builder(Component.translatable("killclaude.menu.dev_flip"), b -> {
+                Menus.flip();
+                rebuildWidgets();
+            }).bounds(width - 84, 27, 80, 20).build());
         }
     }
 
