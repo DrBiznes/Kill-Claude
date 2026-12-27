@@ -235,6 +235,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
+7. The first branch set's two bosses, the Party Popper and the Catherine Wheel (briefs: BOSSES §19 and §20). Only once james has played the set and likes it: the fights may still change.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
