@@ -15,6 +15,7 @@ COMBAT_AND_ITEMS §2.7, §2.9, §2.10, §3. Code: `items/**`. Numbers live in `I
 | Any other enemy | 2 damage, and you go to it |
 | A loose physics body of mass 3 or less | It comes to you |
 | A heavier body, or a moving platform | You go to it, wherever it has moved to |
+| A boss with a handle (`HookTarget`) | The boss decides: it slips, you go to it, or it comes to you. The mark sits on the handle and shows only while it would hold ([../BOSSES.md](../BOSSES.md) §3) |
 | Any other block | It slips off |
 
 **Rebuilt 2026-12-27** after james's first playtest: more momentum, easier to use, a real model and a

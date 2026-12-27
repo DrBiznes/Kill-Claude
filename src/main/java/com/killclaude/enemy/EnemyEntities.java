@@ -2,6 +2,8 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.StargazerEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -33,6 +35,12 @@ public final class EnemyEntities {
                     .sized(1.0f, 1.4f).eyeHeight(1.0f).fireImmune().clientTrackingRange(10)
                     .build(KcIds.SPINNER.toString()));
 
+    // Sent every tick: it is dragged about fast, and players hang on it.
+    public static final DeferredHolder<EntityType<?>, EntityType<StargazerEntity>> STARGAZER = ENTITY_TYPES.register(KcIds.STARGAZER.getPath(),
+            () -> EntityType.Builder.of(StargazerEntity::new, MobCategory.MISC)
+                    .sized(2.6f, 2.6f).eyeHeight(1.3f).fireImmune().clientTrackingRange(10).updateInterval(1)
+                    .build(KcIds.STARGAZER.toString()));
+
     // updateInterval is longer than any projectile lives: velocity is constant, so the client simulates
     // the flight itself from the spawn packet and is never snapped by position corrections.
     public static final DeferredHolder<EntityType<?>, EntityType<EnemyProjectileEntity>> ENEMY_PROJECTILE = ENTITY_TYPES.register(KcIds.ENEMY_PROJECTILE.getPath(),
@@ -51,6 +59,12 @@ public final class EnemyEntities {
                 .add(Attributes.MAX_HEALTH, CursorEntity.MAX_HP)
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.FOLLOW_RANGE, 48)
+                .build());
+        event.put(STARGAZER.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, StargazerEntity.HP_PER_ROUND * BossEntity.ROUNDS)
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 64)
                 .build());
         event.put(SPINNER.get(), Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, SpinnerEntity.MAX_HP)

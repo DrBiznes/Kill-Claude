@@ -257,6 +257,21 @@ public final class Run {
         return true;
     }
 
+    /** Straight to a branch's boss, holding what that needs. */
+    void practise(String wing) {
+        LiveSite site = sites.getOrDefault(wing, hub);
+        Site.Arrival at = site.site.arrivals.get("boss");
+        if (at == null) return;
+        wingsEntered = true;
+        for (ServerPlayer player : party()) {
+            site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
+            Vec3 spot = site.site.world(at.pos());
+            where.put(player.getUUID(), site);
+            site.forgetGround(player, spot);
+            teleport(player, spot, at.yaw());
+        }
+    }
+
     /** Takes players through a gate, or back out of a wing. */
     public void travel(LiveSite from, String to, List<ServerPlayer> players) {
         LiveSite site;
