@@ -324,7 +324,7 @@ Toys.swing(level, seat, Direction.Axis.Z, 7, owner);                  // swings 
 - **A hinge jams** if a corner of the body turns against a block next to it. `SableBridge.assembleHinged` takes a shift for that: a twentieth of a block is enough.
 
 **What hits a loose thing pushes it,** always through `physics/Push`: `at` for one hit, `cone` for a blade, `blast` for an explosion. A strength is mass times blocks per second, so light things fly and heavy ones stand; nothing gets faster than 12.
-Weapons call it from `combat/`, which belongs to the weapons thread.
+Weapons and spells call it from `combat/`; what each is worth is in `combat/LooseHits` (COMBAT_AND_ITEMS §2.7b).
 
 ## 5. One world per branch
 

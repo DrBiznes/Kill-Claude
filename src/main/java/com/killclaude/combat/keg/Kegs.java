@@ -5,6 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.physics.Push;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -58,6 +59,7 @@ public final class Kegs {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 14, 1.2, 0.5, 1.2, 0.02);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.3f, 1.15f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.BLOCKS, 1.6f, 1f);
+        Push.blast(level, at, r, KegTuning.PUSH, by);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r + 2))) {
             Vec3 middle = target.getBoundingBox().getCenter();
             Vec3 near = nearest(target.getBoundingBox(), at);
