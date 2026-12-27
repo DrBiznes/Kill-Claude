@@ -19,7 +19,6 @@ Each module adds its own notes beside this file (`docs/m1/<module>.md`).
 5. **Arena has a minimal stash.** `/killclaude arena` snapshots inventory, XP, health, food, effects,
    game mode and position to a player attachment (saved to disk), clears, gives the kit, sets
    adventure mode. Any exit (leave command, death, logout/login, dimension change, crash) restores.
-   This is a small stand-in for the M0 `isolation` module and will be replaced by it.
 6. **Death in the arena** does not kill: lethal damage resets the player to the arena spawn at full HP
    and clears enemies. Downed/ghost/revive are M2+.
 7. **Hit-stop** is 2 ticks by default: server freezes the *target's* tick; clients freeze the local

@@ -101,7 +101,7 @@ For comparison: Blade hits 12.
     loses 5, and `ON_HIT` fires through the pipeline;
   - fires the real revolver at it. The bullet hits through the pipeline, `ON_SHOT` fires, and the
     magazine stays 6/6;
-  - leaves, and no gun leaks into the survival inventory.
+  - leaves, and no gun leaks into the inventory you had before.
 - The fake test player's connection is set up with NeoForge's `NetworkRegistry.configureMockConnection`.
   irons_lib sends a payload at login without checking the channel, which threw on the old bare
   connection.
@@ -122,5 +122,5 @@ For comparison: Blade hits 12.
 - Bloodletting Tip's self-cost (soul damage to the shooter) is cancelled, because it's a player target.
   So it is free in zones for now.
 - Iron's Arms advancements (e.g. "Mag-Fed") are granted inside the arena and stay after you leave.
-  Harmless for now. Revisit with isolation (M0).
+  Harmless for now.
 - Blunderbuss pellets each make their own damage number (8 per shot).

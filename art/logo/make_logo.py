@@ -128,7 +128,24 @@ def vanilla_slot():
     Image.new("RGBA", (128, 16)).save(out / "edition.png")
 
 
+def icon():
+    """The window's icon: the Host Tower's screen and its smile, 16 pixels wide."""
+    img = Image.new("RGBA", (16, 16), (222, 128, 88, 255))
+    px = img.load()
+    for i in range(16):
+        px[i, 0] = px[0, i] = (244, 170, 128, 255)
+        px[i, 15] = px[15, i] = (150, 74, 50, 255)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            px[x, y] = (24, 20, 32, 255)
+    for x, y in ((5, 5), (5, 6), (10, 5), (10, 6), (4, 9), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10), (10, 10), (11, 9)):
+        px[x, y] = (255, 240, 206, 255)
+    for size in (16, 32, 48, 128):
+        img.resize((size, size), Image.NEAREST).save(OUT / f"icon_{size}.png")
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 clean().save(OUT / "logo_after.png")
 slop().save(OUT / "logo_before.png")
 vanilla_slot()
+icon()
