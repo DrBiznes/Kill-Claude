@@ -24,6 +24,11 @@ can pick it up. A chest stays shut until everyone in the party has opened it.
 
 A gun always comes with ammo on top.
 
+**Your first chest always holds a Rare or Legendary weapon** and a passive, unless it is a golden one, which rolls its own.
+From the first playtest (2026-12-27): "I didn't get any cool weapons". A chest then held a weapon 45% of the time and 9%
+of those were Rare, so about 1 chest in 25 had one. Every loot tier's odds went up as well
+([m1b/arsenal.md](m1b/arsenal.md) §12).
+
 **Which spots are used** is up to the seed (`SiteLoot.deal`): 70% of them. The three open spots nearest the combat
 shrine always hold small chests, one hidden spot always holds the golden one, and a quarter of all chests are large, at
 the harder spots first.

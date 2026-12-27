@@ -36,7 +36,9 @@ public final class LootRolls {
     public enum Source {
         CHEST, HIDDEN_CHEST, BIG_CHEST, SHRINE, EXAM,
         /** The main area's chests, which cost Tokens ({@link Economy}). */
-        SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST
+        SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST,
+        /** The first of those a player opens in a run, whatever its size: a weapon worth building on. */
+        FIRST_CHEST
     }
 
     /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
@@ -115,6 +117,10 @@ public final class LootRolls {
                 draw(out, used, player, source, better, random, Kind.WEAPON);
                 draw(out, used, player, source, better, random, Kind.ITEM);
                 draw(out, used, player, source, t, random, Kind.HEALING);
+            }
+            case FIRST_CHEST -> {
+                draw(out, used, player, source, t, random, Kind.WEAPON);
+                draw(out, used, player, source, t, random, Kind.ITEM);
             }
             case SMALL_CHEST -> {
                 draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);

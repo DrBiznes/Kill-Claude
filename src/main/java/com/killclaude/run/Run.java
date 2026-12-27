@@ -76,6 +76,8 @@ public final class Run {
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
     private int branches, clock;
     private int mountains;
+    /** Who has paid for a chest this run. */
+    private final Set<UUID> bought = new HashSet<>();
     private final List<Component> finds = new ArrayList<>();
     private @Nullable Outcome outcome;
     private int endAt;
@@ -158,6 +160,11 @@ public final class Run {
         mountains++;
         party().forEach(p -> title(p, Component.translatable("killclaude.loot.mountain"), Component.translatable("killclaude.loot.mountain.sub")));
         return true;
+    }
+
+    /** @return true the first time a player opens a chest they paid for */
+    public boolean firstChest(ServerPlayer player) {
+        return bought.add(player.getUUID());
     }
 
     /** Tokens for everyone in the party, ghosts too. */

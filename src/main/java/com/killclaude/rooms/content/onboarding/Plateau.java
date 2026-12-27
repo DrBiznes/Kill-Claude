@@ -279,7 +279,7 @@ public final class Plateau {
     private static void finds(Site site, Sculpt s) {
         Finds.combat(site, s, "first", -17, 38, FEET, 8, Direction.EAST);
         Finds.mountain(site, s, "mountain", 11, 33, FEET, Direction.WEST);
-        Finds.chest(site, s, "lawn", -9, 45, FEET, Direction.EAST, Site.Reach.PLAIN);
+        Finds.chest(site, s, "lawn", -7, 38, FEET, Direction.EAST, Site.Reach.PLAIN);
         Finds.chest(site, s, "path", -6, 29, FEET, Direction.EAST, Site.Reach.PLAIN);
         Finds.chest(site, s, "bend", -25, 28, FEET, Direction.EAST, Site.Reach.PLAIN);
         Finds.chest(site, s, "east", 27, 4, FEET, Direction.WEST, Site.Reach.PLAIN);

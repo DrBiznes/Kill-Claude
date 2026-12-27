@@ -6,10 +6,13 @@ public final class LootTuning {
 
     /** Loot tiers 1 to 3. Rows: tier. Columns: Common, Uncommon, Rare, Legendary, out of 100. */
     static final int[][] RARITY_WEIGHTS = {
-            {58, 33, 9, 0},
-            {25, 45, 26, 4},
-            {0, 35, 48, 17},
+            {30, 45, 22, 3},
+            {10, 40, 38, 12},
+            {0, 15, 57, 28},
     };
+
+    /** The first chest a player pays for in a run always holds a weapon with these odds: Rare or better. */
+    static final int[] FIRST_FIND_WEIGHTS = {0, 0, 85, 15};
 
     /** Holding at most this many weapons, no spellbooks: a book can't carry a fight, so an early roll is something you can. */
     public static final int FEW_WEAPONS = 1;

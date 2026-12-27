@@ -152,7 +152,9 @@ public final class SiteLoot {
             return;
         }
         opened.add(player.getUUID());
-        List<ItemStack> loot = LootRolls.roll(player, size.source, 1, seed(chest.id(), player));
+        // A golden chest is already better than the promise.
+        boolean first = live.run.firstChest(player) && size != Size.GOLDEN;
+        List<ItemStack> loot = LootRolls.roll(player, first ? LootRolls.Source.FIRST_CHEST : size.source, 1, seed(chest.id(), player));
         loot.forEach(stack -> toss(player, chest.pos(), stack));
         live.run.countChest(loot);
         Vec3 at = live.site.world(Vec3.atCenterOf(chest.pos()));
