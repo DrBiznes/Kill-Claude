@@ -7,6 +7,8 @@ import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
+import com.killclaude.enemy.boss.KeyCapEntity;
+import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
@@ -18,6 +20,7 @@ import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -84,6 +87,14 @@ public final class EnemyEntities {
                     .clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(true)
                     .build(KcIds.ENEMY_PROJECTILE.toString()));
 
+    /** What The Tutorial throws about: its keys and its exclamation marks. */
+    public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),
+            () -> EntityType.Builder.<KeyCapEntity>of(KeyCapEntity::new, MobCategory.MISC).sized(KeyCapEntity.SIZE, KeyCapEntity.HEIGHT)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(20).build(KcIds.ATK_TUTORIAL_KEY.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<MarkEntity>> TUTORIAL_MARK = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_MARK.getPath(),
+            () -> EntityType.Builder.<MarkEntity>of(MarkEntity::new, MobCategory.MISC).sized(1.1f, 1.4f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.ATK_TUTORIAL_MARK.toString()));
+
     static void add(Enemy<?> enemy) {
         ALL.put(enemy.id(), enemy);
     }
@@ -104,5 +115,6 @@ public final class EnemyEntities {
 
     static void registerAttributes(EntityAttributeCreationEvent event) {
         for (Enemy<?> enemy : ALL.values()) event.put(enemy.get(), enemy.attributes());
+        event.put(TUTORIAL_MARK.get(), Mob.createMobAttributes().build());
     }
 }

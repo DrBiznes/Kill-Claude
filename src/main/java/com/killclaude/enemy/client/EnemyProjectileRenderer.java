@@ -21,6 +21,7 @@ public class EnemyProjectileRenderer extends EntityRenderer<EnemyProjectileEntit
     private static final float CORE = EnemyProjectileEntity.SIZE * 0.5f;
     private static final float RIM = CORE + 0.045f;
     private static final float SHELL = CORE + 0.13f;
+    private static final float QUESTION_PIXEL = 0.11f;
     private static final float SPIN_DEGREES_PER_TICK = 6f;
 
     // Per-face brightness so the cube keeps its form while spinning: -X, +X, -Y, +Y, -Z, +Z.
@@ -40,6 +41,10 @@ public class EnemyProjectileRenderer extends EntityRenderer<EnemyProjectileEntit
         int b = rgb & 0xFF;
         float age = entity.tickCount + partialTick;
 
+        if (entity.isQuestion()) {
+            question(entity, rgb, age, poseStack, bufferSource);
+            return;
+        }
         poseStack.pushPose();
         poseStack.translate(0.0, CORE, 0.0);
         if (entity.isGroundWave()) {
@@ -59,6 +64,18 @@ public class EnemyProjectileRenderer extends EntityRenderer<EnemyProjectileEntit
         cube(bufferSource.getBuffer(KcRenderTypes.GLOW), pose, SHELL, r, g, b, (int) (70 * pulse), false);
 
         poseStack.popPose();
+    }
+
+    /** Upright and swaying, or tipped back onto the floor if it is one to jump over. */
+    private void question(EnemyProjectileEntity entity, int rgb, float age, PoseStack pose, MultiBufferSource buffers) {
+        pose.pushPose();
+        pose.translate(0, entity.isGroundWave() ? 0.2 : CORE, 0);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - entityRenderDispatcher.camera.getYRot()));
+        if (entity.isGroundWave()) pose.mulPose(Axis.XP.rotationDegrees(-65));
+        else pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(age * 0.4f) * 14));
+        Glyphs.draw(Glyphs.QUESTION, buffers.getBuffer(KcRenderTypes.SOLID), pose.last(), QUESTION_PIXEL, rgb);
+        Glyphs.box(buffers.getBuffer(KcRenderTypes.GLOW), pose.last(), -0.34f, -0.44f, -0.1f, 0.34f, 0.44f, 0.1f, rgb, 55, false);
+        pose.popPose();
     }
 
     private static void cube(VertexConsumer buffer, PoseStack.Pose pose, float h, int r, int g, int b, int a, boolean shaded) {

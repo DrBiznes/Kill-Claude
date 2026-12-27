@@ -200,11 +200,11 @@ Look at it in the game client from the front, the side and 20 blocks away.
 ## 8. The Blockbench queue
 
 **Blockbench is one program on james's PC,** so there is one queue and one thread working through it. It needs that PC on with Blockbench open.
-Today that thread is "Build custom bosses for layer 1", through its own worktree on the PC. **It keeps the queue** when enemies join, or hands it on whole.
+That thread is "Make the new models in Blockbench", and nobody else opens Blockbench.
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
-1. Fixes to models that exist. The six branch bosses of layer 1 and The Tutorial are done.
+1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §17), then fixes to models that exist. The six branch bosses of layer 1 are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.

@@ -5,6 +5,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
 import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.ProjectilePatterns;
@@ -30,6 +31,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -63,7 +65,24 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         }
     }
 
-    enum Attack { STAMP, POINTER, QUESTIONS, CHARGE }
+    enum Attack { STAMP, POINTER, QUESTIONS, CHARGE, ORDER, KEYS, SPIN }
+
+    /** What counts when the bell of an order rings. The first four are also what its screen can say. */
+    public enum Order {
+        JUMP, STILL, BEHIND, FRONT, GROUND, MOVE;
+
+        /** What to do if this is a lie. */
+        Order not() {
+            return switch (this) {
+                case JUMP -> GROUND;
+                case STILL -> MOVE;
+                case BEHIND -> FRONT;
+                case FRONT -> BEHIND;
+                case GROUND -> JUMP;
+                case MOVE -> STILL;
+            };
+        }
+    }
 
     /** The floor it fights on, in world coordinates. */
     public interface Arena {
@@ -125,11 +144,26 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private static final double PLATE = 1.6, GUST = 1.2;
     /** Speed for each block of the way: air drag leaves about ten times this before the way down, so 0.1 would be all of it. */
     private static final double GUST_CARRY = 0.065;
+    private static final int ORDER_TELEGRAPH = 66, BELL = 22, ORDER_JUDGED = 7, KEYS_TELEGRAPH = 14, SPIN_TELEGRAPH = 20, SPIN_ATTACK = 110;
+    private static final float ORDER_DAMAGE = 5f;
+    /** Between the last bell and the verdict, somebody who walks gets further than this. */
+    private static final double MOVED = 0.45;
+    private static final int KEY_EVERY = 9, MAX_KEYS = 6;
+    /** Its spin: degrees a tick, ticks between volleys, and where they go, in degrees from its front. The rest is the gap. */
+    private static final int SPIN_SPEED = 4, SPRAY_EVERY = 8, MARK_EVERY = 45;
+    private static final int[] SPRAY = {0, 50, -50, 100, -100};
+    /** Its own mark back in its face: this long it stands there, seeing stars. */
+    private static final int DIZZY_TICKS = 60;
+    /** From this far behind it somebody can reach the handle. */
+    private static final double GRAB = 4.8;
     private static final int KEEPER_OUT = 100, HELLO = 110, DONE = 130;
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_LESSON = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_LAMPS_OUT = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
+
+    /** What its screen says: 0 nothing, an {@link Order} and one, or -1 for a screen that stays blank. */
+    private static final EntityDataAccessor<Byte> DATA_SAYS = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
 
     private @Nullable Arena arena;
     /** For rounds 1 to 3. The last may be {@link Lesson#LAMPS}: nothing besides those. */
@@ -140,6 +174,16 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private int explainAt;
     private final Set<UUID> struck = new HashSet<>();
     private int spin = 1;
+    /** Attacks chosen this round. Every other one is one that only it has. */
+    private int turns;
+    private int shows;
+    private Order order = Order.JUMP;
+    private Order lastOrder = Order.STILL;
+    private int dizzy;
+    /** Where everybody was when the bell rang, and who was off the ground since. */
+    private final Map<UUID, Vec3> atBell = new HashMap<>();
+    private final Set<UUID> leapt = new HashSet<>();
+    private final List<KeyCapEntity> keys = new ArrayList<>();
     private int lampAt;
     private int cratesFor;
     private final int[] valveFor = new int[2];
@@ -353,6 +397,8 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     @Override
     protected void startRound(int round) {
         this.actions = 0;
+        this.turns = 0;
+        this.shows = 0;
         this.entityData.set(DATA_LESSON, (byte) lessonNow().ordinal());
         this.entityData.set(DATA_LAMPS_OUT, (byte) 0);
         this.explainAt = tickCount + 30;
@@ -370,6 +416,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (level().isClientSide || !isAlive()) return;
         arena();
         tickProps();
+        trample();
         for (Player player : level().players()) if (isAirborne(player, AIRBORNE)) this.airborneAt.put(player.getUUID(), tickCount);
         if (this.explainAt > 0 && tickCount >= this.explainAt) {
             this.explainAt = 0;
@@ -390,15 +437,20 @@ public class TutorialEntity extends BossEntity implements HookTarget {
                 if (ticks >= this.attackIn) choose(this.target);
             }
             case TELEGRAPH -> {
-                if (attackKind() == Attack.QUESTIONS && ticks % 3 == 0) flicker();
+                if ((attackKind() == Attack.QUESTIONS || attackKind() == Attack.SPIN) && ticks % 3 == 0) flicker();
+                if (attackKind() == Attack.ORDER && ticks % BELL == 1) playEnemySound(SoundEvents.NOTE_BLOCK_BELL.value(), 2.5f, 0.8f + ticks / BELL * 0.2f);
                 if (attackKind() == Attack.CHARGE && ticks % 6 == 1) playEnemySound(SoundEvents.RAVAGER_STEP, 1f, 0.8f + ticks * 0.02f);
                 if (ticks < telegraphDuration()) return;
                 this.struck.clear();
                 setEnemyState(EnemyState.ATTACK);
-                triggerAction("attack_" + attackKind().name().toLowerCase(Locale.ROOT));
+                triggerAction("attack_" + pose());
             }
             case ATTACK -> tickAttack(ticks);
             case RECOVER -> {
+                if (this.dizzy > 0) {
+                    stars();
+                    return;
+                }
                 if (ticks >= (attackKind() == Attack.CHARGE ? SKID_TICKS : RECOVER_TICKS)) next(REST[round() - 1]);
             }
             case OPEN -> tickOpen(ticks);
@@ -444,12 +496,27 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             return;
         }
         this.actions++;
+        if (this.turns++ % 2 == 0) {
+            begin(signature(this.shows++), player);
+            return;
+        }
         double away = Math.hypot(player.getX() - getX(), player.getZ() - getZ());
         boolean above = player.getY() > arena().centre().y + 3;
-        if (lesson() == Lesson.POSTS && this.actions % 2 == 0) begin(Attack.CHARGE, player);
+        if (lesson() == Lesson.POSTS) begin(Attack.CHARGE, player);
         else if (away < STAMP_REACH && !above && this.random.nextInt(4) > 0) begin(Attack.STAMP, player);
         else if (above || this.random.nextBoolean()) begin(Attack.QUESTIONS, player);
         else begin(Attack.POINTER, player);
+    }
+
+    /** Every round starts with an order, because each has a rule of its own for them. Then the other two take turns, the other way round in round 2. */
+    private Attack signature(int show) {
+        // Turning round is already what its lesson is about.
+        if (lesson() == Lesson.COUPLING) return show % 2 == 0 ? Attack.ORDER : Attack.KEYS;
+        return switch ((show + (show % 3 > 0 && round() == 2 ? 3 - 2 * (show % 3) : 0)) % 3) {
+            case 0 -> Attack.ORDER;
+            case 1 -> Attack.KEYS;
+            default -> Attack.SPIN;
+        };
     }
 
     private void begin(Attack kind, Player player) {
@@ -459,19 +526,22 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         double length = switch (kind) {
             case STAMP -> STAMP_REACH;
             case POINTER -> POINTER_REACH;
-            case QUESTIONS -> 0;
+            case QUESTIONS, ORDER, KEYS, SPIN -> 0;
             case CHARGE -> ahead(dirOfYaw(yaw)).distance() + 1.7;
         };
+        if (kind == Attack.ORDER) yaw += order();
         lockTelegraph(yaw, (float) length, arena().centre().y + 0.02);
         faceYaw(yaw);
         enter(EnemyState.TELEGRAPH);
         String name = kind.name().toLowerCase(Locale.ROOT);
-        triggerAction("telegraph_" + name);
+        triggerAction("telegraph_" + pose());
         playEnemySound(switch (kind) {
             case STAMP -> SoundEvents.PISTON_CONTRACT;
             case POINTER -> SoundEvents.CROSSBOW_LOADING_END.value();
-            case QUESTIONS -> SoundEvents.NOTE_BLOCK_BIT.value();
+            case QUESTIONS, SPIN -> SoundEvents.NOTE_BLOCK_BIT.value();
             case CHARGE -> SoundEvents.RAVAGER_AMBIENT;
+            case ORDER -> SoundEvents.NOTE_BLOCK_PLING.value();
+            case KEYS -> SoundEvents.PISTON_EXTEND;
         }, 1.4f, 0.9f);
         // The truth, then the opposite, then nothing.
         if (round() >= ROUNDS) return;
@@ -498,6 +568,20 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             case CHARGE -> {
                 charge();
                 return;
+            }
+            case ORDER -> {
+                judge(ticks);
+                return;
+            }
+            case KEYS -> {
+                if (ticks % KEY_EVERY == 1) dropKey(ticks / KEY_EVERY);
+                if (ticks < KEY_EVERY * keysToDrop()) return;
+            }
+            case SPIN -> {
+                faceYaw(getYRot() + this.spin * SPIN_SPEED);
+                if (ticks % SPRAY_EVERY == 0) spray();
+                if (ticks % MARK_EVERY == 20) mark();
+                if (ticks < SPIN_ATTACK) return;
             }
         }
         if (ticks >= ATTACK_TICKS) enter(EnemyState.RECOVER);
@@ -528,6 +612,187 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         }
     }
 
+    // ---- Do as I say
+
+    /**
+     * Picks what counts, and what its screen says about it: the truth, the opposite, or nothing.
+     *
+     * @return how far to turn away from whoever it is after, so that the right side of it is never where they are already
+     */
+    private float order() {
+        Order says;
+        do says = Order.values()[this.random.nextInt(4)];
+        while (says == this.lastOrder);
+        this.lastOrder = says;
+        // Nothing else to dodge while it wants something: standing still would not be fair.
+        for (EnemyProjectileEntity shot : level().getEntitiesOfClass(EnemyProjectileEntity.class, getBoundingBox().inflate(30))) if (shot.owner() == this) shot.discard();
+        this.order = round() == 2 ? says.not() : says;
+        this.entityData.set(DATA_SAYS, (byte) (round() >= ROUNDS ? -1 : says.ordinal() + 1));
+        int side = this.random.nextBoolean() ? 1 : -1;
+        return switch (this.order) {
+            case BEHIND -> 50 * side;
+            case FRONT -> 130 * side;
+            default -> 0;
+        };
+    }
+
+    /** What its screen says, null if nothing. Works on both sides. */
+    public @Nullable Order says() {
+        int says = this.entityData.get(DATA_SAYS);
+        return says <= 0 ? null : Order.values()[says - 1];
+    }
+
+    /** Its screen is on and stays blank. */
+    public boolean saysNothing() {
+        return this.entityData.get(DATA_SAYS) < 0;
+    }
+
+    public boolean isDizzy() {
+        return this.dizzy > 0;
+    }
+
+    /** How far into its telegraph it is. */
+    public int telegraphTicks() {
+        return this.stateTicks;
+    }
+
+    /** What really counts, for the robot and for tests. Null unless an order stands. */
+    public @Nullable Order orderNow() {
+        EnemyState state = getEnemyState();
+        return attackKind() == Attack.ORDER && (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK) ? this.order : null;
+    }
+
+    /** From the last bell on it watches for a moment, so that nobody has to be exact to the tick. */
+    private void judge(int ticks) {
+        if (ticks == 1) {
+            this.atBell.clear();
+            this.leapt.clear();
+            playEnemySound(SoundEvents.BELL_BLOCK, 3f, 1.2f);
+        }
+        List<Player> here = new ArrayList<>();
+        for (Player player : level().players()) if (isValidTarget(player) && distanceToSqr(player) < 40 * 40) here.add(player);
+        for (Player player : here) {
+            this.atBell.putIfAbsent(player.getUUID(), player.position());
+            if (!player.onGround()) this.leapt.add(player.getUUID());
+        }
+        if (ticks < ORDER_JUDGED) return;
+        boolean all = !here.isEmpty();
+        for (Player player : here) {
+            boolean right = obeyed(player);
+            all &= right;
+            Vec3 at = player.position();
+            if (right) {
+                level().playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.8f);
+                continue;
+            }
+            Vec3 out = at.subtract(position()).multiply(1, 0, 1).normalize();
+            strike(player, KcIds.ATK_TUTORIAL_ORDER, ORDER_DAMAGE, out.scale(0.5).add(0, 0.35, 0));
+            if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 1, at.z, 30, 0.3, 0.6, 0.3, 0.3);
+            level().playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.HOSTILE, 1.5f, 0.6f);
+        }
+        this.entityData.set(DATA_SAYS, (byte) 0);
+        enter(EnemyState.RECOVER);
+        // Nobody left to correct: it doesn't know what to do with itself.
+        if (all) this.dizzy = DIZZY_TICKS;
+    }
+
+    private boolean obeyed(Player player) {
+        Vec3 was = this.atBell.getOrDefault(player.getUUID(), player.position()), by = player.position().subtract(was);
+        boolean leapt = this.leapt.contains(player.getUUID()), moved = leapt || Math.hypot(by.x, by.z) > MOVED;
+        return switch (this.order) {
+            case JUMP -> leapt;
+            case GROUND -> !leapt;
+            case STILL -> !moved;
+            case MOVE -> moved;
+            case BEHIND -> isBehind(player, 90);
+            case FRONT -> !isBehind(player, 90);
+        };
+    }
+
+    // ---- Falling keys
+
+    private int keysToDrop() {
+        return Math.min(MAX_KEYS, 3 + round() / 2 + level().players().size() / 2);
+    }
+
+    /** The first is Space, which is worth having. Then one after another onto the players, and one somewhere near. */
+    private void dropKey(int number) {
+        if (number >= keysToDrop() || !(level() instanceof ServerLevel server)) return;
+        this.keys.removeIf(Entity::isRemoved);
+        if (this.keys.size() >= MAX_KEYS) this.keys.removeFirst().shatter();
+        List<? extends Player> here = level().players().stream().filter(this::isValidTarget).toList();
+        Vec3 at = null;
+        for (int tries = 0; tries < 12 && at == null; tries++) {
+            boolean aimed = tries == 0 && number > 0 && !here.isEmpty();
+            Vec3 way = dirOfYaw(this.random.nextFloat() * 360).scale(4 + this.random.nextDouble() * 4);
+            Vec3 spot = aimed ? here.get(number % here.size()).position() : position().add(way);
+            if (roomForKey(spot)) at = new Vec3(spot.x, arena().centre().y, spot.z);
+        }
+        KeyCapEntity key = at == null ? null : EnemyEntities.TUTORIAL_KEY.get().create(server);
+        if (key == null) return;
+        key.drop(this, number == 0 ? KeyCapEntity.SPACE : this.random.nextInt(KeyCapEntity.SPACE), at);
+        getTags().forEach(key::addTag);
+        server.addFreshEntity(key);
+        this.keys.add(key);
+    }
+
+    /** Not on what a lesson needs, not in a pier, and not on another key. */
+    private boolean roomForKey(Vec3 at) {
+        Vec3 centre = arena().centre();
+        double out = Math.hypot(at.x - centre.x, at.z - centre.z);
+        if (out > arena().radius() - 1 || Math.hypot(at.x - getX(), at.z - getZ()) < 3) return false;
+        if (lesson() == Lesson.CRATE && (out < 4.5 || arena().crates().values().stream().anyMatch(c -> Math.hypot(at.x - c.x, at.z - c.z) < 2.5))) return false;
+        if (lesson() == Lesson.SPOUT && Math.abs(at.z - centre.z) < 2.5 && Math.abs(Math.abs(at.x - centre.x) - 9) < 2.5) return false;
+        if (lesson() == Lesson.FALL && arena().gusts().stream().anyMatch(g -> Math.hypot(at.x - g.x, at.z - g.z) < 3)) return false;
+        return arena().piers().stream().allMatch(p -> Math.hypot(at.x - p.x, at.z - p.z) > 3.6)
+                && this.keys.stream().allMatch(k -> k.isRemoved() || Math.hypot(at.x - k.getX(), at.z - k.getZ()) > KeyCapEntity.SIZE + 0.9);
+    }
+
+    /** It is heavy and doesn't look where it is going. */
+    private void trample() {
+        for (KeyCapEntity key : this.keys) if (key.isDown() && Math.hypot(key.getX() - getX(), key.getZ() - getZ()) < 2.5) key.shatter();
+    }
+
+    private void clearKeys() {
+        this.keys.forEach(KeyCapEntity::shatter);
+        this.keys.clear();
+    }
+
+    // ---- The spin's exclamation mark
+
+    private void mark() {
+        if (this.target == null || !(level() instanceof ServerLevel server)) return;
+        MarkEntity mark = EnemyEntities.TUTORIAL_MARK.get().create(server);
+        if (mark == null) return;
+        Vec3 to = this.target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        mark.send(this, position().add(to.scale(2.2)).add(0, 1.2, 0), this.target);
+        getTags().forEach(mark::addTag);
+        server.addFreshEntity(mark);
+        playEnemySound(SoundEvents.NOTE_BLOCK_CHIME.value(), 2f, 1f);
+    }
+
+    /** Its own mark came back. The spin is over, and its back is where it is. */
+    void answered() {
+        EnemyState state = getEnemyState();
+        if (state != EnemyState.OPEN && state != EnemyState.ATTACK || this.dizzy > 0) return;
+        playEnemySound(SoundEvents.ANVIL_LAND, 1.4f, 1.2f);
+        this.dizzy = DIZZY_TICKS;
+        if (state == EnemyState.ATTACK) {
+            enter(EnemyState.RECOVER);
+            this.dizzy = DIZZY_TICKS;
+        }
+    }
+
+    /** One tick of seeing stars. */
+    private void stars() {
+        this.dizzy--;
+        if (tickCount % 4 != 0 || !(level() instanceof ServerLevel server)) return;
+        Vec3 round = dirOfYaw(tickCount * 17).scale(1.3);
+        server.sendParticles(ParticleTypes.CRIT, getX() + round.x, getY() + HEAD + 0.5, getZ() + round.z, 3, 0.1, 0.1, 0.1, 0);
+    }
+
+    // ---- What everybody does
+
     /** One ring along the floor, or at the height of whoever stands on a pier. */
     private void ask(boolean between) {
         if (!(level() instanceof ServerLevel server)) return;
@@ -535,7 +800,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (this.target != null && this.target.onGround() && this.target.getY() > getY() + 2.5) up = this.target.getY() - getY() + 0.3;
         Vec3 from = position().add(0, up, 0);
         for (Vec3 way : ProjectilePatterns.ring(16, aimYaw() + (between ? 11.25f : 0))) {
-            EnemyProjectiles.spawn(server, this, from.add(way.scale(1.9)), way, 7, ProjectileColor.BLUE, QUESTION_DAMAGE, KcIds.ATK_TUTORIAL_QUESTION, 60, true);
+            question(EnemyProjectiles.spawn(server, this, from.add(way.scale(1.9)), way, 7, ProjectileColor.BLUE, QUESTION_DAMAGE, KcIds.ATK_TUTORIAL_QUESTION, 60, true));
         }
         playEnemySound(SoundEvents.NOTE_BLOCK_BIT.value(), 2f, between ? 1.6f : 1.2f);
     }
@@ -592,13 +857,19 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private void tickOpen(int ticks) {
         switch (lesson()) {
             case SIGHT -> {
-                if (tickCount % 4 == 0) glow(grip());
+                if (tickCount % 2 == 0) glow(grip());
                 if (ticks >= SIGHT_TICKS) enter(EnemyState.RECOVER);
             }
             case COUPLING -> {
-                faceYaw(getYRot() + this.spin * 5);
                 if (tickCount % 3 == 0) glow(coupling());
-                if (ticks > 20 && ticks % 9 == 0) spray();
+                if (this.dizzy > 0) {
+                    stars();
+                    if (this.dizzy == 0) enter(EnemyState.RECOVER);
+                    return;
+                }
+                faceYaw(getYRot() + this.spin * SPIN_SPEED);
+                if (ticks > 20 && ticks % SPRAY_EVERY == 0) spray();
+                if (ticks > 20 && ticks % MARK_EVERY == 0) mark();
                 if (ticks >= SPIN_TICKS) enter(EnemyState.RECOVER);
             }
             case CRATE -> {
@@ -621,12 +892,16 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         }
     }
 
-    /** Shots to the front and to both sides as it turns: behind it, where the coupling is, there are none. */
+    private static void question(@Nullable EnemyProjectileEntity shot) {
+        if (shot != null) shot.asQuestion();
+    }
+
+    /** Question marks to the front and to both sides as it turns, so they fly in a spiral with one gap: that one leads to its back. */
     private void spray() {
         if (!(level() instanceof ServerLevel server)) return;
-        for (int side = -1; side <= 1; side++) {
-            Vec3 way = dirOfYaw(getYRot() + side * 70);
-            EnemyProjectiles.spawn(server, this, position().add(0, 0.3, 0).add(way.scale(1.9)), way, 6, ProjectileColor.BLUE, QUESTION_DAMAGE, KcIds.ATK_TUTORIAL_QUESTION, 60, true);
+        for (int side : SPRAY) {
+            Vec3 way = dirOfYaw(getYRot() + side);
+            question(EnemyProjectiles.spawn(server, this, position().add(0, 1, 0).add(way.scale(1.9)), way, 6, ProjectileColor.ORANGE, QUESTION_DAMAGE, KcIds.ATK_TUTORIAL_QUESTION, 50));
         }
         playEnemySound(SoundEvents.NOTE_BLOCK_BIT.value(), 1f, 1.4f);
     }
@@ -689,6 +964,14 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     }
 
     @Override
+    protected void enter(EnemyState state) {
+        super.enter(state);
+        this.dizzy = 0;
+        if (state != EnemyState.TELEGRAPH && state != EnemyState.ATTACK) this.entityData.set(DATA_SAYS, (byte) 0);
+        if (state == EnemyState.BREAKING) clearKeys();
+    }
+
+    @Override
     public void forceDown() {
         if (upright(getEnemyState()) || getEnemyState() == EnemyState.OPEN) topple();
     }
@@ -701,6 +984,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         EnemyState state = getEnemyState();
         boolean open = state == EnemyState.OPEN;
         if (open && lesson() == Lesson.COUPLING && isBehind(player, COUPLING_ARC)) {
+            playEnemySound(SoundEvents.CHAIN_BREAK, 1.8f, 0.6f);
+            topple();
+            return true;
+        }
+        if (open && lesson() == Lesson.SIGHT && isBehind(player, 70) && Math.hypot(player.getX() - getX(), player.getZ() - getZ()) <= GRAB) {
             playEnemySound(SoundEvents.CHAIN_BREAK, 1.8f, 0.6f);
             topple();
             return true;
@@ -819,6 +1107,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     public void remove(RemovalReason reason) {
         if (!level().isClientSide && reason.shouldDestroy()) {
             if (this.keeper != null) this.keeper.discard();
+            this.keys.forEach(Entity::discard);
             if (this.arena != null) for (Lesson lesson : this.shown) this.arena.show(lesson, false);
             this.shown.clear();
         }
@@ -829,6 +1118,21 @@ public class TutorialEntity extends BossEntity implements HookTarget {
 
     private Attack attackKind() {
         return Attack.values()[this.entityData.get(DATA_ATTACK)];
+    }
+
+    /** The attack animation it moves with. Its body shows what an order is really about once its screen stays blank. */
+    private String pose() {
+        return switch (attackKind()) {
+            case ORDER -> switch (round() == 2 ? this.order.not() : this.order) {
+                case JUMP, GROUND -> "stamp";
+                case STILL, MOVE -> "questions";
+                case BEHIND -> "pointer";
+                case FRONT -> "charge";
+            };
+            case KEYS -> "stamp";
+            case SPIN -> "questions";
+            default -> attackShown();
+        };
     }
 
     /** For the robot's pictures. */
@@ -842,13 +1146,14 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         builder.define(DATA_ATTACK, (byte) 0);
         builder.define(DATA_LESSON, (byte) Lesson.POSTS.ordinal());
         builder.define(DATA_LAMPS_OUT, (byte) 0);
+        builder.define(DATA_SAYS, (byte) 0);
     }
 
     /** The pointer reaches much further than its body. */
     @Override
     public AABB getBoundingBoxForCulling() {
         AABB box = super.getBoundingBoxForCulling();
-        return getEnemyState() == EnemyState.ATTACK && attackKind() == Attack.POINTER ? box.inflate(POINTER_REACH, 0, POINTER_REACH) : box.inflate(2, 1, 2);
+        return getEnemyState() == EnemyState.ATTACK && attackKind() == Attack.POINTER ? box.inflate(POINTER_REACH, 0, POINTER_REACH) : box.inflate(2, 3, 2);
     }
 
     @Override
@@ -883,6 +1188,9 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             case POINTER -> POINTER_TELEGRAPH;
             case QUESTIONS -> QUESTIONS_TELEGRAPH;
             case CHARGE -> CHARGE_TELEGRAPH;
+            case ORDER -> ORDER_TELEGRAPH;
+            case KEYS -> KEYS_TELEGRAPH;
+            case SPIN -> SPIN_TELEGRAPH;
         };
     }
 
@@ -891,7 +1199,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         return switch (attackKind()) {
             case STAMP -> TelegraphShape.FAN;
             case POINTER, CHARGE -> TelegraphShape.LINE;
-            case QUESTIONS -> TelegraphShape.NONE;
+            case QUESTIONS, ORDER, KEYS, SPIN -> TelegraphShape.NONE;
         };
     }
 
