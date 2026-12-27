@@ -7,7 +7,8 @@ The brief for the version built for playtest two. Status is in [../../ROADMAP.md
 
 ## 1. One map
 
-One main area replaces both the Plateau and the Campus (Claude's call, 2026-12-27, after james said the main areas aren't good). Where STORY §5c still says
+One main area, **The Terraces** (level id `terraces`), replaces both the Plateau and the Campus (Claude's call, 2026-12-27, after james said the main areas aren't good). The old two stay playable until
+its buildings are in. Where STORY §5c still says
 two maps, this page is right: their best parts live on in the one.
 
 Garden terraces climb a mountain above a sea of clouds. In the middle a **lake**, with the **Host Tower** on its north shore: the landmark, whose
@@ -23,7 +24,8 @@ face follows the nearest player. Six branch entrances stand in a ring around it,
 | Chests | 16 spots: plain, a detour, or hidden | More than a run uses. The dearer ones are harder to reach |
 | Branch entrances | The ring | Below |
 
-Positions and sizes are in the code's site list, and `TERRAIN.md` explains them once the terrain lands.
+Positions and sizes are in the code's site list, `Terraces.PLOTS`. `TERRAIN.md`, beside this page, explains them and arrives with PR 16. **Builders start from that branch**
+and add a site's id to `Terraces.BUILT` when its building is in.
 
 ## 2. The branches
 
@@ -56,13 +58,15 @@ Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arriv
 
 | Part | Thread | Writes in | Its page |
 |---|---|---|---|
-| Terrain, site list, building fronts of the four sealed branches | Shape the layer 1 main terrain | A new site class | `TERRAIN.md` |
-| Branch interiors, the two buildings, shared palettes and props | Build the playable layer 1 levels | `rooms/content/onboarding`, `rooms/style` | `BRANCHES.md` |
+| Terrain and site list (done) | Shape the layer 1 main terrain | `Terraces`, `Garden`, `sculpt/Land` | `TERRAIN.md` |
+| Branch interiors, the four fronts, the two buildings, shared palettes and props | Build the playable layer 1 levels | `rooms/content/onboarding`, `rooms/style` | `BRANCHES.md` |
 | Bosses, their arenas' moving parts, the finale | Build custom bosses for layer 1 | Its own boss and arena classes | `docs/BOSSES.md` |
 | Chests, shrines, pay, difficulty | Rework loot, money and challenges | `run`, `director`, its own classes | `docs/LOOT.md` |
 | Hookshot | Improve the Hookshot | `items/tool` | [m2b/items.md](../../m2b/items.md) |
+| Monument and wool | Improve the monument and wool pickups | Its own class, on the island | |
+| **Host Tower, WELCOM arch, entry, shop building** | **Nobody yet.** The tower matters most: it is the landmark and the finale's backdrop | | |
 | Easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | **Nobody yet** | | |
-| Combining it all | **Not settled.** Suggested: the terrain thread | | |
+| Combining it all | **Not settled.** Suggested: the terrain thread. Chests, shrines, monument and buildings still have to be called from `Terraces.build` | | |
 | Detail pass | **Nobody yet.** Starts when the parts stand together | | |
 | Review | **Nobody yet.** Someone who built none of it | | |
 

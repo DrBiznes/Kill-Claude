@@ -29,18 +29,19 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Work | Branch | State on 2026-12-27 |
 |---|---|---|
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
-| Revolver ammo | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
+| Revolver ammo, six reworked guns | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
 | These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
-| Main area: one new map | `claude/project-thread-d92x34`, not pushed yet | Shaping the ground |
+| Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
-| Branch bosses and the finale | `claude/project-thread-hpc15u` | Stargazer first |
-| Chests, money, shrines, difficulty | Not pushed yet | Started |
+| Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | The Stargazer is ready for review |
+| Chests, money, shrines, difficulty | `claude/project-thread-od1gk0`, PR 13 | Ready for review. Not yet placed on the new map |
 | Hookshot | `claude/project-thread-wt9h55`, PR 11 | Ready for review |
 | Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
-| Magic, redone | Not pushed yet | Started. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
+| Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
 | Double jump and momentum | Not pushed yet | Started |
 | Monument and wool pickups | Not pushed yet | Started |
+| **Combining it all on The Terraces**, and the buildings nobody has yet | | **Not assigned** ([brief §4](layers/onboarding/README.md)) |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
 
 **Ready for playtest two when** all of it plays together in one build. james agreed to the list on 2026-12-27: new main area, prettier branches, the first new
