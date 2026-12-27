@@ -197,7 +197,7 @@ final class Greenhouse {
         List<Site.Spawn> spawns = List.of(air(x - 14, rim + 5, z - 8), air(x + 14, rim + 6, z + 4), air(x - 4, rim + 7, z - 15), air(x - 12, rim + 5, z + 10));
         site.fights.add(new Site.Fight("greenhouse", Campus.NEVER, List.of(), List.of(), spawns, 9, 2, false, null, null));
         site.camera("dome", x - 52, floor + 16, z + 36, x, rim + 4, z).camera("dome_in", x - 23, rim + 4, z + 3, x + 6, rim + 4, z - 2).camera("dome_low", x - 12, floor, z + 12, x + 8, floor + 6, z - 8)
-                .camera("dome_crown", x - 9, rim + 20, z + 10, x, rim + 12, z).camera("dome_wool", x + 4.3, rim + 15.2, z + 0.5, x, rim + 15, z + 0.5).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
+                .camera("dome_crown", x - 9, rim + 20, z + 10, x, rim + 12, z).camera("dome_wool", x + 0.5, rim + 15.2, z + 2, x + 0.5, rim + 15, z + 6).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
     }
 
     /** A stem of packed mud and roots with a garden on top. */

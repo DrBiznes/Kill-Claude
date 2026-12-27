@@ -91,6 +91,16 @@ public final class Site {
 
     public record Arrival(String id, Vec3 pos, float yaw) {}
 
+    /**
+     * A round floor for the layer's last boss, with nothing on it that is higher than a low wall.
+     *
+     * @param centre     its middle, at foot height
+     * @param radius     how far from there the boss may go
+     * @param piers      how far out along x and z the level's own four piers stand, three across and five high. 0: it has none, and they come up for the fight
+     * @param keeperGoes where the Keeper walks off to afterwards, or null to stay
+     */
+    public record ExamFloor(Vec3 centre, double radius, double piers, @Nullable Vec3 keeperGoes) {}
+
     /** Right-click a block. */
     public record Interact(String id, BlockPos pos, BiConsumer<LiveSite, ServerPlayer> action) {}
 
@@ -232,6 +242,8 @@ public final class Site {
     /** Where the final exam's enemies appear and where it is fought. */
     public final List<Spawn> examSpawns = new ArrayList<>();
     public @Nullable AABB examTrigger;
+    /** What the boss of the layer needs to know of the floor it fights on. */
+    public @Nullable ExamFloor examFloor;
     /** What the party rings to start the exam, from inside the trigger. Null: walking into the trigger starts it. */
     public @Nullable BlockPos examBell;
     /** Ticks between the start and the first wave, for what the level does in between. */
