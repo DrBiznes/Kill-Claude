@@ -82,7 +82,7 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 | **The Hourglass,** tall spot | Fight, building | **The floor runs out.** You fight on sand that sinks away through a hole, down to the next floor. Turn the glass over and it fills up again and lifts you back. **Built** ([BRANCHES.md](BRANCHES.md) §1) | It sticks in the neck |
 | **The Toy Boat,** wide spot | Fight with physics, building | **The deck tips to the heavier side.** Where you stand decides where barrels and enemies slide, and a good shove sends them overboard. **Built** ([BRANCHES.md](BRANCHES.md) §2) | Make it slide into its own mast |
 | **[High Noon](NOON_AND_TOYS.md),** hidden | Fight, handcrafted | **Sunlight burns, shade is safe,** for you and for them. Shutters and mirrors move the light, so you cook them in it. **Built,** without a boss | Turn the light on it |
-| **[The Toy Chest](NOON_AND_TOYS.md),** hidden, **not finished** | Puzzle, Tool Use | **Tidying up.** Grab, stack, carry and throw what is lying about (ROOMS §5a). Any answer that works counts | Its own toys, thrown back (**Decided** by the plan: *Return to Sender*) |
+| **[The Toy Chest](NOON_AND_TOYS.md),** hidden | Puzzle, Tool Use | **Tidying up.** Grab, stack, carry and throw what is lying about (ROOMS §5a). Any answer that works counts. **Built,** without a boss | Its own toys, thrown back (**Decided** by the plan: *Return to Sender*) |
 | **Garbage Collection,** hidden | Hookshot, by 27 | An anchor crumbles soon after you grab it and falls as a heavy block. **Built,** [HOOK_BRANCHES.md](HOOK_BRANCHES.md) §2 | The Sweeper: drop weights on its lid |
 | **Pull Request,** hidden | Hookshot, by 27 | You pull drawers out of the walls. They become ledges and bridges, and carry you back in. **Built,** §3 there | The Stacker: pull out what it sits on |
 
@@ -134,8 +134,8 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
 2. **Done:** it follows The Terraces in every run (`Layers.ROUTE`). Take it out of that list to end runs after layer 1 again.
-3. **In it:** The Hourglass, The Toy Boat, High Noon, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`). The Toy Chest is playable from the playground only, until it is finished.
-4. **Missing:** a boss for High Noon, an ambush after the first wool, what the entry says.
+3. **In it:** The Hourglass, The Toy Boat, High Noon, The Toy Chest, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`).
+4. **Missing:** bosses for High Noon and The Toy Chest, an ambush after the first wool, what the entry says.
 5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
 6. **Not begun:** noon. The run dimension has one early morning. `client/RunSky` can draw another sky and brighten the light where the player's position is on this map (`renderSky` and `adjustLightmapColors`), with `ViewportEvent.ComputeFogColor` for the haze.
    Then canyon walls with overhangs and running sand, more plants, and the dunes once james has ridden the yacht.

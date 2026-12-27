@@ -255,7 +255,7 @@ final class NoonRobot {
         waitTicks(60);
         quick("toy_chest_3_scales");
         for (String crate : new String[] {"scales_0", "scales_2", "scales_3"}) {
-            keepTrying(crate + " in the bin", 1200, () -> inBin(crate), () -> lob(crate, new Vec3(-2.5, 1, 98.5), new Vec3(-7.5, 2.9, 98.5)));
+            keepTrying(crate + " in the bin", 1200, () -> inBin(crate), () -> drop(crate, new Vec3(-4, 1, 98.5), new Vec3(-8, 2.6, 98.5)));
             waitTicks(10);
             log("  {} is in the bin", crate);
         }
@@ -349,12 +349,7 @@ final class NoonRobot {
             waitTicks(10);
             return;
         }
-        Vec3 lies = on(() -> local(SableBridge.position(site().level, id)));
-        // Beside it, on the side of the room's middle.
-        double dx = lies.x > 0 ? -4.5 : 4.5;
-        teleport(new Vec3(lies.x + dx, 1, lies.z));
-        waitTicks(6);
-        grab(crate);
+        fetch(crate, id);
         // It leaves at 22 blocks a second from in front of the eyes, and falls on the way.
         double time = at.distanceTo(stand.add(0, 1.6, 0)) / 22;
         look(at.add(0, -on(() -> SableBridge.gravity(site().level)).y * time * time / 2, 0));
@@ -365,6 +360,26 @@ final class NoonRobot {
         PlaygroundSelfTest.holdUse = false;
         waitTicks(30);
         log("    threw {}, it is at {}", crate, on(() -> site().bodyId(crate) == null ? null : local(SableBridge.position(site().level, site().bodyId(crate)))));
+    }
+
+    private static void fetch(String crate, UUID id) {
+        Vec3 lies = on(() -> local(SableBridge.position(site().level, id)));
+        // Beside it, on the side of the room's middle.
+        teleport(new Vec3(lies.x + (lies.x > 0 ? -4.5 : 4.5), 1, lies.z));
+        waitTicks(6);
+        grab(crate);
+    }
+
+    /** Fetches a crate, holds it over that from here, and lets go. */
+    private static void drop(String crate, Vec3 stand, Vec3 at) {
+        UUID id = on(() -> site().bodyId(crate));
+        if (id == null) {
+            waitTicks(10);
+            return;
+        }
+        fetch(crate, id);
+        put(stand, at);
+        log("    let go of {}, it is at {}", crate, on(() -> site().bodyId(crate) == null ? null : local(SableBridge.position(site().level, site().bodyId(crate)))));
     }
 
     private static void keepTrying(String what, int limit, java.util.function.BooleanSupplier done, Runnable each) {

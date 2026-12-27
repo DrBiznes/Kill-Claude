@@ -1,6 +1,8 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.StruckBlocks;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
@@ -21,6 +23,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -99,6 +102,37 @@ public final class LooseHitGameTests {
         }
         helper.runAtTickTime(t, () -> {
             s.check(still.isEmpty(), "a crate stands still for " + still);
+            s.done();
+        });
+    }
+
+    /** What High Noon's mirrors and switches hang on ({@code combat/StruckBlocks}): a swing and a bullet each count once, a swing the other way doesn't. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "struck_blocks", timeoutTicks = 200)
+    public static void aWeaponHitsABlock(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        BlockPos block = AT.offset(0, 2, 3);
+        int[] hits = {0};
+        s.level.setBlockAndUpdate(block, Blocks.GOLD_BLOCK.defaultBlockState());
+        StruckBlocks.put(s.level, block, by -> hits[0]++);
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> {
+            s.player.teleportTo(AT.getX() + 0.5, AT.getY() + 1, AT.getZ() + 0.5);
+            s.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(block));
+            LooseHits.swing(s.player, 3.5, 100, LooseHits.BLADE);
+            s.check(hits[0] == 1, "a swing counted " + hits[0] + " times");
+            s.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(block.offset(0, 0, -6)));
+            LooseHits.swing(s.player, 3.5, 100, LooseHits.BLADE);
+            s.check(hits[0] == 1, "a swing the other way counted");
+            s.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(block));
+            s.player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("full_stop"));
+            ArtificeBridge.readyForTest(s.player);
+            s.check(ArtificeBridge.fireForTest(s.player, s.player.getLookAngle()), "the gun didn't fire");
+        });
+        helper.runAtTickTime(45, () -> {
+            StruckBlocks.remove(s.level, block);
+            s.level.removeBlock(block, false);
+            s.check(hits[0] == 2, "a swing and a bullet counted " + hits[0] + " times");
             s.done();
         });
     }
