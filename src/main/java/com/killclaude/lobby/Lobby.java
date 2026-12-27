@@ -43,6 +43,7 @@ public final class Lobby {
 
     public static void init() {
         Home.onArrive(Home.Door.LOBBY, Lobby::arrive);
+        Home.onArrive(Home.Door.SOLO, Lobby::arrive);
         KcNetwork.onLobbyAction = Lobby::act;
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.HIGHEST, Lobby::onLoggedIn);

@@ -69,7 +69,7 @@ final class LobbyScreen extends Screen {
         } else {
             go.setMessage(Component.translatable(me.ready() ? "killclaude.lobby.button.not_ready" : "killclaude.lobby.button.ready"));
         }
-        invite.visible = InviteLink.canHost() && InviteLink.state() != InviteLink.State.OPENING;
+        invite.visible = LobbyClient.inviting() && InviteLink.state() != InviteLink.State.OPENING;
         invite.setMessage(Component.translatable("killclaude.lobby.invite." + switch (InviteLink.state()) {
             case OPEN -> copied > 0 ? "copied" : "copy";
             case FAILED -> "retry";
@@ -111,7 +111,7 @@ final class LobbyScreen extends Screen {
         int pickWidth = font.width(pick) + 12;
         Ui.panel(graphics, (width - pickWidth) / 2, itemsY() - 17, pickWidth, 14, Ui.SLATE_3);
         graphics.drawCenteredString(font, pick, width / 2, itemsY() - 14, Ui.IVORY);
-        if (InviteLink.canHost()) address(graphics);
+        if (LobbyClient.inviting()) address(graphics);
     }
 
     private void address(GuiGraphics graphics) {
