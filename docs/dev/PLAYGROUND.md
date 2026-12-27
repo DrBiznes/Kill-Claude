@@ -310,6 +310,8 @@ shop of a real run, visits the food stand and checks that nobody is left behind.
 **Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
 the button that leads to The Terraces.
 
+**Weapons on crates only.** `KC_SELFTEST_ONLY='pushes'` has a real client use a blade, Force Push, a gun and two wands on the crates of the physics toys. About 40 seconds.
+
 **Physics toys only.** `KC_SELFTEST_ONLY='toys'` has a real client push a barrel, tip the stone, cross it, ride the swing and let go. About 80 seconds.
 
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
