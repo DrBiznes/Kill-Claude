@@ -881,7 +881,7 @@ It is not opened from high sand, as the README first had it, because the Gardene
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Clock hand** | 1.1 s, white line | A red hand sweeps once round the whole room, low over the sand. Two of them from round 2 | Jump it |
+| **Clock hand** | 1.1 s, white line | A blue hand sweeps once round the whole room, low over the sand. Two of them from round 2 | Jump it |
 | **Tick, tock** | 1.1 s, then 0.9 s each | The floor is a clock face. Every other hour strikes, then the hours between: 2, 3 and 4 beats | Step across to the next hour |
 | **Hop** (from round 2) | 1.2 s, white disc of 3.2 | Lands on it | Step off |
 | **Buzz** | 0.8 s, white disc of 4 | Rings at whoever stays close for 1½ s. Never twice in a row | Step back |
