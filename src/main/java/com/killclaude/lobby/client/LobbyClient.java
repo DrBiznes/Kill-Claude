@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
@@ -69,6 +70,10 @@ public final class LobbyClient {
         });
         bus.addListener((RenderGuiLayerEvent.Pre event) -> {
             if (filming() && !event.getName().equals(VanillaGuiLayers.CHAT)) event.setCanceled(true);
+        });
+        // Above our buttons, or they hide its last line.
+        bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {
+            if (waiting() && filming()) event.setPosY(event.getPosY() - LobbyScreen.CHAT_LIFT);
         });
         bus.addListener(LobbyClient::addInviteButton);
     }

@@ -27,6 +27,7 @@ final class LobbyScreen extends Screen {
     private static final int ITEMS_WIDTH = 96, GO_WIDTH = 196, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8;
     private static final int CARD_WIDTH = 92, CARD_HEIGHT = 26;
     private static final int COPIED_TICKS = 30;
+    static final int CHAT_LIFT = 26;
 
     private Button go, invite;
     private int copied;

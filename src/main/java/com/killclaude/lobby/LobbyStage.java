@@ -10,9 +10,8 @@ import net.minecraft.world.phys.Vec3;
 public final class LobbyStage {
     private LobbyStage() {}
 
-    private static final Vec3 MIDDLE = new Vec3(0.5, HubPlan.G + 1, 48.5);
-
-    public static final Vec3 CAMERA = MIDDLE.add(0, 0.9, 9);
+    /** Further back than {@link HubPlan#MEET_CAMERA}, so that four fit with their cards. */
+    public static final Vec3 CAMERA = HubPlan.MEET.add(0, 0.9, 9);
     /** North, a little down: the party stands in the upper half, over the buttons. */
     public static final float CAMERA_YAW = 180, CAMERA_PITCH = 5;
     /** Vertical, whatever the player's own setting. */
@@ -24,6 +23,6 @@ public final class LobbyStage {
 
     /** Where the {@code index}th of {@code count} players stands. The row is always centred, so a lone host is in the middle. */
     public static Vec3 spot(int index, int count) {
-        return MIDDLE.add((index - (count - 1) / 2.0) * SPACING, 0, 0);
+        return HubPlan.MEET.add((index - (count - 1) / 2.0) * SPACING, 0, 0);
     }
 }

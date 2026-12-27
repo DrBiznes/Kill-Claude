@@ -20,7 +20,7 @@
   "killclaude.lobby.button.start_waiting": "Waiting for %s",
   "killclaude.lobby.invite.how": "Send that address to your friends. They choose Join a friend on the main menu and paste it.",
   "killclaude.lobby.invite.opening": "Getting an address for your friends...",
-  "killclaude.lobby.invite.failed": "No address yet. The invite service may be down, or your internet is.",
+  "killclaude.lobby.invite.failed": "No address yet. Check your internet.",
   "killclaude.lobby.invite.closed": "Friends can't join right now.",
   "killclaude.lobby.invite.address": "%s",
   "killclaude.lobby.invite.copy": "Copy address",

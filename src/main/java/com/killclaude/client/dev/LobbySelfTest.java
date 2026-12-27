@@ -97,6 +97,8 @@ public final class LobbySelfTest {
         switch (step) {
             case 0 -> {
                 if (!inLobby || members.isEmpty() || stepTicks <= 100) return;
+                // A robot is through the menu before its song begins, and then the next one is seconds away.
+                if (MenuMusic.track() == null && stepTicks < 400) return;
                 if (MenuMusic.track() == null) finish(mc, "FAIL: no menu music in the lobby");
                 else next(mc, "alone");
             }
@@ -123,7 +125,7 @@ public final class LobbySelfTest {
                 next(mc, "chosen");
             }
             case 3 -> {
-                if (inLobby || stepTicks < 60 || !members.isEmpty()) return;
+                if (inLobby || LobbyClient.filming() || stepTicks < 60 || !members.isEmpty()) return;
                 if (!Hub.isHub(mc.level) || Math.abs(mc.player.getZ() - LobbyStage.spot(0, 1).z) > 0.1 || Math.abs(Mth.wrapDegrees(mc.player.getYRot() - LobbyStage.GO_YAW)) > 1)
                     finish(mc, "FAIL: not where they waited, facing the hub: " + mc.player.position() + ", yaw " + mc.player.getYRot());
                 else if (mc.getCameraEntity() != mc.player) finish(mc, "FAIL: the camera was not given back");
