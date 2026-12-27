@@ -66,6 +66,7 @@ public final class PlaygroundSelfTestClient {
             inventory(mc);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
+            BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             if (PlaygroundSelfTest.frontCamera() != (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT)) {
                 mc.options.setCameraType(PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
             }

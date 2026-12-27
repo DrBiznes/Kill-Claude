@@ -12,11 +12,12 @@ import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Starting item sets (COMBAT §2.1). There are no classes: a set is only what is in your inventory at
- * the Gate, one weapon and a Scroll of Interrupt, with no label, stats or restrictions. Everything
+ * the Gate: one weapon, a Scroll of Interrupt and a bit of food, with no label, stats or restrictions. Everything
  * else is found during the run (RoR2 / Isaac style). Picked from a pedestal in the Armory (M6); for
  * now with {@code /killclaude arena <set>} and the playground's Kits console.
  */
@@ -27,6 +28,9 @@ public enum StartingSet {
     /** Spark Wand + 1 Scroll of Pulse. */
     WAND("mage"),
     CHAKRAM("thrower");
+
+    /** Enough until the first chests and the canteen. */
+    public static final int BREAD = 4;
 
     /** The old class name, still accepted by the command so older buttons keep working. */
     public final String legacyId;
@@ -65,6 +69,7 @@ public enum StartingSet {
         }
         items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));
         if (this == REVOLVER) items.addAll(GunKit.bullets(GunTuning.STARTING_BULLETS));
+        items.add(new ItemStack(Items.BREAD, BREAD));
         items.removeIf(ItemStack::isEmpty);
         return items;
     }

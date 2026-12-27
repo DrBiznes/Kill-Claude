@@ -2,7 +2,18 @@
 
 A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a). This page is for whoever adds something to a run. The code is `run/save`.
 
-**Status:** the save file, the facts and their tests exist. **Nothing in the game uses them yet.** They are hooked into `Run`, `RunManager`, `LiveSite` and `SiteLoot` in step with the clean-up that splits those files.
+**Status:** a run notes its facts, but **nothing writes them to the save file or reads them back yet.** The next step hooks that into `Run` and `RunManager`.
+
+**Where things are**
+
+| What | Where |
+|---|---|
+| What happened at a spot of a level | `live.facts()`, which is `run.facts().at(site.id)` |
+| What the party did in the run as a whole: wools, big chest, clock, results | `run/Progress`, plain fields, because the clock changes every tick |
+| What a level needs for the moment: a boss that is alive, when a button was last pressed | `live.memory()`. Never saved |
+
+**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate`, `trace` (lunch, fishing), `progress` (hook, plates, water).
+A new kind goes on this list. A game test checks that every spot has an id of its own.
 
 ## The idea
 
@@ -15,7 +26,7 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 
 | You add | You do |
 |---|---|
-| A chest, shrine, shop shelf, secret, anything used once | `facts.at(level).mark("chest", id)`, or with the player if each has their own. In setup, ask `has` and show it used |
+| A chest, shrine, shop shelf, secret, anything used once | `live.facts().mark("chest", id)`, or with the player if each has their own. In setup, ask `has` and show it used |
 | Something that is counted | `add("smile", "found", 1)` |
 | A random choice | Draw it from the run's seed. If somebody else chose it, as the director does, it goes into a save part |
 | A field in a class that holds run state | `@Saved("facts")` or `@NotSaved("why it may be lost")` on it. A test fails until one is there |
@@ -40,8 +51,7 @@ replaces the old one, so a crash leaves a whole save. No backup is kept, because
 
 ## Known, for the hook-up
 
-- `LiveSite.memory()` mixes puzzle progress with live entities. The progress moves to `Facts`.
-- `SiteLoot.had` is keyed by block position. It moves to `Facts`, by the spot's id.
+- Levels note their facts but don't set themselves up from them yet: a used chest would look full, and a won fight's door would be shut.
 - Loot lying on the ground belongs to a player who paid for it. It has to go into the save, or quitting beside an open chest loses it.
 - A gun inside the Reroll Shrine is in nobody's pack for three seconds. No save is written during that time.
 - The Terraces' levels react to a placed wool (`onWool`) with an ambush and Claude's lines. Coming back needs the change without those.

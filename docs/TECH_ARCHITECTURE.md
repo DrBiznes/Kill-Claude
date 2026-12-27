@@ -196,7 +196,7 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 | `rooms/level/Site` | An authored level: blocks plus markers. Never changes once built |
 | `rooms/level/Levels` | Every level by id. Sculpted off the server thread the first time it is needed, then kept |
 | `rooms/level/SiteStamper` | Puts a site into `killclaude:run`, a slice per tick |
-| `rooms/level/LiveSite` | One site during one run: doors, fights, chests, bodies. Remembers every change and puts it back |
+| `rooms/level/LiveSite` | One site during one run, and what a level's code may do with it. Remembers every change and puts it back. The work is in its parts: `SiteSetup`, `LiveFights`, `LiveBodies`, `LiveGround`, `LivePortals`, `ZipRides`, `SiteChests`, `SiteLoot` |
 | `rooms/level/LevelChecks`, `Reachable` | What must hold before anyone plays it. Runs as game tests |
 | `layout/Wings` | The pool of branches and the pick |
 | `run/Run` | The run: wools, finale, revive, win and wipe |

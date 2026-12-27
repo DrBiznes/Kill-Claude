@@ -8,6 +8,7 @@ import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.physics.GrabController;
@@ -166,6 +167,11 @@ public final class PlaygroundSelfTest {
         // KC_SELFTEST_ONLY=jumps: a robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).
         if ("jumps".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             jumps(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=blade: the third swing leaps where the movement keys point (client/dev/BladeRobot).
+        if ("blade".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            blade(buttons);
             return;
         }
         // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
@@ -655,6 +661,23 @@ public final class PlaygroundSelfTest {
 
     /** What the robot on the client should do: null, "run", "single", "double", "chain", "early", "back", "late", "slam", "climb", "course" or "rope". */
     public static volatile String jumping;
+    /** The movement keys the client holds for the Blade's third swing, "" for none, null for no swinging (client/dev/BladeRobot). */
+    public static volatile String bladeKeys;
+
+    private static void blade(Map<String, PlacedButton> buttons) {
+        press(buttons, "moves/none", 5);
+        press(buttons, "player/clear_inv", 5);
+        for (String keys : new String[] {"", "w", "a", "s", "d", "wd", "sa"}) {
+            then(15, player -> {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(KitRegistry.BLADE.get()));
+                // Turned, so that a leap along the world's axes would show.
+                player.teleportTo(player.serverLevel(), 28.5, Playground.STAND_Y, -7.5, 30f, 0f);
+            });
+            then(20, player -> bladeKeys = keys);
+            then(45, player -> {});
+            then(3, player -> bladeKeys = null);
+        }
+    }
 
     private static void jumps(Map<String, PlacedButton> buttons) {
         press(buttons, "moves/none", 5);

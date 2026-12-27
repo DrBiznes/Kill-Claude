@@ -150,7 +150,7 @@ public final class LoadTest {
     }
 
     private static void press(LiveSite live) {
-        int down = (int) live.memory().merge("plates", 1, (a, b) -> (int) a + (int) b);
+        int down = live.facts().add("progress", "plates", 1);
         if (down == 3) live.openDoor("exam_out");
     }
 

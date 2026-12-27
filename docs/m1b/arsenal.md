@@ -243,6 +243,7 @@ be cleared from outside its sight (`KcEnemyEntity.PROVOKED_RANGE`).
 Playtest note (user, 2026-11-30): the 3-hit combo is fun but feels janky, the pips and the swing.
 The fix is to make each hit readable on its own:
 - hit 1 slashes right → left, hit 2 left → right, hit 3 is a full spin;
+- hit 3 also leaps, where the movement keys point (user, 2026-12-27), forward with none held;
 - a sweep arc of teal particles is drawn along the real hit arc of each swing, at the height you hit;
 - swing sound pitch rises 1.0 → 1.15 → spin whoosh + heavier hit sound;
 - the first-person hand swings in the hit's direction (client, `combat/weapon/client`);

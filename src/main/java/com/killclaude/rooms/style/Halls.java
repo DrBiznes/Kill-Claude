@@ -299,7 +299,7 @@ public final class Halls {
         BlockState lit = s.look.light;
         site.stage(id + "_lit", o -> o.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, lit));
         site.sensors.add(new Site.Sensor(id, Site.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1), false, CRATE_MASS * 0.8, live -> {
-            if (live.memory().putIfAbsent(id, true) != null) return;
+            if (!live.facts().mark("plate", id)) return;
             live.stage(id + "_lit");
             live.sound(new BlockPos(cx, feet, cz), net.minecraft.sounds.SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, 1.2f, 0.6f);
             on.accept(live);
