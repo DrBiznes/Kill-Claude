@@ -1,6 +1,6 @@
 # Sound and music: a brief for one thread
 
-Part of the big round ([dev/BIG_ROUND.md](dev/BIG_ROUND.md)). One thread owns how the whole game sounds. Nothing below is built except the menu's music (HUD_AND_UI §6).
+Part of the big round ([dev/BIG_ROUND.md](dev/BIG_ROUND.md)). One thread owns how the whole game sounds. What is built says so: §2, §3a and §6.
 
 ## 1. What james decided (2026-12-27)
 
@@ -11,22 +11,24 @@ Part of the big round ([dev/BIG_ROUND.md](dev/BIG_ROUND.md)). One thread owns ho
 
 The rest is Claude's call.
 
-## 2. First: Sound Physics Remastered
+## 2. Sound Physics Remastered
 
-Before anything else, so that everything after it is chosen and mixed with it on.
+It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 
-- It adds echo, and muffles what is behind a wall. By a search on 2026-12-27 there are builds for NeoForge 1.21.1 (1.5.1 the newest seen) and Modrinth lists it as **GPL-3.0-only. Read the licence and
-  the mod's page before deciding how it reaches players.** Until then: its own file beside ours, from its own page, never packed into our jar and no code copied.
-- In development it is loaded for the client only, as e4mc is, with its version in `gradle.properties`. Our mod must also run without it.
-- **Listen for three things:** a telegraph or a shot must stay clear round a pillar; the Host Tower and sealed branches must not drown in echo; no lost frames in a big fight. Its own config file can
-  change that. If ours needs different values, say so to james, because that is a file on the player's side.
+- **Version** 1.5.5 for NeoForge 1.21.1 (its page calls it a beta), pinned in `gradle.properties`. It needs no other mod.
+- **Licence** GPL-3.0-only. So it is its own file beside ours, from its own page: never packed into our jar, no code copied, and no code of ours calls it. The playtest pack links to it like the other mods.
+- **In development** every client has it, servers don't. `-PplainSound` leaves it out, to compare. Our mod runs with and without: a robot played a whole run with it, and a boss without.
+- **It leaves our music alone.** It only touches sounds that come from a place.
+- **Its settings are its own** (`config/sound_physics_remastered`), and we don't change them.
+
+**Still to listen for,** by james: a telegraph or a shot must stay clear round a pillar; the Host Tower and sealed branches must not drown in echo; no lost frames in a big fight. If ours needs different values, that is a file on the player's side, so james decides.
 
 ## 3. Music
 
 | Moment | What plays |
 |---|---|
 | Menu, lobby, loading | As built: *Ward* before the first win, *Wait* after it, then *Taswell* |
-| Playground | As built: *Aria Math*, then a minute or two of quiet. Claude's pick |
+| Playground | *Aria Math*, then a minute or two of quiet. Claude's pick |
 | The hub | A track now and then, long quiet between |
 | Main area, exploring | **As in Minecraft: one calm track, then minutes of nothing but the place itself.** Each world has three to five tracks of its own |
 | Going into a branch | Whatever plays fades out. Quiet at first, so that the branch has a sound of its own |
@@ -34,17 +36,43 @@ Before anything else, so that everything after it is chosen and mixed with it on
 | **Boss, finale** | A track, always. It starts with the entrance, and each round changes something you hear. It ends on the last hit, not on a fade |
 | After a win | A short quiet, then the calm track comes back |
 | Taken-over layer | The tracks you know, wrong: slower, or cut off. (Both can be done with pitch and by stopping it) |
-| Down, or everyone down | It thins out. No jingle |
+| Out, watching the others | It thins out. No jingle |
 
 - **Candidates** are chosen by listening. A cloud session can't hear, so it offers james **two or three per moment in the playground**, each with a button, and they pick.
 - **We ship no audio.** `sounds.json` points at files the player already has in Minecraft. Only tracks that are in 1.21.1, and it's worth noting who wrote each.
-- **What the built-in system can do:** volume and pitch over time, start, stop, fade, and several sounds at once. It can't cross-fade layers of one song or start in the middle. Check that before planning on more.
+- **What the built-in system can do:** volume and pitch over time, start, stop, fade, and several sounds at once. It can pause a song and go on from the same note. It can't cross-fade layers of one song or start in the middle.
 - **Every level carries a normal Minecraft biome** (ROOM_KIT §2f), and those bring music, a loop in the Nether ones, and cave noises in dark places. Our system replaces the music. Cave noises are off unless a level
   asks for them, above all in sealed branches, where they would come up in any dark corner. A biome's loop may stay if it suits the world.
 - **The jukebox in the hub** (**Decided**, james, 2026-12-27): "as you play different layers you unlock the music tracks from those layers at the jukebox in the hub". So **every world has its list of tracks in one place in code,** with name and composer, and the music system and the jukebox both read it. **It only controls the music in the hub** (**Decided**, james), never in a run: it stops when a run starts. The rest is Claude's call:
   the menu's and the hub's songs are there from the start, visiting a world adds its tracks, a boss's track comes with beating it. The whole party hears the same song, and it takes the place of the hub's own music, so that there is never more than one. A locked track shows as a blank disc, without its world's name.
 - **The Music slider rules it,** and at zero nothing is missed: no information is in the music alone.
-- In code: one place decides what should play (`client/sound`), from the world, the fight and the round. `MenuMusic` and its mixins become part of it. The server only says what is going on.
+
+### 3a. What is built, and Claude's picks
+
+Everything above except the taken-over layer. **The songs are Claude's proposals until james has heard them** (Proposed): board **MUSIC** in the playground.
+
+**The idea:** C418 is home, so the menu, the hub and the playground are his. Every world gets somebody else for its calm tracks, so that you hear you are away. Bosses are records.
+
+| Where | Plays | To choose from |
+|---|---|---|
+| The hub | *Sweden*, *Mice on Venus*, *Wet Hands*, *Haggstrom* (C418) | |
+| The Terraces | *Floating Dream*, *Comforting Memories*, *An Ordinary Day*, *komorebi* (Kumi Tanioka) | *Stand Tall*, *Left to Bloom*, *One More Day*, *Wending* (Lena Raine); *Minecraft*, *Subwoofer Lullaby*, *Living Mice* (C418) |
+| Stationmaster | *Blocks* | *Mall*, *Chirp* |
+| Hall Monitor | *Chirp* | *Mellohi*, *Strad* |
+| Dockhand | *Stal* | *Strad*, *Relic* |
+| Stargazer | *otherside* | *Far*, *Relic* |
+| High Striker | *Mall* | *Cat*, *Pigstep* |
+| Gardener | *Cat* | *Mellohi*, *Far* |
+| Firework bosses | *Strad* | *Pigstep*, *Mall* |
+| The Tutorial | *Creator* | *Precipice*, *Pigstep* |
+
+- **Quiet:** in a run the first song comes after about 25 seconds, then two to four minutes of nothing between songs. In the hub three to six minutes. Whoever comes into an area while a song plays waits for the next one.
+- **A small fight** holds the calm song's breath: it fades, pauses, and goes on from the same note. Under the fight are four of the note block's drums, in five steps from a heartbeat to a full beat.
+- **A boss's rounds:** the song sinks for a moment and comes back half a tone higher and faster.
+- **Loudness** is evened out in `sounds.json`: the files were measured, calm songs brought to about -28 dB on average and bosses to -19. Nobody has listened to it yet.
+- **The jukebox** is in Claude's house, and on the MUSIC plot. A song plays once, then the hub is quiet. Friends who come in later hear it from the start.
+- **In code** (package `sound`): `Tracks` is the one list, for the music and the jukebox. `Conductor` decides on the server what each player should hear, `Quiet` is the clock of the calm songs, and `client/GameMusic` makes it sound. A new world is one entry in `Tracks`; a new song also needs a line in `sounds.json` and one in `lang/en_us/music.json`. A game test finds what is missing.
+- **When james has picked,** the choice goes first in `Tracks` and the others are deleted.
 
 ## 4. One direction for all sounds
 
@@ -83,8 +111,8 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 
 - **Sounds have names of ours.** Today about 270 places call a Minecraft sound directly, so nobody can tune them together. Instead: `killclaude:weapon.blade.swing`, `enemy.scraper.telegraph`, `ui.tab`,
   `director.card`. `sounds.json` says which Minecraft sounds each is made of, how loud and how high.
-- **So this thread changes how things sound without touching anyone's code.** The first job after §2 is the list of names and a small helper, `KcSounds`. New work by any thread uses it from then on: name the sound,
-  point it at a Minecraft sound that is roughly right, done. The sound thread makes it good.
+- **So this thread changes how things sound without touching anyone's code.** The helper is `sound/KcSounds`: one line there, an entry in `sounds.json` that points at a Minecraft sound that is roughly right, and a subtitle
+  `killclaude.subtitle.<name>`. Done; the sound thread makes it good. So far only the jukebox's two are in it. The full list of names is S2.
 - Old calls are moved over one package at a time, agreed with the thread that owns it.
 - Every name has a subtitle in `src/main/lang/en_us/`. Players who can't hear get the telegraphs too.
 - Our own recordings: none for now. If a sound can't be built from Minecraft's, say so and ask james.
@@ -93,12 +121,10 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 
 | # | Job | Needs | Done when |
 |---|---|---|---|
-| S1 | Sound Physics Remastered: licence, version, how it ships | Nothing | It loads in the dev client, a run by the robot is clean with it and without it |
 | S2 | Names, `KcSounds`, subtitles | The clean-up, part 2 | Another thread has used it without asking |
-| S3 | Music system, tracks for layer 1, its bosses and finale | S1, and the run's events (clean-up, part 4) | james has picked the tracks |
+| S3 | The picks: built, §3a | james's ears | james has picked the tracks |
 | S4 | Passes: telegraphs and enemies first, then weapons and spells, loot and chests, UI | S2; each when that thread's lot is in | james has heard each lot in the playground |
 | S5 | The director's moments | S2, harness D3 | §5, each told apart |
-| S7 | The jukebox: a model two blocks tall, built by a script, in Claude's house, with a small screen of tracks. Its spot is `HubClaudeHouse.JUKEBOX`: one wide, two high, front to the south | S3's lists, and the player's profile (dev/BRIEFS §21). Until then with the menu's songs | A track is unlocked by visiting a world, everyone hears the same one, it stops the hub's music, and a run starts with its own music |
 | S6 | The Sandbox's tracks and places | The layer stands together | |
 
 **Playground:** a sound board with a button for every name by family, one for every piece of music, "a fight's worth at once", and before and after for each pass.

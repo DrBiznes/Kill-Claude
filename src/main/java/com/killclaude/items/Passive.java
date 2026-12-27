@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
+import com.killclaude.combat.Move;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.StatSheet.Op;
@@ -13,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Every item that works by being carried (COMBAT_AND_ITEMS §2.9, §3). {@link ItemServer} counts the
@@ -34,6 +36,10 @@ public enum Passive {
     ZERO_SHOT("zero_shot", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEAVY)),
     /** Works on the player's own client: {@code combat/Momentum}. */
     TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2), BuildTag.of(BuildTag.SPEED, BuildTag.AIR)),
+    /** The three moves ({@link #move()}): carrying one is having it. What they do is in {@code combat/weapon/MoveServer} and {@code MoveClient}. */
+    DROP_TABLE("drop_table", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
+    BOUNCE_BUFFER("bounce_buffer", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.SPEED)),
+    SKIP_CONNECTION("skip_connection", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.SPEED, BuildTag.AREA)),
     ATTENTION_HEAD("attention_head", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.TANKY, BuildTag.SPEED)),
     BACKPROP("backprop", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
     /** Opens closed pack slots: {@link PackRules}. */
@@ -46,7 +52,12 @@ public enum Passive {
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
-    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY));
+    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
+    // What answers a hit: Defences
+    FIREWALL_BRACELET("firewall_bracelet", Tier.UNCOMMON, true, Stacking.upTo(3), BuildTag.of(BuildTag.TANKY)),
+    BACKOFF_ANKLET("backoff_anklet", Tier.UNCOMMON, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
+    CIRCUIT_BREAKER("circuit_breaker", Tier.RARE, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.AREA)),
+    FAILOVER_NECKLACE("failover_necklace", Tier.RARE, true, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY));
 
     public final String id;
     public final Tier tier;
@@ -64,6 +75,25 @@ public enum Passive {
         this.stacking = stacking;
         this.tags = tags;
         this.source = KcIds.id("item/" + id);
+    }
+
+    /** The move whoever carries it can do, or null for every other item. */
+    public @Nullable Move move() {
+        return switch (this) {
+            case DROP_TABLE -> Move.SLAM;
+            case BOUNCE_BUFFER -> Move.WALL_KICK;
+            case SKIP_CONNECTION -> Move.LEAP;
+            default -> null;
+        };
+    }
+
+    /** The item that gives a move. */
+    public static Passive of(Move move) {
+        return switch (move) {
+            case SLAM -> DROP_TABLE;
+            case WALL_KICK -> BOUNCE_BUFFER;
+            case LEAP -> SKIP_CONNECTION;
+        };
     }
 
     /** Whether it does anything for what this player carries: some only help a gun or a wand (docs/TIERS.md §3). */
@@ -99,6 +129,9 @@ public enum Passive {
             case AIR_GAP -> sheet.removeModifiers(source);
             case HOT_RELOAD -> {
                 if (n == 0) setHot(player, false);
+            }
+            case FAILOVER_NECKLACE -> {
+                if (n == 0) Defences.shield(player, 0);
             }
             default -> {}
         }

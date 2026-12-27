@@ -71,6 +71,11 @@ public final class Lobby {
         player.connection.disconnect(Component.translatable("killclaude.lobby.full", MAX_PARTY));
     }
 
+    /** Still picking, with the menu's song in their ears. */
+    public static boolean waiting(ServerPlayer player) {
+        return LINEUP.contains(player.getUUID());
+    }
+
     private static boolean arrive(ServerPlayer player) {
         if (!player.connection.isAcceptingMessages()) return true;  // just turned away
         if (!Hub.enter(player)) return false;

@@ -118,6 +118,11 @@ public final class CombatCore implements CombatApi {
     }
 
     @Override
+    public void syncMaxHealth(ServerPlayer player) {
+        ZoneRules.syncMaxHealth(this, player);
+    }
+
+    @Override
     public void heal(LivingEntity target, double amount, String source) {
         if (target == null || target.level().isClientSide || !(amount > 0.0) || !target.isAlive()) return;
         // LivingEntity.heal -> setHealth clamps to max health.

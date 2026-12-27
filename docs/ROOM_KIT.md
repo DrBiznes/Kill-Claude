@@ -225,6 +225,9 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A launch pad, a zipline | `launches`, `zips` |
 | A chairlift | `lift(...)` (§4e) |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
+| An anchor that crumbles and falls, a sack that comes down | `weights` with a `Weight`, or `HookBranch.crumbling` and `sack`. `landed` says what happens where it hits (`rooms/hook/Weights`) |
+| An orange handle for the Hookshot | `handles` with a `Handle`: what happens when it is pulled, and how long until it can be pulled again |
+| A drawer: a platform that comes out when its handle is pulled, and goes back | `Drawers.add`. Leave its whole way free (`rooms/hook/Drawers`) |
 | Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
 | Chests, spots, the finale | `chest(...)`, `pois`, `examSpawns`, `examTrigger`, `onExamStart` |
 | Set up once per run, or when wool is placed | `onSetup`, `onWool` |
@@ -409,6 +412,7 @@ In a cloud session, start everything but the game tests through the script: `scr
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
 
+`LevelChecks.unguarded` lists a wool that open air leads to without a door that starts shut. It must list none, or somebody with a movement item skips the branch. A branch built round a move calls `site.lend(move)` (COMBAT §2.5).
 `LevelChecks.skips` lists what speed alone reaches that is meant to need a ride or the Hookshot (double jumps chained with a Tail Call, COMBAT §2.5). The game test
 `speedSkipsNoWing` logs it for every level and fails only when it reaches a wool. A gap nobody can jump is 17 wide, or 3 up.
 
@@ -427,9 +431,8 @@ it doesn't know either.
 | `rooms/style` | The layer's palettes and pieces (§2) |
 | `rooms/level` | `Site`, `Levels` (every level by id), `SiteStamper`, `LiveSite`, `Reachable`, `LevelChecks` |
 | `rooms/content/onboarding` | Layer 1's levels, one class each |
-| `layout/Wings` | The branch pool and how a run draws three |
+| `layout/Layer`, `Layers`, `Wings` | A layer as one definition and how a run draws from it; the branches |
 | `run/Run` | One run: who is where, wool, the big chest, the finale, dying and coming back |
 | `director/Battle`, `Pacer`, `LootRolls` | Waves, drops, what is in a chest |
 
-**Still built for one layer,** and first in line when a second world starts: `Levels.MAPS`, the single pool in `Wings`, `Run` (ends after one finale), `RunSky`, and
-the plots in §1.
+**Still built for one layer,** and first in line when a second world starts: `RunSky` and the plots in §1.

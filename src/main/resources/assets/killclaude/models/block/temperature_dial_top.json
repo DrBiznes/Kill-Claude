@@ -1,0 +1,11 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "front": "killclaude:block/temperature_front",
+    "metal": "killclaude:block/dial_metal",
+    "sign": "killclaude:block/dial_sign",
+    "wood": "minecraft:block/stripped_spruce_log",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": []
+}

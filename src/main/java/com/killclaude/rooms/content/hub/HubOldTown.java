@@ -45,13 +45,14 @@ public final class HubOldTown {
         lane(site, s, land);
     }
 
-    /** A sign where the lane begins, with whoever shows people round, and one where it ends. */
+    /** A few words where the lane begins, with whoever shows people round, and his latest sign where it ends. */
     private static void lane(Site site, Sculpt s, Land land) {
         int[] in = Homestead.beside(s, land, -50, 70);
-        s.sign(in[0], in[1] + 1, in[2], Direction.EAST, SIGN + "lane", 4);
+        s.note(in[0], in[1] + 1, in[2], SIGN + "lane", 2);
         int[] guide = Homestead.beside(s, land, in[0] - 2, in[2]);
         site.labels.put("archivist", Site.mid(guide[0], guide[1] + 1, guide[2]));
-        site.arrival("old_town", -46.5, land.top(-47, 74) + 1, 74.5, 90);
+        // On the lane past the footbridge: over the brook the land's height is the bed.
+        site.arrival("old_town", -57.5, land.top(-58, 73) + 1, 73.5, 100);
         int[] out = Homestead.beside(s, land, -112, 14);
         s.sign(out[0], out[1] + 1, out[2], Direction.SOUTH, SIGN + "end", 4);
         site.camera("lane_in", in[0] + 6, in[1] + 4, in[2] + 3, in[0] - 12, in[1], in[2] - 2).camera("lane_out", out[0] + 0.5, out[1] + 2.8, out[2] + 3.5, out[0] + 0.5, out[1] + 1.4, out[2]);
@@ -189,7 +190,6 @@ public final class HubOldTown {
         s.clear(x + 1, f, z + 1, x + 1, f, z + 3);
         s.set(x + 1, f, z + 2, Blocks.TORCH);
         s.sign(x - 1, f, z + 5, Direction.SOUTH, SIGN + "opus_35", 4);
-        s.sign(x + 2, f, z + 5, Direction.SOUTH, SIGN + "opus_35.queue", 4);
         site.labels.put("opus_35", Site.mid(x, f, z));
         site.labels.put("opus_35_voice", Site.mid(x, f, z + 5));
         Lodge.lawn(s, p, (px, pz) -> Math.hypot(px - x, pz - z) < 4);

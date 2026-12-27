@@ -43,7 +43,7 @@ import software.bernie.geckolib.animation.RawAnimation;
  * The Tutorial, layer 1's finale (docs/BOSSES.md §15). In rounds 1 and 2 a boss the party freed comes to help and players bring it
  * down with them; round 3 is theirs alone, double jump and hit. It tells players how to dodge, then lies about it, then says nothing.
  */
-public class TutorialEntity extends BossEntity {
+public class TutorialEntity extends FinalBossEntity {
     public static final double HP_PER_ROUND = 160;
 
     enum Attack { STAMP, POINTER, QUESTIONS, CHARGE, ORDER, KEYS, SPIN }
@@ -113,7 +113,7 @@ public class TutorialEntity extends BossEntity {
     private static final int[] SPRAY = {0, 50, -50, 100, -100};
     /** Its own mark back in its face: this long it stands there, seeing stars. */
     private static final int DIZZY_TICKS = 60;
-    private static final int KEEPER_OUT = 100, HELLO = 110, DONE = 130;
+    private static final int HELLO = 110;
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_LAMPS_OUT = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
@@ -152,7 +152,6 @@ public class TutorialEntity extends BossEntity {
     private final Map<UUID, Double> peaks = new HashMap<>(), heights = new HashMap<>();
     /** When each player was last too high for a single jump. */
     private final Map<UUID, Integer> airborneAt = new HashMap<>();
-    private @Nullable KeeperEntity keeper;
 
     public TutorialEntity(EntityType<? extends TutorialEntity> type, Level level) {
         super(type, level);
@@ -841,29 +840,13 @@ public class TutorialEntity extends BossEntity {
 
     // ---------------------------------------------------------------- free
 
-    /** Turns to where there is room, lets the Keeper out, and says hello. */
+    /** Everybody who helped comes to see the Keeper climb out, and it says hello. */
     @Override
     protected void tickFreed(int ticks) {
-        if (ticks < 18) {
-            Vec3 in = arena().centre().subtract(position()).multiply(1, 0, 1);
-            if (in.length() > 3) turnTo(yawOf(in.x, in.z), 12);
-        }
-        // Everybody who helped comes to see it.
+        super.tickFreed(ticks);
         if (ticks == 40 && this.guest == null) {
             this.friend = call(this.friends.get(0), 0, true);
             this.guest = this.friends.get(1) == this.friends.get(0) ? this.friend : call(this.friends.get(1), 2, true);
-        }
-        if (ticks == KEEPER_OUT && this.keeper == null && level() instanceof ServerLevel server) {
-            KeeperEntity out = EnemyEntities.KEEPER.get().create(server);
-            if (out == null) return;
-            Vec3 at = position().add(dirOfYaw(getYRot()).scale(2.5));
-            out.moveTo(at.x, at.y, at.z, getYRot(), 0);
-            out.setYBodyRot(getYRot());
-            out.setYHeadRot(getYRot());
-            getTags().forEach(out::addTag);
-            out.goTo(arena().keeperGoes());
-            server.addFreshEntity(out);
-            this.keeper = out;
         }
         if (ticks == HELLO) {
             for (Player player : level().players()) {
@@ -873,14 +856,18 @@ public class TutorialEntity extends BossEntity {
     }
 
     @Override
-    public boolean isDone() {
-        return isFreed() && this.stateTicks >= DONE;
+    protected Vec3 middle() {
+        return arena().centre();
+    }
+
+    @Override
+    protected @Nullable Vec3 keeperGoes() {
+        return arena().keeperGoes();
     }
 
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide && reason.shouldDestroy()) {
-            if (this.keeper != null) this.keeper.discard();
             this.keys.forEach(Entity::discard);
             if (this.friend != null) this.friend.discard();
             if (this.guest != null) this.guest.discard();

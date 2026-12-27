@@ -102,14 +102,19 @@ final class ChestHand {
         }
         // Not on the press that opens it, or whoever lets go late never sees what was in it.
         ChestView view = ChestViews.at(chest);
-        holding = view != null && view.open ? chest : null;
+        // Where we choose one there is no taking everything.
+        holding = view != null && view.open && !view.kind.chooseOne() ? chest : null;
         held = 0;
-        if (pointed != null) send(chest, pointed.item().id());
-        else {
+        if (pointed != null) {
+            pointed.view().chosen = pointed.item().id();
+            send(chest, pointed.item().id());
+        } else {
             if (view == null || !view.open || view.items.isEmpty()) send(chest, ChestUsePayload.OPEN);
+            else if (view.kind.chooseOne() && view.items.size() > 1) mc.player.displayClientMessage(Component.translatable("killclaude.chest.choose"), true);
             else {
                 // On the chest itself, once they are up: the next one, the best last.
                 ChestPayload.Item next = view.items.get(0);
+                view.chosen = next.id();
                 if (view.up(next, ChestViews.now()) >= 1) send(chest, next.id());
             }
         }
@@ -150,7 +155,7 @@ final class ChestHand {
         ItemStack stack = pointed.item().stack();
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
         if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
-        lines.add(Component.translatable("killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(pointed.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
         g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
     }
 }

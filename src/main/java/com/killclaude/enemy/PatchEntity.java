@@ -26,6 +26,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 /**
  * A round place on the floor that does something to players: white while it is only a warning, then it goes off once or stays
@@ -50,13 +51,20 @@ public class PatchEntity extends Entity {
     }
 
     public static final ResourceLocation EMBER = KcIds.id("embers"), SHOCK = KcIds.id("shock_ring"), ECHO = KcIds.id("echo");
-    public static final double BURN = 1, SHOCK_DAMAGE = 2, ECHO_DAMAGE = 1.6;
+    /** A second. With what a modifier adds to every hit, 3 over the whole time. */
+    public static final double BURN = 0.67;
+    public static final double SHOCK_DAMAGE = 2, ECHO_DAMAGE = 1.6;
     public static final int BURN_SECONDS = 3;
     private static final double WEB_SLOW = 0.4, FROST_SLOW = 0.6;
     private static final int SLOW_TICKS = 40;
 
     private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(PatchEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(PatchEntity.class, EntityDataSerializers.FLOAT);
+
+    /** Whose pale picture stands there while it warns, and where from the middle of it. 0 for nobody's. */
+    private static final EntityDataAccessor<Integer> DATA_GHOST = SynchedEntityData.defineId(PatchEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> DATA_GHOST_AT = SynchedEntityData.defineId(PatchEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Float> DATA_GHOST_YAW = SynchedEntityData.defineId(PatchEntity.class, EntityDataSerializers.FLOAT);
 
     private @Nullable LivingEntity owner;
 
@@ -88,6 +96,9 @@ public class PatchEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_KIND, (byte) 0);
         builder.define(DATA_RADIUS, 1f);
+        builder.define(DATA_GHOST, 0);
+        builder.define(DATA_GHOST_AT, new Vector3f());
+        builder.define(DATA_GHOST_YAW, 0f);
     }
 
     public Kind kind() {
@@ -96,6 +107,27 @@ public class PatchEntity extends Entity {
 
     public float radius() {
         return this.entityData.get(DATA_RADIUS);
+    }
+
+    /** Leaves a picture of this enemy as it stands now. */
+    public void showGhost(KcEnemyEntity enemy) {
+        this.entityData.set(DATA_GHOST, enemy.getId());
+        this.entityData.set(DATA_GHOST_AT, enemy.position().subtract(position()).toVector3f());
+        this.entityData.set(DATA_GHOST_YAW, enemy.getYRot());
+    }
+
+    /** The enemy to draw a picture of, or null once there is nothing to show. */
+    public @Nullable KcEnemyEntity ghost() {
+        int id = this.entityData.get(DATA_GHOST);
+        return id != 0 && isWarning() && level().getEntity(id) instanceof KcEnemyEntity enemy ? enemy : null;
+    }
+
+    public Vector3f ghostOffset() {
+        return this.entityData.get(DATA_GHOST_AT);
+    }
+
+    public float ghostYaw() {
+        return this.entityData.get(DATA_GHOST_YAW);
     }
 
     public boolean isWarning() {

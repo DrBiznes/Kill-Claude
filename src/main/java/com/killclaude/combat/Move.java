@@ -1,9 +1,11 @@
 package com.killclaude.combat;
 
+import com.killclaude.items.Stacking;
+
 /**
- * The movement upgrades found during a run (COMBAT_AND_ITEMS §2.5). Double Jump is not here: everyone
- * always has it, and its count is {@link Stat#AIR_JUMPS}. {@link #bit()} builds the mask the server
- * sends to the client.
+ * The moves that come from an item found during a run ({@code items/Passive.of}), or are lent by a branch
+ * (COMBAT_AND_ITEMS §2.5). Double Jump is not here: everyone always has it, and its count is
+ * {@link Stat#AIR_JUMPS}. {@link #bit()} builds the mask the server sends to the client.
  */
 public enum Move {
     WALL_KICK("wall_kick"),
@@ -58,16 +60,26 @@ public enum Move {
         /** Brief slow fall after a kick: falling speed is capped for this many ticks. */
         public static final int WALL_KICK_SLOW_TICKS = 8;
         public static final double WALL_KICK_FALL_CAP = 0.12;
+        /** After a kick you hit this much harder for a while. Each copy adds as much again. */
+        public static final double WALL_KICK_DAMAGE = 0.15;
+        public static final int WALL_KICK_DAMAGE_TICKS = 60;
 
-        // Leap: jump while sneaking, on the ground.
+        // Leap: jump while sprinting, on the ground.
         public static final double LEAP_SPEED = 1.15;
         public static final double LEAP_UP = 0.5;
         /** For this long the lunge holds its speed while you hold the way you fly; holding back brakes. */
         public static final int LEAP_GLIDE_TICKS = 20;
         public static final double LEAP_GLIDE = 1.03;
         public static final int LEAP_COOLDOWN = 30;
+        /** More copies bring it back sooner, but never in less than half the time: it must not become flying. Its damage has no limit. */
+        public static final Stacking LEAP_COOLDOWN_STACKING = Stacking.upTo(2);
         public static final double LEAP_DAMAGE = 15;
         public static final double LEAP_RADIUS = 2.0;
         public static final double LEAP_KNOCKBACK = 0.5;
+
+        /** Ticks until the next Leap. Never how far one goes: no gap in any level would hold (COMBAT_AND_ITEMS §2.5). */
+        public static int leapCooldown(int copies) {
+            return (int) Math.ceil(LEAP_COOLDOWN / LEAP_COOLDOWN_STACKING.of(Math.max(1, copies)));
+        }
     }
 }

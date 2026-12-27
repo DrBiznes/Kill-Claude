@@ -7,6 +7,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.FinalBossEntity;
 import com.killclaude.enemy.boss.Friend;
 import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
@@ -19,12 +20,18 @@ import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.items.tool.HookEntity;
+import com.killclaude.layout.FinalBoss;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -736,5 +743,25 @@ public final class BossGameTests {
             s.check(s.level.getEntitiesOfClass(FriendEntity.class, round).isEmpty(), "a friend stayed behind");
             s.player.getServer().getPlayerList().remove(s.player);
         });
+    }
+
+    /** Every final boss is one, has its texts, and a run gets the same one each time it is asked. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void finalBossesAreComplete(GameTestHelper helper) {
+        for (Layer layer : Layers.ALL) for (FinalBoss each : layer.finals()) {
+            Entity boss = BuiltInRegistries.ENTITY_TYPE.get(each.entity()).create(helper.getLevel());
+            helper.assertTrue(boss instanceof FinalBossEntity, each.id() + " is not a FinalBossEntity");
+            for (String key : List.of("entity.killclaude." + each.id(), "killclaude.boss." + each.id() + ".enter", "killclaude.boss." + each.id() + ".round1", "killclaude.boss." + each.id() + ".round2")) {
+                helper.assertTrue(Language.getInstance().has(key), "no text for " + key);
+            }
+            helper.assertTrue(layer.finalBoss(each.id()) == each, "two are called " + each.id());
+            boolean met = false;
+            for (long seed = 0; seed < 200; seed++) {
+                helper.assertTrue(layer.finalBoss(seed) == layer.finalBoss(seed), "seed " + seed + " picks badly");
+                met |= layer.finalBoss(seed) == each;
+            }
+            helper.assertTrue(met, each.id() + " never comes");
+        }
+        helper.succeed();
     }
 }
