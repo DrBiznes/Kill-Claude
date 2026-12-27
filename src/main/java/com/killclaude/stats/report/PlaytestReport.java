@@ -137,6 +137,9 @@ public final class PlaytestReport {
         String builds = runs.stream().map(r -> r.build).distinct().reduce((a, b) -> b).orElse("");
         note(runs.size() + (runs.size() == 1 ? " run" : " runs") + ", " + runs.getFirst().at.replace('T', ' ') + " to " + runs.getLast().at.replace('T', ' ') + ". Newest build: " + builds + "."
                 + leftOutText(leftOut));
+        long unreal = runs.stream().filter(r -> !group(r).equals("real") && !group(r).equals("playground")).count();
+        if (unreal > 0) page.append("<p class=\"warn\">⚠ ").append(unreal).append(" of them ").append(unreal == 1 ? "isn't" : "aren't")
+                .append(" people playing for real (robots, practice or made up). They show that the page works, not how the game plays.</p>");
         // Never mixed: the same difficulty number comes with harder hits on another level.
         Map<String, List<RunRecord>> levels = new TreeMap<>();
         for (RunRecord run : runs) levels.computeIfAbsent(run.level, k -> new ArrayList<>()).add(run);
