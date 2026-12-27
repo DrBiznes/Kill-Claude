@@ -17,6 +17,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.items.Ensemble;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemServer;
 import com.killclaude.items.Passive;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.world.Playground;
@@ -102,7 +103,7 @@ final class FirstLotScript {
             player.setHealth(8);
             blow(player, 4);
         });
-        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() == 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden"));
+        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() == 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden, " + ItemServer.count(player, Passive.FAILOVER_NECKLACE) + " necklaces"));
         then(30, player -> frontCamera = true);
         then(20, player -> frontCamera = false);
         // One Token falls and takes the crowd with it.
@@ -113,6 +114,28 @@ final class FirstLotScript {
         });
         for (int i = 0; i < 8; i++) then(3, player -> {});
         then(1, player -> check("Cascading Failure clears the crowd", CROWD.stream().noneMatch(LivingEntity::isAlive), CROWD.stream().filter(LivingEntity::isAlive).count() + " left"));
+        then(1, player -> closeUp = false);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** The three builds on the board, each on a crowd with a gun in hand. */
+    static void builds(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        then(1, player -> closeUp = true);
+        for (String build : new String[] {"bleed", "crit", "chain"}) {
+            then(10, player -> stage(player, EnemyEntities.SPINNER.get(), 6, true, GunBuilds.create("token_stream")));
+            press(buttons, "items/build_" + build, 10);
+            then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
+            // Eight hits of a gun's size, one after another.
+            for (int i = 0; i < 8; i++) {
+                then(4, player -> CROWD.stream().filter(LivingEntity::isAlive).findFirst().ifPresent(e -> com.killclaude.combat.Combat.api().damage(
+                        com.killclaude.combat.DamageEvent.of(player, e, com.killclaude.KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.RANGED, 4))));
+            }
+            then(20, player -> hurt("the " + build + " build, eight hits of 4"));
+            then(20, player -> frontCamera = true);
+            then(5, player -> frontCamera = false);
+        }
         then(1, player -> closeUp = false);
         press(buttons, "fight/clear", 5);
         press(buttons, "player/clear_inv", 10);
