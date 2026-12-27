@@ -49,6 +49,12 @@ public final class Site {
     /** @param after a fight that must be cleared before the chest appears, or null */
     public record Chest(String id, BlockPos pos, Direction facing, Source source, int tier, @Nullable String after, @Nullable String poi) {}
 
+    /** A place in a branch for ammo, health or money: branches hold no item chests. What appears is the loot system's business. */
+    public record Supply(String id, BlockPos pos, Direction facing, SupplyKind kind) {}
+
+    /** Ammo and health on the way, or money for a detour. */
+    public enum SupplyKind { SUPPLY, MONEY }
+
     /** Stand inside and you are taken to {@code to}, an arrival's id. A party portal waits for everyone. */
     public record Portal(String id, AABB volume, boolean party, String to) {}
 
@@ -99,6 +105,7 @@ public final class Site {
     public final List<Fight> fights = new ArrayList<>();
     public final Map<String, Door> doors = new LinkedHashMap<>();
     public final List<Chest> chests = new ArrayList<>();
+    public final List<Supply> supplies = new ArrayList<>();
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -177,6 +184,15 @@ public final class Site {
 
     public Site chest(String id, int x, int y, int z, Direction facing, Source source, int tier, @Nullable String after) {
         chests.add(new Chest(id, new BlockPos(x, y, z), facing, source, tier, after, null));
+        return this;
+    }
+
+    public Site supply(String id, int x, int y, int z, Direction facing) {
+        return supply(id, x, y, z, facing, SupplyKind.SUPPLY);
+    }
+
+    public Site supply(String id, int x, int y, int z, Direction facing, SupplyKind kind) {
+        supplies.add(new Supply(id, new BlockPos(x, y, z), facing, kind));
         return this;
     }
 

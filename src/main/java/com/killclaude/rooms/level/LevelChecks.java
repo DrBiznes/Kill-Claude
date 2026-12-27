@@ -23,6 +23,7 @@ public final class LevelChecks {
         reach.flood(start);
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
+        for (Site.Supply c : site.supplies) touch(out, reach, "supply " + c.id(), c.pos());
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
         for (BlockPos p : site.monument) touch(out, reach, "monument", p);

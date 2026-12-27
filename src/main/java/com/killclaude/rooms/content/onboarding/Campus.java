@@ -40,8 +40,10 @@ public final class Campus {
     /** A place the ground is levelled for: middle, radius, floor block. */
     private record Pad(int x, int z, int r, int y) {}
 
-    private static final Pad[] PADS = {new Pad(0, 0, 31, PLAZA), new Pad(DropTower.X, DropTower.Z, 19, DropTower.FLOOR), new Pad(DropTower.X, DropTower.Z + 22, 11, DropTower.FLOOR),
-            new Pad(Greenhouse.X, Greenhouse.Z, 30, Greenhouse.FLOOR), new Pad(30, 46, 9, Greenhouse.FLOOR), new Pad(8, -93, 9, 36), new Pad(20, -79, 10, 36), new Pad(-92, -42, 9, 32),
+    /** Where the two wings that are buildings stand. */
+    private static final int TOWER_X = 60, TOWER_Z = -52, TOWER_FLOOR = 37, DOME_X = 66, DOME_Z = 46, DOME_FLOOR = 36;
+    private static final Pad[] PADS = {new Pad(0, 0, 31, PLAZA), new Pad(TOWER_X, TOWER_Z, 19, TOWER_FLOOR), new Pad(TOWER_X, TOWER_Z + 22, 11, TOWER_FLOOR),
+            new Pad(DOME_X, DOME_Z, 30, DOME_FLOOR), new Pad(30, 46, 9, DOME_FLOOR), new Pad(8, -93, 9, 36), new Pad(20, -79, 10, 36), new Pad(-92, -42, 9, 32),
             new Pad(34, 98, 12, 40), new Pad(-24, 12, 6, 38), new Pad(-60, 12, 6, 38), new Pad(-60, -76, 10, 37), new Pad(-72, 44, 11, 37), new Pad(0, 74, 10, 37), new Pad(44, -84, 9, 36),
             new Pad(-34, -58, 6, 45), new Pad(94, 4, 6, 37)};
 
@@ -57,8 +59,8 @@ public final class Campus {
         paths(s);
         growth(s);
         tower(site, s);
-        DropTower.build(site, s);
-        Greenhouse.build(site, s);
+        DropTower.build(site, s, TOWER_X, TOWER_Z, TOWER_FLOOR);
+        Greenhouse.build(site, s, DOME_X, DOME_Z, DOME_FLOOR);
         caves(site, s);
         entry(site, s);
         travel(site, s);
@@ -139,7 +141,7 @@ public final class Campus {
         }
     }
 
-    private static final double[][][] PATHS = {{{34, 98}, {26, 74}, {8, 52}, {0, 28}}, {{26, 12}, {30, 34}, {28, 46}}, {{24, -16}, {40, -36}, {DropTower.X - 14, DropTower.Z}}, {{4, -28}, {10, -60}, {8, -92}},
+    private static final double[][][] PATHS = {{{34, 98}, {26, 74}, {8, 52}, {0, 28}}, {{26, 12}, {30, 34}, {28, 46}}, {{24, -16}, {40, -36}, {TOWER_X - 14, TOWER_Z}}, {{4, -28}, {10, -60}, {8, -92}},
                 {{-28, 6}, {-32, 12}}, {{-60, 12}, {-74, -12}, {-86, -36}}, {{40, -36}, {24, -70}, {20, -78}}, {{-28, -10}, {-34, -34}, {-58, -70}}, {{-60, 14}, {-70, 40}}, {{26, 74}, {4, 74}}};
 
     private static List<Sdf> tubes() {
@@ -416,8 +418,8 @@ public final class Campus {
         // A gust from the pad by the entry to the foot of the plaza.
         gust(site, s, 24, feet(24, 86), 86, new Vec3(6.5, PLAZA + 1, 27.5), 14);
         // Two lines down from the balcony.
-        zip(site, s, new BlockPos(14, MIDDLE + 1, 14), new Vec3(30.5, Greenhouse.FLOOR + 1, 38.5));
-        zip(site, s, new BlockPos(14, MIDDLE + 1, -13), new Vec3(DropTower.X - 16.5, DropTower.FLOOR + 1, DropTower.Z + 4.5));
+        zip(site, s, new BlockPos(14, MIDDLE + 1, 14), new Vec3(30.5, DOME_FLOOR + 1, 38.5));
+        zip(site, s, new BlockPos(14, MIDDLE + 1, -13), new Vec3(TOWER_X - 16.5, TOWER_FLOOR + 1, TOWER_Z + 4.5));
         // The ferry over the riverbed.
         for (int[] dock : new int[][] {{-30, -26}, {-59, -54}}) {
             s.box(dock[0], 38, 9, dock[1], 38, 15, Onb.FLOOR);
