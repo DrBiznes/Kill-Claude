@@ -51,7 +51,7 @@ public final class Levels {
         ALL.put("terraces", Terraces::build);
         // Layer 2's main area (docs/layers/sandbox/README.md). Only a rough shape so far, and no run goes there.
         ALL.put("sandbox", Sandbox::build);
-        for (Wings.Wing wing : Wings.all()) if (!wing.building()) ALL.put(wing.id(), wing.level());
+        for (Wings.Wing wing : Wings.all()) if (!wing.building() && !wing.made()) ALL.put(wing.id(), wing.level());
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);
         // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.

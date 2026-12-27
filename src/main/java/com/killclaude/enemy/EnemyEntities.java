@@ -136,9 +136,8 @@ public final class EnemyEntities {
     public static final Enemy<TutorialEntity> TUTORIAL = Enemy.boss("tutorial", TutorialEntity::new, TutorialEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.6f).add();
 
-    /** On the Hall Monitor's model until it has its own. */
     public static final Enemy<PartyPopperEntity> PARTY_POPPER = Enemy.boss("party_popper", PartyPopperEntity::new, PartyPopperEntity.HP_PER_ROUND)
-            .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();
+            .size(2.2f, 3.6f, 2.8f).shadow(1.1f).add();
 
     public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
             .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();

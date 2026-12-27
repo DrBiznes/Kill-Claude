@@ -24,7 +24,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
-| A themed set of combat rooms: its rooms, how it is laid out and checked | `sets/`, now [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) |
+| A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |

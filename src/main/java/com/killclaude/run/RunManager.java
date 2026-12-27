@@ -9,6 +9,7 @@ import com.killclaude.layout.Wings;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.sets.Layouts;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
@@ -236,7 +237,7 @@ public final class RunManager {
         if (level == null) return Component.translatable("killclaude.arena.error.no_dimension");
         if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
         // Short enough to read out and type in.
-        long useSeed = seed != null ? seed : new Random().nextInt(1_000_000);
+        long useSeed = seed != null ? seed : Layouts.seedForRun(new Random(), 1_000_000);
         String useMap = map;
         if (useMap == null) {
             List<String> maps = new ArrayList<>(Levels.MAPS);
@@ -321,6 +322,8 @@ public final class RunManager {
             boolean more = false;
             for (String wing : p.dealt.values()) {
                 if (Wings.get(wing).building()) continue;
+                // Asked for by name, it is the layout that was got ready for that.
+                if (Wings.get(wing).made() && !wing.equals(p.boss)) Layouts.prepare(Layouts.set(wing), Layouts.ofRun(Layouts.set(wing), p.seed));
                 p.sites.put(wing, Levels.get(wing));
                 more = true;
             }
