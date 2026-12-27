@@ -47,7 +47,14 @@ One package of shared parts per layer makes separate builders' work read as one 
 | `rooms/style/Onb` | Layer 1's palettes (`Mix`), plants, trees, lamps, door frame, observation window, the face |
 | `rooms/style/Halls` | Sealed rooms and corridors, gates, the entry lobby, the wool room, lifts, shuttles, turntables, crates, plates, tanks, hook anchors |
 
-The branch rework adds a palette per branch and a set of props here; its own notes come in `layers/onboarding/BRANCHES.md`.
+**Arrives with PR 20,** and is what new rooms should use. Details in `layers/onboarding/BRANCHES.md` §2 and §3:
+
+| Where | What is in it |
+|---|---|
+| `rooms/style/Look`, `Looks` | What one place is made of. Set `s.look = Looks.RAILWAY` and every room, gate, lift, plate and lamp after it follows. Recolour a branch in one constructor |
+| `rooms/style/Space` | `Space.build` empties a room and gives it posts, bays and a vault |
+| `rooms/style/Props` | The small things: benches, awnings, clocks, flower beds, a renovation |
+| `Halls.mouth` | Frames the opening where a passage enters a room |
 
 ### 2a. Palettes
 
@@ -124,8 +131,8 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | Set up once per run, or when wool is placed | `onSetup`, `onWool` |
 | A review picture | `camera(name, eye, look)` |
 
-In work for playtest two: supply spots, paid chests and shrines as entries on `Site`, bosses, and buildings that take a position,
-`build(site, s, x, z, floor)`. Check `Site.java` before you add your own.
+Arrives with PRs 13, 14 and 20: `supply(...)` for ammo, health and small piles of money, paid chests and shrines as entries on `Site`, bosses, and buildings that take a position,
+as `DropTower.build(site, s, x, z, floor)`. Check `Site.java` before you add your own.
 
 **Make a building movable.** Write it relative to a position and a floor height, never with fixed coordinates, so the ground can change under it.
 
@@ -149,6 +156,7 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
 
 - A body is the blocks in its box, taken out of the world when the site wakes. Give it a mass; the material doesn't matter. A driven body follows a `KinematicMover.Path`.
 - Ready-made: `Halls.lift`, `shuttle`, `turntable`, `deck`, `crate`, `plate`, and `reset` for the button that puts them back.
+- `Halls.crate` uses its own block, `killclaude:push_crate`, from PR 20 on. Nothing else may look like it. `PhysicsTuning.PUSH_BRAKE` sets how soon a pushed crate stops.
 - **Keep the space it sweeps empty.** The checker fails a platform that runs into the level.
 - Something that can hurt needs a warning at least half a second before.
 - **Every room with loose bodies has a reset** in reach. `LiveSite.resetBodies(prefix)` puts them back.
