@@ -126,7 +126,7 @@ final class KitServer {
         boolean onGround = player.onGround();
         if (onGround) {
             s.airJumpsUsed = 0;
-            if (!s.wasOnGround) fireMovementTrigger(player, CombatApi.TriggerType.ON_LAND);
+            if (!s.wasOnGround) fireTrigger(player, CombatApi.TriggerType.ON_LAND);
         }
         s.wasOnGround = onGround;
 
@@ -214,6 +214,7 @@ final class KitServer {
 
         player.swing(InteractionHand.MAIN_HAND, true);
         swingFx(player, step, range);
+        fireTrigger(player, CombatApi.TriggerType.ON_SWING);
 
         ServerLevel level = player.serverLevel();
         List<LivingEntity> hits = KitTargeting.cone(player, range, arc);
@@ -346,7 +347,7 @@ final class KitServer {
         s.airJumpsUsed++;
         s.wasOnGround = false;
         player.resetFallDistance();
-        fireMovementTrigger(player, CombatApi.TriggerType.ON_JUMP);
+        fireTrigger(player, CombatApi.TriggerType.ON_JUMP);
 
         // The jumping player drew and heard its own puff from prediction.
         ServerLevel level = player.serverLevel();
@@ -355,7 +356,7 @@ final class KitServer {
                 SoundSource.PLAYERS, 0.35f, 1.7f);
     }
 
-    private static void fireMovementTrigger(ServerPlayer player, CombatApi.TriggerType type) {
+    private static void fireTrigger(ServerPlayer player, CombatApi.TriggerType type) {
         Combat.api().fireTrigger(new CombatApi.TriggerContext(type, player, null, null, 1.0, 0));
     }
 

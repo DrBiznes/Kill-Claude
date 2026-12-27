@@ -61,7 +61,7 @@ public final class RunSaveGameTests {
         dealt.put("drop_tower", "drop_tower");
         CompoundTag pack = new CompoundTag();
         pack.putInt("Tokens", 37);
-        return new RunSave("test", "terraces", seed, dealt, RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
+        return new RunSave("test", 1, "terraces", seed, dealt, RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
     }
 
     /** A folder of its own, gone afterwards. */
@@ -189,6 +189,18 @@ public final class RunSaveGameTests {
             helper.assertTrue(problems.stream().anyMatch(p -> p.startsWith("Sample." + name + " ")), name + " was not found: " + problems);
         }
         helper.assertTrue(problems.size() == 4, "too many: " + problems);
+        helper.succeed();
+    }
+
+    /** Whoever adds a field to one of these has to say whether a run still needs it after leaving and coming back. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void runStateIsDecidedAbout(GameTestHelper helper) throws ClassNotFoundException {
+        for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.level.SiteChests",
+                "ai.Director", "ai.Purse", "ai.Table", "ai.Watcher", "ai.Watcher$Seen")) {
+            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "director"));
+            helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        }
         helper.succeed();
     }
 

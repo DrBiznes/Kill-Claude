@@ -31,7 +31,7 @@ public final class Directors {
 
         public String label() {
             return switch (this) {
-                case PAGE -> Setup.get().on ? "the real one" : "options: off";
+                case PAGE -> Setup.get().on && Setup.get().complete() ? "the real one" : "stand-in";
                 case PRETEND -> "pretend Claude";
                 case OFF -> "off";
                 case STAND_IN -> "stand-in";

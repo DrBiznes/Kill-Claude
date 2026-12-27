@@ -14,6 +14,9 @@ public final class Money {
     private static final class Stored {
         String month = "";
         double thisMonth, total;
+        /** What the last run has cost so far, so that leaving it in the middle doesn't start the count again. */
+        long lastRun;
+        double inRun;
     }
 
     private static final Money HOST = new Money(true);
@@ -54,10 +57,21 @@ public final class Money {
         return stored;
     }
 
-    public synchronized void newRun() {
+    /** @param id the run's seed */
+    public synchronized void newRun(long id) {
         run = 0;
         aside = 0;
         runs++;
+        stored().lastRun = id;
+        stored().inRun = 0;
+    }
+
+    /** A run that was left goes on. What its save says can be a little behind what was really paid. */
+    public synchronized void goOn(long id, double saved) {
+        double paid = stored().lastRun == id ? stored().inRun : 0;
+        newRun(id);
+        run = Math.max(0, Math.max(saved, paid));
+        stored().inRun = run;
     }
 
     /** Asks and pays. Doesn't ask at all, and says {@link Model.Problem#CAP}, if that could cross a cap. */
@@ -84,6 +98,7 @@ public final class Money {
         if (put.run() == runs) {
             aside = Math.max(0, aside - put.dollars());
             run += real;
+            stored().inRun = run;
         }
         if (real <= 0) return;
         Stored s = stored();

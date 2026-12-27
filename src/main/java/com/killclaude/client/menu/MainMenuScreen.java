@@ -62,7 +62,12 @@ public final class MainMenuScreen extends TitleScreen {
         lineY = logoY + 54;
         int y = Math.min(lineY + 16, height - 22 - 6 * ROW - 14);
 
-        addRenderableWidget(button("play", y, b -> Menus.play(Home.Door.HUB)));
+        Button play = addRenderableWidget(button("play", y, b -> Menus.play(Home.Door.HUB)));
+        if (Menus.runLeft()) {
+            Button goOn = addRenderableWidget(button("continue", y, b -> Menus.play(Home.Door.CONTINUE)));
+            goOn.setTooltip(Tooltip.create(Component.translatable("killclaude.menu.continue.tip")));
+            halves(goOn, play);
+        }
         Button host = addRenderableWidget(button("multiplayer", y += ROW, b -> Menus.play(Home.Door.LOBBY)));
         Button join = addRenderableWidget(button("join", y += ROW, b -> minecraft.setScreen(new JoinFriendScreen(this))));
         if (!minecraft.allowsMultiplayer()) {
@@ -78,9 +83,7 @@ public final class MainMenuScreen extends TitleScreen {
                 .setTooltip(Tooltip.create(Component.translatable("killclaude.menu.playground.tip")));
         Button settings = addRenderableWidget(button("settings", y += ROW, b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
         Button quit = addRenderableWidget(button("quit", y, b -> minecraft.stop()));
-        settings.setWidth(BUTTON_W / 2 - 2);
-        quit.setWidth(BUTTON_W / 2 - 1);
-        quit.setX(LEFT + BUTTON_W / 2 + 1);
+        halves(settings, quit);
 
         y += ROW;
         SpriteIconButton language = addRenderableWidget(CommonButtons.language(20,
@@ -102,6 +105,13 @@ public final class MainMenuScreen extends TitleScreen {
                 rebuildWidgets();
             }).bounds(width - 84, 27, 80, 20).build());
         }
+    }
+
+    /** Two buttons in one row. */
+    private static void halves(Button left, Button right) {
+        left.setWidth(BUTTON_W / 2 - 2);
+        right.setWidth(BUTTON_W / 2 - 1);
+        right.setX(LEFT + BUTTON_W / 2 + 1);
     }
 
     private Button button(String id, int y, Button.OnPress press) {

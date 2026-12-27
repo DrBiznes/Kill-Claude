@@ -26,11 +26,14 @@ public final class KillClaude {
         CombatModule.init(modBus);
         KitModule.init(modBus);
         GunModule.init(modBus);
+        com.killclaude.combat.keg.Kegs.init(modBus);
+        com.killclaude.rooms.sets.SetPlay.init();
         com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
         com.killclaude.items.ItemModule.init(modBus);
         com.killclaude.combat.loot.WeaponLootModule.init(modBus);
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
+        com.killclaude.physics.toys.ToysModule.init(modBus);
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);

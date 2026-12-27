@@ -76,6 +76,12 @@ final class LabScripts {
             }
         }));
         then(5, player -> check("lab: the player can't be hurt", player.getHealth() == player.getMaxHealth(), "health " + player.getHealth()));
+        // As a level would send it, looked at while it comes, then stopped with more of it still on the way.
+        press(buttons, "fight/mixed", 5);
+        view(90, 0.5, Playground.STAND_Y, -8.5, 0, 0, false);
+        then(60, player -> check("lab: a mixed fight comes", enemies.applyAsLong(player) > 2, enemies.applyAsLong(player) + " enemies"));
+        press(buttons, "fight/clear", 5);
+        then(100, player -> check("lab: and Clear ends it", enemies.applyAsLong(player) == 0, enemies.applyAsLong(player) + " enemies"));
         // Back to how it was.
         press(buttons, "fight/safe", 5);
         press(buttons, "fight/elite", 5);
@@ -97,7 +103,15 @@ final class LabScripts {
         view(45, 0.5, floor, -12.5, 180, 22, false);
         view(45, 0.5, floor, -36.5, 0, 3, false);
         press(buttons, "fight/clear", 5);
-        for (String kind : new String[] {"token", "cursor", "spinner"}) {
+        then(20, player -> {
+            pose(player, com.killclaude.enemy.EnemyEntities.SCRAPER.get(), 0.5, 0, -17.2);
+            pose(player, com.killclaude.enemy.EnemyEntities.POP_UP.get(), 2.3, 0.6, -17.6);
+            pose(player, com.killclaude.enemy.EnemyEntities.PING.get(), -0.9, 1.1, -18.0);
+        });
+        view(50, 0.5, floor, -20.5, 0, 16, false);
+        view(45, 0.5, floor, -14.0, 180, 22, false);
+        press(buttons, "fight/clear", 5);
+        for (String kind : new String[] {"token", "cursor", "spinner", "ping", "pop_up", "scraper"}) {
             KcEnemy[] one = {null};
             then(5, player -> {
                 player.setGameMode(GameType.ADVENTURE);

@@ -662,7 +662,137 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 `sit` 2.0 s loop. It walks off to the Host Tower after the fight, and later it lives in the hub.
 
 
-## 17. Model brief: The Tutorial's keys and marks
+## 17. The Party Popper
+
+A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built on the Hall Monitor's model as a stand-in.** Robots beat it, no person has. Claude built it for one birthday and it never knew
+when the party was over.
+
+**Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.
+
+| Round | How it opens | What changes |
+|---|---|---|
+| 1 | One keg | |
+| 2 | Two kegs within 8 seconds: the first cracks the lid, the second takes it off | A little faster |
+| 3 | The room's kegs are gone. Some of its own shells don't go off and lie there as kegs | Faster again |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Stomp | 0.7 s, close | Step back or behind it |
+| Ring of sparks | 0.9 s | Jump over it, or slip between two. More of them each round |
+| Mortar | 1.1 s, then circles on the floor for 1.4 s; a green circle is a dud | Leave the circle, remember the green one |
+
+**Still to come:** its own model (§19) and sounds.
+
+## 18. The Catherine Wheel
+
+The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** Robots beat it, no person has. Claude let it off once and it is still going.
+
+**It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
+rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
+
+| Round | What changes |
+|---|---|
+| 1 | One way round, at a steady speed |
+| 2 | Faster, and it brakes and turns round. The brake is the moment to run to the keg ahead of it |
+| 3 | Faster again, and it cuts straight across the middle. It lines up for 1.2 s with the line drawn on the floor |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Rolling over you | You see it coming; its track is marked on the floor | Stay off the track |
+| Sparks | 0.6 s, a fan on the floor; all round in round 3 | Jump over them, or stand behind a pillar |
+| Turning round | It brakes for 0.8 s | |
+| Across the middle | 1.2 s, a line on the floor | Leave the line. It never goes through a pillar |
+
+A keg it rolls into is knocked aside and goes off behind it, so it doesn't open itself. Four pillars in the middle are cover.
+
+## 19. Model brief: the Party Popper
+
+GeckoLib Animated Model, object id `party_popper`, cubes only, 16 px a block, origin at the feet centre, front −Z. Technical rules and gray renovation parts as in §4 and §6. **Settled as far as the fight goes; nobody has played it yet,** so it can wait
+until james says the set is fun.
+
+**Look.**
+- *The helper:* a party popper as big as a wardrobe, standing on two short bamboo legs, open end up. A cardboard tube, cream with orange and lime stripes, wider at the top. Round cheerful face on the front, two mitten arms. A pull string with a wooden bead hangs
+  from its back. Paper streamers stick out at the top once the lid is off.
+- *The renovation:* a gray iron lid pressed on its open top, held by two clamps, and an iron band across its face with the cold lamp. It has been holding in a bang for years, and it shows: it bulges.
+
+Hitbox 2.2 × 3.6. About 58 px tall, no wider than 40 px.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,10,0 | the tube, its stripes, the face |
+| `streamers` | `body` | 0,50,0 | paper streamers, hidden under the lid until it goes |
+| `arm_left`, `arm_right` | `body` | at the shoulders | arms with mittens |
+| `leg_left`, `leg_right` | `root` | at the hips | short legs |
+| `string` | `body` | on its back | string and bead, swings |
+| `box_1a`, `box_1b` | `body` | at the lid's sides | the clamps. Gone after round 1 |
+| `box_2` | `body` | 0,52,0 | the lid. Gone after round 2 |
+| `box_3` | `body` | at the face | the band with the lamp. Gone at the end |
+
+Code hides the `box_*` bones and nothing else. The lamp and the bead glow.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Breathes, the lid rattles once |
+| `move` | 1.0 s | loop | Waddles, two steps |
+| `spawn` | 2.0 s | once | Hops on the spot, lands, the lid jumps and is pressed down again |
+| `telegraph_stomp` | 0.7 s | hold | One leg up high |
+| `attack_stomp` | 0.5 s | once | Down, contact at 0.15 s |
+| `telegraph_ring` | 0.9 s | hold | Squats, squeezes itself short and wide |
+| `attack_ring` | 0.6 s | once | Springs up, contact at 0.15 s |
+| `telegraph_mortar` | 1.1 s | hold | Leans back and pulls its own string tight |
+| `attack_mortar` | 0.6 s | once | Lets go, fires from the top at 0.15 s |
+| `stunned` | 2.0 s | loop | Sitting on the floor, legs out, smoking, head end swaying |
+| `break` | 1.5 s | once | Starts seated, shakes 0.8 s, bursts at 1.0 s, on its feet at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Goes off at last: confetti out of the top, a long sigh, it is two pixels thinner |
+| `happy` | 4.0 s | loop | Sways, claps |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+Until then the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for these three. Changing the names is one line in `PartyPopperEntity.Attack`, done when the model goes in.
+
+## 20. Model brief: the Catherine Wheel
+
+GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **The stand-in has exactly these bones, sizes and lengths** (`art/scripts/catherine_wheel.py`), so the model can take its place without a change in code. The script goes then.
+
+**Look.**
+- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round hub with the same face on both sides, because it never knows which side you are on. The face stays upright while the wheel turns.
+- *The renovation:* four gray rockets strapped to the rim that keep it going, and a gray clamp round the hub. What it needed was somebody to stop it.
+
+Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It rolls toward −Z: the top of the wheel moves forward.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `tilt` | `root` | 0,0,0 | leans the whole wheel to one side, about Z |
+| `wheel` | `tilt` | 0,24,0 | rim and spokes, turns about X |
+| `box_1a`, `box_1b` | `wheel` | 0,24,0 | two rockets, opposite each other. Gone after round 1 |
+| `box_2a`, `box_2b` | `wheel` | 0,24,0 | the other two. Gone after round 2 |
+| `hub` | `tilt` | 0,24,0 | the hub, does not turn |
+| `face`, `face_glad` | `hub` | 0,24,0 | the face on both sides, dizzy and glad. The animations scale one of them to nothing |
+| `box_3` | `hub` | 0,24,0 | the clamp round the hub. Gone at the end |
+
+Code hides the `box_*` bones and nothing else. The faces and the rockets' burning ends glow.
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 3.0 s | loop | Balances, rocking a little |
+| `move` | 1.2 s | loop | One full turn, leaning into the bend |
+| `spawn` | 2.0 s | once | Spins up from nothing |
+| `telegraph_sparks` | 0.6 s | hold | Rolls on, leans away |
+| `attack_sparks` | 0.5 s | once | Leans in, contact at 0.1 s |
+| `telegraph_turn` | 0.8 s | hold | Brakes, slides, rocks back |
+| `attack_turn` | 0.4 s | once | Off the other way |
+| `telegraph_dash` | 1.2 s | hold | Stands still and spins faster and faster |
+| `attack_dash` | 0.4 s | loop | One full turn, upright |
+| `stunned` | 2.0 s | loop | Leans over at about 28°, wobbling, barely turning |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, upright at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Stands up straight, one slow turn, looks round |
+| `happy` | 4.0 s | loop | Rocks from side to side |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 21. Model brief: The Tutorial's keys and marks
 
 Four small models and a few more animations for The Tutorial itself. Box UV, 16 px a block, front −Z, origin at the bottom middle, no logos. All of them are
 in. **Keep the sizes:** what is solid and what hits is set in code (`KeyCapEntity`, `MarkEntity`). `QuestionShape` draws the question marks standing still, because there can be forty of them.

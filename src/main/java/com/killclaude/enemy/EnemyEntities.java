@@ -2,6 +2,7 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
@@ -9,6 +10,7 @@ import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
+import com.killclaude.enemy.boss.PartyPopperEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
@@ -39,18 +41,33 @@ public final class EnemyEntities {
 
     public static final Enemy<TokenEntity> TOKEN = Enemy.of("token", TokenEntity::new)
             .size(0.6f, 0.6f, 0.4f).health(TokenEntity.MAX_HP).speed(TokenEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LAUNCHABLE).cost(1)
+            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LAUNCHABLE).cost(1).first()
             .says("Small and quick, comes in groups, hits up close.").add();
 
     public static final Enemy<CursorEntity> CURSOR = Enemy.of("cursor", CursorEntity::new)
             .size(0.6f, 1.6f, 0.8f).health(CursorEntity.MAX_HP)
-            .tags(Tag.FLYING, Tag.NORMAL, Tag.SHOOTER, Tag.TELEPORTS).cost(3).perWave(3)
+            .tags(Tag.FLYING, Tag.NORMAL, Tag.SHOOTER, Tag.TELEPORTS).cost(3).perWave(3).first()
             .says("Flies and shoots aimed shots from a distance.").add();
 
     public static final Enemy<SpinnerEntity> SPINNER = Enemy.of("spinner", SpinnerEntity::new)
             .size(1.0f, 1.4f, 1.0f).shadow(0.6f).health(SpinnerEntity.MAX_HP).immovable()
-            .tags(Tag.FIXED, Tag.NORMAL, Tag.BULLET_HELL).cost(5).perWave(1)
+            .tags(Tag.FIXED, Tag.NORMAL, Tag.BULLET_HELL).cost(5).perWave(1).first()
             .says("Big, fills the room with spirals of shots.").add();
+
+    public static final Enemy<PingEntity> PING = Enemy.of("ping", PingEntity::new)
+            .size(0.6f, 0.6f, 0.3f).shadow(0.25f).health(PingEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.FODDER, Tag.SHOOTER, Tag.LAUNCHABLE).cost(1).perWave(6)
+            .says("Hovers over your head in a flock. They take turns with single slow shots, and the one that fired sinks down.").add();
+
+    public static final Enemy<PopUpEntity> POP_UP = Enemy.of("pop_up", PopUpEntity::new)
+            .size(0.9f, 0.8f, 0.4f).health(PopUpEntity.MAX_HP)
+            .tags(Tag.FLYING, Tag.FODDER, Tag.BURSTER, Tag.LAUNCHABLE, Tag.NO_MODIFIER).cost(1).perWave(5)
+            .says("A window that drifts at you and bursts. Shot early, it takes its friends with it and one sets off the next.").add();
+
+    public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEntity::new)
+            .size(1.2f, 1.1f, 0.7f).shadow(0.7f).health(ScraperEntity.MAX_HP).speed(ScraperEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.CHARGER).cost(4).perWave(2)
+            .says("A plough that runs you down in a straight line. Throws its own friends aside and is dazed when it hits a wall.").add();
 
     // ---- Bosses (docs/BOSSES.md)
 
@@ -74,6 +91,13 @@ public final class EnemyEntities {
 
     public static final Enemy<TutorialEntity> TUTORIAL = Enemy.boss("tutorial", TutorialEntity::new, TutorialEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.6f).add();
+
+    /** On the Hall Monitor's model until it has its own. */
+    public static final Enemy<PartyPopperEntity> PARTY_POPPER = Enemy.boss("party_popper", PartyPopperEntity::new, PartyPopperEntity.HP_PER_ROUND)
+            .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();
+
+    public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
+            .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

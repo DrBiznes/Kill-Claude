@@ -84,6 +84,16 @@ inventory become a container.
 | Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
 | Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
+| Attention Head | Rare | An orb over your right shoulder shoots the enemy you look at, twice a second, within 24 blocks. 3 damage, rising to 8 over six shots at the same enemy. Looking away for up to a second keeps it |
+| Backprop | Rare | Stores ten times the damage you take, at most 60. Your next hit sets it off, 3.5 blocks round the enemy you hit |
+| Ensemble | Legendary | The other guns and wands on your hotbar float behind you. When you shoot, cast, swing or throw, each fires along at 25% damage, no faster than it could in your hand. No ammo |
+
+**For the director,** one line each:
+- *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
+- *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
+- *Ensemble:* the reason to carry four weapons. Nothing with only one, so it is not offered then.
+
+What a run remembers of them is the item in the inventory. Backprop's store and the orb's focus are lost on leaving, on purpose.
 
 **Accessories.** The same, with their own curves in TIERS §5.
 
@@ -101,9 +111,10 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 
 | Where | Item |
 |---|---|
-| Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye |
+| Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Ensemble: a golden ring behind it, and the weapons themselves in a fan over the shoulders |
+| Beside the head | Attention Head, floating on the right |
 | Shoulders | Air Gap right, Autocomplete left |
-| Right arm | Retry |
+| Arms | Retry right, Backprop left |
 | Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
 | Thighs | Stack Trace right, Lazy Loading left |
@@ -128,6 +139,8 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 ## Decisions (Claude's, veto at playtest)
 
 - **"Extra Tokens" is now Headroom.** Tokens are the currency, so the old name would read as money.
+- **Backprop goes off on any hit,** not on the next spell, so it suits every weapon.
+- **The Ensemble plays wands too,** and joins in with any attack. Melee, books and the Chakram don't float along. Its hits count as an item's, so nothing sets it off twice; burns from Hot Path stay at full strength.
 - **Coins pay the whole party in full**, rather than splitting or going to the first one there.
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for
   magazine size.
@@ -165,8 +178,9 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
   Hookshot wing, and its two small landings a second time letting go at full speed.
-- **Worn items:** `dev/WornGameTests` (2). In a real client: all 14 from six sides, wide and slim, over iron armour, and alone. With two clients
+- **Worn items:** `dev/WornGameTests` (2). In a real client: all 18 from six sides, wide and slim, over iron armour, and alone. With two clients
   connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes, elytra, and other armour than iron.
+- **Attention Head, Backprop, Ensemble:** `dev/FirstLotGameTests`, and in a real client with `KC_SELFTEST_ONLY=firstlot`. No person has played with them.
 - **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.
 

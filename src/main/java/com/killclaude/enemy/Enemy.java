@@ -2,6 +2,7 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.enemy.boss.BossEntity;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -23,7 +24,7 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
     private final Set<Tag> tags = EnumSet.noneOf(Tag.class);
     private float width = 0.6f, height = 0.6f, eye = 0.4f, shadow = 0.3f;
     private double health = 20, speed, knockbackResistance, sight = 48;
-    private boolean everyTick, boss;
+    private boolean everyTick, boss, first;
     private int cost, fromLayer = 1, perWave = Integer.MAX_VALUE;
     private String model, says;
     private @Nullable Supplier<EntityType<T>> type;
@@ -102,6 +103,12 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return this;
     }
 
+    /** One of the enemies every player meets at the start: no fight has to introduce it. */
+    Enemy<T> first() {
+        this.first = true;
+        return this;
+    }
+
     /** Shown with the model of another enemy until it has its own. */
     Enemy<T> standIn(String id) {
         this.model = id;
@@ -156,8 +163,16 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return boss;
     }
 
+    public boolean isFirst() {
+        return first;
+    }
+
     public boolean has(Tag tag) {
         return tags.contains(tag);
+    }
+
+    public boolean hasAll(Collection<Tag> all) {
+        return tags.containsAll(all);
     }
 
     public int cost() {
