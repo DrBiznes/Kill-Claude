@@ -40,7 +40,7 @@ public final class LobbySelfTest {
     private static final int TIMEOUT_TICKS = 20 * 180;
 
     private static List<LobbyPayload.Member> members = List.of();
-    private static boolean entered;
+    private static boolean entered, triedEarly;
     private static int menuTicks, ticks, step, stepTicks;
 
     public static void init() {
@@ -105,7 +105,11 @@ public final class LobbySelfTest {
             case 1 -> {
                 if (HOST) {
                     // A start while the guest is still choosing must be refused.
-                    if (members.size() == 2 && !guestReady()) send(new LobbyActionPayload(Action.START));
+                    if (members.size() == 2 && !guestReady() && !triedEarly) {
+                        // Once: on a slow machine the next one could arrive after the guest is ready, and would count.
+                        triedEarly = true;
+                        send(new LobbyActionPayload(Action.START));
+                    }
                     if (members.size() == 2 && guestReady() && stepTicks > 60) next(mc, "ready");
                 } else if (members.size() == 2 && stepTicks > 60) {
                     send(new LobbyActionPayload(Action.CHOOSE, "wand"));

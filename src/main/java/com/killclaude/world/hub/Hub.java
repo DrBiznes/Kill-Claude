@@ -548,6 +548,11 @@ public final class Hub {
         LandWalk.enter(player, after);
     }
 
+    /** For the robot: whether that version of the game's hub stands already. */
+    public static boolean ready(boolean after) {
+        return stands(HubLayout.GAME, after);
+    }
+
     /** The hub before, and six seconds later the swap, as if a run had just been won. */
     static void showWin(ServerPlayer player) {
         if (!visit(player, HubLayout.GAME, false)) return;

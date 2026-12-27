@@ -74,7 +74,13 @@ public final class HubSelfTest {
             check(mc.player.level().dimension() == HubLayout.GAME.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
         });
         HubLayout at = HubLayout.GAME;
+        overTheMiddle(at);
         people(at.dimension(false), 7);
+        server("back to the landing", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            check(Home.toHub(player), "could not go back to the arrival");
+        });
+        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 40, () -> {});
         StartingSet pick = StartingSet.values()[2];
         toClassHall(at);
         talk(pick.id());
@@ -129,12 +135,23 @@ public final class HubSelfTest {
         step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == HubLayout.GAME.dimension(false),
                 "leaving a run led to " + mc.player.level().dimension().location()));
         server("another run", player -> check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the second run did not start"));
+        // It is put down in the background, so that a win does not wait for it.
+        step("the second hub stands", () -> Hub.ready(true), 1, () -> {});
         step("win it", () -> inWorld() && RunManager.current() != null, 60,
                 () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
+        overTheMiddle(at);
         people(at.dimension(true), 10);
-        server("look around", player -> player.setGameMode(GameType.SPECTATOR));
         portraits(at);
+    }
+
+    /** From where everybody's ground is awake. People only turn up where a player is near. */
+    private static void overTheMiddle(HubLayout at) {
+        server("over the middle", player -> {
+            player.setGameMode(GameType.SPECTATOR);
+            Vec3 middle = at.world(new Vec3(0, 160, -10));
+            player.teleportTo(middle.x, middle.y, middle.z);
+        });
     }
 
     private static void toClassHall(HubLayout at) {
@@ -242,7 +259,11 @@ public final class HubSelfTest {
                 case "host", "gardener", "fisher" -> new Vec3(1, 1.8, 3.5);
                 default -> null;
             };
-            if (look != null) portrait("who_" + role, role, look);
+            if (look == null) return;
+            // They only turn up where somebody is near.
+            server("go near " + role, player -> aim(player, at.world(spot).add(look), at.world(spot)));
+            step("near", HubSelfTest::inWorld, 60, () -> {});
+            portrait("who_" + role, role, look);
         });
     }
 

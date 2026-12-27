@@ -53,6 +53,8 @@ final class LandWalk {
     private static final int LOST = Homestead.SEA - 24;
     private static final double GONE = Homestead.CURRENT + 10;
     private static final long SLICE = 40_000_000;
+    /** Shorter than any chunk takes, long enough to begin one. */
+    private static final long ONE_CHUNK = 1_000_000;
     /** Ticks between two chunks of the version nobody stands in yet: while somebody is in the hub, and during a run. */
     private static final int IDLE_PACE = 3, RUN_PACE = 10;
 
@@ -103,12 +105,14 @@ final class LandWalk {
             next = null;
             return;
         }
+        // A run that is being put down needs every tick for itself.
+        if (RunManager.busy() && RunManager.current() == null) return;
         if (server.getPlayerCount() == 0 || server.getTickCount() % (RunManager.busy() ? RUN_PACE : IDLE_PACE) != 0) return;
         ServerLevel level = server.getLevel(HubLayout.LAND.dimension(next));
-        if (level != null && Levels.get(id(next)).isDone()) work(level, next, 1);
+        if (level != null && Levels.get(id(next)).isDone()) work(level, next, ONE_CHUNK);
     }
 
-    /** @param nanos about how long; at least one chunk is done. @return true when that version stands */
+    /** @param nanos about how long. @return true when that version stands */
     private static boolean work(ServerLevel level, boolean after, long nanos) {
         if (stands(after)) return true;
         if (!WORK.computeIfAbsent(after, k -> new SiteStamper(level, Levels.get(id(after)).join())).work(nanos)) return false;
