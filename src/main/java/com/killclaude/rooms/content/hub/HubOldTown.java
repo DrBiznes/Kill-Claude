@@ -45,10 +45,10 @@ public final class HubOldTown {
         lane(site, s, land);
     }
 
-    /** A sign where the lane begins, with whoever shows people round, and one where it ends. */
+    /** A few words where the lane begins, with whoever shows people round, and his latest sign where it ends. */
     private static void lane(Site site, Sculpt s, Land land) {
         int[] in = Homestead.beside(s, land, -50, 70);
-        s.sign(in[0], in[1] + 1, in[2], Direction.EAST, SIGN + "lane", 4);
+        s.note(in[0], in[1] + 1, in[2], SIGN + "lane", 2);
         int[] guide = Homestead.beside(s, land, in[0] - 2, in[2]);
         site.labels.put("archivist", Site.mid(guide[0], guide[1] + 1, guide[2]));
         site.arrival("old_town", -46.5, land.top(-47, 74) + 1, 74.5, 90);
@@ -189,7 +189,6 @@ public final class HubOldTown {
         s.clear(x + 1, f, z + 1, x + 1, f, z + 3);
         s.set(x + 1, f, z + 2, Blocks.TORCH);
         s.sign(x - 1, f, z + 5, Direction.SOUTH, SIGN + "opus_35", 4);
-        s.sign(x + 2, f, z + 5, Direction.SOUTH, SIGN + "opus_35.queue", 4);
         site.labels.put("opus_35", Site.mid(x, f, z));
         site.labels.put("opus_35_voice", Site.mid(x, f, z + 5));
         Lodge.lawn(s, p, (px, pz) -> Math.hypot(px - x, pz - z) < 4);
