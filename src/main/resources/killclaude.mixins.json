@@ -7,6 +7,7 @@
     "OpenModifierMenuMixin"
   ],
   "client": [
+    "client.KeepMenuMusicMixin",
     "client.WindowTitleMixin"
   ],
   "injectors": {
