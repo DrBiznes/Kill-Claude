@@ -106,6 +106,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.set', (project.findProperty('set') ?: 'blade').toString()
             systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
             // -Psave: leaves a run at every stage, comes back and compares everything (docs/dev/SAVING.md).
             systemProperty 'killclaude.dev.runSelfTest.save', project.hasProperty('save').toString()
@@ -147,6 +148,20 @@ neoForge {
             systemProperty 'killclaude.dev.lobbySelfTest', 'guest'
             // -Paddress=<what the host's lobby shows> goes through e4mc instead of straight to the host.
             systemProperty 'killclaude.dev.lobbyAddress', (project.findProperty('address') ?: 'localhost:25590').toString()
+            programArguments.addAll '--username', 'Guest'
+        }
+
+        // What a guest earns at a friend's is theirs at home (docs/dev/PROFILE.md): start both, in any order.
+        profileHost {
+            client()
+            gameDirectory = project.file('build/selftest/profile-host')
+            systemProperty 'killclaude.dev.profileSelfTest', 'host'
+            programArguments.addAll '--username', 'Host'
+        }
+        profileGuest {
+            client()
+            gameDirectory = project.file('build/selftest/profile-guest')
+            systemProperty 'killclaude.dev.profileSelfTest', 'guest'
             programArguments.addAll '--username', 'Guest'
         }
 

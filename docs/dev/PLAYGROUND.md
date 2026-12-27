@@ -70,12 +70,14 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | Board | Buttons |
 |---|---|
 | **SHOPKEEPERS** | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
+| **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
 | **PLAY A RUN** | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
 | **ITEMS** | Passives (one of each), Accessories (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. Healing, Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
 | **ONE ITEM** | Every passive and accessory on a button of its own. Fills itself |
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
 | **MOVES** | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
@@ -295,6 +297,8 @@ each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
+
+**Building blocks only.** `KC_SELFTEST_ONLY='blocks'` takes pictures of the BLOCKS plot from near and far. About a minute.
 
 **Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
 the button that leads to The Terraces.

@@ -42,6 +42,8 @@ public final class HudTuning {
     public static final double LOCATOR_VERTICAL_MIN_BLOCKS = 3;
     /** A marker within this many px of the centre shows its distance in the XP level number's place. */
     public static final int LOCATOR_FOCUS_PX = 6;
+    /** How many of the level's places are on the bar at once. */
+    public static final int LOCATOR_PLACES = 8;
     public static final double LOCATOR_FAR_BLOCKS = 48;
     public static final float LOCATOR_FAR_SHADE = 0.6f;
     public static final long LOCATOR_DOWNED_BLINK_MS = 250;

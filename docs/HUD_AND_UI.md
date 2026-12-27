@@ -76,10 +76,13 @@ locator answers "which way do I turn".
   | In the main area otherwise | The bell once two wools are placed, the big chest while it can be opened, and every branch **not done yet** in its wool's colour |
   | In the last fight | Nothing |
 - **Teammates** in the same part of the layer, as their face. A downed one's border blinks red and draws on top.
+- **In the hub, its places** (user, 2026-12-27: "no big waypoints in the hub only in the locator bar since there will be too many waypoints to mark"). Each is an item in
+  a small box, and looking at one shows its **name** above the distance. The gate is always there; of the others the nearest seven that are ahead of you. A level names its
+  places with `site.place(id, x, y, z, item)`, the most important first, and the name is `killclaude.hub.place.<id>` ([ROOM_KIT.md](ROOM_KIT.md) §7).
 - Nothing to show → the bar is hidden.
 
 **From far away.** A goal more than 14 blocks off also has a **sign over the place itself**, seen through hills: its icon, and
-for the one nearest the crosshair its name and distance. With a single goal the distance number shows whichever way you look.
+for the one nearest the crosshair its name and distance. The hub's places have none. With a single goal the distance number shows whichever way you look.
 
 **How to read it.**
 - The bar spans **90° either side** of where you look; the centre notch is straight ahead.
@@ -91,6 +94,9 @@ for the one nearest the crosshair its name and distance. With a single goal the 
   its distance in blocks shows where the XP level number goes, in the vanilla outlined number style:
   teal for a teammate, red for a downed one or the Guardian, white otherwise. It's only a number,
   because that slot is narrow between the hearts and the food.
+
+**Nothing hops.** A mark that follows something is drawn at whole pixels of the *screen* (`Ui.snap`), never rounded to gui pixels, which are two to four of those: that was
+the jitter in playtest three. The signs and marks are ours; Diorama's own waypoints are off, because they can't follow a goal the server decides.
 
 **Data.** The server sends the list every 4 ticks while it isn't empty (`LocatorPayload`), then
 one empty update. Teammates the client has loaded are drawn at their smooth client position.
@@ -166,14 +172,13 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 ## 3. Minimap (2026-12-27)
 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
-marks over it (`client/map/Minimap`). **Minimap only** (user): no world map, waypoints, mob radar, text, compass letters or keys, and no map
-outside combat zones.
+marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text or compass letters, and no map outside combat zones, which the hub is one of.
 
 - **Where:** top right, 72 pixels plus a dark and a clay line, so 76 like the difficulty box, which stands right under it. The effect icons go under both.
   When a boss bar needs the room, the map moves down and the rest follows.
 - **North is up.** You are the arrow in the middle.
 - **Marks** are what the locator bar has (§2a): your goals with their icons, teammates as teal dots, a downed one blinks red. What is off the map is held at
-  its edge, in its direction. A goal you stand on is left out.
+  its edge, in its direction. A goal you stand on is left out. The hub's places are not on it: too many for 72 pixels.
 - **Two views, and the level says which** (`Site.mapInside`):
   | View | For | Shows |
   |---|---|---|
@@ -186,7 +191,19 @@ outside combat zones.
 - **Yours alone:** what a teammate has seen inside a branch does not show on your map.
 - **Cost:** pictures and times from `scripts/cloud-client.sh roomShots -Proom=map:<level>[/<spot>+<spot>]` (`client/dev/MapProbe`).
 
-Not built: the whole layer while you hold a Layer Map item; a map that lies on the hijacked layer.
+### The big map (user, 2026-12-27)
+
+**M** opens it, in the hub and in a run, and closes it again (`client/map/LevelMapScreen`). In the hub the key stands in the minimap's corner, so you learn it there.
+
+- **Only the level you are in** (user: "just make sure they can only see the zone they are in"). The map ends at the level's edge and can't be dragged past it. In a branch
+  you see the branch, in the main area the main area.
+- **Blank with every run,** as the minimap is: it is the same memory. Only what has been loaded shows, and inside only what you have seen.
+- **Marks:** your goals and the hub's places, with their names, and teammates as their faces. When two names collide the more important one stays; point at the other to read it.
+- Drag to move, scroll to zoom. It opens on you and everything that is marked. The game goes on behind it.
+- **Ours, not Diorama's own full map:** that one has buttons for waypoints, dimensions, drawing, saving a picture and teleporting, and no way to keep it inside a level.
+- **The key is Diorama's** "open map", so we still add none of our own (COMBAT_AND_ITEMS §2). It can be changed in Controls.
+
+Not built: something a Layer Map item would add to it; a map that lies on the hijacked layer.
 
 ## 4. Iron's Arms HUD
 
@@ -235,6 +252,7 @@ does is in GAME_DESIGN §2.1.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
+- **Continue** stands beside Play when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
   statistics or Open to LAN.
 - Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from
