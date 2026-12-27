@@ -145,6 +145,8 @@ public final class PlaygroundSelfTest {
             Map.entry("sets", SetScripts::sets),
             // The physics toys: pushes barrels, tips the stone, crosses it, rides the swing and lets go.
             Map.entry("toys", ToyScript::toys),
+            // Weapons used on the crates of the physics toys.
+            Map.entry("pushes", PushScript::pushes),
             // The Play a run console, a starting pedestal and the way out.
             Map.entry("run", RunScripts::runs)));
 

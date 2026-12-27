@@ -1,0 +1,128 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.combat.arsenal.ActionItem;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.shove.ShoveModule;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.dev.ItemGameTests.Stage;
+import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.SableBridge;
+import com.killclaude.physics.toys.Toys;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Every kind of weapon and spell moves a crate that stands in front of the player ({@code combat/LooseHits}). */
+@GameTestHolder(KillClaude.MODID)
+public final class LooseHitGameTests {
+    private LooseHitGameTests() {}
+
+    private static final BlockPos AT = new BlockPos(16, 102, -10);
+    private static final String OWNER = "test/loose";
+
+    private record Use(String name, int ticks, Runnable start) {}
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 1200)
+    public static void everythingPushesACrate(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
+        List<Use> uses = new ArrayList<>();
+        uses.add(action(s, "force push", ShoveModule.FORCE_PUSH.get(), false, 1, 30));
+        uses.add(action(s, "chakram", ThrownModule.CHAKRAM.get(), false, 1, 60));
+        // At the floor in front of the crate: thrown at the crate itself it bounces back to the thrower.
+        Use grenade = action(s, "grenade", ThrownModule.HARD_RESET.get(), false, 1, 60);
+        uses.add(new Use("grenade", 60, () -> {
+            s.player.setXRot(60);
+            grenade.start.run();
+        }));
+        uses.add(again(s, action(s, "spark", SpellModule.SPARK_WAND.get(), false, 4, 40)));
+        uses.add(action(s, "thunderstrike", SpellModule.SPARK_WAND.get(), true, 40, 50));
+        uses.add(action(s, "ember", SpellModule.EMBER_WAND.get(), false, 4, 30));
+        uses.add(action(s, "meteor", SpellModule.EMBER_WAND.get(), true, 40, 60));
+        uses.add(action(s, "frost", SpellModule.FROST_WAND.get(), false, 4, 30));
+        uses.add(action(s, "ice wave", SpellModule.FROST_WAND.get(), true, 40, 60));
+        uses.add(action(s, "black hole", SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 90));
+        uses.add(action(s, "beam", SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 60));
+        uses.add(action(s, "pulse", SpellModule.SCROLL_OF_PULSE.get(), false, 1, 30));
+        for (String gun : new String[] {"token_stream", "full_stop"}) {
+            uses.add(again(s, new Use(gun, 40, () -> {
+                s.player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(gun));
+                ArtificeBridge.fireForTest(s.player, s.player.getLookAngle());
+            })));
+        }
+        helper.onEachTick(s::tick);
+        int t = 5;
+        List<String> still = new ArrayList<>();
+        for (Use use : uses) {
+            UUID[] crate = {null};
+            Vec3[] home = {null};
+            helper.runAtTickTime(t, () -> {
+                crate[0] = Toys.crate(s.level, AT.offset(0, 1, 3), OWNER);
+                s.player.teleportTo(AT.getX() + 0.5, AT.getY() + 1, AT.getZ() + 0.5);
+                s.player.getCooldowns().removeCooldown(s.player.getMainHandItem().getItem());
+            });
+            helper.runAtTickTime(t + 8, () -> {
+                home[0] = SableBridge.position(s.level, crate[0]);
+                s.player.lookAt(EntityAnchorArgument.Anchor.EYES, home[0]);
+                use.start.run();
+            });
+            double[] far = {0};
+            for (int i = 1; i < use.ticks; i++) {
+                helper.runAtTickTime(t + 8 + i, () -> {
+                    Vec3 now = crate[0] == null ? null : SableBridge.position(s.level, crate[0]);
+                    if (now != null) far[0] = Math.max(far[0], now.distanceTo(home[0]));
+                });
+            }
+            helper.runAtTickTime(t + 8 + use.ticks, () -> {
+                KillClaude.LOGGER.info("[loose] {} moves a crate {} blocks", use.name, String.format("%.2f", far[0]));
+                if (far[0] < 0.25) still.add(use.name);
+                PhysicsRegistry.remove(s.level, OWNER);
+                SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
+                s.player.getInventory().clearContent();
+            });
+            t += use.ticks + 12;
+        }
+        helper.runAtTickTime(t, () -> {
+            s.check(still.isEmpty(), "a crate stands still for " + still);
+            s.done();
+        });
+    }
+
+    private static Use action(Stage s, String name, Item item, boolean secondary, int hold, int ticks) {
+        return new Use(name, ticks, () -> {
+            ItemStack stack = new ItemStack(item);
+            s.player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            ActionItem action = (ActionItem) item;
+            action.press(s.player, stack, secondary);
+            for (int i = 1; i <= hold; i++) action.heldTick(s.player, stack, secondary ? 0 : i, secondary ? i : 0);
+            action.release(s.player, stack, secondary, hold);
+        });
+    }
+
+    /** Four shots, a quarter of a second apart: one light shot only nudges a crate. */
+    private static Use again(Stage s, Use use) {
+        return new Use(use.name, use.ticks, () -> {
+            for (int i = 0; i < 4; i++) {
+                s.helper.runAfterDelay(1 + i * 5, () -> {
+                    s.player.getCooldowns().removeCooldown(s.player.getMainHandItem().getItem());
+                    use.start.run();
+                });
+            }
+        });
+    }
+}
