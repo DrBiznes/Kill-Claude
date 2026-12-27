@@ -872,7 +872,7 @@ public final class RunSelfTest {
                 if (lunch) check(on(() -> me().getHealth() >= me().getMaxHealth() - 3), "lunch did not heal");
                 else waitTicks(45);
             }
-            if (!lunch) check(on(() -> com.killclaude.items.Tokens.balance(me())) == coins + 5, "seven catches paid the wrong sum");
+            if (!lunch) check(on(() -> com.killclaude.items.Tokens.balance(me())) == coins + com.killclaude.rooms.content.onboarding.Traces.CATCH_PAY, "seven catches paid the wrong sum");
         }
         for (Site.Zip zip : hub.site.zips) {
             act(() -> {
