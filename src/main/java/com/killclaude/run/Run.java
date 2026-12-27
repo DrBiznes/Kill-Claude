@@ -53,6 +53,8 @@ public final class Run {
     /** Not "exam": wings call their own last fight that. */
     public static final String EXAM = "final_exam";
     public static final int WOOLS_NEEDED = 2;
+    /** Ticks between two calls of a bell that waits to be rung. */
+    private static final int BELL_CALL = 60;
     /** Before the branches to practise the finale with, separated by slashes. */
     static final String FINALE = "finale/";
 
@@ -421,7 +423,8 @@ public final class Run {
         for (ServerPlayer p : party()) removeWool(p.getInventory(), wing);
         int count = placed.size();
         site.play(new PlaceShow(site, wing, site.site.dial, slot, count, player));
-        say(Component.translatable("killclaude.run.wool" + Math.min(3, count)));
+        // Where a bell starts the last fight, Claude has to say so: nothing opens by itself there.
+        say(Component.translatable("killclaude.run.wool" + Math.min(3, count) + (site.site.examBell == null ? "" : ".bell")));
         if (site.site.onWool != null) site.site.onWool.accept(site, count);
         return true;
     }
@@ -535,7 +538,10 @@ public final class Run {
         var box = hub.site.world(hub.site.examTrigger);
         List<ServerPlayer> living = party().stream().filter(p -> !p.isSpectator()).toList();
         List<ServerPlayer> in = living.stream().filter(p -> box.contains(p.position().add(0, 0.1, 0))).toList();
-        if (in.isEmpty()) return;
+        if (in.isEmpty()) {
+            if (hub.site.examBell != null) living.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.come"), true));
+            return;
+        }
         if (in.size() < living.size()) {
             in.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", in.size(), living.size()), true));
             return;
@@ -616,6 +622,7 @@ public final class Run {
         if (outcome != null) return ticks >= endAt;
         if (ticks % 5 == 0) tryExam();
         if (ticks % 20 == 0) marks();
+        if (ticks % BELL_CALL == 0) callToBell();
         for (ServerPlayer player : party) {
             // Ghosts fly near the living, not off through the rock.
             if (!player.isSpectator()) continue;
@@ -623,6 +630,24 @@ public final class Run {
                     .ifPresent(p -> teleport(player, p.position(), p.getYRot()));
         }
         return false;
+    }
+
+    /** The bell swings by itself once it can be rung, under a column of light, and tells whoever comes near what to do. */
+    private void callToBell() {
+        BlockPos bell = hub.site.examBell;
+        if (bell == null || examStarted || placed.size() < WOOLS_NEEDED || !held.isEmpty()) return;
+        BlockPos at = hub.site.world(bell);
+        level.blockEvent(at, Blocks.BELL, 1, net.minecraft.core.Direction.NORTH.get3DDataValue());
+        hub.sound(bell, SoundEvents.BELL_BLOCK, 2f, 1f);
+        Vec3 top = Vec3.atBottomCenterOf(at).add(-0.5, 3, 0);
+        for (ServerPlayer p : party()) {
+            if (where.get(p.getUUID()) != hub) continue;
+            for (int i = 0; i < 24; i++) level.sendParticles(p, ParticleTypes.END_ROD, true, top.x, top.y + i, top.z, 2, 0.15, 0.4, 0.15, 0.005);
+            // Not over the question the first ring asks.
+            if (p.position().distanceToSqr(Vec3.atCenterOf(at)) < 14 * 14 && (rungAt == 0 || ticks - rungAt > 100)) {
+                p.displayClientMessage(Component.translatable("killclaude.finale.ready"), true);
+            }
+        }
     }
 
     /** What the locator bar points at: open gates, then the big chest, then the exam. */
