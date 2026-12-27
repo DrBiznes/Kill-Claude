@@ -5,6 +5,8 @@ import com.killclaude.director.LootRolls.Source;
 import com.killclaude.director.Meal;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.lift.Lift;
+import com.killclaude.rooms.lift.LiftPath;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
 import java.util.ArrayList;
@@ -224,6 +226,7 @@ public final class Site {
     public it.unimi.dsi.fastutil.longs.LongSet traps = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;
     public final List<Launch> launches = new ArrayList<>();
     public final List<Zip> zips = new ArrayList<>();
+    public final List<Lift> lifts = new ArrayList<>();
     public final List<Camera> cameras = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
@@ -353,6 +356,16 @@ public final class Site {
 
     public Site body(Body body) {
         bodies.put(body.id(), body);
+        return this;
+    }
+
+    /** A chairlift, ridden both ways. The level builds the stations and towers round it; rope, wheels and chairs come by themselves. */
+    public Site lift(Lift lift) {
+        lifts.add(lift);
+        LiftPath path = new LiftPath(lift);
+        for (boolean high : new boolean[] {false, true}) {
+            routes.add(new Route(BlockPos.containing(path.boarding(high).add(0, 0.1, 0)), BlockPos.containing(path.landing(!high).add(0, 0.1, 0))));
+        }
         return this;
     }
 
