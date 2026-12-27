@@ -1,21 +1,22 @@
 # Roadmap
 
-The one place that says what is happening. Last rewritten 2026-12-27, after playtest two. The coordinator, or the thread that lands
+The one place that says what is happening. Last rewritten 2026-12-27, after playtest three. The coordinator, or the thread that lands
 something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**Playtest three is going on** (2026-12-27, builds 3c4267a and 8724249): both hubs, our own UI, the minimap, the chairlift, stacking items, playground v2. The order after it is james's (**Decided**, 2026-12-27):
+**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan ([PLAYTESTS.md](PLAYTESTS.md)). The clean-up and run saving are still running, so the round starts in waves:
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Playtest three** | The build on their PC |
-| 2 | **What still runs** (§2) | |
-| 3 | **The clean-up, with saving a run** (§3, step 1) | |
-| 4 | **The big round** (§3). **Waits until james says their playtest three feedback is in,** and it is logged and in the briefs (**Decided**, 2026-12-27; dev/BIG_ROUND). New weapons, items and enemies come first, in small lots | Each lot in the playground, while the layers get built |
-| 5 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
+| 1 | **Now:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 2 | **When the clean-up's lists are in:** weapons and items, enemies, building blocks | Small lots in the playground, to balance |
+| 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
+| 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
-**First feedback on playtest three is in, more is coming** ([PLAYTESTS.md](PLAYTESTS.md)). The biggest: **the hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §2a). Its land and plan are built, bare, and can be walked from the playground once PR 47 is in; no person has yet. The game still uses the old hub.
+Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
+
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). Its land and plan are built, bare, and can be walked from the playground once PR 47 is in; no person has yet. The game still uses the old hub.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
@@ -40,13 +41,17 @@ that the ai director actually does some cool stuff so consider that in the branc
 | Getting about | A chairlift of our own on both cliffs |
 | Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
-**No person has played** what came in after playtest two: The Tutorial, the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI, the hub, the minimap, playground v2.
+**In playtest three** james played the hub, the minimap, Moving Parts with its boss, and The Tutorial. **No word yet on** the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI and playground v2.
 
-**What runs now.** The big round waits for all of it (**Decided**, james, 2026-12-27: "when thats stuff all finished we can start a new round of orchestration"). It ends in PR 16.
+**What still runs** and ends in PR 16. The round's first wave starts beside it, because it touches none of these files.
 
 | Work | Thread |
 |---|---|
 | **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
+| **The clean-up** (§3, step 1) | Review the mod's code structure |
+| **The Tutorial can't be hurt,** then new attacks for him. The train boss's room is fixed and handed over | Build custom bosses for layer 1 |
+| **Waypoints, the map in the hub and a world map** | Add the Diorama minimap |
+| **Water left behind in the arena** | Build the layer 1 finale arena |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are in the game, played by robots only. The save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is in playtest three: what he sees, what he may do, the check on his answers, a stand-in, a playground board. Job D2 is built, not merged yet: the real Claude and other companies' models, on the host's own key, with caps and a page in the options. **No real model has been asked yet: that takes james's key.** Playing a card only shows a preview so far. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |
@@ -73,7 +78,7 @@ Nothing has touched `main` so far, so the parts can still be merged one at a tim
 james's order (**Decided**, 2026-12-27): new weapons and items first, which they balance in the playground, while new layers, branches and layer 1 revisions are built the whole time. New enemies get a
 thread, and Blockbench one on their PC. **Who builds what, what it waits for and who merges: [dev/BIG_ROUND.md](dev/BIG_ROUND.md). A brief for each thread, ready to send: [dev/BRIEFS.md](dev/BRIEFS.md).**
 
-1. **The clean-up,** between now and the round (**Claude's call**, from the code review; james has been told). One thread, and nobody else changes code meanwhile, so it is kept short.
+1. **The clean-up,** running beside the round's first wave (**Claude's call**, from the code review; james has been told). One thread. Until it is done, others only add new files, so it is kept short.
 
    | # | What | Then can start |
    |---|---|---|
@@ -83,7 +88,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 
-2. **Playtest stats,** as soon as the clean-up is done and run saving is connected to the run. It doesn't wait for the round (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
+2. **Playtest stats,** as soon as the clean-up is done and run saving is connected to the run. It comes before anything else that waits for those two (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
 
 3. **The round itself,** side by side.
 
@@ -92,6 +97,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
    | **The live AI director on layer 1:** jobs D2 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
+   | **A generator for combat branches,** from themed sets of handmade rooms. One set first, more once james finds it fun (**Decided**) | ROOMS §3c |
    | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, a normal Minecraft biome. No more decoration in the hidden branches (**Decided**, ROOM_KIT §3c). | COMBAT §2.7, ROOMS §2d, ROOM_KIT §2f and §3c |
    | **Two more buildings on The Terraces,** one for each landmark spot, each a branch with a boss (**Decided**) | ROOMS §3b |
    | **Final bosses:** The Tutorial made worthy of ending a layer, a second one for The Terraces, the first for The Sandbox (**Decided**) | BOSSES §1a |

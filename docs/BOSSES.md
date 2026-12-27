@@ -36,11 +36,13 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 - **A lesson is a part of its branch, not of the boss.** The branch says what appears on the floor and when it has worked; the boss says what it does then: it falls over, it stops, it opens. Otherwise eight branches and three bosses are 24 pieces
   of work instead of eleven.
 - **They must differ in how you fight them,** not only in looks: one big thing, several small ones, one that moves the floor.
+- **Its attacks are its own.** james, on The Tutorial sharing one with a branch boss: "a nice homage", but "it should at least get its own texture and look". So most of a final boss's attacks appear nowhere else, and one that is borrowed looks and sounds like this boss.
+- **Each has one thing that is unique to it,** "a cool element" (james).
 - **You know which one it is** before you ring: a poster at the bell and one line from Claude.
 
 | Layer | First | Second | Later |
 |---|---|---|---|
-| **The Terraces** | **The Tutorial** (§15). Built. james hasn't fought it yet. It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
+| **The Terraces** | **The Tutorial** (§15). Built. **james fought it in playtest three and couldn't hurt it,** and wants more attacks of its own (PLAYTESTS). It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
