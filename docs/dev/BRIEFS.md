@@ -4,7 +4,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **To start a thread,** send it this, with the number and the name filled in:
 
-> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
+> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/GAME_DESIGN.md` §1 and §1a (the direction, which stays as it is), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
 
 **The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
 
@@ -28,6 +28,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **The goal of the round** (james): two whole layers, The Terraces and The Sandbox, with branches, two buildings for each landmark spot, enemies, bosses and final bosses, played together in multiplayer.
 
+0. **Keep the direction we have** (james: "what we have now is good"). [GAME_DESIGN.md](../GAME_DESIGN.md) §1 and §1a say what it is, what we take from Zelda, Risk of Rain 2, Gungeon, Mario and the others, and which finished parts to match. Read them first, whatever your job is.
 1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
 2. **Before you build,** send your numbers to the threads your section names (ORCHESTRATION §2). Then go on without waiting for a yes.
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.

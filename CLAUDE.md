@@ -11,6 +11,7 @@ base package `com.killclaude`.
 
 | Task | Read |
 |---|---|
+| **Designing anything**: our direction, what we take from Zelda, Risk of Rain 2 and the others | `docs/GAME_DESIGN.md` §1 and §1a |
 | Any part of a level | `docs/STORY.md` (the look), `docs/layers/<layer>/README.md` (the brief), `docs/ROOM_KIT.md` (how) |
 | **Changing anything james has played** | `docs/PLAYTESTS.md` |
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
