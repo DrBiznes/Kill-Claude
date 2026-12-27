@@ -139,6 +139,11 @@ public final class PlaygroundSelfTest {
             hookshot(buttons);
             return;
         }
+        // KC_SELFTEST_ONLY=enemies: the Token, Cursor and Spinner posed side by side, then each one attacking and dying, close-up shots.
+        if ("enemies".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            enemies(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=spells: every spell in the pool, cast at living targets, close-up shots.
         if ("spells".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             spells(buttons);
@@ -390,6 +395,54 @@ public final class PlaygroundSelfTest {
         press(buttons, "fight/safe", 5);
         press(buttons, "fight/elite", 5);
         press(buttons, "fight/group", 5);
+    }
+
+    /** The small enemies as a player sees them: standing still from the front, the back and 20 blocks away, then in a fight. */
+    private static void enemies(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "fight/safe", 5);
+        double floor = Playground.STAND_Y;
+        then(20, player -> {
+            for (int i = 0; i < 5; i++) pose(player, com.killclaude.enemy.EnemyEntities.TOKEN.get(), -1.9 + i * 1.2, 0, -17.2);
+            pose(player, com.killclaude.enemy.EnemyEntities.CURSOR.get(), 2.0, 0.5, -15.8);
+            pose(player, com.killclaude.enemy.EnemyEntities.SPINNER.get(), -1.0, 0, -15.8);
+        });
+        view(50, 0.5, floor, -20.5, 0, 16, false);
+        view(45, 0.5, floor, -12.5, 180, 22, false);
+        view(45, 0.5, floor, -36.5, 0, 3, false);
+        press(buttons, "fight/clear", 5);
+        for (String kind : new String[] {"token", "cursor", "spinner"}) {
+            KcEnemy[] one = {null};
+            then(5, player -> {
+                player.setGameMode(GameType.ADVENTURE);
+                player.teleportTo(player.serverLevel(), 0.5, floor, -20.5, 0f, 0f);
+                var e = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(KcIds.id(kind)).create(player.serverLevel());
+                e.moveTo(0.5, floor, kind.equals("token") ? -14.5 : -16.0, 180, 0);
+                player.serverLevel().addFreshEntity(e);
+                one[0] = (KcEnemy) e;
+                closeUp = true;
+            });
+            for (int i = 0; i < 50; i++) {
+                then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
+            }
+            then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
+                    KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 5000)));
+            then(20, player -> {
+                closeUp = false;
+                check("enemies: " + kind + " dies", !((Entity) one[0]).isAlive(), "");
+            });
+            press(buttons, "fight/clear", 5);
+        }
+        press(buttons, "fight/safe", 5);
+    }
+
+    private static void pose(ServerPlayer player, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, double x, double up, double z) {
+        var e = type.create(player.serverLevel());
+        e.moveTo(x, Playground.STAND_Y + up, z, 180, 0);
+        e.yHeadRot = e.yBodyRot = 180;
+        e.setNoAi(true);
+        player.serverLevel().addFreshEntity(e);
     }
 
     /** Casts the whole pool (docs/MAGIC.md) at a crowd, through the same input path a player uses, and checks that each one hurt it. */
