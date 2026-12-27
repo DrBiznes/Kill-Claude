@@ -81,7 +81,7 @@ neoForge {
             if (providers.environmentVariable('KC_WORN_SHOTS').isPresent()) {
                 systemProperty 'killclaude.dev.wornShots', 'true'
             }
-            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =enemies: only the Token, Cursor and Spinner. =weapons: only weapon loot and Token Stream. =items: only the items console. =boards: a look at every board, the weapon range and the enemy lab. =jumps: only the double jump and the jump course.
+            // KC_SELFTEST_ONLY=<part>: only that part of it. The parts are listed in dev/PlaygroundSelfTest.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
             }
@@ -107,6 +107,8 @@ neoForge {
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
+            // -Psave: leaves a run at every stage, comes back and compares everything (docs/dev/SAVING.md).
+            systemProperty 'killclaude.dev.runSelfTest.save', project.hasProperty('save').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             // -Pdirector=stand_in, chaos or pretend: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
             systemProperty 'killclaude.dev.director', (project.findProperty('director') ?: 'off').toString()
@@ -268,6 +270,33 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// The game's text: every file under src/main/lang/en_us, one per feature, becomes the one en_us.json that Minecraft reads.
+var gameText = tasks.register('gameText') {
+    var parts = fileTree('src/main/lang/en_us') { include '**/*.json' }
+    var old = file('src/main/resources/assets/killclaude/lang/en_us.json')
+    var out = layout.buildDirectory.dir('generated/sources/gameText')
+    inputs.files(parts).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(old)
+    outputs.dir(out)
+    doLast {
+        if (old.exists()) throw new GradleException("${old} is not read any more: move its lines to the feature's own file in src/main/lang/en_us")
+        var text = new TreeMap<String, String>()
+        var from = [:]
+        parts.files.sort().each { part ->
+            new groovy.json.JsonSlurper().parse(part, 'UTF-8').each { key, line ->
+                if (from.containsKey(key)) throw new GradleException("${key} is in ${from[key]} and in ${part}")
+                from[key] = part
+                text[key] = line
+            }
+        }
+        var file = out.get().file('assets/killclaude/lang/en_us.json').asFile
+        file.parentFile.mkdirs()
+        file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(text)), 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir gameText
+neoForge.ideSyncTask gameText
 
 // The room kit's harness (docs/ROOM_KIT.md §11). Bakes every room, or one with -Proom=<id>, or one skin with -Player=<layer>; fails if a check fails.
 tasks.register('roomBake') {

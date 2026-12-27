@@ -139,6 +139,7 @@ public final class Hub {
         Home.onArrive(Home.Door.HUB, Hub::enter);
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
+        LandWalk.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
         // The hubs have real biomes, and real biomes come with sheep.
@@ -372,12 +373,17 @@ public final class Hub {
             speak(player, claude, Component.translatable("killclaude.hub.busy"));
             return;
         }
+        Asked last = ASKED.get(player.getUUID());
+        int step = last == null || now - last.at() > PATIENCE ? 0 : last.step() + 1;
+        RunManager.Left left = RunManager.left(player.server);
+        if (left != null) {
+            if (goOnOrThrowAway(player, claude, left, step, now)) return;
+            step = 0;
+        }
         if (gateOpen(player.server)) {
             speak(player, claude, Component.translatable("killclaude.hub.gate.open"));
             return;
         }
-        Asked last = ASKED.get(player.getUUID());
-        int step = last == null || now - last.at() > PATIENCE ? 0 : last.step() + 1;
         if (step < 2) {
             ASKED.put(player.getUUID(), new Asked(step, now));
             speak(player, claude, Component.translatable(base + (step + 1)));
@@ -392,6 +398,41 @@ public final class Hub {
             speak(p, claude, Component.translatable(base + "3"));
             p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1);
         }
+    }
+
+    /**
+     * A run was left: the gate opens onto it at once, and asking on throws it away.
+     *
+     * @return false when it is gone and a new one can be talked about
+     */
+    private static boolean goOnOrThrowAway(ServerPlayer player, ClaudeEntity claude, RunManager.Left left, int step, int now) {
+        MinecraftServer server = player.server;
+        if (step == 0) {
+            ASKED.put(player.getUUID(), new Asked(step, now));
+            Component what = Component.translatable("killclaude.hub.left", Component.translatable("killclaude.map." + left.map()),
+                    Component.translatable("killclaude.hub.left.wools." + Math.min(left.wools(), 3)), left.minutes());
+            boolean open = gateOpen(server);
+            gateUntil = now + GATE_OPEN;
+            claude.swing(InteractionHand.MAIN_HAND, true);
+            for (ServerPlayer p : open ? List.of(player) : guests(server)) {
+                speak(p, claude, what);
+                if (!open) p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1);
+            }
+            return true;
+        }
+        if (!server.isDedicatedServer() && !server.isSingleplayerOwner(player.getGameProfile())) {
+            speak(player, claude, Component.translatable("killclaude.hub.left.host"));
+            return true;
+        }
+        if (step == 1) {
+            ASKED.put(player.getUUID(), new Asked(step, now));
+            speak(player, claude, Component.translatable("killclaude.hub.left.sure"));
+            return true;
+        }
+        RunManager.forget(server);
+        gateUntil = 0;
+        for (ServerPlayer p : guests(server)) speak(p, claude, Component.translatable("killclaude.hub.left.gone"));
+        return false;
     }
 
     /** The request, off the wall: what somebody asked Claude to build, and where you are going. */
@@ -443,7 +484,7 @@ public final class Hub {
         }
         gateUntil = 0;
         in.forEach(Hub::takeCard);
-        Component problem = RunManager.start(server, in, null, null, null);
+        Component problem = RunManager.left(server) != null ? RunManager.resume(server, in) : RunManager.start(server, in, null, null, null);
         if (problem != null) in.forEach(p -> p.sendSystemMessage(problem));
     }
 
@@ -456,16 +497,18 @@ public final class Hub {
         place(player, player.serverLevel(), stand(player.serverLevel(), player.level().dimension() == KcIds.HUB));
     }
 
+    static void toPlayground(ServerPlayer player) {
+        forget(player.getUUID());
+        Playground.enter(player);
+    }
+
     /** The furniture is for looking at. What you hold still works. */
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!isHub(event.getLevel()) || event.getEntity().isCreative()) return;
         if (event.getLevel().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON) && event.getPos().equals(HubPlan.DEV_RETURN)) {
             event.setCanceled(true);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-            if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) {
-                forget(player.getUUID());
-                Playground.enter(player);
-            }
+            if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) toPlayground(player);
             return;
         }
         if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) event.setUseBlock(TriState.FALSE);

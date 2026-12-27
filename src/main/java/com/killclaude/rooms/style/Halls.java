@@ -246,6 +246,8 @@ public final class Halls {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 boolean rim = x == x0 || x == x1 || z == z0 || z == z1;
+                // It takes the place of a floor that may be one block thick, and then leaves.
+                if (s.v.isFull(x, feet - 1, z) && s.v.isAir(x, feet - 2, z)) s.set(x, feet - 2, z, s.look.dark);
                 s.set(x, feet - 1, z, rim ? s.look.deckRim.at(x, feet - 1, z, s.seed, s.depth) : s.look.deck.at(x, feet - 1, z, s.seed, s.depth));
             }
         }
@@ -290,6 +292,7 @@ public final class Halls {
      * stays pressed: a crate that rolls off later locks nobody out.
      *
      * @param cx,cz its middle
+     * @param on    called again when a run is opened that was left, so it may only set things as they are with the plate down
      */
     public static void plate(Site site, Sculpt s, String id, int cx, int feet, int cz, java.util.function.Consumer<com.killclaude.rooms.level.LiveSite> on) {
         s.box(cx - 2, feet - 1, cz - 2, cx + 2, feet - 1, cz + 2, s.look.dark);
@@ -302,6 +305,11 @@ public final class Halls {
             live.sound(new BlockPos(cx, feet, cz), net.minecraft.sounds.SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, 1.2f, 0.6f);
             on.accept(live);
         }, null));
+        site.onSetup.add(live -> {
+            if (!live.facts().has("plate", id)) return;
+            live.stage(id + "_lit");
+            on.accept(live);
+        });
     }
 
     /** A button on a wall that puts a room's crates back. */

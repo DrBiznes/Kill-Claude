@@ -245,7 +245,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 
 **Not built yet:** weapon and medical chests, secrets, the light in the tier's colour and the chat line for a Legendary (all with the chest thread, CHESTS §7).
 
-**Tests** (`WeaponGameTests.weaponLootRolls`, `carriedLootRolls`, `ItemGameTests.lootStacks`): 4,000 rolls for each kind and grade match §3 within 3 points; everything that drops has a tier or is meant to have none;
+**Tests** (`WeaponLootGameTests.weaponLootRolls`, `carriedLootRolls`, `ItemGameTests.lootStacks`): 4,000 rolls for each kind and grade match §3 within 3 points; everything that drops has a tier or is meant to have none;
 more Commons leave the odds of a Rare as they were; a golden chest never holds a Common; two finds of a stackable item make one stack.
 For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything`): one copy is worth one, each further copy adds something and never more than the last, limits hold, every card has its line, and with 64 of everything each gun still fires, hits and reloads.
 

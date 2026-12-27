@@ -19,6 +19,8 @@ public final class HubStation extends BasicStation {
         return List.of(
                 StationButton.action("before", "Before", "renovated", player -> Hub.visit(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
-                StationButton.action("after", "After", "Claude is saved", player -> Hub.visit(player, true)));
+                StationButton.action("after", "After", "Claude is saved", player -> Hub.visit(player, true)),
+                StationButton.action("land_before", "New land", "before", player -> LandWalk.enter(player, false)),
+                StationButton.action("land_after", "New land", "after", player -> LandWalk.enter(player, true)));
     }
 }

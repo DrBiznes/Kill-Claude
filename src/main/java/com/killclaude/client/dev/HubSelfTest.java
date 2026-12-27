@@ -82,6 +82,7 @@ public final class HubSelfTest {
         walk(new Vec3(10, 0, -8));
         walk(new Vec3(0.5, 0, -26));
         walk(new Vec3(1.5, 0, -36));
+        java.util.UUID[] run = new java.util.UUID[1];
         for (int i = 0; i < 3; i++) talk("host");
         step("the gate is open", HubSelfTest::inWorld, 40, () -> shot("walk_gate"));
         walkUntil(HubPlan.GATE_CENTRE, () -> RunManager.busy());
@@ -90,9 +91,38 @@ public final class HubSelfTest {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
             check(player.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == StartingSet.BREAD, "no bread for the run");
             check(!Home.claudeSaved(player.server), "Claude was saved before the win");
-            // The way home after losing: the first hub again.
-            RunManager.quit();
+            // Something that is worth keeping.
+            run[0] = RunManager.current().id();
+            RunManager.current().hub().facts().mark("test", "been");
+            RunManager.leave();
         });
+        step("left it", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 60, () -> {});
+        server("to the host again", player -> {
+            check(RunManager.left(player.server) != null, "nothing was kept");
+            player.teleportTo(player.serverLevel(), 1.5, player.getY(), -36, Set.of(), 180, 0);
+        });
+        step("there", HubSelfTest::inWorld, 60, () -> {});
+        talk("host");
+        step("the gate goes back", HubSelfTest::inWorld, 40, () -> shot("walk_gate_left"));
+        walkUntil(HubPlan.GATE_CENTRE, () -> RunManager.busy());
+        step("in the same run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
+        server("the same one", player -> {
+            check(RunManager.current().id().equals(run[0]) && RunManager.current().hub().facts().has("test", "been"), "the gate led to another run");
+            check(player.getInventory().contains(pick.startingItems().get(0)), "the pack did not come back");
+            RunManager.leave();
+        });
+        step("left it again", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == KcIds.HUB_BEFORE, 60, () -> {});
+        server("to the host once more", player -> player.teleportTo(player.serverLevel(), 1.5, player.getY(), -36, Set.of(), 180, 0));
+        step("there", HubSelfTest::inWorld, 60, () -> {});
+        for (int i = 0; i < 3; i++) talk("host");
+        step("thrown away", HubSelfTest::inWorld, 40, () -> shot("walk_thrown_away"));
+        server("nothing left", player -> {
+            check(RunManager.left(player.server) == null, "the run is still there after asking three times");
+            check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "a new run did not start");
+        });
+        step("in a new run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
+        // The way home after losing: the first hub again.
+        server("lose it", player -> RunManager.quit());
         step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == KcIds.HUB_BEFORE,
                 "leaving a run led to " + mc.player.level().dimension().location()));
         server("another run", player -> check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the second run did not start"));

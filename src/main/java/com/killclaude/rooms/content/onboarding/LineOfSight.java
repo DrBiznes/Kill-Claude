@@ -72,10 +72,14 @@ public final class LineOfSight {
         s.set(-4, 2, 6, Sculpt.facing(Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.NORTH).setValue(
                 net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
         site.labels.put("hook", new Vec3(-3.5, 4.1, 6.5));
-        site.onSetup = live -> {
+        site.onSetup.add(live -> {
+            if (live.facts().has("progress", "hook")) {
+                live.openDoor("hook_out");
+                return;
+            }
             live.label("hook", Component.translatable("item.killclaude.hookshot"), 0xFFFFFF);
             live.show("hook", new ItemStack(ItemModule.HOOKSHOT.get()), new Vec3(-3.5, 3.1, 6.5));
-        };
+        });
         site.interacts.add(new Site.Interact("hook", new BlockPos(-4, 2, 6), (live, player) -> take(live)));
         // Someone who joined the wing late, or came back from a wipe of their inventory.
         site.sensors.add(new Site.Sensor("hook_again", box(-6, 1, 20, 6, 5, 27), true, 1e9, LineOfSight::take, null));

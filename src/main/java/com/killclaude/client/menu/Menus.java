@@ -2,6 +2,7 @@ package com.killclaude.client.menu;
 
 import com.killclaude.KillClaude;
 import com.killclaude.client.hud.KcInventoryScreen;
+import com.killclaude.run.save.SaveFile;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import java.io.IOException;
@@ -117,6 +118,11 @@ public final class Menus {
         mc.createWorldOpenFlows().createFreshLevel(Playground.WORLD_ID, settings, new WorldOptions(0L, false, false),
                 registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                 mc.screen);
+    }
+
+    /** Whether a run waits in the save. */
+    static boolean runLeft() {
+        return Files.isRegularFile(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
     }
 
     /** {@link Home#claudeSaved} without a world open. */

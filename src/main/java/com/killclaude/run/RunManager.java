@@ -14,6 +14,9 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.run.save.RunSave;
+import com.killclaude.run.save.SaveFile;
+import com.killclaude.world.Home;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,6 +29,8 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
@@ -33,11 +38,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -52,6 +60,10 @@ public final class RunManager {
 
     private static @Nullable Run current;
     private static @Nullable Preparing preparing;
+    /** The save of the server that is up. */
+    private static @Nullable SaveFile file;
+    /** Marks what belongs to the run that is on: a sleeping chunk may bring back things of an earlier one. */
+    private static String session = "";
     /** Levels checked against their code since the server started. */
     private static final Set<String> STANDING = new HashSet<>();
     private static @Nullable String lastMap;
@@ -65,6 +77,8 @@ public final class RunManager {
         /** One set for everybody (dev checks), or null for each player's own. */
         final @Nullable StartingSet set;
         Run.Trial trial = Run.Trial.NONE;
+        /** The save this run goes on from, or null for a new one. */
+        @Nullable RunSave from;
         /** The branch whose boss to go straight to, or null for a normal run. */
         final @Nullable String boss;
         final List<UUID> players = new ArrayList<>();
@@ -91,12 +105,19 @@ public final class RunManager {
             current = null;
             preparing = null;
             STANDING.clear();
+            if (file != null) file.close();
+            file = null;
         });
         // Before anything that treats a cancelled death as survival.
         bus.addListener(EventPriority.HIGH, RunManager::onDeath);
         bus.addListener(RunManager::onUse);
         com.killclaude.net.KcNetwork.onClick = RunManager::onClick;
-        bus.addListener(RunManager::onJoinLevel);
+        // Last, so that what others turn away is not counted.
+        bus.addListener(EventPriority.LOWEST, RunManager::onJoinLevel);
+        bus.addListener((EntityLeaveLevelEvent event) -> {
+            if (current != null && !event.getLevel().isClientSide() && event.getLevel().dimension() == KcIds.RUN && event.getEntity() instanceof ItemEntity item) current.leftLevel(item);
+        });
+        Home.onArrive(Home.Door.CONTINUE, RunManager::goOn);
         // Before the stash restore, which moves the player out.
         bus.addListener(EventPriority.HIGH, (PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.dropped(player);
@@ -120,6 +141,61 @@ public final class RunManager {
         return current != null || preparing != null;
     }
 
+    // ---- The run that was left -------------------------------------------------------------------
+
+    private static SaveFile file(MinecraftServer server) {
+        if (file == null) file = SaveFile.of(server);
+        return file;
+    }
+
+    /** What a menu says about the run that was left. */
+    public record Left(String map, int wools, int minutes, int players) {}
+
+    /** The run that was left here, or null. */
+    public static @Nullable Left left(MinecraftServer server) {
+        RunSave save = current != null ? null : file(server).read();
+        if (save == null) return null;
+        CompoundTag progress = save.parts().containsKey("progress") ? save.parts().get("progress").data() : new CompoundTag();
+        return new Left(save.map(), progress.getList("Placed", Tag.TAG_COMPOUND).size() + progress.getList("Held", Tag.TAG_STRING).size(),
+                progress.getInt("Ticks") / 1200, save.players().size());
+    }
+
+    /** Throws away the run that was left. */
+    public static void forget(MinecraftServer server) {
+        if (current == null) file(server).delete();
+    }
+
+    /** Goes on with the run that was left. @return a problem to show, or null if it is on its way */
+    public static @Nullable Component resume(MinecraftServer server, Collection<ServerPlayer> players) {
+        if (busy()) return Component.translatable("killclaude.run.error.busy");
+        if (server.getLevel(KcIds.RUN) == null) return Component.translatable("killclaude.arena.error.no_dimension");
+        if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
+        RunSave save = file(server).read();
+        if (save == null) return Component.translatable("killclaude.run.error.nothing_left");
+        if (!Levels.mainAreas().contains(save.map()) || !save.dealt().values().stream().allMatch(Wings::exists)) {
+            KillClaude.LOGGER.error("[save] this build has no {} with {}", save.map(), save.dealt());
+            return Component.translatable("killclaude.run.error.old_save");
+        }
+        prepare(players, save.map(), save.seed(), null, null, Run.Trial.NONE).from = save;
+        return null;
+    }
+
+    /** Back to the hub with the run kept, if there is anything to keep yet. */
+    public static void leave() {
+        if (current == null) return;
+        current.saveNow();
+        current.finish(current.kept() ? Run.Outcome.LEFT : Run.Outcome.QUIT);
+    }
+
+    /** Behind the menu's Continue: through the hub and straight on. */
+    private static boolean goOn(ServerPlayer player) {
+        if (!Home.toHub(player)) return false;
+        Home.setDoor(Home.Door.HUB);
+        Component problem = resume(player.server, List.of(player));
+        if (problem != null) player.sendSystemMessage(problem);
+        return true;
+    }
+
     public static long lastSeed() {
         return lastSeed;
     }
@@ -141,11 +217,15 @@ public final class RunManager {
      * @return a problem to show, or null if it is on its way
      */
     public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set) {
-        return start(server, players, map, seed, set, null);
+        return start(server, players, map, seed, set, null, Run.Trial.NONE);
     }
 
     /** @param boss a branch whose boss to go straight to, for practice, or null */
     public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set, @Nullable String boss) {
+        return start(server, players, map, seed, set, boss, Run.Trial.NONE);
+    }
+
+    private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null) return Component.translatable("killclaude.arena.error.no_dimension");
@@ -158,7 +238,19 @@ public final class RunManager {
             if (maps.size() > 1) maps.remove(lastMap);
             useMap = maps.get(new Random(useSeed).nextInt(maps.size()));
         }
+        prepare(players, useMap, useSeed, set, boss, trial);
+        // A new run takes the place of the one that was left. Practice doesn't.
+        if (keeps(preparing)) file(server).delete();
+        return null;
+    }
+
+    private static boolean keeps(Preparing p) {
+        return p.boss == null && p.trial == Run.Trial.NONE;
+    }
+
+    private static Preparing prepare(Collection<ServerPlayer> players, String useMap, long useSeed, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
         Preparing p = new Preparing(useMap, useSeed, set, boss);
+        p.trial = trial;
         for (ServerPlayer player : players) {
             p.players.add(player.getUUID());
             p.bar.addPlayer(player);
@@ -168,7 +260,7 @@ public final class RunManager {
         lastMap = useMap;
         lastSeed = useSeed;
         lastBoss = boss;
-        return null;
+        return p;
     }
 
     /** A click on a {@link com.killclaude.rooms.block.ClickBlock}. */
@@ -180,9 +272,7 @@ public final class RunManager {
 
     /** A run on a map with some of it already done, for playtests. */
     public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, @Nullable StartingSet set, Run.Trial trial) {
-        Component problem = start(server, players, map, null, set);
-        if (problem == null && preparing != null) preparing.trial = trial;
-        return problem;
+        return start(server, players, map, null, set, null, trial);
     }
 
     public static void quit() {
@@ -215,7 +305,7 @@ public final class RunManager {
         }
         if (p.sites.size() == 1) {
             // The hub says which slots there are; now the wings behind them are known.
-            p.dealt.putAll(Wings.deal(sites.get(p.map).slots, p.seed));
+            p.dealt.putAll(p.from != null ? p.from.dealt() : Wings.deal(sites.get(p.map).slots, p.seed));
             if (p.boss != null && !p.boss.startsWith(Run.FINALE) && !p.dealt.containsValue(p.boss)) {
                 // In place of another, and behind its own door where it has one.
                 String first = p.dealt.keySet().iterator().next();
@@ -249,14 +339,15 @@ public final class RunManager {
         p.bar.removeAllPlayers();
         sweep(level);
         Site hub = sites.remove(p.map);
-        Run run = new Run(level, p.map, p.seed, hub, sites, p.dealt, new com.killclaude.run.save.Facts());
+        session = "kc_run_" + UUID.randomUUID();
+        Run run = new Run(level, p.map, p.seed, hub, sites, p.dealt, keeps(p) ? file(server) : null, p.from);
         current = run;
+        List<ServerPlayer> players = p.players.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).toList();
+        java.util.function.Function<ServerPlayer, List<ItemStack>> kit = player -> (p.set != null ? p.set : Loadouts.get(player)).startingItems();
         int joined = 0;
-        for (UUID id : p.players) {
-            ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player != null && run.join(player, (p.set != null ? p.set : Loadouts.get(player)).startingItems())) joined++;
-        }
-        KillClaude.LOGGER.info("[run] started on {} seed {} with {} players; wings {}", p.map, p.seed, joined, p.dealt);
+        if (p.from != null) joined = run.reopen(p.from, players, kit);
+        else for (ServerPlayer player : players) if (run.join(player, kit.apply(player))) joined++;
+        KillClaude.LOGGER.info("[run] {} on {} seed {} with {} players; wings {}", p.from != null ? "goes on" : "started", p.map, p.seed, joined, p.dealt);
         if (joined == 0) close(server);
         else if (p.boss != null) run.practise(p.boss);
         else run.trial(p.trial);
@@ -274,16 +365,22 @@ public final class RunManager {
     private static void close(MinecraftServer server) {
         Run run = current;
         if (run == null) return;
+        List<ServerPlayer> party = run.party();
         run.end();
         current = null;
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level != null) sweep(level);
         KillClaude.LOGGER.info("[run] ended: {} after {} ticks", run.outcome(), run.ticks());
+        if (run.goingBack()) {
+            Component problem = resume(server, party);
+            if (problem != null) party.forEach(player -> player.sendSystemMessage(problem));
+        }
     }
 
     /** Clean shutdown in the middle of a run: the levels are put back before they are saved. */
     private static void stop() {
         if (current != null) {
+            current.saveNow();
             current.end();
             current = null;
         }
@@ -299,11 +396,15 @@ public final class RunManager {
     }
 
     private static void onJoinLevel(EntityJoinLevelEvent event) {
+        Entity entity = event.getEntity();
+        if (event.getLevel().dimension() != KcIds.RUN || event.getLevel().isClientSide() || entity instanceof Player) return;
         // A sleeping chunk may still hold something a past run lost track of.
-        if (event.getLevel().dimension() == KcIds.RUN && !event.getLevel().isClientSide() && event.loadedFromDisk()
-                && !(event.getEntity() instanceof Player) && !(current != null && event.getEntity().getTags().contains(Site.RUN_TAG))) {
-            event.setCanceled(true);
+        if (event.loadedFromDisk()) {
+            if (current == null || !entity.getTags().contains(session)) event.setCanceled(true);
+        } else if (entity.getTags().contains(Site.RUN_TAG)) {
+            entity.addTag(session);
         }
+        if (!event.isCanceled() && current != null && entity instanceof ItemEntity item) current.joinedLevel(item);
     }
 
     private static void onDeath(LivingDeathEvent event) {

@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -43,8 +44,8 @@ final class RunCommands {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (String wing : List.of("line_of_sight", "containment", "moving_parts", "load_test", "drop_tower", "greenhouse")) {
-            bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
+        for (Wings.Wing wing : Wings.all()) {
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {
@@ -61,6 +62,19 @@ final class RunCommands {
                     for (Move move : Move.values()) MoveServer.grant(player, move);
                     return 1;
                 }))
+                .then(Commands.literal("leave").executes(ctx -> {
+                    if (RunManager.current() == null) {
+                        ctx.getSource().sendFailure(Component.translatable("killclaude.run.none"));
+                        return 0;
+                    }
+                    RunManager.leave();
+                    return 1;
+                }))
+                .then(Commands.literal("continue").executes(ctx -> {
+                    Component problem = RunManager.resume(ctx.getSource().getServer(), here(ctx.getSource()));
+                    if (problem != null) ctx.getSource().sendFailure(problem);
+                    return problem == null ? 1 : 0;
+                }))
                 .then(Commands.literal("quit").executes(ctx -> {
                     RunManager.quit();
                     ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.quit"), true);
@@ -68,9 +82,13 @@ final class RunCommands {
                 }))));
     }
 
+    private static List<ServerPlayer> here(CommandSourceStack source) {
+        return source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+    }
+
     private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
         CommandSourceStack source = ctx.getSource();
-        List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+        List<ServerPlayer> players = here(source);
         Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
@@ -82,7 +100,7 @@ final class RunCommands {
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed, @Nullable String boss) {
         CommandSourceStack source = ctx.getSource();
-        List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+        List<ServerPlayer> players = here(source);
         Component problem = RunManager.start(source.getServer(), players, map, seed, null, boss);
         if (problem != null) {
             source.sendFailure(problem);
