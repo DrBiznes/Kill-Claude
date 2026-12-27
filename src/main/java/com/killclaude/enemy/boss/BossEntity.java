@@ -123,7 +123,7 @@ public abstract class BossEntity extends KcEnemyEntity {
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (!isDown()) {
-            if (!isFreed() && source.getEntity() != null) clink();
+            if (!isFreed() && source.getEntity() != null && !knockedOpen(source)) clink();
             return false;
         }
         boolean applied = super.hurt(source, Math.min(amount, getHealth() - roundFloor()));
@@ -132,6 +132,11 @@ public abstract class BossEntity extends KcEnemyEntity {
             playEnemySound(SoundEvents.IRON_GOLEM_DAMAGE, 1.6f, 0.6f);
         }
         return applied;
+    }
+
+    /** Hit while it is shut. A boss that opens to a blow in the right place says so here. */
+    protected boolean knockedOpen(DamageSource source) {
+        return false;
     }
 
     /** Says that it did nothing. */

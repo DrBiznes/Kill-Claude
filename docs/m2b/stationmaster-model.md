@@ -28,6 +28,9 @@ the other enemies. "Left" and "right" are its own.
 - **Lying down, the clamp turns with the engine, so a pole in its old place would run through the clamp's bars.** In `stunned` and `break` move the engine
   about 2 blocks forward from where it hung, so that the pole is behind z 47. The brief has the clamp stay on until the end,
   so it is back round the pole when it climbs again.
+- Against `StationmasterEntity` as it is now: `POLE` (1.5) and the arena's one-block pole fit the model. `coupling()` gives
+  1.25 up and 1.6 behind, which is inside the pole; the pin is at **1.06 up and 2.78 behind**. `YANKED` ends at `POLE` from the pole, so
+  the clamp and the pole cross while it lies there; about **3.5** from the pole clears it.
 - `stunned` has the pin 0.19 right, 1.32 up and 2.78 behind.
 
 ## Size
@@ -83,4 +86,4 @@ the other enemies. "Left" and "right" are its own.
   grid, that each telegraph ends on its attack's first pose, and that glowmask pixels match the texture.
 - Pole clearance, pin position and floor contact measured in Blockbench every 0.05 s. On the ground nothing goes more than 3 px into the floor.
 - Looked at from the front, side, back, above, below and 20 blocks away, with the box pieces hidden one after another.
-- **Not seen in the game**, and there is no pole in the code yet to try it on.
+- **Not seen in the game.** The pole's place and thickness are taken from the arena code.
