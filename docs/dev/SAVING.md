@@ -12,6 +12,7 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 |---|---|
 | What happened at a spot of a level | `live.facts()`, which is `run.facts().at(site.id)` |
 | What the party did in the run as a whole: wools, big chest, clock, results | `run/Progress`, plain fields, because the clock changes every tick |
+| What a player has left in a chest, and the director's notes on lids | `rooms/chest/Chests`, one save part for each level: `chest_loot.<level>`. That they opened it is a fact, `loot_chest` or `supply` |
 | What a level needs for the moment: a boss that is alive, when a button was last pressed | `live.memory()`. Never saved |
 
 **Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate`, `trace` (lunch, fishing), `progress` (hook, water).

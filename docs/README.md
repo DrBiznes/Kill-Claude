@@ -22,7 +22,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
-| The chest rework after playtest two: kinds, models, opening | [CHESTS.md](CHESTS.md) |
+| The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
 | A themed set of combat rooms: its rooms, how it is laid out and checked | `sets/`, now [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |

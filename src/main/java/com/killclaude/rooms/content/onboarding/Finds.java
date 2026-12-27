@@ -67,7 +67,8 @@ final class Finds {
     /** The free chest that opens on the first wool, on a plinth. */
     static void big(Site site, Sculpt s, int x, int z, int feet, Direction facing, Ground under) {
         paved(s, x, z, feet, under);
-        s.set(x, feet, z, under.plinth());
+        s.clear(x - 2, feet, z - 2, x + 2, feet + 5, z + 2);
+        s.box(x - 1, feet, z - 1, x + 1, feet, z + 1, under.plinth());
         s.set(x, feet + 1, z, Sculpt.facing(Blocks.ENDER_CHEST, facing));
         site.bigChest = new BlockPos(x, feet + 1, z);
     }

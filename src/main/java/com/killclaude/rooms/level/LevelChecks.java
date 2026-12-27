@@ -29,6 +29,7 @@ public final class LevelChecks {
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         for (Site.ChestSpot c : site.chestSpots) loot(out, site, reach, "chest spot " + c.id(), c.pos());
+        for (Site.Secret c : site.secrets) stands(out, site, "secret " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
@@ -136,9 +137,13 @@ public final class LevelChecks {
     /** Something the run puts on an empty spot: free, standing on something, in reach, and no trap. */
     private static void loot(List<String> out, Site site, Reachable reach, String what, BlockPos pos) {
         touch(out, reach, what, pos);
+        stands(out, site, what, pos);
+        if (!safe(site, reach, pos)) out.add(what + " is a trap");
+    }
+
+    private static void stands(List<String> out, Site site, String what, BlockPos pos) {
         if (!site.volume.isOpen(pos.getX(), pos.getY(), pos.getZ())) out.add(what + " at " + pos.toShortString() + " is inside " + site.authored(pos).getBlock());
         if (site.volume.isOpen(pos.getX(), pos.getY() - 1, pos.getZ())) out.add(what + " at " + pos.toShortString() + " floats");
-        if (!safe(site, reach, pos)) out.add(what + " is a trap");
     }
 
     private static boolean safe(Site site, Reachable reach, BlockPos pos) {
