@@ -1,5 +1,6 @@
 package com.killclaude.dev;
 
+import com.killclaude.layout.Wings;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
@@ -53,7 +54,7 @@ final class ToldCheck {
             if (all(told, RunEvent.WoolPlaced.class).size() != run.woolsPlaced()) out.add("the wools placed were not all announced");
             for (RunEvent.WoolTaken wool : all(told, RunEvent.WoolTaken.class)) {
                 if (all(told, RunEvent.Entered.class).stream().noneMatch(e -> e.place().equals(wool.branch()))) out.add("nobody was announced in " + wool.branch());
-                if (all(told, RunEvent.FightOver.class).stream().noneMatch(f -> f.won() && f.boss() && f.place().equals(wool.branch()))) out.add("no boss was announced in " + wool.branch());
+                if (Wings.get(wool.branch()).boss() != null && all(told, RunEvent.FightOver.class).stream().noneMatch(f -> f.won() && f.boss() && f.place().equals(wool.branch()))) out.add("no boss was announced in " + wool.branch());
             }
             if (won && all(told, RunEvent.Got.class).stream().map(RunEvent.Got::source).distinct().count() < 6) out.add("too few kinds of loot were announced: " + all(told, RunEvent.Got.class));
         }
