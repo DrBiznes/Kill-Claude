@@ -3,7 +3,6 @@ package com.killclaude.combat.core;
 import com.killclaude.KcIds;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.Stat;
-import com.killclaude.combat.StatSheet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -31,24 +30,18 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Game-bus wiring for the combat core: combat-zone rules (only pipeline damage plus starving and
- * drowning, custom max HP, worn armour as DAMAGE_REDUCTION, only buildable blocks break; vanilla
+ * drowning, custom max HP, only buildable blocks break; vanilla
  * hunger and natural regen stay on), the hit-stop tick gate, and cleanup of per-entity state. All
  * handlers act on the logical server only.
  */
 public final class ZoneRules {
     /** Transient modifier that makes vanilla max health equal Stat.MAX_HEALTH while in a combat zone. */
     public static final ResourceLocation MAX_HEALTH_MODIFIER = KcIds.id("combat_max_health");
-    /** StatSheet source for worn armour (TECH §4, COMBAT §2.9). */
-    public static final ResourceLocation ARMOR_SOURCE = KcIds.id("armor");
-    /** First guess (COMBAT §2.9): 2% per armour point, so full diamond is 40%. The pipeline caps the total. */
-    public static final double REDUCTION_PER_ARMOR_POINT = 0.02;
     /** The only blocks anything may break in a combat zone (Build Kit, ROOMS §5). Guns included. */
     public static final TagKey<Block> BUILDABLE = TagKey.create(Registries.BLOCK, KcIds.id("buildable"));
     private static final int SWEEP_INTERVAL = 200;
 
     private final CombatCore core;
-    /** Last armour value applied per player in a zone; absent means no armour modifier is set. */
-    private final java.util.HashMap<java.util.UUID, Integer> armorPoints = new java.util.HashMap<>();
     private int sweepTimer;
 
     private ZoneRules(CombatCore core) {
@@ -101,7 +94,6 @@ public final class ZoneRules {
         if (CombatZones.isCombatZone(player)) {
             // Also the safety net for any entry route the events below do not cover.
             syncMaxHealth(player);
-            syncArmor(player);
         } else {
             leave(player);
         }
@@ -125,7 +117,6 @@ public final class ZoneRules {
         Player player = event.getEntity();
         if (!player.level().isClientSide) {
             core.sheets.dropPlayer(player.getUUID());
-            armorPoints.remove(player.getUUID());
         }
     }
 
@@ -147,18 +138,7 @@ public final class ZoneRules {
         }
     }
 
-    /** Worn armour points become DAMAGE_REDUCTION; our damage type bypasses vanilla armour maths. */
-    private void syncArmor(ServerPlayer player) {
-        int points = player.getArmorValue();
-        Integer last = armorPoints.put(player.getUUID(), points);
-        if (last != null && last == points) return;
-        StatSheet sheet = core.sheets.get(player);
-        if (points > 0) sheet.setModifier(ARMOR_SOURCE, Stat.DAMAGE_REDUCTION, StatSheet.Op.ADD, points * REDUCTION_PER_ARMOR_POINT);
-        else sheet.removeModifiers(ARMOR_SOURCE);
-    }
-
     private void leave(ServerPlayer player) {
-        if (armorPoints.remove(player.getUUID()) != null) core.sheets.get(player).removeModifiers(ARMOR_SOURCE);
         AttributeInstance attribute = player.getAttribute(Attributes.MAX_HEALTH);
         if (attribute == null || !attribute.removeModifier(MAX_HEALTH_MODIFIER)) return;
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
@@ -190,6 +170,5 @@ public final class ZoneRules {
 
     private void onServerStopped(ServerStoppedEvent event) {
         core.clear();
-        armorPoints.clear();
     }
 }

@@ -53,8 +53,12 @@ final class RunCommands {
         for (Wings.Wing wing : Wings.all()) {
             bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, wing.id())));
         }
+        LiteralArgumentBuilder<CommandSourceStack> branches = Commands.literal("branch");
+        for (Wings.Wing wing : Wings.all()) {
+            branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, Run.BRANCH + wing.id())));
+        }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
-        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {
+        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse").entrySet()) {
             bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
         }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
@@ -66,6 +70,7 @@ final class RunCommands {
                 // While there is only one layer, twice the same: how a run goes on is worth trying before the second is there.
                 .then(Commands.literal("two_layers").executes(ctx -> route(ctx, List.of(Layers.ROUTE.getFirst(), Layers.ROUTE.getLast()), new Random().nextInt(1_000_000))))
                 .then(Commands.literal("again").executes(RunCommands::again))
+                .then(branches)
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     for (Move move : Move.values()) MoveServer.grant(player, move);

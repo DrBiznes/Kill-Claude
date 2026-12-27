@@ -32,11 +32,11 @@ public final class RoomBlocks {
     public static final DeferredBlock<Block> PUSH_CRATE = BLOCKS.registerSimpleBlock("push_crate",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD));
 
-    // What a run's money goes into and comes out of (docs/LOOT.md).
-    public static final DeferredBlock<LootBlock> SMALL_CHEST = loot("small_chest", MapColor.QUARTZ, 0, 2, 11);
-    public static final DeferredBlock<LootBlock> LARGE_CHEST = loot("large_chest", MapColor.COLOR_CYAN, 4, 1, 14);
-    public static final DeferredBlock<LootBlock> GOLDEN_CHEST = loot("golden_chest", MapColor.GOLD, 9, 1, 15);
-    public static final DeferredBlock<LootBlock> SUPPLY_CRATE = loot("supply_crate", MapColor.COLOR_GREEN, 5, 2, 10);
+    /** A valve that raises water: the Greenhouse's, and whoever repeats its lesson. */
+    public static final DeferredBlock<ValveBlock> VALVE = BLOCKS.registerBlock("valve", ValveBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
+            .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.COPPER).lightLevel(state -> state.getValue(ValveBlock.LOOK) == ValveBlock.Look.READY ? 9 : 0));
+
+    // What a run's money goes into and comes out of (docs/LOOT.md). The chests are in rooms/chest.
     public static final DeferredBlock<LootBlock> TOKEN_STASH = loot("token_stash", MapColor.GOLD, 7, 3, 7);
     public static final DeferredBlock<LootBlock> COMBAT_SHRINE = loot("combat_shrine", MapColor.COLOR_RED, 11, 2, 16);
     public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = loot("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, 11, 1, 16);
@@ -54,7 +54,7 @@ public final class RoomBlocks {
     static {
         ITEMS.registerSimpleBlockItem(GRAPPLE_ANCHOR);
         ITEMS.registerSimpleBlockItem(PUSH_CRATE);
-        for (var block : java.util.List.of(SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST, SUPPLY_CRATE, TOKEN_STASH, COMBAT_SHRINE, MOUNTAIN_SHRINE)) ITEMS.registerSimpleBlockItem(block);
+        for (var block : java.util.List.of(TOKEN_STASH, COMBAT_SHRINE, MOUNTAIN_SHRINE)) ITEMS.registerSimpleBlockItem(block);
     }
 
     public static void init(IEventBus modBus) {

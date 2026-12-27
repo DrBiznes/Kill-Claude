@@ -13,30 +13,28 @@ together. First guesses, not playtested.
 
 ## Chests
 
-They cost Tokens, show their price, and stand at spots the level lists. Use one and its loot flies to you; only you
-can pick it up. A chest stays shut until everyone in the party has opened it.
+They cost Tokens, show their price, and stand at spots the level lists. Everyone pays for themselves and has loot of their own in there. What each kind gives and how it opens: [CHESTS.md](CHESTS.md).
 
-| Chest | Price | Gives |
+| Chest | Price | How many on The Terraces |
 |---|---|---|
-| Small | 10 | A weapon (45%, or 15% once you carry four) or a passive item, and an accessory, a consumable or healing (an Update or three Patches, COMBAT §2.9) |
-| Large | 25 | A weapon (from four carried on, half the time a second passive), a passive and an accessory or consumable, at grade 2 |
-| Golden | 60 | A Rare or Legendary weapon, two passives and a Heart Piece, at grade 3. Nothing Common |
+| Small | 10 | 6 to 7 |
+| Weapon | 20 | 2 |
+| Medical | 10 | 1 |
+| Large | 25 | 2 |
+| Golden | 60 | 1 |
 
-A gun always comes with ammo on top.
+**Which spots are used** is up to the seed (`ChestDeal`): 70% of them.
+- The three open spots nearest the combat shrine always hold small chests, and one of the three nearest the final fight a medical one.
+- Of all chests one in six is large, one in five a weapon chest, about one in eight medical. Large ones get the harder spots first.
+- **Secrets** (`site.secret`, ROOMS §2d) hold the best two: a golden and a large chest, at spots that take two different moves. Then one large chest in the open is golden in one run out of ten.
+  A map without secrets for two moves puts its golden chest at a hidden spot.
 
-**Your first chest always holds a Rare or Legendary weapon** and a passive, unless it is a golden one, which rolls its own.
-From the first playtest (2026-12-27): "I didn't get any cool weapons". A chest then held a weapon 45% of the time and 9%
-of those were Rare, so about 1 chest in 25 had one. Every loot tier's odds went up as well
-([m1b/arsenal.md](m1b/arsenal.md) §12).
+**What it all costs:** 259 Tokens a head for every chest of a map with secrets (200 seeds), 60 of it for the golden one. Two branches and the combat shrine pay about 215. So nobody can have everything, and it is close.
 
-**Which spots are used** is up to the seed (`SiteLoot.deal`): 70% of them. The three open spots nearest the combat
-shrine always hold small chests, one hidden spot always holds the golden one, and a quarter of all chests are large, at
-the harder spots first.
+**Your first chest always holds a Rare or Legendary weapon** if it is a small, weapon or large one. A golden one rolls its own and counts as the first, a medical one doesn't.
+From the first playtest (2026-12-27): "I didn't get any cool weapons".
 
-The **big chest** is something else and stays: free, opened by the first wool. Slam, Wall Kick and Leap are becoming items (COMBAT §2.5), and what this chest gives instead is being settled there.
-
-**After playtest two** the chests get their own models, two more kinds and secret spots: [CHESTS.md](CHESTS.md). This page describes what is built, and takes over the
-numbers once that is.
+The **big chest** is something else: free, opened by the first wool. Slam, Wall Kick and Leap are becoming items (COMBAT §2.5), and what this chest gives instead is being settled there.
 
 ## The shop
 
@@ -89,7 +87,7 @@ The loot of the last fight goes along into the next layer, also what nobody had 
 
 A branch should come to about 100. Everyone in the party is paid in full.
 
-**Supply crates** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
+**Supply chests** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
 
 ## Difficulty
 
@@ -152,6 +150,7 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 | Call on `Site` | |
 |---|---|
 | `lootChest(id, x, y, z, facing, reach)` | `PLAIN`, `DETOUR` or `HIDDEN`. Have at least three plain ones near the combat shrine and one hidden |
+| `secret(id, x, y, z, facing, move)` | A chest spot only that move leads to. At least two, for two different moves |
 | `combatShrine(id, x, y, z, facing, spawns)` | About nine spawns in a ring, a third of them in the air |
 | `mountainShrine(id, x, y, z, facing)` | |
 | `supply(id, x, y, z, facing[, kind])` | `SUPPLY` (the default) or `MONEY`, a Token stash |
@@ -160,5 +159,5 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 | `goods(id, x, y, z, kind)` | One stand of a shop. The level picks the kind of thing, the seed picks which |
 
 The position is the empty block the thing stands in. `LevelChecks` makes sure that it is open, has a floor and can be
-reached. `rooms/content/onboarding/Finds` has helpers for paving a shrine and placing its spawns. The blocks are drawn by
-`art/blocks/loot_blocks.py`.
+reached. `rooms/content/onboarding/Finds` has helpers for paving a shrine and placing its spawns. Stashes and shrines are drawn by
+`art/blocks/loot_blocks.py`, the chests are models.

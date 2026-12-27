@@ -128,7 +128,7 @@ public final class RunManager {
             if (event.getEntity() instanceof ServerPlayer player && current != null && current.has(player)) current.dropped(player);
         });
         bus.addListener(com.killclaude.run.RunCommands::register);
-        // Whatever an enemy or a boss does to a player, in one place: before armour, so guard counts as much as ever.
+        // Whatever an enemy or a boss does to a player, in one place: before their guard, so that counts as much as ever.
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (current != null && ctx.owner() instanceof KcEnemy && ctx.other() instanceof ServerPlayer player && current.has(player) && ctx.damage() != null) {
                 ctx.damage().amount *= current.hits();
@@ -342,6 +342,8 @@ public final class RunManager {
             run.party().forEach(p.bar::addPlayer);
             return;
         }
+        // What listens may still add to what it carries over.
+        run.tell(new RunEvent.Over(Run.Outcome.NEXT));
         // Not before now: they may have picked something up since the win.
         p.from = run.next();
         run.party().forEach(player -> p.players.add(player.getUUID()));
@@ -369,12 +371,13 @@ public final class RunManager {
             // The hub says which slots there are; now the wings behind them are known.
             Site main = sites.get(p.choices.map());
             if (p.choices.dealt().isEmpty()) p.choices = p.choices.deal(p.choices.world().deal(main.slots, p.choices.seed()));
-            if (p.boss != null && !p.boss.startsWith(Run.FINALE) && !p.choices.dealt().containsValue(p.boss)) {
+            String wanted = p.boss == null || p.boss.startsWith(Run.FINALE) ? null : p.boss.startsWith(Run.BRANCH) ? p.boss.substring(Run.BRANCH.length()) : p.boss;
+            if (wanted != null && !p.choices.dealt().containsValue(wanted)) {
                 // In place of another, and behind its own door where it has one.
                 Map<String, String> dealt = new LinkedHashMap<>(p.choices.dealt());
                 String first = dealt.keySet().iterator().next();
                 dealt.remove(first);
-                dealt.put(main.slots.contains(p.boss) ? p.boss : first, p.boss);
+                dealt.put(main.slots.contains(wanted) ? wanted : first, wanted);
                 p.choices = p.choices.deal(dealt);
             }
             boolean more = false;

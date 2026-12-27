@@ -3,6 +3,7 @@ package com.killclaude.rooms.level;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
@@ -13,6 +14,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
@@ -32,6 +34,8 @@ import net.minecraft.world.level.saveddata.SavedData;
  * to send changes to and no neighbour to update. A party may be in another level of the same dimension.
  */
 public final class SiteStamper {
+    private static final TicketType<ChunkPos> AHEAD = TicketType.create("killclaude_stamp", Comparator.comparingLong(ChunkPos::toLong), 100);
+
     private final ServerLevel level;
     private final Site site;
     private final int[] box;
@@ -91,6 +95,20 @@ public final class SiteStamper {
         if (!todo.isEmpty()) return false;
         KillClaude.LOGGER.info("[levels] {} stands: {} chunks, {} blocks changed, {} ms", site.id, chunks, changed, nanos / 1_000_000);
         return true;
+    }
+
+    /**
+     * At most one chunk, and only once the game has loaded it by itself: loading one here would hold the tick up for much
+     * longer than writing it. For a level nobody waits for. @return true when the site stands
+     */
+    public boolean workQuietly() {
+        int asked = 0;
+        for (ChunkPos pos : todo) {
+            level.getChunkSource().addRegionTicket(AHEAD, pos, 0, pos);
+            if (++asked == 4) break;
+        }
+        ChunkPos head = todo.peek();
+        return head == null || level.getChunkSource().getChunkNow(head.x, head.z) == null ? head == null : work(1_000_000);
     }
 
     /** Every block that is not as authored, without putting any back. For checks. */

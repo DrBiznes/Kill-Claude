@@ -51,6 +51,7 @@ The **hub** is the place between runs.
 ./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/; opens a client
+./gradlew playtestReport  # what ran out, what was plentiful, what killed people, from runs played here -> build/playtest-report.html (docs/dev/PLAYTEST_STATS.md)
 ./gradlew roomBake        # only for the older baked test rooms (-Proom=<id>), as are roomSim, runData and roomShots without level:
 ```
 
@@ -72,13 +73,14 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
-| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
+| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | The live director: what he sees, decides and plays, the stand-in (`docs/dev/DIRECTOR_HARNESS.md`). `ai/model` is the connection to Claude and others, the host's key and the money |
+| `stats` | What happened in each run, in a file for balancing, and the report made from many |
 | `meta` | Unlocks, challenges, per-player save data |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |

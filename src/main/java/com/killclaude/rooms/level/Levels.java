@@ -7,6 +7,7 @@ import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.hub.Homestead;
 import com.killclaude.rooms.content.hub.HubPlan;
+import com.killclaude.rooms.content.sandbox.Sandbox;
 import com.killclaude.rooms.sets.Layouts;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,6 +42,8 @@ public final class Levels {
             for (String map : layer.maps()) ALL.put(map, () -> layer.build(map));
             for (Wings.Wing wing : layer.branches()) if (!wing.building()) ALL.put(wing.id(), wing.level());
         }
+        // Layer 2's main area (docs/layers/sandbox/README.md). Only a rough shape so far, and no layer yet: that needs branches and a final boss.
+        ALL.put("sandbox", Sandbox::build);
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);
         // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.

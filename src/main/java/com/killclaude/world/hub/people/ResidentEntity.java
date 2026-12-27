@@ -188,6 +188,12 @@ public class ResidentEntity extends ClaudeEntity {
         return tickCount - saysSince;
     }
 
+    /** Not the flag every entity has: the game clears that one whenever somebody's potion effects change. */
+    @Override
+    public boolean isInvisible() {
+        return skin().equals(Resident.UNSEEN) || super.isInvisible();
+    }
+
     @Override
     public boolean sits() {
         return entityData.get(SITS);

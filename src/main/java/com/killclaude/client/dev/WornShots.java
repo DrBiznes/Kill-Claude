@@ -21,10 +21,7 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Quaternionf;
@@ -32,7 +29,7 @@ import org.joml.Vector3f;
 
 /**
  * Pictures of every item as it is worn ({@code KC_WORN_SHOTS=1 scripts/cloud-client.sh}, docs/m2b/items.md): all at once
- * from six sides on both player models and over armour, then each item alone, then the real player in the playground.
+ * from six sides on both player models, then each item alone, then the real player in the playground.
  * Saved as {@code run/screenshots/worn_*.png}; the game closes itself.
  */
 public final class WornShots {
@@ -110,11 +107,6 @@ public final class WornShots {
         Arrays.fill(all, 2);
         List<Page> out = new ArrayList<>();
         for (PlayerSkin.Model skin : PlayerSkin.Model.values()) out.add(around(skin.id(), figure(mc, skin, all)));
-        RemotePlayer armored = figure(mc, PlayerSkin.Model.WIDE, all);
-        Item[] iron = {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS};
-        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        for (int i = 0; i < slots.length; i++) armored.setItemSlot(slots[i], new ItemStack(iron[i]));
-        out.add(around("armor", armored));
 
         List<Figure> single = new ArrayList<>();
         for (Passive passive : Passive.values()) {

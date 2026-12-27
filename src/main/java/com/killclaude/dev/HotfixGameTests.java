@@ -24,6 +24,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -225,11 +226,25 @@ public final class HotfixGameTests {
             for (ItemStack stack : LootRolls.roll(s.player, LootRolls.Source.SMALL_CHEST, 1, i)) if (stack.is(ItemModule.UPDATE.get())) updates++;
         }
         s.check(updates > 30 && updates < 120, updates + " Updates in 600 small chests");
+        medical(s, 1, 4);
         for (int i = 0; i < 4; i++) give(s, new ItemStack(ItemModule.UPDATE.get()));
         for (int i = 0; i < 600; i++) {
             for (ItemStack stack : LootRolls.roll(s.player, LootRolls.Source.SMALL_CHEST, 1, i)) if (stack.is(ItemModule.UPDATE.get())) bigUpdates++;
         }
         s.check(bigUpdates == 0, bigUpdates + " Updates for someone who has them all");
+        medical(s, 0, 6);
         s.done();
+    }
+
+    /** What every medical chest holds, besides a Heart Piece now and then. */
+    private static void medical(Stage s, int updates, int patches) {
+        for (int i = 0; i < 100; i++) {
+            List<ItemStack> chest = LootRolls.roll(s.player, LootRolls.Source.MEDICAL_CHEST, 1, i);
+            s.check(count(chest, ItemModule.UPDATE.get()) == updates && count(chest, ItemModule.PATCH.get()) == patches, "a medical chest held " + chest);
+        }
+    }
+
+    private static int count(List<ItemStack> stacks, Item item) {
+        return stacks.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
     }
 }

@@ -49,7 +49,7 @@ public record HubLayout(String before, String after, BlockPos origin, List<Spot>
             Map.of("fisher", 0f), HubRange.DUMMIES, HubGate.THROUGH, HubGate.MIDDLE, HubGate.WIDE, HubGate.TALL, HubLanding.DEV_RETURN, HubLanding.ROW);
 
     /** The one the game uses. The other is only reached from the playground. */
-    public static final HubLayout GAME = OLD;
+    public static final HubLayout GAME = LAND;
 
     public static final List<HubLayout> ALL = List.of(OLD, LAND);
 
