@@ -74,7 +74,7 @@ public final class ArsenalGameTests {
             check(helper, build.id().equals(gun.get(GunModule.GUN_BUILD.get())), build.id() + ": no build component");
             check(helper, ArtificeBridge.bakedModifiers(gun).equals(build.modifiers()),
                     build.id() + ": baked " + ArtificeBridge.bakedModifiers(gun) + " != " + build.modifiers());
-            check(helper, gun.getRarity() == build.tier().vanilla, build.id() + ": rarity " + gun.getRarity());
+            check(helper, gun.getRarity() == build.tier().rarity(), build.id() + ": rarity " + gun.getRarity());
             check(helper, ArtificeBridge.magazineCount(gun) > 0, build.id() + ": empty magazine");
         }
         helper.succeed();

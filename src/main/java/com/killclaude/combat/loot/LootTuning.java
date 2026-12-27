@@ -1,21 +1,16 @@
 package com.killclaude.combat.loot;
 
-/** Numbers for weapon loot and the Reroll Shrine. Mirrored in docs/m1b/arsenal.md §12; change both together. */
+/** Numbers for weapon loot and the Reroll Shrine. Mirrored in docs/m1b/arsenal.md §12 and docs/TIERS.md §3; change them together. The odds of each tier are in director/LootOdds. */
 public final class LootTuning {
     private LootTuning() {}
 
-    /** Loot tiers 1 to 3. Rows: tier. Columns: Common, Uncommon, Rare, Legendary, out of 100. */
-    static final int[][] RARITY_WEIGHTS = {
-            {30, 45, 22, 3},
-            {10, 40, 38, 12},
-            {0, 15, 57, 28},
-    };
-
-    /** The first chest a player pays for in a run always holds a weapon with these odds: Rare or better. */
-    static final int[] FIRST_FIND_WEIGHTS = {0, 0, 85, 15};
-
     /** Holding at most this many weapons, no spellbooks: a book can't carry a fight, so an early roll is something you can. */
     public static final int FEW_WEAPONS = 1;
+
+    /** From this many weapons on, chests lean towards passives: about 8 a layer would empty the pool. */
+    public static final int ENOUGH_WEAPONS = 4;
+    /** Out of 100: a small chest's weapon before and after that, and a large chest's after. */
+    public static final int SMALL_WEAPON = 45, SMALL_WEAPON_ENOUGH = 15, LARGE_WEAPON_ENOUGH = 50;
 
     /** A looted gun comes with this many magazines of bullets, within the limits below. */
     public static final int AMMO_MAGAZINES = 3;

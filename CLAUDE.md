@@ -16,6 +16,7 @@ base package `com.killclaude`.
 | Branch bosses and the finale | `docs/BOSSES.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | Waves, drops, difficulty, Claude as a director | `docs/AI_DIRECTOR.md`, `docs/GAME_DESIGN.md` §3 |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
@@ -90,6 +91,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
   its own animations and movement abilities. Animation triggers go out from the server (`triggerAnim`).
 - **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`
   constructor via the mod event bus. No static-init side effects.
+- **A new feature gets its own package** and one line in `KillClaude`. The rules for wiring features and level parts: `docs/dev/ORCHESTRATION.md` §3.
 - **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers so a
   later port touches few files.
 - **AI calls** never run on the server tick thread; every call has a hard timeout and a rule-based

@@ -53,7 +53,7 @@ dedicated server kicks a player who floats for 4 s. A grip gives your air jumps 
 leaves the launcher when it is fired. The chain waves on the way out and is taut on the pull. The view
 widens a little with speed, less with the FOV Effects setting turned down.
 
-It is a **tool**: granted by a wing, never dropped, given back within a second if lost.
+It is a **tool**: granted by a wing, never dropped, given back within a second if lost. Kept for the run today; it is to stay in its branch (COMBAT §2.7).
 
 **Healing.** Stacks to 8. Hotfix: 0.5 s use, 5 HP. Patch: 1 s use, 1 HP a second for 8 s, stopped by
 an orange projectile.
@@ -74,14 +74,14 @@ inventory become a container.
 |---|---|---|
 | Headroom | Common | +1 heart |
 | Low Latency | Common | +10% attack speed and gun fire rate |
-| Autocomplete | Common | Every 4th hit fires a 4-damage bolt at the nearest enemy within 12 blocks |
+| Autocomplete | Uncommon | Every 4th hit fires a 4-damage bolt at the nearest enemy within 12 blocks |
 | Stack Trace | Common | Enemies you hit take +10% from everyone for 5 s |
 | Warm Cache | Common | A kill takes 0.5 s off every wand cooldown |
 | Lazy Loading | Common | Reload 30% faster |
 | Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40% (+20% cap per extra copy). Forgets after 4 s |
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
-| Retry | Uncommon | 15% chance a shot uses no ammo |
+| Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits (+50% damage per extra copy) |
 
 **Accessories.** The same, and they stack in a slot the same way, but each extra copy is worth 70% of the one before.
@@ -99,7 +99,7 @@ inventory become a container.
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for
   magazine size.
 - **Low Latency speeds guns up too.** Otherwise it would do nothing for a gun player.
-- **Vanilla armour drops with the accessories**: chainmail at tiers 1–2, iron at 2–3.
+- **Vanilla armour drops with the accessories**: chainmail is Common, iron Uncommon ([../TIERS.md](../TIERS.md) §3).
 - **No vanilla shield in loot.** Our damage type goes past it, so it would be a trap.
 - **Heart Pieces come from any chest, whole containers only from the exam**, which stands in for the
   Guardian.
