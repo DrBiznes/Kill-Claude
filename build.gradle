@@ -267,6 +267,8 @@ dependencies {
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
         runtimeOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+        // Sound Physics Remastered: echo, and walls that muffle (docs/SOUND.md §2). No code of ours knows it. -PplainSound leaves it out, to compare.
+        if (!project.hasProperty('plainSound')) runtimeOnly "maven.modrinth:sound-physics-remastered:${sound_physics_version}"
     }
 }
 

@@ -247,9 +247,9 @@ does is in GAME_DESIGN §2.1.
 - **Why ClaudeCraft** (user, 2026-12-27). It is the name of the place where Claude shows off what he has
   built, and Grok has redone the sign. After the win Claude renames it Kill Claude (STORY §2a).
   The window title and the mod name are Kill Claude throughout.
-- **Music** (user, 2026-12-27). `MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
+- **Music** (user, 2026-12-27). `sound/client/MenuMusic`: C418's tracks from the player's own Minecraft files; we ship no audio. It plays
   everywhere outside a world and in the invite lobby, under the Music slider. The song carries on from the
-  menu into the lobby, through the loading screen, and stops when the party leaves for the game. (Minecraft stops music when a world loads and
+  menu into the lobby, through the loading screen, and stops when the party leaves for the game, where [SOUND.md](SOUND.md) §3 takes over. (Minecraft stops music when a world loads and
   when you change dimension; two mixins hold it back for our songs only.) Coming
   back from a game starts it over.
 - **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again

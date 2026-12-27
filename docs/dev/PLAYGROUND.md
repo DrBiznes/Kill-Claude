@@ -84,6 +84,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
 | **HUB PEOPLE** (New things) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
 | **SUBAGENTS** (New things) | Calls Fetch, Carry, Distract or the Scout, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
+| **MUSIC** (New things) | A button for each place and each boss. The first press plays what the game has now, each further one the next choice, and its name comes up in the chat. *Next song* goes through a place's songs, *Next round* is a boss's next round, *Small fight* gets harder with each press. The jukebox stands beside it; *All records* unlocks them. What you heard last also counts in the runs you start from here |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **MOVES** | Wall Kick, Slam, Leap (each on/off, with the title card), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
@@ -309,6 +310,8 @@ each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
+
+**Music only.** `KC_SELFTEST_ONLY='music'` plays every moment, a boss's rounds and a small fight, checks what really sounds, and uses the jukebox. Two minutes.
 
 **Building blocks only.** `KC_SELFTEST_ONLY='blocks'` takes pictures of the BLOCKS plot from near and far. About a minute.
 

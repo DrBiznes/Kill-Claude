@@ -41,6 +41,7 @@ public final class KillClaude {
         com.killclaude.world.hub.Hub.init(modBus);
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
+        com.killclaude.sound.SoundModule.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
         com.killclaude.subagent.SubagentModule.init(modBus);
         com.killclaude.lobby.Lobby.init();

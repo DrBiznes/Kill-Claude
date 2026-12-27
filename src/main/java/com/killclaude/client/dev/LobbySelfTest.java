@@ -1,7 +1,7 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.KillClaude;
-import com.killclaude.client.menu.MenuMusic;
+import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.lobby.LobbyStage;

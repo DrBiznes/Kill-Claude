@@ -109,7 +109,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
 
 **The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
-The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It belongs to the thread for sound and music.
+The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It is built (`sound/Jukebox`, [SOUND.md](SOUND.md) §3a).
 
 ## 4c. The places for what you keep
 
