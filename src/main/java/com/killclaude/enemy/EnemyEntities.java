@@ -111,6 +111,30 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(2).perWave(2).layers(2)
             .says("Climbs a wall and throws webs that slow you down. Harmless alone, and one hit brings it off the wall.").add();
 
+    // ---- Met on layer 3 first
+
+    /** One of them on the list, two in the fight: it brings its twin, and the cost is for both. */
+    public static final Enemy<RaceConditionEntity> RACE_CONDITION = Enemy.of("race_condition", RaceConditionEntity::new)
+            .size(0.6f, 1.7f, 1.4f).shadow(0.35f).health(RaceConditionEntity.MAX_HP).speed(RaceConditionEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER, Tag.TELEPORTS).cost(4).perWave(2).layers(3, 4)
+            .says("Always two. They appear on both sides of you and cut at once, so step forward or back. Harmless while you keep an eye on your sides.").add();
+
+    /** Never on a layer that has the Spinner: two walls of shots at once are no fun. */
+    public static final Enemy<BroadcasterEntity> BROADCASTER = Enemy.of("broadcaster", BroadcasterEntity::new)
+            .size(1.2f, 2.2f, 1.5f).shadow(0.65f).health(BroadcasterEntity.MAX_HP).speed(BroadcasterEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.BULLET_HELL).cost(6).perWave(1).layers(3, 4)
+            .says("Walks slowly and sends out rings of shots with one gap beside you. The floor shows the gap first.").add();
+
+    public static final Enemy<CaptchaEntity> CAPTCHA = Enemy.of("captcha", CaptchaEntity::new)
+            .size(1.3f, 1.8f, 1.6f).shadow(0.6f).health(CaptchaEntity.MAX_HP).speed(CaptchaEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.PUZZLE, Tag.SHIELDED).cost(6).perWave(1).layers(3)
+            .says("Nothing hurts it until its three panels are hit in order. Easy alone, hard with others about.").add();
+
+    public static final Enemy<GuardrailEntity> GUARDRAIL = Enemy.of("guardrail", GuardrailEntity::new)
+            .size(1.5f, 1.2f, 0.9f).shadow(0.75f).health(GuardrailEntity.MAX_HP).speed(GuardrailEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.BLOCKER).cost(5).perWave(1).layers(3)
+            .says("Raises a low wall where you are going. Harmless alone, and the wall is cover from the others.").add();
+
     // ---- Bosses (docs/BOSSES.md)
 
     public static final Enemy<StargazerEntity> STARGAZER = Enemy.boss("stargazer", StargazerEntity::new, StargazerEntity.HP_PER_ROUND)
@@ -163,6 +187,12 @@ public final class EnemyEntities {
                     .sized(ParcelEntity.SIZE, ParcelEntity.SIZE).fireImmune().noSave().noSummon()
                     .clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(false)
                     .build(KcIds.id("parcel").toString()));
+
+    /** What a Guardrail raises. */
+    public static final DeferredHolder<EntityType<?>, EntityType<BarrierEntity>> BARRIER = ENTITY_TYPES.register("barrier",
+            () -> EntityType.Builder.<BarrierEntity>of(BarrierEntity::new, MobCategory.MISC)
+                    .sized(BarrierEntity.THICK, BarrierEntity.HEIGHT).fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(false)
+                    .build(KcIds.id("barrier").toString()));
 
     /** What The Tutorial throws about: its keys and its exclamation marks. */
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),

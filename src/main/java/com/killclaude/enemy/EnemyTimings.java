@@ -17,6 +17,10 @@ package com.killclaude.enemy;
  *   daemon:  telegraph_link,   attack_link, and linked (looping) while a cable is out
  *   fork:    telegraph_snap,   attack_snap (left jaw, then right), its half the same with one jaw
  *   crawler: telegraph_web,    attack_web
+ *   broadcaster: telegraph_ring, attack_ring
+ *   race_condition: telegraph_slash, attack_slash
+ *   captcha: telegraph_shot,   attack_shot, and open, opened (looping) once it is solved
+ *   guardrail: telegraph_raise, attack_raise
  *   legacy:  telegraph_slam,   attack_slam (its fists stay stuck for most of it)
  */
 public final class EnemyTimings {
@@ -35,6 +39,10 @@ public final class EnemyTimings {
     public static final int FORK_SNAP_TELEGRAPH = 12;       // 0.6 s
     public static final int CRAWLER_WEB_TELEGRAPH = 12;     // 0.6 s
     public static final int LEGACY_SLAM_TELEGRAPH = 24;     // 1.2 s
+    public static final int BROADCASTER_RING_TELEGRAPH = 16; // 0.8 s
+    public static final int RACE_SLASH_TELEGRAPH = 14;      // 0.7 s
+    public static final int CAPTCHA_SHOT_TELEGRAPH = 12;    // 0.6 s
+    public static final int GUARDRAIL_RAISE_TELEGRAPH = 16; // 0.8 s
     public static final int SPAWN_ANIMATION = 16;           // 0.8 s, enemy is harmless and untargetable-by-AI while spawning
     public static final int DEATH_ANIMATION = 12;           // 0.6 s
 

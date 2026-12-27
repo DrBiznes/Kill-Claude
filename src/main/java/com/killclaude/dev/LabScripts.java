@@ -177,6 +177,11 @@ final class LabScripts {
             for (int i = 0; i < (kind.equals("crawler") ? 220 : only != null ? 110 : 50); i++) {
                 then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
             }
+            // Blasts open it too, one panel at a time.
+            if (kind.equals("captcha")) for (int i = 0; i < com.killclaude.enemy.CaptchaEntity.PANELS; i++) {
+                then(30, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
+                        KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 1)));
+            }
             then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
                     KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 5000)));
             then(20, player -> {

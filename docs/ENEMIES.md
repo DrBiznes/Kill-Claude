@@ -9,7 +9,7 @@ The plan for a reusable enemy system and for the enemies it will hold. james ask
 
 Every name, number and design below is Claude's call and a first guess.
 
-**Built** (2026-12-27): the frame (§2, §3), every enemy marked **built** in §4, and layer 2's five modifiers (§5). Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
+**Built** (2026-12-27): the frame (§2, §3), every enemy of §4 but the Hallucination and The Sandbox's three, and layer 2's five modifiers (§5). Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
 
 ## 1. Rules
 
@@ -93,7 +93,7 @@ Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health 
 
 ### Who is on which layer
 
-Most are shared between some layers, few are on all of them, and each layer has something the one before it didn't. **C** is still to be coded.
+Most are shared between some layers, few are on all of them, and each layer has something the one before it didn't.
 
 | | 1 | 2 | 3 | 4 | Why |
 |---|---|---|---|---|---|
@@ -106,9 +106,9 @@ Most are shared between some layers, few are on all of them, and each layer has 
 | **Uploader**, **Fork** | | ● | | ● | |
 | **Legacy** | | ● | ● | ● | The only heavy one, and every layer from the second needs one |
 | **Crawler** | | ● | | | Layer 2's own |
-| **Captcha**, **Guardrail** (C) | | | ● | | Layer 3's own |
-| **Race Condition**, **Broadcaster** (C) | | | ● | ● | |
-| **Hallucination** (C) | | | | ● | Layer 4's own |
+| **Captcha**, **Guardrail** | | | ● | | Layer 3's own |
+| **Race Condition**, **Broadcaster** | | | ● | ● | |
+| **Hallucination** (not built) | | | | ● | Layer 4's own |
 
 ### From layer 1
 
@@ -140,10 +140,10 @@ a Pop-up's burst moves crates and barrels (**built**), and a Scraper shoves what
 
 | Enemy | Tags | Cost | Health | What it does | Your answer | In a crowd | Model |
 |---|---|---|---|---|---|---|---|
-| **Race Condition** | `GROUND` `NORMAL` `AMBUSHER` `TELEPORTS` | 4 for a pair | 24 each | Always two. One blinks to your left, the other to your right, 0.7 s with raised blades, both slash. Then they blink away. 2.4 | Step forward or back, not sideways | Pairs taking turns | *Blockbench* |
-| **Broadcaster** | `GROUND` `NORMAL` `BULLET_HELL` | 6 | 70 | Walks slowly and sends out a full ring every 3 s with one gap that faces you. Every fourth ring is purple and can be reflected. 2 | Find the gap | Never with a Spinner | *Blockbench* |
-| **Captcha** | `GROUND` `NORMAL` `PUZZLE` `SHIELDED` | 6 | 60 | Can't be hurt until its three lit panels are hit in order. Single slow shots meanwhile. 2 | Aim under pressure | One. It is the thing left standing | *Blockbench* |
-| **Guardrail** | `GROUND` `NORMAL` `BLOCKER` | 5 | 60 | Raises a low wall between you and where you were going, for 6 s, 0.8 s white outline first. It never closes anyone in | Go round, double jump, or use it as cover | Splits a party | *Blockbench* |
+| **Race Condition** | `GROUND` `NORMAL` `AMBUSHER` `TELEPORTS` | 4 for a pair | 24 each | Always two: a fight buys one and it brings its twin. One blinks to your left, the other to your right, 0.7 s with raised blades over a white line 1.5 wide, both slash. They stand there for 0.9 s, then blink away. 2.4 each. One left alone goes on by itself | Step forward or back, not sideways. Then hit one while it stands | Pairs take turns with each other | *built* |
+| **Broadcaster** | `GROUND` `NORMAL` `BULLET_HELL` | 6 | 70 | Walks slowly and sends out a ring of 28 every 3 s with one gap of 44°. **The gap is beside you,** now left, now right, and the floor is white everywhere but there for 0.8 s. 2 | Walk to the gap, or jump twice | Never with a Spinner: no layer has both | *built* |
+| **Captcha** | `GROUND` `NORMAL` `PUZZLE` `SHIELDED` | 6 | 60 | Can't be hurt until its three lit panels are hit in the order of their pips. The wrong one lights them all again. One slow shot every 2.5 s meanwhile, 2. Solved, it stands open, stops shooting and backs away | Aim under pressure, from the front. **A blast or a thrown thing presses the next one,** at most every 1.25 s, so no build is ever stuck with one | One. It is the thing left standing | *built* |
+| **Guardrail** | `GROUND` `NORMAL` `BLOCKER` | 5 | 60 | Raises a wall 1.45 high and up to 5 long across the way you are going, or between you two if you stand, for 6 s, 0.8 s white outline first. Killed before that, there is no wall. One wall at a time, always with a way round. It hurts nobody | Go round, double jump, or **use it as cover: no enemy shot goes through it, and yours do** | Splits a party | *built* |
 
 ### Layer 4, taken over
 
@@ -202,7 +202,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 | **E2. Modifiers and statuses** | §5. Burn, shock, slow and echo in the damage pipeline for players **and** enemies. Crowns, by script | `enemy/mod`, `combat/status` | E1 | **Layer 2's five are done,** every one of them on every enemy in a game test. Left: Shock and Echo as statuses for the player's side, and layer 4's three |
 | **E3. The simple ones** | Ping, Pop-up and Fork (**built**), Hallucination, with scripted models (§7) | Their classes, entries and art scripts | E1 | Rule 3 in §1 tried for each |
 | **E4. The strong ones** | Scraper, Linter, Uploader, Speculator, Legacy (all **built**) | Their classes and entries | E1 | The same |
-| **E5. The odd ones** | Daemon and Crawler (**built**), Race Condition, Broadcaster, Captcha, Guardrail. Their models are ready | The same | E1 | The same |
+| **E5. The odd ones** | Daemon, Crawler, Race Condition, Broadcaster, Captcha, Guardrail (all **built**) | The same | E1 | The same |
 | **M. The models** | §8, in order, one after another | Blockbench, `art/models` | Can start any time | Each model is in the game and looked at |
 | **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | **Begun:** a robot fights layers 1 and 2 (below). Left: layers 3 and 4, and a review by someone who built none of it |
 
@@ -256,7 +256,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
 - **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
 - **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
-- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). Its fourth, purple ring has no look of its own on the model.
+- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). *Every fourth ring was to be purple, to be sent back. Nothing in the game sends a shot back yet, so all are orange until something does.*
 - **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
   Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
 - **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).

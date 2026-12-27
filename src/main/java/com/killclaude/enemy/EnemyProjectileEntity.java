@@ -126,7 +126,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
         Vec3 from = center();
         Vec3 to = from.add(velocity);
         BlockHitResult blockHit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (blockHit.getType() != HitResult.Type.MISS) {
+        if (blockHit.getType() != HitResult.Type.MISS || BarrierEntity.stops(level(), from, to)) {
             if (server) {
                 pop(blockHit.getLocation());
                 discard();
