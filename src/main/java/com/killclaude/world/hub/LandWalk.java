@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -37,14 +38,15 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Walking the hub's new land from the playground while nothing is built on it (docs/HUB.md §7). It stands in the hub
- * dimensions beside the old island. When the hub moves over, this goes and its rules move into {@link Hub}.
+ * Walking the hub's new land from the playground while nothing is built on it (docs/HUB.md §7). It has two
+ * dimensions of its own. When the hub moves over, this goes and its rules move into {@link Hub}.
  */
 final class LandWalk {
     private LandWalk() {}
 
-    /** Below this the clouds have you. The land's own sea ends at {@link Homestead#SEA}. */
-    private static final int LOST = 82;
+    /** Nobody gets below the sea floor or this far past the current by walking or swimming. */
+    private static final int LOST = Homestead.SEA - 24;
+    private static final double GONE = Homestead.CURRENT + 10;
     private static final long SLICE = 40_000_000;
 
     private static final Map<UUID, Boolean> WAITING = new HashMap<>();
@@ -74,18 +76,23 @@ final class LandWalk {
         return after ? "homestead" : "homestead_before";
     }
 
+    static boolean isLand(Level level) {
+        return level.dimension() == KcIds.HOMESTEAD || level.dimension() == KcIds.HOMESTEAD_BEFORE;
+    }
+
     private static boolean onLand(ServerPlayer player) {
-        return Hub.isHub(player.level()) && player.getX() > Homestead.ORIGIN.getX() - 400;
+        return isLand(player.level());
     }
 
     private static void tick(MinecraftServer server) {
         if (!WAITING.isEmpty()) build(server);
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
             if (!onLand(player)) continue;
-            if (player.getY() < LOST) {
-                place(player, player.serverLevel(), player.level().dimension() == KcIds.HUB);
-                player.displayClientMessage(Component.translatable("killclaude.hub.fell"), true);
+            if (player.getY() < LOST || Homestead.out(player.getX(), player.getZ()) > GONE) {
+                place(player, player.serverLevel(), player.level().dimension() == KcIds.HOMESTEAD);
+                player.displayClientMessage(Component.translatable("killclaude.hub.current"), true);
             }
+            player.getFoodData().setFoodLevel(20);
             // The beacon's doing (docs/HUB.md §2).
             if (server.getTickCount() % 20 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, true, false, false));
         }
@@ -96,7 +103,7 @@ final class LandWalk {
         for (boolean after : new boolean[] {false, true}) {
             if (!WAITING.containsValue(after)) continue;
             CompletableFuture<Site> plan = Levels.get(id(after));
-            ServerLevel level = server.getLevel(after ? KcIds.HUB : KcIds.HUB_BEFORE);
+            ServerLevel level = server.getLevel(after ? KcIds.HOMESTEAD : KcIds.HOMESTEAD_BEFORE);
             if (level == null || !plan.isDone()) continue;
             if (!WORK.containsKey(after)) WORK.put(after, new SiteStamper(level, plan.join()));
             SiteStamper stamper = WORK.get(after);
@@ -140,7 +147,7 @@ final class LandWalk {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!Hub.isHub(event.getLevel()) || !event.getPos().equals(button()) || !event.getLevel().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) return;
+        if (!isLand(event.getLevel()) || !event.getPos().equals(button()) || !event.getLevel().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) Hub.toPlayground(player);

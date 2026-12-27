@@ -165,7 +165,7 @@ public final class Hub {
     }
 
     public static boolean isHub(@Nullable Level level) {
-        return level != null && (level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE);
+        return level != null && (level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE || LandWalk.isLand(level));
     }
 
     // ---- Arriving -------------------------------------------------------------------------------

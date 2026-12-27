@@ -485,9 +485,18 @@ public final class PlaygroundSelfTest {
         // The land it moves to, in both versions: there, and home by its own button.
         for (String key : new String[] {"land_before", "land_after"}) {
             press(buttons, "hub/" + key, 600);
-            inHub(key.equals("land_before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
+            inHub(key.equals("land_before") ? KcIds.HOMESTEAD_BEFORE : KcIds.HOMESTEAD, key);
             then(60, player -> {
-                KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", player.getX() > 700 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
+                KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", Math.abs(player.getZ() - 84.5) < 3 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
+                player.teleportTo(150, com.killclaude.rooms.content.hub.Homestead.SEA + 1, 195);
+            });
+            then(100, player -> {
+                long out = Math.round(com.killclaude.rooms.content.hub.Homestead.out(player.getX(), player.getZ()));
+                KillClaude.LOGGER.info("[selftest] {} the current took a swimmer from 20 to {} blocks past the line, at {}", out < 5 ? "ok" : "FAIL", out, player.blockPosition().toShortString());
+                // The button only answers a hand that reaches it.
+                player.teleportTo(2.5, com.killclaude.rooms.content.hub.Homestead.LANDING + 1, 86.5);
+            });
+            then(10, player -> {
                 BlockPos back = com.killclaude.rooms.content.hub.Homestead.ORIGIN.offset(4, com.killclaude.rooms.content.hub.Homestead.LANDING + 2, 86);
                 player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
                         new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));

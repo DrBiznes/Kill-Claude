@@ -23,8 +23,8 @@ Everything here is Claude's call unless marked.
 
 **The idea that holds it together: this is Claude's survival world, the base he has lived in for years.** Every part of the game is a thing a real base has, so nobody needs to be told what a place is for.
 
-**And it is cut out of a world.** The land ends in straight walls along chunk borders, as if this is all that is loaded. The sea falls over the edge, and in the cut you see layers of stone, ore, caves and half a geode.
-Out over the clouds float small square samples of the other worlds.
+**It is an island in an open sea** (**Decided**, james, 2026-12-27: more "fake land around the hub and you shouldnt be able to leave it", "no preview lands around"). Beaches and a bay in the south, cliffs in the north where the mountain
+falls into the water, a few rocks off the coast, and other land far out on the horizon that nobody reaches (§5a).
 
 ## 2. The places
 
@@ -51,6 +51,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
 | `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 8 |
+| `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
 | `spare_east` | *Nothing yet* | Room for an idea we haven't had | | 116, 125, -44 | 9 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
 | `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
@@ -61,7 +62,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 - `red_bridge_north`, `red_bridge_south`: the strait to the lighthouse gets a big red suspension bridge, and a Claude who believes that he is the bridge. A plain boardwalk stands there until then.
 - `vend`: a stall by the shore. Claudius sells tungsten cubes, at a loss.
-- `mine_yard`: the way into an old mine. It leads past a cave with a pool and out of the island's north face, over the clouds. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`).
+- `mine_yard`: the way into an old mine. It leads past a cave with a pool and a geode it broke into, and out of the north cliff, high over the sea. In a dead end sits a Claude who went in while playing a game a year ago, and is making progress (`lost_claude`).
 - `fishing_spot`: a small jetty at the mountain lake.
 
 **The great oak** in the yard (-20, 17) and Claude's fields (-70, 38) are part of the land and stay. In the first version one oak in the east forest has been planted five times.
@@ -101,6 +102,19 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 Open, for H5: how rare they are, whether a kind can grow, what is saved (with dev/SAVING).
 
+## 4a. The miniature worlds, and the jukebox
+
+**Decided** (james, 2026-12-27): custom 3D models of the worlds, which "unlock as you visit each layer", with "your world name and time played [...] like the minecraft singleplayer select screen has and icon". The rest is Claude's call.
+
+- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable beside the path to the gate, with a sign like an entry in Minecraft's list of worlds: icon, the name he gave it, the time you have
+  played it, and when you were last there.
+- **Before you have been there** the table holds something under a sheet, with its request card, and the sign says nothing. **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
+- **Nobody can count them.** A table only appears when it is the next one or already yours. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
+- **The names are jokes** in the way people name their saves ("New World (4)", "castle FINAL final"). They go past the story thread.
+
+**The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
+The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It belongs to the thread for sound and music.
+
 ## 5. One place, two versions
 
 Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing once and both follow.** You should need a moment to notice that something is wrong.
@@ -109,12 +123,19 @@ Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing
 |---|---|---|
 | Light | Late afternoon that stands still, a touch gray | Morning, warm |
 | The land | Thin cracks along chunk borders. One chunk sits three blocks too high. Some of the path is patched with gray concrete. One tree, five times | The cracks are filled with moss and petals, the path is mended with copper |
-| The samples of other worlds | The Gallery hangs upside down | It hangs right |
 | Buildings | One small thing off in each: a window that doesn't line up, a sign with a letter too many. **Nothing in ruins, and never in the way** | Put right, so that you can see it was mended |
 | People | The same people. Misspelled names, a line repeated, a short freeze | Themselves |
 | The early Claudes | **Untouched, in both.** Grok didn't think they were worth improving | The same |
 
 **The word Grok appears nowhere here before the final boss is beaten.** Claude calls it "the renovations". Claude himself is always right: his skin, his lines and what he does.
+
+## 5a. The sea, and why nobody leaves
+
+- **The sea is real water,** made by the dimension itself, so it goes on wherever you look and costs nothing to build. Its floor meets the island's without a line.
+- **The land on the horizon is only drawn** (`client/FarLand`): blocky islands, pale with haze, the same at every render distance.
+- **No wall and no message.** Past the outermost rocks a current takes you home, stronger the further out you are, in the water and in the air above it (`client/HomeCurrent`). Fourteen blocks further nothing carries you on, no double jump and no Hookshot.
+  If somebody gets through all the same, the server puts them back on the landing.
+- The rocks off the coast can be reached. That is where a small find belongs.
 
 ## 6. The early Claudes
 
@@ -143,20 +164,40 @@ They are proud of their houses and live in them. **The joke is on the building o
 - "There is no north. I counted."
 - In the first version he is, now and then, nearly right: "Somebody moved a chunk last night. Three blocks. Up."
 
+## 6a. Flourishes and easter eggs, a list to start from
+
+**james wants** "more fun flourishes around the hub like that cool cute eastereggs". None of these explains itself, and none is needed for anything.
+
+- A bed, a chest, a crafting table and a furnace in a dirt hole by the shore: his first night. The chest holds one piece of bread he is saving.
+- A cat on every third chest in the storage hall. The chests it sits on can't be opened.
+- A staircase of dirt up to the great oak's crown, never taken down, and a hammock at the top.
+- A chicken that follows whoever walks past. Sonnet 3.5 watches it and takes notes.
+- A sign at the lake: "Fish caught: 0. Fish met: 41."
+- Scarecrow in the fields, with Claude's face, a very polite one: "Excuse me."
+- A message in a bottle on the outermost rock, written by Claude to himself. He has forgotten that he wrote it.
+- A minecart track in the mine that ends in a wall with a drawing of a tunnel on it.
+- Three pressure plates in the yard that play three notes. Together, in the right order, they are the first notes of the game's song.
+- A snow golem on the ledge with a view, and a deck chair beside it.
+- A bench on the west shore that looks at nothing but the evening. If a whole party sits on it, somebody has put four mugs there the next time.
+- A door frame standing alone on the beach. It works. It leads to the other side of the door frame.
+- A tiny house for the bees, with a tiny mailbox, and a tiny pipe from the mail tubes to it.
+- The date of your first run, carved into the great oak, and a mark for each world you have beaten.
+
 ## 7. Who builds what
 
 **H2 to H6 start when the round is open** (dev/BIG_ROUND). Each owns its plots. What stands outside the plots belongs to H1.
 
 | # | Thread | Owns | Order |
 |---|---|---|---|
-| **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `ChunkEdge`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
+| **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `Cracks`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
 | **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
 | **H2b** | **The places for what you keep** | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
 | **H2c** | **The Old Town and the easter eggs** | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
 | **H5** | **The subagents** | A package of its own, `ranch`, models through the Blockbench queue | Its page to james first. Then beside weapons and enemies |
-| **H6** | **Detail pass,** and a review by somebody who built none of it | What is left between the plots | Last but H1 |
+| **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the `table_*` plots | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
+| **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
 
 **Rules for builders**
 
@@ -170,9 +211,10 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 8. How it works in code
 
-- Two dimensions, `killclaude:hub_before` and `killclaude:hub`. `Home.claudeSaved` decides which one you get. Whoever stands in the first when a run is won is moved to the other, with a title and a line.
+- **The new land has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. The old hub's two go when the game has moved over.
+- The old ones are `killclaude:hub_before` and `killclaude:hub`. `Home.claudeSaved` decides which one you get. Whoever stands in the first when a run is won is moved to the other, with a title and a line.
 - Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
-- **The new land** is the level `homestead` (`homestead_before`), a `Site` like any other, at x 1024 in the same dimensions. `world/hub/LandWalk` puts it down in slices when somebody visits, about 700 chunks. It also gives the speed, and brings back whoever falls.
+- **The new land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down in slices when somebody visits, about 700 chunks. It also gives the speed, and fetches back whoever got out too far.
 - **The old hub** is `rooms/content/hub/HubPlan` at 0, 0, and `world/hub/Hub` is the life in it.
 - **What `Hub` and the lobby need from a plan** before the game can move over: where you arrive, a spot for each resident, the teachers' places, the dummies, the gate with its middle and radius, the way back to the playground, a height at which you are rescued, and `MEET`, `MEET_CAMERA`, `MEET_LOOK` for the party's row.
   On the new land the row is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.

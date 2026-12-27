@@ -28,8 +28,7 @@ class RunSky extends DimensionSpecialEffects {
             event.register(KcIds.id("hub_before"), new RunSky() {
                 @Override
                 public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
-                    double grey = (color.x + color.y + color.z) / 3;
-                    return super.getBrightnessDependentFogColor(color.lerp(new Vec3(grey * 0.8, grey * 0.92, grey), 0.5), brightness);
+                    return super.getBrightnessDependentFogColor(tired(color), brightness);
                 }
 
                 @Override
@@ -37,7 +36,40 @@ class RunSky extends DimensionSpecialEffects {
                     return null;
                 }
             });
+            event.register(KcIds.id("homestead"), new HomeSky(false));
+            event.register(KcIds.id("homestead_before"), new HomeSky(true));
         });
+    }
+
+    private static Vec3 tired(Vec3 color) {
+        double grey = (color.x + color.y + color.z) / 3;
+        return color.lerp(new Vec3(grey * 0.8, grey * 0.92, grey), 0.5);
+    }
+
+    /** Over the hub's own world: the game's ordinary sky and clouds. What is on the horizon is in {@link FarLand}. */
+    private static final class HomeSky extends DimensionSpecialEffects {
+        private final boolean before;
+
+        HomeSky(boolean before) {
+            // The clouds clear the mountain.
+            super(238, true, SkyType.NORMAL, false, false);
+            this.before = before;
+        }
+
+        @Override
+        public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
+            return (before ? tired(color) : color).multiply(brightness * 0.94 + 0.06, brightness * 0.94 + 0.06, brightness * 0.91 + 0.09);
+        }
+
+        @Override
+        public float[] getSunriseColor(float timeOfDay, float partialTicks) {
+            return before ? null : super.getSunriseColor(timeOfDay, partialTicks);
+        }
+
+        @Override
+        public boolean isFoggyAt(int x, int z) {
+            return false;
+        }
     }
 
     @Override

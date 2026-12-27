@@ -15,7 +15,8 @@ public final class CombatZones {
 
     public static boolean isCombatZone(Level level) {
         return level != null && (level.dimension() == KcIds.ARENA || level.dimension() == KcIds.RUN || level.dimension() == KcIds.PLAYGROUND
-                || level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE);
+                || level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE
+                || level.dimension() == KcIds.HOMESTEAD || level.dimension() == KcIds.HOMESTEAD_BEFORE);
     }
 
     public static boolean isCombatZone(ResourceLocation dimension) {
