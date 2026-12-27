@@ -248,5 +248,14 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   4. **A playground button** that writes a made-up run, and one that shows the last real one.
 - **Watch for:** it changes nothing in the game and never slows a tick: written off the server thread, and a failed write is one line in the log. Files stay on the host's machine, nothing is sent anywhere, and players appear as P1 to P4, without names, ids or chat. Robot, playground and practice runs are marked, and left out of the report unless asked for.
 - **What it is not:** it doesn't change any number by itself. It shows, james and the owner of the number decide: 1 for weapons, 6 for loot and prices, 2 for enemies, 4 for what the director is told.
-- **Agree with:** 4, so that the Watcher and this count each thing once. 15, so that a run left and continued ends as one record. 1, 2 and 6, what they need to see to balance.
+- **With run saving** (15's answer; check it in the code, it wasn't pushed yet on 2026-12-27):
+  - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
+  - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
+  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet.
+  - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
+- **With the live director** (4's answer):
+  - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.
+  - "Short of" health, food or bullets means the same for both: one set of thresholds in one place, taken from the Watcher.
+  - What 4 needs from past runs, most useful first: **each fight** with its id, how long it took, damage taken, and everyone's health and rounds before and after; **the share of time** each player was short of something; **Tokens** earned and spent, by source. His cards are in his own log, so the run's id in both files is enough. His 45 second bet and his 35 Tokens a layer are guesses until then.
+- **Agree with:** 4 and 15, on the points above. 1, 2 and 6, what they need to see to balance.
 - **Done when:** a robot's won run (through both layers once there are two), one that wipes, one that is quit and one that is left and continued each leave one correct file, checked against what the robot did, and the report of ten robot runs answers james's question about ammo and health.
