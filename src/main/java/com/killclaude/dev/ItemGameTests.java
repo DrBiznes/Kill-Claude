@@ -315,9 +315,9 @@ public final class ItemGameTests {
         });
     }
 
-    /** A kill cools the wands and drops Tokens that reach the purse, not the inventory. */
+    /** A kill cools the wands and drops Tokens that reach the purse, not the inventory. Alone: a coin another test's player picks up is paid to everyone. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    @GameTest(template = "empty", batch = BATCH + "_purse", timeoutTicks = 100)
     public static void killPaysTokensAndCoolsWands(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(0, 86, -10));
         s.give(Passive.WARM_CACHE, 1);
