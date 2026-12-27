@@ -121,6 +121,8 @@ public final class PlaygroundSelfTest {
             Map.entry("jumps", MoveScripts::jumps),
             // The third swing leaps where the movement keys point (client/dev/BladeRobot).
             Map.entry("blade", MoveScripts::blade),
+            // The progress board: what a player keeps between runs, on a copy.
+            Map.entry("progress", ProfileScript::progress),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
