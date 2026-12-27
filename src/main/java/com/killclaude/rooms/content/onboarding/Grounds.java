@@ -38,7 +38,7 @@ final class Grounds {
     static void build(Site site, Sculpt s) {
         HostTower.build(site, s);
         Plot in = Terraces.plot("entry"), free = Terraces.plot("big_chest");
-        StartingPedestals.place(site, s, in.x() - 7, in.y() + 1, in.z() + 1, 7);
+        WayOut.place(site, s, in.x(), in.y() + 1, in.z() + 5);
         entry(s);
         arch(s);
         practice(s);
@@ -69,12 +69,7 @@ final class Grounds {
         Cottage.ring(s, cx, cz, 9.6, 10.7, g, Mix.of(Blocks.CUT_SANDSTONE));
         Cottage.ring(s, cx, cz, 3.6, 4.5, g, Mix.of(Blocks.MUD_BRICKS));
         s.box(x - 3, g, z - 12, x + 3, g, z - 9, Garden.PATH);
-        // The plain pedestals become part of the place.
-        for (int px : new int[] {x - 7, x, x + 7}) for (int pz = z - 5; pz <= z + 6; pz++) {
-            BlockState there = s.v.at(px, f, pz);
-            if (there.is(Blocks.CHISELED_QUARTZ_BLOCK) || there.is(Blocks.GRAY_CONCRETE)) s.set(px, f, pz, Blocks.CHISELED_SANDSTONE);
-        }
-        // A low hedge behind them, and a rail where the ground ends in clouds.
+        // A low hedge along the sides, and a rail where the ground ends in clouds.
         s.ringRail(cx, cz, 10.6, f, Cottage.leaves(Blocks.AZALEA_LEAVES), a -> Math.sin(a) < -0.45 || Math.sin(a) > 0.62);
         s.ringRail(cx, cz, 10.6, f, Blocks.BIRCH_FENCE.defaultBlockState(), a -> Math.sin(a) < 0.62);
         // The round gate you came through. It shows only sky.
