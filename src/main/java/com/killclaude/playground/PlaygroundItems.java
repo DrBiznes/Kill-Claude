@@ -26,6 +26,12 @@ final class PlaygroundItems {
         return Commands.literal("items")
                 .then(give("passives", () -> ItemModule.passives(false)))
                 .then(give("accessories", () -> ItemModule.passives(true)))
+                .then(give("many", () -> {
+                    List<ItemStack> all = new java.util.ArrayList<>(ItemModule.passives(false));
+                    all.addAll(ItemModule.passives(true));
+                    all.forEach(stack -> stack.setCount(10));
+                    return all;
+                }))
                 .then(give("healing", () -> List.of(new ItemStack(ItemModule.HOTFIX.get(), 4), new ItemStack(ItemModule.PATCH.get(), 4))))
                 .then(give("container", () -> List.of(new ItemStack(ItemModule.HEART_CONTAINER.get()))))
                 .then(give("pieces", () -> List.of(new ItemStack(ItemModule.HEART_PIECE.get(), 4))))

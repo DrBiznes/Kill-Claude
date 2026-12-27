@@ -56,7 +56,7 @@ final class ArenaEvents {
         }
     }
 
-    /** Runs before the player file is written, so the on-disk player is the survival state. */
+    /** Runs before the player file is written, so the on-disk player is as they were before the arena. */
     private static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);

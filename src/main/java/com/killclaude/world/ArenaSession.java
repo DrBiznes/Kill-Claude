@@ -97,7 +97,7 @@ public final class ArenaSession {
         if (!player.isAlive()) return EnterResult.FAILED;
 
         if (hasStash(player)) {
-            // Never overwrite a stash: it holds the real survival state.
+            // Never overwrite a stash: it holds what the player really owns.
             if (holdsRunState(player.level())) return EnterResult.ALREADY_INSIDE;
             restore(player);
             if (hasStash(player)) return EnterResult.FAILED;
@@ -176,7 +176,7 @@ public final class ArenaSession {
     }
 
     /**
-     * Restores the stashed survival state and deletes the stash. Teleports back to the saved
+     * Restores the stashed state and deletes the stash. Teleports back to the saved
      * position if the player is still in the arena; otherwise leaves them where they are.
      *
      * @return false if there was nothing to restore, or the player could not be moved out (stash kept)
