@@ -109,24 +109,26 @@ final class LobbyScreen extends Screen {
         for (int i = 0; i < members.size(); i++) card(graphics, members.get(i), LobbyStage.spot(i, members.size()));
         Component pick = Component.translatable("killclaude.lobby.pick");
         int pickWidth = font.width(pick) + 12;
-        Ui.panel(graphics, (width - pickWidth) / 2, itemsY() - 17, pickWidth, 14, Ui.EDGE);
+        Ui.panel(graphics, (width - pickWidth) / 2, itemsY() - 17, pickWidth, 14, Ui.SLATE_3);
         graphics.drawCenteredString(font, pick, width / 2, itemsY() - 14, Ui.IVORY);
         if (InviteLink.canHost()) address(graphics);
     }
 
     private void address(GuiGraphics graphics) {
-        boolean opening = InviteLink.state() == InviteLink.State.OPENING;
-        Component line = switch (InviteLink.state()) {
+        InviteLink.State state = InviteLink.state();
+        // No star when it failed: nothing is on its way.
+        int star = state == InviteLink.State.OPENING || state == InviteLink.State.OPEN ? 11 : 0;
+        Component line = switch (state) {
             case OPEN -> Component.translatable("killclaude.lobby.invite.address", InviteLink.address());
             case OPENING -> Component.translatable("killclaude.lobby.invite.opening");
             case FAILED -> Component.translatable("killclaude.lobby.invite.failed");
             case CLOSED -> Component.translatable("killclaude.lobby.invite.closed");
         };
-        int w = font.width(line) + 22, x = width - MARGIN - w;
+        int w = font.width(line) + 11 + star, x = width - MARGIN - w;
         Ui.panel(graphics, x, MARGIN, w, 17, Ui.EDGE);
-        if (opening) Ui.thinking(graphics, x + 5, MARGIN + 5, Ui.CLAY_LIGHT);
-        else Ui.star(graphics, x + 5, MARGIN + 5, InviteLink.state() == InviteLink.State.OPEN ? 3 : 0, Ui.CLAY_LIGHT);
-        graphics.drawString(font, line, x + 16, MARGIN + 5, Ui.IVORY, false);
+        if (state == InviteLink.State.OPENING) Ui.thinking(graphics, x + 5, MARGIN + 5, Ui.CLAY_LIGHT);
+        else if (state == InviteLink.State.OPEN) Ui.star(graphics, x + 5, MARGIN + 5, 3, Ui.CLAY_LIGHT);
+        graphics.drawString(font, line, x + 5 + star, MARGIN + 5, Ui.IVORY, false);
     }
 
     /** Face, name and starting items, centred under the player's feet. The star is full once they are ready. */
