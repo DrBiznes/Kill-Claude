@@ -87,7 +87,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 
-2. **Playtest stats,** as soon as the clean-up is done. Run saving, which it waited for too, is in. It comes before anything else that waits for those two (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
+2. **Playtest stats,** being built (thread "Record playtest stats and logs"; **Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
 
 3. **The round itself,** side by side.
 
@@ -103,7 +103,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
-   | **The second world, The Sandbox (desert)** (**Decided**), four branches and then two more buildings, its own final boss, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+   | **The second world, The Sandbox (desert)** (**Decided**), four branches, two hidden Hookshot branches (being built) and then two more buildings, its own final boss, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
    **For every world:** at least one feature with a custom model that only it has and that you use, as The Terraces has its chairlift (**Decided**, james, 2026-12-27; ROOM_KIT §4f). Chosen before the
    terrain, tried in the playground before the world is built.
