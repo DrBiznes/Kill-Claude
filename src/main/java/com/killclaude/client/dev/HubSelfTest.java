@@ -443,7 +443,7 @@ public final class HubSelfTest {
             if (!inWorld() || mc.player.level().dimension() != dimension) return false;
             int[] n = {0};
             mc.getSingleplayerServer().submit(() -> {
-                for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity instanceof ClaudeEntity) n[0]++;
+                for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity.getClass() == ClaudeEntity.class) n[0]++;
             }).join();
             return n[0] == expected;
         }, 20, () -> {});
