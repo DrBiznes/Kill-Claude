@@ -93,6 +93,38 @@ inventory become a container.
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
 
+## Worn on the body
+
+Every passive and accessory you carry shows on your player model, as in Risk of Rain 2 (**Decided**, james, 2026-12-27). Everyone sees it: you
+in third person and in the inventory screen, your friends all the time. Weapons, spells, tools and healing don't show. Which spot an item
+gets is Claude's call. Built 2026-12-27, awaiting playtest.
+
+| Where | Item |
+|---|---|
+| Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye |
+| Shoulders | Air Gap right, Autocomplete left |
+| Right arm | Retry |
+| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack |
+| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
+| Thighs | Stack Trace right, Lazy Loading left |
+| Feet | Low Latency on the outside of both, Gradient Descent on both toes |
+
+- **One of each shows,** however many you carry, except the ring and the bracelet.
+- **Armour doesn't hide them:** each place says where the item moves to while that armour slot is filled.
+- **Invisible players and spectators** show nothing.
+- **Nothing shows in first person.** The view stays clear for fighting.
+
+**Adding one for a new passive** takes no code:
+1. Draw its model in `art/items/worn_models.py` and run it. It writes `models/worn/<id>.json`.
+2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
+   `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
+   `copies` (shows from that many on) and `armor` (`slot`, `at`, `scale`). `name_lift` moves the player's name up for something tall on the head.
+3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, over armour, and each alone.
+
+The game test `everyPassiveIsWorn` fails while a passive has no file. In the game a missing one just isn't drawn.
+
+In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone near, `items/worn/client/WornLayer` draws.
+
 ## Decisions (Claude's, veto at playtest)
 
 - **"Extra Tokens" is now Headroom.** Tokens are the currency, so the old name would read as money.
@@ -133,6 +165,8 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
   Hookshot wing, and its two small landings a second time letting go at full speed.
+- **Worn items:** `dev/WornGameTests` (2). In a real client: all 14 from six sides, wide and slim, over iron armour, and alone. With two clients
+  connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes, elytra, and other armour than iron.
 - **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.
 
