@@ -2,12 +2,19 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.ai.model.Address;
+import com.killclaude.ai.model.Keys;
+import com.killclaude.ai.model.PretendServer;
+import com.killclaude.ai.model.Setup;
+import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.client.MyProfile;
+import com.killclaude.net.StudyPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.hub.HubRange;
+import com.killclaude.rooms.content.hub.HubStudy;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
@@ -18,6 +25,8 @@ import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
+import com.killclaude.world.hub.study.Study;
+import com.killclaude.world.hub.study.client.StudyClient;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
@@ -63,6 +72,7 @@ public final class HubSelfTest {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
         String land = System.getProperty("killclaude.dev.hubLand", "");
         if (land.isEmpty()) script();
+        else if (land.equals("study")) study();
         else land(land.equals("after"));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
@@ -151,7 +161,11 @@ public final class HubSelfTest {
         Minecraft mc = Minecraft.getInstance();
         HubLayout at = HubLayout.LAND;
         ResourceKey<Level> dimension = at.dimension(after);
-        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
+            // The test's own folder may remember an earlier robot.
+            Setup.get().asked = Setup.get().on = false;
+            press("killclaude.menu.play");
+        });
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> Hub.toLand(player, after));
         step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
@@ -208,6 +222,9 @@ public final class HubSelfTest {
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
         server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        // Before the first run he offers his study. This one would rather play.
+        talk("host");
+        step("no thanks", () -> mc.screen != null, 10, () -> press("killclaude.study.offer.no"));
         for (int i = 0; i < 3; i++) talk("host");
         walk(at.world(new Vec3(0.5, 0, -82)));
         step("the gate is open", HubSelfTest::inWorld, 60, () -> {
@@ -218,6 +235,136 @@ public final class HubSelfTest {
         walkUntil(at.world(at.gateMiddle()), () -> RunManager.busy());
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
+    }
+
+    /**
+     * Claude's study ({@code -Pland=study}): his offer at the gate, the way there, every console by a real click with a weapon in hand, the
+     * page in the options in between, the graphs with made-up usage, and the bell with the pretend server. Nothing here costs money.
+     */
+    private static void study() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        Setup setup = Setup.get();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
+            setup.asked = setup.on = false;
+            setup.provider = Setup.Provider.ANTHROPIC;
+            setup.choice = Setup.Choice.NORMAL;
+            setup.capRun = 1;
+            setup.capMonth = 10;
+            Keys.set(Address.ANTHROPIC, "");
+            press("killclaude.menu.play");
+        });
+        step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
+        server("off to the land", player -> {
+            Study.expect(player, true);
+            Hub.toLand(player, true);
+        });
+        step("in the study", () -> inWorld() && near(HubStudy.ARRIVE, 1.5) && StudyClient.shown() != null && mc.levelRenderer.hasRenderedAllSections(), 60, () -> {
+            check(!StudyClient.shown().awake() && StudyClient.shown().example(), "it shows " + StudyClient.shown());
+            shot("study_asleep");
+        });
+        use(HubStudy.Control.SWITCH, "study_no_key", () -> check(setup.on && StudyClient.shown().on() && !StudyClient.shown().awake(), "the lever: " + StudyClient.shown()));
+        step("the lever is down", HubSelfTest::inWorld, 1, () -> check(mc.level.getBlockState(at.world(HubStudy.Control.SWITCH.at)).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED), "the lever didn't move"));
+        aimAt(HubStudy.Control.KEY.at);
+        step("use the lock", HubSelfTest::inWorld, 15, HubSelfTest::click);
+        step("the page", () -> mc.screen instanceof ClaudeScreen, 10, () -> {
+            shot("study_page");
+            // As if typed there. The page and the room have one memory.
+            Keys.set(Address.ANTHROPIC, PretendServer.KEY);
+            cycle("killclaude.claude.choice");
+            mc.screen.onClose();
+        });
+        step("the key is in", () -> inWorld() && StudyClient.shown().awake(), 20, () -> {
+            check(setup.choice == Setup.Choice.BETTER && StudyClient.shown().choice() == 2, "the page says " + setup.choice + ", the room " + StudyClient.shown().choice());
+            check(!StudyClient.shown().toString().contains("MARKED") && !StudyClient.shown().toString().contains("6789"), "the key was sent");
+            shot("study_key");
+        });
+        use(HubStudy.Control.MODEL, "study_model", () -> check(setup.choice == Setup.Choice.CHEAP, "the model is " + setup.choice));
+        use(HubStudy.Control.PROVIDER, "study_provider", () -> check(setup.provider == Setup.Provider.OPENAI_STYLE && StudyClient.shown().other(), "the provider is " + setup.provider));
+        use(HubStudy.Control.PROVIDER, "study_provider_back", () -> check(setup.provider == Setup.Provider.ANTHROPIC, "the provider is " + setup.provider));
+        use(HubStudy.Control.CAP_RUN, "study_cap_run", () -> check(setup.capRun == 2, "a run may cost " + setup.capRun));
+        step("sneak", HubSelfTest::inWorld, 1, () -> mc.options.keyShift.setDown(true));
+        use(HubStudy.Control.CAP_MONTH, "study_cap_month", () -> check(setup.capMonth == 5, "a month may cost " + setup.capMonth));
+        step("stand up", HubSelfTest::inWorld, 1, () -> mc.options.keyShift.setDown(false));
+        use(HubStudy.Control.BELL, "study_bell", () -> {});
+        server("look at him", player -> aim(player, at.world(HubStudy.ARRIVE).add(0, EYE, 0), at.world(HubStudy.TABLE).getCenter().add(0, 2.6, 0)));
+        step("he answers", () -> inWorld() && StudyClient.shown().bell() == StudyPayload.Bell.ANSWERED, 30, () -> shot("study_answer"));
+        for (String name : List.of("days", "runs", "words")) {
+            server("look at " + name, player -> aim(player, at.world(HubStudy.TABLE).getCenter().add(4.2, 1.6, 0.6), at.world(HubStudy.TABLE).getCenter().add(0, 1.7, 0)));
+            step("see " + name, HubSelfTest::inWorld, 40, () -> shot("study_" + name));
+            aimAt(HubStudy.TABLE);
+            step("turn the page", HubSelfTest::inWorld, 10, HubSelfTest::click);
+        }
+        server("not made up", player -> Study.expect(player, false));
+        step("nothing used yet", () -> inWorld() && !StudyClient.shown().example(), 30, () -> shot("study_empty"));
+        server("a round with nothing", player -> player.setGameMode(GameType.SPECTATOR));
+        Site site = Levels.get(at.id(true)).join();
+        for (Site.Camera camera : site.cameras) if (camera.name().startsWith("study_")) picture("cam_" + camera.name(), site, camera.eye(), camera.look());
+        server("down again", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            Study.go(player);
+            Keys.set(Address.ANTHROPIC, "");
+            setup.on = false;
+        });
+        use(HubStudy.Control.BACK, null, () -> {});
+        step("at the gate", () -> inWorld() && mc.player.position().distanceTo(at.world(at.gateMiddle())) < 20, 60, () -> shot("study_gate"));
+        server("up to him", player -> {
+            Vec3 host = at.world(site.labels.get("host"));
+            aim(player, host.add(0, EYE, 2.2), host.add(0, 1.5, 0));
+        });
+        step("somebody there", HubSelfTest::inWorld, 60, () -> {});
+        talk("host");
+        step("the offer", () -> mc.screen != null, 15, () -> {
+            shot("study_offer");
+            press("killclaude.study.offer.go");
+        });
+        step("back in the study", () -> inWorld() && near(HubStudy.ARRIVE, 1.5), 20, () -> check(setup.asked, "he would ask again"));
+        use(HubStudy.Control.BACK, null, () -> {});
+        server("to him again", player -> {
+            Vec3 host = at.world(site.labels.get("host"));
+            aim(player, host.add(0, EYE, 2.2), host.add(0, 1.5, 0));
+        });
+        step("he is there", HubSelfTest::inWorld, 60, () -> {});
+        talk("host");
+        step("no second offer", () -> true, 20, () -> check(mc.screen == null, "he asked twice"));
+    }
+
+    private static boolean near(Vec3 spot, double far) {
+        return Minecraft.getInstance().player.position().distanceTo(HubLayout.LAND.world(spot)) < far;
+    }
+
+    /** Walks up to a console, looks at it and presses the mouse button. */
+    private static void use(HubStudy.Control control, String picture, Runnable then) {
+        aimAt(control.at);
+        step("use " + control, HubSelfTest::inWorld, 15, HubSelfTest::click);
+        step(control + " used", HubSelfTest::inWorld, 15, () -> {
+            then.run();
+            if (picture != null) shot(picture);
+        });
+    }
+
+    private static void aimAt(net.minecraft.core.BlockPos block) {
+        server("before " + block, player -> {
+            Vec3 what = HubLayout.LAND.world(block).getCenter().add(0, block.equals(HubStudy.TABLE) ? 0.3 : -0.6, 0), middle = HubLayout.LAND.world(HubStudy.TABLE).getCenter();
+            Vec3 in = block.equals(HubStudy.TABLE) ? new Vec3(1, 0, 0) : middle.subtract(what).multiply(1, 0, 1).normalize();
+            Vec3 stand = new Vec3(what.x, middle.y - 0.5 + EYE, what.z).add(in.scale(block.equals(HubStudy.TABLE) ? 3.6 : 2.9));
+            aim(player, stand, what);
+        });
+    }
+
+    /** The mouse button itself, so that whatever listens to it gets its chance. */
+    private static void click() {
+        net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyUse.getKey());
+    }
+
+    private static void cycle(String key) {
+        for (GuiEventListener widget : Minecraft.getInstance().screen.children()) {
+            if (widget instanceof net.minecraft.client.gui.components.CycleButton<?> button && button.getMessage().getString().startsWith(net.minecraft.client.resources.language.I18n.get(key) + ":")) {
+                button.onPress();
+                return;
+            }
+        }
+        check(false, "no button " + key);
     }
 
     /** From spot to spot, x and z in level coordinates. */

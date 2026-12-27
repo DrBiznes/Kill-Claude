@@ -16,8 +16,30 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 ## Playtest four
 
-**Build:** `5594acc`, ready on 2026-12-27. No word from james on it yet.
+**Build:** `5594acc`, 2026-12-27. james is still playing it: on the second wool when the first feedback came. They take the next build after that, with The Tutorial's three new attacks.
 **New to james in it:** every row below that says "for playtest four". Then the shopkeepers, the live director's first three cards, the new hub's bare land with the first mail tubes, and our own building blocks. The game itself still uses the old hub.
+
+**Liked. Keep it:** the idea of the Greenhouse, and how its boss looks.
+
+| james said | What was done | Now |
+|---|---|---|
+| The base blade: "if you are not holding a movement key it shouldnt leap anywhere" | | **Open:** "Add new weapons and items" |
+| **The Greenhouse "needs some major work".** The boss "up top in the tiny arena is no good and really constricts the fight", its mechanics "are also not clear you need to introduce them earlier", "I just didnt know how to do this boss at all". Idea: one space for boss, fight and puzzle, the boss "just spawns in on a big central platform", and only the wool stays up top | | **Open:** "Rework the greenhouse and its boss" |
+| After that boss you should be told to get the wool up there: "a waypoint or just a message from claude a hint if they are taking too long thats probably better" | | **Open:** the same |
+| Blocks round the wool stay waterlogged after the fight | | **Open:** the same |
+| "double jump interaction with water is weird" | | **Open:** the same |
+| Main menu: "Play" becomes "Singleplayer". It still leads to the party screen to pick a starting kit, just not open to LAN | | **Open:** "Convert mod to total conversion" |
+| A song for the playground | | **Open:** the same |
+| **Only weapons, consumables, utility and tools go on the hotbar.** Ammo and passive items go in the other slots and can't go on it. Ideas: a slot for ammo, or passive items that give an ammo pouch or two more slots | | **Open:** "Rework the hotbar and item slots" |
+| **Healing and consumables done again:** fewer kinds of healing, better in use and design, perhaps with levels or items that improve it, and grenades and utility with it. "dont be afraid to remove stuff and redo all of it", "you decide" | | **Open:** "Redo healing and consumables" |
+| **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | | **Open:** "Add difficulty levels like Risk of Rain 2" |
+| Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | | **Open:** "Build the new run chests" |
+| Item rarity and chest rarity "should be paired better and matter more and chest type" | | **Open:** the same |
+| Click a place on the hub's big map to teleport there. Only on the big map | | **Open:** "Add the Diorama minimap" |
+| Players see each other: on the locator bar, and as a head on the minimap and the map | | **Open:** the same |
+| The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
+| "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
+| **A question:** should all movement come from passive items instead of being unlocked layer by layer? "it does limit our design freedom in later layers but what do you think the benefits are?" | The advice was yes, with main paths that need only basic movement and branches that lend a move | **Open:** james (ROADMAP §5) |
 
 ## Playtest three, 2026-12-27
 
