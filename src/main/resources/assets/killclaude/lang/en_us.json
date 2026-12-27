@@ -469,6 +469,7 @@
   "killclaude.playground.btn.clear_inv": "Clear",
   "killclaude.playground.btn.clear_inv.sub": "inventory",
   "block.killclaude.grapple_anchor": "Grapple Anchor",
+  "block.killclaude.push_crate": "Push Crate",
   "killclaude.big_chest.locked": "Locked. It opens once a wool is on the monument.",
   "killclaude.claude.says": "[Claude] %s",
   "killclaude.elite": "Big %s",
