@@ -19,7 +19,9 @@ public enum Friend {
     /** Puts down its plate: it throws you up, and you come down on The Tutorial's bell. */
     HIGH_STRIKER("drop_tower", KcIds.HIGH_STRIKER),
     /** Brings a hand wheel: turn it all the way and a wave goes over the floor. */
-    GARDENER("greenhouse", KcIds.GARDENER);
+    GARDENER("greenhouse", KcIds.GARDENER),
+    /** Lobs powder kegs onto the floor: send one at The Tutorial. */
+    PARTY_POPPER("firework_shed", KcIds.id("party_popper"));
 
     private final String wing;
     private final ResourceLocation boss;
