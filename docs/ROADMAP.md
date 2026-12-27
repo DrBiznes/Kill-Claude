@@ -100,7 +100,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world.
 3. **Two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-4. **Unlocks and the logbook,** any time after the weapons.
+4. **Unlocks, and what the hub still lacks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in ([HUB.md](HUB.md)). Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
