@@ -2727,6 +2727,18 @@ public final class RunSelfTest {
 
     private static void count(java.util.Map<String, Integer> things, String owner, net.minecraft.nbt.CompoundTag item) {
         net.minecraft.nbt.CompoundTag kind = item.copy();
+        // A Patch at somebody's feet goes into their Hotfix, so only the sum of the two stays the same.
+        ItemStack stack = ItemStack.parseOptional(server.registryAccess(), item);
+        if (stack.is(com.killclaude.items.ItemModule.PATCH.get())) {
+            things.merge(owner + " charges and Patches", stack.getCount(), Integer::sum);
+            return;
+        }
+        if (stack.is(com.killclaude.items.ItemModule.HOTFIX.get())) {
+            var state = com.killclaude.items.Hotfix.of(stack);
+            things.merge(owner + " charges and Patches", state.charges(), Integer::sum);
+            things.merge(owner + " Hotfix version", state.version(), Integer::sum);
+            return;
+        }
         kind.remove("Slot");
         kind.remove("count");
         things.merge(owner + " " + kind, item.getInt("count"), Integer::sum);

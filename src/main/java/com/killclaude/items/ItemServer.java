@@ -90,14 +90,7 @@ public final class ItemServer {
             return;
         }
         State s = STATES.computeIfAbsent(player.getUUID(), id -> new State());
-        boolean fresh = s.body != player;
-        if (fresh) {
-            s.body = player;
-            s.airborne = false;
-            s.peakY = player.getY();
-            Hearts.apply(player);
-            Tokens.sync(player);
-        }
+        boolean fresh = fresh(player, s);
         PackRules.tidy(player);
         scan(player, s, fresh);
         if (!player.isAlive()) return;
@@ -111,6 +104,25 @@ public final class ItemServer {
         PassiveTriggers.tick(player, s);
         if (!player.isSpectator()) Tokens.collectNear(player);
         ToolServer.tick(player);
+    }
+
+    /** @return whether this is another body than last time, which has nothing of ours on it yet */
+    private static boolean fresh(ServerPlayer player, State s) {
+        if (s.body == player) return false;
+        s.body = player;
+        s.airborne = false;
+        s.peakY = player.getY();
+        Hearts.apply(player);
+        Tokens.sync(player);
+        return true;
+    }
+
+    /** What is in the inventory works at once, max health included, instead of over the next two ticks. */
+    static void applyNow(ServerPlayer player) {
+        State s = STATES.computeIfAbsent(player.getUUID(), id -> new State());
+        fresh(player, s);
+        scan(player, s, true);
+        Combat.api().syncMaxHealth(player);
     }
 
     private static void scan(ServerPlayer player, State s, boolean force) {

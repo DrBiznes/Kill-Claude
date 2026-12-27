@@ -26,7 +26,8 @@ import org.jetbrains.annotations.Nullable;
  * to know them, also where their chunk is asleep. Whoever comes back finds theirs at their feet. Server thread only.
  */
 final class Ground implements SavePart {
-    private record Lying(UUID owner, ItemStack stack) {}
+    /** @param shared put down by its owner, so that anyone may take it, and not loot meant for them alone */
+    private record Lying(UUID owner, ItemStack stack, boolean shared) {}
 
     @NotSaved("the world")
     private final ServerLevel level;
@@ -34,7 +35,7 @@ final class Ground implements SavePart {
     private final Map<UUID, Lying> lying = new LinkedHashMap<>();
     /** Of players who are not back yet. */
     @Saved("ground")
-    private final Map<UUID, List<ItemStack>> waiting = new HashMap<>();
+    private final Map<UUID, List<Lying>> waiting = new HashMap<>();
 
     Ground(ServerLevel level) {
         this.level = level;
@@ -42,23 +43,24 @@ final class Ground implements SavePart {
 
     void joined(ItemEntity item) {
         UUID owner = item.getTarget() != null ? item.getTarget() : item.getOwner() instanceof ServerPlayer thrower ? thrower.getUUID() : null;
-        if (owner != null) lying.put(item.getUUID(), new Lying(owner, item.getItem().copy()));
+        if (owner != null) lying.put(item.getUUID(), new Lying(owner, item.getItem().copy(), item.getTarget() == null));
     }
 
     void left(ItemEntity item) {
         Entity.RemovalReason why = item.getRemovalReason();
         // Without a reason its chunk only fell asleep.
         if (why != null && why.shouldDestroy()) lying.remove(item.getUUID());
-        else lying.computeIfPresent(item.getUUID(), (id, was) -> new Lying(was.owner(), item.getItem().copy()));
+        else lying.computeIfPresent(item.getUUID(), (id, was) -> new Lying(was.owner(), item.getItem().copy(), was.shared()));
     }
 
     /** What was lying around when the run was left, back to its owner. */
     void giveBack(ServerPlayer player) {
-        List<ItemStack> mine = waiting.remove(player.getUUID());
+        List<Lying> mine = waiting.remove(player.getUUID());
         if (mine == null) return;
-        for (ItemStack stack : mine) {
-            ItemEntity item = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), stack, 0, 0.1, 0);
-            item.setTarget(player.getUUID());
+        for (Lying one : mine) {
+            ItemEntity item = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), one.stack(), 0, 0.1, 0);
+            if (one.shared()) item.setThrower(player);
+            else item.setTarget(player.getUUID());
             item.setPickUpDelay(10);
             item.setUnlimitedLifetime();
             item.addTag(Site.RUN_TAG);
@@ -74,28 +76,30 @@ final class Ground implements SavePart {
     @Override
     public CompoundTag save(HolderLookup.Provider registries) {
         ListTag list = new ListTag();
-        lying.forEach((id, item) -> add(list, item.owner(), level.getEntity(id) instanceof ItemEntity here ? here.getItem() : item.stack(), registries));
-        waiting.forEach((owner, stacks) -> stacks.forEach(stack -> add(list, owner, stack, registries)));
+        lying.forEach((id, item) -> add(list, item, level.getEntity(id) instanceof ItemEntity here ? here.getItem() : item.stack(), registries));
+        waiting.values().forEach(items -> items.forEach(item -> add(list, item, item.stack(), registries)));
         CompoundTag tag = new CompoundTag();
         tag.put("Items", list);
         return tag;
     }
 
-    private static void add(ListTag list, UUID owner, @Nullable ItemStack stack, HolderLookup.Provider registries) {
+    private static void add(ListTag list, Lying item, @Nullable ItemStack stack, HolderLookup.Provider registries) {
         if (stack == null || stack.isEmpty()) return;
         CompoundTag one = new CompoundTag();
-        one.putUUID("Owner", owner);
+        one.putUUID("Owner", item.owner());
+        if (item.shared()) one.putBoolean("Shared", true);
         one.put("Item", stack.save(registries));
         list.add(one);
     }
 
     @Override
     public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
-        Map<UUID, List<ItemStack>> read = new HashMap<>();
+        Map<UUID, List<Lying>> read = new HashMap<>();
         for (Tag one : tag.getList("Items", Tag.TAG_COMPOUND)) {
             CompoundTag item = (CompoundTag) one;
             // One that is no longer in the game is left out.
-            ItemStack.parse(registries, item.getCompound("Item")).ifPresent(stack -> read.computeIfAbsent(item.getUUID("Owner"), k -> new ArrayList<>()).add(stack));
+            ItemStack.parse(registries, item.getCompound("Item")).ifPresent(stack -> read.computeIfAbsent(item.getUUID("Owner"), k -> new ArrayList<>())
+                    .add(new Lying(item.getUUID("Owner"), stack, item.getBoolean("Shared"))));
         }
         waiting.clear();
         waiting.putAll(read);
