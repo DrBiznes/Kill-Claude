@@ -76,21 +76,34 @@ public final class HubSelfTest {
     private static boolean failed;
     private static Vec3 last = Vec3.ZERO;
 
+    private static boolean written;
+
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
-        String land = System.getProperty("killclaude.dev.hubLand", "");
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            // The scripts look at the levels, which need our blocks, so not before the game has loaded.
+            if (!written) write(System.getProperty("killclaude.dev.hubLand", ""));
+            tick();
+        });
+    }
+
+    private static void write(String land) {
+        written = true;
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
         else if (land.equals("unlocks")) unlocks();
         else land(land.equals("after"));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
+    }
+
+    private static void throughTheLobby() {
+        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
     }
 
     private static void script() {
         Minecraft mc = Minecraft.getInstance();
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
-        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        throughTheLobby();
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == KcIds.HUB_BEFORE, "a new save starts in " + mc.player.level().dimension().location());
         });
@@ -179,8 +192,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
-        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> Hub.toLand(player, after));
         step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
@@ -263,7 +275,8 @@ public final class HubSelfTest {
         HubLayout at = HubLayout.LAND;
         Site site = Levels.get(at.id(true)).join();
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
-        step("awake", HubSelfTest::inWorld, 200, () -> {});
+        throughTheLobby();
+        step("awake", HubSelfTest::inWorld, 100, () -> {});
         server("to the hall", player -> {
             Profiles.change(player, Unlocked.PART, old -> Unlocked.NONE);
             player.setGameMode(GameType.SPECTATOR);
@@ -319,6 +332,7 @@ public final class HubSelfTest {
             Keys.set(Address.ANTHROPIC, "");
             press("killclaude.menu.play");
         });
+        throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> {
             Study.expect(player, true);
