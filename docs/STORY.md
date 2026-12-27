@@ -31,7 +31,7 @@ In one line: *you came to kill Claude, and you end up saving him.*
 | Lots of Claudes | One Keeper per world, and they move into the hub as you free them |
 | Ugly, broken bits on purpose | Grok rebuilds things without understanding what they were for |
 | A reason to collect wool | The renovation pulled each world's colours out. The monument puts them back |
-| Bosses | Grok's machines, guarding what it took |
+| Bosses | Claude's own machines, altered by Grok. You free them |
 | The title | You have good reason to think Claude did it |
 
 ## 2. The beats
@@ -40,9 +40,9 @@ In one line: *you came to kill Claude, and you end up saving him.*
 |---|---|---|
 | **Menu and first hub** | The house is slightly wrong. Claude apologises for the renovations: *"Hi! Would you like to play a game? …Are you sure?"* | Claude is nice. Something is off |
 | **Entering a world** | A sign at the entry shows the **request** in the asker's words. The world is that, taken seriously | What this place was meant to be |
-| **A branch** | A renovated part of the world, with a work order at the door. Its boss guards one wool | The order is signed *Claude* |
+| **A branch** | A renovated part of the world, with a work order at the door. Its boss is a friendly helper with a renovation part bolted on. Tear the part off and it gives you the wool | The order is signed *Claude*. The machines aren't the enemy |
 | **Placing a wool** | Colour comes back to part of the world, in view of the monument | You are repairing it |
-| **The Guardian** | The machine the Keeper is locked inside. Beat it and it opens, the Keeper climbs out, says thanks and goes home | **Break the machine, save the Claude** |
+| **The Guardian** | The machine the world's Keeper is locked inside. Beat it and it opens, the Keeper climbs out, says thanks and goes home | **Break the machine, save the Claude** |
 | **Fake-out**, after layer 3 | The exit portal dies. *"Too easy. I made it too easy."* Then, about the work orders: *"Who did you think was signing them?"* | Claude did it (false) |
 | **Layer 4** | Openly hostile. The Guardian opens and **nobody is inside**. The real Claude's voice gets out in half-sentences | Something doesn't add up |
 | **The Weights** | The entry sign has no request on it. Nobody asked for this one | Whose place this is |
@@ -176,9 +176,13 @@ Same rooms and routes. Each was one lesson in Claude's first-day course and gets
 | **The Drop Tower** | "Trying something scary" | A fairground tower: striped awnings, bunting, a pool at the foot | Open timber lattice |
 | **The Greenhouse** | "Looking after something" | The dome stays: warmer frame, bigger plants, one enormous flower at the top | Trunks grown round iron |
 
-**Branch bosses** are the foremen of the renovation, one per lesson. Each took over the lesson's job, so
-it is beaten with what the branch taught. Work order on its door, wool behind it, and **no Keeper inside**:
-only Guardians hold those.
+**Branch bosses** are the lessons' own helpers: friendly machines Claude built to teach them, each with a
+renovation part bolted on. Three rounds tear the part off. The helper is itself again, does one small
+kind thing, and hands you the wool. You never kill one. What the branch taught is how you beat it.
+**No Keeper is inside a helper**: only Guardians hold those, so the two rescues stay different.
+
+- *Helper:* cream, terracotta and birch, rounded, with the smile somewhere on it.
+- *Bolted-on part:* flat gray, square, too big, clearly not made for it, with a cold white lamp and the work order.
 
 ## 6. The two hubs
 
