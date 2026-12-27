@@ -119,6 +119,8 @@ public final class PlaygroundSelfTest {
             Map.entry("hub", HubScript::hub),
             // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
             Map.entry("people", HubPeopleScript::people),
+            // The board OLD TOWN: each button leads to its own place in the hub.
+            Map.entry("old_town", OldTownScript::oldTown),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The Hookshot range, with the marks, the model and a full crossing.
@@ -305,8 +307,8 @@ public final class PlaygroundSelfTest {
         for (Board board : PlaygroundBuilder.layout().boards()) {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
-                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the room sets (sets).
-                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("room_sets/")) continue;
+                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the room sets (sets) and the Old Town (old_town).
+                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);

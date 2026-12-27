@@ -51,7 +51,8 @@ public final class HubOldTown {
         s.note(in[0], in[1] + 1, in[2], SIGN + "lane", 2);
         int[] guide = Homestead.beside(s, land, in[0] - 2, in[2]);
         site.labels.put("archivist", Site.mid(guide[0], guide[1] + 1, guide[2]));
-        site.arrival("old_town", -46.5, land.top(-47, 74) + 1, 74.5, 90);
+        // On the lane past the footbridge: over the brook the land's height is the bed.
+        site.arrival("old_town", -57.5, land.top(-58, 73) + 1, 73.5, 100);
         int[] out = Homestead.beside(s, land, -112, 14);
         s.sign(out[0], out[1] + 1, out[2], Direction.SOUTH, SIGN + "end", 4);
         site.camera("lane_in", in[0] + 6, in[1] + 4, in[2] + 3, in[0] - 12, in[1], in[2] - 2).camera("lane_out", out[0] + 0.5, out[1] + 2.8, out[2] + 3.5, out[0] + 0.5, out[1] + 1.4, out[2]);
