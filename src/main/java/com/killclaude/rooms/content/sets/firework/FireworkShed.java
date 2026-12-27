@@ -48,7 +48,7 @@ public final class FireworkShed {
         p.keg(0, 1, -20);
         p.keg(-5, 1, -14);
         p.keg(5, 1, -12);
-        s.sign(4, 1, -19, Direction.SOUTH, "killclaude.sign.fuse_room", 4);
+        s.text(4, 1, -19, "killclaude.sign.fuse_room", 4);
         shelf(s, -8, -10, 3);
         shelf(s, 8, -18, 3);
         p.site.camera("", 6, 6, -6, -3, 1, -22);
@@ -260,7 +260,7 @@ public final class FireworkShed {
         p.site.supply("fuse_gallery", 7, 1, -17, Direction.WEST);
         shelf(s, 8, -9, 3);
         shelf(s, -8, -19, 3);
-        s.sign(2, 1, -8, Direction.SOUTH, "killclaude.sign.fuse_gallery", 4);
+        s.text(2, 1, -8, "killclaude.sign.fuse_gallery", 4);
         p.site.camera("", 6, 6, -6, -5, 1, -30);
     }
 
@@ -280,7 +280,7 @@ public final class FireworkShed {
         p.keg(4, 1, -20);
         shelf(s, 8, -9, 3);
         shelf(s, -8, -21, 3);
-        s.sign(5, 1, -11, Direction.WEST, "killclaude.sign.paper_store", 4);
+        s.text(5, 1, -11, "killclaude.sign.paper_store", 4);
         p.site.camera("", 6, 6, -6, -9, 2, -18);
     }
 
@@ -295,7 +295,7 @@ public final class FireworkShed {
         p.site.supply("last_shelf_money", 7, 1, -13, Direction.WEST, SupplyKind.MONEY);
         shelf(s, -8, -17, 3);
         shelf(s, 8, -17, 3);
-        s.sign(4, 1, -18, Direction.SOUTH, "killclaude.sign.last_shelf", 4);
+        s.text(4, 1, -18, "killclaude.sign.last_shelf", 4);
         p.site.camera("", 6, 6, -6, -3, 1, -20);
     }
 
