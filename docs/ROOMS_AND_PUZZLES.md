@@ -48,6 +48,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 - **It is quick to cross.** From the middle to an edge in about 25 seconds at a sprint, less with a zipline, a launch pad or a shuttle.
 - **Edges are nature:** cliffs, void, water. Never an invisible wall where another edge would do.
 - **Something big moves,** and it is a physics body (§5a).
+- **One feature with a custom model that only this world has,** and that you use, like the chairlift (**Decided**, ROOM_KIT §4f).
 - Players may split up here. They come together for a branch and for the finale (§3a).
 
 ### 2b. Branches

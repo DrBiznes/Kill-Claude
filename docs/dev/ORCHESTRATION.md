@@ -9,7 +9,7 @@ How to write a level is in [../ROOM_KIT.md](../ROOM_KIT.md). What a layer must c
 
 | # | Step | Who | It ends with |
 |---|---|---|---|
-| 0 | **Brief** | Director | `docs/layers/<layer>/README.md`: the request, look, landmark, branches, what goes where, who does what |
+| 0 | **Brief** | Director | `docs/layers/<layer>/README.md`: the request, look, landmark, biome, **the feature of its own** (ROOM_KIT §4f), branches, what goes where, who does what |
 | 1 | **Terrain** | One agent | Ground you can walk, with room kept free for every building, and the site list in code |
 | 2 | **Build** | Several agents, side by side | Each part finished on its own, checked and photographed |
 | 3 | **Combine** | Integrator | One branch where everything stands together and a run can be won |

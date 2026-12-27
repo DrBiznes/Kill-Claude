@@ -8,6 +8,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 | When | Threads |
 |---|---|
+| **Can start before all others** | 14. World features, in the playground |
 | **First, alone** | 0. Clean-up |
 | **Then together** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 6. Chests · 7. Layer 1 revisions · 8. The Sandbox, terrain · 13. Sound and music |
 | **When The Sandbox has its site list** | 9. and 10. Its branches · 11. Its bosses and finale · 12. Its buildings and secrets |
@@ -27,12 +28,13 @@ Packages are under `src/main/java/com/killclaude/`.
 | 5 | **Building blocks** | ROOM_KIT §2e. Short, and early, because 7 to 12 use them | 0, part 2 | A package of its own, its script in `art/blocks` |
 | 6 | **Chests** | [../CHESTS.md](../CHESTS.md), all of it | 0, part 4 | `rooms/level/SiteLoot`, a package of its own. Docs: CHESTS, LOOT |
 | 7 | **Layer 1 revisions** | Tools stay in their branch (COMBAT §2.7). Secrets on The Terraces, and the checks that know the moves (ROOMS §2d). Branch entrances, once james has chosen (ROOMS §3b). What he changes in the six branches, with 4. **First of all the biome** (ROOM_KIT §2f), with the switches for spawning, weather and freezing that every later level needs | 0. Secrets agree on `secret(...)` with 6 first | `rooms/content/onboarding`, `rooms/style`, `items/tool`, `LevelChecks`, `Reachable`. Docs: `layers/onboarding/` |
-| 8 | **The Sandbox: terrain, then integrator** | The brief with its four branches, their biome, ground, site list, sky. Later puts the whole layer together, and the run from layer 1 into it | 0, part 5 | `rooms/content/sandbox` for the land, `client/RunSky`. Docs: `layers/sandbox/` |
+| 8 | **The Sandbox: terrain, then integrator** | The brief with its four branches, their biome, ground shaped round the world's feature from 14, site list, sky. Later puts the whole layer together, and the run from layer 1 into it | 0, part 5. The yacht has been tried (14) | `rooms/content/sandbox` for the land, `client/RunSky`. Docs: `layers/sandbox/` |
 | 9 | **The Sandbox: two combat branches** | Inside and out, each with one floor idea nobody else has (ROOMS §2c) | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
 | 10 | **The Sandbox: a combat and a puzzle branch** | The same | The same | The same |
 | 11 | **The Sandbox: bosses and finale** | Four branch bosses and the Guardian: design, briefs for 3, fights on stand-ins | The four branch ideas from 8 | `enemy/boss`, its arena classes. Doc: BOSSES |
 | 12 | **The Sandbox: buildings and secrets** | Entrances as one family, landmark, shop, food, shrines, secrets, easter eggs, its three enemies with 2 | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
 | 13 | **Sound and music** | [../SOUND.md](../SOUND.md), all of it: the mod Sound Physics Remastered first, then names for sounds, reactive music from Minecraft's own tracks, and a pass over each lot from 1, 2, 4, 6 and the UI | 0, part 2. The first job needs nothing | `client/sound`, `sounds.json`. Doc: SOUND |
+| 14 | **World features** | One custom-modelled feature for each world (ROOM_KIT §4f): the sand yacht first, on a playground plot, then the bellows. Gives 8 its size and the line that places it | Nothing: a package of its own, as `rooms/lift` was. A break during 0 | One package for each feature, its script in `art/`. Doc: ROOM_KIT §4 |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
