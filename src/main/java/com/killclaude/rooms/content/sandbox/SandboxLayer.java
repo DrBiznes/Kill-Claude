@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.sandbox;
 
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
 import com.killclaude.rooms.content.onboarding.Onboarding;
 import java.util.List;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.Blocks;
  * Layer 2, The Sandbox (docs/layers/sandbox/README.md).
  *
  * <p>A new hidden branch is an entry in {@link #OWN} and its text: any of the four doors can lead to it. One that stands on
- * the map is an entry there and a {@code Layer.Spot} ({@code tall} or {@code hollow}), built from {@link Sandbox#build}.
+ * the map is an entry there and a {@code Layer.Spot} ({@code tall_spot} or {@code wide_spot}), built from {@link Sandbox#build}.
  */
 public final class SandboxLayer {
     private SandboxLayer() {}
@@ -24,13 +25,19 @@ public final class SandboxLayer {
             new Wing("pull_request", PullRequest::build, EnemyEntities.STACKER.id(), Blocks.RED_WOOL, 0xE0574A,
                     "A wall of drawers. Pull them out by their orange handles with the Hookshot and walk on them. Boss: the Stacker, whose stack is pulled out from under it."));
 
-    private static final List<Wing> OWN = HOOKS;
+    /** The two on its landmark spots. */
+    public static final List<Wing> LANDMARKS = List.of(
+            new Wing(Hourglass.ID, null, EnemyEntities.EGG_TIMER.id(), Blocks.WHITE_WOOL, 0xF4EAD2,
+                    "An hourglass as tall as a tower. You fight on sand that runs out under you; wheels fill it and lift you again. Boss: the Egg Timer, stuck in the neck when it stands on the ring as the sand goes."),
+            new Wing(ToyBoat.ID, null, EnemyEntities.SKIPPER.id(), Blocks.BLUE_WOOL, 0x4F7FE0,
+                    "A toy boat as big as a ship. Its decks tip to the heavier side; barrels, enemies and players slide, and whoever goes overboard is out or put back. Boss: the Skipper, open when it slides into the mast."));
+
+    private static final List<Wing> OWN = Stream.concat(LANDMARKS.stream(), HOOKS.stream()).toList();
 
     /** On loan from layer 1, so that three doors can open. Each goes when one of its own comes: four hidden ones are enough. */
     private static final List<Wing> BORROWED = Onboarding.LAYER.branches().stream().filter(wing -> List.of("containment", "load_test").contains(wing.id())).toList();
 
-    public static final Layer LAYER = new Layer("sandbox", List.of(), (map, buildings) -> Sandbox.build(),
+    public static final Layer LAYER = new Layer("sandbox", List.of(new Spot("tall_spot", List.of(Hourglass.ID)), new Spot("wide_spot", List.of(ToyBoat.ID))), (map, buildings) -> Sandbox.build(),
             Stream.concat(OWN.stream(), BORROWED.stream()).toList(),
-            // On loan too, until The Sandbox has a final boss of its own.
-            Onboarding.LAYER.finals());
+            List.of(CastleArena.KING));
 }

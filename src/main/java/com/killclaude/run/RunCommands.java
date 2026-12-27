@@ -63,6 +63,8 @@ final class RunCommands {
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse", "finale_d", "firework_shed/containment").entrySet()) {
             bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
         }
+        // The Sandbox's last: two of its branches done, before the bell.
+        bosses.then(Commands.literal("finale_king").executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/castle_king")));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)

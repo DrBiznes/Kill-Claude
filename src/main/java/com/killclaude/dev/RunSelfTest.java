@@ -238,7 +238,12 @@ public final class RunSelfTest {
                     else if (BOSS.equals("load_test")) dockhand();
                     else if (BOSS.equals("drop_tower")) highStriker();
                     else if (BOSS.equals("greenhouse")) gardener();
+                    else if (BOSS.equals("hourglass")) eggTimer();
+                    else if (BOSS.equals("toy_boat")) skipper();
+                    else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
+            else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -1663,6 +1668,316 @@ public final class RunSelfTest {
         offWater(run, site);
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** Leads it onto the ring, turns a wheel with the weapon in hand, and hits it while it is stuck. In round 3 it only has to be there in time. */
+    private static void eggTimer() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "sandbox", SEED, SET, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        waitTicks(60);
+        quick("0_door");
+        Vec3 middle = on(() -> site.site.world(new Vec3(-91.5, 112, -55.5)));
+        act(() -> run.teleport(me(), middle.add(0, 0, -8), 0));
+        PlaygroundSelfTest.aimAt = () -> middle.add(0, 2, 0);
+        Supplier<com.killclaude.enemy.boss.EggTimerEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.EggTimerEntity)
+                .map(e -> (com.killclaude.enemy.boss.EggTimerEntity) e).findFirst().orElse(null);
+        until("the Egg Timer", 400, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(50);
+        quick("1_enters");
+        int began = ticks, round = 0, attacks = 0, turned = 0, clicks = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 5000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", on the ring " + boss.isOnRing() + ", floor " + (boss.arena().floor() - boss.arena().centre().y)
+                    + ", me " + me().position().subtract(boss.position())));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks and {} wheels, at {} s", round, attacks, turned, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+                turned = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.2);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add(shot)) quick(shot);
+                    attack();
+                }
+                waitTicks(1);
+                continue;
+            }
+            holdAttack = false;
+            // It gets to show what it can do first.
+            var cue = on(boss::shownCue);
+            if (attacks >= 5 && cue == com.killclaude.enemy.boss.EggTimerEntity.Cue.TURN) {
+                PlaygroundSelfTest.holdForward = false;
+                if (shots.add("r" + round + "_turn")) quick("r" + round + "_turn");
+                Vec3 wheel = on(() -> site.level.getEntitiesOfClass(com.killclaude.rooms.sand.SandWheel.class, boss.getBoundingBox().inflate(20)).stream()
+                        .min(java.util.Comparator.comparingDouble(w -> w.distanceToSqr(me()))).orElseThrow().getBoundingBox().getCenter());
+                double floor = on(() -> boss.arena().floor());
+                act(() -> run.teleport(me(), wheel.add(middle.subtract(wheel).multiply(1, 0, 1).normalize().scale(2)).with(net.minecraft.core.Direction.Axis.Y, floor + 0.1), 0));
+                PlaygroundSelfTest.aimAt = () -> wheel;
+                waitTicks(3);
+                for (int i = 0; i < 30 && on(() -> boss.shownCue() == com.killclaude.enemy.boss.EggTimerEntity.Cue.TURN); i++) {
+                    attack();
+                    waitTicks(1);
+                }
+                holdAttack = false;
+                clicks++;
+                if (on(() -> boss.shownCue() != com.killclaude.enemy.boss.EggTimerEntity.Cue.TURN)) turned++;
+                if (shots.add("r" + round + "_turned")) quick("r" + round + "_turned");
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                continue;
+            }
+            // Opposite of it, with the ring between them: it walks over the ring, or hops onto it.
+            Vec3 lead = on(() -> {
+                Vec3 away = middle.subtract(boss.position()).multiply(1, 0, 1);
+                return middle.add((away.lengthSqr() < 1 ? new Vec3(0, 0, -1) : away.normalize()).scale(2.5));
+            });
+            PlaygroundSelfTest.aimAt = () -> lead.with(net.minecraft.core.Direction.Axis.Y, me().getEyeY());
+            PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(lead).horizontalDistance() > 1);
+            PlaygroundSelfTest.holdJump = state == com.killclaude.enemy.EnemyState.ATTACK && on(() -> boss.sweepingHands() > 0);
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 10 : 2);
+            if (shots.add(shot)) {
+                PlaygroundSelfTest.holdForward = false;
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                waitTicks(3);
+                quick(shot);
+            }
+        }
+        holdAttack = false;
+        PlaygroundSelfTest.holdJump = false;
+        PlaygroundSelfTest.holdForward = false;
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        log("  fought in {} s with the {}, {} tries at wheels", (ticks - began) / 20, SET.id(), clicks);
+        until("the room to be cleared", 600, () -> site.isCleared("hourglass_top"));
+        check(on(() -> com.killclaude.rooms.sand.SandGlass.of(site, "top").height()) >= 9.9, "the glass isn't full again");
+        waitTicks(60);
+        quick("4_freed");
+        check(on(() -> boss.isRemoved() || boss.position().distanceTo(middle) < 20), "it went off somewhere");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Always on the other side of the mast from it: that is all the Skipper asks for. */
+    private static void skipper() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "sandbox", SEED, SET, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        waitTicks(60);
+        quick("0_door");
+        com.killclaude.physics.deck.TippingDeck deck = com.killclaude.physics.deck.TippingDeck.of(site, "main");
+        Vec3 middle = new Vec3(82.5, 83, -49.5);
+        act(() -> run.teleport(me(), site.site.world(middle.add(-6, 0.2, 0)), 0));
+        Supplier<com.killclaude.enemy.boss.SkipperEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.SkipperEntity)
+                .map(e -> (com.killclaude.enemy.boss.SkipperEntity) e).findFirst().orElse(null);
+        until("the Skipper", 400, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(50);
+        quick("1_enters");
+        int began = ticks, round = 0, attacks = 0, overboard = 0;
+        double most = 0;
+        EnemyState last = EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", it stands at " + deck.place(boss.position()).subtract(middle) + ", me at " + deck.place(me().position()).subtract(middle)
+                    + ", tilt " + deck.tilt()));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks, at {} s", round, attacks, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+            }
+            most = Math.max(most, Math.abs(on(deck::tilt)));
+            EnemyState state = on(boss::getEnemyState);
+            if (state != last && state == EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown) + "_" + on(() -> boss.shownCue().name().toLowerCase(java.util.Locale.ROOT));
+            if (!on(() -> deck.holds(me().position()))) {
+                overboard++;
+                act(() -> run.teleport(me(), deck.onDeck(middle.add(-6, 0.3, 0)), 0));
+            }
+            boolean down = state == EnemyState.STUNNED;
+            if (!down) holdAttack = false;
+            Vec3 it = on(() -> deck.place(boss.position()).subtract(middle));
+            Vec3 goal = down ? null : new Vec3(0, 0, it.z > 0 ? -7 : 7);
+            if (down) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.2);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add(shot)) quick(shot);
+                    attack();
+                }
+            } else {
+                // Round the mast, not through it.
+                Vec3 mine = on(() -> deck.place(me().position()).subtract(middle));
+                Vec3 to = Math.abs(mine.x) < 2 && mine.z * goal.z < 0 ? new Vec3(3, 0, goal.z) : goal;
+                boolean there = mine.subtract(goal).horizontalDistance() < 1;
+                PlaygroundSelfTest.holdForward = !there;
+                PlaygroundSelfTest.aimAt = there ? () -> boss.getBoundingBox().getCenter() : () -> deck.onDeck(middle.add(to)).with(net.minecraft.core.Direction.Axis.Y, me().getEyeY());
+                if (there && shots.add(shot)) {
+                    waitTicks(3);
+                    quick(shot);
+                }
+            }
+            waitTicks(1);
+        }
+        holdAttack = false;
+        PlaygroundSelfTest.holdForward = false;
+        log("  fought in {} s with the {}, the deck tipped {} degrees at most, overboard {} times", (ticks - began) / 20, SET.id(), String.format("%.1f", most), overboard);
+        until("the room to be cleared", 600, () -> site.isCleared("boat_deck"));
+        waitTicks(60);
+        quick("4_freed");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Up a tower, step by step with real double jumps, and off again when the king comes. */
+    private static void castleKing() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "sandbox", SEED, SET, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        waitTicks(60);
+        ring(site);
+        until("the way to the last fight", site.site.examDelay + 100, () -> site.fighting(Run.EXAM));
+        Supplier<com.killclaude.enemy.boss.CastleKingEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.CastleKingEntity)
+                .map(e -> (com.killclaude.enemy.boss.CastleKingEntity) e).findFirst().orElse(null);
+        until("the King", 400, () -> find.get() != null);
+        var boss = on(find);
+        Vec3 middle = on(() -> site.site.world(site.site.examFloor.centre()));
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(60);
+        quick("1_enters");
+        int began = ticks, round = 0, attacks = 0, climbs = 0, falls = 0;
+        EnemyState last = EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 7000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " " + boss.attackShown() + " at " + boss.position().subtract(middle) + ", me " + me().position().subtract(middle)));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks, {} climbs and {} falls, at {} s", round, attacks, climbs, falls, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = climbs = falls = 0;
+            }
+            EnemyState state = on(boss::getEnemyState);
+            if (state != last && state == EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            var cue = on(boss::shownCue);
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            PlaygroundSelfTest.holdSneak = cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.BOW;
+            if (state == EnemyState.STUNNED) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.6);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add(shot)) quick(shot);
+                    attack();
+                }
+                waitTicks(1);
+                continue;
+            }
+            holdAttack = false;
+            PlaygroundSelfTest.holdForward = false;
+            PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+            if (cue == com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF) {
+                waitTicks(12);
+                if (shots.add(shot)) quick(shot);
+                Vec3 off = on(() -> middle.subtract(me().position()).multiply(1, 0, 1).normalize().scale(6));
+                act(() -> run.teleport(me(), new Vec3(me().getX() + off.x, middle.y + 0.1, me().getZ() + off.z), 0));
+                until("it to land", 100, () -> boss.shownCue() != com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF);
+                continue;
+            }
+            Integer place = on(() -> {
+                for (int i = 0; i < com.killclaude.enemy.boss.CastleKingEntity.PLACES; i++) if (boss.stands(i)) return i;
+                return null;
+            });
+            // It gets to show what it can do first.
+            if (attacks >= (round == 3 ? 1 : 5) && place != null && !PlaygroundSelfTest.holdSneak) {
+                if (shots.add("r" + round + "_tower")) {
+                    List<Vec3> steps = on(() -> boss.climb(place));
+                    act(() -> run.teleport(me(), new Vec3(steps.get(0).x * 0.3 + middle.x * 0.7, middle.y + HILL_CLEAR, steps.get(0).z * 0.3 + middle.z * 0.7), 0));
+                    PlaygroundSelfTest.aimAt = () -> steps.get(1);
+                    waitTicks(10);
+                    quick("r" + round + "_tower");
+                }
+                climbs++;
+                if (!climb(run, boss, place, middle)) falls++;
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                int from = ticks;
+                while (ticks - from < 160 && on(() -> boss.stands(place) && boss.shownCue() != com.killclaude.enemy.boss.CastleKingEntity.Cue.OFF)) {
+                    PlaygroundSelfTest.holdSneak = on(() -> boss.shownCue() == com.killclaude.enemy.boss.CastleKingEntity.Cue.BOW);
+                    waitTicks(1);
+                }
+                PlaygroundSelfTest.holdSneak = false;
+                continue;
+            }
+            waitTicks(state == EnemyState.TELEGRAPH && !shots.contains(shot) ? 14 : 2);
+            if (shots.add(shot)) quick(shot);
+        }
+        holdAttack = false;
+        PlaygroundSelfTest.holdSneak = false;
+        PlaygroundSelfTest.holdForward = false;
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        log("  fought in {} s with the {}", (ticks - began) / 20, SET.id());
+        waitTicks(125);
+        quick("4_freed");
+        for (int i = 0; i < com.killclaude.enemy.boss.CastleKingEntity.PLACES; i++) {
+            int at = i;
+            Vec3 foot = on(() -> boss.climb(at).get(0).with(net.minecraft.core.Direction.Axis.Y, middle.y));
+            check(on(() -> site.level.getBlockState(BlockPos.containing(foot)).isAir()), "a tower still stands at " + foot.subtract(middle));
+        }
+        until("the run to be won", 1200, () -> RunManager.current() != run || run.outcome() != null);
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Over its hill, so that nobody is put into it. */
+    private static final double HILL_CLEAR = 3.2;
+
+    /** From the ground beside the first step. @return whether it got to the top */
+    private static boolean climb(Run run, com.killclaude.enemy.boss.CastleKingEntity boss, int place, Vec3 middle) {
+        List<Vec3> steps = on(() -> boss.climb(place));
+        Vec3 first = steps.get(0), along = first.subtract(steps.get(1)).multiply(1, 0, 1).normalize();
+        act(() -> run.teleport(me(), new Vec3(first.x, middle.y + 0.1, first.z).add(along.scale(4.5)), 0));
+        waitTicks(4);
+        int at = 0, began = ticks, jump = 0;
+        while (at < steps.size() && ticks - began < 200 && on(() -> boss.stands(place))) {
+            Vec3 goal = steps.get(at);
+            PlaygroundSelfTest.aimAt = () -> goal.with(net.minecraft.core.Direction.Axis.Y, me().getEyeY());
+            boolean there = on(() -> me().getY() > goal.y - 0.1 && me().onGround() && me().position().subtract(goal).horizontalDistance() < 2.4);
+            if (there) {
+                at++;
+                jump = 0;
+                PlaygroundSelfTest.holdJump = false;
+                continue;
+            }
+            double away = on(() -> me().position().subtract(goal).horizontalDistance());
+            PlaygroundSelfTest.holdForward = away > 0.8;
+            // Up, let go, and once more in the air.
+            int beat = jump++ % 16;
+            PlaygroundSelfTest.holdJump = beat < 3 || beat >= 6 && beat < 9;
+            waitTicks(1);
+        }
+        PlaygroundSelfTest.holdJump = false;
+        PlaygroundSelfTest.holdForward = false;
+        return at == steps.size();
     }
 
     /** Stands so that a post is behind it, steps aside when the charge comes, and hits it while it is down. */

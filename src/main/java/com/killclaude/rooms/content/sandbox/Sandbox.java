@@ -98,6 +98,8 @@ public final class Sandbox {
         if (bare) site.plots.addAll(PLOTS);
         else {
             Massing.build(s, land);
+            Hourglass.build(site, s);
+            ToyBoat.build(site, s);
             Doors.build(site);
             Court.build(site);
             Finds.services(site);

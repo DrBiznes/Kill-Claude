@@ -2,8 +2,10 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.EggTimerEntity;
 import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
@@ -12,6 +14,7 @@ import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.SkipperEntity;
 import com.killclaude.enemy.boss.SproutEntity;
 import com.killclaude.enemy.boss.StackerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
@@ -168,6 +171,16 @@ public final class EnemyEntities {
     public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
             .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();
 
+    // The Sandbox's. Both on other bosses' models until they have their own.
+    public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)
+            .size(3.0f, 3.4f, 2.4f).shadow(1.4f).standIn("party_popper").add();
+
+    public static final Enemy<SkipperEntity> SKIPPER = Enemy.boss("skipper", SkipperEntity::new, SkipperEntity.HP_PER_ROUND)
+            .size(2.8f, 3.6f, 2.6f).shadow(1.4f).standIn("hall_monitor").add();
+
+    /** The Sandbox's last. */
+    public static final Enemy<CastleKingEntity> CASTLE_KING = Enemy.boss("castle_king", CastleKingEntity::new, CastleKingEntity.HP_PER_ROUND)
+            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).standIn("high_striker").add();
     /** The bosses of The Sandbox's two hidden Hookshot branches, on borrowed models until they have their own. */
     public static final Enemy<SweeperEntity> SWEEPER = Enemy.boss("sweeper", SweeperEntity::new, SweeperEntity.HP_PER_ROUND)
             .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();

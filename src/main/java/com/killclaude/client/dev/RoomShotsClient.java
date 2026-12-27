@@ -58,6 +58,7 @@ public final class RoomShotsClient {
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
                 mc.options.keyUp.setDown(com.killclaude.dev.PlaygroundSelfTest.holdForward);
                 mc.options.keySprint.setDown(com.killclaude.dev.PlaygroundSelfTest.holdForward);
+                mc.options.keyShift.setDown(com.killclaude.dev.PlaygroundSelfTest.holdSneak);
                 mc.options.keyJump.setDown(com.killclaude.dev.PlaygroundSelfTest.holdJump);
             }
             if (RoomShots.finished) {
