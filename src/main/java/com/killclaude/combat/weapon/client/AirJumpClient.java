@@ -50,6 +50,8 @@ final class AirJumpClient {
         boolean jumpDown = player.input != null && player.input.jumping;
         boolean freshPress = jumpDown && !jumpWasDown;
         jumpWasDown = jumpDown;
+        boolean usedByRope = ClientCombatState.jumpTaken;
+        ClientCombatState.jumpTaken = false;
 
         if (!CombatZones.isCombatZone(player)) {
             ClientCombatState.airJumpsLeft = 0;
@@ -60,7 +62,7 @@ final class AirJumpClient {
             return;
         }
         // Holding space never fires it: only a new press, and not the press that left the ground.
-        if (!freshPress || pressTaken || groundedAtTickStart || ClientCombatState.airJumpsLeft <= 0) return;
+        if (!freshPress || pressTaken || usedByRope || groundedAtTickStart || ClientCombatState.airJumpsLeft <= 0) return;
         if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isFallFlying()
                 || player.isPassenger() || player.isInWater() || player.isInLava() || player.onClimbable()) return;
 
