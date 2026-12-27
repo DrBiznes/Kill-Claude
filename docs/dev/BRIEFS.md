@@ -13,7 +13,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | # | Send it to | Can start when |
 |---|---|---|
 | 0 | Review the mod's code structure | Running |
-| 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
+| 15 | Build run saving and rejoining | In the trunk (PR 59) |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
 | **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
@@ -24,14 +24,14 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **2** | Add new enemies for the next layers | Running. Tags, casts and the first three enemies work, on `claude/project-thread-izb4gm`. Next: layer 2's enemies, then modifiers |
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
-| **19** | A new thread | **0 is done and 15 is connected to the run** |
-| 6 | A new thread | The same, because it changes the files 15 is working in |
-| 7 | A new thread | The same |
+| **19** | A new thread | 15 is connected. **Waits only for 0,** which has `Run` in hand for the layers |
+| **6** | A new thread | **Now:** `SiteLoot` and `SiteChests` are free again |
+| 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs waits for 15. Before H5, H7 and the jukebox |
+| **21** | Keep player progress between runs | Running. The profile is in the trunk; counting real runs can go on now that 15 is in. Before H5, H7 and the jukebox |
 | H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
@@ -54,7 +54,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 0. Clean-up
 
-- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two, once 15 has given back `Run` and `RunManager`; the robot that plays runs, once 17 is done with The Tutorial; Plateau and Campus go, once 15 has moved their ambush.
+- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two; **the one place where a run announces what happens** (`run.tell`, DIRECTOR_HARNESS §6), which isn't in the trunk yet and which 4, 19 and 21 wait for; the robot that plays runs, split by feature; Plateau and Campus go.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
@@ -261,10 +261,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   4. **A playground button** that writes a made-up run, and one that shows the last real one.
 - **Watch for:** it changes nothing in the game and never slows a tick: written off the server thread, and a failed write is one line in the log. Files stay on the host's machine, nothing is sent anywhere, and players appear as P1 to P4, without names, ids or chat. Robot, playground and practice runs are marked, and left out of the report unless asked for.
 - **What it is not:** it doesn't change any number by itself. It shows, james and the owner of the number decide: 1 for weapons, 6 for loot and prices, 2 for enemies, 4 for what the director is told.
-- **With run saving** (15's answer; check it in the code, it wasn't pushed yet on 2026-12-27):
+- **With run saving** (in the trunk, PR 59; rules in SAVING):
   - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
   - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
-  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet. Practice runs have an id too: `run.kept()` tells a real one.
+  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet, and the file goes on when the same id returns. Practice runs have an id too: `run.counts()` is true only for real ones. `run.away()` lists who dropped out and can still come back.
   - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
 - **With the live director** (4's answer):
   - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.

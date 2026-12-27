@@ -5,13 +5,13 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan. **The build for playtest four is ready** (`5594acc`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). The clean-up and run saving are still running, so the round starts in waves:
+**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan. **The build for playtest four is ready** (`5594acc`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, the clean-up is still running, so the round starts in waves:
 
 | | What | james plays |
 |---|---|---|
 | 1 | **Running:** threads that need only new files. The first set of the combat branch generator (The Firework Shed, first version in PR 57), physics (board PHYSICS TOYS, first slice handed over), the hub's first places (PR 51) and its mail tubes (PR 56). Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
 | 2 | **Running:** weapons and items, enemies. The first lot of items is built and waits for james: Force Push, Attention Head, Backprop and the Ensemble (PR 54). Ping, Pop-up and Scraper fight on stand-in models, fights ask for tags and a run draws a cast; not in the trunk yet, and only a robot has met them. The building blocks are done and on their way into the trunk; james hasn't looked at them yet | Small lots in the playground, to balance |
-| 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
+| 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox. Chests can start now | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
@@ -86,7 +86,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 
-2. **Playtest stats,** as soon as the clean-up is done and run saving is connected to the run. It comes before anything else that waits for those two (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
+2. **Playtest stats,** as soon as the clean-up is done. Run saving, which it waited for too, is in. It comes before anything else that waits for those two (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
 
 3. **The round itself,** side by side.
 
