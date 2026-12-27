@@ -1,4 +1,4 @@
-"""A stand-in for The Catherine Wheel (docs/BOSSES.md 19): the bones, names, sizes and lengths of its brief, in plain boxes.
+"""A stand-in for The Catherine Wheel (docs/BOSSES.md section 20): the bones, names, sizes and lengths of its brief, in plain boxes.
 
     python3 art/scripts/catherine_wheel.py      needs Pillow
 
