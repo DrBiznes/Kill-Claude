@@ -1,5 +1,6 @@
 package com.killclaude.dev;
 
+import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.RoomLibrary;
 import com.killclaude.rooms.RoomReview;
