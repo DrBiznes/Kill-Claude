@@ -8,6 +8,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.director.Battle;
+import com.killclaude.director.Economy;
 import com.killclaude.enemy.Cast;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
@@ -57,7 +58,7 @@ public final class MixGameTests {
     private static final BlockPos FLOOR = new BlockPos(20, 86, -10);
     private static final int LAYERS = 2, HALF = 15;
     /** About what a run has reached halfway through each layer (director/Economy). */
-    private static final double[] DIFFICULTY = {1, 1.5};
+    private static final double[] DIFFICULTY = {Economy.difficulty(1, 1, 1, 5 * 1200), Economy.difficulty(1, 2, 3, 12 * 1200)};
     private static final int FIGHTS_PER_RUN = 5;
     private static final int TOO_LONG = 20 * 150;
 

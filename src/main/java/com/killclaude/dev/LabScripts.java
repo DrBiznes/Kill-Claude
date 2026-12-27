@@ -146,6 +146,16 @@ final class LabScripts {
         });
         view(12, 0.5, floor, -21.5, 0, 12, false);
         view(30, 0.5, floor, -21.5, 0, 12, false);
+        // The Echoing one steps away from its ghost, or the two stand in one place.
+        then(2, player -> {
+            for (var e : player.serverLevel().getEntitiesOfClass(com.killclaude.enemy.KcEnemyEntity.class, player.getBoundingBox().inflate(12))) {
+                if (e.modifier() == null || !e.modifier().id().equals("echoing")) continue;
+                var patch = com.killclaude.enemy.PatchEntity.place(com.killclaude.enemy.PatchEntity.Kind.ECHO, e, e.position());
+                if (patch != null) patch.showGhost(e);
+                e.teleportTo(e.getX() + 1, e.getY(), e.getZ() + 2.5);
+            }
+        });
+        view(6, 0.5, floor, -21.5, 0, 12, false);
         press(buttons, "fight/clear", 5);
         // KC_SELFTEST_ENEMIES=linter,legacy looks at those only: there is an end to how many pictures one run takes.
         String only = System.getenv("KC_SELFTEST_ENEMIES");
@@ -157,6 +167,9 @@ final class LabScripts {
                 player.teleportTo(player.serverLevel(), 0.5, floor, -20.5, 0f, 0f);
                 var e = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(KcIds.id(kind)).create(player.serverLevel());
                 e.moveTo(0.5, floor, kind.equals("token") ? -14.5 : -16.0, 180, 0);
+                // KC_SELFTEST_MODIFIER=echoing puts that on them.
+                var modifier = com.killclaude.enemy.mod.Modifiers.get(String.valueOf(System.getenv("KC_SELFTEST_MODIFIER")));
+                if (modifier != null && e instanceof com.killclaude.enemy.KcEnemyEntity enemy) com.killclaude.enemy.mod.Modifiers.put(enemy, modifier);
                 player.serverLevel().addFreshEntity(e);
                 one[0] = (KcEnemy) e;
                 closeUp = true;

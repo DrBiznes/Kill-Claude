@@ -5,7 +5,7 @@ The plan for a reusable enemy system and for the enemies it will hold. james ask
 - **Every enemy is its own design,** with its own attack, as in Risk of Rain 2. Simple attacks that are fun to fight in large groups.
 - **Traits are tags for spawning,** not parts to build enemies from. Enemies whose attacks play alike share a tag, so a fight can ask for "a flying shooter" and get any
   of them. The more enemies we have, the more every old fight varies.
-- Enemies have a **first layer**, and **elemental modifiers** can go on any of them.
+- Every enemy says **which layers it belongs to**, and **elemental modifiers** can go on any of them.
 
 Every name, number and design below is Claude's call and a first guess.
 
@@ -59,7 +59,7 @@ new Site.Fight(...).wave(many(FODDER, GROUND), one(SHOOTER, FLYING))   // the fi
 
 - **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. It can have several
   attacks, a fan telegraph (all the way round it is a disc), and a telegraph that moves with its owner (`telegraphOrigin`). Small flyers extend `FlyerEntity`, which glides round walls and lets a throw show.
-- **One entry per enemy** in `enemy/EnemyEntities` (**built**): size, health, tags, cost, first layer, limit per wave, a stand-in model, and the sentence for the director. Types, health and renderers
+- **One entry per enemy** in `enemy/EnemyEntities` (**built**): size, health, tags, cost, layers, limit per wave, a stand-in model, and the sentence for the director. Types, health and renderers
   are registered from it, and fights, the playground's board and `/killclaude arena spawn` find it by themselves. Bosses are entries too.
 
 ```java
@@ -76,20 +76,39 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 
 | Rule | Value |
 |---|---|
-| `fromLayer` | Never seen before that layer |
-| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
+| `layers(2, 3)` | Seen on these layers and no others. The table is in §4 |
+| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor or the Spinner: without one of those two hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
 | **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
-| Per wave | At most three kinds, two of them fodder, plus modifiers. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
+| Per wave | At most three kinds, two of them fodder, plus modifiers. A wave that buys a modifier keeps at least three enemies without one. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
 | `perWave` | A limit for each kind. It doesn't grow with the party yet: to be judged in the multiplayer test |
 | Alive at once | 14 in a wave, and at most a quarter of the last one beside them. To be measured |
 | Later layers | More of them and more health, through the difficulty steps (GAME_DESIGN §3), never faster telegraphs |
 
-Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn six.
+Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn cast.
 
 ## 4. The list
 
 Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health and damage are for layer 1 before difficulty; players have 20.
 **Model:** *built*, *script* (made without Blockbench, §7) or *Blockbench* (§8).
+
+### Who is on which layer
+
+Most are shared between some layers, few are on all of them, and each layer has something the one before it didn't. **C** is still to be coded.
+
+| | 1 | 2 | 3 | 4 | Why |
+|---|---|---|---|---|---|
+| **Token**, **Cursor** | ● | ● | ● | ● | The two you always know |
+| **Ping** | ● | ● | | ● | |
+| **Pop-up** | ● | | ● | ● | Away for a layer, so that it is a surprise again |
+| **Spinner** | ● | ● | | | The Broadcaster takes over from it, and the two must never meet |
+| **Scraper** | ● | | ● | | |
+| **Linter**, **Speculator**, **Daemon** | | ● | ● | | |
+| **Uploader**, **Fork** | | ● | | ● | |
+| **Legacy** | | ● | ● | ● | The only heavy one, and every layer from the second needs one |
+| **Crawler** | | ● | | | Layer 2's own |
+| **Captcha**, **Guardrail** (C) | | | ● | | Layer 3's own |
+| **Race Condition**, **Broadcaster** (C) | | | ● | ● | |
+| **Hallucination** (C) | | | | ● | Layer 4's own |
 
 ### From layer 1
 
@@ -150,16 +169,16 @@ A modifier goes on **any** enemy that isn't tagged `NO_MODIFIER`, with no new co
 
 **What every modified enemy gets:** 2.5 times the health (at least 60), 1.5 times the damage, a quarter bigger, a name with the modifier in it, a healing drop as elites have now, and
 **a crown**: a small glowing shape floating over its head. One crown per modifier, shared by all enemies, told apart **by shape**, since the colours belong to attacks.
-Cost: twice the enemy's own, plus 3. A Token is 5, a Cursor 9, a Legacy 23.
+Cost: the enemy's own, plus 3. A Token is 4, a Cursor 6, a Legacy 13. (It was twice its own plus 3, and a wave with a modifier was then two or three enemies.)
 
 Today's plain elite (`Modifiers.makeElite`) stays as the only kind on layer 1.
 
 | Modifier | From | Crown | What it adds | Your answer |
 |---|---|---|---|---|
-| **Ignited** | Layer 2 | Flame | Leaves embers where it walks: white outline for 0.5 s, then orange for 3 s. Its hits burn you, one hit a second for 3 s. Lit again, a burn lasts longer and never hurts more | Don't follow it, lead it |
+| **Ignited** | Layer 2 | Flame | Leaves embers where it walks: white outline for 0.5 s, then orange for 3 s. Its hits burn you, one small hit a second for 3 s, 3 in all. Lit again, a burn lasts longer and never hurts more | Don't follow it, lead it |
 | **Shocking** | Layer 2 | Bolt | Hit it and a white ring 3 wide appears round it for 0.8 s, then zaps. At most every 3 s | Hit and step back, or shoot |
 | **Frozen** | Layer 2 | Icicles | Its hits slow you by 30% for 2 s. Dying, a ring 4 wide, 1.0 s, slows by 60%. Never a full stop | Don't stand over the body |
-| **Echoing** | Layer 2 | Two rings | Where it attacked, a white disc appears and goes off 0.8 s later, and its shots are fired again from the same place. *The pale ghost that shows this is still missing* | Don't step back to where you were |
+| **Echoing** | Layer 2 | Two rings | Where it attacked, a white disc appears and goes off 0.8 s later, and its shots are fired again from the same place. A pale ghost of it stands there until then | Don't step back to where you were |
 | **Verbose** | Layer 2 | Speech bubble | Half as many shots again. One that doesn't shoot lets out a ring of six when it attacks | Give it room |
 | **Overfitted** | Layer 4 | Target | After three hits from one weapon it takes 60% less from that weapon, until another one hits it or 4 s pass | Change weapons |
 | **Poisoned** | Layer 4 | Broken heart | A ring 6 wide moves with it. Hit inside it and you can't heal for 5 s | Fight it from outside |
@@ -185,9 +204,11 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 | **E4. The strong ones** | Scraper, Linter, Uploader, Speculator, Legacy (all **built**) | Their classes and entries | E1 | The same |
 | **E5. The odd ones** | Daemon and Crawler (**built**), Race Condition, Broadcaster, Captcha, Guardrail. Their models are ready | The same | E1 | The same |
 | **M. The models** | §8, in order, one after another | Blockbench, `art/models` | Can start any time | Each model is in the game and looked at |
-| **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | Someone who built none of it has reviewed it |
+| **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | **Begun:** a robot fights layers 1 and 2 (below). Left: layers 3 and 4, and a review by someone who built none of it |
 
 - **Nobody waits for a model.** A stand-in is an existing model at another size and the floor telegraph, which is code. The model comes in later by its id and the stand-in line goes.
+- **The robot that fights the mix** is `dev/MixGameTests`. Every full test has it fight one mix per layer. To read what a cast is like: `KC_MIX_FIGHTS=15 KC_MIX_ONLY=2-BLADE ./gradlew runGameTestServer` (`2-WAND`, `1-BLADE`
+  and so on). It prints a `[mix]` line per fight and a table: how long, what hurt it, how long each kind lived. It circles and steps back, but reads no telegraphs, so compare its numbers with each other and not with a person's.
 - **`EnemyEntities` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
 - **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd, and **Mixed fight** sends what a level would ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). **Modifier** puts one of the five on whatever you send next. Still to add there: **Pretend layer**.
 - The Sandbox's three belong to whoever builds that world.

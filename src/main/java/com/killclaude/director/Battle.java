@@ -184,7 +184,7 @@ public final class Battle implements Encounter {
         List<Enemy<?>> from = asks.only().isEmpty() ? cast.members() : EnemyEntities.forSale().stream().filter(e -> asks.only().contains(e.id().getPath())).toList();
         List<Enemy<?>> out = narrow(from);
         // The cast has nobody for this room: anyone the layer knows.
-        if (out.isEmpty()) out = narrow(EnemyEntities.forSale().stream().filter(e -> e.fromLayer() <= cast.layer()).toList());
+        if (out.isEmpty()) out = narrow(EnemyEntities.forSale().stream().filter(e -> e.isOn(cast.layer())).toList());
         return out.isEmpty() ? List.of(EnemyEntities.SPINNER) : out;
     }
 

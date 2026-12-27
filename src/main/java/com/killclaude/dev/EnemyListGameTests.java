@@ -15,6 +15,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -138,6 +139,29 @@ public final class EnemyListGameTests {
                     met.addAll(fresh);
                 }
             }
+        }
+        helper.succeed();
+    }
+
+    /** A layer's cast always has what a fight is made of, two runs differ, and layers share enemies without being the same. */
+    @GameTest(template = "empty")
+    public static void castsAreSharedAndDiffer(GameTestHelper helper) {
+        for (Enemy<?> enemy : EnemyEntities.forSale()) helper.assertTrue(IntStream.rangeClosed(1, 4).anyMatch(enemy::isOn), enemy.id().getPath() + " belongs to no layer");
+        Set<Enemy<?>> before = Set.of();
+        for (int layer = 1; layer <= 4; layer++) {
+            Set<Enemy<?>> here = new HashSet<>(Cast.everyone(layer).members()), shared = new HashSet<>(here);
+            shared.retainAll(before);
+            helper.assertTrue(!here.equals(before) && (layer == 1 || shared.size() >= 3), "layer " + layer + " shares " + shared.size() + " enemies with the one before");
+            before = here;
+            Set<List<Enemy<?>>> casts = new HashSet<>();
+            for (int seed = 0; seed < 100; seed++) {
+                Cast cast = Cast.draw(EnemyEntities.forSale(), layer, seed);
+                casts.add(cast.members());
+                helper.assertTrue(cast.members().size() <= 7, cast.members().size() + " kinds on layer " + layer);
+                for (Tag tag : new Tag[] {Tag.GROUND, Tag.FLYING}) helper.assertTrue(cast.members().stream().anyMatch(e -> e.has(Tag.FODDER) && e.has(tag)), "no fodder that is " + tag + " on layer " + layer);
+                helper.assertTrue(cast.members().stream().anyMatch(e -> e.isFirst() && !e.has(Tag.FODDER)), "neither a Cursor nor a Spinner on layer " + layer);
+            }
+            helper.assertTrue(layer == 1 || casts.size() > 3, "only " + casts.size() + " casts on layer " + layer);
         }
         helper.succeed();
     }
