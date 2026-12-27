@@ -59,8 +59,8 @@ final class TelegraphRenderer {
                 buffer = buffers.getBuffer(KcRenderTypes.FLOOR);
             }
             PoseStack.Pose pose = poseStack.last();
-            float x = (float) Mth.lerp(partial, enemy.xo, enemy.getX());
-            float z = (float) Mth.lerp(partial, enemy.zo, enemy.getZ());
+            Vec3 origin = enemy.telegraphOrigin(partial);
+            float x = (float) origin.x, z = (float) origin.z;
             float y = enemy.telegraphFloorY();
             float progress = enemy.telegraphProgress(partial);
             boolean flash = isFlashing(enemy, partial);

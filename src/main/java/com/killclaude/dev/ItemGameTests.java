@@ -191,6 +191,29 @@ public final class ItemGameTests {
         });
     }
 
+    /** Two finds of the same thing share a slot, whatever they came from. Only weapons and armour take one each. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void lootStacks(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(0, 70, -30));
+        // Rolled for nobody in particular: someone without a gun is never offered what only helps guns.
+        java.util.Map<net.minecraft.world.item.Item, ItemStack> found = new java.util.HashMap<>();
+        for (LootRolls.Kind kind : LootRolls.Kind.values()) {
+            if (kind == LootRolls.Kind.WEAPON) continue;
+            for (int tier = 1; tier <= 3; tier++) {
+                for (long seed = 0; seed < 150; seed++) {
+                    ItemStack stack = LootRolls.one(null, kind, tier, seed * 7919 + tier);
+                    if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.ArmorItem) continue;
+                    ItemStack before = found.putIfAbsent(stack.getItem(), stack);
+                    s.check(stack.getMaxStackSize() > 1, stack + " takes a slot each");
+                    s.check(before == null || ItemStack.isSameItemSameComponents(before, stack), "two finds of " + stack + " differ");
+                }
+            }
+        }
+        for (Passive passive : Passive.values()) s.check(found.containsKey(ItemModule.item(passive)), passive.id + " never came up");
+        s.done();
+    }
+
     /** Stats follow the inventory both ways, accessories fall off, and guns get their attributes. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
@@ -400,7 +423,7 @@ public final class ItemGameTests {
     public static void itemLoot(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-16, 78, -10));
         List<String> ids = LootRolls.ids();
-        for (Passive passive : Passive.values()) s.check(ids.contains("item/" + passive.id + "/1"), passive.id + " is not in the loot");
+        for (Passive passive : Passive.values()) s.check(ids.contains("item/" + passive.id), passive.id + " is not in the loot");
         boolean piece = false, passive = false;
         for (long seed = 0; seed < 60; seed++) {
             for (ItemStack stack : LootRolls.roll(s.player, LootRolls.Source.CHEST, 1, seed)) {

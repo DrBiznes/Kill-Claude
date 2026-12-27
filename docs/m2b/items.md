@@ -42,7 +42,7 @@ anchor in reach. A grey mark with a number is an anchor that is too far, up to 4
 | Late release | Up to 6 ticks after arriving, letting go still throws you. After that you drop straight down |
 | Jump off | The same with more height (0.6 at least), and it doesn't use up an air jump |
 | Sneak | Just lets go |
-| Double jump | Keeps the rope's speed and turns it to the keys; landing and jumping at once keeps it going too (COMBAT §2.5) |
+| Double jump | Keeps the rope's speed and turns it to the keys; with a Tail Call, landing and jumping at once keeps it going too (COMBAT §2.5) |
 | Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes, also after bumping into something |
 
 You hang 1.15 blocks under an anchor's grip and just short of it, and flying on takes you under the
@@ -53,7 +53,7 @@ dedicated server kicks a player who floats for 4 s. A grip gives your air jumps 
 leaves the launcher when it is fired. The chain waves on the way out and is taut on the pull. The view
 widens a little with speed, less with the FOV Effects setting turned down.
 
-It is a **tool**: granted by a wing, never dropped, given back within a second if lost.
+It is a **tool**: granted by a wing, never dropped, given back within a second if lost. Kept for the run today; it is to stay in its branch (COMBAT §2.7).
 
 **Healing.** Stacks to 8. Hotfix: 0.5 s use, 5 HP. Patch: 1 s use, 1 HP a second for 8 s, stopped by
 an orange projectile.
@@ -68,29 +68,62 @@ inventory become a container.
   zone in full**, so nobody races a teammate.
 - A coin stack taken from a chest is banked for the player who took it.
 
-**Passives.** Carried anywhere in the inventory, stack to 16, and every copy counts in full.
+**Passives.** Carried anywhere in the inventory, stack to 64, and every copy counts in full.
 
 | Item | Rarity | Per copy |
 |---|---|---|
 | Headroom | Common | +1 heart |
 | Low Latency | Common | +10% attack speed and gun fire rate |
-| Autocomplete | Common | Every 4th hit fires a 4-damage bolt at the nearest enemy within 12 blocks |
+| Autocomplete | Uncommon | Every 4th hit fires a 4-damage bolt at the nearest enemy within 12 blocks |
 | Stack Trace | Common | Enemies you hit take +10% from everyone for 5 s |
 | Warm Cache | Common | A kill takes 0.5 s off every wand cooldown |
 | Lazy Loading | Common | Reload 30% faster |
 | Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40% (+20% cap per extra copy). Forgets after 4 s |
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
-| Retry | Uncommon | 15% chance a shot uses no ammo |
+| Retry | Common | 15% chance a shot uses no ammo |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits (+50% damage per extra copy) |
+| Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. Extra copies raise the top speed a little (COMBAT §2.5). Runs on the client: `MovesPayload` carries the count |
 
-**Accessories.** The same, but each extra copy is worth 70% of the one before.
+**Accessories.** The same, and they stack in a slot the same way, but each extra copy is worth 70% of the one before.
 
 | Item | Rarity | Effect |
 |---|---|---|
 | Checksum Ring | Common | 6% less damage taken |
 | Rate Limit Bracelet | Common | Past 6 damage within a second, the rest is halved |
 | Heartbeat Pendant | Uncommon | After 5 s unhurt, 1 HP every 10 s |
+
+## Worn on the body
+
+Every passive and accessory you carry shows on your player model, as in Risk of Rain 2 (**Decided**, james, 2026-12-27). Everyone sees it: you
+in third person and in the inventory screen, your friends all the time. Weapons, spells, tools and healing don't show. Which spot an item
+gets is Claude's call. Built 2026-12-27, awaiting playtest.
+
+| Where | Item |
+|---|---|
+| Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye |
+| Shoulders | Air Gap right, Autocomplete left |
+| Right arm | Retry |
+| Chest, belt, back | Heartbeat Pendant, Fine-Tune as the buckle, Warm Cache as a backpack, Tail Call as a tail |
+| Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side |
+| Thighs | Stack Trace right, Lazy Loading left |
+| Feet | Low Latency on the outside of both, Gradient Descent on both toes |
+
+- **One of each shows,** however many you carry, except the ring and the bracelet.
+- **Armour doesn't hide them:** each place says where the item moves to while that armour slot is filled.
+- **Invisible players and spectators** show nothing.
+- **Nothing shows in first person.** The view stays clear for fighting.
+
+**Adding one for a new passive** takes no code:
+1. Draw its model in `art/items/worn_models.py` and run it. It writes `models/worn/<id>.json`.
+2. Write `assets/killclaude/worn/<id>.json`: the model and its places. A place has a `bone` (`head`, `body`, `right_arm`, `left_arm`, `right_leg`,
+   `left_leg`), `at` in pixels from the neck, shoulder or hip (x to the wearer's right, y up, -z forward), and if needed `turn` (degrees), `scale`,
+   `copies` (shows from that many on) and `armor` (`slot`, `at`, `scale`). `name_lift` moves the player's name up for something tall on the head.
+3. Look at it: `KC_WORN_SHOTS=1 scripts/cloud-client.sh` saves `run/screenshots/worn_*.png`, from all sides, on both player models, over armour, and each alone.
+
+The game test `everyPassiveIsWorn` fails while a passive has no file. In the game a missing one just isn't drawn.
+
+In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone near, `items/worn/client/WornLayer` draws.
 
 ## Decisions (Claude's, veto at playtest)
 
@@ -99,7 +132,7 @@ inventory become a container.
 - **Retry instead of Bigger Context.** Iron's Arms has an attribute for using no ammo and none for
   magazine size.
 - **Low Latency speeds guns up too.** Otherwise it would do nothing for a gun player.
-- **Vanilla armour drops with the accessories**: chainmail at tiers 1–2, iron at 2–3.
+- **Vanilla armour drops with the accessories**: chainmail is Common, iron Uncommon ([../TIERS.md](../TIERS.md) §3).
 - **No vanilla shield in loot.** Our damage type goes past it, so it would be a trap.
 - **Heart Pieces come from any chest, whole containers only from the exam**, which stands in for the
   Guardian.
@@ -132,6 +165,8 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the
   Hookshot wing, and its two small landings a second time letting go at full speed.
+- **Worn items:** `dev/WornGameTests` (2). In a real client: all 14 from six sides, wide and slim, over iron armour, and alone. With two clients
+  connected, each saw the other's items, and one taken away disappeared for the other. Not checked: beside long capes, elytra, and other armour than iron.
 - **Not checked:** how any of it feels, sounds, two players, and jumping off the rope. The hook on a
   moving platform and from anchor to anchor is done by the run self-test in Line of Sight.
 

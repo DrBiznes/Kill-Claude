@@ -11,7 +11,7 @@ public final class PassiveItem extends DescribedItem {
     private final Passive passive;
 
     public PassiveItem(Passive passive) {
-        super(new Properties().rarity(passive.rarity).stacksTo(passive.accessory ? 1 : ItemTuning.PASSIVE_STACK));
+        super(new Properties().rarity(passive.tier.rarity()).stacksTo(ItemTuning.PASSIVE_STACK));
         this.passive = passive;
     }
 

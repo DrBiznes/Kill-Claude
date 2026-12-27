@@ -45,7 +45,7 @@ of the layer, fought in the main area; its fight is the **finale**.
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
-- **Paused by james until playtest two's feedback is in; then first in line (ROADMAP §3).** Until it is built, Play lands in the playground.
+- **Not in the game yet** (ROADMAP §2). Until it is, Play lands in the playground.
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
 - One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
 - You leave by quitting. Nothing holds you there.
@@ -148,7 +148,7 @@ real legal check comes before any public release. Until then:
 
 ## 3. Core systems
 
-Numbers for money, chests and difficulty are in `LOOT.md`, which arrives with the loot work.
+Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 
 - **Difficulty rises in steps** (**Decided**, james, 2026-12-27). Each finished branch and each finished layer makes enemies tougher. On top of that a slow clock
   runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come

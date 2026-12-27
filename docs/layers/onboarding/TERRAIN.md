@@ -64,6 +64,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `mountain_shrine` | -40, -32 | 56 | 5 | east | -33, 57, -27 | Challenge of the Mountain, in view of the lake |
 | `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |
 | `shop` | 56, 12 | 56 | 8 | west | 46, 57, 11 | The shop |
+| `canteen` | -9, 69 | 46 | 5 | south | -8, 47, 77 | The food stand |
 | `big_chest` | 40, -24 | 56 | 4 | west | 35, 57, -22 | The free chest that opens on the first wool (`site.bigChest`), in view of the monument |
 | `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Chairlift ([SITES.md](SITES.md)) up to the observatory, about (-62, 91, -84) |
 | `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Chairlift up to the station, at (56, 84, -90) |
@@ -134,31 +135,31 @@ Stages: `lake_drained` (also dams the two streams; one layer at a time as `drain
 - Keep the line from the entry to the tower's face clear: about 9 either side of a line from (10, 131) to (-14, -66).
 - `land.top(x, z)` gives the ground anywhere, but only inside `Terraces.build`. Elsewhere use `s.top(...)`.
 
-## 6. Notes for the detail pass
+## 6. The detail pass
 
-Builders: add yours at the end, with a position.
+Done 2026-12-27, in `rooms/content/onboarding/Details.java` unless named otherwise. Layout and fights are as they were.
 
-- Roads are bare. They want kerbs, a bench or two, signposts where they fork: (0, 80), (0, 41), (41, -8), (-41, -2).
-- Plots have a rough lawn. Whatever a building leaves over should get the grass and flowers of the land round it.
-- Flower beds run in drifts by noise. The story wants some tidy beds of one colour by the entry, with a gray slab poured over part of one.
-- **The smiles.** None are built. Good cliffs for a big one: the fall's right-hand wall at (62, 70, -72), seen from the lake, and the stack at (-190, 96), seen from the lookout.
-- Mist and sound at the foot of the fall (36, 57, -84) and where the water leaves the island (-84, 118).
-- The harbour basin has lily pads all over it. Clear them where boats or crates go.
-- Nothing moves yet. This map still owes its physics set piece (ROOM_KIT §5a).
+| What | Where |
+|---|---|
+| Roads have a pale kerb (`Garden.PATH_EDGE`), go on under the WELCOM arch, and have a path to the shrines, the shop, the big chest and both chairlifts | `Details.paths` |
+| A lawn no longer grows over paths: `Cottage.lawn` leaves packed mud alone. That had eaten the practice ring's floor | `Cottage`, `BranchFronts` |
+| Signposts at the four forks: (8, 73), (-10, 47), (-47, 9), (47, -4), or the nearest free lawn. They name all six branches, open or not | `Details.signposts` |
+| Beds of one colour between lake and ring road, azalea over the cliff rims, benches with a lantern | `Details` |
+| The arch has a round opening, a timber beam and something growing up its good side | `Grounds.arch` |
+| **Moving:** the carousel turns and can be ridden; a chair goes up and down each chairlift on a second rope | `BranchFronts.carousel`, `Grounds.lift` |
+| The waterfall comes all the way down in front of its cave. It used to end on a ledge, and whether the game hid the cave was luck | `Terraces.grotto` |
+| Mist where falls land, made by each client | `client/fx/Spray`, `Terraces.SPRAY` |
+| Timber on the inside walls of the Host Tower | `HostTower.timber` |
+| Hedge and barrels at the shop, straw dummies at the practice ring, a path round the play castle, a smile on the potting shed, sleepers where the track ends | |
 
-- **Finale arena.** Free for detail: the grass between the stone edge (radius 35) and the ring road on the north and south sides, where low beds of one colour
-  would frame the view. Keep them under two blocks high. The edge is broken on purpose where the streams cross, at (17, -31) and (-23, 25): those two mouths want reeds or a low
-  sluice. The renovated end of the colonnade is the north-east one, round (28, -23): gray roof, a column that stops short, scaffolding, a work order. Its window below is at (19, 50, -19).
-  Leave the bed, the piers and the wall plain.
+Cameras `walk_1` to `walk_23` stand at eye height on the roads. Judge the map from those.
 
-From the branch entrances ([ENTRANCES.md](ENTRANCES.md)):
-
-- The Greenhouse has no smile yet. The potting shed's gable at (49, 53, 80) would fit one.
-- The playground's yard (-106, 68, -6) has swings, a seesaw and a sandpit but no edges to its lawn. It could take a path round the castle.
-- The west end of the station's track stops at (58, 83, -107) in plain grass. It wants a shed or a stack of sleepers.
-- The road meets the front paving with a hard change of blocks at (-60, 46, 62), (72, 82, -76) and (78, 67, -30).
-- Nothing moves: the crane (-68, 47, 79), the carousel (91, 68, -12) and the train (78, 83, -107) are the best candidates for it.
-- The two launch pads land at about (-62, 91, -84) and (62, 85, -88). Both spots are free.
+**Left over:**
+- The crane and the train stand still. A physics set piece (ROOM_KIT §5a) is still owed.
+- The lake's two stream mouths, (17, -31) and (-23, 25), want reeds or a low sluice.
+- Lily pads cover the west half of the harbour basin.
+- Windsocks on the mast tops (-54, 65, -14) and (56, 65, -36).
+- Sounds: a hum in the study, a kettle in the shop, wind at the fishing spot. Nothing can be heard in a cloud session.
 
 ## 7. What worked, for the next terrain
 

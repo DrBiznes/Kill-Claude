@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,13 @@ final class RunCommands {
             }));
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
-        for (String wing : List.of("line_of_sight", "containment", "moving_parts")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
+        for (String wing : List.of("line_of_sight", "containment", "moving_parts", "load_test", "drop_tower", "greenhouse")) {
+            bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
+        }
+        // Each shows two or three of The Tutorial's lessons; together, all of them.
+        for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {
+            bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));
+        }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)

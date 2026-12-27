@@ -31,6 +31,7 @@ public final class BossBattle implements Encounter {
     private final LiveSite live;
     private final Site.Boss spec;
     private final List<Site.Spawn> spawns;
+    private final double health;
     private final int party;
     private final Random random;
     private final List<UUID> minions = new ArrayList<>();
@@ -47,6 +48,12 @@ public final class BossBattle implements Encounter {
     private float left = 1;
 
     public BossBattle(LiveSite live, Site.Boss spec, List<Site.Spawn> spawns, int party, long seed) {
+        this(live, spec, spawns, party, 1, seed);
+    }
+
+    /** @param health its own is multiplied by this, on top of what the party's size does */
+    public BossBattle(LiveSite live, Site.Boss spec, List<Site.Spawn> spawns, int party, double health, long seed) {
+        this.health = health;
         this.live = live;
         this.spec = spec;
         this.spawns = spawns.stream().filter(s -> s.mode() == Site.Mode.GROUND).toList();
@@ -64,7 +71,10 @@ public final class BossBattle implements Encounter {
         BossEntity entity = live.level.getEntity(boss) instanceof BossEntity b && !b.isRemoved() ? b : null;
         if (entity == null) {
             // Asleep with its chunk is not gone. Really gone, it is put back in the round it was in.
-            if (live.level.isPositionEntityTicking(BlockPos.containing(lastSeen)) && ++missing > 40) enter();
+            // So does one whose chunk sleeps for ten seconds with a player close by: nobody could fight it there.
+            boolean awake = live.level.isPositionEntityTicking(BlockPos.containing(lastSeen));
+            if (awake || fighters.stream().anyMatch(f -> f.position().closerThan(lastSeen, 64))) missing++;
+            if (missing > (awake ? 40 : 200)) enter();
             return false;
         }
         missing = 0;
@@ -76,7 +86,7 @@ public final class BossBattle implements Encounter {
         left = entity.fightLeft();
         if (entity.isFreed()) {
             clearMinions();
-            return true;
+            return entity.isDone();
         }
         if (entity.round() != round) {
             int lost = round;
@@ -88,7 +98,7 @@ public final class BossBattle implements Encounter {
         if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
         if (ticks >= hintAt) {
             hintAt = ticks + HINT_AFTER;
-            live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".hint" + round));
+            live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + "." + entity.hint()));
         }
         if (ticks >= nextMinions) {
             nextMinions = ticks + MINIONS_EVERY;
@@ -103,7 +113,7 @@ public final class BossBattle implements Encounter {
         Vec3 at = live.site.world(spec.at());
         entity.addTag(Site.RUN_TAG);
         entity.moveTo(at.x, at.y, at.z, 180, 0);
-        entity.prepare(1 + 0.6 * (party - 1), round);
+        entity.prepare(health * (1 + 0.6 * (party - 1)), round);
         if (boss == null) live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
         wired = entity;
         spec.onEnter().accept(live, entity);

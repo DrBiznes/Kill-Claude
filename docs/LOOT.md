@@ -18,9 +18,9 @@ can pick it up. A chest stays shut until everyone in the party has opened it.
 
 | Chest | Price | Gives |
 |---|---|---|
-| Small | 10 | A weapon (45%) or a passive item, and an accessory, a consumable or healing |
-| Large | 25 | A weapon, a passive and an accessory or consumable, one tier better |
-| Golden | 60 | A weapon, two passives and a Heart Piece, at the best tier |
+| Small | 10 | A weapon (45%, or 15% once you carry four) or a passive item, and an accessory, a consumable or healing |
+| Large | 25 | A weapon (from four carried on, half the time a second passive), a passive and an accessory or consumable, at grade 2 |
+| Golden | 60 | A Rare or Legendary weapon, two passives and a Heart Piece, at grade 3. Nothing Common |
 
 A gun always comes with ammo on top.
 
@@ -35,14 +35,32 @@ the harder spots first.
 
 The **big chest** is something else and stays: free, opened by the first wool, and it grants Slam, Wall Kick or Leap.
 
+**After playtest two** the chests get their own models, two more kinds and secret spots: [CHESTS.md](CHESTS.md). This page describes what is built, and takes over the
+numbers once that is.
+
 ## The shop
 
-Three things float over their stands with name and price, so here you choose what you pay for: a passive (15), a weapon
-(20, with ammo if it is a gun) and an accessory (10), all one tier better than a small chest. The seed picks them, they
+Three things float over their stands with name and price, so here you choose what you pay for: a passive, a weapon
+(with ammo if it is a gun) and an accessory, at grade 2. The price follows the tier: a weapon 12, 20, 30 or 55, a passive 10, 15, 25 or 50, an accessory 8, 10, 20 or 40 ([TIERS.md](TIERS.md) §4). The seed picks them, they
 are the same for everyone, and each player can buy each of them once. A stand empties when the whole party has bought.
 It opens with the run. The sign on the counter: *Gift shop. One of each per new hire. No returns.*
 
-Later (M3): more goods, healing and ammo refills, a Heart Container, and prices that follow rarity.
+Later (M3): more goods, ammo refills, a Heart Container.
+
+## The canteen
+
+Asked for by the user after playtest two (2026-12-27): "every layer needs a cheap food shop, I run out of food too
+quickly". A small stand with a striped awning near the start of every main area. The menu never changes, and anyone can
+buy as often as they like.
+
+| Meal | Price |
+|---|---|
+| Bread x4 | 2 |
+| Steak x3 | 4 |
+| Golden Carrot x3 | 6 |
+
+A branch pays about 100, so food should never cost you a chest. **A new layer** calls `rooms/style/Canteen.build` with
+its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 
 ## Shrines
 
@@ -93,6 +111,7 @@ There is no meter on screen yet.
 | `combatShrine(id, x, y, z, facing, spawns)` | About nine spawns in a ring, a third of them in the air |
 | `mountainShrine(id, x, y, z, facing)` | |
 | `supply(id, x, y, z, facing[, kind])` | `SUPPLY` (the default) or `MONEY`, a Token stash |
+| `meal(id, x, y, z, meal)` | One dish of a canteen. `Canteen.build` places all three |
 | `goods(id, x, y, z, kind)` | One stand of a shop. The level picks the kind of thing, the seed picks which |
 
 The position is the empty block the thing stands in. `LevelChecks` makes sure that it is open, has a floor and can be

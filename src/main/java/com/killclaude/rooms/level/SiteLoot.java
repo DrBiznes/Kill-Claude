@@ -4,6 +4,8 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
@@ -31,7 +33,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /**
  * The money side of a {@link LiveSite} (docs/LOOT.md): chests that cost Tokens, combat and mountain shrines, and
@@ -56,7 +57,10 @@ public final class SiteLoot {
         }
     }
 
-    /** Something in the shop and its price. The same for everyone; each player can buy it once. */
+    /** A held button clicks again every four ticks. It should buy one meal and not five. */
+    private static final int HOLD_TICKS = 7;
+
+    /** Something in the shop and its price. The same for everyone; each player can buy it once, or a meal as often as they like. */
     public record Offer(Site.Goods goods, ItemStack stack, int price) {}
 
     private final LiveSite live;
@@ -67,6 +71,8 @@ public final class SiteLoot {
     private Map<BlockPos, Offer> offers = Map.of();
     /** Who has had what is at a place. */
     private final Map<BlockPos, Set<UUID>> had = new HashMap<>();
+    /** When each player last clicked on a meal. */
+    private final Map<UUID, Integer> ordered = new HashMap<>();
 
     SiteLoot(LiveSite live) {
         this.live = live;
@@ -100,19 +106,18 @@ public final class SiteLoot {
         return out;
     }
 
-    /** What the shop sells this run, one tier better than the layer's small chests. */
-    public static Map<BlockPos, Offer> stock(ServerLevel level, Site site, long seed) {
+    /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
+    public static Map<BlockPos, Offer> stock(Site site, long seed) {
         Map<BlockPos, Offer> out = new LinkedHashMap<>();
-        // Nobody in particular: the shelves must not depend on what one player carries.
-        ServerPlayer nobody = FakePlayerFactory.getMinecraft(level);
         for (Site.Goods goods : site.goods) {
-            ItemStack stack = LootRolls.one(nobody, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            if (goods.meal() != null) {
+                out.put(goods.pos(), new Offer(goods, goods.meal().stack(), goods.meal().price));
+                continue;
+            }
+            // Nobody in particular: the shelves must not depend on what one player carries.
+            ItemStack stack = LootRolls.one(null, goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
             if (stack.isEmpty()) continue;
-            int price = switch (goods.kind()) {
-                case WEAPON -> Economy.SHOP_WEAPON;
-                case ITEM -> Economy.SHOP_ITEM;
-                default -> Economy.SHOP_OTHER;
-            };
+            int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack));
             out.put(goods.pos(), new Offer(goods, stack, price));
         }
         return out;
@@ -144,11 +149,15 @@ public final class SiteLoot {
             place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
             supplies.put(supply.pos(), supply);
         }
-        offers = stock(live.level, live.site, live.run.seed());
+        offers = stock(live.site, live.run.seed());
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
-            sign(pos, Component.empty().append(offer.stack().getHoverName()).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
+            int count = offer.stack().getCount();
+            Tier tier = ItemTiers.of(offer.stack());
+            // The label has one colour, so the name brings its own.
+            Component name = count == 1 ? tier == null ? offer.stack().getHoverName() : offer.stack().getHoverName().copy().withColor(tier.color) : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
+            sign(pos, Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price())), 0xFFD98A);
         });
     }
 
@@ -204,6 +213,12 @@ public final class SiteLoot {
 
     private void buy(ServerPlayer player, Offer offer) {
         BlockPos pos = offer.goods().pos();
+        boolean meal = offer.goods().meal() != null;
+        if (meal) {
+            int now = live.level.getServer().getTickCount();
+            Integer last = ordered.put(player.getUUID(), now);
+            if (last != null && now - last < HOLD_TICKS) return;
+        }
         Set<UUID> buyers = had.computeIfAbsent(pos, p -> new HashSet<>());
         if (buyers.contains(player.getUUID())) {
             refuse(player, Component.translatable("killclaude.loot.bought"));
@@ -213,8 +228,12 @@ public final class SiteLoot {
             refuse(player, Component.translatable("killclaude.loot.poor", offer.price(), Tokens.balance(player)));
             return;
         }
-        buyers.add(player.getUUID());
         toss(player, pos, offer.stack());
+        if (meal) {
+            live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);
+            return;
+        }
+        buyers.add(player.getUUID());
         if (GunKit.isGun(offer.stack())) WeaponLoot.ammoFor(offer.stack()).forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
         finishIfAllHad(pos);

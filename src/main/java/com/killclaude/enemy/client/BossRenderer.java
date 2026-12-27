@@ -9,8 +9,10 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
-/** A boss: the bones {@code box_1} to {@code box_3} are gone once that round is lost. */
+/** A boss: the bones {@code box_1} to {@code box_3}, or {@code box_1a} and on where a piece has parts, are gone once that round is lost. */
 public class BossRenderer<T extends BossEntity> extends KcEnemyRenderer<T> {
+    private static final String[] PARTS = {"", "a", "b", "c"};
+
     public BossRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
         super(context, id, shadowRadius);
     }
@@ -20,7 +22,7 @@ public class BossRenderer<T extends BossEntity> extends KcEnemyRenderer<T> {
             boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
         for (int i = 1; i <= BossEntity.ROUNDS; i++) {
             boolean gone = i <= animatable.piecesLost();
-            model.getBone("box_" + i).ifPresent(bone -> bone.setHidden(gone));
+            for (String part : PARTS) model.getBone("box_" + i + part).ifPresent(bone -> bone.setHidden(gone));
         }
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }

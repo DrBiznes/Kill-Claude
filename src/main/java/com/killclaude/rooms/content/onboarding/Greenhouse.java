@@ -13,7 +13,6 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -161,7 +160,7 @@ final class Greenhouse {
         }
     }
 
-    /** The flower on the middle island: leaves for steps, a crown to stand in, and the wool at its heart. */
+    /** The flower on the middle island: leaves for steps, and a crown where the branch's boss grows (docs/BOSSES.md). */
     private void flower() {
         double cx = x + 0.5, cz = z + 0.5;
         int crown = rim + 13;
@@ -175,16 +174,8 @@ final class Greenhouse {
         }
         double[][] leaves = {{20, 1}, {90, 3}, {160, 5}, {230, 7}, {300, 9}, {330, 11}};
         for (double[] l : leaves) Props.leaf(s, cx, cz, l[0], 1.2, 5.6, rim + (int) l[1]);
-        // The way in is the fallen petal in the north-east.
-        com.killclaude.rooms.style.WoolStand.build(site, s, "greenhouse", x, crown, z, Direction.EAST);
-        // A bud stays shut round the wool and its stand until the last water comes: a fast player can jump here from the rim.
-        Sdf bud = Sdf.sphere(cx, crown + 1, cz, 5.8).cut(Sdf.sphere(cx, crown + 1, cz, 4.6));
-        List<BlockPos> petals = new ArrayList<>();
-        for (BlockPos at : BlockPos.betweenClosed(x - 6, crown, z - 6, x + 6, crown + 7, z + 6)) {
-            if (bud.at(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) <= 0 && s.v.isAir(at.getX(), at.getY(), at.getZ())) petals.add(at.immutable());
-        }
-        site.doors.put("bud", new Site.Door("bud", petals, Blocks.PINK_CONCRETE.defaultBlockState(), true));
-        for (BlockPos at : petals) s.set(at.getX(), at.getY(), at.getZ(), Blocks.PINK_CONCRETE);
+        // The crown stays shut until the last water comes: a fast player can jump to the leaves from the rim.
+        GardenerArena.build(site, s, x, crown, z);
         site.supply("greenhouse", x - 3, rim, z - 3, Direction.SOUTH);
     }
 
@@ -206,7 +197,7 @@ final class Greenhouse {
         List<Site.Spawn> spawns = List.of(air(x - 14, rim + 5, z - 8), air(x + 14, rim + 6, z + 4), air(x - 4, rim + 7, z - 15), air(x - 12, rim + 5, z + 10));
         site.fights.add(new Site.Fight("greenhouse", Campus.NEVER, List.of(), List.of(), spawns, 9, 2, false, null, null));
         site.camera("dome", x - 52, floor + 16, z + 36, x, rim + 4, z).camera("dome_in", x - 23, rim + 4, z + 3, x + 6, rim + 4, z - 2).camera("dome_low", x - 12, floor, z + 12, x + 8, floor + 6, z - 8)
-                .camera("dome_crown", x - 9, rim + 20, z + 10, x, rim + 12, z).camera("dome_wool", x + 4.3, rim + 15.2, z + 0.5, x, rim + 15, z + 0.5).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
+                .camera("dome_crown", x - 9, rim + 20, z + 10, x, rim + 12, z).camera("dome_wool", x + 0.5, rim + 15.2, z + 2, x + 0.5, rim + 15, z + 6).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
     }
 
     /** A stem of packed mud and roots with a garden on top. */
@@ -261,7 +252,7 @@ final class Greenhouse {
             });
         }
         if (id.equals("valve3")) {
-            live.openDoor("bud");
+            live.openDoor("crown");
             live.after(30, () -> live.start("greenhouse"));
         }
     }

@@ -1,11 +1,13 @@
 package com.killclaude.rooms.content.onboarding;
 
 import com.killclaude.director.LootRolls;
+import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.Canteen;
 import com.killclaude.rooms.style.Cottage;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.rooms.style.Halls;
@@ -43,13 +45,19 @@ final class Grounds {
         mountain(s);
         reroll(site, s);
         shop(site, s);
+        Plot food = Terraces.plot("canteen");
+        Canteen.build(site, s, food.x(), food.y() + 1, food.z(), food.faces(), Canteen.GARDEN);
+        // Down to the road, so that nothing grows where the queue stands.
+        s.clear(food.x() - 3, food.y() + 1, food.z() + 3, food.x() + 3, food.y() + 2, food.z() + 5);
+        s.box(food.x() - 3, food.y(), food.z() + 3, food.x() + 3, food.y(), food.z() + 5, Cottage.PAVING);
+        Cottage.lawn(s, food.x(), food.z(), food.radius(), food.y(), Blocks.OXEYE_DAISY);
         keeperWalk(s);
         Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
         Cottage.lawn(s, free.x(), free.z(), free.radius(), free.y(), Blocks.CORNFLOWER);
         lift(site, s, "gust_west", -62, -84, Direction.EAST);
         lift(site, s, "gust_east", 56, -90, Direction.WEST);
         Traces.build(site, s);
-        site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("ring", 17, 53, 102, 32, 47, 88);
+        site.camera("landing", 10, 46, 111, 10, 40, 135).camera("welcom", 2, 49, 101, -0.5, 52, 84).camera("shop", 41, 60, 16, 57, 59.5, 12).camera("canteen", -7, 48.7, 76, -9, 48.4, 69).camera("canteen_far", 2, 48.7, 90, -8, 48, 69).camera("ring", 17, 53, 102, 32, 47, 88);
     }
 
     // ---- The way in ----------------------------------------------------------------------------
@@ -131,6 +139,18 @@ final class Grounds {
         String word = "WELCOM";
         for (int i = 0; i < word.length(); i++) banner(s, new BlockPos(x - 6 + i * 2, f + 6, z + 1), Blocks.WHITE_WALL_BANNER.defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH), word.charAt(i));
         banner(s, new BlockPos(x + 9, f, z + 3), Blocks.WHITE_BANNER.defaultBlockState().setValue(BannerBlock.ROTATION, 1), 'E');
+        // The beam is timber below, and the opening is round.
+        for (int dx = -7; dx <= 7; dx++) if (Math.abs(dx) > 2) s.set(x + dx, f + 4, z, Cottage.TRIM);
+        for (int dx = -1; dx <= 1; dx++) s.set(x + dx, f + 4, z, Sculpt.AIR);
+        for (int side = -1; side <= 1; side += 2) {
+            Direction out = side > 0 ? Direction.EAST : Direction.WEST;
+            s.set(x + side * 2, f + 4, z, Sculpt.stairs(Blocks.BIRCH_STAIRS, out, true));
+            // Feet and heads like every pillar here, and something growing up the good side.
+            for (int dz = -1; dz <= 1; dz += 2) for (int dx = 5; dx <= 6; dx++) if (side < 0 || dz < 0) s.set(x + side * dx, f + 3, z + dz, Sculpt.stairs(Blocks.BIRCH_STAIRS, dz > 0 ? Direction.NORTH : Direction.SOUTH, true));
+            for (int dz = -1; dz <= 1; dz += 2) s.set(x + side * 7, f, z + dz, Cottage.leaves(dz > 0 ? Blocks.AZALEA_LEAVES : Blocks.FLOWERING_AZALEA_LEAVES));
+        }
+        for (int h = 0; h < 6; h++) s.set(x - 8, f + h, z, Cottage.leaves(h % 3 == 1 ? Blocks.AZALEA_LEAVES : Blocks.FLOWERING_AZALEA_LEAVES));
+        for (int dx = -8; dx <= -3; dx++) if (s.roll(x + dx, f, z, 961) < 0.7) s.set(x + dx, f + 8, z, Cottage.leaves(dx % 2 == 0 ? Blocks.AZALEA_LEAVES : Blocks.FLOWERING_AZALEA_LEAVES));
         // Where it hung.
         s.box(x + 6, f + 4, z + 1, x + 6, f + 6, z + 1, Blocks.LIGHT_GRAY_CONCRETE);
         s.set(x + 7, f + 6, z + 1, Blocks.SEA_LANTERN);
@@ -332,6 +352,16 @@ final class Grounds {
         }
         BlockPos below = post(s, p.x(), p.y() + 1, p.z(), side), above = post(s, x1, top + 1, z1, side);
         s.cable(low.add(0, 6.5, 0), high.add(0, 6.5, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z));
+        // The rope comes back down on the other side of the masts, with a chair on it that never stops for long.
+        Vec3 back = new Vec3(-side.getStepX() * 5, 0, 0), run = high.subtract(low);
+        s.carve(Sdf.capsule(low.add(back).add(0, 4, -3.5), high.add(back).add(0, 4, -3.5), 2.3));
+        s.cable(low.add(back).add(0, 6.5, 0), high.add(back).add(0, 6.5, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z));
+        int cx = p.x() - side.getStepX() * 5, cy = p.y() + 4;
+        for (int i = 0; i <= 1; i++) {
+            s.set(cx, cy, p.z() - 3 - i, Sculpt.stairs(Blocks.BIRCH_STAIRS, side.getOpposite(), false));
+            s.set(cx, cy + 1, p.z() - 3 - i, Blocks.CHAIN);
+        }
+        site.body(new Site.Body("chair_" + plot, new BlockPos(cx, cy, p.z() - 4), new BlockPos(cx, cy + 1, p.z() - 3), 100, KinematicMover.shuttle(Vec3.ZERO, run.scale(0.92), 3.5, 5), null, null));
         site.zips.add(new Site.Zip(below, low.add(up), high.add(up)));
         site.zips.add(new Site.Zip(above, high.add(up), low.add(up)));
         site.link(p.x(), p.y() + 1, p.z(), x1, top + 1, z1);
@@ -344,8 +374,8 @@ final class Grounds {
         int px = x - side.getStepX() * 2;
         s.set(px, y, z, Blocks.LODESTONE);
         for (int i = 1; i <= 6; i++) s.set(px, y + i, z, Blocks.STRIPPED_BIRCH_LOG);
-        for (int i = -1; i <= 3; i++) s.set(px + side.getStepX() * i, y + 7, z, Cottage.TRIM);
-        for (int i = -1; i <= 3; i++) s.set(px + side.getStepX() * i, y + 8, z, Sculpt.slab(Blocks.BRICK_SLAB, false));
+        for (int i = -4; i <= 3; i++) s.set(px + side.getStepX() * i, y + 7, z, Cottage.TRIM);
+        for (int i = -4; i <= 3; i++) s.set(px + side.getStepX() * i, y + 8, z, Sculpt.slab(Blocks.BRICK_SLAB, false));
         for (int dz = -1; dz <= 1; dz += 2) s.set(px, y + 7, z + dz, Blocks.TERRACOTTA);
         s.set(px + side.getStepX() * 3, y + 6, z, Cottage.HANGING);
         return new BlockPos(px, y, z);

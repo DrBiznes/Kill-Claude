@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One room's or camp's fight: waves paid for from a threat budget (AI_DIRECTOR §2). The next wave comes
@@ -37,6 +39,10 @@ public final class Battle implements Encounter {
     private static final double MIN_DISTANCE = 7;
     /** A spot is marked this long before something appears on it. */
     private static final int WARNING = 14;
+    /** How long a fight waits for a chunk that sleeps: for one to spawn in, and for an enemy asleep in one next to a player. */
+    private static final int ASLEEP_TICKS = 200;
+    /** Chunks this near a player should be awake. */
+    private static final double SHOULD_BE_AWAKE = 64;
 
     private enum Kind {
         TOKEN(KcIds.TOKEN, 1), CURSOR(KcIds.CURSOR, 3), SPINNER(KcIds.SPINNER, 5);
@@ -64,6 +70,12 @@ public final class Battle implements Encounter {
     private final List<Pending> pending = new ArrayList<>();
     private final List<UUID> alive = new ArrayList<>();
     private final java.util.Map<UUID, BlockPos> lastSeen = new java.util.HashMap<>();
+    /** Since when an enemy has not been found because its chunk sleeps. */
+    private final java.util.Map<UUID, Integer> asleepSince = new java.util.HashMap<>();
+    /** Enemies the fight stopped waiting for. Should one turn up again after all, it goes. */
+    private final List<UUID> writtenOff = new ArrayList<>();
+    /** How long somebody has been here while an enemy had no awake chunk to appear in. */
+    private int waited;
     private int killed;
     private int wave;
     private int waveSize;
@@ -98,33 +110,6 @@ public final class Battle implements Encounter {
             battle.waves.add(orders);
         }
         return battle;
-    }
-
-    /**
-     * The final exam: three waves, each with its own lesson, then two elites at once (FIRST_PLAYABLE §4).
-     *
-     * @param mountains mountain shrines used: each brings what one more player would, and another elite in every wave
-     */
-    public static Battle exam(ServerLevel level, Site site, int party, int mountains, double difficulty, long seed) {
-        Battle battle = new Battle(level, site, site.examSpawns, difficulty, seed);
-        int more = party - 1 + mountains;
-        battle.waves.add(battle.order(6 + 3 * more, 0, 0));
-        battle.waves.add(battle.order(3 + more, 2 + more, 0));
-        battle.waves.add(battle.order(4 + 2 * more, 1 + more, 1));
-        List<Order> last = battle.order(2 + more, 0, 0);
-        last.add(new Order(Kind.TOKEN, true));
-        last.add(new Order(Kind.CURSOR, true));
-        battle.waves.add(last);
-        for (List<Order> wave : battle.waves) for (int i = 0; i < mountains; i++) wave.add(battle.elite());
-        return battle;
-    }
-
-    private List<Order> order(int tokens, int cursors, int spinners) {
-        List<Order> out = new ArrayList<>();
-        for (int i = 0; i < spinners; i++) out.add(new Order(Kind.SPINNER, false));
-        for (int i = 0; i < cursors; i++) out.add(new Order(Kind.CURSOR, false));
-        for (int i = 0; i < tokens; i++) out.add(new Order(Kind.TOKEN, false));
-        return out;
     }
 
     private boolean has(Mode mode) {
@@ -184,15 +169,24 @@ public final class Battle implements Encounter {
     @Override
     public boolean tick(Collection<ServerPlayer> fighters, double intensity) {
         ticks++;
+        boolean waiting = false;
         for (Pending p : List.copyOf(pending)) {
             if (ticks < p.due()) {
                 if (ticks % 3 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.at().x, p.at().y + 0.4, p.at().z, 4, 0.3, 0.4, 0.3, 0.05);
                 continue;
             }
+            Vec3 at = awake(p, fighters);
+            if (at == null) {
+                waiting = true;
+                if (waited < ASLEEP_TICKS) continue;
+                KillClaude.LOGGER.warn("[battle] {}: every chunk around the fight sleeps, going on without an enemy", site.id);
+            }
             pending.remove(p);
-            spawn(p);
+            if (at != null) spawn(new Pending(p.order(), at, p.due()));
         }
-        alive.removeIf(this::gone);
+        waited = waiting && !fighters.isEmpty() ? waited + 1 : 0;
+        alive.removeIf(id -> gone(id, fighters));
+        for (UUID id : writtenOff) if (level.getEntity(id) instanceof Entity back) back.discard();
         if (ticks % 100 == 0) unstick(fighters);
         boolean last = wave >= waves.size();
         if (last) return alive.isEmpty() && pending.isEmpty();
@@ -237,6 +231,22 @@ public final class Battle implements Encounter {
         return far.isEmpty() ? out : far;
     }
 
+    /**
+     * Where this enemy can appear now. One put into a sleeping chunk could be neither seen nor hit, and the room
+     * would stay shut until it woke.
+     *
+     * @return its own spot; once it has waited too long, any awake marker or a player's side; null for nowhere yet
+     */
+    private @Nullable Vec3 awake(Pending p, Collection<ServerPlayer> fighters) {
+        if (level.isPositionEntityTicking(BlockPos.containing(p.at()))) return p.at();
+        if (waited < ASLEEP_TICKS) return null;
+        for (Spawn spawn : spawns) {
+            Vec3 at = site.world(spawn.pos());
+            if (level.isPositionEntityTicking(BlockPos.containing(at))) return at;
+        }
+        return fighters.stream().filter(f -> level.isPositionEntityTicking(f.blockPosition())).map(Entity::position).findFirst().orElse(null);
+    }
+
     private void spawn(Pending p) {
         Entity entity = BuiltInRegistries.ENTITY_TYPE.get(p.order().kind().id).create(level);
         if (!(entity instanceof LivingEntity living)) return;
@@ -270,15 +280,24 @@ public final class Battle implements Encounter {
         entity.addTag("kc_elite");
     }
 
-    private boolean gone(UUID id) {
+    private boolean gone(UUID id, Collection<ServerPlayer> fighters) {
         Entity entity = level.getEntity(id);
         if (entity == null) {
-            // Not found because its chunk went to sleep is not dead.
+            // Not found because its chunk went to sleep is not dead. But a chunk asleep right beside a player is
+            // broken, and nobody can fight what is in it.
             BlockPos seen = lastSeen.get(id);
-            boolean dead = seen == null || level.isPositionEntityTicking(seen);
-            if (dead) lastSeen.remove(id);
-            return dead;
+            if (seen != null && !level.isPositionEntityTicking(seen)) {
+                boolean near = fighters.stream().anyMatch(f -> f.blockPosition().closerThan(seen, SHOULD_BE_AWAKE));
+                if (!near) asleepSince.remove(id);
+                if (!near || ticks - asleepSince.computeIfAbsent(id, i -> ticks) < ASLEEP_TICKS) return false;
+                KillClaude.LOGGER.warn("[battle] {}: an enemy was lost in a sleeping chunk at {}, going on without it", site.id, seen.subtract(site.origin).toShortString());
+                writtenOff.add(id);
+            }
+            lastSeen.remove(id);
+            asleepSince.remove(id);
+            return true;
         }
+        asleepSince.remove(id);
         lastSeen.put(id, entity.blockPosition());
         if (entity.isAlive()) return false;
         killed++;
@@ -303,6 +322,18 @@ public final class Battle implements Encounter {
             }
             if (slow && alive.size() <= 3) entity.setGlowingTag(true);
         }
+    }
+
+    @Override
+    public String describe() {
+        StringBuilder out = new StringBuilder("wave " + wave + "/" + waves.size() + ", " + pending.size() + " to come, next in " + (nextWaveAt - ticks));
+        for (UUID id : alive) {
+            Entity entity = level.getEntity(id);
+            BlockPos seen = lastSeen.get(id);
+            out.append("; ").append(entity == null ? "not loaded" : entity.toString()).append(", last seen ").append(seen == null ? "never" : seen.subtract(site.origin).toShortString())
+                    .append(seen != null && level.isPositionEntityTicking(seen) ? "" : " asleep");
+        }
+        return out.toString();
     }
 
     @Override

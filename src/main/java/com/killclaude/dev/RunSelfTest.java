@@ -4,7 +4,11 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.TutorialEntity;
+import com.killclaude.enemy.boss.TutorialEntity.Lesson;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
@@ -156,6 +160,10 @@ public final class RunSelfTest {
                 try {
                     if (BOSS.equals("containment")) hallMonitor();
                     else if (BOSS.equals("moving_parts")) stationmaster();
+                    else if (BOSS.equals("load_test")) dockhand();
+                    else if (BOSS.equals("drop_tower")) highStriker();
+                    else if (BOSS.equals("greenhouse")) gardener();
+                    else if (BOSS.startsWith("finale/")) tutorial();
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -177,9 +185,9 @@ public final class RunSelfTest {
                 String map = !MAP.isEmpty() ? MAP : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
-                    // The first run does the first two.
+                    // The first run has it, and goes there first.
                     List<String> slots = Levels.get(map).join().slots;
-                    while (i == 0 && !WING.isEmpty() && !new ArrayList<>(Wings.deal(slots, seed).values()).subList(0, 2).contains(WING)) seed++;
+                    while (i == 0 && !WING.isEmpty() && !Wings.deal(slots, seed).containsValue(WING)) seed++;
                     run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);
@@ -220,6 +228,7 @@ public final class RunSelfTest {
         boolean dies = number == RUNS - 1 && RUNS > 2;
         List<String> slots = new ArrayList<>(run.dealt().keySet());
         if (number % 2 == 1) java.util.Collections.reverse(slots);
+        if (number == 0 && !WING.isEmpty()) slots.sort(java.util.Comparator.comparing(s -> !WING.equals(run.dealt().get(s))));
         for (int w = 0; w < 2; w++) {
             wing(run, slots.get((w + number) % 3));
             int placed = w;
@@ -274,6 +283,18 @@ public final class RunSelfTest {
     }
 
     /** Into the last fight, by walking in or by the bell, and through it. */
+    /** The bell that starts the last fight: once to ask, once more to start. */
+    private static void ring(LiveSite hub) {
+        BlockPos bell = hub.site.examBell;
+        act(() -> stand(hub, bell.offset(0, -2, 1)));
+        // After a fast run the client is some seconds behind.
+        waitTicks(60);
+        act(() -> click(hub, bell));
+        waitTicks(20);
+        check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
+        act(() -> click(hub, bell));
+    }
+
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
         BlockPos bell = hub.site.examBell;
@@ -283,13 +304,7 @@ public final class RunSelfTest {
         } else {
             // The client moves the player, and it can't keep up with a fast server.
             act(() -> server.tickRateManager().setTickRate(20));
-            act(() -> stand(hub, bell.offset(0, -2, 1)));
-            // After a fast run the client is some seconds behind.
-            waitTicks(60);
-            act(() -> click(hub, bell));
-            waitTicks(20);
-            check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
-            act(() -> click(hub, bell));
+            ring(hub);
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
             check(half > 48 && half < 56, "halfway down the island the player is at " + half);
@@ -555,13 +570,27 @@ public final class RunSelfTest {
             });
             waitTicks(60);
             check(on(() -> me().getInventory().items.stream().anyMatch(i -> i.is(offer.stack().getItem())) || me().getOffhandItem().is(offer.stack().getItem())), offer.stack() + " did not arrive");
+            if (offer.goods().meal() != null) {
+                act(() -> {
+                    int had = com.killclaude.items.Tokens.balance(me());
+                    click(run.hub(), pos);
+                    check(com.killclaude.items.Tokens.balance(me()) == had - offer.price(), "no second helping of " + offer.stack());
+                });
+            }
             log("  bought {} for {}", offer.stack().getHoverName().getString(), offer.price());
         });
         shopPhoto(run, "shop_sold");
+        run.hub().site.goods.stream().filter(g -> g.meal() == com.killclaude.director.Meal.STEAK).findFirst().ifPresent(g -> {
+            act(() -> {
+                me().setXRot(4);
+                run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(g.pos().offset(0, -1, 5))), 180);
+            });
+            shot("canteen");
+        });
     }
 
     private static void shopPhoto(Run run, String name) {
-        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping", s.site.id));
+        run.sites().stream().filter(LiveSite::fighting).forEach(s -> log("  still fighting in {} while shopping: {}", s.site.id, s.describeFights()));
         act(() -> {
             me().setXRot(4);
             run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(run.hub().site.goods.get(1).pos().offset(-6, -1, 0))), -90);
@@ -669,7 +698,7 @@ public final class RunSelfTest {
      */
     private static void stargazer() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -766,7 +795,7 @@ public final class RunSelfTest {
     /** Rides the decks, steps on beside where the steam goes, and hits the coupling once it has been carried behind it. */
     private static void stationmaster() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -848,10 +877,280 @@ public final class RunSelfTest {
         waitTicks(20);
     }
 
+    /** Shoves the nearest crates over the floor onto the lit plates, as a player's pushes would, and hits it while it is down. */
+    private static void dockhand() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(x -> x.site.id.equals(BOSS)).findFirst().orElseThrow();
+        waitTicks(40);
+        quick("0_door");
+        Vec3 middle = on(() -> site.site.world(new Vec3(0.5, 9, 210.5)));
+        act(() -> run.teleport(me(), middle.add(13, 0, -9), 0));
+        Supplier<com.killclaude.enemy.boss.DockhandEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.DockhandEntity)
+                .map(e -> (com.killclaude.enemy.boss.DockhandEntity) e).findFirst().orElse(null);
+        until("the Dockhand", 200, () -> find.get() != null);
+        var boss = on(find);
+        // Low enough that what it paints on the floor is in the picture.
+        PlaygroundSelfTest.aimAt = () -> new Vec3(boss.getX(), boss.isFreed() ? boss.getY(0.5) : middle.y + 3, boss.getZ());
+        waitTicks(60);
+        quick("1_enters");
+        int began = ticks, round = 0, attacks = 0, taken = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + boss.position().subtract(middle) + ", lit " + boss.litPlates()));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks, at {} s", round, attacks, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            if (state == com.killclaude.enemy.EnemyState.ATTACK && shot.endsWith("drop") && !shots.contains(shot)) for (int i = 0; i < 5; i++) {
+                quick(shot + i);
+                waitTicks(3);
+            }
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                act(() -> run.teleport(me(), middle.add(3.4, 0, -3.4), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                continue;
+            }
+            // It gets to show what it can do first.
+            boolean shove = attacks >= new int[] {3, 4, 5}[round - 1];
+            if (shove) act(() -> {
+                List<Vec3> lit = boss.litPlates();
+                if (lit.isEmpty() || boss.isSnatching()) return;
+                site.site.bodies.keySet().stream().filter(id -> id.startsWith("p5_")).map(id -> SableBridge.info(site.level, site.bodyId(id))).filter(java.util.Objects::nonNull)
+                        .filter(b -> b.position().y - middle.y < 1.2)
+                        .min(java.util.Comparator.comparingDouble(b -> b.box().getCenter().distanceTo(lit.getFirst()))).ifPresent(b -> {
+                            Vec3 way = lit.getFirst().subtract(b.box().getCenter()).multiply(1, 0, 1);
+                            SableBridge.steer(site.level, b.id(), way.normalize().scale(4.5), 1, false, 0.5);
+                        });
+            });
+            if (on(() -> boss.isSnatching()) && attacks > 2 && taken == 0) {
+                waitTicks(12);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                taken++;
+            }
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 9 : 2);
+            if (shots.add(shot)) quick(shot);
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        until("the room to be cleared", 100, () -> site.isCleared("yard"));
+        waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Off the lit stand and onto the pad on real keys, first from too low, and hits it while it is dizzy. */
+    private static void highStriker() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        Supplier<com.killclaude.enemy.boss.HighStrikerEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.HighStrikerEntity)
+                .map(e -> (com.killclaude.enemy.boss.HighStrikerEntity) e).findFirst().orElse(null);
+        until("the High Striker", 400, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(60);
+        quick("1_enters");
+        Vec3 middle = on(() -> site.site.world(site.site.bosses.get("drop_top").at()));
+        BlockPos wool = site.site.wools.get("drop_tower");
+        check(on(() -> !site.level.getBlockState(site.site.world(wool.above())).isAir()), "the wool is not in its cage");
+        double[][] stands = {{-9, 6, -9}, {9, 10, -9}, {9, 14, 7}};
+        int began = ticks, round = 0, falls = 0, attacks = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        // Down on the deck first: what it does to someone who stands there.
+        while (ticks - began < 260) {
+            var state = on(boss::getEnemyState);
+            String shot = "r0_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 12 : 3);
+            if (shots.add(shot)) quick(shot);
+        }
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 8000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + boss.position().subtract(middle) + ", me " + me().position().subtract(middle)));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} falls and {} attacks, at {} s", round, falls, attacks, (ticks - began) / 20);
+                round = on(boss::round);
+                falls = 0;
+                attacks = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(5)).add(0, 0.1, 0), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                continue;
+            }
+            // From round 2, one jump from the stand below the lit one first.
+            double[] to = stands[round > 1 && falls == 0 ? round - 2 : round - 1];
+            if (on(() -> me().getY() < middle.y + to[1] - 0.5 && me().onGround()) && state != com.killclaude.enemy.EnemyState.YANKED && state != com.killclaude.enemy.EnemyState.BREAKING) {
+                act(() -> run.teleport(me(), middle.add(to[0], to[1] + 0.1, to[2]), 0));
+                waitTicks(20);
+            } else if ((state == com.killclaude.enemy.EnemyState.OPEN || state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shot.endsWith("gust")) && attacks >= 2) {
+                // Walk off the edge towards the pad, looking at it.
+                PlaygroundSelfTest.aimAt = () -> boss.pad().add(0, 0.4, 0);
+                waitTicks(4);
+                if (shots.add(shot + "_pad")) quick(shot + "_pad");
+                PlaygroundSelfTest.holdForward = true;
+                int start = ticks;
+                boolean rang = false;
+                double nearest = 99;
+                while (ticks - start < 80 && !rang) {
+                    Vec3 off = on(() -> me().position().subtract(boss.pad()));
+                    nearest = Math.min(nearest, Math.hypot(off.x, off.z));
+                    // Let go over the pad, as anyone would.
+                    if (Math.hypot(off.x, off.z) < 0.7) PlaygroundSelfTest.holdForward = false;
+                    if (off.y < 0.5 && on(() -> me().onGround())) break;
+                    rang = on(() -> boss.getEnemyState() == com.killclaude.enemy.EnemyState.YANKED);
+                    nap();
+                }
+                PlaygroundSelfTest.holdForward = false;
+                falls++;
+                log("  fall {} in round {} from {}: {}, nearest to the pad's middle {}", falls, round, to[1], rang ? "rang" : "no bell", String.format("%.1f", nearest));
+                check(!rang || to == stands[round - 1], "it rang for a fall from the stand below");
+                if (rang) {
+                    waitTicks(6);
+                    if (shots.add("r" + round + "_rang")) quick("r" + round + "_rang");
+                }
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+            } else {
+                waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 12 : 2);
+                if (shots.add(shot)) quick(shot);
+            }
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        until("the room to be cleared", 100, () -> site.isCleared("drop_top"));
+        check(on(() -> site.level.getBlockState(site.site.world(wool.above())).isAir()), "the cage is still shut");
+        waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Clicks the valves, swims up on real keys while the bowl fills, and hits the bloom from the water. */
+    private static void gardener() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        Supplier<com.killclaude.enemy.boss.GardenerEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.GardenerEntity)
+                .map(e -> (com.killclaude.enemy.boss.GardenerEntity) e).findFirst().orElse(null);
+        until("the Gardener", 400, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(60);
+        quick("1_enters");
+        List<Site.Interact> valves = site.site.interacts.stream().filter(i -> i.id().startsWith("crown_valve") && i.id().endsWith("_1")).toList();
+        int began = ticks, round = 0, turns = 0, attacks = 0, gulps = 0, clicked = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", water " + boss.waterNow() + ", me " + me().position().subtract(boss.position())));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} clicks on valves and {} attacks, at {} s", round, turns, attacks, (ticks - began) / 20);
+                round = on(boss::round);
+                turns = 0;
+                attacks = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            if (state != last && state == com.killclaude.enemy.EnemyState.OPEN) gulps++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            int water = on(boss::waterNow);
+            // Swims whenever there is water to swim in.
+            PlaygroundSelfTest.holdJump = water > 0 && state != com.killclaude.enemy.EnemyState.STUNNED;
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(4.5)).add(0, 0.1, 0), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                continue;
+            }
+            if (state == com.killclaude.enemy.EnemyState.OPEN) {
+                PlaygroundSelfTest.aimAt = boss::heart;
+                PlaygroundSelfTest.holdForward = on(() -> me().getEyePosition().distanceTo(boss.heart()) > 2.6);
+                waitTicks(2);
+                if (on(() -> boss.wellPlaced(me()) && me().getEyePosition().distanceTo(boss.heart()) < 3.2)) {
+                    if (shots.add(shot)) quick(shot);
+                    log("  swam up to the bloom, {} above the floor, in water {}", String.format("%.1f", on(() -> me().getY() - boss.getY())), on(() -> me().isInWater()));
+                    act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                    PlaygroundSelfTest.holdForward = false;
+                }
+                continue;
+            }
+            PlaygroundSelfTest.holdForward = false;
+            PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+            // It gets to show what it can do first.
+            if (attacks >= 3 && ticks - clicked >= 12 && water < com.killclaude.enemy.boss.GardenerEntity.FULL) {
+                for (int i = 0; i < valves.size(); i++) {
+                    int valve = i;
+                    if (on(() -> boss.valve(valve) == com.killclaude.enemy.boss.GardenerEntity.Valve.RESTING)) continue;
+                    act(() -> {
+                        Vec3 at = site.site.world(Vec3.atBottomCenterOf(valves.get(valve).pos().below()));
+                        run.teleport(me(), at.add(boss.position().subtract(at).multiply(1, 0, 1).normalize().scale(1.6)).add(0, boss.waterNow(), 0), 0);
+                        click(site, valves.get(valve).pos());
+                    });
+                    turns++;
+                    clicked = ticks;
+                    break;
+                }
+            }
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 12 : 2);
+            if (shots.add(shot)) quick(shot);
+        }
+        PlaygroundSelfTest.holdJump = false;
+        PlaygroundSelfTest.holdForward = false;
+        log("  fought in {} s, it drank {} times", (ticks - began) / 20, gulps);
+        until("the room to be cleared", 100, () -> site.isCleared("greenhouse_crown"));
+        waitTicks(40);
+        BlockPos wool = site.site.wools.get("greenhouse");
+        check(on(() -> site.level.getBlockState(site.site.world(wool.above())).isAir()), "the bud is still shut");
+        int wet = on(() -> {
+            int n = 0;
+            for (BlockPos p : BlockPos.betweenClosed(wool.offset(-12, -14, -18), wool.offset(12, 6, 6))) if (site.level.getBlockState(site.site.world(p)).is(net.minecraft.world.level.block.Blocks.WATER)) n++;
+            return n;
+        });
+        check(on(() -> !site.level.getBlockState(site.site.world(wool)).isAir()), "the wool is gone");
+        check(wet == 0, wet + " blocks of water are left in or under the crown");
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
     /** Stands so that a post is behind it, steps aside when the charge comes, and hits it while it is down. */
     private static void hallMonitor() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -924,6 +1223,210 @@ public final class RunSelfTest {
         PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** Every lesson as a player would do it: on real keys where it is a jump, a fall or a hook. */
+    private static void tutorial() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        waitTicks(60);
+        ring(site);
+        until("the ride down", site.site.examDelay + 100, () -> site.fighting(Run.EXAM));
+        Supplier<TutorialEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof TutorialEntity).map(e -> (TutorialEntity) e).findFirst().orElse(null);
+        until("The Tutorial", 400, () -> find.get() != null);
+        TutorialEntity boss = on(find);
+        Vec3 middle = on(() -> site.site.world(site.site.examFloor.centre()));
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(30);
+        quick("1_enters");
+        waitTicks(40);
+        int began = ticks, round = 0, attacks = 0, tries = 0;
+        EnemyState last = EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 9000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.lesson() + " " + boss.getEnemyState() + " at " + boss.position().subtract(middle) + ", me " + me().position().subtract(middle)));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} attacks and {} tries, at {} s", round, attacks, tries, (ticks - began) / 20);
+                round = on(boss::round);
+                attacks = 0;
+                tries = 0;
+            }
+            EnemyState state = on(boss::getEnemyState);
+            Lesson lesson = on(boss::lesson);
+            if (state != last && state == EnemyState.TELEGRAPH) attacks++;
+            boolean fresh = state != last;
+            last = state;
+            String shot = "r" + round + "_" + lesson.name().toLowerCase(java.util.Locale.ROOT) + "_" + state.name().toLowerCase(java.util.Locale.ROOT)
+                    + (state == EnemyState.OPEN || state == EnemyState.STUNNED ? "" : "_" + on(boss::attackShown));
+            if (state == EnemyState.STUNNED) {
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 25).scale(5)).add(0, 0.1, 0), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                magic(boss, 14);
+                continue;
+            }
+            if (state == EnemyState.BREAKING || state == EnemyState.YANKED) {
+                waitTicks(4);
+                if (shots.add(shot)) quick(shot);
+                continue;
+            }
+            // It gets to show what it can do first.
+            boolean go = attacks >= 3;
+            boolean charging = shot.endsWith("telegraph_charge");
+            if (lesson == Lesson.SIGHT && state == EnemyState.OPEN && fresh) {
+                tries++;
+                act(RunSelfTest::holdHookshot);
+                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(-8)), 0));
+                PlaygroundSelfTest.aimAt = boss::aimPoint;
+                waitTicks(8);
+                PlaygroundSelfTest.holdUse = true;
+                waitTicks(8);
+                quick("r" + round + "_hooked");
+                waitTicks(20);
+                PlaygroundSelfTest.holdUse = false;
+                log("  hook: {}", on(boss::isDown) ? "down" : "missed");
+            } else if (lesson == Lesson.POSTS && state == EnemyState.MOVE) {
+                act(() -> {
+                    Vec3 from = boss.position();
+                    java.util.stream.IntStream.range(0, 4).mapToObj(i -> middle.add(i % 2 == 0 ? 12 : -12, 0, i < 2 ? 12 : -12)).filter(p -> p.distanceTo(from) > 8)
+                            .min(java.util.Comparator.comparingDouble(p -> p.distanceTo(from))).ifPresent(p -> run.teleport(me(), p.subtract(p.subtract(from).multiply(1, 0, 1).normalize().scale(2.8)), 0));
+                });
+                waitTicks(4);
+            } else if (shot.endsWith("attack_charge") && fresh) {
+                tries++;
+                act(() -> run.teleport(me(), me().position().add(KcEnemyEntity.dirOfYaw(boss.aimYaw() + 90).scale(3.6)), 0));
+                waitTicks(4);
+                if (shots.add(shot)) quick(shot);
+            } else if (lesson == Lesson.COUPLING && state == EnemyState.OPEN) {
+                // Stays where it is: the coupling comes by.
+                if (fresh) act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(4.2)), 0));
+                waitTicks(1);
+                if (on(() -> boss.isBehind(me(), 40))) {
+                    tries++;
+                    quick("r" + round + "_coupling");
+                    magic(boss, 4);
+                }
+            } else if (lesson == Lesson.CRATE && go && state != EnemyState.OPEN) {
+                act(() -> SableBridge.bodies(site.level).stream().filter(b -> !b.pinned() && b.mass() < 2 && b.box().getCenter().distanceTo(middle) < 20)
+                        .min(java.util.Comparator.comparingDouble(b -> b.box().getCenter().distanceTo(middle))).ifPresent(b -> SableBridge.steer(site.level, b.id(),
+                                middle.subtract(b.box().getCenter()).multiply(1, 0, 1).normalize().scale(4.5), 1, false, 0.5)));
+                waitTicks(2);
+                if (shots.add("r" + round + "_crate")) quick("r" + round + "_crate");
+            } else if (lesson == Lesson.FALL && go && !charging) {
+                tries++;
+                fallOn(run, boss, middle, shots, round);
+            } else if (lesson == Lesson.SPOUT && go && state != EnemyState.OPEN) {
+                for (int i = 0; i < 2; i++) {
+                    BlockPos at = com.killclaude.rooms.content.onboarding.TutorialArena.valve(site.site, i);
+                    act(() -> {
+                        run.teleport(me(), Vec3.atBottomCenterOf(at.below()).add(0, 0, 2), 0);
+                        site.use(me(), at);
+                    });
+                    waitTicks(6);
+                    if (shots.add("r" + round + "_valve" + i)) quick("r" + round + "_valve" + i);
+                }
+                tries++;
+                check(on(boss::getEnemyState) == EnemyState.OPEN, "two valves did nothing: " + on(boss::getEnemyState));
+            } else if (lesson == Lesson.SPOUT && state == EnemyState.OPEN) {
+                if (fresh) act(() -> run.teleport(me(), boss.spout().add(0, 0.1, 0), 0));
+                waitTicks(1);
+                if (on(() -> !me().onGround() && me().getY() > middle.y + 2.6)) {
+                    quick("r" + round + "_spout");
+                    log("  the water carried me {} up", String.format("%.1f", on(() -> me().getY() - middle.y)));
+                    magic(boss, 4);
+                }
+            } else if (round == 3 && go && state != EnemyState.OPEN) {
+                tries++;
+                lamp(run, boss, middle, shots);
+            } else {
+                waitTicks(state == EnemyState.TELEGRAPH && !shots.contains(shot) ? 11 : 3);
+                if (shots.add(shot)) quick(shot);
+            }
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter().add(0, -1, 0);
+        act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 20).scale(8)), 0));
+        waitTicks(28);
+        quick("4_freed");
+        waitTicks(20);
+        quick("5_keeper_out");
+        waitTicks(62);
+        quick("6_hello");
+        check(on(() -> !site.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(10)).isEmpty()), "no Keeper");
+        until("the run to be won", 100, () -> run.outcome() == Run.Outcome.WON);
+        waitTicks(60);
+        quick("7_won");
+        Vec3 goal = site.site.examFloor.keeperGoes();
+        if (goal != null) {
+            Entity keeper = on(() -> site.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeeperEntity.class, boss.getBoundingBox().inflate(60)).getFirst());
+            PlaygroundSelfTest.aimAt = () -> keeper.getBoundingBox().getCenter();
+            for (int i = 0; i < 9 && on(() -> RunManager.current() == run && keeper.isAlive()); i++) {
+                log("  the Keeper is {} blocks from where it is going, {} up", on(() -> (int) keeper.position().distanceTo(site.site.world(goal))), on(() -> (int) (keeper.getY() - middle.y)));
+                waitTicks(20);
+                if (i == 5) quick("8_keeper_walks");
+            }
+        }
+        PlaygroundSelfTest.aimAt = null;
+        until("the way home", 400, () -> RunManager.current() == null);
+        check(on(() -> SableBridge.count(site.level)) == 0, "bodies left in the levels");
+        act(() -> {
+            SiteStamper again = new SiteStamper(site.level, site.site);
+            again.work(Long.MAX_VALUE);
+            check(again.changed() == 0, again.changed() + " blocks were not put back, such as " + again.firstChange());
+        });
+    }
+
+    private static void magic(Entity target, double amount) {
+        act(() -> Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) target, KcIds.id("selftest"), DamageEvent.Kind.MELEE, amount).noCrit().hitStop(0)));
+    }
+
+    /** Up on the gust that is nearest to it, and forward onto its head. */
+    private static void fallOn(Run run, TutorialEntity boss, Vec3 middle, java.util.Set<String> shots, int round) {
+        PlaygroundSelfTest.aimAt = () -> boss.position().add(0, 5, 0);
+        act(() -> java.util.stream.IntStream.range(0, 4).mapToObj(i -> middle.add(i % 2 == 0 ? 9 : -9, 0, i < 2 ? 9 : -9))
+                .min(java.util.Comparator.comparingDouble(p -> Math.abs(p.distanceTo(boss.position()) - 4))).ifPresent(p -> run.teleport(me(), p, 0)));
+        waitTicks(12);
+        double top = 0, nearest = 99;
+        int start = ticks;
+        PlaygroundSelfTest.holdForward = true;
+        while (ticks - start < 60) {
+            Vec3 off = on(() -> me().position().subtract(boss.position()));
+            top = Math.max(top, off.y);
+            nearest = Math.min(nearest, Math.hypot(off.x, off.z));
+            if (Math.hypot(off.x, off.z) < 1) PlaygroundSelfTest.holdForward = false;
+            if (off.y < 6.5 && ticks - start > 12 && shots.add("r" + round + "_fall")) quick("r" + round + "_fall");
+            if (on(() -> boss.getEnemyState() == EnemyState.YANKED || me().onGround())) break;
+            nap();
+        }
+        PlaygroundSelfTest.holdForward = false;
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        log("  fall from {}: {}, nearest {}", String.format("%.1f", top), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "rang the bell" : "missed", String.format("%.1f", nearest));
+    }
+
+    /** Beside it, a jump and a second one, and a hit at the top. */
+    private static void lamp(Run run, TutorialEntity boss, Vec3 middle, java.util.Set<String> shots) {
+        int before = on(boss::lampsOut);
+        act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot() + 70).scale(3)), 0));
+        waitTicks(6);
+        for (int i = 0; i < 2; i++) {
+            PlaygroundSelfTest.holdJump = true;
+            waitTicks(3);
+            PlaygroundSelfTest.holdJump = false;
+            waitTicks(4);
+        }
+        double up = on(() -> me().getY() - middle.y);
+        magic(boss, 4);
+        int now = on(boss::lampsOut);
+        log("  jump to {}: {} lamps out", String.format("%.1f", up), now);
+        if (shots.add("r3_lamps" + now)) quick("r3_lamps" + now);
+        // Keys pressed by a busy client come late: a jump that went nowhere is tried again, a good one has to count.
+        check(up < 2 || now > before || on(() -> boss.getEnemyState() == EnemyState.OPEN || boss.getEnemyState() == EnemyState.YANKED), "a double jump of " + up + " put out no lamp");
+        waitTicks(14);
     }
 
     /** In front of the post that is best placed: the line from it through me ends in the post. */
@@ -1168,7 +1671,7 @@ public final class RunSelfTest {
         int start = ticks;
         int[] seen = {0};
         while (!on(done::getAsBoolean)) {
-            if (ticks - start > 3000) throw new Failed(what + " never ends; alive: " + on(() -> describe(site)));
+            if (ticks - start > 3000) throw new Failed(what + " never ends; alive: " + on(() -> describe(site) + " fights " + site.describeFights() + ", player at " + me().position().subtract(site.site.world(Vec3.ZERO))));
             act(() -> {
                 for (Entity e : List.copyOf(enemies(site.level))) {
                     if (e.tickCount < 40) continue;
@@ -1211,6 +1714,8 @@ public final class RunSelfTest {
             });
         }
         for (Site.Supply supply : site.site.supplies) {
+            // Standing there would start the fights of a branch nobody has been to.
+            if (supply.id().startsWith("drop") || supply.id().startsWith("greenhouse")) continue;
             BlockPos at = site.site.world(supply.pos());
             act(() -> stand(site, supply.pos().above()));
             waitTicks(6);

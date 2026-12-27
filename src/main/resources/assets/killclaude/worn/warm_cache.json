@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/warm_cache",
+  "places": [
+    {"bone": "body", "at": [0, -4.5, 2.3], "turn": [0, 180, 0], "armor": {"slot": "chest", "at": [0, -4.5, 3.1]}}
+  ]
+}

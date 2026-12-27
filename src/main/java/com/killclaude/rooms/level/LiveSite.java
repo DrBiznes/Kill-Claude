@@ -85,6 +85,8 @@ public final class LiveSite {
     private final Map<UUID, Ride> rides = new HashMap<>();
     private final List<Later> later = new ArrayList<>();
     private final Set<String> openGates = new HashSet<>();
+    private @Nullable AABB catches;
+    private final Map<BlockPos, java.util.function.Consumer<ServerPlayer>> clicks = new HashMap<>();
     private final Map<String, Object> memory = new HashMap<>();
     /** Bodies that are gone for the rest of the run. */
     private final Set<String> dropped = new HashSet<>();
@@ -195,6 +197,39 @@ public final class LiveSite {
         dropped.add(id);
     }
 
+    /**
+     * Builds a loose one-block body here in the world instead of where it was authored, taking it out of wherever it was.
+     *
+     * @return false if the spot is not free
+     */
+    public boolean putBody(String id, BlockPos at) {
+        Site.Body body = site.bodies.get(id);
+        return putBody(id, at, site.authored(body.from()), body.mass());
+    }
+
+    /** The same for a body the level doesn't know: it is gone when the run ends, or with {@link #dropBody}. */
+    public boolean putBody(String id, BlockPos at, BlockState block, double mass) {
+        if (!level.getBlockState(at).isAir()) return false;
+        dropBody(id);
+        dropped.remove(id);
+        level.setBlock(at, block, FLAGS);
+        UUID made = SableBridge.assemble(level, at, at, at, bodyName(id));
+        if (made == null) {
+            level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), FLAGS);
+            return false;
+        }
+        SableBridge.setMass(level, made, mass);
+        PhysicsRegistry.track(level, owner + "/" + id, made);
+        bodies.put(id, made);
+        return true;
+    }
+
+    /** What a click on this block does from now on; null for nothing any more. */
+    public void onClick(BlockPos local, java.util.function.@Nullable Consumer<ServerPlayer> action) {
+        if (action == null) clicks.remove(local);
+        else clicks.put(local.immutable(), action);
+    }
+
     public @Nullable UUID bodyId(String id) {
         return bodies.get(id);
     }
@@ -238,6 +273,13 @@ public final class LiveSite {
 
     public SiteLoot loot() {
         return loot;
+    }
+
+    /** For the self-test's log. */
+    public String describeFights() {
+        StringBuilder out = new StringBuilder();
+        battles.forEach((id, battle) -> out.append('[').append(id).append(": ").append(battle.describe()).append(']'));
+        return out.toString();
     }
 
     public boolean isCleared(String fight) {
@@ -567,10 +609,8 @@ public final class LiveSite {
         }
         if (battle.wave() != before && battle.title() == null) {
             if (bar != null) {
-                bar.setName(id.equals(Run.EXAM) ? Component.translatable("killclaude.run.exam.wave" + battle.wave())
-                        : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
+                bar.setName(Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
             }
-            if (id.equals(Run.EXAM)) run.say(Component.translatable("killclaude.run.exam.say" + battle.wave()));
         }
         return done;
     }
@@ -639,13 +679,20 @@ public final class LiveSite {
         Vec3 at = player.position().subtract(site.origin.getX(), site.origin.getY(), site.origin.getZ());
         boolean fell = at.y < site.volume.bounds()[1] - 6;
         for (AABB pit : site.pits) fell |= pit.contains(at.x, at.y + 0.1, at.z);
-        if (!fell) return;
         Vec3 back = safeGround.get(player.getUUID());
+        // Someone who fell off a high place; not someone who is still on the way up.
+        fell |= catches != null && back != null && back.y > catches.maxY && catches.contains(player.position());
+        if (!fell) return;
         if (back == null) back = run.entryOf(this);
         player.stopRiding();
         run.teleport(player, back, player.getYRot());
         Combat.api().damage(DamageEvent.of(null, player, KcIds.id("pit"), DamageEvent.Kind.STATUS, PIT_DAMAGE).noCrit().hitStop(0));
         level.playSound(null, BlockPos.containing(back), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.8f);
+    }
+
+    /** While a fight in a high place lasts: brings back whoever falls into this box from above it. Null takes it away. World coordinates. */
+    public void net(@Nullable AABB net) {
+        this.catches = net;
     }
 
     /** Where a player who falls from now on is put back, until they stand on solid ground again. World coordinates. */
@@ -806,6 +853,10 @@ public final class LiveSite {
             return false;
         }
         if (loot.use(player, local)) return true;
+        if (clicks.containsKey(local)) {
+            clicks.get(local).accept(player);
+            return true;
+        }
         for (var wool : site.wools.entrySet()) {
             if (wool.getValue().equals(local)) return run.takeWool(this, wool.getKey(), player);
         }

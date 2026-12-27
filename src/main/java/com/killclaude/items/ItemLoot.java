@@ -4,43 +4,33 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Entry;
 import com.killclaude.director.LootRolls.Kind;
 import com.killclaude.director.LootRolls.Source;
+import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
 
-/** What this module puts in the loot tables (FIRST_PLAYABLE §5). Weights are first guesses. */
+/** What this module puts in the loot tables (docs/TIERS.md §3). */
 final class ItemLoot {
     private ItemLoot() {}
 
-    /** Weight at loot tiers 1, 2 and 3: commons thin out and rares come in. */
-    private static double[] weights(Rarity rarity) {
-        return switch (rarity) {
-            case COMMON -> new double[] {6, 4, 2};
-            case UNCOMMON -> new double[] {2, 4, 4};
-            default -> new double[] {0.4, 1.5, 4};
-        };
-    }
+    /** Within a tier, all jewellery together drops this many times as often as armour. */
+    private static final double JEWELLERY = 3;
 
     static void register() {
         for (Passive passive : Passive.values()) {
-            Kind kind = passive.accessory ? Kind.ACCESSORY : Kind.ITEM;
-            double[] weights = weights(passive.rarity);
-            for (int tier = 1; tier <= 3; tier++) {
-                LootRolls.register("item/" + passive.id + "/" + tier, kind, tier, tier, weights[tier - 1],
-                        () -> new ItemStack(ItemModule.item(passive)));
-            }
+            // Armour's four pieces share one weight, so the jewellery of a tier shares three.
+            double weight = !passive.accessory ? 1
+                    : JEWELLERY / Arrays.stream(Passive.values()).filter(p -> p.accessory && p.tier == passive.tier).count();
+            tiered(passive.id, passive.accessory ? Kind.ACCESSORY : Kind.ITEM, passive.tier, weight,
+                    () -> ItemModule.item(passive), passive::useful);
         }
         // Vanilla armour is damage reduction in a run (COMBAT §2.9), so it shares the defensive pool.
-        armour("chainmail_helmet", Items.CHAINMAIL_HELMET, 1, 2);
-        armour("chainmail_chestplate", Items.CHAINMAIL_CHESTPLATE, 1, 2);
-        armour("chainmail_leggings", Items.CHAINMAIL_LEGGINGS, 1, 2);
-        armour("chainmail_boots", Items.CHAINMAIL_BOOTS, 1, 2);
-        armour("iron_helmet", Items.IRON_HELMET, 2, 3);
-        armour("iron_chestplate", Items.IRON_CHESTPLATE, 2, 3);
-        armour("iron_leggings", Items.IRON_LEGGINGS, 2, 3);
-        armour("iron_boots", Items.IRON_BOOTS, 2, 3);
+        armour(Tier.COMMON, "chainmail", Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
+        armour(Tier.UNCOMMON, "iron", Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
 
         LootRolls.register("item/hotfix", Kind.HEALING, 1, 3, 4, () -> new ItemStack(ItemModule.HOTFIX.get(), 2));
         LootRolls.register("item/patch", Kind.HEALING, 1, 3, 3, () -> new ItemStack(ItemModule.PATCH.get()));
@@ -51,11 +41,19 @@ final class ItemLoot {
         heart("item/heart_container", EnumSet.of(Source.EXAM), ItemModule.HEART_CONTAINER::get);
     }
 
-    private static void armour(String id, Item item, int minTier, int maxTier) {
-        LootRolls.register("item/" + id, Kind.ACCESSORY, minTier, maxTier, 1, () -> new ItemStack(item));
+    private static void armour(Tier tier, String set, Item... pieces) {
+        for (int i = 0; i < pieces.length; i++) {
+            Item piece = pieces[i];
+            tiered(set + "_" + i, Kind.ACCESSORY, tier, 1.0 / pieces.length, () -> piece, player -> true);
+        }
     }
 
-    private static void heart(String id, EnumSet<Source> sources, java.util.function.Supplier<? extends Item> item) {
+    private static void tiered(String id, Kind kind, Tier tier, double weight, Supplier<Item> item, Predicate<ServerPlayer> useful) {
+        LootRolls.register(new Entry("item/" + id, kind, 1, 3, weight, EnumSet.allOf(Source.class),
+                (player, random) -> new ItemStack(item.get()), false, tier, useful));
+    }
+
+    private static void heart(String id, EnumSet<Source> sources, Supplier<? extends Item> item) {
         LootRolls.register(new Entry(id, Kind.HEART, 1, 3, 1, sources, (player, random) -> new ItemStack(item.get()), false));
     }
 }

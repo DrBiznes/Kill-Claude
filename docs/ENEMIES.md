@@ -54,7 +54,7 @@ fight.only("cursor")                                     // a room that teaches 
 **In code**
 
 - **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. Take that class **from PR 14's version**, which can already have several
-  attacks per enemy and a fan telegraph.
+  attacks per enemy, a fan telegraph, and a telegraph that moves with its owner (`telegraphOrigin`).
 - **One entry per enemy** in `enemy/EnemyList`: id, class, tags, cost, first layer, limit per wave, size, stand-in model. One loop over it registers types, attributes and renderers.
 
 ```java
@@ -121,7 +121,7 @@ Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health 
 
 | Enemy | Tags | Cost | Health | What it does | Your answer | Model |
 |---|---|---|---|---|---|---|
-| **Hallucination** | As the original, `NO_MODIFIER` | Half its original | 1 | A copy of any enemy in the cast. Real damage, but no shadow and it flickers now and then | Sweep, or use the Phase Lens | *script* (the original's model, seen through) |
+| **Hallucination** | As the original, `NO_MODIFIER` | Half its original | 1 | A copy of any enemy in the cast. Real damage, but no shadow and it flickers now and then | Sweep: only the real one casts a shadow | *script* (the original's model, seen through) |
 
 The rest of the cast appears here in the taken-over look, a darker texture on the same models.
 
@@ -177,7 +177,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 
 - **Nobody waits for a model.** A stand-in is an existing model at another size and the floor telegraph, which is code. The model comes in later by its id and the stand-in line goes.
 - **`EnemyList` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
-- **Playground:** a console **New enemies**, one button each, a **Six of them** switch, a **Modifier** button that goes round, and **Pretend layer**.
+- **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Still to add there: a **Modifier** button that goes round, and **Pretend layer**.
 - The Sandbox's three belong to whoever builds that world.
 
 ## 7. Models without Blockbench
@@ -204,8 +204,9 @@ Today that thread is "Build custom bosses for layer 1", through its own worktree
 1. What playtest two says about models that exist.
 2. The remaining layer 1 bosses, as briefed in `BOSSES.md`: Dockhand, High Striker, Gardener, The Tutorial with its Keeper.
 3. Whatever the hubs need: Claude, and the Keepers who live there.
-4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses, then batch D.
+4. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
+5. Enemies, batch A, then B, then C.
+6. The Sandbox: its bosses, then batch D.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

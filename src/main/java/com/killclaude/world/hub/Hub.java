@@ -12,7 +12,6 @@ import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
-import com.mojang.brigadier.context.CommandContext;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,8 +21,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -53,7 +50,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -132,7 +128,6 @@ public final class Hub {
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
-        bus.addListener(Hub::commands);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> forget(event.getEntity().getUUID()));
         bus.addListener((ServerStoppedEvent event) -> {
             ASKED.clear();
@@ -438,20 +433,15 @@ public final class Hub {
         if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) event.setUseBlock(TriState.FALSE);
     }
 
-    // ---- The playground's buttons ---------------------------------------------------------------
+    // ---- For the playground ---------------------------------------------------------------------
 
-    private static void commands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("hub")
-                .then(Commands.literal("before").executes(ctx -> command(ctx, false)))
-                .then(Commands.literal("after").executes(ctx -> command(ctx, true)))
-                .then(Commands.literal("win").executes(ctx -> {
-                    int ok = command(ctx, false);
-                    if (ok > 0) WINNING.put(ctx.getSource().getPlayerOrException().getUUID(), ctx.getSource().getServer().getTickCount() + 120);
-                    return ok;
-                }))));
+    /** The hub before, and six seconds later the swap, as if a run had just been won. */
+    static void showWin(ServerPlayer player) {
+        if (visit(player, false)) WINNING.put(player.getUUID(), player.server.getTickCount() + 120);
     }
 
-    private static int command(CommandContext<CommandSourceStack> ctx, boolean after) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        return visit(ctx.getSource().getPlayerOrException(), after) ? 1 : 0;
+    /** A run was won: someone who came from the playground to look at the old hub goes back to the new one too. */
+    public static void won(ServerPlayer player) {
+        VISITING.computeIfPresent(player.getUUID(), (id, after) -> true);
     }
 }

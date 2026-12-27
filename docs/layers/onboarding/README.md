@@ -41,7 +41,8 @@ and add a site's id to `Terraces.BUILT` when its building is in.
 - **What stays:** how they play. james liked it. Layouts may change where that makes them look or play better (**Decided**).
 - **What changes:** palette, pillars, trim, light, a boss arena at the end, and no more item chests.
 - Any branch can be a party's first. So none may need the Hookshot, or a move from the big chest.
-- **The Hookshot is kept** for the rest of the run after Line of Sight (Claude's call; james asked). Elsewhere it opens shortcuts and secrets.
+- **The Hookshot** is kept for the rest of the run in the playtest two build. After it, it **stays in Line of Sight** (**Decided**, james, 2026-12-27; COMBAT §2.7),
+  and secrets opened by the big chest's moves take its place in the main area (ROOMS §2d).
 - Until a boss is finished its arena keeps the old wave fight.
 
 ## 3. The finale: The Tutorial
@@ -52,7 +53,7 @@ and add a site's id to `Terraces.BUILT` when its building is in.
 - Beaten, it gives a Heart Container. With the mountain shrine used it is harder and gives more.
 - Until it is built, three waves and two elites stand in for it (`director/Battle.exam`).
 
-Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arrive with their work.
+Bosses in detail: [BOSSES.md](../../BOSSES.md). Money and chests: [LOOT.md](../../LOOT.md).
 
 ## 4. Who builds what
 
@@ -67,7 +68,7 @@ Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arriv
 | Monument and wool | Improve the monument and wool pickups | `style/Monument`, `style/WoolStand`, `level/show` | `MONUMENT.md` |
 | The finale arena on the lake bed | Build the layer 1 finale arena | Its own classes | |
 | Host Tower (landmark, and the finale's backdrop), WELCOM arch, entry, shop building; easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | Add layer 1 landmarks and easter eggs | `HostTower`, `Grounds`, `Traces`, `style/Cottage` | `SITES.md` |
-| Detail pass | Assigned by the coordinator once the parts stand together | | |
+| Detail pass | Do the layer 1 detail pass | | |
 | Review | The same, after that. Someone who built none of it | | |
 
 ## 5. What to watch in playtest two
