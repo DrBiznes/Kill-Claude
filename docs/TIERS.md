@@ -54,7 +54,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
-  Today there is one Rare passive, Zero-Shot. Without this rule it would be every Rare passive anyone finds. With it, grade 1 gives it about 1% of the time.
+  Today there is one Legendary passive, the Ensemble. Without this rule it would be every Legendary passive anyone finds. With it, grade 1 gives it about once in 400.
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories: jewellery 3, armour 1.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
@@ -128,6 +128,9 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Tail Call, top speed in blocks a tick | Up to 2 | 0.650 | 0.667 | 0.683 | 0.691 | 0.7 |
 | Checksum Ring | Up to 4 | 6% | 10% | 15% | 18% | 24% |
 | Rate Limit Bracelet, cut past 3 hearts a second | Up to 1.8 | 50% | 64% | 78% | 83% | 90% |
+| Attention Head, damage a shot at full focus | Linear | 8 | 16 | 40 | 80 | no limit |
+| Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
+| Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
 
 **Rules for a new item**
@@ -147,7 +150,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
 | Guns | **Token Stream**, Hot Take, Rubber Duck Launcher | **Hot Path**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, 404 |
-| Melee, thrown | **Blade**, **Chakram** (was Uncommon), Gauntlets | Hammer | | |
+| Melee, thrown | **Blade**, **Chakram** (was Uncommon), Gauntlets | Hammer | **Force Push** | |
 | Wands | **Spark Wand** | **Ember Wand**, **Frost Wand**, *Echo Wand* | *Static Wand* | |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
@@ -160,11 +163,11 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|
 | **Headroom** | **Fine-Tune** | **Zero-Shot** | System Prompt |
-| **Low Latency** | **Air Gap** | Recursion | Ensemble |
-| **Stack Trace** | **Gradient Descent** | Last Token | Bottomless Context |
-| **Warm Cache** | **Autocomplete** (was Common) | Attention Head | Second Opinion (needs a new effect) |
-| **Lazy Loading** | Chain of Thought | Backprop | |
-| **Retry** (was Uncommon) | Overfit, Fork, Ricochet Policy | Tail Call (§7) | |
+| **Low Latency** | **Air Gap** | **Tail Call** (§7) | **Ensemble** |
+| **Stack Trace** | **Gradient Descent** | **Attention Head** | Bottomless Context |
+| **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
+| **Lazy Loading** | Chain of Thought | Recursion | |
+| **Retry** (was Uncommon) | Overfit, Fork, Ricochet Policy | Last Token | |
 | Bigger Context | Rubber Duck (was Common) | | |
 
 **Accessories and armour**
@@ -185,7 +188,7 @@ Slam, Wall Kick, Leap; **Hookshot** and every other branch tool. **Cursed:** Rat
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: Rare passives, then a first Legendary passive, a Rare melee weapon, a Rare accessory.
+**Gaps** the next items should fill, in this order: a Rare accessory, a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
 
 ## 6a. Whom an item suits
 
@@ -194,17 +197,17 @@ Chests and shops don't use them. Whether an item does anything at all for you is
 
 | Tag | Means | Weapons | Passives and accessories |
 |---|---|---|---|
-| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry |
-| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache |
+| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Ensemble |
+| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Ensemble |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
-| Melee | Blades and thrown weapons | Blade, Chakram | Low Latency |
+| Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
-| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand | Zero-Shot |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent |
+| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop |
 | Crit | Better with crits | Full Stop | Zero-Shot |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
-| Speed | For moving fast |  | Tail Call |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
+| Speed | For moving fast |  | Tail Call, Attention Head |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
 | Healing | Gives health back |  | Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
@@ -260,9 +263,9 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 
 | Items that drop | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Weapons and spells: now | 4 | 3 | 3 | 3 |
+| Weapons and spells: now | 4 | 3 | 4 | 3 |
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
-| Passives: now | 6 | 4 | 1 | 0 |
+| Passives: now | 6 | 4 | 4 | 1 |
 | Passives: first complete run | 10 | 12 | 8 | 4 |
 | Accessories and armour: now | 6 | 5 | 0 | 0 |
 | Accessories and armour: first complete run | 8 | 10 | 5 | 0 |

@@ -80,8 +80,8 @@ def ram():
 
 
 DISPLAY = {
-    "firstperson_righthand": {"rotation": [4, 7, 0], "translation": [1.6, 2.2, -1.2], "scale": [0.6, 0.6, 0.6]},
-    "firstperson_lefthand": {"rotation": [4, -7, 0], "translation": [1.6, 2.2, -1.2], "scale": [0.6, 0.6, 0.6]},
+    "firstperson_righthand": {"rotation": [4, 7, 0], "translation": [2.4, 0.6, -0.6], "scale": [0.44, 0.44, 0.44]},
+    "firstperson_lefthand": {"rotation": [4, -7, 0], "translation": [2.4, 0.6, -0.6], "scale": [0.44, 0.44, 0.44]},
     "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 2.6, -1.4], "scale": [0.8, 0.8, 0.8]},
     "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 2.6, -1.4], "scale": [0.8, 0.8, 0.8]},
     "gui": {"rotation": [24, 38, 0], "translation": [1, 0.6, 0], "scale": [0.72, 0.72, 0.72]},

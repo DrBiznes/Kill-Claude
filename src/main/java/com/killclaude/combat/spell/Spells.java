@@ -137,9 +137,11 @@ public final class Spells {
     static void boltHit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
         ServerLevel level = owner.serverLevel();
         Vec3 push = bolt.getDeltaMovement().normalize().scale(0.15).add(0, 0.05, 0);
+        // A bolt is a tick's flight short of what it hits. From beside the head that would flash right before the eyes.
+        Vec3 at = bolt.along() ? center(target).subtract(bolt.getDeltaMovement().normalize().scale(0.5)) : bolt.position();
         switch (bolt.kind()) {
             case SPARK -> {
-                fx(level, Shape.HIT, School.SHOCK, owner, bolt.position(), bolt.getDeltaMovement().normalize(), 0.6, 0);
+                fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
                 KitFx.sound(level, bolt.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5f, 1.8f);
                 hit(owner, target, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.SPARK_DAMAGE * bolt.share(), bolt, push, true, 1);
                 if (owner.getRandom().nextDouble() < SpellTuning.SPARK_CHAIN_CHANCE) {
@@ -161,7 +163,7 @@ public final class Spells {
             case FROST -> {
                 hit(owner, target, SpellModule.FROST_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.FROST_DAMAGE * bolt.share(), bolt, push, true, 1);
                 slow(target, SpellTuning.FROST_SLOW_TICKS);
-                fx(level, Shape.HIT, School.FROST, owner, bolt.position(), bolt.getDeltaMovement().normalize(), 0.6, 0);
+                fx(level, Shape.HIT, School.FROST, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
             }
             case ECHO -> {
                 hit(owner, target, SpellModule.ECHO_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.ECHO_DAMAGE, bolt, push, true, 2);
