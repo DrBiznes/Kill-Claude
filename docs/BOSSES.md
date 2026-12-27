@@ -29,7 +29,7 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 |---|---|---|---|---|
 | **Line of Sight**, "looking up" | **The Stargazer**, a floating telescope eye | Hookshot | You hook it and drag it out of the air | The floor falls away, ring by ring |
 | **Containment**, "sharing the playground" | **The Hall Monitor**, a big toy guard with a gate for a shield | Pure combat | Bait its charge into a post | It loses the gate, then its patience: faster, longer strings |
-| **Moving Parts**, "getting around" | **The Stationmaster**, an engine in the shaft | Riding platforms | Three couplings, each only reachable from a moving platform at the right moment | It speeds up what you ride, then reverses it |
+| **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It drops crates at you; shove one onto the plate under it and the press comes down | Fewer crates, and it starts taking them back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell. Slam does it from lower down | The bell goes up a stage each round, with more wind |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Turn a valve to float up to its flower | Higher water, smaller islands, roots that shut valves again |
@@ -145,7 +145,7 @@ grips glow (glowmask).
 A big wooden toy crossing guard, in the test chamber at the end of Containment. It taught people to share the playground. Now
 its school gate is a riot shield, and nobody may pass. Pure combat: you need nothing but your feet and your weapons.
 
-**The room:** the round test chamber, with six thick posts in a ring at radius 12 that slide in and out of the floor. They are
+**The room:** the round test chamber, with six painted posts in a ring at radius 13 that slide in and out of the floor. They are
 cover, and they are the way to open it.
 
 **Shut:** it walks at you and everything clinks off it.
@@ -222,4 +222,76 @@ Each `box_*` must look finished with the others hidden, and so must the helper w
 | `hurt` | 0.25 s | once | `root` only |
 | `freed` | 3.0 s | once | Pats itself, finds its cap, salutes, one happy hop |
 | `happy` | 4.0 s | loop | Sways and waves people through with the right arm |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+## 7. The Stationmaster
+
+A round little toy engine that ran the shuttles in Moving Parts. It taught people to get around. Now it is clamped to a pole
+in the middle of the engine shed and runs the timetable for itself.
+
+**The room:** the engine shed: radius 17, a turntable round the pole, three lifts with ledges at 8, 14 and 20 up.
+
+**Shut:** it hangs on the pole at one ledge's height, turning to face someone. An amber coupling on its back holds it there.
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Steam** | 1.0 s, white fan | A jet of steam across the front, at its own height and on the floor below | Be behind it, or ride past |
+| **Luggage** | 0.9 s, white rings on the floor | Three trunks drop where people stand | Keep moving |
+| **Whistle** (from round 2) | 0.9 s | The turntable and the lifts change speed for 6 s | Watch your step |
+
+**Opening it:** hit the coupling, with anything, while you are level with it: standing on a lift or a ledge, no more than
+three blocks above or below. From the floor it clinks, so a gun is no way round the lifts. It slides down the pole, crashes on
+the turntable and lies there for 7 seconds.
+
+| Round | Where it hangs | What you ride |
+|---|---|---|
+| 1 | 8 up | Lifts at their normal speed, the turntable slow |
+| 2 | 14 up | Faster |
+| 3 | 20 up | Faster, and the turntable runs the other way after every whistle |
+
+A fall costs nothing here: you land on the turntable. **Free:** it rolls once round the turntable, whistling, and calls a lift
+down for you.
+
+## 8. Model brief: the Stationmaster
+
+GeckoLib Animated Model, object id `stationmaster`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a stubby toy steam engine standing upright on its back bumper, like a round teapot: short fat boiler as a body, the smokebox
+  door as its face with two dot eyes and a smile, a brass funnel on top wearing a flat station cap, four small birch wheels at the
+  sides, two short piston rods as arms. Cream, terracotta, birch and brass. No likeness to any known engine character.
+- *The renovation:* a gray clamp round its middle that holds it to the pole, a gray cowcatcher over its mouth, and a gray box on
+  the funnel with the cold lamp. The coupling on the back of the clamp is dark steel with a glowing amber pin.
+
+Hitbox 2.6 × 3.0. The pole passes 24 px behind the middle, so nothing but the clamp may reach further back.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,20,0 | boiler and face |
+| `funnel` | `body` | 0,38,0 | funnel and cap |
+| `arm_left`, `arm_right` | `body` | at the sides | piston rods |
+| `wheel_1` to `wheel_4` | `body` | at each hub | wheels, turn about X |
+| `box_1` | `body` | 0,10,−14 | the cowcatcher. Gone after round 1 |
+| `box_2` | `funnel` | 0,42,0 | the box with the lamp. Gone after round 2 |
+| `box_3` | `body` | 0,20,0 | the clamp. Gone at the end |
+| `coupling` | `box_3` | on its back | the coupling and pin |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 2.0 s | loop | Chugs gently, puffs its sides |
+| `move` | 0.8 s | loop | Climbing: wheels turn, body strains upward |
+| `spawn` | 2.0 s | once | Slides down into place, clamp snaps shut |
+| `telegraph_steam` | 1.0 s | hold | Draws in, sides swell, funnel tips back |
+| `attack_steam` | 1.0 s | once | Blows out forward, trembling, 0.1 s to 0.8 s |
+| `telegraph_luggage` | 0.9 s | hold | Both arms up, looks up |
+| `attack_luggage` | 0.5 s | once | Arms slam down |
+| `telegraph_whistle` | 0.9 s | hold | Rises, cap lifts |
+| `attack_whistle` | 0.6 s | once | Shrill shake, cap spins |
+| `yanked` | 0.5 s | loop | Sliding down, wheels spinning backward, arms up |
+| `stunned` | 2.0 s | loop | Lying on its side, wheels turning slowly |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, upright at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Looks at its own wheels, tries them, a happy bounce |
+| `happy` | 4.0 s | loop | Rocks, puffs, tips its cap |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
