@@ -15,6 +15,8 @@ something, updates it in the same pull request.
 | 4 | **The big round** (§3). **Waits until james says their playtest three feedback is in,** and it is logged and in the briefs (**Decided**, 2026-12-27; dev/BIG_ROUND). New weapons, items and enemies come first, in small lots | Each lot in the playground, while the layers get built |
 | 5 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
+**First feedback on playtest three is in, more is coming** ([PLAYTESTS.md](PLAYTESTS.md)). The biggest: **the hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §2a). "Rebuild the hub world bigger" plans it and shapes the land now.
+
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
 
@@ -103,7 +105,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 3. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-4. **Unlocks, and what the hub still lacks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in ([HUB.md](HUB.md)). Any time after the weapons.
+4. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 

@@ -14,7 +14,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 2. It is logged in [PLAYTESTS.md](../PLAYTESTS.md).
 3. It is worked into the briefs, and ROADMAP §1 says that the round is open.
 
-Until then no new thread of this round starts. **What carries on:** the clean-up (0), run saving (15) and whatever else already runs (ROADMAP §2).
+Until then no new thread of this round starts. **What carries on:** the clean-up (0), run saving (15), the hub's land (H1), fixes from the playtest and whatever else already runs (ROADMAP §2).
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
@@ -24,8 +24,8 @@ Until then no new thread of this round starts. **What carries on:** the clean-up
 
 | When | Threads | james plays |
 |---|---|---|
-| **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 0. Clean-up | Playtest three |
-| **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes | |
+| **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 0. Clean-up · H1. The hub's land | Playtest three |
+| **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes · H2 to H6. The hub (§2a), as its site list allows | The new hub, bare land first |
 | **Then, first** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 7. Layer 1 revisions · 8. The Sandbox, terrain | New items and enemies in the playground, lot by lot |
 | **As places come free** | 6. Chests · 17. Final bosses · 16. Second buildings on The Terraces · 13. Sound and music | Layer 1 with what is new in it |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
@@ -73,6 +73,22 @@ Packages are under `src/main/java/com/killclaude/`.
 - **Numbers sit in one place per class,** so a change is one line, and the doc says what james asked for.
 - **Old weapon damage may change now,** when james says so in the playground. Until then it stays (**Decided**).
 - An enemy lot goes the same way: thread 2 tells thread 1 which new enemy is a good test for what.
+
+## 2a. The hub, a world of its own
+
+**Decided** (james, playtest three, 2026-12-27): the hub is "at least as complex as the tutorial layer and just as cool", and it is built "in the same way": one agent for terrain, trees, paths and topography, who leaves room for the buildings, then others for the rest.
+The cut below is **a first sketch.** "Rebuild the hub world bigger" plans the place, and its list replaces this one. It has started; H2 to H6 wait for its site list and for the round to be open.
+
+| # | Thread | Builds | Waits for |
+|---|---|---|---|
+| H1 | **The land** ("Rebuild the hub world bigger") | The plan of areas, topography, trees, paths, the site list. Later puts the hub together. Both states from one plan, differing in small damage | Running |
+| H2 | **Buildings and places** | A place for each part of the game: starting a run, the party's meeting place, starting items, options, and room for achievements, unlocks, bestiary and stats. The early Claudes' houses | H1's site list |
+| H3 | **People and physical menus** | Somebody at each place who does its job, as the shopkeepers do theirs. The early Claudes, gossip, what changes after the win. Set lines, not live | H2's places. The shopkeepers are in |
+| H4 | **The custom element** | One thing with a model of our own that you use, as the chairlift (ROOM_KIT §4f). Tried in the playground first | H1's plan, since the land is shaped round it |
+| H5 | **The pets** | A side game: earn them, keep them between runs, they help you. "maybe a side game like monsterhunter has", so james sees the design first | A page of design. 1, 2 and 15: how much they help, their code, what is saved |
+| H6 | **Details and easter eggs,** then a review by somebody who built none of it | As the detail pass on The Terraces | H2 to H4 |
+
+**Files:** `rooms/content/hub` and `docs/HUB.md` belong to H1, who hands out classes. STORY §6 is changed by H1 for the look and by H3 for the lines.
 
 ## 4. Where they would meet
 
