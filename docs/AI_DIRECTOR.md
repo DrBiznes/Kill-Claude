@@ -172,7 +172,8 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 - It is typed once in the options, or taken from the machine's environment. It is kept in the host's user folder, **not** in the game folder, so sharing a save, a pack or a log can't leak it. It never goes to a client, into a log or into a crash report.
 - **We never ship a key in the mod.** Anyone could take it out.
 - We tell the host to make a key just for the game, with a spending limit in the Claude Console.
-- Friends read in the lobby that Claude is an AI and that **what they say to him** is sent to Anthropic on the host's account. Other chat is never sent. Each player can switch it off: then he can't hear them.
+- Friends read in the lobby that Claude is an AI, and that their player name, how the run is going, what he remembers of them and **what they say to him** are sent to Anthropic on the host's account. Other chat is never sent.
+  Each player can hide from him: their name becomes "Player 3", their chat isn't sent and nothing is remembered.
 
 ### When it goes wrong
 
