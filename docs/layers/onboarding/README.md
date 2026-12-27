@@ -45,6 +45,7 @@ and add a site's id to `Terraces.BUILT` when its building is in.
   this green, this water) is found again in the blocks and in `RunSky`. It must look as good as now: compare pictures. The rules for spawning, weather and freezing come first, or the first chunk has sheep on it.
 - **The Hookshot** is kept for the rest of the run in the playtest two build. After it, it **stays in Line of Sight** (**Decided**, james, 2026-12-27; COMBAT §2.7),
   and secrets opened by the big chest's moves take its place in the main area (ROOMS §2d).
+- **No more detail in the four sealed branches** (**Decided**, james, 2026-12-27; ROOM_KIT §3c). What stands there stays. The Drop Tower, the Greenhouse, the fronts and the main area keep theirs, with the works in progress and the scaffolding: Claude is still building.
 - Until a boss is finished its arena keeps the old wave fight.
 
 ## 3. The finale: The Tutorial

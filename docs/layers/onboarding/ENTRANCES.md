@@ -24,7 +24,7 @@ Written 2026-12-27. They stand on [The Terraces](TERRAIN.md), in the look each b
 ## What every front has
 
 - **Claude's own sign** on a board by the path, a lesson number and a cheerful line, with a work order on gray over the end of it.
-- **One renovated patch**: scaffolding, gray concrete, one cold lamp and a second work order.
+- **One renovated patch**: gray concrete, one cold lamp and a second work order. The scaffolding by it is Claude's own work in progress (STORY §3a).
 - **The smile**, somewhere on the station's tunnel, the fort, the warehouse gable, the observatory's sky, the fairground arch
   or the potting shed's gable.
 

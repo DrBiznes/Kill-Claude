@@ -8,6 +8,8 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
 
 ## Start it
 
+Press **Playground** on the main menu, or start straight into it:
+
 ```powershell
 .\gradlew.bat runPlayground
 ```
@@ -15,10 +17,11 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
 - The first run creates a save called `kc_playground` (creative, cheats on, no mob spawning, fixed
   noon) and opens it. Later runs open it directly; there is no menu to click through.
 - You land on the plaza in adventure mode, looking at the enemy lab with the arena behind it.
+- It is apart from the game: Play opens another save, and winning a run here does not save Claude there.
 - The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**. It also builds itself
   again at login whenever a board or a plot was added or changed.
 - `gradlew runClient` opens the game itself, on its main menu. Quitting the playground to the title shows
-  the same menu.
+  the same menu, and Play there opens the game's own save.
 
 Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-command-block=true` in
 `run/server.properties`, and the Minecraft EULA accepted in `run/eula.txt`.

@@ -34,7 +34,7 @@ only changed blocks are put back    the next run reuses the same blocks
 
 1. **Massing.** Only the big shapes, plain blocks. Look at it from far, middle and near. Do you know what it is from its outline?
 2. **Structure.** Floors, stairs, routes, doors, fights. It has to play before it is pretty.
-3. **Detail.** Materials, light, props, signs.
+3. **Detail.** Materials, light, props, signs. How much depends on the place: §3c.
 
 Take pictures at each step and expect several rounds. A dull shape is not rescued by detail.
 
@@ -169,6 +169,25 @@ it unchanged into a modpack with credit, and that is a question for the day we m
 5. **Scale is for our movement.** Double jumps and slams want more room than a house has.
 6. **Fights get calm floors.** Detail lives on walls and ceilings.
 7. **Somebody was here.** It says something about who asked for this world (STORY).
+
+### 3c. How much detail, and where
+
+**Decided** (james, 2026-12-27, after the playtest): in the hidden branches "just the nicer walls are good enough", because "the special unique additions didnt really add much". "In the world built in ones they are good."
+
+| Place | Detail |
+|---|---|
+| **Main area,** with every building front on it | Full. This is where the look of the world lives, with works in progress (below) |
+| **Branch built into the map** (Drop Tower, Greenhouse) | Full, inside and out |
+| **Hidden (sealed) branch** | **Good walls, posts, a ceiling, light, and stop.** One `Look` and `Space` with its bays give all of that. No unique props, no scenery behind windows, no easter eggs, no renovation set pieces. The time goes into the rooms, the puzzles, the fight and its boss |
+
+- **Never saved on, anywhere:** what a player has to read. Attack warnings, puzzle parts and their state, edges you can fall off, exits, the way on. One big shape per room (§3b, 1) can be the puzzle or the arena itself.
+- What stands in layer 1's hidden branches stays. Nothing is added to it.
+
+**Works in progress** (**Decided**, james, 2026-12-27: "you are still building your worlds its just claude playing minecraft"). Every main area shows that Claude is not finished: scaffolding, a frame without walls, a roof half laid, a
+chest and a crafting table beside it, a sign with a plan. Layer 1 keeps the ones it has. The rest is Claude's call:
+
+- **Three to five in a world,** each a thing that would be nice when done. Not a mess, and never in the way.
+- **Not to be mixed up with the renovation.** Claude's own: that world's blocks, tidy, warm light. The damage: a work order, flat gray over something finished, cold lamps, copies. **Scaffolding is Claude's** and no longer marks damage (STORY §3a).
 
 ## 4. What a Site can hold
 

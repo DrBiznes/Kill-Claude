@@ -9,7 +9,7 @@ How to write a level is in [../ROOM_KIT.md](../ROOM_KIT.md). What a layer must c
 
 | # | Step | Who | It ends with |
 |---|---|---|---|
-| 0 | **Brief** | Director | `docs/layers/<layer>/README.md`: the request, look, landmark, biome, **the feature of its own** (ROOM_KIT §4f), branches, what goes where, who does what |
+| 0 | **Brief** | Director | `docs/layers/<layer>/README.md`: the request, look, landmark, biome, **the feature of its own** (ROOM_KIT §4f), Claude's works in progress (ROOM_KIT §3c), branches, what goes where, who does what |
 | 1 | **Terrain** | One agent | Ground you can walk, with room kept free for every building, and the site list in code |
 | 2 | **Build** | Several agents, side by side | Each part finished on its own, checked and photographed |
 | 3 | **Combine** | Integrator | One branch where everything stands together and a run can be won |
@@ -55,10 +55,13 @@ Prefer few agents with a whole thing each over many with a slice. Two agents who
 ### Step 4: the detail pass
 
 Every builder ends its own page with a section **"For the detail pass"**. One line each: where (site and coordinates), what is missing, and what must not be
-touched. For example: *"Station, north wall (76, 84, -110): bare. Clock or ivy. Keep the doorway clear."*
+touched. For example: *"Station front, north wall (76, 84, -110): bare. Clock or ivy. Keep the doorway clear."* A page about a hidden branch lists only what is hard to read.
 
 The detail agent reads all of them, walks the layer, and works on what the eye meets first: seams between two builders' work, bare walls, light, the ground
 around buildings, small signs of life. It changes no route, no fight floor and no numbers.
+
+**It works on the main area and the branches built into it.** Hidden branches get no detail pass (**Decided**, ROOM_KIT §3c): there it only repairs what a player can't read, such as a dark exit, a plate that looks like floor, or
+an attack warning lost against the wall.
 
 ## 2. Agree before you build
 
@@ -178,6 +181,7 @@ Copy this, fill it in, leave nothing implied.
 Build:       <the part, in one sentence>
 Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, PLAYING_TOGETHER, dev/SAVING, <code to copy from>
 It must:     <three to six things a player will notice>
+Detail:      <full (main area, building on the map) or plain (hidden branch): ROOM_KIT §3c>
 Biome:       <a normal Minecraft one, ROOM_KIT §2f>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>

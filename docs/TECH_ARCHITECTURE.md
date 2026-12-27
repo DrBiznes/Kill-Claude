@@ -83,14 +83,15 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
 - **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
   it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
-  A door with no arrival falls back to the hub, and the hub to the playground. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
+  A door with no arrival falls back to the hub. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
   which is only written to a brand-new world. In any other world a release build turns players away a
   second after login with a message. A dev build only logs a warning.
 - **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
   menu both follow it.
 - **No compatibility with other mods.** We don't plan for Curios, backpacks or outside gear. Iron's Arms' modifier screen is closed everywhere.
-- The playground (`runPlayground`) has its own save and skips all of this.
+- **The playground has its own save,** `saves/kc_playground`, and skips all of this. The menu's Playground button and `runPlayground` open the same one.
+  Ask `Playground.owns(server)` which of the two a world is, never `Playground.DEV_MODE`: that only says the client was started with `runPlayground`.
 - **Entering a run:** snapshot inventory, armour, offhand, XP, health, hunger, effects → player data
   attachment → clear → give run kit. The run inventory is a full vanilla inventory (hotbar, main,
   armour, offhand) that players use freely. The hub state is put back on leaving the run by any route
