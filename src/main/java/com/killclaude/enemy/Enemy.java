@@ -25,7 +25,7 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
     private final Set<Tag> tags = EnumSet.noneOf(Tag.class);
     private float width = 0.6f, height = 0.6f, eye = 0.4f, shadow = 0.3f;
     private double health = 20, speed, knockbackResistance, sight = 48;
-    private boolean everyTick, boss, first;
+    private boolean everyTick, boss, first, own;
     private int cost, perWave = Integer.MAX_VALUE;
     private Set<Integer> layers = Set.of();
     private String model, says;
@@ -101,6 +101,12 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return this;
     }
 
+    /** Belongs to one world and nowhere else: a fight there always knows it. */
+    Enemy<T> own() {
+        this.own = true;
+        return this;
+    }
+
     Enemy<T> perWave(int most) {
         this.perWave = most;
         return this;
@@ -164,6 +170,11 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
 
     public boolean isBoss() {
         return boss;
+    }
+
+    /** Of one world only. */
+    public boolean isOwn() {
+        return own;
     }
 
     public boolean isFirst() {
