@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/lucky_seed",
+  "places": [
+    {"bone": "head", "at": [4.6, 5.4, 1], "turn": [0, 0, -25]}
+  ]
+}

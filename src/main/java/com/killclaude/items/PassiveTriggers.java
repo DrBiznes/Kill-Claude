@@ -45,6 +45,8 @@ final class PassiveTriggers {
     static void register() {
         CombatApi api = Combat.api();
         api.registerTrigger(TriggerType.ON_HIT, PassiveTriggers::onHit);
+        api.registerTrigger(TriggerType.ON_HIT, Procs::onHit);
+        api.registerTrigger(TriggerType.ON_CRIT, Procs::onCrit);
         api.registerTrigger(TriggerType.ON_KILL, PassiveTriggers::onKill);
         api.registerTrigger(TriggerType.ON_DAMAGE_TAKEN, PassiveTriggers::onDamageTaken);
         api.registerTrigger(TriggerType.ON_ROOM_CLEAR, ctx -> {
@@ -183,6 +185,7 @@ final class PassiveTriggers {
         Tokens.dropFrom(ctx.other());
         int cascade = ItemServer.count(player, Passive.CASCADING_FAILURE);
         if (cascade > 0) burst(player, ctx.other(), cascade);
+        Procs.onKill(player, ctx.other());
         int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
         if (warmCache > 0 && coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS))) {
             show(player, Passive.WARM_CACHE);
@@ -230,6 +233,7 @@ final class PassiveTriggers {
         boolean live = mark != null && mark.until() >= now;
         if (live) hit.amount *= 1 + Passive.STACK_TRACE.strength(mark.copies()) * ItemTuning.STACK_TRACE_BONUS;
         if (!(ctx.other() instanceof ServerPlayer player)) return;
+        Procs.report(player, enemy, hit, live);
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
         if (copies == 0) return;
         MARKS.put(enemy, new Mark(now + ItemTuning.STACK_TRACE_TICKS, live ? Math.max(copies, mark.copies()) : copies));
@@ -273,6 +277,7 @@ final class PassiveTriggers {
     static void tick(ServerPlayer player, State s) {
         AttentionHead.tick(player, s, s.counts[Passive.ATTENTION_HEAD.ordinal()]);
         Defences.tick(player, s);
+        Procs.tick(player, s);
         Ensemble.tick(player, s.counts[Passive.ENSEMBLE.ordinal()]);
         if (s.counts[Passive.BACKPROP.ordinal()] == 0) s.stored = 0;
         // What is stored shows round the hands: a trickle, or a lot of it.

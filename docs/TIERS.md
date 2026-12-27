@@ -59,7 +59,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
   Passives and accessories with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
-  Today there are two Legendary passives, the Ensemble and Cascading Failure. Without this rule they would be every Legendary passive anyone finds. With it, grade 1 gives one of them about once in 200.
+  Today there are three Legendary passives, the Ensemble, Cascading Failure and the Orphan Process. Without this rule they would be every Legendary passive anyone finds.
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories share a tier equally.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
@@ -163,6 +163,16 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
 | Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
 | Cascading Failure, share of full health | Linear | 60% | 120% | 300% | 600% | no limit |
+| Orphan Process, damage of each bolt | Linear | 10 | 20 | 50 | 100 | no limit |
+| Lucky Seed, luck (§3a) | Up to 4 | 1 | 1.6 | 2.5 | 3.1 | 4 |
+| Memory Leak, chance to bleed | Up to 6 | 15% | 26% | 45% | 60% | 90% |
+| High Confidence, crit chance | Up to 8 | +10% | +18% | +33% | +47% | +80% |
+| Positive Feedback, attack speed for each crit | Up to 6 | 10% | 17% | 30% | 40% | 60% |
+| Burn Rate, damage a second | Linear | 3 | 6 | 15 | 30 | no limit |
+| Chain of Thought, share of the hit | Linear | 60% | 120% | 300% | 600% | no limit |
+| Webhook, share of the hit | Linear | 300% | 600% | 1500% | 3000% | no limit |
+| Bug Report, more damage | Linear | +25% | +50% | +125% | +250% | no limit |
+| Segfault, damage a second of each bleed | Linear | 2 | 4 | 10 | 20 | no limit |
 | Swap Space, pack slots opened | Linear | 2 | 4 | 6 | 6 | 6, all there are |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
 | Rounding Ring, hearts off every hit | Up to 4 | 0.25 | 0.4 | 0.63 | 0.77 | 1 |
@@ -209,8 +219,9 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Stack Trace** | **Gradient Descent** | **Attention Head** | Bottomless Context |
 | **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
 | **Lazy Loading** | **Hot Reload** | **Rollback** | |
-| **Retry** (was Uncommon) | **Swap Space**, Chain of Thought | Recursion | |
+| **Retry** (was Uncommon) | **Swap Space**, **Chain of Thought** | Recursion | **Orphan Process** |
 | **Backport** | **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7) | Last Token | **Cascading Failure** |
+| **Memory Leak**, **High Confidence** | **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report** | **Segfault** | |
 | Bigger Context | Overfit, Fork, Ricochet Policy, Rubber Duck (was Common) | | |
 
 **Accessories** (no armour: **Decided**, COMBAT §2.9)
@@ -230,7 +241,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: more Uncommon passives, a Legendary melee weapon.
+**Gaps** the next items should fill, in this order: a Legendary melee weapon, more Common passives, and what COMBAT §3a lists as missing from the builds.
 
 ## 6a. Whom an item suits
 
@@ -243,10 +254,12 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload, Ensemble |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop, Backoff Anklet |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection |
-| Crit | Better with crits | Full Stop | Zero-Shot |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process |
+| Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed |
+| Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry |
+| Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
 | Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection, Grace Period |
 | Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace |
@@ -307,8 +320,8 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 |---|---|---|---|---|
 | Weapons and spells: now | 4 | 3 | 4 | 3 |
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
-| Passives: now | 6 | 4 | 4 | 2 |
-| Passives: first complete run | 10 | 12 | 8 | 4 |
+| Passives: now | 9 | 15 | 6 | 3 |
+| Passives: first complete run | 12 | 18 | 10 | 5 |
 | Accessories: now | 4 | 3 | 2 | 0 |
 | Accessories: first complete run | 4 | 5 | 3 | 0 |
 
