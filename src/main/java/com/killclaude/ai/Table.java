@@ -9,6 +9,8 @@ import com.killclaude.items.Tokens;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.show.CrateShow;
 import com.killclaude.run.Run;
+import com.killclaude.run.save.NotSaved;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -46,6 +48,8 @@ final class Table {
     /** Further from the note than this is walking away. */
     private static final double AWAY = 14;
 
+    private static final String NOTE = "a note that nobody has answered was never there", FIGHT = "nothing is saved in a fight";
+
     enum End {
         /** Bets. */
         WON, LOST,
@@ -61,21 +65,37 @@ final class Table {
         void ended(Legal card, End how);
     }
 
+    /** A bet somebody took, and the fight for it is still to come. The only state of a card that a saved run can have. */
+    record State(Legal card, UUID who, int since) {}
+
+    @NotSaved("the run itself")
     private final Run run;
+    @NotSaved("the director")
     private final Listener listener;
 
+    @Saved(Director.PART)
     private @Nullable Legal card;
+    @Saved(Director.PART)
     private UUID who = new UUID(0, 0);
+    @Saved(Director.PART)
     private int since;
     /** While the note floats. */
+    @NotSaved(NOTE)
     private @Nullable LiveSite noteAt;
+    @NotSaved(NOTE)
     private @Nullable Entity box;
+    @NotSaved(NOTE)
     private final List<Entity> note = new ArrayList<>();
+    @NotSaved(NOTE)
     private Vec3 noteSpot = Vec3.ZERO;
     /** Once a bet was taken: the fight it is about, when that has begun. */
+    @Saved(Director.PART)
     private boolean taken;
+    @NotSaved(FIGHT)
     private @Nullable LiveSite place;
+    @NotSaved(FIGHT)
     private String fight = "";
+    @NotSaved(FIGHT)
     private boolean broken;
 
     Table(Run run, Listener listener) {
@@ -234,11 +254,13 @@ final class Table {
     void tick() {
         if (card == null) return;
         ServerPlayer player = run.party().stream().filter(p -> p.getUUID().equals(who)).findFirst().orElse(null);
-        if (player == null || run.outcome() != null) {
+        int gone = run.ticks() - since;
+        // Whoever lost the connection, or isn't back in a run that goes on, still has the bet they took.
+        if (run.outcome() != null || player == null && (!taken || place != null || gone >= WAIT)) {
             end(End.OFF);
             return;
         }
-        int gone = run.ticks() - since;
+        if (player == null) return;
         if (!taken) {
             if (player.isSpectator()) end(End.OFF);
             else if (gone >= OFFER || gone >= NOTICE && (run.siteOf(player) != noteAt || player.position().distanceToSqr(noteSpot) > AWAY * AWAY)) end(End.LEFT);
@@ -313,7 +335,20 @@ final class Table {
         card = null;
     }
 
-    boolean empty() {
-        return card == null;
+    /** Whether a note waits for an answer. */
+    boolean open() {
+        return card != null && !taken;
+    }
+
+    @Nullable State saved() {
+        return card == null || !taken ? null : new State(card, who, since);
+    }
+
+    void load(@Nullable State saved) {
+        if (saved == null) return;
+        card = saved.card;
+        who = saved.who;
+        since = saved.since;
+        taken = true;
     }
 }

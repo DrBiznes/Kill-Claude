@@ -19,10 +19,11 @@ public interface CombatApi {
 
     /**
      * ON_SHOT / ON_RELOAD / ON_EMPTY come from Iron's Arms guns (combat/gun, TECH §5a): a shot fired, a
-     * reload finished, a shot that emptied the magazine. ON_CAST comes from our spell items.
+     * reload finished, a shot that emptied the magazine. ON_CAST comes from our spell items,
+     * ON_SWING from a blow or a throw of our melee and thrown weapons, whether it hits or not.
      */
     enum TriggerType { ON_HIT, ON_CRIT, ON_KILL, ON_DAMAGE_TAKEN, ON_JUMP, ON_LAND, ON_MOVE, ON_ROOM_CLEAR,
-        ON_SHOT, ON_RELOAD, ON_EMPTY, ON_CAST }
+        ON_SHOT, ON_RELOAD, ON_EMPTY, ON_CAST, ON_SWING }
 
     /**
      * @param owner the entity whose trigger this is (attacker for ON_HIT/ON_CRIT/ON_KILL, victim for ON_DAMAGE_TAKEN)

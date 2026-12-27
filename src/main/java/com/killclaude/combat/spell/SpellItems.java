@@ -99,6 +99,10 @@ public final class SpellItems {
             this.wand = wand;
         }
 
+        public Wand wand() {
+            return wand;
+        }
+
         @Override
         public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
             if (secondary) {

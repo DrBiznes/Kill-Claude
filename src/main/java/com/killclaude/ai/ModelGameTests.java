@@ -139,8 +139,14 @@ public final class ModelGameTests {
             }
             helper.assertTrue(stopped > 0 && stopped < 40 && server.got.size() == 40 - stopped, stopped + " of 40 stopped, " + server.got.size() + " sent");
             helper.assertTrue(money.run() <= 1 && money.run() > 0.5, "spent " + money.run());
-            money.newRun();
+            // Leaving in the middle and coming back is no way round the cap, whatever the save still knows.
+            double spent = money.run();
+            money.newRun(1);
             helper.assertTrue(money.run() == 0 && money.month() > 0.5, "a new run starts with nothing spent, the month doesn't");
+            money.goOn(2, spent);
+            helper.assertTrue(money.run() == spent, "a run that goes on forgot what it had spent");
+            money.goOn(2, 0);
+            helper.assertTrue(money.run() == spent, "an old save made him cheaper");
         }
         helper.succeed();
     }

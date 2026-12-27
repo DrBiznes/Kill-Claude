@@ -3,7 +3,7 @@
 What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the plan of the place, who builds what, and how it works in code.
 Everything here is Claude's call unless marked.
 
-**Where it stands (2026-12-27).** The new land is built, in both versions, bare: terrain, trees, paths, water, the mine, and a flat marked space for every building. You can walk it from the playground (§9).
+**Where it stands (2026-12-27).** The new land is built, in both versions: terrain, trees, paths, water, the mine, and a flat marked space for every building. H2a's nine places stand: landing, gate, class hall, training ground, Claude's house, post office, campfire, monument and beacon. The monument shows each player the wool of the branches they have finished (dev/PROFILE); real runs don't count there yet. You can walk it from the playground (§9).
 **The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
 
 ## 1. What it is
@@ -78,6 +78,9 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **In the first version** a card now and then goes the wrong way, and one ring rattles.
 - **Tried in the playground first,** on a short course with three stops: New things, MAIL TUBES. Built, ridden by a robot, not yet by a person.
 - **How you ride.** Stand on the copper pad under the pipe. With an address picked on the board behind it you go at once, without one after two seconds, to the gate. Everybody sits in a carrier of their own. Sneaking gets you out at the next station on the way. Whoever leaves the game inside a tube wakes up in front of the station they were going to.
+- **On the land:** all seven stations stand, in both versions, and a thin pipe carries cards from the gate's station to the wall there. `rooms/content/hub/HubTubes` makes the network from the plots and `Homestead.TUBES`, so a station moves with its plot. Posts keep off roads, plots and water. The longest ride, with every stop passed, is 17 seconds; one line is three to seven.
+- **In the first version** one name on each address board has a letter too many as well.
+- **Tests:** `TubeGameTests` holds the course clear of everything built, and sends a party of four of which one gets out and one drops out. `KC_SELFTEST_ONLY=hub_tubes` rides every line both ways, with pictures.
 - **In code,** `world/tube`: a `TubeNet` is the stops and lines, `TubePath` where a rider is at which tick, `TubeStation` the blocks (pad, board, posts). Glass, copper and cards are drawn by the client and cost no entity; nothing collides with them. Textures come from `art/tube/tube_textures.py`.
 - **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
 
@@ -176,8 +179,12 @@ They are proud of their houses and live in them. **The joke is on the building o
 - Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
 - **The new land** is the level `homestead` (`homestead_before`), a `Site` like any other, at x 1024 in the same dimensions. `world/hub/LandWalk` puts it down in slices when somebody visits, about 700 chunks. It also gives the speed, and brings back whoever falls.
 - **The old hub** is `rooms/content/hub/HubPlan` at 0, 0, and `world/hub/Hub` is the life in it.
-- **What `Hub` and the lobby need from a plan** before the game can move over: where you arrive, a spot for each resident, the teachers' places, the dummies, the gate with its middle and radius, the way back to the playground, a height at which you are rescued, and `MEET`, `MEET_CAMERA`, `MEET_LOOK` for the party's row.
-  On the new land the row is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
+- **`rooms/content/hub/HubLayout`** says where a hub's life takes place: the teachers, who looks where, the dummies, the gate with its middle and size, the way back to the playground, the party's row. `OLD` and `LAND` are the two plans. `Hub`, `LobbyStage` and the training ground read from it. **`HubLayout.GAME` is the one line that moves the game over.** Who else lives in a hub goes into the level's `labels`, by role.
+- **The party's row** on the new land is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
+- **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
+- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
+- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there, for when there are unlocks. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
+- **The gate's light** and the weapons on the wall are Minecraft's display entities as types of ours that are never saved (`HubShows`).
 
 **What you can do in the old hub, and will in the new one:**
 
@@ -192,5 +199,6 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Playground:** GO TO, New things, the board THE HUB. *New land, before* and *New land, after* lead to the new one; Before, The first win and After to the old. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
+- **The new land's robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=before` (or `after`) picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate, all on foot. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **The old hub's robot:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win and photographs everything (`client/dev/HubSelfTest`). About four minutes. It walks fixed points, which move with the game.
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.

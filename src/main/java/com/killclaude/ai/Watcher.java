@@ -8,6 +8,8 @@ import com.killclaude.items.ItemTiers;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
+import com.killclaude.run.save.NotSaved;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -16,6 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -35,12 +38,21 @@ public final class Watcher {
 
     /** What is remembered about one player. */
     private static final class Seen {
+        @Saved(Director.PART)
         final String tag;
+        @Saved(Director.PART)
         final String name;
+        @Saved(Director.PART)
         final Map<DamageEvent.Kind, Integer> kills = new EnumMap<>(DamageEvent.Kind.class);
+        @Saved(Director.PART)
         int airKills, allKills, downs, betsWon, betsLost;
-        boolean here = true, low, out;
+        @Saved(Director.PART)
+        boolean low, out;
+        @NotSaved("they come back one by one")
+        boolean here = true;
+        @NotSaved("a run is only saved with everybody in the main area")
         String site = MAIN_AREA;
+        @Saved(Director.PART)
         final Set<String> chests = new HashSet<>();
 
         Seen(String tag, String name) {
@@ -49,16 +61,64 @@ public final class Watcher {
         }
     }
 
+    /** What a saved run keeps of it. */
+    record Person(UUID id, String tag, String name, Map<DamageEvent.Kind, Integer> kills, int airKills, int allKills, int downs, int betsWon, int betsLost, boolean low, boolean out,
+            Set<String> chests) {}
+
+    record State(List<Person> players, Set<String> taken, List<Happening> all, int wools, int mountains, boolean bell) {}
+
+    @NotSaved("the run itself")
     final Run run;
+    @Saved(Director.PART)
     private final Map<UUID, Seen> players = new LinkedHashMap<>();
+    @NotSaved("nothing is saved in a fight")
     private final Set<String> fights = new LinkedHashSet<>();
+    @Saved(Director.PART)
     private final Set<String> taken = new HashSet<>();
+    @Saved(Director.PART)
     private final List<Happening> all = new ArrayList<>();
+    @Saved(Director.PART)
     private int wools, mountains;
-    private boolean bell, finale, over;
+    @Saved(Director.PART)
+    private boolean bell;
+    @NotSaved("nothing is saved in the finale or after it")
+    private boolean finale, over;
 
     Watcher(Run run) {
         this.run = run;
+    }
+
+    State saved() {
+        List<Person> people = new ArrayList<>();
+        players.forEach((id, s) -> people.add(new Person(id, s.tag, s.name, new EnumMap<>(s.kills), s.airKills, s.allKills, s.downs, s.betsWon, s.betsLost, s.low, s.out, new TreeSet<>(s.chests))));
+        return new State(people, new TreeSet<>(taken), List.copyOf(all), wools, mountains, bell);
+    }
+
+    /** Into one that hasn't seen anything yet, so that nothing is told a second time. */
+    void load(State saved) {
+        Map<UUID, Seen> people = new LinkedHashMap<>();
+        for (Person p : saved.players) {
+            Seen seen = new Seen(p.tag, p.name);
+            p.kills.forEach((kind, n) -> {
+                if (kind != null) seen.kills.put(kind, n);
+            });
+            seen.airKills = p.airKills;
+            seen.allKills = p.allKills;
+            seen.downs = p.downs;
+            seen.betsWon = p.betsWon;
+            seen.betsLost = p.betsLost;
+            seen.low = p.low;
+            seen.out = p.out;
+            seen.here = false;
+            seen.chests.addAll(p.chests);
+            people.put(p.id, seen);
+        }
+        players.putAll(people);
+        taken.addAll(saved.taken);
+        saved.all.stream().filter(h -> h.kind() != null).forEach(all::add);
+        wools = saved.wools;
+        mountains = saved.mountains;
+        bell = saved.bell;
     }
 
     // ---- Events ----------------------------------------------------------------------------------

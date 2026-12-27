@@ -1,0 +1,388 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.scraper",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [
+					0,
+					0.75,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "rig",
+					"parent": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "body",
+					"parent": "rig",
+					"pivot": [
+						0,
+						4,
+						1
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								3,
+								-5
+							],
+							"size": [
+								12,
+								8,
+								12
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-5,
+								11,
+								0
+							],
+							"size": [
+								10,
+								2,
+								6
+							],
+							"uv": [
+								0,
+								29
+							]
+						},
+						{
+							"origin": [
+								-5,
+								13,
+								4
+							],
+							"size": [
+								2,
+								3,
+								2
+							],
+							"uv": [
+								56,
+								24
+							]
+						}
+					]
+				},
+				{
+					"name": "blade",
+					"parent": "rig",
+					"pivot": [
+						0,
+						3,
+						-6
+					],
+					"cubes": [
+						{
+							"origin": [
+								-10,
+								0,
+								-9
+							],
+							"size": [
+								20,
+								7,
+								2
+							],
+							"uv": [
+								0,
+								20
+							]
+						},
+						{
+							"origin": [
+								-10,
+								0,
+								-10
+							],
+							"size": [
+								20,
+								1,
+								1
+							],
+							"uv": [
+								0,
+								41
+							]
+						},
+						{
+							"origin": [
+								3,
+								2,
+								-7
+							],
+							"size": [
+								2,
+								2,
+								3
+							],
+							"uv": [
+								44,
+								32
+							]
+						},
+						{
+							"origin": [
+								-5,
+								2,
+								-7
+							],
+							"size": [
+								2,
+								2,
+								3
+							],
+							"uv": [
+								54,
+								32
+							]
+						}
+					]
+				},
+				{
+					"name": "face",
+					"parent": "body",
+					"pivot": [
+						0,
+						9,
+						-5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								7,
+								-5.06
+							],
+							"size": [
+								10,
+								4,
+								0
+							],
+							"uv": [
+								0,
+								37
+							]
+						}
+					]
+				},
+				{
+					"name": "face_mad",
+					"parent": "body",
+					"pivot": [
+						0,
+						9,
+						-5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								7,
+								-5.12
+							],
+							"size": [
+								10,
+								4,
+								0
+							],
+							"uv": [
+								20,
+								37
+							]
+						}
+					]
+				},
+				{
+					"name": "face_out",
+					"parent": "body",
+					"pivot": [
+						0,
+						9,
+						-5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								7,
+								-5.18
+							],
+							"size": [
+								10,
+								4,
+								0
+							],
+							"uv": [
+								40,
+								37
+							]
+						}
+					]
+				},
+				{
+					"name": "wheel_1",
+					"parent": "rig",
+					"pivot": [
+						7,
+						2,
+						-2
+					],
+					"cubes": [
+						{
+							"origin": [
+								6,
+								0,
+								-4
+							],
+							"size": [
+								2,
+								4,
+								4
+							],
+							"uv": [
+								48,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "wheel_2",
+					"parent": "rig",
+					"pivot": [
+						-7,
+						2,
+						-2
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								0,
+								-4
+							],
+							"size": [
+								2,
+								4,
+								4
+							],
+							"uv": [
+								48,
+								8
+							]
+						}
+					]
+				},
+				{
+					"name": "wheel_3",
+					"parent": "rig",
+					"pivot": [
+						7,
+						2,
+						6
+					],
+					"cubes": [
+						{
+							"origin": [
+								6,
+								0,
+								4
+							],
+							"size": [
+								2,
+								4,
+								4
+							],
+							"uv": [
+								48,
+								16
+							]
+						}
+					]
+				},
+				{
+					"name": "wheel_4",
+					"parent": "rig",
+					"pivot": [
+						-7,
+						2,
+						6
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								0,
+								4
+							],
+							"size": [
+								2,
+								4,
+								4
+							],
+							"uv": [
+								44,
+								24
+							]
+						}
+					]
+				},
+				{
+					"name": "wheel_5",
+					"parent": "body",
+					"pivot": [
+						2,
+						15,
+						3
+					],
+					"cubes": [
+						{
+							"origin": [
+								1,
+								13,
+								1
+							],
+							"size": [
+								2,
+								4,
+								4
+							],
+							"uv": [
+								32,
+								29
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

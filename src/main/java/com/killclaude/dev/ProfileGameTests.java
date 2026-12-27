@@ -1,6 +1,7 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.meta.Branches;
 import com.killclaude.meta.HostedProfile;
 import com.killclaude.meta.OwnProfile;
 import com.killclaude.meta.ProfileFile;
@@ -283,6 +284,15 @@ public final class ProfileGameTests {
             same(helper, List.of(world.visits(), world.beaten(), world.seconds()), List.of(2, 1, 90L), "visits, beaten, seconds");
             TestKit.check(helper, Math.abs(System.currentTimeMillis() - world.lastPlayed()) < 60_000, "last played just now");
             TestKit.check(helper, !Profiles.get(player, Worlds.PART).hasVisited("sandbox"), "not been there");
+            Branches.finish(id, "load_test");
+            Branches.finish(id, "load_test");
+            same(helper, Profiles.get(player, Branches.PART).finished(), java.util.Set.of("load_test"), "finished branches");
+            CompoundTag list = new CompoundTag();
+            net.minecraft.nbt.ListTag ids = new net.minecraft.nbt.ListTag();
+            for (String branch : List.of("new_one", "new_one", "../x")) ids.add(net.minecraft.nbt.StringTag.valueOf(branch));
+            list.putInt("V", 1);
+            list.put("D", ids);
+            same(helper, Branches.PART.read(list), new Branches(java.util.Set.of("new_one")), "a guest's list, with one twice and one that is no id");
             TestKit.check(helper, !Profiles.clearCopy(player), "this is no copy");
         } finally {
             TestKit.leave(player);
