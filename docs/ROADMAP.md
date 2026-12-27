@@ -5,7 +5,7 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, the clean-up is still running, so the round starts in waves:
+**The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, and a run can cross into a second layer:
 
 | | What | james plays |
 |---|---|---|
@@ -19,7 +19,7 @@ something, updates it in the same pull request.
 
 | Goes on | Paused, until james says so |
 |---|---|
-| The Sandbox: land, briefs 9 to 12, its enemies and songs, the run that crosses layers (PR 80), the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
+| The Sandbox: land, briefs 9 to 12, its enemies and songs, the way in from The Terraces now that a run can cross layers, the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
 | Small fixes from playtests, now the class screen and the maps | The hub's remaining buildings and people, the ranch and the other four pets |
 | The hand-over to Gemini for Cold Storage and The Cache | The rest of the sound work, splitting the robot that plays runs |
 

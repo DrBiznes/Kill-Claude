@@ -27,14 +27,14 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 | Yours | Not yours. Ask (§4) |
 |---|---|
 | `rooms/content/<world>`: land, main area, branches, entrances, puzzles, fights as lists of enemies | `run`, `rooms/level`, `layout`, `combat`, `items`, `enemy`, `physics`, `director`, `ai`, `stats`, `meta`, `client`: shared by every world |
-| `rooms/style/<World>`: its palette | Other worlds and the hub |
+| `rooms/style/<World>`: its palette. The other files there (`Look`, `Looks`, `Props`, `WoolStand`) are shared: small changes, asked for first | Other worlds and the hub |
 | `docs/layers/<world>/` except the brief itself | The brief, `docs/ROADMAP.md`, and every page in capitals. Say in your pull request what should change |
 | For a branch or a set without a world: `rooms/content/branches/<branch>` or `rooms/content/sets/<set>`, and a page of its own beside its brief | The generator `rooms/sets`, and every other set |
 | The fight of a boss in a branch you build, in that branch's package, from the design in your brief and on a stand-in model | `enemy/boss`, final bosses, and what all bosses share |
 | Its text: a file of its own in `src/main/lang/en_us/` | Models, textures and animations: `art/`, `geo/`, `animations/`, `textures/` |
 | Its boards in the playground, in your own package | `build.gradle`, `gradle.properties`, `.github/`, new mods or libraries |
 
-**Shared lists** (`Levels`, `Wings`, the layer's definition) take your lines as one block at the end. Don't sort, reformat or "improve" what is there: a dozen agents have work open in those files.
+**A new world** is one `Layer` definition in your own package and one line in `layout/Layers.java`. **Shared lists** (`Layers`, `Levels`, `Wings`) take your lines as one block at the end. Don't sort, reformat or "improve" what is there: a dozen agents have work open in those files.
 
 **Need more from shared code?** First look for how The Sandbox did it. Still missing: ask for it by its signature ("I need `site.x(...)` that does y") and work around it meanwhile, in your own package.
 

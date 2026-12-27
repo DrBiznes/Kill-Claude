@@ -2,7 +2,7 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
-**The round is open** (2026-12-27). Who starts in which wave, and why, is in [BIG_ROUND.md](BIG_ROUND.md) §1. **Until the clean-up (0) is done and run saving (15) is connected, write new files only.** Need a change in shared code? Ask 0, "Review the mod's code structure", for it.
+**The round is open** (2026-12-27). Who starts in which wave, and why, is in [BIG_ROUND.md](BIG_ROUND.md) §1. What you may touch: your own package, and small agreed changes in shared code (BIG_ROUND, top).
 
 **To start a thread,** send it this, with the number and the name filled in:
 
@@ -14,7 +14,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 | # | Send it to | Can start when |
 |---|---|---|
-| 0 | Review the mod's code structure | Running |
+| 0 | Review the mod's code structure | A layer is one definition and a run crosses into the next (PR 80, in the trunk). Paused: splitting the robot that plays runs; what is written lies in the project's shared folder `robot-split`. Until then new robot code goes into `dev/RunSelfTest` |
 | 15 | Build run saving and rejoining | In the trunk (PR 59) |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | **17** | Build custom bosses for layer 1 | The Tutorial without tools is in the trunk. Next: the shared shape of a final boss and the second one, once 0 is through |
@@ -36,8 +36,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **26** | Turn movement unlocks into items | Running |
 | **28** | Remove armor from the game | In the trunk |
 | **27** | Build harder Hookshot branches | **Built, waiting for james to play them:** board HOOK BRANCHES (PR 92). Their places in The Sandbox come with 8 |
-| 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
-| **8** | Build The Sandbox, layer 2 | Running. Land and site list are in the trunk (`c78aabe3`). The dunes wait until james has ridden the yacht, the way in from layer 1 for 0's pull request |
+| 7 | A new thread | Could start, but paused. The Greenhouse stays with 25 |
+| **8** | Build The Sandbox, layer 2 | Running. Land and site list are in the trunk (`c78aabe3`). The dunes wait until james has ridden the yacht, the way in from layer 1 can be built now |
 | **13** | Rework the game's sound and music | Running. Sound Physics, the music system and the jukebox are built (PR 93). **james picks the songs** on the board MUSIC. Next: the full list of sound names, the passes over each lot, the director's sounds, The Sandbox's songs |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
 | **9, 10, 11, 12** | A thread each | Running: the site list is in the trunk, every plot is tested to be flat, empty and in reach. Numbers in `Sandbox.PLOTS`, chests and secrets in `Finds`. Whoever builds on a plot takes its stand-in out of `Massing` |

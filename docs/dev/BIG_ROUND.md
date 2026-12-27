@@ -10,7 +10,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **The round is open** (2026-12-27). james's condition, "wait to start big orchestration until my playtest three feedback is in too", is met: "im done with my playtest three". It is logged in [PLAYTESTS.md](../PLAYTESTS.md) and worked into the briefs.
 
-**The clean-up (0) isn't done yet;** run saving (15) is in the trunk. Until it is, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
+**The clean-up's part that others waited for is in the trunk** (PR 80). A level thread works in its layer's package under `rooms/content`, its own files in `rooms/style`, and one line in `layout/Layers.java`. The shared files in `rooms/style`, `Layer`, `Wings` and `Levels` take small changes, agreed with the trunk keeper.
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
