@@ -38,7 +38,7 @@ public final class Watcher {
         final String tag;
         final String name;
         final Map<DamageEvent.Kind, Integer> kills = new EnumMap<>(DamageEvent.Kind.class);
-        int airKills, allKills, downs;
+        int airKills, allKills, downs, betsWon, betsLost;
         boolean here = true, low, out;
         String site = MAIN_AREA;
         final Set<String> chests = new HashSet<>();
@@ -154,6 +154,25 @@ public final class Watcher {
 
     private void tell(Happening.Kind kind, String who, String where, String what) {
         all.add(new Happening(run.ticks(), kind, who, where, what));
+    }
+
+    /** A card of his has ended. */
+    Happening card(Happening.Kind kind, String tag, String what) {
+        for (Seen seen : players.values()) {
+            if (!seen.tag.equals(tag)) continue;
+            if (kind == Happening.Kind.BET_WON) seen.betsWon++;
+            if (kind == Happening.Kind.BET_LOST) seen.betsLost++;
+        }
+        tell(kind, tag, "", what);
+        return all.getLast();
+    }
+
+    boolean knowsEverybody() {
+        return !run.party().isEmpty() && run.party().stream().allMatch(p -> players.containsKey(p.getUUID()));
+    }
+
+    @Nullable ServerPlayer player(String tag) {
+        return run.party().stream().filter(p -> tag.equals(tag(p))).findFirst().orElse(null);
     }
 
     /** Called for every kill by somebody of the party. */
@@ -277,7 +296,7 @@ public final class Watcher {
             if (weapon || ItemTiers.of(stack) != null) (weapon ? weapons : items).merge(Referee.plain(stack.getHoverName().getString(), 40), stack.getCount(), Integer::sum);
         }
         return new Situation.Person(seen.tag, seen.name, Math.round(player.getHealth()), Math.round(player.getMaxHealth()), com.killclaude.items.Tokens.balance(player),
-                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site);
+                counted(weapons), counted(items), style(seen), List.copyOf(needs(player)), seen.downs, player.isSpectator(), seen.site, seen.betsWon, seen.betsLost);
     }
 
     private static List<String> counted(Map<String, Integer> things) {
