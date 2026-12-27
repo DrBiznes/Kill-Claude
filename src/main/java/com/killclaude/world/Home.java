@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The game's own world (docs/TECH_ARCHITECTURE.md §4). Kill Claude is a total conversion: it keeps one
  * save, which the main menu makes and opens, and nobody ever plays in its overworld. Everyone who logs in
- * is sent through a {@link Door}: the hub, or the invite lobby when the host came in by Multiplayer.
+ * is sent through a {@link Door}: the lobby, where everyone picks their starting items, or the hub once the party has moved on.
  * The hub and the lobby each register what happens behind their door.
  *
  * <p>A world made without the mod is never touched: players are turned away at login.
@@ -45,8 +45,11 @@ public final class Home {
     /** Empty overworld, no Nether or End. */
     public static final ResourceKey<WorldPreset> PRESET = ResourceKey.create(Registries.WORLD_PRESET, KcIds.id("home"));
 
-    /** Where a login leads. Continue is for the host alone: it opens the run that was left. */
-    public enum Door { HUB, LOBBY, CONTINUE }
+    /**
+     * Where a login leads. Solo is the lobby without the invitation: the same place to pick your starting items, closed to others.
+     * Continue is for the host alone: it opens the run that was left.
+     */
+    public enum Door { HUB, SOLO, LOBBY, CONTINUE }
 
     /** Puts a player in their place behind a door, building it first if needed. Server thread. */
     @FunctionalInterface

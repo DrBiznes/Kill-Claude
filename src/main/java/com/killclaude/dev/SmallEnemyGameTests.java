@@ -357,7 +357,7 @@ public final class SmallEnemyGameTests {
         walkPastSpeculator(helper, true);
     }
 
-    /** Straight across in front of it, stopping when the line shows or not. */
+    /** Straight across in front of it, stopping when the line shows or not. Walking starts before it does, so that its first guess counts. */
     private static void walkPastSpeculator(GameTestHelper helper, boolean stops) {
         Stage s = new Stage(helper);
         SpeculatorEntity speculator = s.add(EnemyEntities.SPECULATOR.get(), 0, 0, 7);
@@ -365,17 +365,19 @@ public final class SmallEnemyGameTests {
         s.stand(x[0], -4);
         s.begin();
         boolean[] seen = {false, false};
+        // The most it ever took: a player who dies has full health again.
+        float[] lost = {0};
         helper.onEachTick(() -> {
+            lost[0] = Math.max(lost[0], s.player.getMaxHealth() - s.player.getHealth());
             EnemyState now = speculator.getEnemyState();
             if (now == EnemyState.TELEGRAPH) seen[0] = true;
             if (now == EnemyState.ATTACK) seen[1] = true;
-            if (helper.getTick() > 85 && x[0] < 6.5 && !(stops && seen[0])) x[0] += 0.1;
+            if (helper.getTick() > 65 && x[0] < 6.5 && !(stops && seen[0])) x[0] += 0.1;
             s.stand(x[0], -4);
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(seen[1] && speculator.getEnemyState() == EnemyState.MOVE && s.shots().isEmpty(), "still at it: " + speculator.getEnemyState());
-            float lost = s.player.getMaxHealth() - s.player.getHealth();
-            check(helper, stops ? lost == 0 : lost > 2 * SpeculatorEntity.SHOT_DAMAGE - 0.01, "it took " + lost + " from someone who " + (stops ? "stopped" : "went on"));
+            check(helper, stops ? lost[0] == 0 : lost[0] > 2 * SpeculatorEntity.SHOT_DAMAGE - 0.01, "it took " + lost[0] + " from someone who " + (stops ? "stopped" : "went on"));
             s.done();
         });
     }

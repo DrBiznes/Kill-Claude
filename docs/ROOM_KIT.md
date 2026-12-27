@@ -173,7 +173,8 @@ it unchanged into a modpack with credit, and that is a question for the day we m
 | `s.terrain(...)` | Ground from a height function: surface on the flat, rock on the steep |
 | `s.paintTops` | Change the top layer: moss on ledges, paths |
 | `s.box`, `set`, `clear`, `top` | Block by block |
-| `s.flight`, `spiral`, `cable`, `ringRail`, `sign`, `wallSign` | Stairs, rails, signs from translation keys |
+| `s.flight`, `spiral`, `cable`, `ringRail` | Stairs, rails |
+| `s.text`, `note` | Text in the air (§4c). `sign`, `wallSign` only where the sign is the thing |
 | `Noise` | Smooth seeded noise for terrain and patches |
 
 `Sculpt.connect()` runs by itself at the end: it joins panes and fences and stops leaves, vines and fluids from changing later.
@@ -243,6 +244,17 @@ Every such line is a promise nobody checks, so try it in the game.
 
 **Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
 
+```java
+s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
+s.note(x, feet, z, "killclaude.sign.<level>.shop", 4);    // somebody who lives here wrote it: ivory paper
+live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during a run; live.hide("door") takes it away
+```
+
+- **Where:** `x, feet, z` is the spot you would stand on. The text hangs there at eye level, turns to whoever looks, and shows from 20 blocks. It is hidden behind walls, so keep it two blocks in front of one.
+- **It is a block** (`rooms/text`) that nobody sees, touches or bumps into. It fills the cell above `feet`: leave that one free. A level stamps it and puts it back like any other, in the hubs too.
+- **One at a time.** If two can be read from one spot, one of them is too many. Names of places are the tracker's and the map's.
+- `s.sign`, `wallSign` and `hangingSign` are for signs that are things: a work order at a renovation, an early Claude's house, the sign over a wool.
+
 Texts, signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
 
 ### 4e. Chairlifts
@@ -284,7 +296,7 @@ mod is unknown until someone has looked. We depend on neither.
 | World | Its feature | |
 |---|---|---|
 | **The Terraces** | The chairlift | Built, §4e |
-| **The Sandbox** | **The sand yacht** (**Proposed**). A wide wooden sledge with a mast and a sail for the whole party. It runs in a rut through the dunes, between three or four landings. You set the sail: more is faster, in a gust it lifts off a crest. Jump off wherever you like | The deck can be a Sable body, moved along the rut by us, so it can't get stuck or lost. Steering freely over open sand is the bigger version; try that only if the first is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
+| **The Sandbox** | **The sand yacht** (**Proposed**, on a playground plot for james to judge). A deck with a mast and a sail for the whole party, in a rut through the dunes. You set the sail at a winch: more is faster, and under full sail it flies off the crests. Jump off wherever you like | §4h. Steering freely over open sand is the bigger version; try that only if this one is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
 | **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
@@ -313,6 +325,31 @@ Toys.swing(level, seat, Direction.Axis.Z, 7, owner);                  // swings 
 
 **What hits a loose thing pushes it,** always through `physics/Push`: `at` for one hit, `cone` for a blade, `blast` for an explosion. A strength is mass times blocks per second, so light things fly and heavy ones stand; nothing gets faster than 12.
 Weapons and spells call it from `combat/`; what each is worth is in `combat/LooseHits` (COMBAT_AND_ITEMS §2.7b).
+
+### 4h. The sand yacht
+
+`physics/yacht`. The deck is a Sable body moved along a closed rut, so it can't get stuck or lost, and people stand, walk and fight on it. One call puts it in a world:
+
+```java
+Rut rut = new Rut(points, 0, 0.35, 0.69);        // the way, about a point a block, and where its landings are, as shares of it
+Yacht yacht = Yacht.launch(level, rut, owner);   // lies at the first landing; PhysicsRegistry.remove(level, owner) takes it away
+yacht.bell(pos, 1);                              // a bell at landing 1 calls it
+```
+
+| For the land | |
+|---|---|
+| **The yacht** | Deck 5 wide and 9 long, the mast 9 over it. The top of the deck is at the height of the way |
+| **The rut** | A closed loop. It starts in the middle of a block, at a whole height, going south. `Rut.floor()` says how high the sand may be in each column; keep 11 blocks over it clear. `Rut.inTheWay(level)` must be empty: one jetty corner in the way threw a rider overboard |
+| **How steep** | Up to 0.38 blocks a block was ridden. Not tried steeper |
+| **Crests** | A wave of 25 blocks, 3 high, flies under full sail only. Flatter ones don't |
+| **Bends** | The plot's tightest has a radius of 15. Not tried tighter |
+| **Landings** | 18 level blocks each. The jetty is outside the rut, level with the deck, and leaves out every column of `floor()` |
+
+- **Sail:** a third, two thirds, full: about 5, 9 and 13 blocks a second, more in a gust, which comes every 12 seconds. On the plot's 202 blocks a lap takes 39, 21 and 15 seconds. Right-click the winch for more sail, sneak for less. With the sail down it rolls to a stop, and stops by itself at a landing that is near.
+- **It comes back.** Five seconds without anybody aboard and it sails home alone; at another landing it waits half a minute. Whoever stands in its way is thrown aside, not hurt.
+- **A run remembers nothing of it.** After a break it lies at its first landing, so nothing may depend on where it was.
+- **For the director** (**Proposed**, not wired): a gust when he likes, a bet on a lap. No low gravity while somebody is on it.
+- **Not there yet:** a model of our own (it is made of plain blocks), the line in `Site`, enemies aboard.
 
 ## 5. One world per branch
 
@@ -348,7 +385,7 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
 
 **The minimap:** set `site.mapInside = true`, or it shows your roof. A big building or a cave in an open level gets a box in `site.mapInsides` ([HUD_AND_UI.md](HUD_AND_UI.md) §3).
 
-**Places to find again:** `site.place(id, x, y, z, item)`, the most important first, marks one on the locator bar and names it on the big map. Its name is `killclaude.hub.place.<id>`. For the hub; in a run the bar is for goals.
+**Places to find again:** `site.place(id, x, y, z, item)`, the most important first, marks one on the locator bar and names it on the big map. Its name is `killclaude.hub.place.<id>`. For the hub; in a run the bar is for goals. A click on it on the big map takes you there: for a building pass where to arrive as well, in front of its door.
 The big map shows a level up to the edge of its blocks, and the game test `mapsShowOneLevel` fails if two levels of a run stand so close that one shows on the other's map.
 
 ## 9. Checks

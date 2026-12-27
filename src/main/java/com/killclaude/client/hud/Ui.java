@@ -88,6 +88,14 @@ public final class Ui {
         PlayerFaceRenderer.draw(g, info != null ? info.getSkin() : DefaultPlayerSkin.get(player), x, y, size);
     }
 
+    /** A teammate's face with a border, 10 wide, around the origin. */
+    public static void friend(GuiGraphics g, UUID player, int border, float shade) {
+        g.fill(-5, -5, 5, 5, border);
+        g.setColor(shade, shade, shade, 1);
+        face(g, player, -4, -4, 8);
+        g.setColor(1, 1, 1, 1);
+    }
+
     /** Somewhere to find again: its item in a small dark box, 10 wide, around the origin. */
     public static void place(GuiGraphics g, ItemStack icon, int edge) {
         g.fill(-5, -5, 5, 5, edge);

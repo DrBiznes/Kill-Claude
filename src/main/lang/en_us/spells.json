@@ -24,12 +24,6 @@
   "item.killclaude.book_of_full_attention.desc": "A huge beam that follows your look. Keep holding the book.",
   "item.killclaude.scroll_of_interrupt": "Scroll of Interrupt",
   "item.killclaude.scroll_of_interrupt.desc": "Deletes every enemy shot in the room and pushes enemies back.",
-  "item.killclaude.scroll_of_pulse": "Scroll of Pulse",
-  "item.killclaude.scroll_of_pulse.desc": "A knockback ring that clears orange shots around you.",
-  "item.killclaude.scroll_of_blink": "Scroll of Blink",
-  "item.killclaude.scroll_of_blink.desc": "Teleport a short way where you look.",
-  "item.killclaude.scroll_of_snapshot": "Scroll of Snapshot",
-  "item.killclaude.scroll_of_snapshot.desc": "In 4 seconds you snap back to this spot and this health.",
   "entity.killclaude.spell_bolt": "Spell Bolt",
   "killclaude.spell.charges": "Charges: %s / %s",
   "killclaude.spell.no_charges": "Out of charges. They come back when the room is clear."

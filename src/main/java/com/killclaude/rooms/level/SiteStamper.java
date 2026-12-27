@@ -128,9 +128,10 @@ public final class SiteStamper {
             for (int i = 0; i < 4096; i++) {
                 BlockState state = want == null || want[i] == null ? Sculpt.AIR : want[i];
                 int x = i & 15, y = i >> 8, z = i >> 4 & 15;
-                if (have.getBlockState(x, y, z) == state) continue;
+                BlockState was = have.getBlockState(x, y, z);
+                if (was == state) continue;
                 chunk.setBlockState(at.set(pos.getMinBlockX() + x, SectionPos.sectionToBlockCoord(sy) + y, pos.getMinBlockZ() + z), state, false);
-                if (changed++ == 0) firstChange = at.subtract(o).toShortString() + " to " + state;
+                if (changed++ == 0) firstChange = at.subtract(o).toShortString() + " from " + was + " to " + state;
             }
         }
         for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {

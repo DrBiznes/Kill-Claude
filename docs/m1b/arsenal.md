@@ -221,11 +221,11 @@ for now). Little Claude and other companions come later. Code: `combat/summon`.
   removes itself on the tick its owner is dead, gone (logout), in another level, or out of a combat
   zone. A crash can't leave one behind.
 
-**Grenades** (stackable to 8, consumed on throw; LMB throws, RMB lobs short):
+**Grenades** (stackable to 16, consumed on throw; LMB throws, RMB lobs short):
 | Item | Effect |
 |---|---|
-| **Hard Reset** | Bouncy frag. Bounces twice, fuse 1.5 s, 12 damage in 3.5 blocks (AREA), falls off to 50% at the edge |
-| **Rate Limiter** | Stasis charge. Sticks where it lands; for 3 s every enemy in 4 blocks is slowed 60% and enemy projectiles in range freeze in place, then shatter (deleted) |
+| **Hard Reset** | Bouncy frag. Bounces twice, fuse 1.5 s, 45 damage in 4 blocks (AREA), falls off to 50% at the edge |
+| **Rate Limiter** | Stasis charge. Sticks where it lands; for 5 s every enemy in 5 blocks is slowed 60% and enemy projectiles in range freeze in place, then shatter (deleted) |
 
 Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never white.
 

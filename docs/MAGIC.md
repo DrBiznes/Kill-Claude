@@ -29,11 +29,11 @@ Written 2026-12-27. Checked by robots and screenshots only: how it feels and sou
 | **Book of Garbage Collection** | Rare | 2 | Black hole for 3 s: drags in enemies within 8, swallows shots within 3.5, 2 every 0.5 s, then bursts for 20 in 5 |
 | **Book of Full Attention** | Epic (Legendary) | 1 | A beam for 3 s that follows your look, 48 blocks, through every enemy: 5 every 3 ticks. Deletes shots it touches. You move at 50%. Putting the book away ends it |
 
-Scrolls: **Interrupt**, **Pulse** and **Blink**, with new effects and icons and the same rules as before.
+One scroll: **Interrupt** (COMBAT §2.6). Pulse, Blink and Snapshot are deleted.
 
 **Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen, and black holes don't drag them.
 
-**Out of the pool:** Echo Wand, Static Wand, Books of Cold Storage, Fork Bomb and Firewall, Scroll of Snapshot. They still
+**Out of the pool:** Echo Wand, Static Wand, Books of Cold Storage, Fork Bomb and Firewall. They still
 exist by id but nothing gives them and no button does. Bring one back only with the same work the others got.
 
 ## 3. How a wand works in code

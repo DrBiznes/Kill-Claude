@@ -213,7 +213,7 @@ final class DropTower {
         com.killclaude.rooms.style.WoolStand.build(site, s, "drop_tower", x + 9, top, z, Direction.WEST);
         site.supply("drop_top", x - 10, top, z + 6, Direction.EAST, SupplyKind.MONEY);
         HighStrikerArena.build(site, s, x, top, z, stands, floor - 8);
-        s.sign(x + 3, top, z + 10, Direction.NORTH, "killclaude.sign.dive", 3);
+        s.text(x + 3, top, z + 10, "killclaude.sign.dive", 3);
         site.camera("rig", x - 34, f + 14, z + 34, x, f + 28, z).camera("rig_in", x - 6, f + 2, z + 6, x + 2, f + 14, z - 4).camera("rig_top", x - 14, top + 12, z + 14, x + 3, top + 3, z - 4)
                 .camera("rig_mid", x - 8, mid + 3, z + 8, x + 6, mid + 1, z - 6).camera("rig_wool", x + 3, top + 2.4, z + 0.5, x + 9, top + 2, z + 0.5).camera("rig_door", x - 24, f + 4, z + 5, x, f + 6, z).camera("rig_dive", x, top + 3, z + 9, x, floor, z + 24);
     }

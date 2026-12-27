@@ -24,6 +24,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.TOKEN.get(), TokenRenderer::new);
         event.registerEntityRenderer(EnemyEntities.DOCKHAND.get(), ctx -> new DockhandRenderer(ctx, KcIds.DOCKHAND, EnemyEntities.DOCKHAND.shadow()));
         event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
+        event.registerEntityRenderer(EnemyEntities.STARGAZER.get(), ctx -> new StargazerRenderer(ctx, KcIds.STARGAZER, EnemyEntities.STARGAZER.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_KEY.get(), KeyCapRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_MARK.get(), MarkRenderer::new);
