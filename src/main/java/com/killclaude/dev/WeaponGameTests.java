@@ -349,6 +349,8 @@ public final class WeaponGameTests {
         for (WeaponLoot.Entry entry : WeaponLoot.all()) {
             check(helper, !entry.stack().get().isEmpty(), entry.id() + " makes no stack");
             check(helper, seen.contains(entry.id()), entry.id() + " never drops");
+            var tags = com.killclaude.items.BuildTag.of(entry.stack().get());
+            check(helper, tags.size() > 1 && tags.equals(entry.tags()), entry.id() + " has the tags " + tags);
         }
 
         ServerPlayer player = fakePlayer(helper.getLevel());

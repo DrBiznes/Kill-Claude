@@ -2,12 +2,14 @@ package com.killclaude.combat.gun;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.items.BuildTag;
 import com.killclaude.items.Tier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -31,8 +33,11 @@ public final class GunBuilds {
         return n <= 1 ? Tier.COMMON : n == 2 ? Tier.UNCOMMON : n == 3 ? Tier.RARE : Tier.LEGENDARY;
     }
 
-    /** @param id short id, also the lang key suffix: {@code killclaude.gun.<id>} and {@code .lore} */
-    public record GunBuild(String id, ResourceLocation frame, List<ResourceLocation> modifiers, Tier tier) {
+    /**
+     * @param id   short id, also the lang key suffix: {@code killclaude.gun.<id>} and {@code .lore}
+     * @param tags what it is besides a gun; benched builds have none
+     */
+    public record GunBuild(String id, ResourceLocation frame, List<ResourceLocation> modifiers, Tier tier, Set<BuildTag> tags) {
         public Component name() {
             return Component.translatable("killclaude.gun." + id);
         }
@@ -91,15 +96,15 @@ public final class GunBuilds {
     private static final List<GunBuild> POOL = new ArrayList<>();
 
     /** A gun of the current pool: the ones that drop. Its tier is chosen, not counted. */
-    private static void pool(String id, Tier tier, ResourceLocation frame, ResourceLocation... modifiers) {
-        GunBuild build = new GunBuild(id, frame, List.of(modifiers), tier);
+    private static void pool(String id, Tier tier, Set<BuildTag> tags, ResourceLocation frame, ResourceLocation... modifiers) {
+        GunBuild build = new GunBuild(id, frame, List.of(modifiers), tier, tags);
         BUILDS.put(id, build);
         POOL.add(build);
     }
 
     private static void build(String id, ResourceLocation frame, ResourceLocation... modifiers) {
         List<ResourceLocation> mods = List.of(modifiers);
-        BUILDS.put(id, new GunBuild(id, frame, mods, tierFor(mods)));
+        BUILDS.put(id, new GunBuild(id, frame, mods, tierFor(mods), Set.of()));
     }
 
     static {
@@ -108,12 +113,12 @@ public final class GunBuilds {
                 arquebus = GunTuning.ARQUEBUS, clockwork = GunTuning.CLOCKWORK_RIFLE,
                 tokenStream = GunTuning.TOKEN_STREAM;
         // The pool for playtest two (arsenal §2): six guns, one per frame, each with a trick of its own.
-        pool("token_stream", Tier.COMMON, tokenStream, STREAMING);
-        pool("hot_path", Tier.UNCOMMON, six, WILDFIRE, HAIR_TRIGGER);
-        pool("breaking_change", Tier.RARE, blunderbuss, KICKBACK, BLACKPOWDER, LEAD_CORE);
-        pool("full_stop", Tier.RARE, arquebus, PUNCTUATION, STEEL_CORE);
-        pool("edge_case", Tier.LEGENDARY, revolver, BANK, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
-        pool("long_context", Tier.LEGENDARY, musket, LONG_CONTEXT, SCOPE);
+        pool("token_stream", Tier.COMMON, BuildTag.of(BuildTag.RAPID), tokenStream, STREAMING);
+        pool("hot_path", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), six, WILDFIRE, HAIR_TRIGGER);
+        pool("breaking_change", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AIR, BuildTag.AREA), blunderbuss, KICKBACK, BLACKPOWDER, LEAD_CORE);
+        pool("full_stop", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.CRIT), arquebus, PUNCTUATION, STEEL_CORE);
+        pool("edge_case", Tier.LEGENDARY, BuildTag.of(BuildTag.AREA, BuildTag.RAPID), revolver, BANK, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
+        pool("long_context", Tier.LEGENDARY, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, LONG_CONTEXT, SCOPE);
 
         // Benched on 2026-12-27: still built and tested, but nothing drops them. To bring one back, make it a pool(...) line.
         // Common

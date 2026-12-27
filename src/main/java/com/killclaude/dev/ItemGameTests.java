@@ -210,6 +210,10 @@ public final class ItemGameTests {
                 }
             }
         }
+        for (ItemStack stack : found.values()) {
+            boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
+            s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
+        }
         for (Passive passive : Passive.values()) s.check(found.containsKey(ItemModule.item(passive)), passive.id + " never came up");
         s.done();
     }
