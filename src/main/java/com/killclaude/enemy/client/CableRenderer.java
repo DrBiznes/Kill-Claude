@@ -19,7 +19,7 @@ final class CableRenderer {
     private static final double MAX_DISTANCE = 64;
     private static final int PIECES = 14;
     private static final double SAG = 0.5;
-    private static final float DARK = 0.07f, LIGHT = 0.035f;
+    private static final float DARK = 0.085f, LIGHT = 0.055f;
 
     static void onRenderStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
