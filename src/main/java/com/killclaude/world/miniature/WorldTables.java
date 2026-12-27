@@ -73,6 +73,8 @@ public final class WorldTables {
         if (HubLayout.of(player.level()) != HubLayout.LAND) return;
         if (EXPECTED.remove(player.getUUID())) {
             Vec3 at = HubLayout.LAND.world(HubTables.BEFORE_THEM);
+            // Nobody has been near, so the chunk may not be there yet, and one that isn't has no ground.
+            player.level().getChunkAt(BlockPos.containing(at));
             BlockPos ground = player.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
             player.teleportTo(player.serverLevel(), at.x, ground.getY(), at.z, 180, 0);
             return;

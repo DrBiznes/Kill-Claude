@@ -3,9 +3,11 @@ package com.killclaude.enemy;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.physics.Push;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,6 +28,8 @@ public class PopUpEntity extends FlyerEntity {
     public static final double RADIUS = 2.5;
     public static final ResourceLocation ATTACK = KcIds.id("pop_up_burst");
 
+    /** To crates and barrels. */
+    private static final double PUSH = 9;
     private static final double TRIGGER = 2.0;
     /** About half as fast as you walk. */
     private static final double SPEED = 0.11;
@@ -125,6 +129,7 @@ public class PopUpEntity extends FlyerEntity {
                     .direct(this).knockback(out.scale(player ? 0.5 : light ? 0.45 : 0.1).add(0, player || light ? 0.25 : 0, 0));
             Combat.api().damage(player ? hit : hit.noCrit().proc(0, 1));
         }
+        Push.blast(server, middle, RADIUS, PUSH, by instanceof ServerPlayer player ? player : null);
         server.sendParticles(ParticleTypes.EXPLOSION, middle.x, middle.y, middle.z, 1, 0, 0, 0, 0);
         server.sendParticles(ParticleTypes.ELECTRIC_SPARK, middle.x, middle.y, middle.z, 24, 0.5, 0.4, 0.5, 0.5);
         playEnemySound(SoundEvents.FIREWORK_ROCKET_BLAST, 1f, 1.4f);

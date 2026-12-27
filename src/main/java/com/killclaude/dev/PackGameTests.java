@@ -1,0 +1,307 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.weapon.KitRegistry;
+import com.killclaude.items.ItemKind;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.PackRules;
+import com.killclaude.items.Passive;
+import com.killclaude.run.RunPack;
+import com.killclaude.run.kits.StartingSet;
+import com.killclaude.world.ArenaSession;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.jetbrains.annotations.Nullable;
+
+/** Item kinds and where they may go ({@link PackRules}): every way in, with an empty and a full inventory, and nothing lost. */
+@GameTestHolder(KillClaude.MODID)
+public final class PackGameTests {
+    private PackGameTests() {}
+
+    private static final int OFFHAND = Inventory.SLOT_OFFHAND;
+    /** A menu slot of the player's own inventory screen: the pack counts the same, the hotbar comes after it. */
+    private static final int MENU_HOTBAR = 36, MENU_OFFHAND = 45;
+    /** Ours that have no rule on purpose. */
+    private static final Set<String> NO_KIND = Set.of("token_coin", "letter");
+
+    /** An item without a kind can lie anywhere, which is rarely what its maker meant. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void everyItemHasAKind(GameTestHelper helper) {
+        List<String> without = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            var id = BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(KillClaude.MODID) || item instanceof BlockItem || NO_KIND.contains(id.getPath())) continue;
+            if (ItemKind.of(new ItemStack(item)) == ItemKind.OTHER) without.add(id.getPath());
+        }
+        TestKit.check(helper, without.isEmpty(), "no ItemKind: " + without + ". Implement ItemKind.Kinded");
+        kind(helper, GunKit.gun(GunTuning.BLACKPOWDER_REVOLVER), ItemKind.WEAPON);
+        kind(helper, new ItemStack(KitRegistry.BLADE.get()), ItemKind.WEAPON);
+        kind(helper, bullets(1), ItemKind.AMMO);
+        kind(helper, new ItemStack(Items.BREAD), ItemKind.CONSUMABLE);
+        kind(helper, new ItemStack(Items.RED_WOOL), ItemKind.OTHER);
+        helper.succeed();
+    }
+
+    private static void kind(GameTestHelper helper, ItemStack stack, ItemKind kind) {
+        TestKit.check(helper, ItemKind.of(stack) == kind, stack + " is " + ItemKind.of(stack) + ", expected " + kind);
+    }
+
+    /** What comes in lands by kind, and what has no slot left stays outside, whole. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void comesInByKind(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            for (ItemStack stack : List.of(passive(Passive.HEADROOM, 3), bullets(20), new ItemStack(ItemModule.HEART_PIECE.get()))) {
+                inv.clearContent();
+                inv.add(stack.copy());
+                inv.placeItemBackInInventory(stack.copy());
+                check(helper, hands(inv) == 0 && count(inv, stack) == 2 * stack.getCount(), stack + " did not go to the pack");
+
+                // Nine free slots on the hotbar and none in the pack.
+                inv.clearContent();
+                for (int i = 9; i < 36; i++) inv.setItem(i, new ItemStack(Items.STICK, 64));
+                ItemStack left = stack.copy();
+                check(helper, !inv.add(left) && left.getCount() == stack.getCount(), stack + " went into a full pack");
+                ItemEntity lying = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack.copy());
+                lying.setNoPickUpDelay();
+                lying.playerTouch(player);
+                check(helper, lying.isAlive() && lying.getItem().getCount() == stack.getCount() && hands(inv) == 0, stack + " was picked up into a full pack");
+            }
+            inv.clearContent();
+            inv.add(new ItemStack(SpellModule.SPARK_WAND.get()));
+            inv.add(new ItemStack(Items.BREAD));
+            inv.add(new ItemStack(ItemModule.HOOKSHOT.get()));
+            check(helper, hands(inv) == 3, "a weapon, food and a tool belong on the hotbar");
+        });
+    }
+
+    /** Every click there is, from the pack to each hand slot and back. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void clicksKeepToTheRule(GameTestHelper helper) {
+        with(helper, player -> {
+            for (boolean full : new boolean[] {false, true}) {
+                for (ItemStack stack : List.of(passive(Passive.RETRY, 5), bullets(40))) {
+                    clicks(helper, player, player.inventoryMenu, null, 9, MENU_HOTBAR, MENU_OFFHAND, stack, full);
+                }
+            }
+            // A weapon still goes everywhere.
+            Inventory inv = player.getInventory();
+            inv.clearContent();
+            ItemStack wand = new ItemStack(SpellModule.SPARK_WAND.get());
+            inv.setItem(9, wand.copy());
+            player.inventoryMenu.clicked(9, 4, ClickType.SWAP, player);
+            check(helper, inv.getItem(4).is(wand.getItem()), "the number key did not bring a wand to the hotbar");
+            player.inventoryMenu.clicked(MENU_HOTBAR + 4, 0, ClickType.QUICK_MOVE, player);
+            check(helper, inv.getItem(9).is(wand.getItem()), "shift-click did not bring a wand to the pack");
+        });
+    }
+
+    /** The same out of a chest screen, whose slots count differently. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void chestScreenKeepsToTheRule(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            SimpleContainer chest = new SimpleContainer(27);
+            ChestMenu menu = ChestMenu.threeRows(1, inv, chest);
+            ItemStack stack = passive(Passive.RETRY, 5);
+            for (boolean full : new boolean[] {false, true}) {
+                clicks(helper, player, menu, chest, 27, 54, -1, stack, full);
+                inv.clearContent();
+                if (full) for (int i = 9; i < 36; i++) inv.setItem(i, new ItemStack(Items.STICK, 64));
+                chest.clearContent();
+                chest.setItem(0, stack.copy());
+                menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+                menu.clicked(0, 2, ClickType.SWAP, player);
+                check(helper, hands(inv) == 0 && count(inv, stack) + chest.getItem(0).getCount() == 5, "a chest gave a passive to the hotbar, or lost it");
+                check(helper, chest.getItem(0).isEmpty() != full, "shift-click out of a chest, pack full: " + full);
+            }
+        });
+    }
+
+    private static void clicks(GameTestHelper helper, ServerPlayer player, AbstractContainerMenu menu, @Nullable SimpleContainer chest, int from, int hotbar, int offhand, ItemStack stack, boolean full) {
+        Inventory inv = player.getInventory();
+        List<Runnable> ways = new ArrayList<>();
+        ways.add(() -> menu.clicked(from, 0, ClickType.QUICK_MOVE, player));
+        ways.add(() -> menu.clicked(from, 3, ClickType.SWAP, player));
+        ways.add(() -> menu.clicked(from, OFFHAND, ClickType.SWAP, player));
+        ways.add(() -> { // onto one slot
+            menu.clicked(from, 0, ClickType.PICKUP, player);
+            menu.clicked(hotbar + 3, 0, ClickType.PICKUP, player);
+        });
+        ways.add(() -> { // dragged over three
+            menu.clicked(from, 0, ClickType.PICKUP, player);
+            menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
+            for (int i = 0; i < 3; i++) menu.clicked(hotbar + i, AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+            menu.clicked(-999, AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
+        });
+        ways.add(() -> menu.clicked(hotbar + 3, 0, ClickType.SWAP, player)); // a hotbar key over the hotbar
+        if (offhand >= 0) ways.add(() -> {
+            menu.clicked(from, 0, ClickType.PICKUP, player);
+            menu.clicked(offhand, 0, ClickType.PICKUP, player);
+        });
+        for (int way = 0; way < ways.size(); way++) {
+            inv.clearContent();
+            menu.setCarried(ItemStack.EMPTY);
+            if (chest != null) chest.clearContent();
+            if (full) for (int i = 0; i < 36; i++) inv.setItem(i, new ItemStack(Items.BREAD, 64));
+            inv.setItem(9, stack.copy());
+            int bread = count(inv, new ItemStack(Items.BREAD));
+            ways.get(way).run();
+            ItemStack carried = menu.getCarried();
+            String what = stack + ", way " + way + (full ? ", full inventory" : ", empty inventory");
+            for (int i = 0; i < 9; i++) check(helper, !inv.getItem(i).is(stack.getItem()), what + ": it is on the hotbar");
+            check(helper, !inv.getItem(OFFHAND).is(stack.getItem()), what + ": it is in the offhand");
+            check(helper, count(inv, stack) + (chest == null ? 0 : chest.countItem(stack.getItem())) + (carried.is(stack.getItem()) ? carried.getCount() : 0) == stack.getCount(), what + ": some of it is gone");
+            check(helper, count(inv, new ItemStack(Items.BREAD)) + (carried.is(Items.BREAD) ? carried.getCount() : 0) == bread, what + ": bread is gone");
+        }
+        menu.setCarried(ItemStack.EMPTY);
+    }
+
+    /** A pack from before the rule, given back slot by slot, is put right without losing anything, even with no room. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void oldPackIsTidied(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            ItemStack ring = passive(Passive.CHECKSUM_RING, 2);
+            inv.setItem(0, new ItemStack(KitRegistry.BLADE.get()));
+            inv.setItem(2, ring.copy());
+            inv.setItem(5, bullets(30));
+            inv.setItem(20, bullets(50));
+            inv.setItem(OFFHAND, passive(Passive.RETRY, 1));
+            RunPack old = RunPack.of(player);
+            inv.clearContent();
+            old.giveTo(player);
+            PackRules.tidy(player);
+            check(helper, hands(inv) == 1 && count(inv, ring) == 2 && count(inv, bullets(1)) == 80 && count(inv, passive(Passive.RETRY, 1)) == 1, "an old pack was not put right: " + inv.items);
+            RunPack tidy = RunPack.of(player);
+            PackRules.tidy(player);
+            check(helper, RunPack.of(player).inventory().equals(tidy.inventory()), "a tidy pack was moved again");
+
+            // Full of food: it changes places. Full of what may not be in the hand either: it stays.
+            inv.clearContent();
+            for (int i = 0; i < 36; i++) inv.setItem(i, new ItemStack(Items.BREAD, 64));
+            inv.setItem(4, ring.copy());
+            PackRules.tidy(player);
+            check(helper, inv.getItem(4).is(Items.BREAD) && count(inv, ring) == 2 && count(inv, new ItemStack(Items.BREAD)) == 35 * 64, "changing places went wrong");
+            for (int i = 9; i < 36; i++) inv.setItem(i, passive(Passive.HEADROOM, 64));
+            inv.setItem(4, ring.copy());
+            PackRules.tidy(player);
+            check(helper, inv.getItem(4).is(ring.getItem()) && inv.getItem(4).getCount() == 2, "an item with no slot left must stay where it is");
+        });
+    }
+
+    /** The three ammo slots, the closed ones, and Swap Space opening them two at a time. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void swapSpaceOpensSlots(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            ItemStack stick = new ItemStack(Items.STICK, 64), swap = passive(Passive.SWAP_SPACE, 1);
+            for (int copies = 0; copies <= 4; copies++) {
+                inv.clearContent();
+                for (int i = 0; i < copies; i++) inv.add(swap.copy());
+                int open = Math.min(24, 18 + 2 * copies) - (copies > 0 ? 1 : 0);
+                check(helper, PackRules.closed(inv) == Math.max(0, 6 - 2 * copies), copies + " Swap Space leave " + PackRules.closed(inv) + " slots closed");
+                int taken = 0;
+                while (inv.add(stick.copy())) taken++;
+                check(helper, taken == 9 + open, copies + " Swap Space: room for " + taken + " stacks, expected " + (9 + open));
+                for (int i = PackRules.AMMO_FROM; i < 36; i++) check(helper, inv.getItem(i).isEmpty(), "an ammo slot took a stick");
+                for (int i = 0; i < 3; i++) check(helper, inv.add(bullets(64)), "no ammo slot for stack " + i);
+                check(helper, !inv.add(bullets(64)), "a full pack took a fourth stack of ammo");
+            }
+            // Ammo goes on into open slots, and a closed slot gives back what is in it but takes nothing.
+            inv.clearContent();
+            for (int i = 0; i < 4; i++) inv.add(bullets(64));
+            check(helper, inv.getItem(PackRules.AMMO_FROM + 2).getCount() == 64 && inv.getItem(9).getCount() == 64, "ammo does not fill its slots first");
+            int closed = PackRules.CLOSED_FROM;
+            inv.setItem(closed, stick.copy());
+            player.inventoryMenu.clicked(closed, 0, ClickType.PICKUP, player);
+            check(helper, player.inventoryMenu.getCarried().getCount() == 64, "a closed slot keeps what was in it");
+            player.inventoryMenu.clicked(closed, 0, ClickType.PICKUP, player);
+            check(helper, inv.getItem(closed).isEmpty() && player.inventoryMenu.getCarried().getCount() == 64, "a closed slot took something");
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+        });
+    }
+
+    /** Each starting set: the weapon first, ammo in the pack. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void startingSetsAreSorted(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            for (StartingSet set : StartingSet.values()) {
+                inv.clearContent();
+                ArenaSession.giveKit(player, set.startingItems());
+                check(helper, ItemKind.of(inv.getItem(0)) == ItemKind.WEAPON, set.id() + " does not start with its weapon in slot 1");
+                for (int i = 0; i < 9; i++) check(helper, ItemKind.of(inv.getItem(i)).inHand, set.id() + ": slot " + i + " holds " + inv.getItem(i));
+                int bullets = set.startingItems().stream().filter(GunKit::isBullet).mapToInt(ItemStack::getCount).sum();
+                check(helper, count(inv, bullets(1)) == bullets, set.id() + " lost bullets");
+            }
+        });
+    }
+
+    // --- helpers --------------------------------------------------------------------------------
+
+    private static ItemStack passive(Passive passive, int count) {
+        return new ItemStack(ItemModule.item(passive), count);
+    }
+
+    private static ItemStack bullets(int count) {
+        return GunKit.bullets(count).getFirst();
+    }
+
+    /** Filled slots on the hotbar and in the offhand. */
+    private static int hands(Inventory inv) {
+        int filled = inv.getItem(OFFHAND).isEmpty() ? 0 : 1;
+        for (int i = 0; i < Inventory.getSelectionSize(); i++) if (!inv.getItem(i).isEmpty()) filled++;
+        return filled;
+    }
+
+    private static int count(Inventory inv, ItemStack like) {
+        return inv.countItem(like.getItem());
+    }
+
+    private static void check(GameTestHelper helper, boolean ok, String message) {
+        if (!ok) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
+    }
+
+    private static void with(GameTestHelper helper, Consumer<ServerPlayer> test) {
+        ServerPlayer player = TestKit.fakePlayer(TestKit.arena(helper));
+        try {
+            player.teleportTo(TestKit.arena(helper), 0.5, 100, 0.5, 0, 0);
+            player.setGameMode(GameType.ADVENTURE);
+            player.getInventory().clearContent();
+            test.accept(player);
+        } finally {
+            TestKit.leave(player);
+        }
+        helper.succeed();
+    }
+}

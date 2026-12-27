@@ -2,6 +2,7 @@ package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
 import com.killclaude.world.Home;
+import com.killclaude.world.Playground;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -31,6 +32,9 @@ public final class MenuMusic {
     public static final Music AFTER = new Music(SoundEvents.MUSIC_DISC_WAIT, 20, 60, true);
     /** Minecraft has Taswell only as one of the creative-mode tracks, so sounds.json gives it a name of its own. */
     public static final Music LOOP = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(KcIds.id("music.taswell"))), 0, 0, true);
+
+    /** Aria Math, with a minute or two of quiet before it comes round again: people test here for hours. */
+    public static final Music PLAYGROUND = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(KcIds.id("music.aria_math"))), 20 * 60, 20 * 120, true);
 
     /** A world starts in the empty overworld, for as long as the hub takes to build, and then you stand with your party. */
     private static final int BUILDING_TICKS = 20 * 60, ARRIVING_TICKS = 40;
@@ -88,6 +92,7 @@ public final class MenuMusic {
             if (track != null) mc.getMusicManager().stopPlaying();
             track = null;
             restart();
+            if (Playground.isPlayground(mc.level)) event.setMusic(PLAYGROUND);
             return;
         }
         Music first = Menus.saved() ? AFTER : BEFORE;
@@ -107,7 +112,7 @@ public final class MenuMusic {
             inWorld = BUILDING_TICKS;
             return true;
         }
-        if (track == null || mc.isLocalServer() && Home.door() != Home.Door.LOBBY) return false;
+        if (track == null || mc.isLocalServer() && Home.door() != Home.Door.LOBBY && Home.door() != Home.Door.SOLO) return false;
         if (mc.level.dimension() == Level.OVERWORLD) return inWorld++ < BUILDING_TICKS;
         inWorld = Math.max(inWorld, BUILDING_TICKS - ARRIVING_TICKS);
         return inWorld++ < BUILDING_TICKS;

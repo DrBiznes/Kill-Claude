@@ -101,6 +101,7 @@ public final class Menus {
     public static void openPlayground() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) return;
+        Home.setDoor(Home.Door.HUB);
         if (mc.getLevelSource().levelExists(Playground.WORLD_ID)) {
             KillClaude.LOGGER.info("Opening playground world '{}'", Playground.WORLD_ID);
             mc.createWorldOpenFlows().openWorld(Playground.WORLD_ID, () -> mc.setScreen(new MainMenuScreen()));

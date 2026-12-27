@@ -153,6 +153,7 @@ public final class Homestead {
         HubCorners.build(site, before);
         HubTubes.build(site, land, before);
         HubTables.build(site);
+        HubPeople.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
@@ -193,7 +194,7 @@ public final class Homestead {
 
     private static void place(Site site, String id, Item icon) {
         Plot plot = plot(id);
-        site.place(id, plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5, icon);
+        site.place(id, Vec3.atBottomCenterOf(plot.feet()), icon, Vec3.atBottomCenterOf(plot.approach()));
     }
 
     // ---- Topography ----------------------------------------------------------------------------
@@ -291,7 +292,7 @@ public final class Homestead {
     }
 
     private static void lamps(Sculpt s, Land land) {
-        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -42}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
+        for (int[] l : new int[][] {{5, 68}, {-5, 54}, {6, 38}, {-6, 28}, {6, 4}, {-6, -12}, {6, -28}, {-6, -34}, {6, -56}, {-6, -72}, {-24, 73}, {-56, 70}, {-80, 68}, {-104, 56}, {-112, 38}, {-108, 12}, {-78, 22},
                 {-54, 20}, {-28, -7}, {24, 18}, {24, -12}, {54, -11}, {67, 6}, {67, 26}, {30, 63}, {50, 77}, {77, 79}, {101, 109}, {-20, -54}, {-50, -58}, {24, -62}, {42, -72}, {66, -97}, {94, -76}, {102, 9}, {112, -26},
                 {-40, -99}, {-70, -108}, {24, -95}}) {
             int[] at = beside(s, land, l[0], l[1]);

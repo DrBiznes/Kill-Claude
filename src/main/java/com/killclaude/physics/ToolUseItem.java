@@ -1,6 +1,7 @@
 package com.killclaude.physics;
 
 import com.killclaude.combat.arsenal.ActionItem;
+import com.killclaude.items.ItemKind;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -14,6 +15,11 @@ import net.minecraft.world.item.ItemStack;
 public final class ToolUseItem extends ActionItem {
     public ToolUseItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public ItemKind kind() {
+        return ItemKind.TOOL;
     }
 
     @Override

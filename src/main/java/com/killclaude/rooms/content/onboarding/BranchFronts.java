@@ -768,6 +768,8 @@ final class BranchFronts {
         booth(84, f, z + 8);
         carousel(91, f, -12);
         Props.renovation(s, 83, f, z + 12, Direction.WEST, "killclaude.sign.order_drop");
+        // Its scaffold stands free here, with nothing to lean on, and comes down during a run.
+        s.box(83, f, z + 15, 83, f + 3, z + 15, Blocks.AIR);
         notice(ax + 1, f, z - 15 + 24 + 6, Direction.WEST, "drop_tower");
     }
 

@@ -23,9 +23,9 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 | **Running** | 0. Clean-up · 4. Live AI director · 17. The Tutorial's new attacks | **Playtest four:** The Tutorial again, the map in the hub |
 | **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
 | **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 6. Chests, now that 15 is in · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
-| **Wave 3, when 0 is done.** 15 is in | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain | Layer 1 with what is new in it, recorded |
+| **Wave 3, when 0 is done.** 15 is in | **19. Playtest stats,** running already · 7. Layer 1 revisions · 8. The Sandbox, terrain | Layer 1 with what is new in it, recorded |
 | **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
-| **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
+| **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches, beside 27's two · 11. Its bosses · 12. Its places and secrets | |
 | **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers,** recorded by 19 |
 | **After that** | 18. The Sandbox's second buildings. Detail pass and review of The Sandbox | **Both layers whole, in multiplayer** |
 
@@ -64,6 +64,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | 24 | **Difficulty levels** | Levels to choose from, and a curve like Risk of Rain 2's but a little faster, for runs of 30 to 45 minutes (**Decided**, playtest four) | Running | The difficulty numbers in `run/` and `director/`. Docs: GAME_DESIGN §3, LOOT |
 | 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
 | 26 | **Movement as items** | Slam, Wall Kick and Leap become passive items, a branch can lend one, and the big chest gets something else (**Decided**, COMBAT §2.5) | Running | `combat/` for the moves, `Run`'s part about them. Doc: COMBAT §2.5 |
+| 27 | **Harder Hookshot branches** | Two hidden ones for The Sandbox, each with a boss (**Decided**, playtest four). First a bug: the Hookshot catches any part of a moving platform | Running, in the playground. Its place in the layer: 8 | The Hookshot in `items/tool`, its own classes in `rooms/content/sandbox` and `enemy/boss`. Docs: ROOMS §2c, BOSSES for its two |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
@@ -110,7 +111,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11, 17 and 2 | Shared enemy classes belong to 2, what final bosses share to 17. 11 starts from 17's shape |
-| Combat branches | 20, and 9, 10, 16, 18 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
+| Combat branches | 20, and 9, 10, 16, 18, 27 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
 | `rooms/level/Levels`, the list of branches | 0 until it is done, then 8, 16, 20 | One line each. A generated branch goes in as one entry, not one per layout |
 | A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
 | Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
@@ -123,7 +124,8 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | Movement items | 26, and 1, 6, 7, every level | 26 owns the moves, their items and lending. 1 leaves movement passives to it. 6 puts them into chests by tier and fills two secrets for two different moves. Levels hold against all moves and need none |
 | Starting kits and drops | 6, 1 | 6 favours the kit's kind of weapon. 1 gives each weapon its kind |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
-| Blockbench | 2, 6, 11, 17, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
+| The Hookshot | 27, and 7, 14 | 27 owns how it aims and throws. 7 only makes sure it stays in its branch. 14 says which part of a body can be caught |
+| Blockbench | 2, 6, 11, 17, 27, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
 | The playground | All | Each its own board class |
 | Sounds | 13, and everyone | Name your sound and point it at a Minecraft one. 13 makes it good, in `sounds.json` (SOUND §6) |
 | Tiers and prices | 1, 6 | TIERS §3 and §4 and `director/Economy` belong to 6, the tier of an item to 1 |
