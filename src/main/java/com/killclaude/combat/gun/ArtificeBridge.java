@@ -183,11 +183,10 @@ public final class ArtificeBridge {
 
     /**
      * Backstop for {@link GunLock}: the open-menu packet is already cancelled by a mixin, but if anything
-     * else opens the modifier menu on a locked gun, close it again.
+     * else opens the modifier menu, close it again.
      */
     private static void onContainerOpen(PlayerContainerEvent.Open event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getContainer() instanceof GunModifierMenu menu)) return;
-        if (!GunLock.isLocked(player, menu.gunstack)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getContainer() instanceof GunModifierMenu)) return;
         player.closeContainer();
         GunLock.tellLocked(player);
     }

@@ -79,14 +79,14 @@ public final class ArsenalGameTests {
         helper.succeed();
     }
 
-    /** G opens for a survival player's own gun outside a zone, never for a build. Goes through the mixin. */
+    /** G never opens, for a plain gun or a build, in a zone or out. Goes through the mixin. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gunModifierLock(GameTestHelper helper) {
         ServerPlayer player = fakePlayer(helper.getLevel());
         player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.SIX_SHOOTER));
         ArtificeBridge.pressModifierKeyForTest(player);
-        check(helper, ArtificeBridge.isModifierMenuOpen(player), "plain gun outside a zone: menu should open");
+        check(helper, !ArtificeBridge.isModifierMenuOpen(player), "plain gun outside a zone: menu opened, the lock mixin did not apply");
         player.closeContainer();
 
         player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("live_wire"));
