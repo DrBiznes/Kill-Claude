@@ -173,7 +173,7 @@ public final class BucketShop {
         // Light on a stick laid across from wall to wall.
         for (int x = cx - 12; x <= cx + 13; x++) if (hollow.at(x + 0.5, f + 6.5, p.z() + 1.5) < 0.8) s.set(x, f + 6, p.z() + 1, Blocks.STRIPPED_BIRCH_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
         for (int x : new int[] {cx - 4, cx + 1, cx + 6}) s.set(x, f + 5, p.z() + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-        s.note(cx + 6, f, p.z() + 5, "killclaude.sign.sandbox.shop", 4);
+        s.sign(cx + 6, f, p.z() + 5, Direction.WEST, "killclaude.sign.sandbox.shop", 4);
     }
 
     /** Hollow and as big as a house: it rings, deeper the further towards the mouth. In a run and out of one. */

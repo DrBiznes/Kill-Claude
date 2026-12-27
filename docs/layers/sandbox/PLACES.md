@@ -81,7 +81,16 @@ THE SANDBOX board: **Play it** starts a run there, with 200 Tokens at the combat
 - **The spade's swing, the barrel lane, the standing stone** (README §5): the toys can't be placed by a level yet.
 - **The monument, the wools' work on the castle and the bucket:** they come with the layer's own finale.
 
-## 10. For the detail pass
+## 10. Where to pick this up
+
+Doors, shop, food, shrines, secrets, works and marks are all in and checked by a robot. Nobody has played them. Still to do:
+
+1. **Text** (james, 2026-12-27): shop signs are vanilla signs (the bucket's is). The worker notes become messages to Claude in chat bubbles. Here that is every `s.note(...)` and every work order `s.sign(...)` in `Works`, and the shrine's text in `Places`.
+2. **Whole layer:** give The Sandbox its own branches, monument and final boss, move it from `Layers.DRAFTS` to `ALL`, and delete `SandboxDraft`.
+3. The toys in §9.
+4. The board's walking robot (`KC_SELFTEST_ONLY=sandbox`) stopped half a block short of its goal in the castle's hall on its last run: at z 13.5, where it wants less than 13. Its time was probably up. Not looked into.
+
+## 11. For the detail pass
 
 - The turtle's shell reads as a mound from below.
 - The shop's walls are bare above the shelves, and it is a large room for three goods.
