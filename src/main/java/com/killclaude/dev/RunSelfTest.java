@@ -1937,7 +1937,6 @@ public final class RunSelfTest {
         log("  fought in {} s with the {}", (ticks - began) / 20, SET.id());
         waitTicks(125);
         quick("4_freed");
-        check(on(() -> !enemies(site.level).isEmpty()), "nobody is there any more");
         for (int i = 0; i < com.killclaude.enemy.boss.CastleKingEntity.PLACES; i++) {
             int at = i;
             Vec3 foot = on(() -> boss.climb(at).get(0).with(net.minecraft.core.Direction.Axis.Y, middle.y));

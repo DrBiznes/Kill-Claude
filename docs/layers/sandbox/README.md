@@ -134,7 +134,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
 2. **Put it on the route:** one word in `Layers.ROUTE`, once james has been through it.
-3. **On loan until its own come:** the branches Containment and Load Test, the final boss (The Tutorial), its songs. `SandboxLayer` says what to take out.
+3. **On loan until its own come:** the branches Containment and Load Test, its songs. **The King of the Castle** ends it (BOSSES §30). `SandboxLayer` says what to take out.
 4. **Missing:** the shops in the bucket, enemies of its own, the hourglass and the boat as branches (they are scenery), an ambush after the first wool, breaking lids (their two secrets hold no chest), what the entry says.
 5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
 6. **Not begun:** noon. The run dimension has one early morning. `client/RunSky` can draw another sky and brighten the light where the player's position is on this map (`renderSky` and `adjustLightmapColors`), with `ViewportEvent.ComputeFogColor` for the haze.

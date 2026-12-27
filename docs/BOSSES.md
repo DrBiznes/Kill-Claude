@@ -44,7 +44,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 | Layer | First | Second | Later |
 |---|---|---|---|
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
-| **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
+| **The Sandbox** | **The King of the Castle** (§30). Built, on a stand-in model. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?
@@ -1133,3 +1133,71 @@ Hitbox 2.8 × 3.6. The bottom about 44 px across, 58 px high in all.
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
 
 Until then it wears the Hall Monitor's model.
+
+## 30. The King of the Castle
+
+The Sandbox's first final boss (`CastleKingEntity`, its floor `CastleArena`). A big sand mould that taught people to take turns on top of the heap. Then it got on top and stayed there. **Built** on a stand-in model and in The Sandbox's court. A robot has beaten it, no person has.
+
+**Before it:** the bell knocks the castle down (**Decided**, james), and the bare court inside its wall is the arena (`Court`).
+
+**It can't bear anybody being higher than it.** Its own attack, the bucket, turns out towers of sand with steps, each a double jump high. Stand on the top step for less than half a second, and it jumps up there after you. Sand doesn't hold a king: the tower
+goes, it sinks into the heap and is open for 7½ seconds, on the floor, for any weapon. **Its unique thing:** it builds the way it is beaten, out of the floor, and the arena is another one every time.
+
+| Round | Where it stands | How high you must get |
+|---|---|---|
+| 1 | Strolls about in the middle | Two steps, 4 blocks. Up to two towers |
+| 2 | On a hill of its own, 3 high. You see it from everywhere | Three steps, 6 blocks |
+| 3 | The same | The same, but the sand is dry: a tower stands for 13 seconds and crumbles for the last 4. Up to three towers |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Buckets** | 1.5 s, two or three white discs near you | The buckets come down one after another. Under each stays a step | Step off, then climb |
+| **Moat** | 1.4 s, a white ring from 5 to 20 blocks out | The tide comes in all round it | Close to it, or up on the sand |
+| **Bow!** | 1.3 s, its words | Its crown flies out as a ring at the height of your head, wherever you stand. Two of them in round 2, three in round 3 | Sneak until they have passed |
+| **Flags** (from round 2) | 1 s, then 0.8 s each, white discs | "Mine!" Three or four times, a flag where each player stands | Keep moving |
+| **Leap** | 1.3 s, white disc on the top step | It lands there and goes through | Get off. It comes down all the same once it has jumped, so there is no need to wait |
+
+- **What to do is shown.** *After 8 seconds without an opening* a teal ring lies on every top step and "Get higher than it!" stands over it. "Bow! (sneak)" and "Here it comes! Off the tower!" while those last.
+- **Nobody gets stuck:** with no tower standing, a bucket is always the next thing it does. A bucket or its hill lifts whoever is in the way on top.
+- **For a party:** one goes up while the others keep below, and whoever is up is king.
+- **Free:** hill and towers go, the Keeper climbs out and walks off north.
+
+Numbers (first guess): 160 health a round, buckets and Leap 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because the steps are the fight.
+
+**What it needs of an arena:** 18 clear blocks round the middle, 8 up. It empties the space over the floor, so it can't fight in water (not at The Terraces).
+
+## 31. Model brief: The King of the Castle
+
+GeckoLib Animated Model, object id `castle_king`. Everything technical, and the renovation's look, as in §4 and §6. Until then it wears the High Striker's model.
+
+**Look.**
+- *The helper:* a sand mould come alive: a big upside-down toy bucket for a body, sand-coloured inside and faded terracotta outside, with a rim, castle battlements cut into its lower edge and a birch handle hanging in front like a chain of office. Two dot eyes and a smile under the rim, two mitten
+  arms, one with a big birch spade. On top a paper crown, brass-coloured, a bit crooked. **In its belly a round window, and the Keeper behind it.**
+- *The renovation:* a second crown of gray steel clamped over the paper one, with the cold lamp and four flat points; gray shoulder plates; a gray grille over the window, with the work order.
+
+Hitbox 3.4 × 5.0. It must read as a king from 40 blocks: the crown is the widest thing at the top.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; the bucket, the face, the window |
+| `crown` | `body` | the paper crown. It leaves the head during Bow: code hides the bone |
+| `arm_left`, `arm_right`, `spade` | `body`, `arm_right` | arms, spade |
+| `foot_left`, `foot_right`, `handle` | `root`, `body` | feet, the bucket's handle |
+| `box_1` | `body` | shoulder plates. Gone after round 1 |
+| `box_2` | `body` | the grille. Gone after round 2: from then on you see the Keeper |
+| `box_3` | `crown` | the steel crown. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Looks down on everybody; waddles, handle swinging |
+| `spawn` | 2.0 s, once | Pushes up out of the heap, shakes off sand, puts its crown straight |
+| `telegraph_bucket`, `attack_bucket` | 1.5 s hold, 0.4 s loop | Lifts the spade in both hands; pats the ground, once for each bucket |
+| `telegraph_moat`, `attack_moat` | 1.4 s hold, 0.5 s once | Draws a circle round itself with the spade; stamps |
+| `telegraph_bow`, `attack_bow` | 1.3 s hold, 0.5 s once | Points at the floor, chin up; flings the crown |
+| `telegraph_flags`, `attack_flags` | 1.0 s hold, 0.8 s loop | A flag in each hand; stabs one down |
+| `telegraph_leap`, `attack_leap` | 1.3 s hold, 0.8 s once | Stamps with rage, crouches; stretched in the air, belly first |
+| `yanked`, `stunned` | 0.5 s, 2.0 s, loops | Sinking, arms up; in sand to the belly, crown over its eyes |
+| `break`, `hurt`, `death` | as §16 | |
+| `freed`, `happy` | 5.0 s once, 4.0 s loop | Opens the window, the Keeper is on the floor at 5.0 s; takes off its crown and holds it out |
+
+When it is in, the names in `CastleKingEntity.Attack` and `attackNames` change, and `standIn` goes.
