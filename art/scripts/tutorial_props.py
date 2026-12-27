@@ -10,6 +10,7 @@ import json
 from PIL import Image
 from crew_models import ROOT, TEX, ON, S1, IV, OAT, OAT2, MAT, Bone, Cube, bbmodel, face_img, grid, h, hold, layout, places
 
+WORN=h('C2B6A2')
 AMBER,AMBL,AMBD=h('F2B632'),h('FFE48A'),h('C9851F')
 MAT['skirt']=(h('5A554D'),h('77716A'),h('413D37'),h('6A645B'),h('35312C'))
 MAT['cap']=(OAT,IV,OAT2,IV,OAT2)
@@ -44,13 +45,14 @@ def key(letter):
     clear=Image.new('RGBA',(1,1))
     def bare(im,then): im.paste(clear.resize(im.size)); then(im)
     def worn(im):   # the bare plastic where the corner broke off
-        for y in range(5):
-            for x in range(6-y): im.putpixel((im.size[0]-1-x,y),h('A89C88') if x==5-y else h('C2B6A2'))
+        for y,w in enumerate((3,3,2,1)):
+            for x in range(w): im.putpixel((im.size[0]-1-x,y),h('A89C88') if x==w-1 else WORN)
+    def bare_top(im): im.paste(WORN,(0,0,*im.size))
     def shade(im):  # the dish: darker towards the front edge
         W,H=im.size
         for x in range(W):
             for y in range(H):
-                if min(x,y,W-1-x,H-1-y)<4: im.putpixel((x,y),h('E9DFD0'))
+                if min(x,y,W-1-x,H-1-y)<2: im.putpixel((x,y),h('E9DFD0'))
     rim='amber' if space else 'cap'
     legend=[Cube((-10.5,17.06,-10.5),(21,0,21),'cap',{'up':lambda im:bare(im,top)},['up'])]
     for f,o,sz in(('north',(-9.5,8,-14.56),(19,8,0)),('south',(-9.5,8,14.56),(19,8,0)),('east',(14.56,8,-9.5),(0,8,19)),('west',(-14.56,8,-9.5),(0,8,19))):
@@ -58,7 +60,9 @@ def key(letter):
     return [Bone('root',None,(0,0,0)),
         # Two crossed boxes make a rounded corner; the narrow one sits lower, so no two faces share a plane.
         Bone('skirt','root',(0,0,0),[Cube((-17.5,0,-15.5),(35,7,31),'skirt'),Cube((-15.5,.05,-17.5),(31,6,35),'skirt')]),
-        Bone('cap','root',(0,7,0),[Cube((-14.5,2,-12.5),(29,15,25),'dish',{'up':shade}),Cube((-12.5,2.05,-14.5),(25,14,29),'cap',{'north':worn}),
+        # The cap's two tops do share one: they are the same plain colour, and only the chipped corner shows them.
+        Bone('cap','root',(0,7,0),[Cube((-14.5,2,-12.5),(29,14,25),'cap',{'up':bare_top}),Cube((-12.5,2,-14.5),(25,14,29),'cap',{'north':worn,'up':bare_top}),
+            Cube((-11.5,16,-11.5),(23,1,23),'dish',{'up':shade}),
             # The rim. It stops short at the front left, where the corner is chipped.
             Cube((-8.5,16,-14.5),(21,2,3),rim),Cube((-12.5,16,11.5),(25,2,3),rim),Cube((-14.5,16,-7.5),(3,2,19),rim),Cube((11.5,16,-11.5),(3,2,23),rim)]),
         Bone('legend','cap',(0,17,0),legend)]
@@ -135,7 +139,7 @@ MODELS={
 def main():
     for name,(build,skins,anims,box,size,glows) in MODELS.items():
         for i,(file,arg) in enumerate(skins.items()):
-            bones=build(arg); layout(bones,size[0]); tex=paint(bones,size,glows)
+            bones=build(arg); layout(bones,size[0],1); tex=paint(bones,size,glows)
             tex[0].save(TEX/f'{file}.png'); tex[1].save(TEX/f'{file}_glowmask.png')
             if i==0: (ROOT/f'art/models/{name}.bbmodel').write_text(json.dumps(bbmodel(name,bones,anims(),box,tex,size,file)),newline='\n')
 if __name__=='__main__': main()

@@ -225,11 +225,11 @@ def spinner_anims():
 
 # ---- Textures and .bbmodel files ------------------------------------------------------------------------------------
 
-def layout(bones,size=64):
+def layout(bones,size=64,gap=0):
     """Box UV places: tallest first, each in the first free spot from the top left."""
     used=[[False]*size for _ in range(size)]
     for c in sorted((c for b in bones for c in b.c),key=lambda c:-(c.sz[1]+c.sz[2])):
-        w,hh,d=c.sz; W,H=2*(w+d),hh+d
+        w,hh,d=c.sz; W,H=2*(w+d)+gap,hh+d+gap
         c.uv=next((x,y) for y in range(size-H+1) for x in range(size-W+1) if not any(used[y+j][x+i] for j in range(H) for i in range(W)))
         for j in range(H):
             for i in range(W): used[c.uv[1]+j][c.uv[0]+i]=True
