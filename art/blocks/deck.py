@@ -1,4 +1,4 @@
-"""The planks of a deck that tips (docs/ROOM_KIT.md 3i), on vanilla textures.
+"""The planks of a deck that tips (docs/ROOM_KIT.md 4j), on vanilla textures.
 
 Run from the repository root:  python3 art/blocks/deck.py
 """
