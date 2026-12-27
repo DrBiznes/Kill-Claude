@@ -7,6 +7,7 @@ import com.killclaude.rooms.content.onboarding.LineOfSight;
 import com.killclaude.rooms.content.onboarding.LoadTest;
 import com.killclaude.rooms.content.onboarding.MovingParts;
 import com.killclaude.rooms.content.onboarding.Plateau;
+import com.killclaude.rooms.content.onboarding.Terraces;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,12 +25,17 @@ public final class Levels {
 
     public static final List<String> MAPS = List.of("plateau", "campus");
 
+    /** Maps being built: you can walk them from the playground, but no run picks one by itself. */
+    public static final List<String> DRAFTS = List.of("terraces");
+
     private static final Map<String, Supplier<Site>> ALL = new LinkedHashMap<>();
     private static final Map<String, CompletableFuture<Site>> BUILT = new ConcurrentHashMap<>();
 
     static {
         ALL.put("plateau", Plateau::build);
         ALL.put("campus", Campus::build);
+        // Layer 1's new main area. Terrain only so far, so runs do not use it yet (docs/layers/onboarding/TERRAIN.md).
+        ALL.put("terraces", Terraces::build);
         ALL.put("moving_parts", MovingParts::build);
         ALL.put("containment", Containment::build);
         ALL.put("load_test", LoadTest::build);
