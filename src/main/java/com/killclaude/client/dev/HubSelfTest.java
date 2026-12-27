@@ -72,11 +72,21 @@ public final class HubSelfTest {
 
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.hubSelfTest")) return;
+        MusicCheck.init();
+        boolean[] written = {false};
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            // Not before the game is up: the levels it asks for are made of our own blocks too.
+            if (!written[0]) write();
+            written[0] = true;
+            tick();
+        });
+    }
+
+    private static void write() {
         String land = System.getProperty("killclaude.dev.hubLand", "");
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
         else land(land.equals("after"));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
 
     private static void script() {

@@ -1,8 +1,256 @@
 {
+  "jukebox.change": {
+    "subtitle": "killclaude.subtitle.jukebox.change",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.insert",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "jukebox.stop": {
+    "subtitle": "killclaude.subtitle.jukebox.stop",
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_button.click_off",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "music.an_ordinary_day": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/an_ordinary_day",
+        "stream": true,
+        "volume": 0.54
+      }
+    ]
+  },
   "music.aria_math": {
     "sounds": [
       {
         "name": "minecraft:music/game/creative/aria_math",
+        "stream": true
+      }
+    ]
+  },
+  "music.blocks": {
+    "sounds": [
+      {
+        "name": "minecraft:records/blocks",
+        "stream": true
+      }
+    ]
+  },
+  "music.cat": {
+    "sounds": [
+      {
+        "name": "minecraft:records/cat",
+        "stream": true,
+        "volume": 0.63
+      }
+    ]
+  },
+  "music.chirp": {
+    "sounds": [
+      {
+        "name": "minecraft:records/chirp",
+        "stream": true,
+        "volume": 0.86
+      }
+    ]
+  },
+  "music.comforting_memories": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/comforting_memories",
+        "stream": true,
+        "volume": 0.5
+      }
+    ]
+  },
+  "music.creator": {
+    "sounds": [
+      {
+        "name": "minecraft:records/creator",
+        "stream": true,
+        "volume": 0.53
+      }
+    ]
+  },
+  "music.far": {
+    "sounds": [
+      {
+        "name": "minecraft:records/far",
+        "stream": true,
+        "volume": 0.88
+      }
+    ]
+  },
+  "music.floating_dream": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/floating_dream",
+        "stream": true,
+        "volume": 0.52
+      }
+    ]
+  },
+  "music.haggstrom": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/haggstrom",
+        "stream": true
+      }
+    ]
+  },
+  "music.komorebi": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/komorebi",
+        "stream": true,
+        "volume": 0.55
+      }
+    ]
+  },
+  "music.left_to_bloom": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.38
+      }
+    ]
+  },
+  "music.living_mice": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/living_mice",
+        "stream": true
+      }
+    ]
+  },
+  "music.mall": {
+    "sounds": [
+      {
+        "name": "minecraft:records/mall",
+        "stream": true,
+        "volume": 0.97
+      }
+    ]
+  },
+  "music.mellohi": {
+    "sounds": [
+      {
+        "name": "minecraft:records/mellohi",
+        "stream": true,
+        "volume": 0.95
+      }
+    ]
+  },
+  "music.mice_on_venus": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/mice_on_venus",
+        "stream": true
+      }
+    ]
+  },
+  "music.minecraft": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/minecraft",
+        "stream": true
+      }
+    ]
+  },
+  "music.one_more_day": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/one_more_day",
+        "stream": true,
+        "volume": 0.58
+      }
+    ]
+  },
+  "music.otherside": {
+    "sounds": [
+      {
+        "name": "minecraft:records/otherside",
+        "stream": true,
+        "volume": 0.56
+      }
+    ]
+  },
+  "music.pigstep": {
+    "sounds": [
+      {
+        "name": "minecraft:records/pigstep",
+        "stream": true,
+        "volume": 0.45
+      }
+    ]
+  },
+  "music.precipice": {
+    "sounds": [
+      {
+        "name": "minecraft:records/precipice",
+        "stream": true,
+        "volume": 0.52
+      }
+    ]
+  },
+  "music.relic": {
+    "sounds": [
+      {
+        "name": "minecraft:records/relic",
+        "stream": true,
+        "volume": 0.47
+      }
+    ]
+  },
+  "music.stal": {
+    "sounds": [
+      {
+        "name": "minecraft:records/stal",
+        "stream": true
+      }
+    ]
+  },
+  "music.stand_tall": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/stand_tall",
+        "stream": true,
+        "volume": 0.44
+      }
+    ]
+  },
+  "music.strad": {
+    "sounds": [
+      {
+        "name": "minecraft:records/strad",
+        "stream": true,
+        "volume": 0.76
+      }
+    ]
+  },
+  "music.subwoofer_lullaby": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/subwoofer_lullaby",
+        "stream": true
+      }
+    ]
+  },
+  "music.sweden": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/sweden",
         "stream": true
       }
     ]
@@ -13,6 +261,62 @@
         "name": "minecraft:music/game/creative/taswell",
         "stream": true
       }
+    ]
+  },
+  "music.wait": {
+    "sounds": [
+      {
+        "name": "minecraft:records/wait",
+        "stream": true,
+        "volume": 0.71
+      }
+    ]
+  },
+  "music.ward": {
+    "sounds": [
+      {
+        "name": "minecraft:records/ward",
+        "stream": true,
+        "volume": 0.56
+      }
+    ]
+  },
+  "music.wending": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/wending",
+        "stream": true,
+        "volume": 0.31
+      }
+    ]
+  },
+  "music.wet_hands": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/wet_hands",
+        "stream": true,
+        "volume": 0.9
+      }
+    ]
+  },
+  "pulse.bass": {
+    "sounds": [
+      "minecraft:note/bassattack"
+    ]
+  },
+  "pulse.drum": {
+    "sounds": [
+      "minecraft:note/bd"
+    ]
+  },
+  "pulse.hat": {
+    "sounds": [
+      "minecraft:note/hat"
+    ]
+  },
+  "pulse.snare": {
+    "sounds": [
+      "minecraft:note/snare"
     ]
   }
 }

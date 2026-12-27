@@ -49,6 +49,7 @@ public final class KillClaudeClient {
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
+        com.killclaude.sound.client.SoundClient.init(modBus);
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();
         PlaygroundAutoJoin.init();

@@ -7,7 +7,8 @@ import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.menu.ClaudeScreen;
-import com.killclaude.client.menu.MenuMusic;
+import com.killclaude.sound.client.GameMusic;
+import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.net.LobbyActionPayload;
@@ -108,7 +109,7 @@ public final class MenuSelfTest {
             check(!Home.isHome(mc.getSingleplayerServer()), "the playground's save is marked as the game's");
             in(KcIds.PLAYGROUND);
             check(MenuMusic.track() == null, "the menu's music plays on in the playground");
-            playing(MenuMusic.PLAYGROUND);
+            check("aria_math".equals(GameMusic.playing()), "not Aria Math in the playground: " + GameMusic.playing());
             check(MusicCheck.playing().size() == 1, "songs in the playground: " + MusicCheck.playing());
             shot("world_playground");
         });

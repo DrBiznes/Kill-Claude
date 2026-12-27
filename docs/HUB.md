@@ -118,7 +118,7 @@ Open, for H5: how rare they are, whether a kind can grow, what is saved (with de
 - **The names are jokes** in the way people name their saves ("New World (4)", "castle FINAL final"). They go past the story thread.
 
 **The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
-The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It belongs to the thread for sound and music.
+The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It is built (`sound/Jukebox`, [SOUND.md](SOUND.md) §3a) and stands in the house on the new land.
 
 ## 4b. Brief for the models of §4a
 
