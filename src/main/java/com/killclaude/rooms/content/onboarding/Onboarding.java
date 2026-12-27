@@ -1,6 +1,7 @@
 package com.killclaude.rooms.content.onboarding;
 
 import com.killclaude.KcIds;
+import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layer.Spot;
@@ -32,5 +33,5 @@ public final class Onboarding {
                             "A dome with a round garden in a pond. Valves flood it, and you swim up to thirsty flowers. Boss: the Gardener, hit while it drinks."),
                     // Made from a set's rooms, anew for every run (Layouts).
                     new Wing(FireworkShed.SET.id(), () -> Levels.get(FireworkShed.SET.id()).join(), KcIds.id("party_popper"), Blocks.ORANGE_WOOL, 0xF2913D, FireworkShed.SET.says())),
-            List.of(new FinalBoss(KcIds.TUTORIAL, TutorialArena::fight)));
+            List.of(new FinalBoss(KcIds.TUTORIAL, true, (boss, floor, branches) -> TutorialArena.enter((TutorialEntity) boss, floor, branches))));
 }

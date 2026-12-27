@@ -1,5 +1,6 @@
 package com.killclaude.layout;
 
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sets.Layouts;
 import java.util.List;
@@ -15,10 +16,10 @@ public final class Wings {
 
     /**
      * @param level the sealed level it is, reached through its front; null for one that stands in the main area
-     * @param boss  who waits at its end
+     * @param boss  who waits at its end, or null while its last fight is still an ordinary one
      * @param says  one sentence or two for the live director
      */
-    public record Wing(String id, @Nullable Supplier<Site> level, ResourceLocation boss, Block wool, int color, String says) {
+    public record Wing(String id, @Nullable Supplier<Site> level, @Nullable ResourceLocation boss, Block wool, int color, String says) {
         /** Stands in the main area itself. */
         public boolean building() {
             return level == null;
@@ -34,8 +35,9 @@ public final class Wings {
         }
     }
 
+    /** One that two layers share is in here once. */
     public static List<Wing> all() {
-        return Layers.ALL.stream().flatMap(layer -> layer.branches().stream()).toList();
+        return Layers.ALL.stream().flatMap(layer -> layer.branches().stream()).distinct().toList();
     }
 
     /** Whether this build still has it: a saved run may be older. */
@@ -44,6 +46,7 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
+        if (id.equals(SandboxLayer.TOY_CHEST.id())) return SandboxLayer.TOY_CHEST;
         return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

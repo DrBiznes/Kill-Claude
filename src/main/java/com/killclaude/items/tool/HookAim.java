@@ -1,5 +1,6 @@
 package com.killclaude.items.tool;
 
+import com.killclaude.combat.PlayerAlly;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.physics.SableBridge;
@@ -64,6 +65,8 @@ public final class HookAim {
     }
 
     private static boolean hookable(Player player, Entity entity) {
+        // A handle is there for the hook alone: weapons pass it by.
+        if (entity instanceof HookTarget target && entity instanceof PlayerAlly) return target.canHook(player);
         return KitTargeting.isValidTarget(player, entity) && !(entity instanceof HookTarget target && !target.canHook(player));
     }
 

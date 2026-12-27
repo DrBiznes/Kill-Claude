@@ -395,6 +395,8 @@ public final class RunManager {
             p.stampers = new ArrayDeque<>();
             for (Site site : sites.values()) if (STANDING.get(site.ground()) != site) p.stampers.add(new SiteStamper(level, site));
             p.count = p.stampers.size();
+            // The layer they are leaving may have another layout of the same branch on that ground. It has to be put back first, not on top of the new one.
+            if (p.crossing && current != null) for (SiteStamper stamper : p.stampers) current.giveUp(stamper.site().ground());
         }
         if (!p.stampers.isEmpty()) {
             SiteStamper stamper = p.stampers.peek();

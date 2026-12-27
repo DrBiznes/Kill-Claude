@@ -52,6 +52,14 @@ final class SubagentScript {
         press(buttons, "subagents/fight", 5);
         watch(100);
         press(buttons, "subagents/clear", 5);
+        for (String kind : new String[] {"torch", "rocket", "wizard", "medic"}) {
+            press(buttons, "player/heal", 4);
+            press(buttons, "subagents/" + kind, 10);
+            if (kind.equals("medic")) then(5, p -> p.setHealth(7));
+            press(buttons, "subagents/fight", 5);
+            watch(kind.equals("wizard") ? 130 : 90);
+            press(buttons, "subagents/clear", 5);
+        }
         press(buttons, "subagents/distract", 10);
         press(buttons, "player/heal", 4);
         press(buttons, "subagents/fight", 5);

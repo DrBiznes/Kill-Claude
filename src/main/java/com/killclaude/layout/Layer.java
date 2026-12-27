@@ -5,11 +5,13 @@ import com.killclaude.rooms.sets.Layouts;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -20,8 +22,14 @@ import net.minecraft.network.chat.Component;
  * @param land     builds the map
  * @param branches all of them: hidden ones, and those that stand on a spot
  * @param finals   the bosses its last fight can have
+ * @param mix      whether these branches, three of them, make a good run together
  */
-public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals) {
+public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals, Predicate<Collection<String>> mix) {
+    /** Any three branches go together. */
+    public Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals) {
+        this(id, spots, land, branches, finals, dealt -> true);
+    }
+
     /** @param buildings branch ids. A run finds one of them there */
     public record Spot(String id, List<String> buildings) {}
 
@@ -107,6 +115,12 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
      * @return slot to branch id; a slot that stays shut is missing
      */
     public Map<String, String> deal(List<String> slots, long seed) {
+        Map<String, String> out = draw(slots, seed);
+        for (int again = 1; again < 100 && !mix.test(out.values()); again++) out = draw(slots, HashCommon.mix(seed + again));
+        return out;
+    }
+
+    private Map<String, String> draw(List<String> slots, long seed) {
         Random random = new Random(seed ^ 0x3A11);
         List<String> made = slots.stream().filter(Layouts::has).toList();
         List<String> open = new ArrayList<>(slots);

@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "cracked=false": { "model": "killclaude:block/crumbling_anchor" },
+    "cracked=true": { "model": "killclaude:block/crumbling_anchor_cracked" }
+  }
+}

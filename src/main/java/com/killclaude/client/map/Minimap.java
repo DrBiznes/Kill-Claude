@@ -100,6 +100,22 @@ public final class Minimap {
         return at != null && (map.mouseClicked(at[0], at[1], 0) | map.mouseReleased(at[0], at[1], 0));
     }
 
+    /** Puts the mouse on a place on the open big map, for the robot's pictures. */
+    public static void point(int place) {
+        Minecraft mc = Minecraft.getInstance();
+        double[] at = mc.screen instanceof LevelMapScreen map ? map.clickable(place) : null;
+        double scale = mc.getWindow().getGuiScale();
+        if (at == null) return;
+        try {
+            // As if the system had said so: a window without the focus can't move the real one.
+            var move = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            move.setAccessible(true);
+            move.invoke(mc.mouseHandler, mc.getWindow().getWindow(), at[0] * scale, at[1] * scale);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static void forget() {
         view = MapFeed.View.NONE;
         zone = null;

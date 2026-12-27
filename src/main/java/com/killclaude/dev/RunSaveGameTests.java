@@ -199,7 +199,7 @@ public final class RunSaveGameTests {
     public static void runStateIsDecidedAbout(GameTestHelper helper) throws ClassNotFoundException {
         for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.chest.Chests", "rooms.level.SiteChests",
                 "ai.Director", "ai.Purse", "ai.Table", "ai.Watcher", "ai.Watcher$Seen", "stats.RunStats", "stats.PlayerStats")) {
-            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "chest_loot", "director", "stats"));
+            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests", "chest_loot", "director", "stats", "items"));
             helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         }
         helper.succeed();
@@ -232,6 +232,7 @@ public final class RunSaveGameTests {
         helper.assertTrue(RunPack.class.getRecordComponents().length == 5 && RunItems.Kept.class.getRecordComponents().length == 3,
                 "a player's pack holds something new: add it to PackTag and to this test");
         CompoundTag odd = before.toTag();
+        helper.assertTrue(odd.contains("Moves"), "moves from an old save are lost when it is saved again");
         odd.getList("Moves", Tag.TAG_STRING).add(StringTag.valueOf("a_move_that_was_removed"));
         helper.assertTrue(PackTag.fromTag(odd).equals(before), "an unknown move spoils the pack");
         helper.succeed();

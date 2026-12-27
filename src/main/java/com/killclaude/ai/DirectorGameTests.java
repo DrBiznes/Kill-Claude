@@ -125,6 +125,18 @@ public final class DirectorGameTests {
         helper.succeed();
     }
 
+    /** A host who set the real one up hears why he isn't there. Anybody else hears nothing. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void directorSaysWhyHeIsAStandIn(GameTestHelper helper) {
+        var page = Directors.Mode.PAGE;
+        helper.assertTrue("off".equals(Directors.why(page, false, true, true)) && "off".equals(Directors.why(page, false, true, false)), "switched off");
+        helper.assertTrue(Directors.why(page, false, false, true) == null && Directors.why(page, true, true, true) == null, "nothing to say");
+        helper.assertTrue("not_ready".equals(Directors.why(page, true, false, true)) && "playground".equals(Directors.why(page, true, true, false)), "on, but not here");
+        helper.assertTrue("board".equals(Directors.why(Directors.Mode.STAND_IN, true, true, true)), "the board");
+        for (String why : List.of("off", "not_ready", "playground", "board")) helper.assertTrue(net.minecraft.locale.Language.getInstance().has("killclaude.director.stand_in." + why), "no text for " + why);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = BATCH)
     public static void directorPurse(GameTestHelper helper) {
         Purse purse = new Purse(5);

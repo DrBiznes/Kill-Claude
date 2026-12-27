@@ -1,41 +1,31 @@
 package com.killclaude.rooms.content.sandbox;
 
-import com.killclaude.rooms.level.Plot;
+import com.killclaude.combat.Move;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 
-/** What there is to find in The Sandbox: chest spots, shrines, and the secrets that take a move (docs/ROOMS_AND_PUZZLES.md §2d). */
+/** What there is to find in The Sandbox: chest spots and the secrets that take a move (docs/ROOMS_AND_PUZZLES.md §2d). */
 public final class Finds {
     private Finds() {}
-
-    public enum Way { LEAP, WALL_KICK, SLAM }
-
-    /**
-     * A place only one move gets you to. The site has no word for it yet; once it does, these go there.
-     *
-     * @param pos the empty block a chest would stand in
-     */
-    public record Secret(String id, BlockPos pos, Direction facing, Way way) {}
 
     /** Ground of the canyon's floor at its walls, and of the rooms at the top of the two shafts. */
     private static final int FLOOR = Sandbox.CANYON + 1, LOFT = 41;
 
-    public static final List<Secret> SECRETS = List.of(
-            new Secret("needle_bridge", new BlockPos(29, 60, 74), Direction.WEST, Way.LEAP),
-            new Secret("needle_west", new BlockPos(-120, 60, -13), Direction.SOUTH, Way.LEAP),
-            new Secret("shaft_south", new BlockPos(-19, LOFT + 1, 89), Direction.NORTH, Way.WALL_KICK),
-            new Secret("shaft_castle", new BlockPos(29, LOFT + 1, 45), Direction.SOUTH, Way.WALL_KICK),
-            new Secret("lid_bridge", new BlockPos(11, 55, 109), Direction.NORTH, Way.SLAM),
-            new Secret("lid_dunes", new BlockPos(26, 59, -71), Direction.NORTH, Way.SLAM));
+    public static final List<Site.Secret> SECRETS = List.of(
+            new Site.Secret("needle_bridge", new BlockPos(29, 60, 74), Direction.WEST, Move.LEAP),
+            new Site.Secret("needle_west", new BlockPos(-120, 60, -13), Direction.SOUTH, Move.LEAP),
+            new Site.Secret("shaft_south", new BlockPos(-19, LOFT + 1, 89), Direction.NORTH, Move.WALL_KICK),
+            new Site.Secret("shaft_castle", new BlockPos(29, LOFT + 1, 45), Direction.SOUTH, Move.WALL_KICK),
+            new Site.Secret("lid_bridge", new BlockPos(11, 55, 109), Direction.NORTH, Move.SLAM),
+            new Site.Secret("lid_dunes", new BlockPos(26, 59, -71), Direction.NORTH, Move.SLAM));
 
     private record Spot(String id, int x, int z, Direction facing, Site.Reach reach) {}
 
@@ -59,7 +49,7 @@ public final class Finds {
 
     static boolean near(int x, int z) {
         return SPOTS.stream().anyMatch(s -> Math.abs(s.x - x) <= 3 && Math.abs(s.z - z) <= 3)
-                || SECRETS.stream().anyMatch(s -> Math.abs(s.pos.getX() - x) <= 5 && Math.abs(s.pos.getZ() - z) <= 5);
+                || SECRETS.stream().anyMatch(s -> Math.abs(s.pos().getX() - x) <= 5 && Math.abs(s.pos().getZ() - z) <= 5);
     }
 
     static void build(Site site, Land land) {
@@ -73,19 +63,9 @@ public final class Finds {
         needle(s, -120, -13, 59);
         shaft(s, -20, 85, 1);
         shaft(s, 28, 49, -1);
-        lid(site, 11, 106, 60);
-        lid(site, 26, -74, 64);
-
-        Plot p = Sandbox.plot("mountain_shrine");
-        site.mountainShrine("mountain", p.x(), p.y() + 1, p.z(), p.faces());
-        p = Sandbox.plot("combat_shrine");
-        List<Site.Spawn> spawns = new ArrayList<>();
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4 + 0.3;
-            int x = p.x() + (int) Math.round(Math.cos(a) * 9), z = p.z() + (int) Math.round(Math.sin(a) * 9);
-            spawns.add(i % 4 == 3 ? Site.air(x, p.y() + 6, z) : Site.ground(x, p.y() + 1, z));
-        }
-        site.combatShrine("combat", p.x(), p.y() + 1, p.z(), p.faces(), spawns);
+        lid(site, "lid_bridge", 11, 106, 60);
+        lid(site, "lid_dunes", 26, -74, 64);
+        site.secrets.addAll(SECRETS);
     }
 
     /** A room at the end of a short way in, straight into the wall. {@code face} is where the wall starts, {@code in} which way it goes. */
@@ -135,7 +115,7 @@ public final class Finds {
     }
 
     /** A cracked lid in the ground with a cellar under it, and a ladder out. */
-    private static void lid(Site site, int x, int z, int ground) {
+    private static void lid(Site site, String id, int x, int z, int ground) {
         Sculpt s = site.sculpt;
         int floor = ground - 6;
         s.box(x - 3, floor - 1, z - 3, x + 3, ground - 1, z + 6, Beach.SOIL);
@@ -144,6 +124,9 @@ public final class Finds {
         for (int y = floor + 1; y < ground; y++) s.set(x, y, z - 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
         s.box(x - 2, ground, z - 2, x + 2, ground, z + 2, Blocks.CUT_SANDSTONE);
         s.box(x - 1, ground, z - 1, x + 1, ground, z + 1, Blocks.CHISELED_RED_SANDSTONE);
+        // Light comes up through the crack in the middle.
+        s.set(x, ground, z, Blocks.WAXED_COPPER_GRATE);
+        site.lid(id, x - 1, ground, z - 1, x + 1, ground, z + 1);
         for (int side = -2; side <= 2; side += 4) s.set(x + side, floor + 1, z + 5, Blocks.LANTERN);
         // Up the ladder. The checks don't take one by themselves.
         site.route(x, floor + 1, z, x, ground + 1, z - 2);

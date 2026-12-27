@@ -225,6 +225,9 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A launch pad, a zipline | `launches`, `zips` |
 | A chairlift | `lift(...)` (§4e) |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
+| An anchor that crumbles and falls, a sack that comes down | `weights` with a `Weight`, or `HookBranch.crumbling` and `sack`. `landed` says what happens where it hits (`rooms/hook/Weights`) |
+| An orange handle for the Hookshot | `handles` with a `Handle`: what happens when it is pulled, and how long until it can be pulled again |
+| A drawer: a platform that comes out when its handle is pulled, and goes back | `Drawers.add`. Leave its whole way free (`rooms/hook/Drawers`) |
 | Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
 | Chests, spots, the finale | `chest(...)`, `pois`, `examSpawns`, `examTrigger`, `onExamStart` |
 | Set up once per run, or when wool is placed | `onSetup`, `onWool` |
@@ -242,7 +245,15 @@ Every such line is a promise nobody checks, so try it in the game.
 
 ### 4c. Text
 
-**Decided** (james, playtest four, 2026-12-27): "Fewer signs and sign posts more floating text entity holograms". So what you should read hangs in the air as floating text. **Claude's reading:** a sign stays only where the sign itself is the thing, such as an early Claude's sign on his house or a renamed door. No sign posts to point the way or explain.
+**Decided** (james, playtests four and six, 2026-12-27): first "fewer signs and sign posts", then "there are too many text display entities now some should be vanilla signs like shop signs". So text is rare, and it comes in three kinds:
+
+| Kind | For | Looks like |
+|---|---|---|
+| **A sign** | What would have one in a real place: a shop, a house, a door, a work order | Vanilla, on a wall or hanging. No sign posts that point the way or explain |
+| **A request to Claude** | The workers' notes, and the request each world was built from | A floating chat message bubble, like one you send Claude. **To be built** |
+| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`, as below |
+
+If the place explains itself, write nothing.
 
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
@@ -352,6 +363,39 @@ yacht.bell(pos, 1);                              // a bell at landing 1 calls it
 - **For the director** (**Proposed**, not wired): a gust when he likes, a bet on a lap. No low gravity while somebody is on it.
 - **Not there yet:** a model of our own (it is made of plain blocks), the line in `Site`, enemies aboard.
 
+### 4i. Sand that sinks and fills
+
+`rooms/sand`. A round room whose floor is sand at any height, in quarters of a block, and wheels that move it. The Hourglass is made of three ([layers/sandbox/BRANCHES.md](layers/sandbox/BRANCHES.md)).
+
+```java
+SandGlass.author(site, s, new SandGlass.Shape("low", cx, cz, 75, 84, y -> 15, 0, RING, spout, 3, wheels));   // once the walls stand
+SandGlass low = SandGlass.of(live, "low");
+low.run(low.top(), 70);                              // fills in 70 ticks; run(0) empties at its own speed
+low.onWheel((player, wheel) -> ...);                 // the wheels no longer act by themselves; null gives them back
+```
+
+- **It carries.** Whoever stands on it, or is in it, is on top of it. Falling onto it doesn't hurt. Tried up to about 3 blocks a second: a robot was never more than 2 blocks behind.
+- **A wheel** turns when anything hits it, or on a right-click, for the whole party. Hang it no more than three blocks from where somebody can stand.
+- **Leave the sand's room clear** from its lowest to its highest: only cells that are air belong to it.
+
+### 4j. A deck that tips
+
+`physics/deck`. A floor that is one Sable body and turns about its long axis, which runs from west to east. Code decides how far, from who and what stands on which side, so it never swings about. The Toy Boat has four.
+
+```java
+TippingDeck.author(site, new TippingDeck.Shape("cargo", from, to, feet, 12));   // its floor of DeckModule.PLANKS, already sculpted
+TippingDeck deck = TippingDeck.of(live, "cargo");
+deck.tilt();                                         // degrees, above 0 when the south side is low
+deck.swell(() -> 7 * Math.sin(t));                   // on top of what the weights ask for
+deck.still(true);                                    // it has done its job
+```
+
+- **Room:** a deck of half width *w* dips by *w* / 5 at its edge at 12 degrees. The level check swings it all the way and names what is in its way. Give a small deck's gutter a pit that ends below its low edge.
+- **On its planks feet slide** from 5 degrees on, slower than a walk; sneaking holds on. Loose blocks go from 2 degrees, so they show the way. `BossEntity` weighs nothing.
+- **What is in the box of its blocks is fixed to it.** Loose bodies stand above the box and come after it in the level.
+- **Enemies walk on any body** (`physics/BodyNavigation`): straight at their goal and round what they bump into, because the path finder doesn't see a body's blocks. Not over gaps.
+- **Who falls off is put back** by a pit, and the level has to say where to: `live.safeAt`, since a body is no ground it remembers. `BoatDecks` does both.
+
 ## 5. One world per branch
 
 A branch belongs to one world and is built from its materials. What is shared is logic: puzzle parts, physics pieces, enemy lessons.
@@ -409,6 +453,7 @@ In a cloud session, start everything but the game tests through the script: `scr
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
 
+`LevelChecks.unguarded` lists a wool that open air leads to without a door that starts shut. It must list none, or somebody with a movement item skips the branch. A branch built round a move calls `site.lend(move)` (COMBAT §2.5).
 `LevelChecks.skips` lists what speed alone reaches that is meant to need a ride or the Hookshot (double jumps chained with a Tail Call, COMBAT §2.5). The game test
 `speedSkipsNoWing` logs it for every level and fails only when it reaches a wool. A gap nobody can jump is 17 wide, or 3 up.
 

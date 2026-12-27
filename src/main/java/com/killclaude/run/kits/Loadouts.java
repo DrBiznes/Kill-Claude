@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Which starting set each player carries into the next run. The one place class selection goes through:
- * the invite lobby, the hub's class room and the pedestals at the start of a run all call {@link #choose}.
+ * the invite lobby, the hub's class hall and the playground's boards all call {@link #choose}.
  * Saved on the player. Server thread only.
  */
 public final class Loadouts {

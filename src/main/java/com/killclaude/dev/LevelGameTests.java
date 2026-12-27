@@ -58,6 +58,16 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** Whoever comes in with Leap, Wall Kick and Slam still has to open a door before they get to a wool. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void noMoveSkipsAWing(GameTestHelper helper) {
+        List<String> open = new ArrayList<>();
+        for (String id : Levels.ids()) for (String wool : LevelChecks.unguarded(Levels.get(id).join())) open.add(id + ": " + wool);
+        KillClaude.LOGGER.info("[levels] with every move and no door open, in reach: {}", open);
+        helper.assertTrue(open.isEmpty(), "moves alone reach " + open);
+        helper.succeed();
+    }
+
     /** The minimap can't tell a glass roof from the sky: every level with a roof has to say so (HUD_AND_UI §3). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void minimapLooksInside(GameTestHelper helper) {
@@ -200,15 +210,17 @@ public final class LevelGameTests {
             Site hub = Levels.get(map).join();
             helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
             Set<String> used = new HashSet<>();
+            // The best two are behind moves, on top of the spots, and now and then one in the open is golden too.
+            boolean secrets = hub.secrets.stream().map(Site.Secret::move).distinct().count() >= 2;
             for (long seed = 0; seed < 500; seed++) {
                 Map<Site.ChestSpot, ChestKind> dealt = ChestDeal.deal(hub, seed);
                 long small = dealt.values().stream().filter(s -> s == ChestKind.SMALL).count(), golden = dealt.values().stream().filter(s -> s == ChestKind.GOLDEN).count();
-                helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED), map + " seed " + seed + " fills " + dealt.size());
-                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
+                helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED) + (secrets ? 2 : 0), map + " seed " + seed + " fills " + dealt.size());
+                helper.assertTrue(small >= Economy.STARTERS && (secrets ? golden >= 1 && golden <= 2 : golden == 1) && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
                 helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed)), map + " seed " + seed + " deals two ways");
                 dealt.keySet().forEach(c -> used.add(c.id()));
             }
-            helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
+            helper.assertTrue(used.size() == hub.chestSpots.size() + hub.secrets.size(), map + " never uses some spots");
         }
         helper.succeed();
     }
@@ -283,7 +295,8 @@ public final class LevelGameTests {
     public static void everySeedStocksTheShop(GameTestHelper helper) {
         for (String map : Levels.ids()) {
             Site site = Levels.get(map).join();
-            if (site.goods.isEmpty()) continue;
+            // A food stand always has the same three.
+            if (site.goods.stream().allMatch(g -> g.meal() != null)) continue;
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 200; seed++) {
                 var stock = SiteLoot.stock(site, seed);

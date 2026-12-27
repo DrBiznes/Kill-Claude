@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "edge=false": {
+      "model": "killclaude:block/deck_planks"
+    },
+    "edge=true": {
+      "model": "killclaude:block/deck_planks_edge"
+    }
+  }
+}

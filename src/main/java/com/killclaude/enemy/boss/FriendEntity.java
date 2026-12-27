@@ -1,9 +1,14 @@
 package com.killclaude.enemy.boss;
 
 import com.killclaude.combat.PlayerAlly;
+import com.killclaude.combat.keg.KegEntity;
+import com.killclaude.combat.keg.KegTuning;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.rooms.block.RoomBlocks;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -47,6 +52,13 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
     /** A crate hit within this many degrees of The Tutorial finds it. */
     private static final double AIM = 40;
 
+    private static final int KEGS = 3, FIRST_KEG = 23, KEG_GAP = 6, KEGS_LIE = 58;
+    /** Up out of its mouth, blocks a tick. */
+    private static final double LOB = 0.75;
+    private static final DustParticleOptions OURS = new DustParticleOptions(new Vector3f(0.28f, 0.92f, 0.85f), 1.1f);
+    private static final RawAnimation HAPPY = RawAnimation.begin().thenLoop("happy"), MOVE = RawAnimation.begin().thenLoop("move"),
+            MORTAR = RawAnimation.begin().thenPlay("telegraph_mortar").thenPlay("attack_mortar").thenLoop("happy");
+
     enum State { COMING, RESTING, READY, ACTING, CHEERING }
 
     private static final EntityDataAccessor<Byte> DATA_WHO = SynchedEntityData.defineId(FriendEntity.class, EntityDataSerializers.BYTE);
@@ -66,6 +78,9 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
     private int dazzled;
     private int turnedAt;
     private double wave;
+    /** The Party Popper's, on the floor or on their way there, and where they were sent. */
+    private final List<KegEntity> kegs = new ArrayList<>();
+    private final List<Vec3> landing = new ArrayList<>();
     /** Client: where the crate was a tick ago. */
     private Vec3 spotBefore = Vec3.ZERO, spotNow = Vec3.ZERO;
 
@@ -132,7 +147,7 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
     /** It stands on the floor and is walked round. */
     boolean blocks() {
         return switch (who()) {
-            case HALL_MONITOR, HIGH_STRIKER, GARDENER -> state() != State.CHEERING;
+            case HALL_MONITOR, HIGH_STRIKER, GARDENER, PARTY_POPPER -> state() != State.CHEERING;
             default -> false;
         };
     }
@@ -237,6 +252,15 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
         this.turnedAt = tickCount;
         if (who() == Friend.STARGAZER) shine();
         if (who() == Friend.STATIONMASTER) look(this.home);
+        if (who() == Friend.PARTY_POPPER) {
+            state(State.ACTING);
+            sound(SoundEvents.NOTE_BLOCK_FLUTE.value(), 2f, 0.8f);
+            return;
+        }
+        waitForHelp();
+    }
+
+    private void waitForHelp() {
         state(State.READY);
         sound(SoundEvents.NOTE_BLOCK_CHIME.value(), 2f, 1.2f);
     }
@@ -277,6 +301,8 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
             this.turnedAt = tickCount;
             this.entityData.set(DATA_TURNED, (byte) (turned() - 1));
             sound(SoundEvents.WOODEN_TRAPDOOR_CLOSE, 1f, 0.6f);
+        } else if (who() == Friend.PARTY_POPPER) {
+            watchKegs();
         }
     }
 
@@ -295,8 +321,9 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
         rest(REST);
     }
 
-    /** The Tutorial went over by its plate. */
+    /** The Tutorial went over by its plate or one of its kegs. */
     void thrown() {
+        clearKegs();
         settle();
         rest(REST);
     }
@@ -349,6 +376,7 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
             case STATIONMASTER -> run();
             case DOCKHAND -> fly();
             case GARDENER -> wash();
+            case PARTY_POPPER -> lob();
             default -> rest(REST);
         }
     }
@@ -395,6 +423,78 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
         else rest(REST);
     }
 
+    /** One keg after the other out of its top, and they come down spread over the floor. */
+    private void lob() {
+        int since = this.ticks - FIRST_KEG;
+        if (since >= 0 && since % KEG_GAP == 0 && since / KEG_GAP < KEGS && level() instanceof ServerLevel server) {
+            Vec3 mouth = position().add(0, 3.2, 0), way = kegSpot().subtract(mouth);
+            // As a living thing flies: every tick it keeps 0.91 of its speed along and 0.98 of that up or down, and falls 0.08 faster.
+            double along = 0, part = 1, height = -way.y;
+            for (double up = LOB; height > 0; up = (up - 0.08) * 0.98) {
+                height += up;
+                along += part;
+                part *= 0.91;
+            }
+            KegEntity keg = KegEntity.drop(server, mouth);
+            keg.setDeltaMovement(way.x / along, LOB, way.z / along);
+            keg.onBurst((at, by) -> this.boss.shatterKeys(at, KegTuning.RADIUS));
+            this.kegs.add(keg);
+            effect(ParticleTypes.FIREWORK, mouth, 12, 0.2);
+            sound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.6f, 0.8f);
+        }
+        if (this.ticks >= KEGS_LIE) waitForHelp();
+    }
+
+    /** Away from The Tutorial, the piers, itself and the other kegs, so that they don't set each other off. */
+    private Vec3 kegSpot() {
+        TutorialEntity.Arena arena = this.boss.arena();
+        List<Vec3> others = new ArrayList<>(arena.piers());
+        others.add(position());
+        others.add(this.boss.position());
+        others.addAll(this.landing);
+        Vec3 best = arena.centre();
+        double far = -1;
+        for (int i = 0; i < 24; i++) {
+            Vec3 at = arena.centre().add(KcEnemyEntity.dirOfYaw(this.random.nextFloat() * 360).scale(Math.sqrt(this.random.nextDouble()) * Math.min(10, arena.radius() - 2)));
+            double room = others.stream().mapToDouble(o -> o.subtract(at).horizontalDistance()).min().orElse(0);
+            if (room <= far) continue;
+            far = room;
+            best = at;
+        }
+        this.landing.add(best);
+        return best;
+    }
+
+    /** Marks the ones nobody hit yet. Once all are gone it needs a moment for new ones. */
+    private void watchKegs() {
+        TutorialEntity.Arena arena = this.boss.arena();
+        for (KegEntity keg : this.kegs) {
+            if (keg.isRemoved() || keg.isLit()) continue;
+            // Over the edge nobody gets it back.
+            if (keg.getY() < arena.centre().y - 2 || keg.position().subtract(arena.centre()).horizontalDistance() > arena.radius() + 3) keg.discard();
+            else if (this.ticks % 5 == 0) for (int i = 0; i < 12; i++) effect(OURS, keg.position().add(KcEnemyEntity.dirOfYaw(i * 30).scale(0.95)).add(0, 0.1, 0), 1, 0);
+        }
+        this.kegs.removeIf(Entity::isRemoved);
+        if (this.kegs.isEmpty()) {
+            this.landing.clear();
+            rest(REST);
+        }
+    }
+
+    private void clearKegs() {
+        for (KegEntity keg : this.kegs) {
+            if (!keg.isRemoved()) effect(ParticleTypes.POOF, keg.position().add(0, 0.4, 0), 8, 0.2);
+            keg.discard();
+        }
+        this.kegs.clear();
+        this.landing.clear();
+    }
+
+    /** The ones that wait for somebody to hit them. */
+    public List<KegEntity> kegs() {
+        return this.kegs.stream().filter(k -> !k.isRemoved() && !k.isLit()).toList();
+    }
+
     /** A ring of water over the whole floor. It does nothing to players. */
     private void wash() {
         this.wave += WAVE_SPEED;
@@ -430,6 +530,12 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
         discard();
     }
 
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide) clearKegs();
+        super.remove(reason);
+    }
+
     // ---------------------------------------------------------------- hit and clicked
 
     @Override
@@ -458,7 +564,11 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 5, state -> state.setAndContinue(RawAnimation.begin().thenLoop(isActing() && who() == Friend.STATIONMASTER ? "move" : "happy"))));
+        controllers.add(new AnimationController<>(this, "main", 5, state -> state.setAndContinue(!isActing() ? HAPPY : switch (who()) {
+            case STATIONMASTER -> MOVE;
+            case PARTY_POPPER -> MORTAR;
+            default -> HAPPY;
+        })));
     }
 
     @Override

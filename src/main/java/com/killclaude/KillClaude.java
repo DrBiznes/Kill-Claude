@@ -38,9 +38,11 @@ public final class KillClaude {
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
+        com.killclaude.meta.unlock.UnlockModule.init(modBus);
         com.killclaude.world.hub.Hub.init(modBus);
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
+        com.killclaude.sound.SoundModule.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
         com.killclaude.subagent.SubagentModule.init(modBus);
         com.killclaude.lobby.Lobby.init();
@@ -48,8 +50,12 @@ public final class KillClaude {
         com.killclaude.rooms.block.RoomBlocks.init(modBus);
         com.killclaude.rooms.chest.ChestModule.init(modBus);
         com.killclaude.rooms.building.BuildingBlocks.init(modBus);
+        com.killclaude.rooms.hook.HookParts.init(modBus);
+        com.killclaude.rooms.sun.SunParts.init(modBus);
         com.killclaude.rooms.text.TextModule.init(modBus);
         com.killclaude.rooms.lift.LiftModule.init(modBus);
+        com.killclaude.rooms.sand.SandModule.init(modBus);
+        com.killclaude.physics.deck.DeckModule.init(modBus);
         com.killclaude.world.tube.TubeModule.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
@@ -58,6 +64,8 @@ public final class KillClaude {
         com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
         com.killclaude.rooms.content.sandbox.SandboxWalk.init();
+        com.killclaude.rooms.content.sandbox.BucketShop.init();
+        com.killclaude.rooms.level.Lids.init();
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();
