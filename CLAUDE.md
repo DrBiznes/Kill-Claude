@@ -1,7 +1,7 @@
 # Kill Claude
 
 Co-op roguelite, a full total conversion (own main menu, own save, no survival worlds). NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice
-(gun framework, required dependency from M1b), Sable (physics sub-levels, required from M1c; no Create), mod id `killclaude`, base package `com.killclaude`.
+(gun framework, required dependency from M1b), Sable (physics sub-levels, required from M1c; no Create), e4mc (friends' invites, client only), mod id `killclaude`, base package `com.killclaude`.
 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
@@ -12,6 +12,7 @@ design decisions there, not only in code:
 - `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M2a** level tools, then **M2b** first playable, **M2c** finish Onboarding; leftover M1b and M1c slices run alongside)
 - `docs/dev/PLAYGROUND.md` — the playground: the flat test world where every playtest action is a button. Anything the user is meant to playtest gets a button there; don't ask them to type commands
 - `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap) and the menus (§6)
+- `docs/LOBBY.md` — the invite lobby: friends join through e4mc, pick starting sets, leave for the hub together
 - `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration; `NUCLEATION.md`: headless room renders, evaluated on paper, not adopted)
 
 ## Build and run
@@ -27,6 +28,7 @@ design decisions there, not only in code:
 ./gradlew roomShots -Proom=level:<id>   # the same for a level (plateau, campus, moving_parts, containment, load_test, line_of_sight) -> build/room-review/levels/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
+./gradlew runLobbyHost    # with runLobbyGuest: two robots go through the invite lobby (docs/LOBBY.md §5)
 ./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
 ./gradlew runData        # the same bake: the mod has no other datagen
 ```
@@ -55,6 +57,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | Package | Responsibility |
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), hub and run dimensions, room stamping, cleanup, the run stash, the test arena and the playground |
+| `lobby` | The invite lobby: lineup, fixed camera, starting sets, opening the world through e4mc |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), levels and their life during a run (`level`), the levels themselves (`content/onboarding`), and the older baked rooms (`bake`, `def`, `kit`) |

@@ -1,6 +1,7 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.world.Home;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -63,8 +64,12 @@ public final class MenuSelfTest {
             KillClaude.LOGGER.info("[menuTest] by {}: in {}", name, mc.player.level().dimension().location());
             shot("world_" + name);
         });
-        step("pause", MenuSelfTest::inWorld, 5, () -> mc.pauseGame(false));
-        step("paused", () -> mc.screen instanceof PauseScreen, 10, () -> shot("pause"));
+        step("pause", MenuSelfTest::inWorld, 5, () -> {
+            // What Escape does, with and without a screen open.
+            if (mc.screen != null) mc.screen.onClose();
+            else mc.pauseGame(false);
+        });
+        step("paused", () -> mc.screen instanceof PauseScreen, 10, () -> shot("pause_" + name));
         step("quit to menu", () -> mc.screen instanceof PauseScreen, 5, () -> press("menu.returnToMenu"));
     }
 
@@ -79,7 +84,9 @@ public final class MenuSelfTest {
 
     private static boolean inWorld() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.screen == null && mc.hasSingleplayerServer();
+        // The lobby always has a screen of its own open.
+        boolean playing = mc.screen == null || LobbyClient.filming() && !(mc.screen instanceof PauseScreen);
+        return mc.player != null && playing && mc.hasSingleplayerServer();
     }
 
     private static void tick() {

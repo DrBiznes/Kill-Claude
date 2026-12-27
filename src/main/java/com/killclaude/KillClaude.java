@@ -32,6 +32,8 @@ public final class KillClaude {
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
         ArenaModule.init(modBus);
+        com.killclaude.run.kits.Loadouts.register(modBus);
+        com.killclaude.lobby.Lobby.init();
         com.killclaude.rooms.RoomsModule.init(modBus);
         com.killclaude.rooms.block.RoomBlocks.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
