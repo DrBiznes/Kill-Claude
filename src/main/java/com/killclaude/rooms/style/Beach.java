@@ -25,11 +25,16 @@ public final class Beach {
 
     /** Wide level beds, clean, from pale at the rim to dark at the bottom. */
     public static final Mix ROCK = (x, y, z, seed, depth) -> {
-        double w = y + (Noise.at(801, x / 34.0, 0, z / 34.0) - 0.5) * 7 + (Noise.at(802, x / 7.0, y / 5.0, z / 7.0) - 0.5) * 1.2;
+        double w = y + lift(x, z) + (Noise.at(802, x / 7.0, y / 5.0, z / 7.0) - 0.5) * 1.2;
         Block b = w > 55 ? Blocks.SMOOTH_SANDSTONE : w > 51 ? Blocks.WHITE_TERRACOTTA : w > 46 ? Blocks.YELLOW_TERRACOTTA : w > 44 ? Blocks.WHITE_TERRACOTTA : w > 37 ? Blocks.ORANGE_TERRACOTTA
                 : w > 35 ? Blocks.YELLOW_TERRACOTTA : w > 28 ? Blocks.TERRACOTTA : w > 26 ? Blocks.ORANGE_TERRACOTTA : Blocks.BROWN_TERRACOTTA;
         return b.defaultBlockState();
     };
+
+    /** How much higher than usual the rock's beds are read here: they lie in long waves. */
+    public static double lift(int x, int z) {
+        return (Noise.at(801, x / 34.0, 0, z / 34.0) - 0.5) * 7;
+    }
 
     /** Ledges below the rim keep the colour of their bed, so a wall reads as bands and not as speckles. */
     public static final Mix LEDGE = ROCK;
