@@ -1,4 +1,4 @@
-# Combat and Items (v0.7)
+# Combat and items
 
 This is the heart of the game. Goal: bullet-hell-lite that is readable with Minecraft movement,
 and builds that feel different in the hands, not just in the numbers.
@@ -23,7 +23,7 @@ and builds that feel different in the hands, not just in the numbers.
    - Physics damage goes through the pipeline as kind `PHYSICS` and is capped per hit (§2.7a), so a
      stray crate never one-shots anyone.
 
-## 2. Player kit (v0.6: starting sets, pre-built guns, spell items, vanilla inventory, survival layer)
+## 2. Player kit
 
 **Direction (decided 2026-11-16).**
 - **Vanilla-plus.** It should feel like Minecraft with more, in the spirit of classic and modern CTM maps
@@ -57,9 +57,6 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
-The M1 Ability (R), Tool (F) and Movement (Left Ctrl) keys are removed. There's no Interrupt key
-either: it is a scroll.
-
 **Carrying (vanilla rules).**
 - In a run you have the full vanilla inventory: hotbar, 27 main slots, armour slots and offhand. It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
@@ -70,11 +67,10 @@ either: it is a scroll.
   game, so CTM habits like "sort your hotbar before the next room" apply.
 
 HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
-That replaced the old 100-HP custom bar on 2026-11-16. Every HP figure in this doc is on the 20-HP
-scale (retuned 2026-11-20). Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
+Every HP figure in this doc is on that scale. Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
 and armour slots and accessories are used (§2.9).
 
-### 2.1 Classes are starting item sets (2026-11-30, renamed 2026-12-27)
+### 2.1 Classes are starting item sets
 
 The player picks a **class**, in the invite lobby or in the hub's class room, and can switch there between runs.
 A class is a **starting item set** and nothing more: a weapon, sometimes one small extra, and
@@ -96,8 +92,6 @@ any other gun (user call, 2026-12-27; it used to be unlimited). After that the P
 More sets can be unlocked later through challenges:
 - **Shield set:** Flintlock Pistol + Content Filter shield (§2.3);
 - **Gauntlets set:** Gauntlets.
-
-(The M1 **Repeater** and its set were removed on 2026-11-30: guns are Iron's Arms guns for now. We may add our own guns later, built on Iron's Arms, rather than as separate code.)
 
 ### 2.2 Guns (Iron's Arms 'n Artifice)
 
@@ -216,7 +210,7 @@ and the build-craft is which guns suit the passives you have.
 
 ### 2.2a The Reroll Shrine (decided 2026-11-30)
 
-One per layer, in its central hall or centrepiece (ROOMS §2). It is a shrine, not a workbench: you don't improve a gun, you
+One per layer, in its main area (ROOMS §2a). It is a shrine, not a workbench: you don't improve a gun, you
 gamble it.
 
 - Offer the gun you're holding plus Tokens. The shrine takes it, cycles through guns for about
@@ -261,10 +255,6 @@ Melee and thrown weapons are found in runs like guns. They never use ammo.
 - Rarer variants: *Moderation Layer* (wider arc), *Refusal* (parries also stagger), all Rare+.
 - The Gauntlets keep their own melee parry. The Mirror Plate tool still handles beam routing and
   puzzle reflection.
-
-### 2.3a Bows (cut)
-
-Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
 
 ### 2.3b The summoner line and companions (decided 2026-11-30, first pieces built)
 
@@ -342,15 +332,15 @@ and later rooms are built around them.
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
 **Upgrades (Slam, Wall Kick, Leap).**
-- Each of layers 1–3 has one **big chest** in its centre (hall or centrepiece) holding that layer's upgrade. It
+- Each of layers 1–3 has one **big chest** in its main area holding that layer's upgrade. It is free, and
   opens when the first wool is placed on the monument, so no party can miss it. The order is random
   per run, so 3 layers give all 3.
 - An upgrade is **party-wide**: when one player opens the big chest, everyone gets it, with a title
   card naming the move and its input. This keeps rooms gated on it fair in co-op.
 - Not an inventory item, so it can't be dropped, lost or stolen by the Rebalance. It's run state
   (`run` module), undone on exit like everything else.
-- Rooms after the big chest may require it (`"requires": ["slam"]`). Before it, only shortcuts and
-  secrets may use it. Same rules as tools (ROOMS §3).
+- On layer 1 only shortcuts and secrets may need it. Later layers may ask for the moves the party has. Same rules as
+  tools (ROOMS §4a).
 - Layer 4 and the boss layer assume all three.
 
 **Glider and other mobility items** are ordinary loot: the Glider, a *Scroll of Blink* (short
@@ -387,17 +377,18 @@ room (all colours) and pushes nearby enemies back. It deals no damage.
 - It is why "no dodge roll" (rule 6) can stay true while patterns get denser.
 - An Interrupt also resets timed puzzle hazards.
 
-### 2.7 Tools (Zelda layer — found in wings, shared by the party)
+### 2.7 Tools (found in branches, shared by the party)
 
 Tools are **items** (decided 2026-11-16). A tool is found in the first room of its wing (decided
 2026-11-30, ROOMS §2). When the party opens that chest, every player gets their own copy.
-Because a party picks two or three wings per layer, which tools a run has is a choice. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
+Because a party picks two or three branches per layer, which tools a run has is a choice. **A tool is kept for the rest of the run**:
+it opens shortcuts and secrets elsewhere, but no branch may need a tool the party might not have. You hold it in the hotbar or offhand and use it with LMB/RMB like anything else.
 Tool items can't be dropped or traded and are restored if lost, so a tool-gated room can never
 soft-lock.
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
-| **Hookshot** (was Grapple Line; built 2026-12-25) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3) | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |
@@ -420,7 +411,7 @@ A wing that needs a tool the party doesn't own is never offered (ROOMS §3).
 
 Our take on the physics-manipulator tool from classic physics shooters. It's built on Sable
 (TECH §1, [research/SABLE.md](research/SABLE.md)) and is the tool behind the **physics route**:
-it is found in the Tool Use wing, whose rooms come from the physics pool (ROOMS §5a).
+it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 
 **Grab (*call*): hold RMB.**
 - Range is 8 blocks. It only grabs bodies tagged `killclaude:grabbable`: crates, barrels, Weight
@@ -493,10 +484,11 @@ glitch sound, and never used in a room where it could soft-lock the puzzle.
 
 ### 2.8 Loot flow and synergies
 
-- **Loot.** Chests (still per-player picks) roll a weapon (gun, melee or thrown), a spell item, a
-  passive item, an accessory, an armour piece or an offhand item. They also hold
-  vanilla-plus extras: food, healing items, ammo, scrolls. Target per layer: 3 weapons, 1–2 spell items,
-  4–6 passives, plus shop stock and the Reroll Shrine (§2.2a). The Pacer rolls all of it (AI doc §2). Everything joins the Logbook and the Challenge Board unlock pool.
+- **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
+  thrown), spell items, passives, accessories, armour, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
+  better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
+- Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: `LOOT.md`, which arrives with the loot work. The Pacer rolls all of
+  it (AI_DIRECTOR §2).
 - **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:
   - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
   - Chain of Thought + Static Wand: +1 arc.
@@ -565,7 +557,7 @@ Rules:
 items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
 Accessories are just the defensive part of that pool, with jewellery looks.
 
-### 2.10 Max HP: heart containers (decided 2026-11-16)
+### 2.10 Max HP: heart containers
 
 This is the only levelling in a run. There's no XP and no stat points. It's Zelda heart containers.
 
@@ -662,25 +654,26 @@ They should look like they belong next to vanilla mobs.
 
 Elites get one affix: Ignited, Shocking, Frozen, Echoing (attacks twice), Verbose (extra projectiles).
 
-### Guardians (one per layer type, fought in the layer's centre)
+### Branch bosses
 
-On an open layer the fight is at the top or the heart of the centrepiece (ROOMS §2d). Until The Tutorial
-has a model, layer 1 uses a stand-in made of existing enemies ([FIRST_PLAYABLE.md](FIRST_PLAYABLE.md) §4).
+Every branch ends in a boss of its own: three rounds, opened with what the branch taught (**Decided**, james, 2026-12-27). The rules and the fights are in
+`BOSSES.md`, which arrives with the boss work. You free them, you don't kill them (STORY §5e).
 
-A Guardian wakes when two wools are on the monument. Each drops a Heart Container.
+### Guardians (one per world, fought in the main area)
 
-| Layer type | Guardian | Idea |
+The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each drops a Heart Container. Inside each is that world's Keeper
+(STORY §2).
+
+| World | Guardian | Idea |
 |---|---|---|
-| Onboarding | **The Tutorial** | A cheerful construct that announces each attack before doing it. Then stops announcing |
+| Onboarding | **The Tutorial** | A cheerful greeter that announces each attack before doing it. Then stops announcing |
 | The Workshop | **The Compiler** | Arena of pistons; it rebuilds the floor between phases |
 | The Gallery | **The Curator** | Fights from inside paintings; reflect its purple shots through the right frame |
-| Any hijacked layer | **The Regression** | That layer's own Guardian, with attacks from the Guardians the party already beat mixed in |
-| Other layer types | To be designed with the layer | — |
+| Any hijacked layer | **The Regression** | That world's own Guardian, with attacks from Guardians already beaten mixed in |
+| Others | Designed with their world | |
 
-- **Wings feed the fight.** First guess: for each wing the party finished, the Guardian has one
-  attack with a counter taught in that wing. It is always winnable without them.
-- The old fifth Guardian (The Gatekeeper, a wall of guardrails) becomes the way into the boss arena
-  on the boss layer.
+- **Finished branches feed the fight.** Each gives an opening taught there. It can always be won with two.
+- Until The Tutorial is built, layer 1 uses waves of ordinary enemies.
 
 ## 5. The boss fight: Claude, then Mecha Grok (story decided 2026-11-30)
 
@@ -704,12 +697,12 @@ Story: GAME_DESIGN §2.6–2.8. Parody rules: GAME_DESIGN §2.9. The arena is th
   - **Context Window:** the arena shrinks as outer tiles are "forgotten".
   - **The real Claude is back, on your side.** He returns the stolen items, calls out telegraphs
     in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI doc §2).
-- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — mirroring how he starts every run (GAME_DESIGN §2.1). Any
+- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — as when he starts every run (GAME_DESIGN §2.1). Any
   player typing yes lands the final blow.
 
 **Why a slow mech is fine.** Bullet-hell bosses are often nearly stationary; the patterns and the
 arena do the moving. If phase 2 still plays slowly in playtest, shorten it and give the time to
-phase 3 (open question, GAME_DESIGN §4).
+phase 3 (open question, ROADMAP §6).
 
 **Look.** A chunky, blocky mech of our own design, in the Minecraft Dungeons style of §4. The name
 "Mecha Grok" is the whole reference. No Nazi imagery, no copy of another game's mech, no real branding.
@@ -719,12 +712,3 @@ phase 3 (open question, GAME_DESIGN §4).
 - Time to kill a Token: 1–2 hits. A Linter: ~5 s. A Guardian: 60–90 s. Claude: 6–8 min.
 - A player should be picking up an item every 60–90 s, and a new weapon or spell item every ~4 min.
 - By the fake-out a build should have ~12 items, 5–7 weapons/spell items and one clear identity.
-
-## 7. Build order for playtesting
-
-1. Blade + Repeater (Repeater removed 2026-11-30), Double Jump, Token / Cursor / Spinner, HUD, a flat test arena. *(M1, done)*
-2. Add hit-stop, damage numbers, projectile colour language. Playtest until this alone is fun.
-3. Iron's Arms integration, starting sets, pre-built guns, Chakram, wands/books/scrolls, Interrupt, the Slam / Wall Kick / Leap
-   combos and heart containers (M1b, see TECH_ARCHITECTURE §9).
-3a. Sable physics: Tool Use, physics Weight Cube and crates, moving platforms in the arena (M1c).
-4. Then items, then everything else.

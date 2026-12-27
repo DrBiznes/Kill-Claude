@@ -2,7 +2,7 @@
 
 Written 2026-12-27 from the user's ask: one simple story that explains why every layer can look
 completely different, and that guides the levels, the bosses and both hubs. **Proposed by Claude, not
-yet approved by the user.** Where it differs from GAME_DESIGN §2.4–2.8, this doc wins once approved.
+yet approved by james.** Layer 1 is being built on it meanwhile, because palettes and signs are cheap to change.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
@@ -144,6 +144,9 @@ over part of a flower bed, five identical trees in a row, a welcome arch reading
 Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
 
 ### 5c. The two maps
+
+> Since this was written the two became **one map**: garden terraces round a lake, with the Host Tower on its shore
+> ([layers/onboarding/README.md](layers/onboarding/README.md) §1). Read what follows for the ideas, not the layout.
 
 - **The Plateau** is the highest peak: small, windy, clouds on every side. The glass floor over the shaft
   stays and becomes the **well** the spring rises from. The lab floors seen below are Claude's first drafts of

@@ -1,4 +1,4 @@
-# Tech Architecture (v0.5)
+# Tech architecture
 
 ## 1. Platform
 

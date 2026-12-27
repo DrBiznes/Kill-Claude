@@ -28,13 +28,13 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Own main menu, own save | `claude/project-thread-hid698`, PR 7 | Ready for review |
 | Revolver ammo | `claude/project-thread-fdkuu9`, PR 8 | Ready for review |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
-| These docs | `claude/project-thread-q1mixc` | Contains PRs 7, 8 and 9 |
-| Main area: one new map | `claude/project-thread-d92x34` | Shaping the ground |
+| These docs | `claude/project-thread-q1mixc` | Contains PRs 7, 8, 9 and 10. Merge it after them |
+| Main area: one new map | `claude/project-thread-d92x34`, not pushed yet | Shaping the ground |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
 | Branch bosses and the finale | `claude/project-thread-hpc15u` | Stargazer first |
-| Chests, money, shrines, difficulty | `claude/project-thread-xx-loot` | Started |
+| Chests, money, shrines, difficulty | Not pushed yet | Started |
 | Hookshot | `claude/project-thread-wt9h55` | Nearly done |
-| Invite lobby | `claude/project-thread-uzigto` | Built on PR 7, writing its docs |
+| Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
 | Hubs | `claude/project-thread-t4zze3` | **Paused by james** |
 
 **Ready for playtest two when** (Claude's call)
