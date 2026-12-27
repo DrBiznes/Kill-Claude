@@ -506,6 +506,7 @@ public final class Run {
             return;
         }
         examStarted = true;
+        hub.callOff();
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
         if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::examWaves);
         else examWaves();

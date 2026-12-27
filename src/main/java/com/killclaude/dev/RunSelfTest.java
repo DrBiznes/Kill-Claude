@@ -278,20 +278,25 @@ public final class RunSelfTest {
         BlockPos bell = hub.site.examBell;
         if (bell == null) {
             act(() -> run.teleport(me(), hub.site.world(examSpot(hub.site)), 0));
-            until("the exam", 100, hub::fighting);
+            until("the exam", 100, () -> hub.fighting(Run.EXAM));
         } else {
             // The client moves the player, and it can't keep up with a fast server.
             act(() -> server.tickRateManager().setTickRate(20));
             act(() -> stand(hub, bell.offset(0, -2, 1)));
-            waitTicks(10);
+            // After a fast run the client is some seconds behind.
+            waitTicks(60);
             act(() -> click(hub, bell));
             waitTicks(20);
-            check(!on(hub::fighting) && on(() -> me().getY() > hub.site.world(bell).getY() - 3), "one ring already started the finale");
+            check(on(() -> hub.site.world(bell).getY() - me().getY()) == 2, "one ring already started the finale");
             act(() -> click(hub, bell));
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
             check(half > 48 && half < 56, "halfway down the island the player is at " + half);
-            until("the exam", hub.site.examDelay, hub::fighting);
+            if (photos) {
+                lookNorth();
+                picture("exam_" + run.map() + "_ride");
+            }
+            until("the exam", hub.site.examDelay, () -> hub.fighting(Run.EXAM));
             waitTicks(15);
             Vec3 at = on(() -> me().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
             check(at.y == 47 && Math.hypot(at.x, at.z) < 9, "the ride ended at " + at);
@@ -299,12 +304,13 @@ public final class RunSelfTest {
             log("  rode down to {}", at);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
-// It may set them down on a pier, which is fine too.
+            // It may set them down on a pier, which is fine too.
             until("the gust back into the arena", 200, () -> me().onGround() && me().getY() < hub.site.origin.getY() + 53
                     && Math.hypot(me().getX() - hub.site.origin.getX(), me().getZ() - hub.site.origin.getZ()) < 26);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
         }
         if (photos) {
+            lookNorth();
             shot("exam_" + run.map());
             if (bell != null) {
                 // From the air, as a ghost: the seats would throw a player back in.
@@ -321,6 +327,18 @@ public final class RunSelfTest {
             }
         }
         slay("the exam", run, hub, () -> run.outcome() != null);
+        if (photos) {
+            act(() -> server.tickRateManager().setTickRate(20));
+            lookNorth();
+            waitTicks(60);
+            if (on(() -> RunManager.current() == run)) picture("exam_" + run.map() + "_won");
+            act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+        }
+    }
+
+    /** Up over the north wall, where a map's landmark looks on. */
+    private static void lookNorth() {
+        act(() -> me().connection.teleport(me().getX(), me().getY(), me().getZ(), 180, -25));
     }
 
     /** Only the finale of one map, from the playground's own shortcut: {@code -Pfinale=<map>}. */
