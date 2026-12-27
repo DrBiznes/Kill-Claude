@@ -95,6 +95,32 @@ public final class KegGameTests {
         });
     }
 
+    /** A blow from ten blocks off, a little to the side, still gets a keg to it. The same blow away from it doesn't. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void aKegIsSentToThePopperFromFar(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 142, -10));
+        PartyPopperEntity boss = popper(s);
+        KegEntity[] keg = {null};
+        boolean[] turned = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            if (boss.isDown() || boss.getEnemyState() == EnemyState.SPAWNING || keg[0] != null && !keg[0].isRemoved()) return;
+            Vec3 stand = Vec3.atBottomCenterOf(s.base.offset(0, 1, 1));
+            boss.setPos(stand.x, stand.y, stand.z + 11);
+            keg[0] = KegEntity.drop(s.level, stand.add(0, 0, 1.5));
+            s.player.teleportTo(stand.x, stand.y, stand.z);
+            s.player.setYRot(turned[0] ? 25 : 180);
+            s.player.setXRot(0);
+            s.hit(keg[0], 5);
+            turned[0] = true;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isDown(), "the keg never got there: " + (keg[0] == null ? null : keg[0].position().subtract(boss.position())));
+            finish(s, boss);
+        });
+    }
+
     /** Batted at an enemy it stops there, and goes off where it was sent. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
     public static void aBattedKegStopsAtAnEnemy(GameTestHelper helper) {

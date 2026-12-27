@@ -183,6 +183,19 @@ item("heartbeat_pendant", [
     "..k.....", ".kGk....", "..kGk...", "..kgk...", "...kgk..", "....kgk.", ".....kgk", "...kkkky",
     "..krrkkk", ".krRRrkr", ".krRrrrr", ".krrrrrr", "..krrrrr", "...krrrr", "....kkrr", "......kk"])
 
+item("firewall_bracelet", [  # a brick band with a flame on it
+    ".......k........", "......kak.......", ".....kaak.k.....", "....kaAak.kk....", "....kaAAakak....", "...kaAYAaaak....", "..kkaAYYAakkk...", ".kqqkaYYakqqqk..",
+    "kqAkkkkkkkkkqqk.", "kqk..........kqk", "kqWk........kWqk", "kqqWkkkkkkkkWqqk", ".kqqWqqqWqqqWqk.", "..kkqqqWqqqWkk..", "....kkkkkkkk....", "................"])
+item("backoff_anklet", [  # a band, and hits that shrink
+    "................", ".kkk............", ".krk............", ".krk.kkk........", ".krk.krk........", ".krk.krk.kkk....", ".krk.krk.krk....", ".kkk.kkk.kkk....",
+    "..kkkkkkkkkkkk..", ".kGGGGwwwwGGGGk.", "kGgkkkkkkkkkkgGk", "kGk..........kGk", "kgGkkkkkkkkkkGgk", ".kggttggggttggk.", "..kkkkkkkkkkkk..", "................"])
+item("circuit_breaker", [  # a switch that has flipped, with sparks
+    "..........k..k..", ".kkkkkkkkkYkkYk.", ".kGGGGGGGkYYkk..", ".kGkkkkkGkkYYk..", ".kGkrrRkGk.kYk..", ".kGkrrrkGkkYk...", ".kGkkkkkGkYk....", ".kGksSskGkk.....",
+    ".kGksSskGkkkk...", ".kGksSskGkyyk...", ".kGkkkkkGkoyk...", ".kGGtGGGGkyyk...", ".kgggggggkoyk...", ".kkkkkkkkkyyk...", ".........kkkk...", "................"])
+item("failover_necklace", [  # two gems on one chain: the first is out, the second is on
+    ".k............k.", "kyk..........kyk", ".kyk........kyk.", ".kyk........kyk.", "..kyk......kyk..", "..kykkkkkkkkyk..", "...kysSSskkyk...", "...ksSkkSsktk...",
+    "...kSkssktTtk...", "...kSkskttTttk..", "...ksSkkttttdk..", "....ksskdttdk...", ".....kkkkddk....", "..........kk....", "................", "................"])
+
 # The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
 def mark(name, main, light, inner):
     """Four corner brackets, 21 px, and a sign in the middle."""

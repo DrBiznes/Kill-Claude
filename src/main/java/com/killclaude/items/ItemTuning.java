@@ -95,4 +95,20 @@ public final class ItemTuning {
     public static final double RATE_LIMIT_CUT = 0.5;
     public static final int HEARTBEAT_DELAY = 100;
     public static final int HEARTBEAT_INTERVAL = 200;
+    public static final double FIREWALL_CUT = 0.15;
+    /** Each hit in a row is this much smaller than the one before, for so many hits. */
+    public static final double BACKOFF_CUT = 0.08;
+    public static final int BACKOFF_HITS = 4;
+    public static final int BACKOFF_MEMORY_TICKS = 80;
+    public static final int BREAKER_COOLDOWN = 200;
+    public static final double BREAKER_RADIUS = 5;
+    public static final double BREAKER_DAMAGE = 4;
+    public static final double BREAKER_THROW = 1.1;
+    /** For enemies too heavy to throw. */
+    public static final double BREAKER_NUDGE = 0.25;
+    // Failover: a hit that would leave you with so little brings the shield first. Sooner ready when a room is cleared.
+    public static final double FAILOVER_BELOW = 6;
+    public static final double FAILOVER_HP = 8;
+    public static final int FAILOVER_TICKS = 200;
+    public static final int FAILOVER_COOLDOWN = 1200;
 }
