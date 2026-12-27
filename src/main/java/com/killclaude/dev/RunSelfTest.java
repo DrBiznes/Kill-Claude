@@ -1578,18 +1578,50 @@ public final class RunSelfTest {
             // It gets to show what it can do first.
             boolean go = attacks >= 3;
             boolean charging = shot.endsWith("telegraph_charge");
-            if (lesson == Lesson.SIGHT && state == EnemyState.OPEN && fresh) {
-                tries++;
-                act(RunSelfTest::holdHookshot);
-                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(-8)), 0));
-                PlaygroundSelfTest.aimAt = boss::aimPoint;
-                waitTicks(8);
-                PlaygroundSelfTest.holdUse = true;
-                waitTicks(8);
-                quick("r" + round + "_hooked");
-                waitTicks(20);
-                PlaygroundSelfTest.holdUse = false;
-                log("  hook: {}", on(boss::isDown) ? "down" : "missed");
+            com.killclaude.enemy.boss.MarkEntity mark = on(() -> site.level.getEntitiesOfClass(com.killclaude.enemy.boss.MarkEntity.class, me().getBoundingBox().inflate(3.2), m -> !m.isGoingBack())
+                    .stream().findFirst().orElse(null));
+            PlaygroundSelfTest.holdJump = false;
+            PlaygroundSelfTest.holdForward = false;
+            if (mark != null) {
+                PlaygroundSelfTest.aimAt = () -> mark.getBoundingBox().getCenter();
+                attack();
+                waitTicks(1);
+                if (shots.add("mark")) quick("mark");
+                if (on(mark::isGoingBack)) {
+                    log("  hit its mark back");
+                    if (shots.add("mark_back")) quick("mark_back");
+                    holdAttack = false;
+                }
+                continue;
+            }
+            if (shot.endsWith("attack_order") || shot.endsWith("telegraph_order")) {
+                obey(run, boss, state, fresh, shots, round);
+                continue;
+            }
+            if (state == EnemyState.TELEGRAPH && fresh) PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+            if (shot.endsWith("recover_keys") && shots.add("r" + round + "_keys_down")) quick("r" + round + "_keys_down");
+            if (shot.endsWith("recover_keys") && shots.add("space")) {
+                Entity space = on(() -> site.level.getEntitiesOfClass(com.killclaude.enemy.boss.KeyCapEntity.class, boss.getBoundingBox().inflate(16), k -> k.isDown() && k.legend().equals("SPACE")).stream().findFirst().orElse(null));
+                if (space != null) {
+                    act(() -> run.teleport(me(), space.position().add(0, com.killclaude.enemy.boss.KeyCapEntity.HEIGHT + 0.3, 0), 0));
+                    double top = 0;
+                    for (int i = 0; i < 22; i++) {
+                        top = Math.max(top, on(() -> me().getY() - middle.y));
+                        waitTicks(1);
+                    }
+                    log("  Space threw me {} up", String.format("%.1f", top));
+                    check(top > 3, "Space threw nobody");
+                }
+            }
+            if (lesson == Lesson.SIGHT && state == EnemyState.OPEN) {
+                if (fresh) {
+                    tries++;
+                    act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(SET == StartingSet.BLADE ? -3.6 : -4.4)), 0));
+                    waitTicks(6);
+                    quick("r" + round + "_handle");
+                }
+                attack();
+                waitTicks(1);
             } else if (lesson == Lesson.POSTS && state == EnemyState.MOVE) {
                 act(() -> {
                     Vec3 from = boss.position();
@@ -1715,6 +1747,34 @@ public final class RunSelfTest {
         PlaygroundSelfTest.holdForward = false;
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         log("  fall from {}: {}, nearest {}", String.format("%.1f", top), on(() -> boss.getEnemyState() == EnemyState.YANKED) ? "rang the bell" : "missed", String.format("%.1f", nearest));
+    }
+
+    /** Does what counts when the bell rings, on real keys where it is a movement. */
+    private static void obey(Run run, TutorialEntity boss, EnemyState state, boolean fresh, java.util.Set<String> shots, int round) {
+        TutorialEntity.Order order = on(boss::orderNow);
+        if (order == null) return;
+        if (state == EnemyState.TELEGRAPH) {
+            if (fresh) {
+                double turn = order == TutorialEntity.Order.BEHIND ? 180 : 0;
+                act(() -> run.teleport(me(), boss.position().add(KcEnemyEntity.dirOfYaw((float) (boss.aimYaw() + turn)).scale(7)), 0));
+            }
+            waitTicks(1);
+            if (on(boss::telegraphTicks) > 30 && shots.add("r" + round + "_says_" + order)) quick("r" + round + "_says_" + order.name().toLowerCase(java.util.Locale.ROOT));
+            if (on(boss::telegraphTicks) >= boss.telegraphDuration() - 3) press(order);
+            return;
+        }
+        press(order);
+        until("the verdict", 40, () -> boss.orderNow() == null);
+        PlaygroundSelfTest.holdJump = false;
+        PlaygroundSelfTest.holdForward = false;
+        boolean dizzy = on(boss::isDizzy);
+        log("  order: it says {} and means {}: {}", on(boss::round) == 3 ? "nothing" : round == 2 ? "the opposite" : "so", order, dizzy ? "did it" : "wrong");
+        check(dizzy, "did " + order + " and it still counted as wrong");
+    }
+
+    private static void press(TutorialEntity.Order order) {
+        PlaygroundSelfTest.holdJump = order == TutorialEntity.Order.JUMP;
+        PlaygroundSelfTest.holdForward = order == TutorialEntity.Order.MOVE;
     }
 
     /** The attack key as somebody would press it who wants to hit as often as they can. */

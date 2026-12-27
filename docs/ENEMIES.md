@@ -244,7 +244,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
-1. Fixes to models that exist. The six branch bosses of layer 1 and The Tutorial are done.
+1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
