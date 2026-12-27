@@ -26,17 +26,13 @@ Each row is a job for one agent, without the rest of its world. It is finished w
 5. A robot from door to wool, game tests for its one idea, pictures of every room.
 6. A page `README.md` in `docs/layers/branches/<id>/`: how it works, what is tested, what is open.
 
-**A room set** on top of that
+**A room set:** everything in [../sets/README.md](../sets/README.md): rooms for each role, sizes, doors, classes to copy, checks. The Firework Shed is the example. Three things differ for you:
 
-- **Read [FIREWORK_SHED.md](../sets/FIREWORK_SHED.md) first and copy its way:** one `RoomSet`, rooms as methods on a `Piece`, one doorway at `(0, 1, 0)` going north, roles filled by the seed. Its §3 has the checks.
-- **At least:** one first room that teaches the twist, six fights, two breathers, one room before the boss, two boss rooms.
-- **The twist is simple and works in any order.** It needs no teaching beyond the first room.
-- **No loose bodies, lifts, chests, ziplines or launch pads:** the generator refuses them today. Don't change the generator.
-- **300 layouts pass the level checks,** and eight pass with a robot. A layout that fails is a bug in a room. Mend that, don't skip the seed.
-- Plain inside (ROOM_KIT §3c). The work goes into rooms that fight differently.
-- Its page is `docs/sets/<SET>.md`, on the shape of the Firework Shed's.
+- Its bosses' fights live in the set's own package, not in `enemy/boss` (OTHER_AGENTS §2).
+- It ends at the playground. The line in `Wings` that puts it into runs comes after james likes it.
+- The twists below are chosen. Change rooms and bosses as you like, not the twist.
 
-**Themes that are taken:** the Firework Shed (powder kegs). "Build the combat branch generator" makes a second set; its theme gets added here before J3 or J4 goes out, and one that is too close to it is changed.
+**Twists that are taken:** powder kegs (The Firework Shed), conveyor belts (The Sand Works, for The Sandbox), crumbling anchors and pulled drawers (branches of The Sandbox), slick floors (J3), steam (J4). Free for a later set: lights that go out.
 
 ## 2. J3: The Cold Store
 
