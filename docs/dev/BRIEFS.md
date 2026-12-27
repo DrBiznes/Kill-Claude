@@ -35,10 +35,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **28** | Remove armor from the game | Running |
 | **27** | Build harder Hookshot branches | Running. The bug is fixed (PR 71). Now Garbage Collection and Pull Request, in the playground first |
 | 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
-| **8** | Build The Sandbox, layer 2 | Running. james said yes to its shape and to the castle falling for the finale. The dunes wait until they have ridden the yacht, the way in from layer 1 for 0's pull request |
+| **8** | Build The Sandbox, layer 2 | Running. james said yes to its shape and to the castle falling for the finale. Site list and land in PR 82. The dunes wait until they have ridden the yacht, the way in from layer 1 for 0's pull request |
 | **13** | Rework the game's sound and music | Running |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
-| 9, 10, 11, 12 | New threads | 8 has pushed its site list |
+| **9, 10, 11, 12** | New threads | **As soon as PR 82 is in the trunk:** the site list stands, every plot is tested to be flat, empty and in reach. Numbers in `Sandbox.PLOTS`, chests and secrets in `Finds`. Whoever builds on a plot takes its stand-in out of `Massing` |
 | **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
 | **H2c** | Build Old Town in the hub | Running |
 | **H7** | Add miniature worlds to the hub | Running. It has models, plots and the profile |
