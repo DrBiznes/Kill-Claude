@@ -105,6 +105,8 @@ public final class PlaygroundSelfTest {
             Map.entry("blocks", BuildingScript::blocks),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
+            // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
+            Map.entry("tubes", TubeScript::tubes),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
