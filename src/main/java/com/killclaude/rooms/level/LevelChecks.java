@@ -59,9 +59,11 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
-        loose(out, site);
-        // Over the hub's void the hub itself catches people.
-        if (site.dimension == KcIds.RUN) holes(out, site, reach);
+        // Over the hub's void the hub itself catches people, and nobody builds or breaks there.
+        if (site.dimension == KcIds.RUN) {
+            loose(out, site);
+            holes(out, site, reach);
+        }
         for (Plot plot : site.plots) plot(out, site, reach, plot);
         for (Site.Door d : site.doors.values()) door(out, site, d);
         for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());

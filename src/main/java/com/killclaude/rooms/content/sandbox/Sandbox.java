@@ -274,7 +274,8 @@ public final class Sandbox {
             if (land.kept(x, z) > 0 || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
             double roll = s.roll(x, y, z, 41);
             if (roll < 0.0016) {
-                for (int h = 1; h <= 2 + (int) (roll * 1200); h++) s.set(x, y + h, z, Blocks.CACTUS);
+                // Three high, or it would grow during a run.
+                for (int h = 1; h <= 3; h++) s.set(x, y + h, z, Blocks.CACTUS);
             } else if (roll > 0.994) s.set(x, y + 1, z, Blocks.DEAD_BUSH);
         }
     }
