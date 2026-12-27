@@ -597,7 +597,8 @@ This is the only levelling in a run. There's no XP and no stat points. It's Zeld
 
 ## 3. Items (passives)
 
-Passive items are physical inventory items: carry it and it works (§2.9).
+Passive items are physical inventory items: carry it and it works (§2.9). It also shows on your body, for everyone to see
+(**Decided**, james, 2026-12-27; where each one sits: [m2b/items.md](m2b/items.md), "Worn on the body").
 
 Triggers: on-hit, on-crit, on-kill, on-shot, on-reload, on-empty, on-cast, on-jump/land, on-damage-taken,
 on-room-clear. Items reach guns through Iron's Arms gun attributes and shot events (§2.2), so every

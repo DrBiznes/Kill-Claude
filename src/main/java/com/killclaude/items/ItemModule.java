@@ -4,6 +4,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookshotItem;
 import com.killclaude.items.tool.ToolServer;
+import com.killclaude.items.worn.Worn;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -82,6 +83,7 @@ public final class ItemModule {
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
+        Worn.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
         modBus.addListener(ItemModule::addToCreativeTab);
