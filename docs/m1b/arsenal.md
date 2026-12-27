@@ -250,11 +250,8 @@ The fix is to make each hit readable on its own:
 
 ## 7. Playground
 
-New console **Arsenal** with: Gun rack (the 30 Iron's Arms builds + ammo), Chakram set, Wand set, Spell items,
-Weapons and grenades, Refill charges. Kits console's Gunslinger no longer gets a modifier item.
-
-Console **Weapon loot** (2026-12-25), on the grass between the hub and the arena: Our guns (the 10 builds
-with something of ours), a roll at loot tier 1, 2 and 3, and a working Reroll Shrine at its end.
+The weapon range: a button for every weapon that can drop, targets with a damage meter, and **Old guns** for the benched builds. Chest rolls and the
+Reroll Shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)
 

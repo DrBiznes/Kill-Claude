@@ -1,6 +1,7 @@
-package com.killclaude.world;
+package com.killclaude.playground;
 
 import com.killclaude.run.Locator;
+import com.killclaude.world.Playground;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -28,17 +29,17 @@ final class PlaygroundMarkers {
     private static final String TEAMMATE_B = PREFIX + "teammate_b";
 
     private static final int Y = Playground.GROUND_Y;
-    /** In the physics yard: level with you, off to the right of the spawn. */
-    static final Vec3 TEAMMATE_A_SPOT = new Vec3(-40.5, Y + 1, -46.5);
+    /** In the physics yard: level with you, off to the right of the plaza. */
+    static final Vec3 TEAMMATE_A_SPOT = new Vec3(-56.5, Y + 1, -54.5);
     /** On top of the lift tower: well above you, to test the up arrow. */
-    static final Vec3 TEAMMATE_B_SPOT = new Vec3(31.5, PlaygroundBuilder.LIFT_MIN.getY() + com.killclaude.physics.PlatformProps.LIFT_RISE + 1,
-            PlaygroundBuilder.LIFT_MIN.getZ() - 1.5);
+    static final Vec3 TEAMMATE_B_SPOT = new Vec3(Yards.LIFT_MIN.getX() + 1.5, Yards.LIFT_MIN.getY() + com.killclaude.physics.PlatformProps.LIFT_RISE + 1,
+            Yards.LIFT_MIN.getZ() - 1.5);
     /** Far side of the arena. */
     static final BlockPos GUARDIAN_SPOT = new BlockPos(0, Y + 1, 22);
     /** Far corner of the platform yard. */
-    static final BlockPos CHEST_SPOT = new BlockPos(53, Y + 1, -23);
-    /** High above the moves course: the up arrow, and a marker behind you from the spawn. */
-    static final BlockPos EXIT_SPOT = new BlockPos(0, Y + 24, -52);
+    static final BlockPos CHEST_SPOT = new BlockPos(17, Y + 1, 63);
+    /** High above the plaza's north edge: the up arrow, and a marker behind you from the spawn. */
+    static final BlockPos EXIT_SPOT = new BlockPos(0, Y + 24, -56);
 
     /** Spawns (or respawns) both stand-in teammates. */
     static int teammates(ServerLevel level) {

@@ -78,8 +78,8 @@ lake with the second wool would have made the third branch impossible. No single
 ## 3. Files
 
 - **One writer per file.** A builder's code is in its own classes. It hooks into someone else's level through one line, such as `StargazerArena.build(site, s)`.
-- **Shared lists take additions only:** `Levels`, `Wings`, `en_us.json`, the consoles in `PlaygroundBuilder`. Add your lines as one block. Don't sort or reformat.
-- `BUILD_VERSION` in `PlaygroundBuilder` goes up whenever the playground's layout changes. On a merge conflict take the higher number plus one.
+- **Shared lists take additions only:** `Levels`, `Wings`, `en_us.json`. Add your lines as one block. Don't sort or reformat.
+- **The playground has no shared list.** Write a board class of your own in your own package ([PLAYGROUND.md](PLAYGROUND.md), "Adding a button or a board").
 - To change a file someone else is working in, ask them for the change.
 - **Pages:** `docs/layers/<layer>/README.md` is the director's. Each builder writes its own page beside it (`TERRAIN.md`, `BRANCHES.md`, ...). Shared docs: see
   [../README.md](../README.md), "Keeping the docs clean".
