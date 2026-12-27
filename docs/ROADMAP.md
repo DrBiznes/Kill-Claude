@@ -47,8 +47,9 @@ played it, no person has.
 | The detail pass | Do the layer 1 detail pass, just started |
 | A Moving Parts fight that once didn't end | Being looked for. PR 19's newest commit makes the self-test say what such a fight waits for; it is not in PR 16 yet |
 
-**Not in it, and not needed for it:** the Dockhand (built, in PR 14), the High Striker, the Gardener and The Tutorial, whose fights have stand-ins. The hubs are paused until the
-feedback is in (§3).
+**Not in it, and not needed for it:** the Dockhand (built, in PR 14), the High Striker, the Gardener and The Tutorial, whose fights have stand-ins.
+
+**Alongside it:** the hub worlds, on `claude/project-thread-t4zze3`. james resumed them on 2026-12-27. They aren't part of the playtest two build and don't hold it up.
 
 **Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
 
@@ -90,7 +91,7 @@ james wants larger orchestration and independent development from here. The orde
    |---|---|
    | **Multiplayer:** the invite lobby | PR 10 |
    | **Total conversion:** menu, save, everything that still shows Minecraft | PR 7 |
-   | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
+   | **Hub worlds:** one place in two states (STORY §6) | Being built on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
 2. **Enemies** (**Decided** that we do it, james, 2026-12-27): about fifteen new enemies, each its own design, with tags that let fights swap them freely, and modifiers that fit all of them.
