@@ -135,8 +135,10 @@ public final class Terraces {
             if (p.kind() == Kind.CHEST) Finds.chest(site, s, p.id(), p.x(), p.z(), p.y() + 1, p.faces(), Site.Reach.valueOf(p.reach().name()));
         }
         Plot fight = plot("combat_shrine"), mountain = plot("mountain_shrine");
-        Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces());
-        Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces());
+        Finds.combat(site, s, "first", fight.x(), fight.z(), fight.y() + 1, 9, fight.faces(), Finds.GARDEN);
+        Finds.mountain(site, s, "mountain", mountain.x(), mountain.z(), mountain.y() + 1, mountain.faces(), Finds.GARDEN);
+        Plot free = plot("big_chest");
+        Finds.big(site, s, free.x(), free.z(), free.y() + 1, free.faces(), Finds.GARDEN);
     }
 
     // ---- Topography ----------------------------------------------------------------------------

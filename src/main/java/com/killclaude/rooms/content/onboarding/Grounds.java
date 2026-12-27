@@ -228,7 +228,7 @@ final class Grounds {
     private static void shop(Sculpt s) {
         Plot p = Terraces.plot("shop");
         int g = p.y(), f = g + 1, x0 = p.x() - 3, x1 = p.x() + 6, z0 = p.z() - 6, z1 = p.z() + 6, cz = p.z();
-        s.fill(Sdf.slabRound(x0 - 4, g, z0, x0, g, z1, 2), Cottage.PAVING);
+        s.fill(Sdf.slabRound(x0 - 4, g, z0, x0, g, z1, 2), Mix.of(Blocks.SMOOTH_SANDSTONE));
         Sdf out = Sdf.slabRound(x0, g, z0, x1, f + 5, z1, 2), in = Sdf.slabRound(x0 + 1, f, z0 + 1, x1 - 1, f + 5, z1 - 1, 1);
         s.fill(out, (x, y, z, seed, depth) -> y == g || y == f ? Blocks.CUT_SANDSTONE.defaultBlockState() : y == f + 5 ? Cottage.TRIM : Blocks.SMOOTH_SANDSTONE.defaultBlockState());
         s.carve(in);

@@ -1,13 +1,17 @@
 package com.killclaude.rooms.content.onboarding;
 
 import com.killclaude.rooms.kit.Mix;
+import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Cottage;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -16,6 +20,7 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Host Tower, the landmark of The Terraces (docs/layers/onboarding/SITES.md): the desk of the Keeper, with nobody at it, in
@@ -29,7 +34,7 @@ final class HostTower {
 
     private static final Plot PLOT = Terraces.plot("host_tower");
     private static final int X = PLOT.x(), Z = PLOT.z(), GROUND = PLOT.y();
-    private static final double CX = X + 0.5, CZ = Z + 0.5;
+    static final double CX = X + 0.5, CZ = Z + 0.5;
     /** The balcony's floor, the floor behind the face, the loft over it, and where the head's roof starts. */
     static final int BALCONY = GROUND + 28, HEAD = GROUND + 42, LOFT = HEAD + 10, EAVE = HEAD + 24;
     /** The hall's wall, and the inside of the shaft, which the stair fills. */
@@ -196,6 +201,34 @@ final class HostTower {
         }
     }
 
+    /** The eyes turn to whoever is nearest, for as long as the face is its own. */
+    private static void follow(Site site) {
+        Consumer<LiveSite> before = site.onSetup;
+        site.onSetup = live -> {
+            if (before != null) before.accept(live);
+            glance(live);
+        };
+    }
+
+    private static void glance(LiveSite live) {
+        Vec3 face = new Vec3(CX, SCREEN_LOW + 11, SCREEN + 1);
+        Vec3 nearest = null;
+        for (ServerPlayer player : live.playersHere()) {
+            Vec3 at = player.getEyePosition().subtract(Vec3.atLowerCornerOf(live.site.origin));
+            if (!player.isSpectator() && at.z > face.z && (nearest == null || at.distanceToSqr(face) < nearest.distanceToSqr(face))) nearest = at;
+        }
+        double side = nearest == null ? 0 : (nearest.x - face.x) / (nearest.z - face.z);
+        int now = side > 0.35 ? 1 : side < -0.35 ? -1 : 0;
+        // The finale puts another face on; that one looks where it likes.
+        boolean own = live.level.getBlockState(live.site.world(new BlockPos(X, SCREEN_LOW + 4, SCREEN))).is(Cottage.GLOW.getBlock());
+        if (own) {
+            for (int w = -SCREEN_HALF + 2; w <= SCREEN_HALF - 2; w++) {
+                for (int v = 9; v <= 13; v++) live.set(new BlockPos(X + w, SCREEN_LOW + v, SCREEN), pixel(Mood.SMILE, w - now, v));
+            }
+        }
+        live.after(10, () -> glance(live));
+    }
+
     private static boolean corner(int a, int v, int half, int high) {
         int in = half - a, up = Math.min(v, high - 1 - v);
         return in + up < 2;
@@ -215,6 +248,7 @@ final class HostTower {
             }
         }
         screen(s, Mood.SMILE);
+        follow(site);
         site.stage("tower_face_off", o -> screen(o, Mood.OFF));
         site.stage("tower_face_angry", o -> screen(o, Mood.ANGRY));
         site.stage("tower_face_smile", o -> screen(o, Mood.SMILE));
@@ -250,7 +284,7 @@ final class HostTower {
         for (int i = 0; i < 10; i++) {
             double a = (i + 0.5) / 10 * Math.PI * 2;
             int x = (int) Math.floor(CX + Math.cos(a) * 13.6), z = (int) Math.floor(CZ + Math.sin(a) * 13.6);
-            for (int dx = 0; dx <= 1; dx++) for (int dy = -1 - i % 2; dy <= 1; dy++) if (!s.v.isFull(x + dx, BALCONY + dy, z)) s.set(x + dx, BALCONY + dy, z, i % 3 == 0 ? Cottage.leaves(Blocks.CHERRY_LEAVES) : Cottage.leaves(Blocks.FLOWERING_AZALEA_LEAVES));
+            for (int dx = 0; dx <= 1; dx++) for (int dy = -1 - i % 2; dy <= 0; dy++) if (!s.v.isFull(x + dx, BALCONY + dy, z)) s.set(x + dx, BALCONY + dy, z, i % 3 == 0 ? Cottage.leaves(Blocks.CHERRY_LEAVES) : Cottage.leaves(Blocks.FLOWERING_AZALEA_LEAVES));
         }
         Cottage.archway(s, CX, CZ, Math.PI / 2, WELL - 0.3, 10.8, BALCONY + 1, 1.6, 2);
         Cottage.bench(s, X - 4, BALCONY + 1, Z + 10, Direction.SOUTH);
@@ -288,8 +322,8 @@ final class HostTower {
                 for (int h = 0; h < 5; h++) s.set(x, f + h, z, h == 4 ? Cottage.TRIM : s.roll(x, h, z, 301) < 0.75 ? Blocks.BOOKSHELF.defaultBlockState() : Sculpt.facing(Blocks.BARREL, Direction.UP));
             }
         }
-        // The desk stands across the way in, left of the stair, so you walk up to it and find nobody.
-        int dx = X + 4, dz = Z + 8;
+        // The desk faces the way in, under the stair, so you walk up to it and find nobody.
+        int dx = X - 2, dz = Z + 6;
         for (int w = 0; w <= 4; w++) s.set(dx + w, f, dz, w == 0 || w == 4 ? Cottage.TRIM : Sculpt.slab(Blocks.BIRCH_SLAB, true));
         s.set(dx, f + 1, dz, Blocks.LANTERN);
         s.set(dx + 1, f + 1, dz, Blocks.FLOWER_POT);

@@ -21,9 +21,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -47,8 +49,8 @@ public final class Traces {
      */
     public record Smile(String id, Vec3 at, double size, double range) {}
 
-    /** What the level was built with, for the hunt. The build is the same every time. */
-    private static final int HUT_X = 74, HUT_Z = 108;
+    /** On the far side of the playground, where no path goes. */
+    private static final int HUT_X = -132, HUT_Z = -27;
 
     static void build(Site site, Sculpt s) {
         lunch(site, s);
@@ -139,7 +141,7 @@ public final class Traces {
     private static void firstHouse(Sculpt s) {
         int x = HUT_X, z = HUT_Z, low = Integer.MAX_VALUE, g = Integer.MIN_VALUE;
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-            int y = s.top(x + dx, z + dz, 52, 20);
+            int y = s.top(x + dx, z + dz, 76, 55);
             g = Math.max(g, y);
             low = Math.min(low, y);
         }
@@ -182,59 +184,94 @@ public final class Traces {
         return au < 0.78 && Math.abs(v + 0.52 - 0.42 * Math.pow(au / 0.78, 2.4)) < 0.13;
     }
 
+    /** The same five blocks wide, for a floor. */
+    private static boolean small(int u, int v) {
+        int a = Math.abs(u);
+        return a == 1 && v >= 1 && v <= 2 || a == 2 && v == -1 || a <= 1 && v == -2;
+    }
+
     private static List<Smile> smiles(Sculpt s) {
         List<Smile> out = new ArrayList<>();
-        // In the cliff beside the fall, for whoever stands on the island and looks past the tower.
-        out.add(onRock(s, "cliff", new Vec3(0, 58.6, 6), new Vec3(66, 74, -72), 7, 150));
+        // In the cliff beside the fall, for whoever comes down to the lake from the south.
+        out.add(onRock(s, "cliff", new Vec3(0.5, 58.6, 38), new Vec3(66, 77, -72), 10, 170));
         // On one of the peaks nobody can get to, for whoever sits down at the lunch table.
-        out.add(onRock(s, "peak", new Vec3(-52, 40.2, 124), new Vec3(-190, 45, 96), 9, 190));
-        // A flower bed on the shore that only makes sense from the tower's balcony.
-        out.add(flat(s, "flowers", 20, 51, 60, 5, -1, Blocks.ROOTED_DIRT, true, 150));
+        out.add(onRock(s, "peak", new Vec3(-53, 40.2, 124.5), new Vec3(-147, 32, 164), 6.5, 130));
+        // A bed of petals high on the mountain that only makes sense through the tower's context window.
+        out.add(petals(s, "petals", new Vec3(HostTower.CX, HostTower.LOFT + 2.6, HostTower.CZ - 8), new Vec3(1, 97, -122), 4.5, 75));
         // On the bottom of the spring's pool.
-        out.add(flat(s, "pool", 31, -113, 95, 4, -1, Blocks.OCHRE_FROGLIGHT, false, 24));
-        // In the tiles at the top of the west chairlift.
-        out.add(flat(s, "tiles", -62, -84, 100, 3, 1, Blocks.MUD_BRICKS, false, 14));
+        out.add(flat(s, "pool", 31, -113, 95, 5, Direction.NORTH, Blocks.OCHRE_FROGLIGHT, 24));
+        // On the shop's doorstep: the easy one, that tells you there are more.
+        out.add(flat(s, "doorstep", 51, 12, 58, 2, Direction.EAST, Blocks.MUD_BRICKS, 12));
         return out;
     }
 
-    /** Paints what a player at {@code eye} sees round {@code at}: drawn straight for that place, and stretched from any other. */
-    private static Smile onRock(Sculpt s, String id, Vec3 eye, Vec3 at, double size, double range) {
+    /** The blocks that make a smile round {@code at} for a player at {@code eye}: right from that place, and stretched from any other. */
+    private static Set<BlockPos> drawn(Sculpt s, Vec3 eye, Vec3 at, double size) {
         Vec3 ahead = at.subtract(eye).normalize(), right = ahead.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(ahead);
         Set<BlockPos> hit = new HashSet<>();
-        Vec3 middle = Vec3.ZERO;
         double far = at.distanceTo(eye);
         for (double u = -1; u <= 1; u += 0.4 / size) {
             for (double v = -1; v <= 1; v += 0.4 / size) {
                 if (!grin(u, v)) continue;
                 Vec3 dir = at.add(right.scale(u * size)).add(up.scale(v * size)).subtract(eye).normalize();
-                for (double t = far * 0.5; t < far + 60; t += 0.2) {
+                for (double t = far * 0.6; t < far + 60; t += 0.2) {
                     BlockPos p = BlockPos.containing(eye.add(dir.scale(t)));
-                    if (s.v.isOpen(p.getX(), p.getY(), p.getZ()) || s.v.at(p.getX(), p.getY(), p.getZ()).is(net.minecraft.tags.BlockTags.LEAVES)) continue;
-                    if (hit.add(p)) middle = middle.add(Vec3.atCenterOf(p));
+                    if (s.v.isOpen(p.getX(), p.getY(), p.getZ()) || s.v.at(p.getX(), p.getY(), p.getZ()).is(BlockTags.LEAVES)) continue;
+                    hit.add(p);
                     break;
                 }
             }
         }
-        for (BlockPos p : hit) s.set(p.getX(), p.getY(), p.getZ(), Blocks.BROWN_TERRACOTTA);
-        return new Smile(id, middle.scale(1.0 / hit.size()), size, range);
+        return hit;
     }
 
-    /** On the ground, the right way up for somebody who looks {@code towards} z. */
-    private static Smile flat(Sculpt s, String id, int x, int z, int from, int size, int towards, Block line, boolean petals, double range) {
+    private static Smile middle(String id, Set<BlockPos> hit, double size, double range) {
+        Vec3 sum = Vec3.ZERO;
+        for (BlockPos p : hit) sum = sum.add(Vec3.atCenterOf(p));
+        return new Smile(id, sum.scale(1.0 / hit.size()), size, range);
+    }
+
+    private static Smile onRock(Sculpt s, String id, Vec3 eye, Vec3 at, double size, double range) {
+        Set<BlockPos> hit = drawn(s, eye, at, size);
+        for (BlockPos p : hit) s.set(p.getX(), p.getY(), p.getZ(), Blocks.BROWN_TERRACOTTA);
+        return middle(id, hit, size, range);
+    }
+
+    private static Smile petals(Sculpt s, String id, Vec3 eye, Vec3 at, double size, double range) {
+        Set<BlockPos> hit = drawn(s, eye, at, size);
+        Set<BlockPos> columns = new HashSet<>();
+        for (BlockPos p : hit) columns.add(p.atY(0));
+        // Nothing else grows close round it.
+        for (BlockPos p : columns) {
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                int y = s.top(p.getX() + dx, p.getZ() + dz, 104, 90);
+                if (y == Integer.MIN_VALUE || !s.v.at(p.getX() + dx, y, p.getZ() + dz).is(BlockTags.DIRT)) continue;
+                for (int up = 1; up <= 2; up++) s.set(p.getX() + dx, y + up, p.getZ() + dz, Sculpt.AIR);
+            }
+        }
+        for (BlockPos p : columns) {
+            int y = s.top(p.getX(), p.getZ(), 104, 90);
+            if (y == Integer.MIN_VALUE || !s.v.at(p.getX(), y, p.getZ()).is(BlockTags.DIRT)) continue;
+            s.set(p.getX(), y + 1, p.getZ(), Blocks.PINK_PETALS.defaultBlockState().setValue(PinkPetalsBlock.AMOUNT, 4));
+        }
+        return middle(id, hit, size, range);
+    }
+
+    /** On the ground, the right way up for somebody who looks {@code towards}. */
+    private static Smile flat(Sculpt s, String id, int x, int z, int from, int size, Direction towards, Block line, double range) {
         int height = s.top(x, z, from, from - 25);
         for (int dx = -size; dx <= size; dx++) {
             for (int dz = -size; dz <= size; dz++) {
-                if (Math.hypot(dx, dz) > size + 0.3) continue;
+                if (Math.hypot(dx, dz) > (size < 4 ? 3 : size + 0.3)) continue;
                 int y = s.top(x + dx, z + dz, from, from - 25);
                 if (y == Integer.MIN_VALUE) continue;
                 double scale = size + 0.2;
-                boolean mark = grin(dx / scale, -towards * dz / scale);
-                if (petals) {
-                    s.set(x + dx, y, z + dz, mark ? line : Blocks.MOSS_BLOCK);
-                    s.set(x + dx, y + 1, z + dz, mark ? Sculpt.AIR : Blocks.PINK_PETALS.defaultBlockState().setValue(net.minecraft.world.level.block.PinkPetalsBlock.AMOUNT, 4));
-                } else if (mark) {
-                    s.set(x + dx, y, z + dz, line);
-                }
+                Direction side = towards.getClockWise();
+                int u = dx * side.getStepX() + dz * side.getStepZ(), v = dx * towards.getStepX() + dz * towards.getStepZ();
+                boolean mark = size < 4 ? small(u, v) : grin(u / scale, v / scale);
+                if (mark) s.set(x + dx, y, z + dz, line);
+                // Lily pads would cover the one under water.
+                for (int up = y + 1; up <= from + 1; up++) if (s.v.at(x + dx, up, z + dz).is(Blocks.LILY_PAD)) s.set(x + dx, up, z + dz, Sculpt.AIR);
             }
         }
         return new Smile(id, new Vec3(x + 0.5, height + 1, z + 0.5), size, range);
@@ -251,7 +288,9 @@ public final class Traces {
         for (double t = 0; t < far - smile.size() * 0.6 - 1; t += 0.5) {
             eye = eye.add(step);
             BlockPos p = BlockPos.containing(eye);
-            if (!site.volume.isOpen(p.getX(), p.getY(), p.getZ())) return false;
+            // You can look through a window.
+            BlockState there = site.volume.at(p.getX(), p.getY(), p.getZ());
+            if (there.canOcclude() && !there.is(Blocks.WATER) || there.is(BlockTags.LEAVES)) return false;
         }
         return true;
     }
