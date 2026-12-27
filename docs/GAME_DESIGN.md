@@ -2,11 +2,11 @@
 
 A co-op roguelite for 1 to 4 players, and a **total conversion** of Minecraft: its own main menu, its own world, its own hub.
 Zelda-style branches, Enter the Gungeon gun-collecting, Risk of Rain 2 item stacking and loot, and escape-room puzzles, run by an
-AI host who isn't himself for part of it. It plays as **vanilla-plus**, in the tradition of CTM maps
+AI host whose worlds somebody has ruined. It plays as **vanilla-plus**, in the tradition of CTM maps
 ([research/CTM_MAPS.md](research/CTM_MAPS.md)).
 
 This doc says what the game is. What we are working on is in [ROADMAP.md](ROADMAP.md); every other doc is listed in
-[README.md](README.md). The story is **Decided** (STORY.md, approved by james 2026-12-27); everything else here is decided or Claude's call.
+[README.md](README.md). The story is a small one, carried by the shopkeepers (**Decided**, james, 2026-12-27; STORY.md); everything else here is decided or Claude's call.
 
 **Words we use.** A **run** is one attempt. A run crosses several **layers**. Each layer is one **world** with a **main area** and
 **branches** ("wings" in code and older notes). A branch ends in a boss and a piece of **wool** for the **monument**. The **Guardian** is the boss
@@ -17,8 +17,8 @@ of the layer, fought in the main area; its fight is the **finale**.
 1. **Your build is the story of the run.** Early item luck pushes you toward a build; later choices commit to it.
 2. **Hand-made places, shuffled per run.** Every space, puzzle and fight is authored and playtested. A run shuffles which worlds
    and branches you get and what is in the chests; the rooms inside a branch keep their order.
-3. **Claude is a character, not a feature.** He talks, remembers and bargains. Then something else
-   starts talking with his name, and in the end he needs your help.
+3. **Claude is a character, not a feature.** He talks, remembers and bargains. In the last world a bad copy
+   takes his place, and he needs your help.
 4. **Readable chaos.** Bullet-hell-lite: lots on screen, everything telegraphed, vanilla-plus movement.
 5. **Cheap to run.** A full run should cost cents. With no API key the game still works.
 6. **Vanilla-plus, CTM heritage.** It should feel like Minecraft with more, not a different game: full
@@ -73,8 +73,6 @@ of the layer, fought in the main area; its fight is the **finale**.
 - **The second wool** makes the monument ready. **The party starts the finale there when it chooses.** So "one more branch, or go now?" is a
   real choice: the third branch pays, and it makes everything harder (§3).
 - Beating the Guardian opens the way to the next layer.
-- **The fake-out uses it.** The Exit room shows a monument with every wool you placed. When the portal dies it grows new empty slots,
-  and one odd-shaped slot that takes no wool at all: the boss. *"It wasn't finished."*
 - **Hub monument:** a slot per branch in the game, filled over many runs.
 - **Bonus objectives:** one or two hidden per layer. They never gate the win; they unlock things.
 
@@ -86,7 +84,6 @@ A run is four layers and a boss layer. Times are guesses.
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
 | Layers 2 and 3 | Two different worlds from the pool | 12 to 15 min each |
-| (after 3) | The Exit: a huge bright hall, confetti, a portal home. It is a fake | 2 min |
 | Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
 | Boss layer | **The Weights** | 10 min |
 
@@ -116,19 +113,17 @@ Dropping out and coming back in the middle of a fight, doors, ghosts: [PLAYING_T
 
 ### 2.5 The story in a run
 
-The beats, the clues and the rules for writers are in STORY §2. What they ask of the systems:
+How it is told, and the rules for writers, are in STORY §2. What it asks of the systems:
 
 | Beat | What the game does |
 |---|---|
-| Layers 1 to 3 | Claude is warm and honest. The difficulty shows as his friendly **Engagement** meter |
-| A Guardian falls | It opens, and the Keeper inside climbs out |
+| Every shop | A "Claude" behind the counter, a copy that is worse on each layer, full Grok on the last (AI_DIRECTOR, "The shopkeeper") |
+| Layers 1 to 3 | Claude is warm and honest. The face at the top right shows the difficulty (HUD §2e) |
+| A Guardian falls, on every layer | It opens, and the Keeper inside climbs out. In the hub that world is put right |
 
-### 2.6 The fake-out
-- The Exit plays a victory: stats, fireworks, a portal that looks like home. Touch it and it dies.
-- From here on the voice is **Grok** using Claude's name. The players aren't told.
-- **The Rebalance:** it takes one item or weapon from each player, something your build leans on but can survive without. Those
-  come back in the boss fight, used against you.
-- The Engagement meter flips and is renamed **Patience**. It was the difficulty all along.
+### 2.6 The last world starts
+- Straight from layer 3, without an ending in between. **The face in the corner is swapped for the bad copy,** silently. From here on the voice is **Grok** using Claude's name. The players aren't told.
+- **The Rebalance** (**Open**, james has been asked): it takes one item or weapon from each player, something your build leans on but can survive without. The boss uses them against you, and you get them back in the last phase.
 
 ### 2.7 Layer 4, taken over
 - An ordinary world with a corruption pass over it: sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can be
@@ -138,10 +133,11 @@ The beats, the clues and the rules for writers are in STORY §2. What they ask o
 - The word "Grok" appears nowhere before the boss fight. Clues do.
 
 ### 2.8 Boss and ending
-- The fight starts against Claude's avatar. The mask cracks and it is **Mecha Grok** (COMBAT §5).
+- **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (COMBAT §5).
 - In the last phase the real Claude is back and fights on your side.
 - The finisher is his: *"Are you sure?"*, as when he started the run. You came to kill Claude and end up saving him.
-- The hub and the menu are put right for good, in that save. *"Good game. …Want to play again?"*
+- He hands you an empty request card: *"Your turn. What should I build next?"*
+- The hub and the menu are put right for good, in that save.
 
 ### 2.9 Parody rules (Grok)
 
