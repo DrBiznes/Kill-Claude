@@ -84,6 +84,11 @@ public class StargazerEntity extends BossEntity implements HookTarget {
         this.arena = arena;
     }
 
+    /** The anchors of its room, lit or not. */
+    public List<BlockPos> anchors() {
+        return arena().anchors();
+    }
+
     /** Spawned without a room, it takes the floor under it. */
     private Arena arena() {
         if (this.arena == null) {

@@ -51,6 +51,8 @@ public final class RunSelfTest {
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
     /** The first run is one on the Plateau whose first wing is this one. */
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
+    /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
+    private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     private static final float TICK_RATE = 80;
 
@@ -142,7 +144,15 @@ public final class RunSelfTest {
             waitTicks(60);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
             if (LAPS > 0) laps();
-            for (int i = 0; LAPS == 0 && i < RUNS; i++) {
+            if (!BOSS.isEmpty()) {
+                try {
+                    stargazer();
+                } catch (RuntimeException e) {
+                    problem("the boss: " + e);
+                    KillClaude.LOGGER.error("[runtest]", e);
+                }
+            }
+            for (int i = 0; LAPS == 0 && BOSS.isEmpty() && i < RUNS; i++) {
                 String map = Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
@@ -293,13 +303,141 @@ public final class RunSelfTest {
         log("  {} done", wing);
     }
 
+    private static void holdHookshot() {
+        ItemStack tool = new ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get());
+        int slot = me().getInventory().findSlotMatchingItem(tool);
+        check(slot >= 0, "no Hookshot in the inventory");
+        if (slot > 0) {
+            me().getInventory().setItem(slot, me().getInventory().getItem(0));
+            me().getInventory().setItem(0, tool);
+        }
+        me().getInventory().selected = 0;
+        me().connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+    }
+
+    // ---- The Stargazer ---------------------------------------------------------------------------
+
+    private static void quick(String name) {
+        RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "boss", name + ".png");
+        int start = ticks;
+        while (RoomShots.pendingShot != null && ticks - start < 200) nap();
+    }
+
+    /**
+     * Three rounds with the real client on the real rope. It is put in the right place on the floor by magic, but every
+     * hook is aimed, fired and held, and in round 3 it swings up from an anchor by itself.
+     */
+    private static void stargazer() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(x -> x.site.id.equals(BOSS)).findFirst().orElseThrow();
+        waitTicks(60);
+        check(on(() -> run.siteOf(me())) == site, "practice did not start in the branch");
+        act(RunSelfTest::holdHookshot);
+        quick("0_ledge");
+        Vec3 centre = on(() -> site.site.world(new Vec3(0.5, 9, 212.5)));
+        act(() -> run.teleport(me(), centre.add(0, 0, -9), 0));
+        Supplier<com.killclaude.enemy.boss.StargazerEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.StargazerEntity)
+                .map(e -> (com.killclaude.enemy.boss.StargazerEntity) e).findFirst().orElse(null);
+        until("the Stargazer", 200, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(30);
+        quick("1_enters");
+        int began = ticks;
+        for (int round = 1; round <= 3; round++) {
+            int now = round;
+            until("round " + round, 400, () -> boss.round() == now && boss.getEnemyState() == com.killclaude.enemy.EnemyState.MOVE);
+            if (round > 1) waitTicks(100); // its floor goes
+            quick("r" + round + "_floor");
+            int misses = 0;
+            while (!on(boss::isDown)) {
+                if (misses++ > 6) throw new Failed("round " + round + ": the hook never brought it down; " + on(() -> boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", me " + me().position().subtract(centre)));
+                boolean caught = round == 3 ? swing(run, site, boss, centre) : pull(run, boss, centre, round);
+                log("  round {} try {}: {}", round, misses, caught ? "caught" : "missed");
+            }
+            waitTicks(4);
+            quick("r" + round + "_down");
+            int openings = 1;
+            while (on(() -> boss.round() == now && !boss.isFreed() && boss.getEnemyState() != com.killclaude.enemy.EnemyState.BREAKING)) {
+                if (!on(boss::isDown)) break;
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                waitTicks(9);
+            }
+            log("  round {} won in {} opening, health {}", round, openings, on(boss::getHealth));
+        }
+        until("the Stargazer to be free", 100, boss::isFreed);
+        until("the room to be cleared", 100, () -> site.isCleared("exam"));
+        log("  fought in {} s", (ticks - began) / 20);
+        waitTicks(50);
+        quick("4_freed");
+        waitTicks(150);
+        act(() -> run.teleport(me(), site.site.world(new Vec3(0.5, 9, 193.5)), 0));
+        waitTicks(20);
+        quick("5_perch");
+        PlaygroundSelfTest.aimAt = null;
+        hooks(run, site, h -> h.id().equals("exam"));
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Rounds 1 and 2: from the floor, at the moment it can't turn. */
+    private static boolean pull(Run run, com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre, int round) {
+        var when = round == 1 ? com.killclaude.enemy.EnemyState.OPEN : com.killclaude.enemy.EnemyState.TELEGRAPH;
+        until("its moment", 400, () -> boss.getEnemyState() == when);
+        act(() -> {
+            Vec3 out = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(round == 1 ? 7 : -7);
+            Vec3 at = new Vec3(boss.getX(), centre.y, boss.getZ()).add(out);
+            run.teleport(me(), at, 0);
+        });
+        waitTicks(6);
+        PlaygroundSelfTest.holdUse = true;
+        waitTicks(12);
+        quick("r" + round + "_hooked");
+        waitTicks(25);
+        PlaygroundSelfTest.holdUse = false;
+        return on(boss::isDown);
+    }
+
+    /** Round 3: up on the anchor nearest to it, let go, and at it from the air. */
+    private static boolean swing(Run run, LiveSite site, com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre) {
+        act(() -> run.teleport(me(), centre, 0));
+        waitTicks(10);
+        BlockPos anchor = on(() -> boss.anchors().stream().filter(a -> site.level.getBlockState(a).is(com.killclaude.items.tool.HookshotItem.ANCHORS))
+                .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElseThrow());
+        PlaygroundSelfTest.aimAt = () -> Vec3.atCenterOf(anchor);
+        waitTicks(6);
+        PlaygroundSelfTest.holdUse = true;
+        waitTicks(28);
+        quick("r3_hanging");
+        PlaygroundSelfTest.holdUse = false;
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(7);
+        Vec3 off = on(() -> me().position().subtract(boss.position()));
+        PlaygroundSelfTest.holdUse = true;
+        waitTicks(14);
+        quick("r3_hooked");
+        waitTicks(40);
+        PlaygroundSelfTest.holdUse = false;
+        log("    fired from {} relative to it", off);
+        return on(boss::isDown);
+    }
+
     /** Crosses every gap of the Hookshot wing with the real client holding the real button. */
     private static void hooks(Run run, LiveSite site) {
         waitTicks(260); // the exam's floor falls
         act(() -> run.teleport(me(), site.site.world(new Vec3(0.5, 9.5, 212.5)), 0));
         until("the way back from the fallen floor", 200, () -> me().position().distanceTo(site.site.world(new Vec3(0.5, 9, 193.5))) < 2);
+        hooks(run, site, h -> true);
+    }
+
+    private static void hooks(Run run, LiveSite site, java.util.function.Predicate<Site.Hook> which) {
         act(() -> server.tickRateManager().setTickRate(20));
         for (Site.Hook hook : site.site.hooks) {
+            if (!which.test(hook)) continue;
             // From a platform: when it is where the level has it.
             Site.Body under = site.site.bodies.values().stream().filter(b -> carries(b, BlockPos.containing(hook.from()).below())).findFirst().orElse(null);
             if (under != null) {
@@ -309,15 +447,7 @@ public final class RunSelfTest {
             }
             act(() -> {
                 run.teleport(me(), site.site.world(hook.from()), 0);
-                ItemStack tool = new ItemStack(com.killclaude.items.ItemModule.HOOKSHOT.get());
-                int slot = me().getInventory().findSlotMatchingItem(tool);
-                check(slot >= 0, "no Hookshot in the inventory");
-                if (slot > 0) {
-                    me().getInventory().setItem(slot, me().getInventory().getItem(0));
-                    me().getInventory().setItem(0, tool);
-                }
-                me().getInventory().selected = 0;
-                me().connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+                holdHookshot();
             });
             waitTicks(under == null ? 30 : 6);
             boolean first = true;
