@@ -1,0 +1,17 @@
+{
+  "entity.killclaude.tube_ride": "Mail tube",
+  "killclaude.tube.to": "To %s",
+  "killclaude.tube.ask": "To %s. Or pick an address on the board.",
+  "killclaude.tube.picked": "To %s. Step under the pipe.",
+  "killclaude.tube.riding": "To %s. Sneak to get out at the next stop.",
+  "killclaude.tube.next": "Getting out at the next stop: %s",
+  "killclaude.tube.stop.start": "the start",
+  "killclaude.tube.stop.middle": "the middle",
+  "killclaude.tube.stop.hill": "the hill",
+  "killclaude.tube.to.start.1": "The start",
+  "killclaude.tube.to.start.2": "by the buttons",
+  "killclaude.tube.to.middle.1": "The middle",
+  "killclaude.tube.to.middle.2": "one stop",
+  "killclaude.tube.to.hill.1": "The hill",
+  "killclaude.tube.to.hill.2": "end of the line"
+}

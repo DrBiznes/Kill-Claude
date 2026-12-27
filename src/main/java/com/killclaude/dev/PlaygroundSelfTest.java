@@ -12,6 +12,7 @@ import com.killclaude.rooms.content.onboarding.Terraces;
 import com.killclaude.world.Playground;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -102,6 +103,8 @@ public final class PlaygroundSelfTest {
             }),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
+            // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
+            Map.entry("tubes", TubeScript::tubes),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
@@ -280,7 +283,7 @@ public final class PlaygroundSelfTest {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub).
-                if (b.command().contains("killclaude run ") || b.key().equals("claude/run") || b.key().startsWith("hub/")) continue;
+                if (b.command().contains("killclaude run ") || List.of("claude/run", "claude/dare", "claude/swap", "claude/delivery").contains(b.key()) || b.key().startsWith("hub/")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);

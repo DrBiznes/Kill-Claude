@@ -1,12 +1,16 @@
 package com.killclaude.ai;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -28,14 +32,16 @@ public final class DirectorGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void directorHandsAreMixed(GameTestHelper helper) {
         Set<Card> seen = new HashSet<>();
+        // One of each, as soon as there is one.
+        List<Card.Mood> moods = java.util.stream.Stream.of(Card.Mood.KIND, Card.Mood.RISKY).filter(m -> Card.allBuilt().stream().anyMatch(c -> c.mood == m)).toList();
         for (long seed = 0; seed < 500; seed++) {
             List<Card> hand = Card.deal(seed);
             helper.assertTrue(hand.equals(Card.deal(seed)), "seed " + seed + " deals two different hands");
-            helper.assertTrue(new HashSet<>(hand).size() == Card.HAND, "hand " + hand);
-            helper.assertTrue(hand.stream().anyMatch(c -> c.mood == Card.Mood.KIND) && hand.stream().anyMatch(c -> c.mood == Card.Mood.RISKY), "one-sided hand " + hand);
+            helper.assertTrue(new HashSet<>(hand).size() == Math.min(Card.HAND, Card.allBuilt().size()) && hand.stream().allMatch(Card::built), "hand " + hand);
+            helper.assertTrue(moods.stream().allMatch(m -> hand.stream().anyMatch(c -> c.mood == m)), "one-sided hand " + hand);
             seen.addAll(hand);
         }
-        helper.assertTrue(seen.size() == Card.values().length, "never dealt: only " + seen);
+        helper.assertTrue(seen.equals(new HashSet<>(Card.allBuilt())), "never dealt: only " + seen);
         helper.succeed();
     }
 
@@ -122,8 +128,13 @@ public final class DirectorGameTests {
         for (int i = 0; i < Card.PLAYS; i++) {
             helper.assertTrue(purse.ready(tick), "play " + i + " refused");
             purse.play(dare, tick);
-            helper.assertTrue(!purse.ready(tick + 1) && purse.tick(tick + 1) == null, "a second card at once");
-            helper.assertTrue(purse.tick(tick + Purse.OFFER) == dare && !purse.ready(tick + Purse.OFFER), "the offer stayed, or the next came too soon");
+            helper.assertTrue(!purse.ready(tick + Purse.GAP), "a second card at once");
+            // One that found no place, and one that was turned down, cost him nothing; one that was won does.
+            purse.takeBack();
+            helper.assertTrue(purse.ready(tick) && purse.left() == Card.PLAYS - i, "a card that never came was counted");
+            purse.play(dare, tick);
+            purse.done(i < 4, tick + 5);
+            helper.assertTrue(!purse.ready(tick + 5) && purse.ready(tick + Purse.GAP) == i < Card.PLAYS - 1, "the time between two cards");
             tick += Purse.GAP;
         }
         helper.assertTrue(!purse.ready(tick), "more plays than there are");
@@ -131,7 +142,38 @@ public final class DirectorGameTests {
         com.google.gson.Gson gson = new com.google.gson.Gson();
         purse = new Purse(gson.fromJson(gson.toJson(purse.saved()), Purse.Saved.class));
         helper.assertTrue(purse.left() == 0 && purse.hand.equals(Card.deal(5)), "a saved run dealt him new cards");
-        helper.assertTrue(!purse.affords("P1", 5) && purse.affords("P2", 35) && !purse.affords("P2", 36), "the Token limit");
+        helper.assertTrue(purse.affords("P1", 7) && !purse.affords("P1", 8) && purse.affords("P2", 35) && !purse.affords("P2", 36), "the Token limit");
+        helper.succeed();
+    }
+
+    /** Every trade can be read back, and it takes and gives all or nothing. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void directorTrades(GameTestHelper helper) {
+        List<String> ids = new ArrayList<>();
+        for (Passive passive : Passive.values()) ids.add(passive.id);
+        WeaponLoot.all().forEach(e -> ids.add(e.id()));
+        for (String id : ids) helper.assertTrue(!Trade.unclear(id), "can't be told apart in a trade: " + id);
+        helper.assertTrue(new HashSet<>(ids).size() == ids.size(), "two things with one id");
+        Trade two = new Trade(List.of(ids.get(0), ids.get(1)), ids.getLast());
+        helper.assertTrue(Trade.of(two.option()).equals(two), "read back as " + Trade.of(two.option()));
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) helper.assertTrue(entry.id().equals(Trade.id(entry.stack().get())), entry.id() + " is taken for " + Trade.id(entry.stack().get()));
+
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        var bag = player.getInventory();
+        bag.clearContent();
+        List<WeaponLoot.Entry> wands = WeaponLoot.all().stream().filter(e -> e.kind() == WeaponLoot.Kind.WAND).toList();
+        bag.setItem(0, wands.get(0).stack().get());
+        Trade weapon = new Trade(List.of(wands.get(0).id()), wands.get(1).id());
+        helper.assertTrue(!weapon.make(player) && wands.get(0).id().equals(Trade.id(bag.getItem(0))), "took their only weapon");
+        bag.setItem(1, wands.get(2).stack().get());
+        helper.assertTrue(weapon.make(player) && wands.get(1).id().equals(Trade.id(bag.getItem(0))), "the new wand isn't where the old one was");
+        helper.assertTrue(!weapon.make(player), "traded something they no longer have");
+        Passive a = Passive.WARM_CACHE, b = Passive.AIR_GAP, c = Passive.HEADROOM;
+        bag.setItem(4, new ItemStack(ItemModule.item(a), 2));
+        Trade pair = new Trade(List.of(a.id, b.id), c.id);
+        helper.assertTrue(!pair.make(player) && bag.getItem(4).getCount() == 2, "half a trade");
+        helper.assertTrue(new Trade(List.of(a.id, a.id), c.id).make(player) && bag.countItem(ItemModule.item(a)) == 0 && bag.countItem(ItemModule.item(c)) == 1, "two of the same");
+        bag.clearContent();
         helper.succeed();
     }
 

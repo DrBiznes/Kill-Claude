@@ -8,14 +8,9 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **A brief for every thread, ready to send: [BRIEFS.md](BRIEFS.md).**
 
-**When it starts** (**Decided**, james, 2026-12-27: "wait to start big orchestration until my playtest three feedback is in too"). All three, in this order:
+**The round is open** (2026-12-27). james's condition, "wait to start big orchestration until my playtest three feedback is in too", is met: "im done with my playtest three". It is logged in [PLAYTESTS.md](../PLAYTESTS.md) and worked into the briefs.
 
-1. james says their playtest three feedback is in.
-2. It is logged in [PLAYTESTS.md](../PLAYTESTS.md).
-3. It is worked into the briefs, and ROADMAP §1 says that the round is open.
-
-Until then no new thread of this round starts, but for one. **What carries on:** the clean-up (0), run saving (15), the hub's land (H1), fixes from the playtest and whatever else already runs (ROADMAP §2).
-**One new thread doesn't wait for it: 19, playtest stats** (**Decided**, james, 2026-12-27): it starts "immediately after the code structure cleanup is done and run saving is connected".
+**The clean-up (0) and run saving (15) aren't done yet.** Until they are, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
@@ -25,11 +20,12 @@ Until then no new thread of this round starts, but for one. **What carries on:**
 
 | When | Threads | james plays |
 |---|---|---|
-| **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 0. Clean-up · H1. The hub's land | Playtest three |
-| **When 0 is done and 15 is connected,** round open or not | 19. Playtest stats | Nothing new. Their runs are recorded from then on |
-| **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes · H2a and H4 of the hub, then the rest as places come free (§2a) | The new hub, bare land first |
-| **Then, first** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 7. Layer 1 revisions · 8. The Sandbox, terrain | New items and enemies in the playground, lot by lot |
-| **As places come free** | 6. Chests · 17. Final bosses · 16. Second buildings on The Terraces · 13. Sound and music | Layer 1 with what is new in it |
+| **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial can be beaten, then his new attacks · maps and waypoints · the finale's water | The Tutorial again, the map in the hub |
+| **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub, once its land (PR 47) is in | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
+| **Next free place,** new files only | **21. Progress between runs,** short | Nothing by itself. Later hub pieces need it |
+| **Wave 2, when PR 49 is in,** 0's lists and split tests | **1. Weapons and items** · **2. New enemies** · 5. Building blocks · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
+| **Wave 3, when 0 is done and 15 is connected** | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain · 6. Chests | Layer 1 with what is new in it, recorded |
+| **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
 | **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers,** recorded by 19 |
 | **After that** | 18. The Sandbox's second buildings. Detail pass and review of The Sandbox | **Both layers whole, in multiplayer** |
@@ -42,9 +38,9 @@ Packages are under `src/main/java/com/killclaude/`.
 
 | # | Thread | Builds | Waits for | Owns |
 |---|---|---|---|---|
-| 0 | **Clean-up** | The five parts in ROADMAP §3, step 1 | §2 finished and in the trunk, but for 15 | Everything, for that short time. Nobody else changes code, except 15 where the two have agreed on it |
+| 0 | **Clean-up** | The five parts in ROADMAP §3, step 1 | Running | All shared code until it is done, except what 15 and it have agreed on. Others work in new files |
 | 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button. Every passive and accessory names its stacking curve in code (`items/Stacking`), and its card says what more copies do (TIERS §5) | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
-| 2 | **New enemies** | Jobs E2 to E6 of ENEMIES §6, on stand-in models. (E1 is in the clean-up) | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
+| 2 | **New enemies** | The rest of job E1 first: fights that ask for tags, a layer's cast, the modifier's hooks. Then E2 to E6 of ENEMIES §6, on stand-in models | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
 | 3 | **Blockbench,** on james's PC | The queue in ENEMIES §8, one model after another | A brief for each model. Its PC on, Blockbench open | `art/models`, and `geo`, `animations`, `textures` of those models |
 | 4 | **Live AI director** | Jobs D2 to D6 of [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §8, on layer 1 first. Reads the "For the director" part of every other thread's design before it is built | 0, parts 3 to 5 for D4. The rest is under way | `ai/`, `director/Pacer`. Docs: AI_DIRECTOR, DIRECTOR_HARNESS |
 | 5 | **Building blocks** | ROOM_KIT §2e. Short, and early, because 7 to 12 use them | 0, part 2 | A package of its own, its script in `art/blocks` |
@@ -52,20 +48,22 @@ Packages are under `src/main/java/com/killclaude/`.
 | 7 | **Layer 1 revisions** | Tools stay in their branch (COMBAT §2.7). Secrets on The Terraces, and the checks that know the moves (ROOMS §2d). What the director changes in the six branches, with 4. **No more decoration in the four hidden branches** (ROOM_KIT §3c). **First of all the biome** (ROOM_KIT §2f), with the switches for spawning, weather and freezing that every later level needs | 0. Secrets agree on `secret(...)` with 6 first | `rooms/content/onboarding`, `rooms/style`, `items/tool`, `LevelChecks`, `Reachable`. Docs: `layers/onboarding/` |
 | 8 | **The Sandbox: terrain, then integrator** | The brief with its first four branches, two landmark spots with room for either building, biome, ground shaped round the world's feature from 14, site list, sky. Later puts the whole layer together, and the run from layer 1 into it | 0, part 5. The yacht has been tried (14) | `rooms/content/sandbox` for the land, `client/RunSky`. Docs: `layers/sandbox/` |
 | 9 | **The Sandbox: the first building at each landmark spot** | Two combat branches on the map, full detail, each with one floor idea nobody else has (ROOMS §2c, §3b) | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
-| 10 | **The Sandbox: two hidden branches** | One combat, and the Tool Use branch as the puzzle (ROOMS §5a). Plain inside; the work goes into rooms and fights (ROOM_KIT §3c) | The same | The same |
+| 10 | **The Sandbox: two hidden branches** | One handcrafted combat branch, its fights tied to a mechanic of their own (ROOMS §3c), and the Tool Use branch as the puzzle (ROOMS §5a). Plain inside; the work goes into rooms and fights (ROOM_KIT §3c) | The same | The same |
 | 11 | **The Sandbox: bosses and final boss** | Four branch bosses and the first final boss, built so that others can follow (BOSSES §1a): design, briefs for 3, fights on stand-ins | The four branch ideas from 8 | `enemy/boss`, its arena classes. Doc: BOSSES |
 | 12 | **The Sandbox: buildings and secrets** | The general entrances of the hidden branches, landmark, Claude's works in progress, shop and food, each with a shopkeeper's place behind the counter, shrines, secrets, easter eggs, its three enemies with 2 | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
 | 13 | **Sound and music** | [../SOUND.md](../SOUND.md), all of it: the mod Sound Physics Remastered first, then names for sounds, reactive music from Minecraft's own tracks, and a pass over each lot from 1, 2, 4, 6 and the UI | 0, part 2. The first job needs nothing | `client/sound`, `sounds.json`. Doc: SOUND |
-| 14 | **Physics and world features** | **First:** guns, spells, blasts and enemies' shots move loose bodies, and a few new pieces to throw, roll and tip (GAME_DESIGN §1b). Then one custom-modelled feature for each world (ROOM_KIT §4f): the sand yacht first, on a playground plot, then the bellows. Gives 8 its size and the line that places it | Nothing: packages of its own, as `rooms/lift` was, and `physics`. A break during 0 | One package for each feature, its script in `art/`. Doc: ROOM_KIT §4 |
+| 14 | **Physics and world features** | **First:** guns, spells, blasts and enemies' shots move loose bodies, and a few new pieces to throw, roll and tip (GAME_DESIGN §1b). Then one custom-modelled feature for each world (ROOM_KIT §4f): the sand yacht first, on a playground plot, then the bellows. Gives 8 its size and the line that places it | Nothing, for the pieces and the plot. The push from weapons touches `combat/`: after wave 2 starts, agreed with 1 | One package for each feature, its script in `art/`. Doc: ROOM_KIT §4 |
 | 15 | **Saving a run and playing together** ("Build run saving and rejoining") | The save, the countdown at doors, the dead and the disconnected ([SAVING.md](SAVING.md), [../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). The rules stand before anyone designs a branch | Under way. Into `Run`, `RunManager`, `LiveSite` and `SiteLoot` in step with 0, parts 4 and 5 | `run/save`, `run/together`. Docs: those two |
 | 16 | **Second buildings on The Terraces** | One more branch for the tower spot and one for the house spot, and the choice between them (ROOMS §3b) | 0, part 5. 7's biome, 5 | Its own classes in `rooms/content/onboarding`. Page: `layers/onboarding/LANDMARKS.md` |
-| 17 | **Final bosses** | The Tutorial after james has fought it, the shape every final boss shares, a second one for The Terraces, bosses for 16's two buildings, briefs for 3 (BOSSES §1a) | 0, part 3. The two buildings' ideas from 16 | `enemy/boss`, its arena classes in `onboarding`. Doc: BOSSES |
+| 17 | **Final bosses** | The Tutorial, first so that it can be hurt with every weapon, then with attacks and one thing of its own. The shape every final boss shares, a second one for The Terraces, bosses for 16's two buildings, briefs for 3 (BOSSES §1a) | The Tutorial: running. The rest: 0, part 3, and the two buildings' ideas from 16 | `enemy/boss`, its arena classes in `onboarding`. Doc: BOSSES |
 | 18 | **The Sandbox's second buildings** | One more branch for each of its two spots, with bosses | A robot crosses both layers, and james has played them | Its own classes in `rooms/content/sandbox` |
 | 19 | **Playtest stats** | Every run leaves a local file with what happened in it, and one command turns those files into a report for balancing (**Decided,** james, playtest three; how is in BRIEFS §19). Short, and before the round | 0 finished, and 15 connected to the run. **Not** the round being open | A package of its own, `stats/`, and its report script |
+| 20 | **Combat branch sets** | The generator for combat branches, from handmade rooms (**Decided**, ROOMS §3c). First one set in the playground with a button for a new layout. Into the run, and more sets, only once james finds it fun | Nothing, for the first set. Into the run: 0, part 5, and 15 | Packages of its own: `rooms/sets` for the picking and joining, `rooms/content/sets/<set>` for rooms, its boss classes in there too. Doc: ROOMS §3c |
+| 21 | **Progress between runs** | One profile for each player that everything kept between runs goes into (TECH_ARCHITECTURE §8b). The jukebox, the miniature worlds, the subagents and later the unlocks all read it, so it is built once, small, and before them | Nothing, for the profile. Real numbers from runs: 15 connected | `meta/`. Doc: TECH_ARCHITECTURE §8b |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
-- **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. 13 works in lots behind the others, so it can pause.
+- **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. What is running ends soon, but for 4 and 15. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
 - **The third world** (**Proposed: The Workshop**) is not in this round. What went wrong in The Sandbox goes into its brief.
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
@@ -80,17 +78,18 @@ Packages are under `src/main/java/com/killclaude/`.
 ## 2a. The hub, a world of its own
 
 **Decided** (james, playtest three, 2026-12-27): the hub is "at least as complex as the tutorial layer and just as cool", and it is built "in the same way": one agent for terrain, trees, paths and topography, who leaves room for the buildings, then others for the rest.
-The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.** The land and that plan are built, bare. H2a to H6 wait for the round to be open. Briefs: [BRIEFS.md](BRIEFS.md), "The hub".
+The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.** The land and that plan are built, bare. Briefs: [BRIEFS.md](BRIEFS.md), "The hub".
 
 | # | Thread | Starts | With whom outside the hub |
 |---|---|---|---|
 | H1 | **The land,** then integrator ("Rebuild the hub world bigger") | Land done. Then it takes in every piece and moves the game over | The trunk keeper |
-| H2a | **The places a game needs** | **First,** when the round is open. The game can move over once these stand | |
-| H4 | **The mail tubes,** the paper plane later | Beside H2a, in the playground first. Best before H2a builds the post office | 14: how one places something of our own making |
+| H2a | **The places a game needs** | **First,** in wave 1, once PR 47 is in. The game can move over once these stand | |
+| H4 | **The mail tubes,** the paper plane later | Wave 1, in the playground first. Best before H2a builds the post office | 14: how one places something of our own making |
 | H3 | **People and physical menus** | When H2a has its rooms | "Explore multiplayer invites with e4mc" for the invitation |
 | H5 | **The subagents** | Its page goes to james first. Code only after their yes | 1, 2 and 15: how much they help, their code, what is saved. 3 for the models |
 | H2b | **The places for what you keep** | As places come free. Shells first, since the unlocks come after the round | 19 for the lighthouse's stats |
 | H2c | **The Old Town and the easter eggs** | Any time a place is free | |
+| H7 | **The miniature worlds** on the path to the gate, with signs like Minecraft's world list | The Terraces' first, when a place is free. The Sandbox's when its terrain stands | 21 for visits and time played. 8 for The Sandbox's shape |
 | H6 | **Detail pass,** then a review by somebody who built none of it | Last but H1 | |
 
 **Files:** `rooms/content/hub` and `docs/HUB.md` belong to H1. Each other thread writes classes for its own plots. STORY §6 is changed by H1 for the look and by H3 for the lines.
@@ -102,10 +101,16 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | Biome rules | 7, 13 | 7 blocks spawning, weather and freezing in all our dimensions. 13 decides on a biome's music and cave noises |
 | `Site`, `LiveSite` | 4, 6, 7 | One record and one line each (ORCHESTRATION §3). Bigger changes: ask the trunk keeper |
 | A run's save | 15, and 4, 6, 7, 8 | Whoever adds something a run must remember notes it as SAVING.md says, with a test |
-| What happened in a run | 19, 4, 15 | All three listen to the same events. 4's log says why the director did something, 19's file what happened, with or without him, 15's save what the run needs to go on |
+| Kept between runs | 21, and 13, H5, H7, later the unlocks | One profile, owned by 21. Others add a part of their own to it and never a store of their own |
+| What happened in a run | 19, 4, 15, 21 | All of them listen to the same events. 4's log says why the director did something, 19's file what happened, with or without him, 15's save what the run needs to go on |
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11, 17 and 2 | Shared enemy classes belong to 2, what final bosses share to 17. 11 starts from 17's shape |
+| Combat branches | 20, and 9, 10, 16, 18 | 20 has the plain ones. The others are handcrafted, each round a mechanic of its own. Twists and floor ideas: ask 20 before you take one |
+| `rooms/level/Levels`, the list of branches | 0 until it is done, then 8, 16, 20 | One line each. A generated branch goes in as one entry, not one per layout |
+| A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
+| Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
+| `TutorialEntity`, `TutorialArena`, `KitTargeting` | 17 until The Tutorial is handed over, then 14 and 1 | Leave them alone until then |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
 | Blockbench | 2, 6, 11, 17, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
 | The playground | All | Each its own board class |
