@@ -85,7 +85,7 @@ public final class People {
     private static void fill(ServerLevel level, Site site, boolean after, Map<String, ResidentEntity> here) {
         for (Resident who : Resident.ALL) {
             Vec3 label = site.labels.get(who.label());
-            if (label == null || here.containsKey(who.id())) continue;
+            if (label == null || !who.home(after) || here.containsKey(who.id())) continue;
             Vec3 at = site.world(label);
             // Into a chunk that isn't running they would be gone again at once.
             if (!level.isPositionEntityTicking(BlockPos.containing(at))) continue;

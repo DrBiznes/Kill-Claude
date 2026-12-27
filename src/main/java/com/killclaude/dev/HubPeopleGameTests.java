@@ -52,6 +52,7 @@ public final class HubPeopleGameTests {
         for (boolean after : new boolean[] {false, true}) {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
             for (Resident who : Resident.ALL) {
+                if (!who.home(after)) continue;
                 helper.assertTrue(site.labels.containsKey(who.label()), site.id + " has no place for " + who.id());
                 helper.assertTrue(Language.getInstance().has(Lines.BASE + who.id() + ".name"), who.id() + " has no name");
                 for (String event : new String[] {"greet", "chat"}) helper.assertTrue(Lines.of(who.id(), after, event).size() > 1, who.id() + " has too little to say for " + event);
