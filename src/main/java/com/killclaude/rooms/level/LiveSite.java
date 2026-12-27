@@ -13,6 +13,7 @@ import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.level.show.IdleWool;
+import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.Show;
 import com.killclaude.run.Run;
 import com.killclaude.run.RoomClear;
@@ -158,7 +159,10 @@ public final class LiveSite {
     public void stage(String id) {
         Site.Stage stage = site.stages.get(id);
         if (stage == null) throw new IllegalArgumentException(site.id + " has no stage " + id);
-        stage.blocks().forEach(this::set);
+        // Loot stays where it is, whatever the level does round it: rising water does not wash a stash away.
+        stage.blocks().forEach((pos, state) -> {
+            if (!loot.holds(pos)) set(pos, state);
+        });
     }
 
     /** Undoes a stage: its blocks go back to what was authored. */
@@ -279,6 +283,17 @@ public final class LiveSite {
     /** Plays from now on, next to whatever else is playing. */
     public void play(Show show) {
         shows.add(show);
+    }
+
+    /** Ends a wool's placing show and takes the names off the placed wools. Call it before the monument itself goes. */
+    public void clearMonument() {
+        for (Show show : List.copyOf(shows)) {
+            // A wool on its way to a player still has to get there.
+            if (!(show instanceof PlaceShow)) continue;
+            show.end();
+            shows.remove(show);
+        }
+        for (int i = 0; i < site.monument.size(); i++) hide("wool_" + i);
     }
 
     public void label(String id, Component text, int color) {
