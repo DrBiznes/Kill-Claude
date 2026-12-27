@@ -10,7 +10,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 |---|---|
 | **Can start before all others** | 14. World features, in the playground |
 | **First, alone** | 0. Clean-up |
-| **Then together** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 6. Chests · 7. Layer 1 revisions · 8. The Sandbox, terrain · 13. Sound and music |
+| **Then together** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 6. Chests · 7. Layer 1 revisions · 8. The Sandbox, terrain · 13. Sound and music · 15. Saving a run |
 | **When The Sandbox has its site list** | 9. and 10. Its branches · 11. Its bosses and finale · 12. Its buildings and secrets |
 | **When The Sandbox stands together** | Its detail pass and review. Then the third world, cut the same way as 8 to 12 |
 
@@ -35,6 +35,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | 12 | **The Sandbox: buildings and secrets** | Entrances as one family, landmark, shop, food, shrines, secrets, easter eggs, its three enemies with 2 | 8's site list, 5 | Its own classes in `rooms/content/sandbox` |
 | 13 | **Sound and music** | [../SOUND.md](../SOUND.md), all of it: the mod Sound Physics Remastered first, then names for sounds, reactive music from Minecraft's own tracks, and a pass over each lot from 1, 2, 4, 6 and the UI | 0, part 2. The first job needs nothing | `client/sound`, `sounds.json`. Doc: SOUND |
 | 14 | **World features** | One custom-modelled feature for each world (ROOM_KIT §4f): the sand yacht first, on a playground plot, then the bellows. Gives 8 its size and the line that places it | Nothing: a package of its own, as `rooms/lift` was. A break during 0 | One package for each feature, its script in `art/`. Doc: ROOM_KIT §4 |
+| 15 | **Saving a run** | Leave and come back, rejoin after a disconnect, Continue in the menu (GAME_DESIGN §2.4a, TECH_ARCHITECTURE §8a). Early, so that 4, 6, 7 and 8 save their own parts from the start | 0, parts 4 and 5 | A package of its own, `run/Run`, `run/RunManager`. Docs: those two sections |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
@@ -55,6 +56,7 @@ Packages are under `src/main/java/com/killclaude/`.
 |---|---|---|
 | Biome rules | 7, 13 | 7 blocks spawning, weather and freezing in all our dimensions. 13 decides on a biome's music and cave noises |
 | `Site`, `LiveSite` | 4, 6, 7 | One record and one line each (ORCHESTRATION §3). Bigger changes: ask the trunk keeper |
+| A run's save | 15, and 4, 6, 7, 8 | 15 gives the interface in its first days. Whoever adds something a run must remember saves it there, with a test |
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11 and 2 | Shared base classes belong to 2 |

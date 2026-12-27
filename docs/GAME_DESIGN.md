@@ -104,6 +104,21 @@ About 80 minutes for new players. No world comes up twice in a run.
 **The worlds** (the pool, each one's look, terrain and idea) are in STORY §4. A world is chosen by who asked Claude for it, so a desert, a
 volcano and a town made of cake all belong in one game.
 
+### 2.4a Leaving a run and coming back
+
+james, 2026-12-27: "maybe we should just be generous and let them leave and come back to a run but if you all die then its game over like a roguelike at least". They lean this way, and the party may be
+paying for Claude. **Not built:** today a disconnected player is out of the run, and a host who quits ends it for all.
+
+**Decided:** a run can be left and picked up again. When the whole party is dead, it is over for good. Someone who loses the connection can rejoin.
+
+**Proposed,** until james objects or agrees:
+
+- **One save for each run,** and one run at a time. It is written when a branch or an area is finished. You come back to the main area as it was then; what you did since is lost.
+- **It is deleted when everyone dies,** before the game says so, so quitting on the last hit doesn't help. A run that is won or given up is deleted too.
+- **The host quits:** the party can go on later. The menu offers **Continue** beside a new run, and friends join through the lobby as always.
+- **A player drops out:** the others play on. Back again, they have their items. If the party is in a fight, they wait as a ghost until it is over.
+- **Only the story carries over to the next run:** which hub and menu you see, and what Claude remembers of you. Never power. (Unlocks add things to the pool, §3.)
+
 ### 2.5 The story in a run
 
 The beats, the clues and the rules for writers are in STORY §2. What they ask of the systems:

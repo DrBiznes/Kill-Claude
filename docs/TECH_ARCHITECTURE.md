@@ -225,7 +225,22 @@ How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What hold
 | What Claude remembers about each player | Server saved data (world folder) |
 | Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
 | Hub inventory and state during a run | Player data attachment, flushed on write |
-| Active run state | Memory only; a server restart ends the run and returns players to the hub |
+| Active run state | Memory only, today; a server restart ends the run and returns players to the hub |
+
+### 8a. Saving a run (not built)
+
+What it does for players: GAME_DESIGN §2.4a. How is **Claude's call**, a first design for the thread that builds it (dev/BIG_ROUND, 15):
+
+- **Save facts, not the world.** A seed gives the same level and `SiteStamper` puts it back as built. So a save is: format and mod version, seed, layer, which branches were dealt, wools taken and placed,
+  difficulty and its clock, chests and shrines used, what the party has unlocked, and for each player (by UUID) items, Tokens, health and hunger. No enemies, bodies or drops: nothing is saved in a fight.
+- **The director's part:** his choices (`RunChoices`), his plan and cards played, and what he has spent of the run's limit. On coming back he is not asked again for what he already chose. Never the key.
+- **One file in the host's save folder,** the whole party at one moment. That is why nothing can be doubled: an item handed over is in one pack or the other. It is written to a new file, then swapped in.
+- **A player who drops out** keeps their pack in the run, not in their player file, and it goes into every later save. Their hub things are given back on leaving, as today.
+- **Each part of a run saves itself,** through one interface, so a new shrine or chest brings its own line. A part that can't be read is left out and logged; it never stops the run from opening.
+- **After an update** the run opens if its branches still exist. If not, it says so and is closed.
+- **Tests:** save, load and compare for every part. A robot quits after each branch, comes back and wins. A guest drops in a fight and returns. A wipe leaves no file.
+
+What the clean-up can do for it (ROADMAP §3, step 1, parts 4 and 5): a run's facts in one place, apart from the live level, and nothing random that isn't drawn from the seed.
 
 ## 9. Milestones
 

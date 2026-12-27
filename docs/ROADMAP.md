@@ -92,6 +92,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
+   | **Leaving a run and coming back.** If everyone dies it is over for good (**Decided**, james, 2026-12-27; the details are **Proposed**). Straight after the clean-up, because every later feature has to fit it | GAME_DESIGN §2.4a, TECH_ARCHITECTURE §8a |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
    **For every world:** at least one feature with a custom model that only it has and that you use, as The Terraces has its chairlift (**Decided**, james, 2026-12-27; ROOM_KIT §4f). Chosen before the
@@ -125,6 +126,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
+| **Saving a run:** one save, written after each branch or area, back to that point after quitting? (**Proposed**, GAME_DESIGN §2.4a) | Yes |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes. It starts after The Sandbox stands |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
