@@ -2707,7 +2707,7 @@ public final class RunSelfTest {
                     }
                 }
                 world.put("goals", run.goals(me()).toString());
-                world.put("difficulty", String.format(java.util.Locale.ROOT, "%.1f", run.difficulty()));
+                world.put("difficulty", String.valueOf(run.difficulty()));
             });
             return new Snapshot(tag, world);
         }
@@ -2717,7 +2717,14 @@ public final class RunSelfTest {
         net.minecraft.nbt.CompoundTag kind = item.copy();
         kind.remove("Slot");
         kind.remove("count");
-        things.merge(owner + " " + kind, item.getInt("count"), Integer::sum);
+        // A Patch from the ground goes into the Hotfix as a charge.
+        var hotfix = kind.getCompound("components").getCompound("killclaude:hotfix");
+        if (hotfix.contains("charges")) {
+            things.merge(owner + " healing", hotfix.getInt("charges"), Integer::sum);
+            hotfix.remove("charges");
+        }
+        if (kind.getString("id").equals("killclaude:patch")) things.merge(owner + " healing", item.getInt("count"), Integer::sum);
+        else things.merge(owner + " " + kind, item.getInt("count"), Integer::sum);
     }
 
     private static com.killclaude.run.save.RunSave saved() {
@@ -2757,6 +2764,8 @@ public final class RunSelfTest {
         keys.addAll(is.world().keySet());
         for (String key : keys) {
             String a = was.world().get(key), b = is.world().get(key);
+            // The clock runs on between the two looks.
+            if (key.equals("difficulty") && Math.abs(Double.parseDouble(a) - Double.parseDouble(b)) < 0.05) continue;
             if (!java.util.Objects.equals(a, b)) out.add(key + ": " + a + " became " + b);
         }
         // To the door is a step or two more after the last look.
