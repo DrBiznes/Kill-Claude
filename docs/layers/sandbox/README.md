@@ -19,10 +19,10 @@ The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the 
 | **Outline** | A castle of three stacked buckets with a flag, an hourglass to its left, a toy boat to its right |
 | **Edge** | The sandbox's own boards, 22 above the sand and too high for any move. The canyon runs out through a gap on each side |
 | **Ground** | Pale sand in long dunes, higher towards the frame. Banded terracotta where it was dug away |
-| **Blocks** | Sandstone, terracotta, acacia. Accent: red sandstone on battlements. Plant: acacia, with cactus and dead bush. Light: lanterns |
+| **Blocks** | Sandstone, terracotta, acacia. Accent: red sandstone on battlements. Plant: acacia, with cactus and dead bush, and along the boards grass and daisies as tall as trees, because you are small. Light: lanterns |
 | **Toys** | Big and in plain paint: blue bucket, yellow spade, red and white boat. That is skyline colour (STORY §4 rule 6). Where you fight, the reserved colours stay away |
 | **"Water"** | Falling sand. It runs over the rim in curtains and along the canyon's floor. It looks like a river and never pushes or drowns anybody |
-| **Sky** | Blazing noon, deep blue, a hard short shadow. Needs a sky of its own in `client/RunSky` |
+| **Sky** | Blazing noon, deep blue (`client/WorldTimes`) |
 | **Biome** | `desert` (**Decided**, ROOM_KIT §2f) |
 | **Motif** | Prints of a giant hand, patted into the sand |
 
@@ -136,9 +136,9 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 2. **Done:** it follows The Terraces in every run (`Layers.ROUTE`). Take it out of that list to end runs after layer 1 again.
 3. **In it:** The Hourglass, The Toy Boat, High Noon, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`). The Toy Chest is playable from the playground only, until it is finished.
 4. **Missing:** a boss for High Noon, an ambush after the first wool, what the entry says.
-5. **A plain version stands:** the castle's fall takes rows out from the top with dust. The big one, as in §3, comes later behind the same stages (`Court`).
-6. **Not begun:** noon. The run dimension has one early morning. `client/RunSky` can draw another sky and brighten the light where the player's position is on this map (`renderSky` and `adjustLightmapColors`), with `ViewportEvent.ComputeFogColor` for the haze.
-   Then canyon walls with overhangs and running sand, more plants, and the dunes once james has ridden the yacht.
+5. **Done:** the castle's fall (`CastleFall`). The top bucket drops into the middle one, both drop into the lowest, and that one breaks up from its rim down, with heaps left on the wall. The court stays flat. It takes about 8 seconds.
+6. **Done:** noon (`client/WorldTimes`: each world of the run dimension can have its own time and sky colour), weathered canyon walls and running sand (`Canyon`), and plants with giant grass and daisies along the boards (`Sandbox.plants`).
+   Left: the dunes, once james has ridden the yacht.
 7. Combining, detail pass, review by somebody who built none of it.
 
 **Checked so far:** a robot walked from the way in over the bridge into the castle's hall, fell into the canyon unhurt, and was put back after leaving through the gap in the frame. The level's own checks find nothing wrong, and there is no spot without a

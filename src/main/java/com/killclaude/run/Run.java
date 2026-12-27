@@ -1082,7 +1082,7 @@ public final class Run {
             party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.finale.come"), true));
             return;
         }
-        ServerPlayer leader = countdowns.tick(EXAM, Gather.Kind.DOOR, in, Component.translatable("killclaude.run.exam"), true);
+        ServerPlayer leader = countdowns.tick(EXAM, Gather.Kind.DOOR, in, finalBoss().title(), true);
         if (leader == null) return;
         saveNow();
         bring(hub, leader, in.negate());
@@ -1093,7 +1093,8 @@ public final class Run {
         if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
         if (hub.site.examDelay > 0) hub.after(hub.site.examDelay, this::lastFight);
         else lastFight();
-        party().forEach(p -> title(p, Component.translatable("killclaude.run.exam"), Component.translatable("killclaude.run.exam.sub")));
+        FinalBoss last = finalBoss();
+        party().forEach(p -> title(p, last.title(), Component.translatable("killclaude.boss." + last.entity().getPath() + ".sub")));
     }
 
     private void lastFight() {
