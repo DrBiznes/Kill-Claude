@@ -112,8 +112,10 @@ Later worlds add one card of their own each.
 **Decided** (james, 2026-12-27): every shop in a layer has a small Claude behind the counter, with set lines and set behaviour. The shop is adjusted beforehand, **never live and never by talking to him**, so he costs nothing
 while you play. The details below are Claude's call.
 
-- **Who he is:** a little helper who minds the shop and is very proud of it. Not the world's Keeper: those are locked up (STORY). On layer 4 he hides under the counter and still sells. He looks like the
+- **Who he is:** a little helper who minds the shop and is very proud of it. Not the world's Keeper: those are locked up (STORY). He looks like the
   residents of the hub worlds and is built from the same parts.
+- **He gets worse layer by layer** (james, 2026-12-27: "messed up on the early layers and then go full grok by the end"). Layer 1: nearly right, one patch out of place. Layer 2: wrong colours on one side, a badly
+  stitched face. Layer 3: more machine than Claude, and lines that stop halfway. Layer 4: full Grok, badly wearing Claude's orange, with a name tag that still says *Claude*. The word stays out of it until the boss (§6).
 - **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
   Eight or so lines for each, in `en_us.json`, never the same twice in a row.
 - **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
