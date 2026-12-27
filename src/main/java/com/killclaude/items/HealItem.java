@@ -17,7 +17,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /** Hotfix and Patch (COMBAT §2.9): hold RMB for a moment, from either hand, like vanilla food. */
-public final class HealItem extends DescribedItem {
+public final class HealItem extends DescribedItem implements ItemKind.Kinded {
     public enum Kind { HOTFIX, PATCH }
 
     private final Kind kind;
@@ -25,6 +25,11 @@ public final class HealItem extends DescribedItem {
     public HealItem(Properties properties, Kind kind) {
         super(properties.stacksTo(ItemTuning.HEAL_STACK));
         this.kind = kind;
+    }
+
+    @Override
+    public ItemKind kind() {
+        return ItemKind.CONSUMABLE;
     }
 
     @Override

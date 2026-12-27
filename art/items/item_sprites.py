@@ -137,6 +137,10 @@ item("backprop", [  # a hit comes in, turns round and goes back out bigger
     "................", "..........kkkk..", ".........krrrRk.", ".kkkkkkkkkrrrrk.", "kmmmmmmmmrrrrrk.", ".kkkkkkkkkrrrrk.",
     ".........krrrkk.", "...kk.....kkttk.", "..ktk.......ktTk", ".kttkkkkkkkkttTk", "kttTTTTTTTTTTTk.", "ktttttttttttttk.",
     ".kttkkkkkkkkkk..", "..ktk...........", "...kk...........", "................"])
+item("swap_space", [  # a pocket with two arrows that change places
+    "................", ".kkkkkkkkkkkkkk.", ".kbbbbbbbbbbbBk.", ".kbkkkkkkkkkkBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.",
+    ".kbbbbbbbttbbBk.", ".kbttttttTttbBk.", ".kbbbbbbbttbbBk.", ".kbbbaabbbbbbBk.", ".kbaaAaaaaaabBk.", ".kbbbaabbbbbbBk.",
+    ".kbbbbbbbbbbbBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.", "................"])
 item("ensemble", [  # three weapons under one conductor's arc
     ".....kkkkkk.....", "...kkYYYYYYkk...", "..kYYyyyyyyYYk..", ".kYykkkkkkkkyYk.", ".kykk..kk..kkyk.", "kyk...ktTk...kyk",
     "kk....ktTk....kk", ".kk...kddk...kk.", "kGgk..kbBk..kgGk", ".kGgk.kbBk.kgGk.", "..kGgkkbBkkgGk..", "...kGgkbBkgGk...",

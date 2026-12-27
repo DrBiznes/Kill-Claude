@@ -82,6 +82,10 @@ public final class ArtificeBridge {
 
     // --- Items ----------------------------------------------------------------------------------------
 
+    public static boolean isModifier(ItemStack stack) {
+        return stack.getItem() instanceof ModifierItem;
+    }
+
     public static boolean isGun(ItemStack stack) {
         return stack.getItem() instanceof GunItem;
     }

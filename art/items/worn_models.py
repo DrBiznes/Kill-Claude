@@ -153,6 +153,10 @@ MODELS = {
     # A bracer round the upper arm. Red goes in at the top, teal comes out at the bottom.
     "backprop": band(2.15, 2.15, -1.7, 1.7, 0.35, "k") + band(2.5, 2.5, -1.95, -1.5, 0.2, "g") + band(2.5, 2.5, 1.5, 1.95, 0.2, "g")
         + pixels(["..rr..", "..rr..", "t....t", "tt..tt", ".tttt.", "..tt.."], 0.55, -2.95, -2.5),
+    # A pocket on the belt, beside the buckle.
+    "swap_space": [
+        box(-1, -1.5, -1.3, 1, 1.1, 0, "b"), box(-1.15, 0.4, -1.5, 1.15, 1.4, 0, "B"), box(-0.3, -0.1, -1.6, 0.3, 0.6, -1.4, "y"),
+        box(-0.7, -0.75, -1.4, 0.7, -0.45, -1.3, "t"), box(-0.7, -1.2, -1.4, 0.7, -0.9, -1.3, "a")],
     # A golden ring behind the head: the weapons that float there are its choir.
     "ensemble": pixels(["....yyyyy....", "..yyYYYYYyy..", ".yyY.....Yyy.", ".yY.......Yy.", "yY.........Yy", "yY.........Yy", "yY.........Yy", "yY.........Yy",
                         "yY.........Yy", ".yY.......Yy.", ".yyY.....Yyy.", "..yyYYYYYyy..", "....yyyyy...."], 1.1, -0.35, 0.35)
