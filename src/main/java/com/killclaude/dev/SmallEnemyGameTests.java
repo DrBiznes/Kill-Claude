@@ -57,6 +57,9 @@ public final class SmallEnemyGameTests {
             this.helper = helper;
             this.base = TestKit.floor(helper, FLOOR);
             this.world = TestKit.arena(helper);
+            // A test that failed leaves its player and its enemies behind, and they would join in here. Each of these runs alone.
+            List.copyOf(world.getServer().getPlayerList().getPlayers()).forEach(TestKit::leave);
+            world.getEntitiesOfClass(KcEnemyEntity.class, new AABB(base).inflate(120)).forEach(KcEnemyEntity::discard);
             this.player = TestKit.fakePlayer(world);
             player.setGameMode(GameType.ADVENTURE);
             stand(0, 0);
