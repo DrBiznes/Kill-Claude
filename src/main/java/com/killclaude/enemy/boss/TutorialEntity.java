@@ -113,6 +113,10 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private static final double HANDLE = 3.55, HEAD = 5.2;
     /** Feet this high and off the ground: a single jump doesn't get there. */
     private static final double AIRBORNE = 1.5;
+    /** What was fired or thrown up there still counts when it lands this much later. */
+    private static final int AIRBORNE_GRACE = 15;
+    /** To each side of straight behind it: from there the coupling can be seen, so from there it can be hit. */
+    private static final float COUPLING_ARC = 80;
     private static final int SIGHT_TICKS = 90, SPIN_TICKS = 170, SPOUT_TICKS = 160;
     /** The first valve closes again after this long. */
     private static final int VALVE_TICKS = 240;
@@ -141,6 +145,8 @@ public class TutorialEntity extends BossEntity implements HookTarget {
     private final int[] valveFor = new int[2];
     private Vec3 spout = Vec3.ZERO;
     private final Map<UUID, Double> peaks = new HashMap<>(), heights = new HashMap<>();
+    /** When each player was last too high for a single jump. */
+    private final Map<UUID, Integer> airborneAt = new HashMap<>();
     private @Nullable KeeperEntity keeper;
 
     public TutorialEntity(EntityType<? extends TutorialEntity> type, Level level) {
@@ -364,6 +370,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (level().isClientSide || !isAlive()) return;
         arena();
         tickProps();
+        for (Player player : level().players()) if (isAirborne(player, AIRBORNE)) this.airborneAt.put(player.getUUID(), tickCount);
         if (this.explainAt > 0 && tickCount >= this.explainAt) {
             this.explainAt = 0;
             if (!isFreed()) arena().say(Component.translatable("killclaude.boss.tutorial." + hint()));
@@ -693,7 +700,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (!(source.getEntity() instanceof Player player)) return false;
         EnemyState state = getEnemyState();
         boolean open = state == EnemyState.OPEN;
-        if (open && lesson() == Lesson.COUPLING && isBehind(player, 45)) {
+        if (open && lesson() == Lesson.COUPLING && isBehind(player, COUPLING_ARC)) {
             playEnemySound(SoundEvents.CHAIN_BREAK, 1.8f, 0.6f);
             topple();
             return true;
@@ -702,7 +709,7 @@ public class TutorialEntity extends BossEntity implements HookTarget {
             topple();
             return true;
         }
-        if (round() < ROUNDS || !open && !upright(state) || !isAirborne(player, AIRBORNE)) return false;
+        if (round() < ROUNDS || !open && !upright(state) || !wasAirborne(player)) return false;
         if (tickCount < this.lampAt) return true;
         this.lampAt = tickCount + 12;
         int out = lampsOut() + 1;
@@ -711,6 +718,11 @@ public class TutorialEntity extends BossEntity implements HookTarget {
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 5, getZ(), 30, 1, 0.3, 1, 0.3);
         if (out >= 3) topple();
         return true;
+    }
+
+    private boolean wasAirborne(Player player) {
+        Integer at = this.airborneAt.get(player.getUUID());
+        return isAirborne(player, AIRBORNE) || at != null && tickCount - at <= AIRBORNE_GRACE;
     }
 
     /** Up there by a second jump, or carried: not standing on anything. */

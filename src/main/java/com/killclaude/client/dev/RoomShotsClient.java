@@ -44,6 +44,9 @@ public final class RoomShotsClient {
                 net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
             }
             if (com.killclaude.dev.RunSelfTest.enabled()) {
+                for (var entity : mc.level.entitiesForRendering()) {
+                    if (entity instanceof com.killclaude.enemy.boss.BossEntity boss) com.killclaude.dev.RunSelfTest.bossDrawnAt = boss.yBodyRot;
+                }
                 mc.options.keyAttack.setDown(com.killclaude.dev.RunSelfTest.holdAttack);
                 mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);
