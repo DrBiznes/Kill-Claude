@@ -54,7 +54,7 @@ fight.only("cursor")                                     // a room that teaches 
 **In code**
 
 - **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. Take that class **from PR 14's version**, which can already have several
-  attacks per enemy and a fan telegraph.
+  attacks per enemy, a fan telegraph, and a telegraph that moves with its owner (`telegraphOrigin`).
 - **One entry per enemy** in `enemy/EnemyList`: id, class, tags, cost, first layer, limit per wave, size, stand-in model. One loop over it registers types, attributes and renderers.
 
 ```java
