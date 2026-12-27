@@ -1,6 +1,7 @@
 package com.killclaude.world;
 
 import com.killclaude.KcIds;
+import com.killclaude.playground.PlaygroundBuilder;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -10,8 +11,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The dev playground: a flat dimension holding an open copy of the test arena, a physics yard and
- * button consoles, so playtests need no typed commands. See docs/dev/PLAYGROUND.md.
+ * The dev playground: a flat dimension holding an open copy of the test arena, ranges, yards and
+ * button boards ({@code com.killclaude.playground}), so playtests need no typed commands. See docs/dev/PLAYGROUND.md.
  */
 public final class Playground {
     private Playground() {}
@@ -30,8 +31,8 @@ public final class Playground {
     public static final int GROUND_Y = ArenaLayout.FLOOR_Y;
     public static final double STAND_Y = GROUND_Y + 1;
 
-    /** Hub spawn, north of the arena, facing it. */
-    public static final Vec3 SPAWN = new Vec3(0.0, STAND_Y, -36.0);
+    /** In the middle of the plaza, north of the arena, facing it. */
+    public static final Vec3 SPAWN = new Vec3(0.0, STAND_Y, -46.0);
     public static final float SPAWN_YAW = 0.0f;
 
     public static boolean isPlayground(Level level) {

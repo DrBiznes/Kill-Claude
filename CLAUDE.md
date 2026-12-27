@@ -65,7 +65,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 
 | Package | Responsibility |
 |---|---|
-| `world` | The game's own save and where logins land (`Home`), the run stash, the test arena and the playground |
+| `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
+| `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: lineup, fixed camera, starting sets, opening the world through e4mc |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting sets |
 | `layout` | Which branches a run gets (`Wings`) |

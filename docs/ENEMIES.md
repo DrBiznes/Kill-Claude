@@ -177,7 +177,7 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 
 - **Nobody waits for a model.** A stand-in is an existing model at another size and the floor telegraph, which is code. The model comes in later by its id and the stand-in line goes.
 - **`EnemyList` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
-- **Playground:** a console **New enemies**, one button each, a **Six of them** switch, a **Modifier** button that goes round, and **Pretend layer**.
+- **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Still to add there: a **Modifier** button that goes round, and **Pretend layer**.
 - The Sandbox's three belong to whoever builds that world.
 
 ## 7. Models without Blockbench
