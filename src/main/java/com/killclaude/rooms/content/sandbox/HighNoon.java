@@ -238,5 +238,6 @@ public final class HighNoon {
         site.fights.add(new Site.Fight("yard", box(-17, 1, cz - 17, 17, 6, cz + 17), List.of("yard_in"), List.of("yard_out"),
                 List.of(ground(-14, 1, cz), ground(14, 1, cz), ground(0, 1, cz + 14), ground(-5, 1, cz + 12), ground(5, 1, cz + 12), ground(-13, 1, cz - 4), ground(13, 1, cz + 4), Site.air(-7, 9, cz + 5), Site.air(7, 9, cz + 5)), 24, 3,
                 true, null, null));
+        BrainFreezeArena.build(site, "yard", "yard", new Vec3(0.5, 1, cz + 0.5), 18);
     }
 }

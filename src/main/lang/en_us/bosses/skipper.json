@@ -1,15 +1,15 @@
 {
   "entity.killclaude.skipper": "The Skipper",
   "killclaude.boss.skipper.sub": "Never fell over in its life",
-  "killclaude.boss.skipper.enter": "That's the Skipper. It taught people to keep their balance. It can't fall over, but it does slide.",
-  "killclaude.boss.skipper.hint1": "The deck tips to where you stand. Get the mast between you and it, and let it slide.",
-  "killclaude.boss.skipper.hint2": "Its anchor holds it now. Make it throw that, then slide it into the mast.",
-  "killclaude.boss.skipper.hint3": "There's a swell. Get it level with the mast, and let the next wave do it.",
-  "killclaude.boss.skipper.round1": "Right into the mast! It's dropped anchor now. It can't slide while it's holding that.",
-  "killclaude.boss.skipper.round2": "Nearly! Hold on, the sea's getting up. In a sandbox. Don't ask me.",
+  "killclaude.boss.skipper.enter": "That's the Skipper. It can't fall over, but it does slide.",
+  "killclaude.boss.skipper.hint1": "Stand on the other side of the mast. The deck tips to you, and it slides into the mast.",
+  "killclaude.boss.skipper.hint2": "Its anchor holds it. Hit the anchor out of the deck.",
+  "killclaude.boss.skipper.hint3": "Get it level with the mast, and let a wave do the rest.",
+  "killclaude.boss.skipper.round1": "Right into the mast!",
+  "killclaude.boss.skipper.round2": "Nearly! That's its anchor gone. Oh. Waves. In a sandbox.",
   "killclaude.boss.skipper.free": "It's steady again! It says you've got good sea legs.",
   "killclaude.boss.skipper.cue.none": "",
   "killclaude.boss.skipper.cue.mast": "Get the mast between you and it",
-  "killclaude.boss.skipper.cue.bait": "Make it throw its anchor",
-  "killclaude.boss.skipper.cue.tip": "Tip the deck! Slide it into the mast"
+  "killclaude.boss.skipper.cue.tip": "Slide it into the mast!",
+  "killclaude.boss.skipper.cue.anchor": "Knock it loose!"
 }

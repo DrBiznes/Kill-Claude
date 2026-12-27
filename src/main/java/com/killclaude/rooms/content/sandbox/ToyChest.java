@@ -237,5 +237,6 @@ public final class ToyChest {
         site.fights.add(new Site.Fight("chest", box(-17, HIGH, cz - 17, 17, HIGH + 5, cz + 17), List.of("chest_in"), List.of("chest_out"),
                 List.of(ground(-14, HIGH, cz), ground(14, HIGH, cz), ground(0, HIGH, cz + 14), ground(-5, HIGH, cz + 12), ground(5, HIGH, cz + 12), ground(-13, HIGH, cz - 4), ground(13, HIGH, cz + 4), Site.air(-7, HIGH + 8, cz + 5),
                         Site.air(7, HIGH + 8, cz + 5)), 24, 3, true, null, null));
+        JackArena.build(site, "chest", "chest_", new Vec3(0.5, HIGH, cz + 0.5));
     }
 }

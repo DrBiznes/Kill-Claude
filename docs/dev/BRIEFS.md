@@ -193,12 +193,12 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Agree with:** 17, the shared shape of a final boss: use it, don't write another. 9 and 10, what each branch teaches. 3, order of models. 8, the arena.
 - **Done when:** a robot beats each, each has a button on the boss board, and nobody can get stuck without an opening.
 
-**Pick up here.** In and beaten by a robot on their real floors: the Egg Timer (BOSSES §26), the Skipper (§28), the King of the Castle (§30). All on borrowed models, with briefs in §27, §29 and §31. **Left:**
+**Pick up here.** In and beaten by a robot on their real floors: the Egg Timer (BOSSES §26), the Skipper in its second version (§28), the King of the Castle (§30), Brain Freeze (§36) and Jack (§38). All on borrowed models, each with its brief on the next page. **Left:**
 
-1. **High Noon's boss.** Its room is on `claude/project-thread-g8n4ur` (PR 103, `NOON_AND_TOYS.md`): fight `yard`, middle (0.5, 1, 222.5), radius 18, `SunRoom.of(live, "yard").lit(...)`. Idea (**Proposed**): an ice lolly kept frozen by a gray cooling unit; turn the mirrors so that the sun stands on it, and it melts open.
-2. **The Toy Chest's boss.** Fight `chest`, middle (0.5, 10, 256.5), crates `chest_0` to `chest_5`. The branch is built. Idea (**Proposed**): a tidying vacuum cleaner that hurls toys. Round 1: any toy thrown back opens it. Round 2: only while it breathes in. Round 3: two soon after each other.
-3. **Not tried:** the Skipper and the King with anything but the blade, any of the three with two players, the King's flags in a picture. No game test plays the King, only the robot.
-4. **How:** copy `EggTimerArena` or `SkipperArena` for a branch, `CastleArena` for a last fight. Robots: `scripts/cloud-client.sh runRunSelfTest -Pruns=1 -Pboss=hourglass`, `toy_boat` or `finale/hourglass/toy_boat/castle_king`.
+1. **What james says** after playing them.
+2. **Their models,** five of them (ENEMIES §8).
+3. **Not tried:** all but the Egg Timer with anything but the blade, any of the five with two players, the King's flags in a picture. No game test plays the King, only the robot.
+4. **How:** copy `EggTimerArena` or `SkipperArena` for a branch, `CastleArena` for a last fight. Robots: `scripts/cloud-client.sh runRunSelfTest -Pruns=1 -Pboss=hourglass`, `toy_boat`, `high_noon`, `toy_chest` or `finale/hourglass/toy_boat/castle_king`.
 
 ## 12. The Sandbox: places, secrets and its three enemies
 

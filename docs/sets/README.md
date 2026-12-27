@@ -6,7 +6,7 @@ Everything here is **Claude's call** unless §3c says otherwise.
 | Set | World | Twist | State |
 |---|---|---|---|
 | [The Firework Shed](FIREWORK_SHED.md) | The Terraces | Powder kegs | In runs, taking turns with the six handmade branches |
-| [The Sand Works](SAND_WORKS.md) | The Sandbox | Moving belts that carry you and the enemies, and a target that turns them round | Half done. Playground only |
+| [The Sand Works](SAND_WORKS.md) | The Sandbox | Moving belts that carry you and the enemies, and a target that turns them round | Built, waits for james to play it. Playground only |
 | The Cold Store | Cold Storage | Slick lanes of ice: you slide, and what is hit slides on into walls and others | Gemini's, layers/BRANCH_JOBS.md §2 (comes with PR 83) |
 | The Engine Room | The Cache | Steam valves: hit one, and a moment later a jet throws whoever stands there | Gemini's, the same page §3 |
 

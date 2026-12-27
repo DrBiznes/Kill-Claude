@@ -13,8 +13,10 @@ import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.boss.BitBucketEntity;
 import com.killclaude.enemy.boss.CoreDumperEntity;
 import com.killclaude.run.kits.StartingSet;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -164,6 +166,53 @@ public final class BeltGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", presses " + java.util.Arrays.toString(presses) + ", removed " + boss.getRemovalReason());
             helper.assertTrue(honks[0] >= 4, "it honked " + honks[0] + " times");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** Its horn turns the belt the way it likes. Turned round for every load, it takes one brick, then two, then two more, and nothing else hurts it. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 4000)
+    public static void theBucketIsJammedByBricks(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(16, 142, -10));
+        s.cannotDie();
+        BitBucketEntity boss = EnemyEntities.BIT_BUCKET.get().create(s.level);
+        Vec3 at = Vec3.atBottomCenterOf(s.base.offset(0, 1, 0));
+        boss.moveTo(at.x, at.y, at.z, 0, 0);
+        boss.prepare(1, 1);
+        boolean[] inward = {false};
+        int[] horns = {0}, turns = new int[4];
+        BitBucketEntity.Horn turn = in -> {
+            inward[0] = in;
+            belt(s, -2, 2, 3, 16, in ? Direction.NORTH : Direction.SOUTH);
+        };
+        boss.setArena(new BitBucketEntity.Arena(at, List.of(at.add(0, 0, 11)), in -> {
+            horns[0]++;
+            turn.turn(in);
+        }));
+        s.level.addFreshEntity(boss);
+        Vec3 stand = Vec3.atBottomCenterOf(s.base.offset(5, 1, 12));
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            s.player.teleportTo(stand.x, stand.y, stand.z);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            if (boss.isDown()) {
+                s.check(turns[boss.round()] > 0, "round " + boss.round() + " opened by itself");
+                s.hit(boss, 1000);
+                return;
+            }
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (boss.coming() == null || inward[0] == boss.coming() || boss.tickCount % 10 != 0) return;
+            turns[boss.round()]++;
+            turn.turn(boss.coming());
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", turns " + java.util.Arrays.toString(turns) + ", removed " + boss.getRemovalReason());
+            KillClaude.LOGGER.info("[belts] the bucket took {} turns by round and {} horns, in {} ticks", java.util.Arrays.toString(turns), horns[0], boss.tickCount);
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });

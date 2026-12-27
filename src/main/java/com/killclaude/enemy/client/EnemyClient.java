@@ -28,6 +28,9 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.EGG_TIMER.get(), ctx -> new EggTimerRenderer(ctx, EnemyEntities.EGG_TIMER.model(), EnemyEntities.EGG_TIMER.shadow()));
         event.registerEntityRenderer(EnemyEntities.CASTLE_KING.get(), ctx -> new CastleKingRenderer(ctx, EnemyEntities.CASTLE_KING.model(), EnemyEntities.CASTLE_KING.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER.get(), ctx -> new SkipperRenderer(ctx, EnemyEntities.SKIPPER.model(), EnemyEntities.SKIPPER.shadow()));
+        event.registerEntityRenderer(EnemyEntities.SKIPPER_ANCHOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.BRAIN_FREEZE.get(), ctx -> new BrainFreezeRenderer(ctx, EnemyEntities.BRAIN_FREEZE.model(), EnemyEntities.BRAIN_FREEZE.shadow()));
+        event.registerEntityRenderer(EnemyEntities.JACK.get(), ctx -> new JackRenderer(ctx, EnemyEntities.JACK.model(), EnemyEntities.JACK.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.SPROUT.get(), SproutRenderer::new);
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_KEY.get(), KeyCapRenderer::new);
@@ -40,6 +43,9 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.CAPTCHA.get(), ctx -> new CaptchaRenderer(ctx, EnemyEntities.CAPTCHA.model(), EnemyEntities.CAPTCHA.shadow()));
         event.registerEntityRenderer(EnemyEntities.KITE.get(), ctx -> new KiteRenderer(ctx, EnemyEntities.KITE.model(), EnemyEntities.KITE.shadow()));
         event.registerEntityRenderer(EnemyEntities.BUCKET.get(), ctx -> new BucketRenderer(ctx, EnemyEntities.BUCKET.model(), EnemyEntities.BUCKET.shadow()));
+        event.registerEntityRenderer(EnemyEntities.DRIFT.get(), ctx -> new DriftRenderer(ctx, EnemyEntities.DRIFT.model(), EnemyEntities.DRIFT.shadow()));
+        event.registerEntityRenderer(EnemyEntities.COLD_START.get(), ctx -> new ColdStartRenderer(ctx, EnemyEntities.COLD_START.model(), EnemyEntities.COLD_START.shadow()));
+        event.registerEntityRenderer(EnemyEntities.EVICTOR.get(), ctx -> new EvictorRenderer(ctx, EnemyEntities.EVICTOR.model(), EnemyEntities.EVICTOR.shadow()));
         event.registerEntityRenderer(EnemyEntities.BARRIER.get(), BarrierRenderer::new);
         event.registerEntityRenderer(EnemyEntities.PATCH.get(), GhostRenderer::new);
     }

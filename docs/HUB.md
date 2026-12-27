@@ -113,23 +113,34 @@ The songs of the menu and the hub are there from the start. Everybody in the hub
 
 ## 4c. The places for what you keep
 
-Built (H2b), a robot has photographed them, no person has walked them. The storage hall belongs to the thread for unlocks. Each reads as what it is while it is still empty, and nothing says how much is to come. **Where the contents go in** is one constant each, and `KeepsakesGameTests` holds every one of those spots in reach.
+Built and filled. A robot has photographed them, read the log and heard a Keeper; no person has tried them. The storage hall is in [UNLOCKS.md](UNLOCKS.md) §4. Each reads as what it is while it is still empty.
 
-| Place | What it is | Goes in at | In the first version |
+| Place | What it is | What fills it | In the first version |
 |---|---|---|---|
-| **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. The dials are along the back wall (`world/hub/bench`). On the crane hangs a helper, unfinished | `Bench.build` | The cogwheel lacks a tooth, one pane is pink |
-| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. Every case is under a cloth. In the middle is a life-size chicken, five blocks at the shoulder, put together from memory | `HubMuseum.CASES`: plinth and direction, in the order they fill | The chicken has three legs, one column is upside down |
-| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. One thing stands there: a dead bush, first prize for coming | `HubTrophies.SHELVES`, the lower ring first | The tip of the roof leans |
-| **Lighthouse** | White and orange. The keeper's cottage with a lectern and empty shelves, a stair of 56 half steps, and a gallery with the best view of the island | `HubLighthouse.LOG`, `BOOKS` | One stripe is thicker |
-| **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | `HubKeepers.SPOTS`. Nine fit. Clear what stands there first | One seat is a block too high |
+| **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
+| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside | The chicken has three legs, one column is upside down |
+| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. A dead bush stands there from the start: first prize for coming | **Below, 16 achievements.** Not earned yet: a gray shape, and looking at it says what to do. **Above, every boss you have beaten,** back to its happy self. Nothing hints at the others | The tip of the roof leans |
+| **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
+| **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | **Every Keeper you have freed,** by beating their world, between two things from home. They talk when you come near | One seat is a block too high |
 
-**Trying it:** playground, board HUB BUILDINGS.
+**Rules** (Claude's call)
 
-**Paused here** (james, 2026-12-27, to save usage). The five shells are finished and can be merged as they are. To pick it up:
+- **Everybody sees their own,** as with the monument's wool. Nothing of it is a block or an entity on the server.
+- **Everybody earns for themselves,** also in a friend's run. Practice doesn't count.
+- **An achievement is a number of deeds** (`meta/unlock/Deed`), so whoever has done enough has it at once, also for what they did before it existed. Items it could unlock stay in UNLOCKS.
+- **A run is in the log once it is over:** won, lost or given up. One that was left and can go on is not.
 
-1. Run `runHubSelfTest` once from the first start to a first win. After these buildings only the version before the win was photographed.
-2. The people: the labels `tinkerer`, `curator` and `lighthouse_keeper` are set, nobody stands there yet (H3).
-3. The contents, at the constants above, each drawn on the player's own screen as `world/hub/client/MonumentWool` does: figures (bestiary), trophies (achievements), the log (`stats`), the Keepers.
+**In code,** `world/hub/keepsakes`: `Bestiary` and `RunLog` are parts of the profile ([dev/PROFILE.md](dev/PROFILE.md)), `KeepsakeWatch` notes them during a run, `client` draws. The places are `HubMuseum.CASES`, `HubTrophies.SHELVES`, `HubLighthouse.LOG` and `BOOKS`, `HubKeepers.SPOTS`.
+
+| To add | Do |
+|---|---|
+| An enemy or a boss | Its note in `hub_keepsakes.json`, `killclaude.museum.<id>` or `killclaude.trophy.boss.<id>`. A game test asks for it |
+| An achievement | A line in `Trophies.ALL` and its two texts |
+| A world's Keeper | Its things in `KeepersCorner.THINGS` and lines `killclaude.keeper.<world>.<n>`, 60 characters at most. Without them they are still unpacking |
+
+**Trying it:** playground, board HUB BUILDINGS: *Half full*, *Fill them* and *Empty them*, all on the copy. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepsakes`, about three minutes. `runRunSelfTest -Psave` checks that real runs are noted.
+
+**Still to come:** something for the cushion in the middle of the trophy house, which waits for the last win of all.
 
 ## 4b. Brief for the models of §4a
 
@@ -234,7 +245,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 |---|---|---|---|
 | **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `Cracks`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
 | **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
-| **H2b** | **The places for what you keep** (§4c). Built but `storage`, which the unlocks bring | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
+| **H2b** | **The places for what you keep** (§4c). Built and filled | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Done |
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |

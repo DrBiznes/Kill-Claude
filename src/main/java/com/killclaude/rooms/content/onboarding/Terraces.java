@@ -98,7 +98,25 @@ public final class Terraces {
             chest(13, Reach.DETOUR, 58, DOORSTEP, 118, Direction.WEST),
             chest(14, Reach.HIDDEN, 44, SHORE, -92, Direction.SOUTH),
             chest(15, Reach.HIDDEN, -48, SPRING + 13, -128, Direction.EAST),
-            chest(16, Reach.HIDDEN, 86, DOORSTEP - 6, 122, Direction.WEST));
+            chest(16, Reach.HIDDEN, 86, DOORSTEP - 6, 122, Direction.WEST),
+            chest(17, Reach.HIDDEN, -54, 189, -136, Direction.SOUTH),
+            chest(18, Reach.DETOUR, 44, 118, -136, Direction.SOUTH),
+            chest(19, Reach.DETOUR, 116, 118, -120, Direction.SOUTH),
+            chest(20, Reach.DETOUR, -100, LAWN, 84, Direction.EAST),
+            chest(21, Reach.DETOUR, -16, SHORE, -92, Direction.SOUTH),
+            chest(22, Reach.DETOUR, -118, 117, -104, Direction.EAST),
+            chest(23, Reach.DETOUR, 54, STATION, -86, Direction.WEST),
+            chest(24, Reach.PLAIN, -62, LAWN, 28, Direction.EAST),
+            chest(25, Reach.PLAIN, 18, SHORE, -54, Direction.EAST),
+            chest(26, Reach.PLAIN, 54, SHORE, -58, Direction.NORTH),
+            chest(27, Reach.DETOUR, 92, SHOULDER, -54, Direction.SOUTH),
+            chest(28, Reach.DETOUR, -98, CLIFFTOP, -84, Direction.SOUTH),
+            chest(29, Reach.PLAIN, 52, LAWN, 46, Direction.EAST),
+            chest(30, Reach.PLAIN, -74, LAWN + 1, 92, Direction.EAST),
+            chest(31, Reach.DETOUR, 138, SHOULDER, -22, Direction.WEST),
+            chest(32, Reach.DETOUR, -96, SHOULDER, -52, Direction.EAST),
+            chest(33, Reach.PLAIN, 12, SHORE, -84, Direction.SOUTH),
+            chest(34, Reach.PLAIN, -42, SHORE, -64, Direction.SOUTH));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final Set<String> BUILT = Set.of("entry", "host_tower", "welcome_arch", "keeper_walk", "combat_shrine", "mountain_shrine", "reroll_shrine", "shop", "canteen",
@@ -416,7 +434,7 @@ public final class Terraces {
 
     /** Quiet corners off the paths, for a lost Subagent (docs/SUBAGENTS.md §4). */
     private static void lost(Site site) {
-        site.lost("meadow", -101, 47, 73, -93, 47, 87).lost("wood", -96, 68, -49, -98, 68, -33).lost("shelf", 119, 68, 30, 131, 68, 19).lost("shore", 61, 39, 131, 57, 39, 117);
+        site.lost("meadow", -101, 47, 73, -93, 47, 87).lost("wood", -96, 68, -49, -98, 68, -33).lost("shelf", 119, 68, 30, 131, 68, 19).lost("shore", 61, 39, 129, 57, 39, 117);
     }
 
     private static void cameras(Site site) {
@@ -426,6 +444,6 @@ public final class Terraces {
                 .camera("east", 40, 62, 10, 106, 78, -40).camera("harbour", -34, 66, 104, -78, 48, 74).camera("lookout", -36, 41, 112, -58, 46, 122).camera("greenhouse", 34, 56, 60, 90, 50, 74)
                 .camera("tower", 6, 66, -22, -14, 96, -66).camera("spill", -112, 40, 146, -80, 34, 108).camera("monument", 0, 59, 21, 0, 61, 0).camera("island", -190, 70, 190, 0, 60, -20);
         site.camera("lost_meadow", -96, 50, 66, -101, 47, 73).camera("lost_wood", -91, 71, -57, -96, 68, -49).camera("lost_shelf", 112, 71, 36, 119, 68, 30)
-                .camera("lost_shore", 66, 42, 124, 61, 39, 131);
+                .camera("lost_shore", 66, 42, 122, 61, 39, 129);
     }
 }

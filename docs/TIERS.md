@@ -107,7 +107,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |
 | Ordinary enemies | | Tokens and supplies, never an item |
 
-- **Mostly low, now and then high,** as in Risk of Rain 2: of the 11 or so chests in the open, one in six is large.
+- **Mostly low, now and then high,** as in Risk of Rain 2: of the ten or more chests in the open, one in six is large.
 - **Secrets hold the high-level ones:** one golden and one large per layer, at spots that take two different moves (ROOMS §2d). A golden chest in the open is a once in ten runs event.
 - **The chest shows its grade, the light shows the tier.** From far off the model tells you how good the odds are. When the lid opens, the colour of the best item inside comes out first.
 - **Everyone rolls for themselves,** and nobody sees what they can't take (**Decided**, CHESTS §1). A friend's Legendary is announced in chat with its name, so there is something to be happy or jealous about.

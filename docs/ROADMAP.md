@@ -20,12 +20,12 @@ something, updates it in the same pull request.
 | Goes on | Paused, until james says so |
 |---|---|
 | The Sandbox: land, briefs 9 to 12, its enemies and songs, the way in from The Terraces now that a run can cross layers, the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
-| Small fixes from playtests, now the class screen and the maps | The hub's remaining buildings and people, errands and clothes for the pets |
+| Small fixes from playtests, now the class screen and the maps | The hub's remaining people, errands and clothes for the pets |
 | The hand-over to Gemini for Cold Storage and The Cache | The rest of the sound work, splitting the robot that plays runs |
 
 **First in line when there is usage again** (james, playtest six):
 
-1. **The chests once more:** closer to Minecraft's own style but still cool, an unlock animation like Risk of Rain 2's or Zelda's, their lighting fixed, another look for the health chest.
+1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
 2. **Less floating text:** built, waits for a playtest (ROOM_KIT §4c).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
@@ -128,7 +128,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
 5. **Two more worlds for layer 2, Cold Storage and The Cache,** so that it has three to draw from (**Decided**, james, 2026-12-27). Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
 6. **Then a third layer,** the hijacked layer and the boss layer. That is the first complete run.
-7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
+7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 

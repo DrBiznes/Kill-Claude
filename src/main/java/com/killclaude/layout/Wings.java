@@ -39,7 +39,7 @@ public final class Wings {
     }
 
     /** Started from the playground only, until james has played it (docs/sets/SAND_WORKS.md). */
-    private static final Wing SAND_WORKS = new Wing(SandWorks.SET.id(), () -> Levels.get(SandWorks.SET.id()).join(), EnemyEntities.CORE_DUMPER.id(), Blocks.BROWN_WOOL, 0xB07A4A, SandWorks.SET.says());
+    private static final Wing SAND_WORKS = new Wing(SandWorks.SET.id(), () -> Levels.get(SandWorks.SET.id()).join(), EnemyEntities.CORE_DUMPER.id(), Blocks.MAGENTA_WOOL, 0xC74EBD, SandWorks.SET.says());
 
     /** One that two layers share is in here once. */
     public static List<Wing> all() {

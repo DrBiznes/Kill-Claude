@@ -36,7 +36,7 @@ public final class EconomyGameTests {
     /** What one player gets out of one fight, with every coin picked up. */
     private static double coins(ServerLevel level, Site site, Site.Fight fight, int party, int layer, double difficulty, long seed) {
         double sum = 0;
-        for (List<String> wave : Battle.of(level, site, fight, party, difficulty, Cast.everyone(layer), seed).plan()) {
+        for (List<String> wave : Battle.of(level, site, fight, party, difficulty, Cast.everyone(Cast.Home.of(layer)), seed).plan()) {
             for (String name : wave) {
                 String id = name.replaceAll("[*+].*", "");
                 var enemy = EnemyEntities.all().stream().filter(e -> e.id().equals(KcIds.id(id))).findFirst().orElseThrow();
@@ -71,7 +71,7 @@ public final class EconomyGameTests {
             Site hub = Levels.get(layer.maps().getFirst()).join();
             double chests = 0, shop = 0;
             for (long seed = 0; seed < SEEDS; seed++) {
-                for (var kind : ChestDeal.deal(hub, seed).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
+                for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
                 for (var offer : SiteLoot.stock(hub, seed, number).values()) if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS;
             }
             // Halfway through the layer, at the usual pace.

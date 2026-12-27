@@ -55,7 +55,7 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 | **Yacht's rut** | A loop through the north dunes | §5 |
 
 - **The main path needs basic movement only,** and never a step higher than one block. Two ramps go down into the canyon, a side arm climbs out of it beside the Hourglass, and the bridge goes over it. Both branches in the canyon are reached on foot.
-- **17 chest spots** (`Finds`): 8 plain, 7 out of the way, 2 in caves at the foot of the canyon's walls.
+- **36 chest spots** (`Finds`), of which a run uses about ten: 13 plain, 21 out of the way, 2 in caves at the foot of the canyon's walls.
 - **From the middle to the frame** is 146 blocks, about 26 seconds at a sprint. From the entry to the castle, 18.
 - **Six secrets,** two for each move (ROOMS §2d), in `Finds.SECRETS`. *Leap:* two needles of rock in the canyon, 18 from the rim, one seen from the bridge. *Wall Kick:* two cracks in the canyon's wall, up to a room 14 above its floor. Its barred
   window shows the chest from below. *Slam:* a lid of red sandstone beside the bridge's south end, another in the north dunes, each over a cellar with a ladder out. The game test `sandboxSecretsTakeAMove` checks that speed alone gets into none of them and
@@ -81,8 +81,8 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 |---|---|---|---|
 | **The Hourglass,** tall spot | Fight, building | **The floor runs out.** You fight on sand that sinks away through a hole, down to the next floor. Turn the glass over and it fills up again and lifts you back. **Built** ([BRANCHES.md](BRANCHES.md) §1) | It sticks in the neck |
 | **The Toy Boat,** wide spot | Fight with physics, building | **The deck tips to the heavier side.** Where you stand decides where barrels and enemies slide, and a good shove sends them overboard. **Built** ([BRANCHES.md](BRANCHES.md) §2) | Make it slide into its own mast |
-| **[High Noon](NOON_AND_TOYS.md),** hidden | Fight, handcrafted | **Sunlight burns, shade is safe,** for you and for them. Shutters and mirrors move the light, so you cook them in it. **Built,** without a boss | Turn the light on it |
-| **[The Toy Chest](NOON_AND_TOYS.md),** hidden | Puzzle, Tool Use | **Tidying up.** Grab, stack, carry and throw what is lying about (ROOMS §5a). Any answer that works counts. **Built,** without a boss | Its own toys, thrown back (**Decided** by the plan: *Return to Sender*) |
+| **[High Noon](NOON_AND_TOYS.md),** hidden | Fight, handcrafted | **Sunlight burns, shade is safe,** for you and for them. Shutters and mirrors move the light, so you cook them in it. **Built** | **Brain Freeze** ([BOSSES](../../BOSSES.md) §36): turn the light on it |
+| **[The Toy Chest](NOON_AND_TOYS.md),** hidden | Puzzle, Tool Use | **Tidying up.** Grab, stack, carry and throw what is lying about (ROOMS §5a). Any answer that works counts. **Built** | **Jack** ([BOSSES](../../BOSSES.md) §38): his own crates, thrown back (**Decided** by the plan: *Return to Sender*) |
 | **Garbage Collection,** hidden | Hookshot, by 27 | An anchor crumbles soon after you grab it and falls as a heavy block. **Built,** [HOOK_BRANCHES.md](HOOK_BRANCHES.md) §2 | The Sweeper: drop weights on its lid |
 | **Pull Request,** hidden | Hookshot, by 27 | You pull drawers out of the walls. They become ledges and bridges, and carry you back in. **Built,** §3 there | The Stacker: pull out what it sits on |
 
@@ -135,7 +135,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 1. **Done:** the land, and a plain layer on it. A run can go from the way in through three doors to a last fight.
 2. **Done:** it follows The Terraces in every run (`Layers.ROUTE`). Take it out of that list to end runs after layer 1 again.
 3. **In it:** The Hourglass, The Toy Boat, High Noon, The Toy Chest, the two Hookshot branches, the bucket shop, the lemonade stand, and The King of the Castle at the end. A run has at least one branch from the map and at most one with the Hookshot (`SandboxLayer.mixed`).
-4. **Missing:** bosses for High Noon and The Toy Chest, an ambush after the first wool, what the entry says.
+4. **Missing:** an ambush after the first wool, what the entry says.
 5. **Done:** the castle's fall (`CastleFall`). The top bucket drops into the middle one, both drop into the lowest, and that one breaks up from its rim down, with heaps left on the wall. The court stays flat. It takes about 8 seconds.
 6. **Done:** noon (`client/WorldTimes`: each world of the run dimension can have its own time and sky colour), weathered canyon walls and running sand (`Canyon`), and plants with giant grass and daisies along the boards (`Sandbox.plants`).
    Left: the dunes, once james has ridden the yacht.

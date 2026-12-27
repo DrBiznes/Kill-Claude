@@ -235,6 +235,7 @@ public final class RunSelfTest {
             if (!BOSS.isEmpty()) {
                 try {
                     if (SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(BOSS))) HookRobot.boss(BOSS);
+                    else if (NoonRobot.knows(BOSS)) NoonRobot.boss(BOSS);
                     else if (BOSS.equals("containment")) hallMonitor();
                     else if (BOSS.equals("moving_parts")) stationmaster();
                     else if (BOSS.equals("load_test")) dockhand();
@@ -507,7 +508,10 @@ public final class RunSelfTest {
             Site.ChestSpot spot = chest.getKey();
             String size = chest.getValue().name().toLowerCase(java.util.Locale.ROOT);
             boolean fresh = photos && seen.add(chest.getValue());
-            if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size);
+            if (fresh) {
+                far(run, spot.pos(), spot.facing(), "chest_" + size + "_far");
+                photo(run, spot.pos(), spot.facing(), "chest_" + size);
+            }
             if (buy(run, spot, price(run, chest.getValue()))) bought++;
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size + "_open");
         }
@@ -934,6 +938,17 @@ public final class RunSelfTest {
     }
 
     /** What someone sees who walks up to it from the front. */
+    /** From the air, because on foot there is always something in the way of one of them. */
+    private static void far(Run run, BlockPos local, net.minecraft.core.Direction facing, String name) {
+        act(() -> {
+            me().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            me().setXRot(20);
+            run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(local.relative(facing, 24).above(9))), facing.getOpposite().toYRot());
+        });
+        shot(name);
+        act(() -> me().setGameMode(net.minecraft.world.level.GameType.ADVENTURE));
+    }
+
     private static void photo(Run run, BlockPos local, net.minecraft.core.Direction facing, String name) {
         act(() -> {
             me().setXRot(22);
@@ -1210,7 +1225,7 @@ public final class RunSelfTest {
             });
         }
         if (wing.equals("greenhouse")) garden(run, site);
-        fights(run, site, f -> !building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter())));
+        fights(run, site, f -> !building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos()))));
         if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);
         BlockPos wool = site.site.wools.get(wing);
@@ -1895,7 +1910,7 @@ public final class RunSelfTest {
         EnemyState last = EnemyState.IDLE;
         java.util.Set<String> shots = new java.util.HashSet<>();
         while (!on(boss::isFreed)) {
-            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", it stands at " + deck.place(boss.position()).subtract(middle) + ", me at " + deck.place(me().position()).subtract(middle)
+            if (ticks - began > 9000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", it stands at " + deck.place(boss.position()).subtract(middle) + ", me at " + deck.place(me().position()).subtract(middle)
                     + ", tilt " + deck.tilt()));
             if (on(boss::round) != round) {
                 if (round > 0) log("  round {} won after {} attacks, at {} s", round, attacks, (ticks - began) / 20);
@@ -1915,7 +1930,24 @@ public final class RunSelfTest {
             if (!down) holdAttack = false;
             Vec3 it = on(() -> deck.place(boss.position()).subtract(middle));
             Vec3 goal = down ? null : new Vec3(0, 0, it.z > 0 ? -7 : 7);
-            if (down) {
+            Vec3 anchor = on(() -> boss.anchor() == 1 ? boss.anchorAt() : null);
+            if (on(boss::wave) != 0) {
+                String wave = "r3_wave" + Math.abs(on(boss::wave)) + (on(boss::isLoose) ? "" : "_busy");
+                if (shots.add(wave)) {
+                    PlaygroundSelfTest.holdForward = false;
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                    waitTicks(wave.contains("1") ? 24 : 8);
+                    quick(wave);
+                }
+            }
+            if (anchor != null && (state == EnemyState.MOVE || state == EnemyState.RECOVER)) {
+                PlaygroundSelfTest.aimAt = () -> boss.anchorAt().add(0, 1, 0);
+                PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.anchorAt()).horizontalDistance() > 2.6);
+                if (!PlaygroundSelfTest.holdForward) {
+                    if (shots.add("r" + round + "_anchor")) quick("r" + round + "_anchor");
+                    attack();
+                }
+            } else if (down) {
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
                 PlaygroundSelfTest.holdForward = on(() -> me().position().subtract(boss.position()).horizontalDistance() > 3.2);
                 if (!PlaygroundSelfTest.holdForward) {
@@ -2415,7 +2447,7 @@ public final class RunSelfTest {
     }
 
     /** The attack key as somebody would press it who wants to hit as often as they can. */
-    private static void attack() {
+    static void attack() {
         holdAttack = SET != StartingSet.REVOLVER && SET != StartingSet.CHAKRAM || ticks % 6 < 3; // those two go once for each press
         if (SET == StartingSet.REVOLVER && ticks % 80 == 0) reload = true; // about six shots
     }
