@@ -51,7 +51,7 @@ final class Traces {
         source(s);
         firstHouse(s);
         smiles(site, s);
-        site.camera("first_house", -123, 72.5, -19, -132, 70, -27).camera("smile_cliff", 0.5, 58.6, 38, 60, 74, -72).camera("smile_peak", -53, 40.6, 124.5, -147, 32, 164).camera("fishing", -140, 73, 21, -152, 66, 12);
+        site.camera("first_house", -123, 72.5, -19, -132, 70, -27).camera("smile_cliff", 0.5, 58.6, 38, 60, 74, -72).camera("smile_peak", -52.7, 41.1, 124.5, -147, 32, 164).camera("fishing", -140, 73, 21, -152, 66, 12);
         Consumer<LiveSite> before = site.onSetup;
         site.onSetup = live -> {
             if (before != null) before.accept(live);
@@ -189,7 +189,7 @@ final class Traces {
         // In the cliff beside the fall, for whoever comes down to the lake from the south.
         out.add(onRock(s, "cliff", new Vec3(0.5, 58.6, 38), new Vec3(66, 77, -72), 10, 170));
         // On one of the peaks nobody can get to, for whoever sits down at the lunch table.
-        out.add(onRock(s, "peak", new Vec3(-53, 40.2, 124.5), new Vec3(-147, 32, 164), 6.5, 130));
+        out.add(onRock(s, "peak", new Vec3(-52.7, 41.1, 124.5), new Vec3(-147, 32, 164), 6.5, 130));
         // A bed of petals high on the mountain that only makes sense through the tower's context window.
         out.add(petals(s, "petals", new Vec3(HostTower.CX - 1.5, HostTower.LOFT + 2.6, HostTower.CZ - 9), new Vec3(3, 97, -120), 5.5, 75));
         // On the bottom of the spring's pool.
@@ -282,6 +282,8 @@ final class Traces {
             if (player.isSpectator()) continue;
             Vec3 eye = player.getEyePosition().subtract(Vec3.atLowerCornerOf(live.site.origin)), look = player.getLookAngle();
             for (Smile smile : live.site.smiles) {
+                // Beyond what their game draws there is only sky.
+                if (smile.at().distanceTo(eye) > player.requestedViewDistance() * 16) continue;
                 if (found.contains(smile.id()) || !smile.seen(live.site, eye, look)) continue;
                 String who = smile.id() + player.getUUID();
                 now.add(who);

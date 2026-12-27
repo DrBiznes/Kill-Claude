@@ -42,7 +42,7 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review, contains PR 12. Three wands, two books, three scrolls ([MAGIC.md](MAGIC.md)). We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
 | Double jump and momentum | `claude/project-thread-11z374`, PR 17 | Ready for review |
 | Monument and wool pickups | `claude/project-thread-aguh2x`, PR 19 | Ready for review. Playground button **Wool show** |
-| Host Tower, arch, entry, shop, shrine sites, easter eggs | `claude/project-thread-6rg8o2` | Ready for review, contains PRs 13, 14, 16 and 18. Every site and what the detail pass should do: [SITES.md](layers/onboarding/SITES.md) |
+| Host Tower, arch, entry, shop, shrine sites, easter eggs | `claude/project-thread-6rg8o2`, PR 21 | Ready for review, goes into PR 16. Every site and what the detail pass should do: [SITES.md](layers/onboarding/SITES.md) |
 | Finale arena | Not pushed yet | Started ([brief §4](layers/onboarding/README.md)) |
 | **Combining it all on The Terraces** | `claude/project-thread-d92x34` | The terrain thread. Then a detail pass and an independent review |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |

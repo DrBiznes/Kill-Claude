@@ -260,6 +260,12 @@ public final class RunSelfTest {
             });
             check(run.mountains() == 1, "the mountain shrine counts " + run.mountains());
         }
+        if (run.hub().site.examSpawns.isEmpty()) {
+            log("  no finale on {} yet, so the run stops here", map);
+            act(RunManager::quit);
+            waitTicks(20);
+            return;
+        }
         act(() -> {
             Vec3 at = examSpot(run.hub().site);
             run.teleport(me(), run.hub().site.world(at), 0);
@@ -380,7 +386,7 @@ public final class RunSelfTest {
             act(() -> {
                 Vec3 to = smile.at().subtract(smile.from());
                 me().setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
-                run.teleport(me(), hub.site.world(smile.from().subtract(0, me().getEyeHeight(), 0)), (float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+                run.teleport(me(), hub.site.world(smile.from().subtract(0, me().getEyeHeight() - 0.05, 0)), (float) Math.toDegrees(Math.atan2(-to.x, to.z)));
             });
             waitTicks(30);
             shot("smile_" + smile.id());
