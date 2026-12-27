@@ -43,16 +43,16 @@ public class BrainFreezeEntity extends BossEntity implements FloorMarks {
     private static final int SPIKES = 6, SPIKE_BEAT = 4;
     private static final double SPIKE_STEP = 2.6;
 
-    /** @param anim whose animations of the stand-in model it borrows */
+    /** @param anim its animations are {@code telegraph_<anim>} and {@code attack_<anim>} */
     enum Attack {
         /** Breathes cold over whoever is in front of it. */
-        BREATH("ring", 22),
+        BREATH("breath", 22),
         /** Spikes of ice grow out of the floor in a row, one after the other. */
-        SPIKES("mortar", 24),
+        SPIKES("spikes", 24),
         /** Ices over a mirror that shines. */
-        FROST("mortar", 30),
+        FROST("frost", 30),
         /** Everything that isn't in the sun freezes. */
-        SNAP("stomp", 64);
+        SNAP("snap", 64);
 
         final String anim;
         final int telegraph;
@@ -568,12 +568,12 @@ public class BrainFreezeEntity extends BossEntity implements FloorMarks {
 
     @Override
     protected String attackName() {
-        return "stomp";
+        return "breath";
     }
 
     @Override
     protected List<String> attackNames() {
-        return List.of("stomp", "ring", "mortar");
+        return List.of("breath", "spikes", "frost", "snap");
     }
 
     @Override

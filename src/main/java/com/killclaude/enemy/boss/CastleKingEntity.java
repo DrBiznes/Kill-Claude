@@ -62,18 +62,18 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     private static final double BOW_REACH = 28;
     private static final Vector3f NOWHERE = new Vector3f(0, -9999, 0);
 
-    /** @param anim whose animations of the stand-in model it borrows */
+    /** @param anim its animations are {@code telegraph_<anim>} and {@code attack_<anim>} */
     enum Attack {
         /** Its bucket comes down three times in a row, and leaves a tower with steps. */
-        BUCKET("hammer", 30),
+        BUCKET("bucket", 30),
         /** The tide comes in all round it, but not at its feet, and not up on the sand. */
-        MOAT("gust", 28),
+        MOAT("moat", 28),
         /** Its crown flies out at head height, as a ring. Bow. */
-        BOW("hammer", 26),
+        BOW("bow", 26),
         /** Flags come down where people stand, beat after beat. From round 2. */
-        FLAGS("pucks", 20),
+        FLAGS("flags", 20),
         /** Up there is its place. */
-        LEAP("pucks", 26);
+        LEAP("leap", 26);
 
         final String anim;
         final int telegraph;
@@ -664,12 +664,17 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
     @Override
     protected String attackName() {
-        return "hammer";
+        return "bucket";
     }
 
     @Override
     protected List<String> attackNames() {
-        return List.of("hammer", "pucks", "gust");
+        return List.of("bucket", "moat", "bow", "flags", "leap");
+    }
+
+    @Override
+    protected boolean attackAnimLoops(String attack) {
+        return attack.equals("bucket") || attack.equals("flags");
     }
 
     @Override

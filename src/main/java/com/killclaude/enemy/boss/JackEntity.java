@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
+import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * Jack, The Toy Chest's boss (docs/BOSSES.md §38): a jack-in-the-box that throws the room's crates at people. One thrown back knocks him
@@ -47,14 +48,19 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
     /** Blocks a second a crate leaves with. */
     private static final double PITCH_SPEED = 21;
 
-    /** @param anim whose animations of the stand-in model it borrows */
+    /** How long the two movements last, in ticks. */
+    private static final int POPS = 8, DUCKS = 6;
+    private static final RawAnimation ANIM_POP = RawAnimation.begin().thenPlayAndHold("pop"), ANIM_DUCK = RawAnimation.begin().thenPlayAndHold("duck"),
+            ANIM_HIDDEN = RawAnimation.begin().thenLoop("hidden");
+
+    /** @param anim its animations are {@code telegraph_<anim>} and {@code attack_<anim>} */
     enum Attack {
         /** A crate comes up over his head, and then at somebody. */
-        PITCH("mortar", 32),
+        PITCH("pitch", 32),
         /** A boxing glove on a spring. */
-        GLOVE("ring", 20),
+        GLOVE("glove", 20),
         /** The whole box goes across the floor. Only with the lid shut. */
-        SCOOT("stomp", 26);
+        SCOOT("roll", 26);
 
         final String anim;
         final int telegraph;
@@ -103,7 +109,9 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
     private boolean scooted;
     private Vec3 scootTo = Vec3.ZERO;
     private final Set<UUID> struck = new HashSet<>();
-    private float clientOut = 1, clientWasOut = 1;
+    /** Client: since the lid opened or shut. */
+    private int clientLidTicks = POPS;
+    private boolean clientWasOut = true;
 
     public JackEntity(EntityType<? extends JackEntity> type, Level level) {
         super(type, level);
@@ -218,8 +226,8 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            clientWasOut = clientOut;
-            clientOut = Mth.approach(clientOut, isOut() ? 1 : 0, 0.22f);
+            clientLidTicks = clientWasOut == isOut() ? clientLidTicks + 1 : 0;
+            clientWasOut = isOut();
         }
         if (!(level() instanceof ServerLevel) || !isAlive()) return;
         setPos(getX(), arena().centre().y, getZ());
@@ -383,6 +391,7 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
         if (ticks >= GLOVE_OUT + GLOVE_BACK) rest(15);
     }
 
+    /** The model's {@code attack_glove} has the same numbers. */
     private static double gloveOut(double ticks) {
         double t = ticks < GLOVE_OUT ? ticks / GLOVE_OUT : 1 - (ticks - GLOVE_OUT) / GLOVE_BACK;
         return GLOVE_LENGTH * Mth.clamp(t, 0, 1);
@@ -425,20 +434,6 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
         return out;
     }
 
-    /** Client: how far out of the box he is, 0 to 1. */
-    public float out(float partialTick) {
-        return Mth.lerp(partialTick, clientWasOut, clientOut);
-    }
-
-    /** Client: how far out his glove is, in blocks. 0 is none. */
-    public float gloveOut(float partialTick) {
-        return getEnemyState() == EnemyState.ATTACK && attackKind() == Attack.GLOVE ? (float) gloveOut((double) clientTelegraphTicks(partialTick)) : 0;
-    }
-
-    public float gloveYaw() {
-        return aimYaw();
-    }
-
     /** The crate to throw, or null. */
     public @Nullable Vec3 crateToThrow() {
         Vector3f at = entityData.get(DATA_CRATE);
@@ -470,12 +465,25 @@ public class JackEntity extends BossEntity implements FloorMarks, BodyTarget {
 
     @Override
     protected String attackName() {
-        return "stomp";
+        return "pitch";
     }
 
     @Override
     protected List<String> attackNames() {
-        return List.of("stomp", "ring", "mortar");
+        return List.of("pitch", "glove", "roll");
+    }
+
+    @Override
+    protected boolean attackAnimLoops(String attack) {
+        return attack.equals("roll");
+    }
+
+    /** Under his lid he is as good as gone, and he goes there and comes back in one movement. */
+    @Override
+    protected @Nullable RawAnimation stateAnimation(EnemyState state) {
+        if (state != EnemyState.IDLE && state != EnemyState.MOVE && state != EnemyState.RECOVER) return super.stateAnimation(state);
+        if (isOut()) return clientLidTicks < POPS ? ANIM_POP : super.stateAnimation(state);
+        return clientLidTicks < DUCKS ? ANIM_DUCK : ANIM_HIDDEN;
     }
 
     @Override

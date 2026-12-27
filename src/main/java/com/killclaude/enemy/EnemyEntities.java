@@ -218,22 +218,22 @@ public final class EnemyEntities {
     public static final Enemy<BitBucketEntity> BIT_BUCKET = Enemy.boss("bit_bucket", BitBucketEntity::new, BitBucketEntity.HP_PER_ROUND)
             .size(3.4f, 3.6f, 3.0f).shadow(1.7f).standIn("party_popper").add();
 
-    // The Sandbox's. Both on other bosses' models until they have their own.
+    // The Sandbox's.
     public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)
-            .size(3.0f, 3.4f, 2.4f).shadow(1.4f).standIn("party_popper").add();
+            .size(3.0f, 3.4f, 2.4f).shadow(1.4f).add();
 
     public static final Enemy<SkipperEntity> SKIPPER = Enemy.boss("skipper", SkipperEntity::new, SkipperEntity.HP_PER_ROUND)
-            .size(2.8f, 3.6f, 2.6f).shadow(1.4f).standIn("hall_monitor").add();
+            .size(2.8f, 3.6f, 2.6f).shadow(1.4f).add();
 
     public static final Enemy<BrainFreezeEntity> BRAIN_FREEZE = Enemy.boss("brain_freeze", BrainFreezeEntity::new, BrainFreezeEntity.HP_PER_ROUND)
-            .size(2.4f, 3.6f, 2.6f).shadow(1.2f).standIn("party_popper").add();
+            .size(2.4f, 3.6f, 2.6f).shadow(1.2f).add();
 
     public static final Enemy<JackEntity> JACK = Enemy.boss("jack", JackEntity::new, JackEntity.HP_PER_ROUND)
-            .size(2.8f, 4.4f, 3.4f).shadow(1.4f).standIn("party_popper").add();
+            .size(2.8f, 4.4f, 3.4f).shadow(1.4f).add();
 
     /** The Sandbox's last. */
     public static final Enemy<CastleKingEntity> CASTLE_KING = Enemy.boss("castle_king", CastleKingEntity::new, CastleKingEntity.HP_PER_ROUND)
-            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).standIn("high_striker").add();
+            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
     /** The bosses of The Sandbox's two hidden Hookshot branches, on borrowed models until they have their own. */
     public static final Enemy<SweeperEntity> SWEEPER = Enemy.boss("sweeper", SweeperEntity::new, SweeperEntity.HP_PER_ROUND)
             .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();

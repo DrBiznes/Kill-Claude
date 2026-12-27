@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 /** The Skipper, its anchor on the chain, the way it is about to slide, the wave that is coming, and a teal ring round what to use now. */
 public class SkipperRenderer extends BossRenderer<SkipperEntity> {
@@ -25,6 +27,15 @@ public class SkipperRenderer extends BossRenderer<SkipperEntity> {
     @Override
     public boolean shouldRender(SkipperEntity boss, Frustum frustum, double x, double y, double z) {
         return boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z);
+    }
+
+    /** The anchor hangs on its back plate while it isn't in the deck, for as long as that plate is there. */
+    @Override
+    public void preRender(PoseStack pose, SkipperEntity boss, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
+            boolean isReRender, float partialTick, int light, int overlay, int colour) {
+        boolean out = boss.anchor() != 0 || boss.piecesLost() > 1;
+        model.getBone("anchor").ifPresent(bone -> bone.setHidden(out));
+        super.preRender(pose, boss, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
     }
 
     @Override
