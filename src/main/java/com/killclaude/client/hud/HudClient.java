@@ -8,6 +8,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.net.KcNetwork;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.AdvancementToast;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.item.ItemStack;
@@ -53,9 +54,9 @@ public final class HudClient {
         bus.addListener(RenderTooltipEvent.Color.class, HudClient::tooltip);
         bus.addListener(RenderLevelStageEvent.class, DamageNumbers::render);
         bus.addListener(RenderLevelStageEvent.class, ScreenPoint::capture);
-        // There are no recipes in this game.
+        // No recipes or advancements in this game, and they would cover the map.
         bus.addListener(ToastAddEvent.class, e -> {
-            if (e.getToast() instanceof RecipeToast) e.setCanceled(true);
+            if (e.getToast() instanceof RecipeToast || e.getToast() instanceof AdvancementToast) e.setCanceled(true);
         });
         bus.addListener(ViewportEvent.ComputeCameraAngles.class, ImpactFx::onCameraAngles);
         bus.addListener(ViewportEvent.ComputeFov.class, ImpactFx::onComputeFov);
