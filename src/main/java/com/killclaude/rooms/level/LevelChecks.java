@@ -24,6 +24,10 @@ public final class LevelChecks {
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
+        for (Site.ChestSpot c : site.chestSpots) loot(out, site, reach, "chest spot " + c.id(), c.pos());
+        for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
+        for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
+        for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
         site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
         for (BlockPos p : site.monument) touch(out, reach, "monument", p);
         if (site.bigChest != null) touch(out, reach, "big chest", site.bigChest);
@@ -47,12 +51,21 @@ public final class LevelChecks {
         // A few ledges you have to be lifted off are fine. A room of them is a mistake.
         if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
-        for (Site.Chest c : site.chests) {
-            boolean safe = false;
-            for (BlockPos p : BlockPos.betweenClosed(c.pos().offset(-2, -2, -2), c.pos().offset(2, 2, 2))) safe |= reach.reached(p) && !site.traps.contains(p.asLong());
-            if (!safe) out.add("chest " + c.id() + " is a trap");
-        }
+        for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
         return out;
+    }
+
+    /** Something the run puts on an empty spot: free, standing on something, in reach, and no trap. */
+    private static void loot(List<String> out, Site site, Reachable reach, String what, BlockPos pos) {
+        touch(out, reach, what, pos);
+        if (!site.volume.isOpen(pos.getX(), pos.getY(), pos.getZ())) out.add(what + " at " + pos.toShortString() + " is inside " + site.authored(pos).getBlock());
+        if (site.volume.isOpen(pos.getX(), pos.getY() - 1, pos.getZ())) out.add(what + " at " + pos.toShortString() + " floats");
+        if (!safe(site, reach, pos)) out.add(what + " is a trap");
+    }
+
+    private static boolean safe(Site site, Reachable reach, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) if (reach.reached(p) && !site.traps.contains(p.asLong())) return true;
+        return false;
     }
 
     /** How far a pull may be, a little short of the Hookshot's 24. */

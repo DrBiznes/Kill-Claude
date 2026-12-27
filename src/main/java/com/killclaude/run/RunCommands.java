@@ -26,6 +26,13 @@ final class RunCommands {
             start.then(Commands.literal(map).executes(ctx -> start(ctx, map, null))
                     .then(Commands.argument("seed", LongArgumentType.longArg()).executes(ctx -> start(ctx, map, LongArgumentType.getLong(ctx, "seed")))));
         }
+        LiteralArgumentBuilder<CommandSourceStack> trials = Commands.literal("trial");
+        for (Run.Trial trial : Run.Trial.values()) {
+            if (trial == Run.Trial.NONE) continue;
+            LiteralArgumentBuilder<CommandSourceStack> on = Commands.literal(trial.name().toLowerCase(java.util.Locale.ROOT));
+            for (String map : Levels.MAPS) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
+            trials.then(on);
+        }
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
         for (StartingSet s : StartingSet.values()) {
             sets.then(Commands.literal(s.id()).executes(ctx -> {
@@ -36,6 +43,7 @@ final class RunCommands {
         }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
+                .then(trials)
                 .then(sets)
                 .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed())))
                 .then(Commands.literal("moves").executes(ctx -> {
@@ -48,6 +56,14 @@ final class RunCommands {
                     ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.quit"), true);
                     return 1;
                 }))));
+    }
+
+    private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
+        CommandSourceStack source = ctx.getSource();
+        List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+        Component problem = RunManager.startTrial(source.getServer(), players, map, set, trial);
+        if (problem != null) source.sendFailure(problem);
+        return problem == null ? 1 : 0;
     }
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {

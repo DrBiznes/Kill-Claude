@@ -111,12 +111,14 @@ public final class WeaponLoot {
      * source only ever gives guns.
      */
     static void register() {
-        Set<LootRolls.Source> chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE));
+        Set<LootRolls.Source> chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST));
         for (int tier = LootRolls.MIN_TIER; tier <= LootRolls.MAX_TIER; tier++) {
             entry("weapons", LootRolls.Kind.WEAPON, tier, chests, WEAPONS);
             entry("supplies", LootRolls.Kind.CONSUMABLE, tier, chests, SUPPLIES);
             entry("guns", LootRolls.Kind.WEAPON, tier, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN));
         }
+        LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_TIER, LootRolls.MAX_TIER, 1.0,
+                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, roll(LootTuning.FIRST_FIND_WEIGHTS, random), random, WEAPONS).stack().get(), false));
     }
 
     private static void entry(String id, LootRolls.Kind kind, int tier, Set<LootRolls.Source> sources, Set<Kind> kinds) {
@@ -137,6 +139,10 @@ public final class WeaponLoot {
      * @param lootTier 1 to 3
      */
     public static Entry pick(@Nullable Player player, int lootTier, RandomSource random, Set<Kind> kinds) {
+        return pick(player, pickTier(lootTier, random), random, kinds);
+    }
+
+    private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
         Set<String> carried = new HashSet<>();
         int weapons = 0;
         if (player != null) {
@@ -149,7 +155,6 @@ public final class WeaponLoot {
             }
         }
         boolean books = player == null || weapons > LootTuning.FEW_WEAPONS;
-        Tier rolled = pickTier(lootTier, random);
         // A tier with nothing to offer (every wand owned, no Legendary scrolls) falls to the one below.
         for (int t = rolled.ordinal(); t >= 0; t--) {
             Tier tier = Tier.values()[t];
@@ -187,7 +192,10 @@ public final class WeaponLoot {
     }
 
     static Tier pickTier(int lootTier, RandomSource random) {
-        int[] weights = LootTuning.RARITY_WEIGHTS[Math.clamp(lootTier, 1, LootTuning.RARITY_WEIGHTS.length) - 1];
+        return roll(LootTuning.RARITY_WEIGHTS[Math.clamp(lootTier, 1, LootTuning.RARITY_WEIGHTS.length) - 1], random);
+    }
+
+    private static Tier roll(int[] weights, RandomSource random) {
         int total = 0;
         for (int w : weights) total += w;
         int at = random.nextInt(total);

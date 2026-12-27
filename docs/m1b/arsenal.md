@@ -324,9 +324,10 @@ so chests get it with no code of their own.
 
 | Loot tier | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| 1 | 58% | 33% | 9% | 0 |
-| 2 | 25% | 45% | 26% | 4% |
-| 3 | 0 | 35% | 48% | 17% |
+| 1 | 30% | 45% | 22% | 3% |
+| 2 | 10% | 40% | 38% | 12% |
+| 3 | 0 | 15% | 57% | 28% |
+| First chest you pay for ([../LOOT.md](../LOOT.md)) | 0 | 0 | 85% | 15% |
 
 - The rarity is rolled first, then the kind, then an item evenly within the kind. Kind weights: guns 50,
   wands 20, melee and thrown 12, books 10, summon 8. Supplies: scrolls 60, grenades 40.
