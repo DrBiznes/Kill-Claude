@@ -232,6 +232,7 @@ public final class RunSaveGameTests {
         helper.assertTrue(RunPack.class.getRecordComponents().length == 5 && RunItems.Kept.class.getRecordComponents().length == 3,
                 "a player's pack holds something new: add it to PackTag and to this test");
         CompoundTag odd = before.toTag();
+        helper.assertTrue(odd.contains("Moves"), "moves from an old save are lost when it is saved again");
         odd.getList("Moves", Tag.TAG_STRING).add(StringTag.valueOf("a_move_that_was_removed"));
         helper.assertTrue(PackTag.fromTag(odd).equals(before), "an unknown move spoils the pack");
         helper.succeed();

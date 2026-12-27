@@ -7,7 +7,7 @@ The brief. **Decided** (james, 2026-12-27, from the pictures): the shape of the 
 
 **In one sentence:** the canyon is where the sand for the castle came from.
 
-**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for every building in `Massing`. No run goes there yet, and nothing lives there.
+**Walk it** from THE SANDBOX board in the playground. The code is `rooms/content/sandbox`, level id `sandbox`: the land in `Sandbox`, what there is to find in `Finds`, and stand-ins for what isn't built yet in `Massing`. Doors, shop, food, shrines and Claude's works are built: [PLACES.md](PLACES.md). No whole run goes there yet, but the board can start one to try the places.
 
 ## 1. Look
 
@@ -57,7 +57,7 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 - **From the middle to the frame** is 146 blocks, about 26 seconds at a sprint. From the entry to the castle, 18.
 - **Six secrets,** two for each move (ROOMS §2d), in `Finds.SECRETS`. *Leap:* two needles of rock in the canyon, 18 from the rim, one seen from the bridge. *Wall Kick:* two cracks in the canyon's wall, up to a room 14 above its floor. Its barred
   window shows the chest from below. *Slam:* a lid of red sandstone beside the bridge's south end, another in the north dunes, each over a cellar with a ladder out. The game test `sandboxSecretsTakeAMove` checks that speed alone gets into none of them and
-  that each has a way back. **To come:** the lids don't break yet, and the spots move to `Site.secret` once the new chests are in the combined build.
+  that each has a way back. A Slam breaks a lid for the rest of the run (PLACES §4).
 - **What each wool does:** the first turns the gray tower back to sand and raises a flag in its colour. The second tips the bucket further, so the river below runs twice as wide, raises a flag, and lowers the bell in the castle's hall.
 
 ## 3. The castle comes down
@@ -81,12 +81,12 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 | **The Toy Boat,** wide spot | Fight with physics, building | **The deck tips to the heavier side.** Where you stand decides where barrels and enemies slide, and a good shove sends them overboard | Make it slide into its own mast |
 | **High Noon,** hidden | Fight, handcrafted | **Sunlight burns, shade is safe,** for you and for them. Shutters and mirrors move the light, so you cook them in it | Turn the light on it |
 | **The Toy Chest,** hidden | Puzzle, Tool Use | **Tidying up.** Grab, stack, carry and throw what is lying about (ROOMS §5a). Any answer that works counts | Its own toys, thrown back (**Decided** by the plan: *Return to Sender*) |
-| **Garbage Collection,** hidden | Hookshot, by 27 | An anchor crumbles soon after you grab it and falls as a heavy block | 27 |
-| **Pull Request,** hidden | Hookshot, by 27 | You pull drawers out of the walls. They become ledges and bridges, and carry you back in | 27 |
+| **Garbage Collection,** hidden | Hookshot, by 27 | An anchor crumbles soon after you grab it and falls as a heavy block. **Built,** [HOOK_BRANCHES.md](HOOK_BRANCHES.md) §2 | The Sweeper: drop weights on its lid |
+| **Pull Request,** hidden | Hookshot, by 27 | You pull drawers out of the walls. They become ledges and bridges, and carry you back in. **Built,** §3 there | The Stacker: pull out what it sits on |
 
 - 9 and 10 may find better ideas, as long as one sentence says what is new. **Taken:** see ROOMS §2c, the Firework Shed's kegs, and this table.
 - **Later, by 18.** Tall spot: **The Windmill,** climbing its turning sails. Wide spot: **The Buried Pyramid,** a small dungeon of locks and keys, dug free. One moves and one thinks, where the first two fight.
-- **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is. A shut one has a plank across. There is room for 10 around each.
+- **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is (built, [PLACES.md](PLACES.md) §1). A shut one has a plank across. There is room for 10 around each.
 - A combat branch from a themed set can take any door without changing the map.
 
 ## 5. Things to push, tip and ride
@@ -107,7 +107,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 | Claude is still building | Grok was here |
 |---|---|
 | Scaffolding on the south-east tower | The south-west tower, in flat gray, with cold lamps. *"Replaced sand with concrete. Lasts longer. — Claude"* |
-| A second castle, pegged out with string: *"even bigger"* | Five copies of the same small sandcastle in a row |
+| A second castle, pegged out with string: *"even bigger"* | Four copies of the same small sandcastle in a row |
 | A giant sand turtle without a head: *"head tomorrow"* | A door in a dune that opens on sand |
 | A bridge that is half across the canyon, with its sticks beside it | *"NO DIGING"* |
 

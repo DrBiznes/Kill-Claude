@@ -21,8 +21,9 @@ public final class SandboxStation extends BasicStation {
                 StationButton.action("canyon", "Walk it", "the canyon", player -> SandboxWalk.enter(player, "canyon")),
                 StationButton.action("castle", "Walk it", "the castle", player -> SandboxWalk.enter(player, "castle")),
                 StationButton.action("dunes", "Walk it", "the dunes", player -> SandboxWalk.enter(player, "dunes")),
-                StationButton.command("run", "Play it", "a run, no monument", "killclaude run start sandbox"),
+                StationButton.command("run", "Play it", "no monument yet", "killclaude run start sandbox"),
                 StationButton.command("loot", "Play it", "with 200 Tokens", "killclaude run trial loot sandbox"),
-                StationButton.command("shop", "Play it", "in the bucket", "killclaude run trial shop sandbox"));
+                StationButton.command("shop", "Play it", "in the bucket", "killclaude run trial shop sandbox"),
+                StationButton.command("moves", "Play it", "with every move", "killclaude run trial moves sandbox"));
     }
 }

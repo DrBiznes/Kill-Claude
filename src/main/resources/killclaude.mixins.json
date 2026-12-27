@@ -17,6 +17,8 @@
     "client.ChatComponentMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
+    "client.SongChannelAccess",
+    "client.SoundEngineAccess",
     "client.StoppedSongMixin",
     "client.WindowTitleMixin",
     "client.map.DioramaClientMixin",

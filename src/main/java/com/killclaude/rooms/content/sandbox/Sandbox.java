@@ -64,7 +64,7 @@ public final class Sandbox {
             plot("door_west", Kind.BRANCH, -108, CANYON, 26, 9, Direction.EAST, -97, 27, 28),
             plot("door_east", Kind.BRANCH, 114, CANYON, 20, 9, Direction.WEST, 103, 27, 20),
             plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
-            plot("big_chest", Kind.CHEST, 20, BEACH + 4, -61, 5, Direction.SOUTH, 20, 65, -54),
+            plot("big_chest", Kind.CHEST, 20, BEACH + 4, -61, 5, Direction.SOUTH, 20, 65, -55),
             plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
             plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
 

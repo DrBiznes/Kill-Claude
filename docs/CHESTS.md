@@ -24,7 +24,7 @@ The rest is Claude's call: change it for a good reason and say why.
 | **Large** | 25 | 3: a weapon, a passive, and an accessory or something to use up. Grade 2 | Anything Common |
 | **Golden** | 60 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
 | **Supply** | Free | 2: ammo if you carry a gun, or food, and two Patches | Anything with a tier |
-| **Big chest** | Free | A move for the whole party, and three things for each player | |
+| **Big chest** | Free | Three things to choose **one** from: a movement item, a Rare or Legendary weapon, a Rare or Legendary passive | |
 
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
 
@@ -34,6 +34,7 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 2. The lid opens, in its own way for each chest. The light in it has the colour of the best thing inside **before** that comes up, so there is a moment to hope.
 3. The items rise one after the other, the best one last, and stop in an arc over the chest, turning slowly. Look at one for the card the game shows everywhere.
 4. **A click on an item takes it. Holding takes everything.** A click on the open chest takes the next one, the best last.
+   **In the big chest you choose one:** a click takes it, the other two go. Holding does nothing there, so nobody loses the choice by accident.
 5. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there.
 
 | Contents | How it shows |
@@ -120,4 +121,4 @@ Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textu
 **Open**
 1. Is opening one too slow? Ask james that first.
 2. No level has a secret yet. Until then the golden chest stands at a hidden spot.
-3. What the big chest gives once moves are passives.
+3. Is choosing one of three from the big chest the right treat for a first wool?

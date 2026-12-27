@@ -139,15 +139,17 @@ public final class WeaponLootGameTests {
             List<ItemStack> shrine = LootRolls.roll(player, LootRolls.Source.SHRINE, 1, i);
             check(helper, shrine.size() == 1 && GunBuilds.isBuild(shrine.get(0)), "shrine source gave " + shrine);
             List<ItemStack> chest = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, i);
-            check(helper, !chest.isEmpty(), "empty big chest");
+            check(helper, chest.size() == 3 && chest.get(0).getItem() instanceof com.killclaude.items.PassiveItem move && move.passive().move() != null, "nothing to choose from, or no move, in the big chest: " + chest);
+            check(helper, ItemTiers.of(chest.get(1)).ordinal() >= Tier.RARE.ordinal() && ItemTiers.of(chest.get(2)).ordinal() >= Tier.RARE.ordinal(), "the big chest offers little: " + chest);
+            List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 1, i);
             Tier found = ItemTiers.of(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
             check(helper, found.ordinal() >= Tier.RARE.ordinal(), "the first chest gave a " + found);
-            if (GunKit.isGun(chest.get(0))) {
-                check(helper, chest.get(1).is(GunKit.bullets(1).get(0).getItem()), "a gun without bullets: " + chest);
+            if (GunKit.isGun(golden.get(0))) {
+                check(helper, golden.get(1).is(GunKit.bullets(1).get(0).getItem()), "a gun without bullets: " + golden);
                 gunsWithAmmo++;
             }
         }
-        check(helper, gunsWithAmmo > 0, "no guns in 1500 big chests");
+        check(helper, gunsWithAmmo > 0, "no guns in 1500 golden chests");
         leave(player);
         helper.succeed();
     }

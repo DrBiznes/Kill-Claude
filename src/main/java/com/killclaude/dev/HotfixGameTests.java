@@ -14,7 +14,11 @@ import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Passive;
+import com.killclaude.items.Hearts;
+import com.killclaude.items.RunItems;
 import com.killclaude.run.RunPack;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -246,5 +250,39 @@ public final class HotfixGameTests {
 
     private static int count(List<ItemStack> stacks, Item item) {
         return stacks.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** More hearts than ten are back before anything can count as hurt, or the Patches at your feet are used up for nothing. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void backWithEveryHeart(GameTestHelper helper) {
+        Stage s = stage(helper, new BlockPos(0, 70, 170));
+        Hearts.addContainer(s.player);
+        s.player.getInventory().add(new ItemStack(ItemModule.item(Passive.HEADROOM), 2));
+        zoneTick(s);
+        zoneTick(s);
+        s.player.setHealth(s.player.getMaxHealth());
+        float full = s.player.getHealth();
+        s.check(full == 28, "a container and two Headrooms make " + full);
+        RunPack pack = RunPack.of(s.player);
+        s.player.getInventory().clearContent();
+        RunItems.reset(s.player);
+        zoneTick(s);
+        s.check(s.player.getMaxHealth() == 20, "without them " + s.player.getMaxHealth());
+
+        pack.giveTo(s.player);
+        s.near(s.player.getHealth(), full, "health on coming back");
+        s.player.getInventory().add(new ItemStack(ItemModule.PATCH.get(), 2));
+        zoneTick(s);
+        zoneTick(s);
+        s.near(s.player.getHealth(), full, "health a moment later");
+        s.check(lying(s).stream().filter(e -> e.getOwner() == s.player).mapToInt(e -> e.getItem().getCount()).sum() == 2, "Patches were used up on coming back: " + lying(s));
+        lying(s).forEach(ItemEntity::discard);
+        s.done();
+    }
+
+    private static void zoneTick(Stage s) {
+        s.tick();
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(s.player));
     }
 }

@@ -3,7 +3,10 @@ package com.killclaude.rooms.level;
 import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.lift.LiftChecks;
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -160,7 +163,7 @@ public final class LevelChecks {
      * an expert is fine, a whole branch skipped is not. It ignores the runway the speed needs, so it says too much, never too little.
      */
     public static List<String> skips(Site site) {
-        Site.Arrival in = site.arrivals.get("in");
+                Site.Arrival in = site.arrivals.get("in");
         if (in == null) return List.of();
         BlockPos start = BlockPos.containing(in.pos());
         Reachable slow = new Reachable(site, Reachable.EVERYONE, false).flood(start), fast = new Reachable(site, Reachable.FASTEST, false).flood(start);
@@ -170,6 +173,47 @@ public final class LevelChecks {
         for (Site.Chest c : site.chests) if (!slow.canTouch(c.pos()) && fast.canTouch(c.pos())) out.add("chest " + c.id());
         site.wools.forEach((id, pos) -> {
             if (!slow.canTouch(pos) && fast.canTouch(pos)) out.add("wool " + id + " by jumping " + fast.bigJumps(pos));
+        });
+        return out;
+    }
+
+    /**
+     * The wools with a way of open air to them before a single door has opened. Anyone may have any move in their first branch
+     * (COMBAT_AND_ITEMS §2.5), so what keeps them from a wool has to be a door, never a height or a gap.
+     */
+    public static List<String> unguarded(Site site) {
+        Site.Arrival in = site.arrivals.get("in");
+        if (in == null || site.wools.isEmpty()) return List.of();
+        LongOpenHashSet shut = new LongOpenHashSet();
+        for (Site.Door door : site.doors.values()) if (door.startsShut()) for (BlockPos cell : door.cells()) shut.add(cell.asLong());
+        int[] box = site.volume.bounds();
+        int wide = box[3] - box[0] + 3, high = box[4] - box[1] + 3, deep = box[5] - box[2] + 3;
+        // With a layer of nothing all round, for whoever gets outside.
+        BitSet seen = new BitSet(Math.multiplyExact(Math.multiplyExact(wide, high), deep));
+        IntArrayFIFOQueue queue = new IntArrayFIFOQueue();
+        BlockPos start = BlockPos.containing(in.pos());
+        int first = ((start.getY() - box[1] + 1) * deep + start.getZ() - box[2] + 1) * wide + start.getX() - box[0] + 1;
+        seen.set(first);
+        queue.enqueue(first);
+        while (!queue.isEmpty()) {
+            int at = queue.dequeueInt(), x = at % wide, z = at / wide % deep, y = at / wide / deep;
+            for (Direction way : Direction.values()) {
+                int nx = x + way.getStepX(), ny = y + way.getStepY(), nz = z + way.getStepZ();
+                if (nx < 0 || ny < 0 || nz < 0 || nx >= wide || ny >= high || nz >= deep) continue;
+                int next = (ny * deep + nz) * wide + nx, wx = nx + box[0] - 1, wy = ny + box[1] - 1, wz = nz + box[2] - 1;
+                if (seen.get(next) || !site.volume.isOpen(wx, wy, wz) || shut.contains(BlockPos.asLong(wx, wy, wz))) continue;
+                seen.set(next);
+                queue.enqueue(next);
+            }
+        }
+        List<String> out = new ArrayList<>();
+        site.wools.forEach((id, wool) -> {
+            for (Direction way : Direction.values()) {
+                BlockPos p = wool.relative(way);
+                if (!seen.get(((p.getY() - box[1] + 1) * deep + p.getZ() - box[2] + 1) * wide + p.getX() - box[0] + 1)) continue;
+                out.add(id);
+                return;
+            }
         });
         return out;
     }
