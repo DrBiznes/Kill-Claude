@@ -35,8 +35,11 @@ public final class KillClaudeClient {
         HudClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
+        com.killclaude.physics.toys.client.ToysClient.init(modBus);
         com.killclaude.world.tube.client.TubeClient.init(modBus);
         RunSky.init(modBus);
+        HomeCurrent.init(NeoForge.EVENT_BUS);
+        FarLand.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
         com.killclaude.client.fx.Spray.init();

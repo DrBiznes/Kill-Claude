@@ -19,7 +19,8 @@ public final class CombatZones {
 
     public static boolean isCombatZone(ResourceLocation dimension) {
         return dimension.equals(KcIds.ARENA.location()) || dimension.equals(KcIds.RUN.location()) || dimension.equals(KcIds.PLAYGROUND.location())
-                || dimension.equals(KcIds.HUB.location()) || dimension.equals(KcIds.HUB_BEFORE.location());
+                || dimension.equals(KcIds.HUB.location()) || dimension.equals(KcIds.HUB_BEFORE.location())
+                || dimension.equals(KcIds.HOMESTEAD.location()) || dimension.equals(KcIds.HOMESTEAD_BEFORE.location());
     }
 
     public static boolean isCombatZone(Entity entity) {

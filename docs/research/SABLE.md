@@ -175,6 +175,10 @@ barely nudges them inside a substep.
 7. **A mass override is lost if Sable rebuilds the body's mass**, which it does when it recovers a
    body from a broken physics state or loads it from disk. We never load bodies from disk (point 3).
 
+8. **What Sable collides with is the block's collision shape,** cut to its own block, as boxes. A shape of a few boxes is round enough to roll, but each step costs a barrel speed, so `physics/toys/Barrels` gives most of it back.
+9. **An entity can live in a body's own grid** (tag `sable:retain_in_sub_level`): then it moves exactly with it on both sides, and a player riding it sees the world tilt with the body.
+10. **A body that was in storage comes back** with its chunk, minutes later, on top of a new one. Whoever builds bodies again must first remove strays by name.
+
 ## 6. Not adopted
 
 - **Create / Create Aeronautics:** not needed. Our moving machinery is our own code on the Sable API.

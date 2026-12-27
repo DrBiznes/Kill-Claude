@@ -265,11 +265,11 @@
 							"vector": [185, 0, 0]
 						},
 						"0.4": {
-							"vector": [55, 0, 0],
+							"vector": [155, 0, 0],
 							"easing": "easeInOutSine"
 						},
 						"0.5": {
-							"vector": [60, 0, 0],
+							"vector": [160, 0, 0],
 							"easing": "easeInOutSine"
 						}
 					}
