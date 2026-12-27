@@ -1,0 +1,56 @@
+# Playing together
+
+How a party stays one party: entering, staying together, dying, dropping out. For everyone who designs a branch, a boss or a main area. **Decided** means james said so on 2026-12-27; the times and what is marked **Claude's call** may change after a playtest with two people.
+
+**Status:** the countdown exists and is tested (`run/together/Gather`). **The game doesn't use it yet.** It still waits for everyone without a limit, and brings the dead back after every room.
+
+## The rules
+
+**The party is all in the main area or all in one branch** (**Decided**). The Drop Tower and the Greenhouse count as branches, though they stand on the map.
+
+| Where | What happens |
+|---|---|
+| Main area | Split up as much as you like |
+| A branch's door, in or out | The **host** standing in it starts a countdown everyone sees. At zero the whole party goes |
+| A fight in a locked room, a boss | Pulls everyone in, with the same countdown |
+| The finale | The bell, then the same countdown |
+| Alone | No countdown and no waiting |
+
+**The countdown** (the host leads: **Decided**. The times: **Claude's call**)
+
+| | Someone is missing | Everyone is there |
+|---|---|---|
+| Door, finale | 10 seconds | 3 seconds |
+| Locked fight | 5 seconds | At once |
+
+- **The host stepping away calls it off.** Nobody else can start or stop it.
+- **It is obvious:** a big number for everyone, wherever they are, with where it leads and who started it.
+- **Somebody idle for a minute** is not waited for, and comes along. If the host is idle or a ghost, whoever stands there first leads.
+
+**Dead** (**Decided**)
+
+- You are a ghost until the branch's **boss fight** starts, or the branch is **cleared**. Not after each room: branches take about five minutes.
+- In the main area you come back once no fight is going on (**Claude's call**: there is no boss to wait for).
+- In the finale nobody comes back until it is won.
+- Everyone dead: the run is over and its save is deleted.
+- Alone, the first death is forgiven (Second Draft), as before.
+
+**Disconnected**
+
+- Nobody waits for you, and your things are kept.
+- You come back at once, or as a ghost until the fight is over if one is going.
+- **Dropping out never beats dying** (**Claude's call**): who was a ghost comes back as a ghost, and who dropped out of a fight with less than a third of their health counts as dead.
+- If the last one alive drops out, the fight stops for up to a minute. If they don't return, the party goes back to before the branch, the same as when the host quits.
+
+**Saving** (**Decided**): the main area saves as you go. Quitting in a branch, a shrine fight or the finale goes back to just before it. That someone can quit a losing fight and do the branch again is allowed.
+
+## What it means for a branch
+
+1. **One door in, one way out,** each with room for four people to stand. Also for a building on the map.
+2. **A place to gather before the boss,** where nothing hurts you, and a boss room that holds four.
+3. **Everything can be done by one player,** and by three with a ghost. No puzzle needs two people.
+4. **Nobody can be shut out.** Every platform and lift comes back, and there is a way on for somebody who was behind when a door shut.
+5. **Falling where a teammate got across** puts you on their side after a few tries (**Claude's call**, not built). So mark where each crossing ends.
+6. **Being pulled into a fight** lands you at the room's entrance and never on a trap, a platform or an enemy. Name that spot.
+7. **About five minutes** for the whole branch, because a ghost waits until the boss.
+8. **Nothing in it is saved half done.** Only the finished branch is a fact ([dev/SAVING.md](dev/SAVING.md)).

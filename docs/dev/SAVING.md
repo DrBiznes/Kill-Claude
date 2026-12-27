@@ -1,0 +1,45 @@
+# Saving a run: what a builder has to do
+
+A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a). This page is for whoever adds something to a run. The code is `run/save`.
+
+**Status:** the save file, the facts and their tests exist. **Nothing in the game uses them yet.** They are hooked into `Run`, `RunManager`, `LiveSite` and `SiteLoot` in step with the clean-up that splits those files.
+
+## The idea
+
+- **Facts, not the world.** The seed builds the same levels again. A save adds what the party did in them.
+- **One place for facts.** `Facts` holds "this happened here", with a count or with who did it. All of it is saved. Content that notes its state there needs no save code.
+- **One way to set up.** A level sets itself up from its facts. A new run has none, a run you return to has some. There is no second path for loading that could be forgotten.
+- **Nothing is saved in a fight or a branch** (**Decided**, [PLAYING_TOGETHER](../PLAYING_TOGETHER.md)). Quitting there goes back to just before.
+
+## What you do
+
+| You add | You do |
+|---|---|
+| A chest, shrine, shop shelf, secret, anything used once | `facts.at(level).mark("chest", id)`, or with the player if each has their own. In setup, ask `has` and show it used |
+| Something that is counted | `add("smile", "found", 1)` |
+| A random choice | Draw it from the run's seed. If somebody else chose it, as the director does, it goes into a save part |
+| A field in a class that holds run state | `@Saved("facts")` or `@NotSaved("why it may be lost")` on it. A test fails until one is there |
+| State that is not a fact, like a plan | One `SavePart`: an id, a version, `save`, `load` |
+| An item | Nothing, if all it knows is in the stack's components. Otherwise it is state of the player and belongs in their pack |
+| An enemy, a boss, a fight | Nothing. Only the win is a fact |
+
+**Rules**
+
+1. **Names are authored ids,** never a block position, an entity id or a place in a list. Those change when a level is reworked. Don't rename one that is out.
+2. **Note the fact in the same tick as what it pays.** Otherwise a save between the two gives it twice, or never.
+3. **No effects on the way back.** Setting up something already done opens the door and says nothing: no title, no sound, no pay.
+4. **`load` reads everything first and changes itself last.** If it throws, that part is left out and the run still opens.
+5. **Never the API key,** in any part.
+
+## How it is stored
+
+One file, `killclaude_run.dat`, in the host's save folder: format, mod version, map, seed, the branches as dealt, the parts, and one pack for each player. Written on its own thread to a new file that then
+replaces the old one, so a crash leaves a whole save. No backup is kept, because it would bring back a party that died. A file that can't be read is put aside as `.broken`.
+
+## Known, for the hook-up
+
+- `LiveSite.memory()` mixes puzzle progress with live entities. The progress moves to `Facts`.
+- `SiteLoot.had` is keyed by block position. It moves to `Facts`, by the spot's id.
+- Loot lying on the ground belongs to a player who paid for it. It has to go into the save, or quitting beside an open chest loses it.
+- A gun inside the Reroll Shrine is in nobody's pack for three seconds. No save is written during that time.
+- The Terraces' levels react to a placed wool (`onWool`) with an ambush and Claude's lines. Coming back needs the change without those.
