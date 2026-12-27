@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"particle":"killclaude:block/inset_light","frame":"killclaude:block/inset_light_frame"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"uv":[12,0,16,4],"texture":"#frame","cullface":"north"}},"shade":false,"neoforge_data":{"block_light":15,"sky_light":15}}]}
