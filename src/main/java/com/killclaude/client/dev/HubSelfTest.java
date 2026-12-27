@@ -2,6 +2,9 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.layout.Wings;
+import com.killclaude.meta.Branches;
+import com.killclaude.meta.client.MyProfile;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.hub.HubRange;
@@ -16,6 +19,7 @@ import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
 import java.util.ArrayDeque;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -127,6 +131,14 @@ public final class HubSelfTest {
         for (Site.Camera camera : site.cameras) {
             if (java.util.Arrays.stream(System.getProperty("killclaude.dev.hubShots").split(",")).anyMatch(camera.name()::startsWith)) picture("land_" + camera.name(), site, camera.eye(), camera.look());
         }
+        // Every second branch, so that the picture shows wool and empty niches.
+        List<String> branches = Wings.all().stream().map(Wings.Wing::id).toList();
+        server("finish some branches", player -> {
+            for (int i = 0; i < branches.size(); i += 2) Branches.finish(player.getUUID(), branches.get(i));
+        });
+        step("the monument knows", () -> inWorld() && MyProfile.get(Branches.PART).has(branches.getFirst()), 5, () -> {});
+        Site.Camera monument = site.cameras.stream().filter(c -> c.name().equals("mono_front")).findFirst().orElseThrow();
+        picture("land_wool", site, monument.eye().add(4, 0, -1), monument.look());
         server("count the dummies", player -> {
             Vec3 middle = at.world(HubRange.MIDDLE);
             player.teleportTo(middle.x, middle.y, middle.z);
