@@ -57,7 +57,7 @@ public final class Homestead {
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
             plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 7, Direction.WEST),
             plot("class_hall", Kind.LANDMARK, 50, YARD, 14, 16, Direction.WEST),
-            plot("range", Kind.LANDMARK, 90, MEADOW - 1, -12, 14, Direction.WEST),
+            plot("range", Kind.LANDMARK, 90, MEADOW - 1, -18, 18, Direction.WEST),
             plot("storage", Kind.LANDMARK, 44, YARD, -24, 11, Direction.SOUTH),
             plot("trophies", Kind.LANDMARK, 38, YARD - 1, 50, 10, Direction.WEST),
             plot("museum", Kind.LANDMARK, 66, YARD - 2, 59, 12, Direction.SOUTH),
@@ -86,7 +86,8 @@ public final class Homestead {
             plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of();
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -124,6 +125,14 @@ public final class Homestead {
         ChunkEdge.cut(s, land);
         Underground.faces(s);
         ChunkEdge.samples(s, before);
+        HubLanding.build(site, before);
+        HubGate.build(site, before);
+        HubClassHall.build(site, before);
+        HubRange.build(site, before);
+        HubClaudeHouse.build(site, before);
+        HubPostOffice.build(site, before);
+        HubCorners.build(site, before);
+        HubTubes.build(site, land, before);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);

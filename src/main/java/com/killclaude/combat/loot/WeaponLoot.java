@@ -3,6 +3,7 @@ package com.killclaude.combat.loot;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.shove.ShoveModule;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -69,6 +70,7 @@ public final class WeaponLoot {
 
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(KitRegistry.BLADE.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(ThrownModule.CHAKRAM.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(ShoveModule.FORCE_PUSH.get()));
 
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(SpellModule.EMBER_WAND.get()));

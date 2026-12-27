@@ -3,6 +3,8 @@ package com.killclaude.rooms.level;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Source;
 import com.killclaude.director.Meal;
+import com.killclaude.enemy.Asks;
+import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.lift.Lift;
@@ -42,12 +44,38 @@ public final class Site {
      * A fight: starts when a player is inside {@code trigger}, shuts {@code locks}, runs its waves, then
      * opens {@code locks} and {@code opens} and counts as a room clear.
      *
-     * @param budget threat spent over all waves, before party size (the Pacer's costs: Token 1, Cursor 3, Spinner 5)
+     * @param budget threat spent over all waves, before party size (what each costs: {@link com.killclaude.enemy.EnemyEntities})
      * @param elite  the last wave brings an elite
      * @param poi    only if this point of interest is live this run; null for always
+     * @param asks   which enemies it wants
      */
     public record Fight(String id, AABB trigger, List<String> locks, List<String> opens, List<Spawn> spawns, int budget, int waves, boolean elite,
-            @Nullable String poi, @Nullable Consumer<LiveSite> onClear) {}
+            @Nullable String poi, @Nullable Consumer<LiveSite> onClear, Asks asks) {
+        /** A fight that asks for nothing and gets a mix. Most should. */
+        public Fight(String id, AABB trigger, List<String> locks, List<String> opens, List<Spawn> spawns, int budget, int waves, boolean elite,
+                @Nullable String poi, @Nullable Consumer<LiveSite> onClear) {
+            this(id, trigger, locks, opens, spawns, budget, waves, elite, poi, onClear, Asks.NOTHING);
+        }
+
+        /** What the next wave brings: {@code .wave(many(FODDER, GROUND), one(SHOOTER, FLYING))}. The last one named repeats. */
+        public Fight wave(Asks.Slot... slots) {
+            return with(asks.wave(slots));
+        }
+
+        /** Never an enemy with one of these tags: {@code FLYING} under a low ceiling. */
+        public Fight without(Tag... tags) {
+            return with(asks.leavingOut(tags));
+        }
+
+        /** These enemies and no others, for a room that teaches one. */
+        public Fight only(String... enemies) {
+            return with(asks.just(enemies));
+        }
+
+        private Fight with(Asks asks) {
+            return new Fight(id, trigger, locks, opens, spawns, budget, waves, elite, poi, onClear, asks);
+        }
+    }
 
     /**
      * The boss of the fight with this id, instead of waves. The fight's spawns and rules still hold; its budget doesn't.
@@ -286,12 +314,15 @@ public final class Site {
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
-    /** Called when a wool is placed, with how many are in now. */
+    /** What changes for good when a wool is placed, with how many are in now. Called again for each when a run is opened that was left. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
     public @Nullable Consumer<LiveSite> onExamStart, onExamWon;
-    /** Called once when the site is set up for a run. */
-    public @Nullable Consumer<LiveSite> onSetup;
+    /**
+     * Called once when the site is set up for a run, also for one that was left. Whatever a fact changes for good is put back here
+     * from {@link LiveSite#facts}. Nobody has arrived yet and nothing makes a sound.
+     */
+    public final List<Consumer<LiveSite>> onSetup = new ArrayList<>();
 
     /**
      * How the minimap looks at the level (docs/HUD_AND_UI.md §3): {@code true} cuts it off just above the player's head and shows only

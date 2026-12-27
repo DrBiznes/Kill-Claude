@@ -27,6 +27,7 @@ public final class ItemsClient {
         TokensPayload.onReceive = ItemHud::set;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));
+        modBus.addListener(EnsembleLayer::add);
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.CROSSHAIR, KcIds.id("hook_aim"), HookReticle::render);
             event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("tokens"), ItemHud::renderTokens);

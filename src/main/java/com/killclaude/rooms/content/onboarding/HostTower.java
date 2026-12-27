@@ -8,7 +8,6 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Cottage;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -206,11 +205,7 @@ final class HostTower {
 
     /** The eyes turn to whoever is nearest, for as long as the face is its own. */
     private static void follow(Site site) {
-        Consumer<LiveSite> before = site.onSetup;
-        site.onSetup = live -> {
-            if (before != null) before.accept(live);
-            glance(live);
-        };
+        site.onSetup.add(HostTower::glance);
     }
 
     private static void glance(LiveSite live) {

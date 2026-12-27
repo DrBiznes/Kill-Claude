@@ -447,7 +447,6 @@ public final class Plateau {
         site.onWool = (live, count) -> {
             if (count == 1) {
                 live.drive("bridge", BRIDGE);
-                live.after(60, () -> live.start("ambush"));
             }
             if (count == 2) live.stage("open_floor");
         };

@@ -1,6 +1,8 @@
 package com.killclaude.enemy;
 
 import com.killclaude.combat.CombatZones;
+import com.killclaude.enemy.mod.Modifier;
+import com.killclaude.enemy.mod.Modifiers;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -73,6 +75,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     /** Shot by a player, an enemy sees this far for a while, so nobody clears an open layer from out of its sight. */
     protected static final double PROVOKED_RANGE = 96;
     protected static final int PROVOKED_TICKS = 200;
+    private @Nullable Modifier modifier;
     private int provokedUntil;
     private static final int RETARGET_INTERVAL = 10;
 
@@ -173,6 +176,16 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         this.stateTicks = 0;
         this.entityData.set(DATA_STATE, (byte) state.ordinal());
         this.entityData.set(DATA_STATE_TICKS, 0);
+        if (state == EnemyState.ATTACK && this.modifier != null) this.modifier.onAttack(this);
+    }
+
+    /** Server only. Put one on with {@link Modifiers#put}. */
+    public @Nullable Modifier modifier() {
+        return this.modifier;
+    }
+
+    public void setModifier(@Nullable Modifier modifier) {
+        this.modifier = modifier;
     }
 
     public float aimYaw() {
@@ -236,6 +249,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         }
         updateTarget();
         tickState(state, this.stateTicks);
+        if (this.modifier != null) this.modifier.onTick(this);
     }
 
     // ---------------------------------------------------------------- targeting
@@ -339,6 +353,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         boolean applied = super.hurt(source, amount);
         if (applied && !level().isClientSide) {
             onDamaged();
+            if (this.modifier != null && isAlive()) this.modifier.onHurt(this, source, amount);
             if (source.getEntity() instanceof Player) this.provokedUntil = tickCount + PROVOKED_TICKS;
         }
         return applied;
@@ -367,6 +382,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
             setEnemyState(EnemyState.DYING);
             getNavigation().stop();
             triggerAction("death");
+            if (this.modifier != null) this.modifier.onDeath(this);
         }
     }
 
@@ -433,6 +449,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("KcSpawned", getEnemyState() != EnemyState.SPAWNING);
+        if (this.modifier != null) tag.putString("KcModifier", this.modifier.id());
     }
 
     @Override
@@ -440,6 +457,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         super.readAdditionalSaveData(tag);
         // Mid-attack state is not saved: a reloaded enemy starts over from IDLE.
         if (tag.getBoolean("KcSpawned")) setEnemyState(EnemyState.IDLE);
+        this.modifier = Modifiers.get(tag.getString("KcModifier"));
     }
 
     // ---------------------------------------------------------------- GeckoLib

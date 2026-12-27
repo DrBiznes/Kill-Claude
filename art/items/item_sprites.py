@@ -129,6 +129,19 @@ item("tail_call", [  # a winged heel that loops back to its own start
     "..kTk....kTtk...", "..kTk.....kk....", "..kGGk..........", "..kGGGkkkkkk....",
     "..kGGGGGGGGGk...", "..kggggggggGk...", "..kskkskkskkk...", "...k..k..k......"])
 
+item("attention_head", [  # an orb that is all eye, with its beam
+    "....kkkkkk......", "..kkssssSSkk....", ".kssGGGGGgSSk...", ".ksGwwwwwGgSk...", "ksGwwkkkwwGgSk..", "ksGwkttdkwGgSk..",
+    "ksGwktTtkwWgSk..", "ksGwkdttkwWgSk..", "ksGwwkkkwwWgSk..", ".kgGwwwwWWgSk...", ".kSggGWWggSSktk.", "..kkSSSSSSkktTtk",
+    "....kkkkkk.ktTtk", "............kttk", ".............kk.", "................"])
+item("backprop", [  # a hit comes in, turns round and goes back out bigger
+    "................", "..........kkkk..", ".........krrrRk.", ".kkkkkkkkkrrrrk.", "kmmmmmmmmrrrrrk.", ".kkkkkkkkkrrrrk.",
+    ".........krrrkk.", "...kk.....kkttk.", "..ktk.......ktTk", ".kttkkkkkkkkttTk", "kttTTTTTTTTTTTk.", "ktttttttttttttk.",
+    ".kttkkkkkkkkkk..", "..ktk...........", "...kk...........", "................"])
+item("ensemble", [  # three weapons under one conductor's arc
+    ".....kkkkkk.....", "...kkYYYYYYkk...", "..kYYyyyyyyYYk..", ".kYykkkkkkkkyYk.", ".kykk..kk..kkyk.", "kyk...ktTk...kyk",
+    "kk....ktTk....kk", ".kk...kddk...kk.", "kGgk..kbBk..kgGk", ".kGgk.kbBk.kgGk.", "..kGgkkbBkkgGk..", "...kGgkbBkgGk...",
+    "....kbkbBkbk....", "....kbBkkBbk....", ".....kk..kk.....", "................"])
+
 # Accessories.
 item("checksum_ring", [
     "................", "......kk", ".....kCC", ".....kcc", "......kn", "....kkGG", "...kGGkk", "..kGgk..",

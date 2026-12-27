@@ -1,5 +1,7 @@
 {
   "killclaude.menu.play": "Play",
+  "killclaude.menu.continue": "Continue",
+  "killclaude.menu.continue.tip": "Straight back into the run you left. To go on with friends, press Multiplayer and walk through the gate together.",
   "killclaude.menu.multiplayer": "Multiplayer",
   "killclaude.menu.multiplayer.tip": "Opens a lobby and gives you an address to send to your friends.",
   "killclaude.menu.join": "Join a friend",

@@ -14,6 +14,11 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Playtest four
+
+**Build:** `5594acc`, ready on 2026-12-27. No word from james on it yet.
+**New to james in it:** every row below that says "for playtest four". Then the shopkeepers, the live director's first three cards, the new hub's bare land with the first mail tubes, and our own building blocks. The game itself still uses the old hub.
+
 ## Playtest three, 2026-12-27
 
 **Builds:** `3c4267a` first, then `8724249`. On james's PC with Sodium, Atmospherics, Camera Overhaul and Diorama.
@@ -32,25 +37,25 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 
 | james said | What was done | Now |
 |---|---|---|
-| "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | The land and the plan are built (HUB.md, PR 47), bare. Buildings, people and the rest come with the big round. The game still uses the old hub | **Open:** "Rebuild the hub world bigger" |
+| "the hub world is no good its super simple compared to the big layers". At least as complex as layer 1 and as cool: easter eggs, people and physical menus for each part of the game, a custom element as the chairlift is, maybe a side game with pets you earn and keep that help you | The land is built, and its nine main places wait to be merged (PR 51). People, the mail tubes, the Old Town and the rest come with the big round. The game still uses the old hub | **Open:** "Rebuild the hub world bigger" |
 | The two hubs should be alike: "minor changes and griefing from grok like cracks showing but not obvious" | Part of the new hub | **Open:** the same |
 | The early Claudes should talk, as the shopkeepers do. Newer ones gossip that 3.5 hallucinates a lot; he says crazy conspiracy stuff, or Grok stuff in the first hub | Part of the new hub | **Open:** the same |
-| The dummies in the hub take knockback. They should stay in place | They stand still (`600c8ea`) | **Built**, after the build james is playing |
-| You shouldn't lose hunger in the hub | You don't (`600c8ea`) | **Built**, after the build james is playing |
-| A bit of food in each starter kit | 4 Bread in every kit (`600c8ea`) | **Built**, after the build james is playing |
-| The door of Moving Parts "has some weird slabs across it" | A window sill was left hanging there. Gone, and a test now fails if anything hangs across a door (`f2c3d9f`) | **Built**, after the build james is playing |
-| The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | A sword reaches it from the decks (`343ad57`) | **Built**, after the build james played, for playtest four |
-| Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, after the build james played, for playtest four |
-| "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, after the build james played, for playtest four |
-| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point, and forward when none is held (`bcb1677`) | **Built**, after the build james is playing |
+| The dummies in the hub take knockback. They should stay in place | They stand still (`600c8ea`) | **Built**, for playtest four |
+| You shouldn't lose hunger in the hub | You don't (`600c8ea`) | **Built**, for playtest four |
+| A bit of food in each starter kit | 4 Bread in every kit (`600c8ea`) | **Built**, for playtest four |
+| The door of Moving Parts "has some weird slabs across it" | A window sill was left hanging there. Gone, and a test now fails if anything hangs across a door (`f2c3d9f`) | **Built**, for playtest four |
+| The Stationmaster's back clip is "really hard to hit" with a melee weapon. Easier, but only from the platforms, not by jumping up from right below | A sword reaches it from the decks (`343ad57`) | **Built**, for playtest four |
+| Tokens get stuck under the big spinning platform there. Use the teleporting flyers in that room | Cursors come there instead of Tokens (`343ad57`) | **Built**, for playtest four |
+| "a hole to the void under the first elevator in the boss room" | Closed (`343ad57`) | **Built**, for playtest four |
+| The Blade's third swipe should leap "toward the direction you are holding the movement keys not just leap forward" | It leaps where the keys point, and forward when none is held (`bcb1677`) | **Built**, for playtest four |
 | Save a run's stats once everyone is back in the hub, to see "if we had too much ammo or health", then adjust spawn rates, what the director knows, buffs and nerfs | A thread of its own, with a brief (dev/BRIEFS §19). It starts right after the clean-up and run saving, before the big round | **Open:** thread 19, "Playtest stats" |
-| The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | A starburst with free rays, everywhere the squished one was | **Built**, after the build james is playing |
-| Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | They are our own marks; Diorama's are off. They were rounded to coarse pixels, now they stay on their spot (HUD_AND_UI §2a) | **Built**, after the build james is playing |
-| The hub gets the minimap and the locator bar too. Its waypoints show only in the locator bar, not big in the world, because there will be too many | Both are in the hub, old and new, with its places by name on the bar | **Built**, after the build james is playing |
-| Maybe Diorama's world map as well, in the hub and in runs. You only see the zone you are in, and it resets between runs | M opens a map of the level you are in, in the hub and in runs (HUD_AND_UI §3) | **Built**, after the build james is playing |
-| Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | All of it drains (`56ae2bc`) | **Built**, after the build james played, for playtest four |
-| **The Tutorial can't be beaten.** While he spins, neither the sword nor the gun seemed to hit him, "idk if thats just broken" | | **Open:** "Build custom bosses for layer 1" |
-| The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | | **Open:** the same |
+| The wool's waypoint, on the minimap and in the HUD, should use "the nice starburst not the squished one" | A starburst with free rays, everywhere the squished one was | **Built**, for playtest four |
+| Waypoints are "kinda jittery they dont seem to stay in place perfectly are we using the right waypoint diorama system built in?" | They are our own marks; Diorama's are off. They were rounded to coarse pixels, now they stay on their spot (HUD_AND_UI §2a) | **Built**, for playtest four |
+| The hub gets the minimap and the locator bar too. Its waypoints show only in the locator bar, not big in the world, because there will be too many | Both are in the hub, old and new, with its places by name on the bar | **Built**, for playtest four |
+| Maybe Diorama's world map as well, in the hub and in runs. You only see the zone you are in, and it resets between runs | M opens a map of the level you are in, in the hub and in runs (HUD_AND_UI §3) | **Built**, for playtest four |
+| Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | All of it drains (`56ae2bc`) | **Built**, for playtest four |
+| **The Tutorial can't be beaten.** While he spins, neither the sword nor the gun seemed to hit him, "idk if thats just broken" | It was broken: the body on screen turned up to 113 degrees behind the real one, so you hit where he no longer was. Fixed (`c53b307`) | **Built**, for playtest four |
+| The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | Ideas for his own attacks are with james. Nothing of them is built before the answer | **Open:** "Build custom bosses for layer 1" |
 | A generator for the basic combat branches, with its own rooms and bosses to mix, "that way each combat branch is different every time". Their worry: "not handcrafting each combat and boss fight branch ending together so its less cohesive". And "some special traditionally hand crafted combat branches too that deeply integrate combat with a different mechanic" | **Decided:** themed sets of handmade rooms, with handcrafted branches beside them (ROOMS §3c). "okay good add that to the big orchestration for the next round of playtesting" | **Open:** thread 20 of the big round |
 | "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Built**, in the second build |
 
