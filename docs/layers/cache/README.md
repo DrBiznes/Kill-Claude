@@ -346,7 +346,7 @@ Something else needed? OTHER_AGENTS §4.
 
 How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
-1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. **Stop here until james has tried them.**
+1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. james tries them while the land is built; nothing after step 2 starts before that.
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. **Stop until james has seen it.**
 3. The shaft for the bell, its three stops and the grotto.
 4. The main area: chest, lock, entrances, shop, food, shrines, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
