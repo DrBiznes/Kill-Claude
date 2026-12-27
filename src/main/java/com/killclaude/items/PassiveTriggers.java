@@ -65,7 +65,7 @@ final class PassiveTriggers {
                 hit.crit = true;
                 hit.amount *= Combat.api().stats(player).get(Stat.CRIT_MULTIPLIER);
             }
-            hit.amount *= 1 + (zeroShot - 1) * ItemTuning.ZERO_SHOT_PER_COPY;
+            hit.amount *= 1 + (Passive.ZERO_SHOT.strength(zeroShot) - 1) * ItemTuning.ZERO_SHOT_PER_COPY;
         }
 
         // The rest counts the player's own hits, not burns, echoes or other items' damage.
@@ -75,7 +75,7 @@ final class PassiveTriggers {
         int fineTune = s.counts[Passive.FINE_TUNE.ordinal()];
         if (fineTune > 0) {
             if (s.fineTarget != target.getId() || now - s.fineTick > ItemTuning.FINE_TUNE_MEMORY_TICKS) s.fineHits = 0;
-            double cap = ItemTuning.FINE_TUNE_CAP + (fineTune - 1) * ItemTuning.FINE_TUNE_CAP_PER_COPY;
+            double cap = ItemTuning.FINE_TUNE_CAP + (Passive.FINE_TUNE.strength(fineTune) - 1) * ItemTuning.FINE_TUNE_CAP_PER_COPY;
             hit.amount *= 1 + Math.min(cap, s.fineHits * ItemTuning.FINE_TUNE_PER_HIT);
             s.fineTarget = target.getId();
             s.fineTick = now;
@@ -102,14 +102,14 @@ final class PassiveTriggers {
         for (int i = 1; i <= points; i++) KitFx.particles(level, KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.5f, 2.0f);
         Combat.api().damage(DamageEvent.of(player, target, Passive.AUTOCOMPLETE.source, DamageEvent.Kind.RANGED,
-                ItemTuning.AUTOCOMPLETE_DAMAGE * copies).hitStop(0).proc(0.5, 1));
+                ItemTuning.AUTOCOMPLETE_DAMAGE * Passive.AUTOCOMPLETE.strength(copies)).hitStop(0).proc(0.5, 1));
     }
 
     private static void onKill(TriggerContext ctx) {
         if (ctx.other() == null || !(ctx.owner() instanceof ServerPlayer player)) return;
         Tokens.dropFrom(ctx.other());
         int warmCache = ItemServer.count(player, Passive.WARM_CACHE);
-        if (warmCache > 0) coolWands(player, warmCache * ItemTuning.WARM_CACHE_TICKS);
+        if (warmCache > 0) coolWands(player, (int) Math.round(Passive.WARM_CACHE.strength(warmCache) * ItemTuning.WARM_CACHE_TICKS));
     }
 
     /** Takes {@code ticks} off every carried wand's cooldown, and off its big spell's recharge. */
@@ -146,7 +146,7 @@ final class PassiveTriggers {
         int now = enemy.getServer() == null ? 0 : enemy.getServer().getTickCount();
         Mark mark = MARKS.get(enemy);
         boolean live = mark != null && mark.until() >= now;
-        if (live) hit.amount *= 1 + mark.copies() * ItemTuning.STACK_TRACE_BONUS;
+        if (live) hit.amount *= 1 + Passive.STACK_TRACE.strength(mark.copies()) * ItemTuning.STACK_TRACE_BONUS;
         if (!(ctx.other() instanceof ServerPlayer player)) return;
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
         if (copies == 0) return;
@@ -167,8 +167,7 @@ final class PassiveTriggers {
             for (Hurt hurt : s.recentHurt) before += hurt.amount();
             double allowed = Math.max(0, ItemTuning.RATE_LIMIT_DAMAGE - before);
             double excess = Math.max(0, hit.amount - allowed);
-            double keep = Math.pow(1 - ItemTuning.RATE_LIMIT_CUT, Passive.RATE_LIMIT_BRACELET.strength(bracelets));
-            hit.amount -= excess * (1 - keep);
+            hit.amount -= excess * ItemTuning.RATE_LIMIT_CUT * Passive.RATE_LIMIT_BRACELET.strength(bracelets);
             s.recentHurt.addLast(new Hurt(now, hit.amount));
         }
         s.lastHurt = now;
@@ -204,7 +203,7 @@ final class PassiveTriggers {
 
     private static void land(ServerPlayer player, double fall, int copies) {
         if (fall < ItemTuning.DESCENT_MIN_FALL) return;
-        double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * copies;
+        double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies);
         for (LivingEntity target : KitTargeting.cylinder(player, ItemTuning.DESCENT_RADIUS, 1, 1.5)) {
             Combat.api().damage(DamageEvent.of(player, target, Passive.GRADIENT_DESCENT.source, DamageEvent.Kind.AREA, damage)
                     .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));

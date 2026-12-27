@@ -102,7 +102,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   the same way.
 - **Inventory passives** (accessories and passive items) are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
-  with diminishing returns per duplicate.
+  with the item's own curve for more copies (`items/Stacking`, TIERS §5).
 - **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
   `can_break` / `can_place_on` item components with our block tags. Room reset tracks placed blocks.
 

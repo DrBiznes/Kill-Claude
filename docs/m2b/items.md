@@ -68,9 +68,9 @@ inventory become a container.
   zone in full**, so nobody races a teammate.
 - A coin stack taken from a chest is banked for the player who took it.
 
-**Passives.** Carried anywhere in the inventory, stack to 64, and every copy counts in full.
+**Passives.** Carried anywhere in the inventory, stack to 64. The table is for one copy; what more of them add is in [TIERS](../TIERS.md) §5.
 
-| Item | Rarity | Per copy |
+| Item | Rarity | One copy |
 |---|---|---|
 | Headroom | Common | +1 heart |
 | Low Latency | Common | +10% attack speed and gun fire rate |
@@ -78,14 +78,14 @@ inventory become a container.
 | Stack Trace | Common | Enemies you hit take +10% from everyone for 5 s |
 | Warm Cache | Common | A kill takes 0.5 s off every wand cooldown |
 | Lazy Loading | Common | Reload 30% faster |
-| Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40% (+20% cap per extra copy). Forgets after 4 s |
+| Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40%. Forgets after 4 s |
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
 | Retry | Common | 15% chance a shot uses no ammo |
-| Zero-Shot | Rare | Your first hit on a full-health enemy crits (+50% damage per extra copy) |
-| Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. Extra copies raise the top speed a little (COMBAT §2.5). Runs on the client: `MovesPayload` carries the count |
+| Zero-Shot | Rare | Your first hit on a full-health enemy crits |
+| Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
 
-**Accessories.** The same, and they stack in a slot the same way, but each extra copy is worth 70% of the one before.
+**Accessories.** The same, with their own curves in TIERS §5.
 
 | Item | Rarity | Effect |
 |---|---|---|

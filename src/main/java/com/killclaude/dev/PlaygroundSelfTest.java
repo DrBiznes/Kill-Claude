@@ -603,7 +603,7 @@ public final class PlaygroundSelfTest {
         view(30, 25.0, Playground.STAND_Y, -50.0, 180, 0, false);
         press(buttons, "player/clear_inv", 10);
         press(buttons, "items/reset", 5); // Tokens left in the saved world by an earlier run
-        for (String id : new String[] {"passives", "accessories", "healing", "container", "pieces", "tokens"}) {
+        for (String id : new String[] {"passives", "accessories", "many", "healing", "container", "pieces", "tokens"}) {
             press(buttons, "items/" + id, 10);
         }
         press(buttons, "rolls/chest", 10);
