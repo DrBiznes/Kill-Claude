@@ -33,7 +33,11 @@ import net.minecraft.world.item.Items;
 public final class LootRolls {
     private LootRolls() {}
 
-    public enum Source { CHEST, HIDDEN_CHEST, BIG_CHEST, SHRINE, EXAM }
+    public enum Source {
+        CHEST, HIDDEN_CHEST, BIG_CHEST, SHRINE, EXAM,
+        /** The main area's chests, which cost Tokens ({@link Economy}). */
+        SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST
+    }
 
     /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
     public enum Kind {
@@ -111,6 +115,21 @@ public final class LootRolls {
                 draw(out, used, player, source, better, random, Kind.WEAPON);
                 draw(out, used, player, source, better, random, Kind.ITEM);
                 draw(out, used, player, source, t, random, Kind.HEALING);
+            }
+            case SMALL_CHEST -> {
+                draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);
+                draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ACCESSORY : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
+            }
+            case LARGE_CHEST -> {
+                draw(out, used, player, source, better, random, Kind.WEAPON);
+                draw(out, used, player, source, better, random, Kind.ITEM);
+                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ACCESSORY : Kind.CONSUMABLE);
+            }
+            case GOLDEN_CHEST -> {
+                draw(out, used, player, source, MAX_TIER, random, Kind.WEAPON);
+                draw(out, used, player, source, MAX_TIER, random, Kind.ITEM);
+                draw(out, used, player, source, MAX_TIER, random, Kind.ITEM);
+                draw(out, used, player, source, MAX_TIER, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
             case EXAM -> {
