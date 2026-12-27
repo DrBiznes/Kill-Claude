@@ -344,7 +344,7 @@ public final class HubSelfTest {
         int place = site.places.stream().map(Site.Place::id).toList().indexOf(id);
         step("open the map", HubSelfTest::inWorld, 5, () -> net.minecraft.client.KeyMapping.click(dev.diorama.DioramaClient.OPEN_MAP.getKey()));
         step("the map", () -> mc.screen != null, 40, () -> shot("map_" + id));
-        step("click " + id, () -> Minimap.click(place), 10, () -> {});
+        step("click " + id, () -> mc.screen != null, 5, () -> check(Minimap.click(place), id + " can't be clicked on the map"));
         step("at " + id, HubSelfTest::inWorld, 40, () -> {
             double off = site.world(site.places.get(place).way()).distanceTo(mc.player.position());
             check(off < 6, "a click on " + id + " led " + off + " blocks from it");

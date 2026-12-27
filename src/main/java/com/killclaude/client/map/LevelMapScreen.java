@@ -159,7 +159,9 @@ final class LevelMapScreen extends Screen {
                 int colour = entry.downed() ? Ui.RED : Ui.HEALTH;
                 Component name = info == null ? null : Component.literal(info.getProfile().getName());
                 if (name != null && entry.away()) name = Component.translatable("killclaude.big_map.away", name, entry.label());
-                friends.add(mark(at, name, colour, -1, () -> Ui.friend(g, entry.profile(), colour, entry.away() ? Minimap.AWAY_SHADE : 1)));
+                int beside = LocatorBar.beside(entry);
+                Mark friend = mark(at, name, colour, -1, () -> Ui.friend(g, entry.profile(), colour, entry.away() ? Minimap.AWAY_SHADE : 1));
+                friends.add(new Mark(friend.x + beside, friend.y, name, colour, -1, friend.draw));
             }
         }
         marks.addAll(friends);

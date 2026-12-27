@@ -211,6 +211,8 @@ public final class Minimap {
                 dx /= over;
                 dy /= over;
             }
+            int beside = teammate ? LocatorBar.beside(entry) : 0;
+            dx += dx + beside > reach ? -beside : beside;
             g.pose().pushPose();
             g.pose().translate(Ui.snap(x + size / 2.0 + dx), Ui.snap(y + size / 2.0 + dy), 0);
             if (teammate) {

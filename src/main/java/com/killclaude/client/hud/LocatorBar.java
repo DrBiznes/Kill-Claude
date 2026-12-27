@@ -71,10 +71,25 @@ public final class LocatorBar {
         entries = List.of();
     }
 
+    /** Pixels to the right for a face. Friends elsewhere all stand at the door, where the goal's icon is, so they go next to it and each other. */
+    public static int beside(LocatorPayload.Entry friend) {
+        if (!friend.away()) return 0;
+        int before = 0;
+        for (LocatorPayload.Entry e : entries) {
+            if (e == friend) break;
+            if (e.away() && e.x() == friend.x() && e.y() == friend.y() && e.z() == friend.z()) before++;
+        }
+        return 9 + 10 * before;
+    }
+
     /** Something on the bar: a goal or a teammate ({@code entry}), or one of the level's places. */
     private record Placed(LocatorPayload.@Nullable Entry entry, MapViewPayload.@Nullable Place place, Locator.@Nullable Kind kind, float x, boolean pinned, int edge, int vertical, double distance) {
         boolean downed() {
             return entry != null && entry.downed();
+        }
+
+        Placed moved(float by) {
+            return new Placed(entry, place, kind, x + by, pinned, edge, vertical, distance);
         }
     }
 
@@ -103,7 +118,10 @@ public final class LocatorBar {
             if (kind == Locator.Kind.TEAMMATE && !e.away() && e.profile() != null && player.level().getPlayerByUUID(e.profile()) instanceof Player p) {
                 target = p.getPosition(partialTick);
             }
-            placed.add(put(e, null, kind, target.add(0, kind == Locator.Kind.TEAMMATE ? 1.5 : 0.5, 0), eye, yaw, cx));
+            Placed at = put(e, null, kind, target.add(0, kind == Locator.Kind.TEAMMATE ? 1.5 : 0.5, 0), eye, yaw, cx);
+            // At the right end there is only room towards the middle.
+            int beside = beside(e);
+            placed.add(beside == 0 ? at : at.moved(at.x() + beside > cx + HudTuning.LOCATOR_HALF_TRACK ? -beside : beside));
         }
         List<Placed> spots = new ArrayList<>();
         for (MapViewPayload.Place place : places) {

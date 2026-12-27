@@ -2156,7 +2156,13 @@ public final class RunSelfTest {
         check(friendSeen(me(), friend(), true).distanceTo(door) < 0.1, "a friend in a branch is not shown at its door");
         check(friendSeen(friend(), me(), true).distanceTo(on(() -> friend().position())) < 200, "from inside a branch the way to the friend is not one of its doors");
         act(() -> me().teleportTo(me().serverLevel(), door.x, door.y, door.z + 14, java.util.Set.of(), 180, 0));
+        waitTicks(60);
         picture("apart");
+        RoomShots.bigMap = true;
+        waitTicks(40);
+        picture("apart_map");
+        RoomShots.bigMap = false;
+        waitTicks(5);
         act(() -> run.travel(run.siteOf(friend()), "back", List.of(friend())));
         waitTicks(20);
         friendSeen(me(), friend(), false);
