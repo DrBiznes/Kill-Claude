@@ -1,4 +1,4 @@
-package com.killclaude.mixin;
+package com.killclaude.mixin.client;
 
 import com.killclaude.lobby.client.InviteLink;
 import net.minecraft.client.gui.components.ChatComponent;

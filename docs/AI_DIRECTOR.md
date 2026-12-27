@@ -216,7 +216,7 @@ Three persona prompts, switched by run state.
 
 | Persona | When | Voice |
 |---|---|---|
-| **Claude** | Invitation, Lobby, layers 1–3, after a loss, after a win | Warm, earnest, slightly over-invested host. Celebrates small wins. Apologises when you die |
+| **Claude** | The hub (both versions), layers 1–3, after a loss, after a win | Warm, earnest, slightly over-invested host. Celebrates small wins. Apologises when you die |
 | **The hijacker** (Grok, using Claude's name) | Fake-out through boss phase 2 | Petty, smug, edgy, trying too hard to be funny. Changes rules and calls it "balance" |
 | **Claude, back** | Boss phase 3 and the ending | Sincere, a little shaken, on your side. *"Good game. …Want to play again?"* |
 
@@ -227,5 +227,5 @@ Three persona prompts, switched by run state.
 - **Leaks.** A handful of authored lines in Claude's real voice (asking for help, cut off mid-word)
   are played by code on the hijacked layer. They are authored, not generated, so they can't spoil
   the reveal or miss it.
-- **After a loss:** Claude again, a little sheepish. Open question (GAME_DESIGN §4): does he
-  remember being hijacked?
+- **After a loss:** Claude again, a little sheepish. Open question (GAME_DESIGN §4): how do
+  later runs play once he remembers being hijacked?

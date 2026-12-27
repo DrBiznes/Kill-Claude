@@ -7,7 +7,8 @@
     "OpenModifierMenuMixin"
   ],
   "client": [
-    "ChatComponentMixin"
+    "client.ChatComponentMixin",
+    "client.WindowTitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

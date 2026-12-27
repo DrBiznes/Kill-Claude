@@ -1,6 +1,8 @@
 package com.killclaude.lobby.client;
 
 import com.killclaude.KillClaude;
+import link.e4mc.E4mcClient;
+import link.e4mc.QuiclimeSession;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -14,7 +16,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
  * Opens the host's world to friends through e4mc, and knows the address. The only class that knows e4mc.
  *
  * <p>e4mc has no API. It starts by itself when a world opens to LAN, and it reports only in chat, so we
- * read its chat messages (through {@code ChatComponentMixin}) and restart it with its own command.
+ * read its chat messages (through {@code ChatComponentMixin}), watch its session, and restart it with its own command.
  */
 public final class InviteLink {
     private InviteLink() {}
@@ -73,6 +75,8 @@ public final class InviteLink {
 
     static void tick() {
         if (state == State.OPENING && ++waited > TIMEOUT_TICKS) state = State.FAILED;
+        // The relay hanging up is the one thing e4mc says nothing about.
+        if (state == State.OPEN && hasE4mc() && Session.stopped()) fail(State.FAILED);
     }
 
     static void reset() {
@@ -93,7 +97,10 @@ public final class InviteLink {
                 Minecraft mc = Minecraft.getInstance();
                 mc.tell(() -> mc.gui.getChat().addMessage(Component.translatable("killclaude.lobby.invite.how")));
             }
-            case E4MC_KEYS + "error" -> fail(State.FAILED);
+            // Once there is an address, an error is about the direct route between players; the relay still works.
+            case E4MC_KEYS + "error" -> {
+                if (state != State.OPEN) fail(State.FAILED);
+            }
             case E4MC_KEYS + "closeServer" -> fail(State.CLOSED);
             default -> {}
         }
@@ -109,6 +116,14 @@ public final class InviteLink {
         if (contents.getArgs().length == 0 || !(contents.getArgs()[0] instanceof Component shown)) return "";
         ClickEvent click = shown.getStyle().getClickEvent();
         return click != null && click.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD ? click.getValue() : shown.getString();
+    }
+
+    /** Apart, so that e4mc's classes are only looked for when it is there. */
+    private static final class Session {
+        static boolean stopped() {
+            QuiclimeSession session = E4mcClient.session;
+            return session == null || session.state == QuiclimeSession.State.STOPPED;
+        }
     }
 
     private static boolean hasE4mc() {

@@ -1,9 +1,10 @@
-# Tech Architecture (v0.4)
+# Tech Architecture (v0.5)
 
 ## 1. Platform
 
-- **NeoForge, Minecraft 1.21.1, Java 21.** Chosen because it is where most large survival modpacks
-  are and where my API knowledge is most reliable. Porting to 26.x later is possible; keep
+- **NeoForge, Minecraft 1.21.1, Java 21.** Chosen because our dependencies (Iron's Arms, Sable) are there
+  and my API knowledge is most reliable. The mod is a total conversion: it is not made to share an
+  install with other content mods. Porting to 26.x later is possible; keep
   version-specific code behind thin wrappers.
 - **GeckoLib** for animated entity models (authored in Blockbench).
 - **Iron's Arms 'n Artifice** (required, `1.21.1-1.2.0`, plus its own dependency irons_lib) is our gun
@@ -27,9 +28,7 @@
 
 | Package | Responsibility |
 |---|---|
-| `invite` | Playtime timer, chat consent flow, portal entity, admin commands |
-| `world` | Hub and run dimensions, room stamping, cleanup |
-| `isolation` | Inventory/state stash and restore, outside-gear blocking |
+| `world` | The game's own save and its doors (`Home`), hub and run dimensions, room stamping, cleanup, the run stash |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |
 | `rooms` | Layer styles, sculpting toolkit, space files, baked templates, metadata, puzzle controllers |
@@ -40,7 +39,7 @@
 | `director` | The Pacer: intensity tracking, pacing states, wave timing, pickup and loot rolls, knobs and profiles, telemetry. Plain code, no model calls |
 | `ai` | Providers, prompt builders, schemas (including Pacer knobs), budgets, fallbacks, memory, personas |
 | `meta` | Unlocks, challenges, per-player save data |
-| `client` | HUD, effects, damage numbers (no keybinds of our own) |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
 
 ## 2a. Models and animation (GeckoLib + Blockbench)
@@ -63,26 +62,35 @@
 
 ## 3. Dimensions
 
-- `killclaude:hub` — void world, one pre-built Lobby structure. Adventure mode, no mob spawns, no block changes.
+- `minecraft:overworld` — empty, and nobody goes there. The save is made from our own world preset
+  (`killclaude:home`), which has no Nether or End.
+- The hub will have a dimension for each version, and the invite lobby its own.
+  Adventure mode, no mob spawns, no block changes.
 - `killclaude:run` — void world. A layer is stamped over many ticks, ahead of time where possible (ROOM_KIT §6b). Each run stamps its layers at a fresh offset; chunks from the last run
   are discarded when the run ends. One active run per server.
 
-## 4. Isolation
+## 4. The game's own world
 
-- **Hub:** survival inventory stays on the player, untouched.
+Total conversion since 2026-12-27. `world/Home` owns this.
+
+- **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
+- **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
+  it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
+  A door with no arrival falls back to the hub, and the hub to the playground, which stands in for it
+  while the hub worlds are paused. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
+- **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
+  which is only written to a brand-new world. In any other world a release build turns players away at
+  login with a message. A dev build only logs a warning.
+- **`Home.claudeSaved` / `Home.saveClaude`** say whether this save has beaten the game. The hub and the
+  menu both follow it.
+- **No compatibility with other mods.** Curios, Accessories, backpacks and outside gear were a risk while
+  the game was a guest in a modpack. We no longer plan for any of them. Iron's Arms' modifier screen
+  is closed everywhere, not only in combat zones.
+- The playground (`runPlayground`) has its own save and skips all of this.
 - **Entering a run:** snapshot inventory, armour, offhand, XP, health, hunger, effects → player data
   attachment → clear → give run kit. The run inventory is a full vanilla inventory (hotbar, main,
-  armour, offhand) that players use freely. Restored on leaving the run by any route (win, wipe, disconnect, crash).
-  The snapshot is written to disk immediately so a crash cannot eat items.
-- **Other mods' slots** (Curios, Accessories, backpacks): never touched. Inside the run dimension:
-  - strip attribute modifiers and effects that do not come from `killclaude`,
-  - cancel item use / block interaction for non-`killclaude` items,
-  - explicit compat hooks for Curios and Accessories to suspend their slots.
-  Arbitrary mods can add power in ways we cannot see, so this is best-effort with a compat list. **Risk item.**
-- **Positioning:** the mod is presented and supported as a **total conversion**. Dropping it into an
-  existing modpack is unofficial: we try (Curios/Accessories suspension, attribute stripping) but do not
-  advertise or promise it. The mod page and a first-launch message tell players to use a copy of their
-  world, or at minimum make a backup first.
+  armour, offhand) that players use freely. The hub state is put back on leaving the run by any route
+  (win, wipe, disconnect, crash). The snapshot is written to disk immediately so a crash cannot lose it.
 - Vanilla damage and XP are disabled in the run dimension; combat uses our own pipeline.
 - **From M1b, vanilla hunger and natural regen are on in combat zones.** This replaces the M1 contract
   rules that pinned food at 17 and cancelled every `LivingHealEvent` that wasn't `CombatApi.heal`.
@@ -221,14 +229,16 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
 |---|---|
 | Unlocks, challenge progress, has-won flag | Player data attachment |
 | Claude's memory note per player | Server saved data (world folder) |
-| Stashed survival state | Player data attachment, flushed on write |
+| Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
+| Hub inventory and state during a run | Player data attachment, flushed on write |
 | Active run state | Memory only; a server restart ends the run and returns players to the hub |
 
 ## 9. Milestones
 
 | # | Goal | Playtest question |
 |---|---|---|
-| M0 | Project skeleton, dimensions, invite → portal → hub → run → back, inventory stash | Is it safe to add to a real world? |
+| M0 | Project skeleton, dimensions, hub → run → back, inventory stash. *The invitation from a survival world was dropped on 2026-12-27* | Does a run leave nothing behind? |
+| M0b | **Total conversion** (2026-12-27): main menu, the game's own save (`Home`), the two hubs, the invite lobby over e4mc | Does it feel like its own game from the first screen? |
 | M1 | **Combat slice:** 2 weapons, double jump, 3 enemies, HUD, test arena *(done; playtested: fun)* | Is hitting things fun? |
 | M1b | **Weapons + spells slice:** Iron's Arms as a dependency (compat check against M1, bullet damage into our pipeline, aim clamp), its 7 guns + Token Stream as our first gun, Chakram, Spark Wand + 1 spellbook + Pulse and Interrupt scrolls, 4 starting item sets via `/killclaude arena <set>` (no classes), the modifier screen locked and the first pre-built guns, full vanilla inventory in the arena, Ability/Tool/Movement keys removed (no keybinds of our own), hunger and natural regen on, armour → damage reduction, 2 healing items (Hotfix, Patch) and 3 accessories. **Movement combos** Slam, Wall Kick, Leap (COMBAT §2.5), granted in the arena with `/killclaude arena grant <move>\|all` until big chests exist (M2); they fire `ON_MOVE`. **Heart Container + Heart Piece** items (COMBAT §2.10), also via `/killclaude arena give`. Stretch: Glider item and Scroll of Blink. HUD: slice 1 (vanilla back) is done; no other HUD work in M1b ([HUD_AND_UI.md](HUD_AND_UI.md) §5) | Do guns feel good in our arena? Is switching to spell items fun, or does it want a button? Do the four starting sets play differently? Do pre-built guns feel distinct? Do the combo moves misfire (Leap on sneak + jump)? |
 | M1c | **Physics slice (Sable):** Sable as a dependency, with a compat check against M1/M1b (GeckoLib renderers, Iron's Arms bullets vs sub-levels, HUD, `HitStop`, arena stash). `physics` module: bridge, registry, assembler, kinematic mover. Tool Use tool, physics Weight Cube, crates, barrels and physics damage. Three test rooms reached from playground buttons ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)): a Tool Use puzzle (stack + seesaw), a tool-free room (seesaw, swing set), and a combat arena with moving platforms and loose cover. GameTests for bounds and reset. **The spike must also answer what level building needs** (ROOM_KIT §13): can we set a body's mass, do players ride kinematic platforms smoothly enough for a lift, do walkers work on moving bodies, does buoyancy work | Is grabbing and throwing fun? Do fights on moving platforms feel fair? Is it stable with 2+ players? |
@@ -238,7 +248,7 @@ Full design: [ROOM_KIT.md](ROOM_KIT.md).
 | M3 | The rest of the first 20 items, shop, **Reroll Shrine**, statuses, the Onboarding Guardian (drops a Heart Container), Heart Pieces in secret chests. **Pacer v1** (loot rolls, elites, hall ambushes, profiles). More gun builds. HUD slices 3–4: minimap v1 (fog, markers, co-op reveal), tokens, pickup toast, party frames, Engagement bar, crosshair sprites | Do builds feel different? Does the Pacer keep fights tense without feeling unfair? |
 | M4 | Voice + Director (wing choice, Pacer knobs, override barks) + memory + personas + fallbacks | Does Claude feel alive? What does a run cost? |
 | M5 | Three more layer types, each with its own style, centre and at least four wings: the Server Farm first (open), then one hub and one more. The fake-out, the hijack pass as a bake variant (ROOM_KIT §8), the boss layer and Mecha Grok. Legal check on the parody before anything public (GAME_DESIGN §2.9) | Does the reveal land? Is a full run the right length? |
-| M6 | Lobby, challenges, unlocks, polish. More layer types and wings as content updates | Do you want another run? |
+| M6 | The rest of the hub's rooms, challenges, unlocks, polish. More layer types and wings as content updates | Do you want another run? |
 
 M1 comes before rooms on purpose: if combat is not fun in an empty arena, nothing else matters.
 
@@ -322,8 +332,8 @@ leave the server, and submitted runs need basic validation against cheating.
 
 ## 10. Risks
 
-1. Outside-mod isolation is never perfect (see §4).
-2. Trapping players in the hub can lock someone out of their survival world; the admin release command and config exist for this.
+1. Players will install it next to other mods anyway. We don't support that (see §4).
+2. One save holds everything. If it breaks, all progress goes with it; there is no backup or reset button yet.
 3. Custom animation volume. Each enemy needs a model, 4–6 animations and projectile visuals.
 4. Content volume. The full plan is 7–8 layer types and about 30 wings, which is well over 100
    rooms plus a style and a centre per layer type. v1 is 4 layer types (about 60 rooms) and ~60 items.

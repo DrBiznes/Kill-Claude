@@ -16,7 +16,8 @@ playground in the same slice. A typed `/killclaude` command is wiring, not a way
   noon) and opens it. Later runs open it directly; there is no menu to click through.
 - You land on the hub pad in adventure mode, facing the arena.
 - The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**.
-- `gradlew runClient` is unchanged and still shows the normal title screen.
+- `gradlew runClient` opens the game itself, on its main menu. Quitting the playground to the title shows
+  the same menu.
 
 Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-command-block=true` in
 `run/server.properties`, and the Minecraft EULA accepted in `run/eula.txt`.
@@ -178,7 +179,7 @@ it from the beginning of its path.
   which are platforms is memory only. The first login after a server start removes whatever an
   earlier session left, so a saved platform never comes back as a loose deck.
 - **Outside dev mode** the dimension exists but is empty, and `/killclaude playground` refuses to
-  take a player there, so a survival inventory can't wander in.
+  take a player there, so nobody wanders in from the game.
 
 ### Adding a button
 
@@ -243,5 +244,5 @@ room's own cameras, saved next to the bake's report.
   our own. No barrels yet.
 - The puzzle rooms have no door logic: nothing locks or opens, the ledge and its door are the goal.
 - No target dummy or DPS readout.
-- The old `killclaude:arena` dimension and its stash still exist for testing entry and exit from a
-  survival world. The playground replaces it for everyday playtests.
+- The old `killclaude:arena` dimension and its stash still exist for the smoke test. The playground
+  replaces it for everyday playtests.

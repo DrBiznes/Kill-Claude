@@ -4,8 +4,6 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Set;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestServer;
@@ -13,14 +11,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.PrimaryLevelData;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -135,20 +129,10 @@ public final class Home {
         Arrival arrival = ARRIVALS.get(to);
         if (arrival != null && arrival.arrive(player)) return true;
         if (to != Door.HUB) return send(player, Door.HUB);
-        KillClaude.LOGGER.warn("No hub to send {} to; using the bare pad", player.getGameProfile().getName());
-        return pad(player);
-    }
-
-    /** Something to stand on in the empty overworld, for when there is no hub. */
-    private static boolean pad(ServerPlayer player) {
-        ServerLevel level = player.server.overworld();
-        for (BlockPos pos : BlockPos.betweenClosed(-4, 63, -4, 4, 63, 4)) level.setBlockAndUpdate(pos, Blocks.SMOOTH_QUARTZ.defaultBlockState());
-        player.stopRiding();
-        player.teleportTo(level, 0.5, 64, 0.5, Set.of(), 0, 0);
-        player.setDeltaMovement(Vec3.ZERO);
-        player.setGameMode(GameType.ADVENTURE);
-        player.setRespawnPosition(level.dimension(), new BlockPos(0, 64, 0), 0, true, false);
-        return true;
+        // Until the hub worlds are built (docs/GAME_DESIGN.md §2.2), the playground stands in for them.
+        if (Playground.enter(player)) return true;
+        KillClaude.LOGGER.error("Nowhere to send {}", player.getGameProfile().getName());
+        return false;
     }
 
     private static @Nullable State data(MinecraftServer server) {

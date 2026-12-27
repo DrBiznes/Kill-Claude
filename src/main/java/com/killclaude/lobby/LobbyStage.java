@@ -28,10 +28,10 @@ public final class LobbyStage {
     static final float PLAYER_YAW = 0;
     private static final double SPACING = 2.3;
 
-    private static final int HALF_WIDTH = 26, BACK_Z = -12, FRONT_Z = 14, HEIGHT = 20;
+    private static final int HALF_WIDTH = 34, BACK_Z = -24, FRONT_Z = 14, HEIGHT = 22;
     /** Middle of the starburst on the back wall, above the party's heads. */
-    private static final double BURST_Y = STAND_Y + 3, BURST_RADIUS = 6.5;
-    private static final int BURST_RAYS = 12;
+    private static final double BURST_Y = STAND_Y + 4.5, BURST_RADIUS = 7;
+    private static final int BURST_RAYS = 8;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState WALL = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
@@ -53,22 +53,22 @@ public final class LobbyStage {
     }
 
     private static BlockState at(int x, int y, int z) {
-        if (y == FLOOR_Y) return z == 0 || z == -1 ? RUNWAY : FLOOR;
+        if (y == FLOOR_Y) return z >= -2 && z <= 1 ? RUNWAY : FLOOR;
         if (z == BACK_Z) return WALL;
         if (z == BACK_Z + 1 && inBurst(x + 0.5, y + 0.5 - BURST_Y)) return BURST;
-        // Unseen lamps in front of the wall and over the party.
-        if ((z == BACK_Z + 4 || z == -2 || z == 4) && Math.floorMod(x, 5) == 0 && (y - FLOOR_Y) % 5 == 4) return LIGHT;
+        // Unseen lamps all through the room, so nothing is in shadow.
+        if (Math.floorMod(z, 5) == 0 && Math.floorMod(x, 5) == 0 && (y - FLOOR_Y) % 5 == 4) return LIGHT;
         return AIR;
     }
 
     /** Uneven rays around a small core, like the Claude mark. */
     private static boolean inBurst(double dx, double dy) {
         double radius = Math.sqrt(dx * dx + dy * dy);
-        if (radius < 1.5) return true;
+        if (radius < 1.3) return true;
         double turn = Math.atan2(dy, dx) / Mth.TWO_PI * BURST_RAYS;
         long ray = Math.round(turn);
-        double length = BURST_RADIUS - (Math.floorMod(ray, 3) == 1 ? 1.5 : 0);
+        double length = BURST_RADIUS - (Math.floorMod(ray, 2) == 1 ? 1 : 0);
         double offAxis = Math.abs(turn - ray) / BURST_RAYS * Mth.TWO_PI * radius;
-        return radius < length && offAxis < 0.5;
+        return radius < length && offAxis < 0.75;
     }
 }

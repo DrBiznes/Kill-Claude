@@ -89,6 +89,7 @@ neoForge {
             client()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            systemProperty 'killclaude.dev.panorama', project.hasProperty('panorama').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
@@ -117,7 +118,16 @@ neoForge {
             client()
             gameDirectory = project.file('build/lobbytest/guest')
             systemProperty 'killclaude.dev.lobbySelfTest', 'guest'
-            programArguments.addAll '--username', 'Guest', '--quickPlayMultiplayer', 'localhost:25590'
+            // -Paddress=<what the host's lobby shows> goes through e4mc instead of straight to the host.
+            systemProperty 'killclaude.dev.lobbyAddress', (project.findProperty('address') ?: 'localhost:25590').toString()
+            programArguments.addAll '--username', 'Guest'
+        }
+
+        // Presses the main menu's buttons in a fresh game folder and takes screenshots: gradlew runMenuSelfTest (client/dev/MenuSelfTest)
+        menuSelfTest {
+            client()
+            gameDirectory = project.file('build/selftest/menu')
+            systemProperty 'killclaude.dev.menuSelfTest', 'true'
         }
 
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
@@ -183,7 +193,8 @@ dependencies {
     // natives and sable-companion jar-in-jar, and its POM drags in Create's dev setup.
     implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
-    // e4mc: invites (docs/LOBBY.md). Not for the server runs: it would put a dedicated server on the internet as soon as it starts.
+    // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
+    compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
         runtimeOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     }

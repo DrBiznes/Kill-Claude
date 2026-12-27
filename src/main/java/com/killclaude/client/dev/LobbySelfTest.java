@@ -7,21 +7,17 @@ import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyActionPayload.Action;
 import com.killclaude.net.LobbyPayload;
-import com.killclaude.world.Home;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -36,11 +32,12 @@ public final class LobbySelfTest {
 
     private static final String ROLE = System.getProperty("killclaude.dev.lobbySelfTest", "");
     private static final boolean HOST = ROLE.equals("host");
-    private static final int TIMEOUT_TICKS = 20 * 240;
+    private static final String ADDRESS = System.getProperty("killclaude.dev.lobbyAddress", "");
+    private static final int TIMEOUT_TICKS = 20 * 180;
 
     private static List<LobbyPayload.Member> members = List.of();
-    private static boolean opened;
-    private static int ticks, step, stepTicks;
+    private static boolean entered;
+    private static int menuTicks, ticks, step, stepTicks;
 
     public static void init() {
         if (ROLE.isEmpty()) return;
@@ -49,28 +46,37 @@ public final class LobbySelfTest {
             real.accept(payload);
             members = payload.members();
         };
-        if (HOST) {
-            NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event) -> {
-                if (opened || !(event.getScreen() instanceof TitleScreen)) return;
-                opened = true;
-                Minecraft.getInstance().tell(LobbySelfTest::openHome);
-            });
-        }
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
     }
 
-    private static void openHome() {
-        Minecraft mc = Minecraft.getInstance();
-        Home.setDoor(Home.Door.LOBBY);
-        if (mc.getLevelSource().levelExists(Home.SAVE_ID)) {
-            mc.createWorldOpenFlows().openWorld(Home.SAVE_ID, () -> mc.setScreen(new TitleScreen()));
-            return;
+    /** The way a player gets there: Multiplayer for the host, Join a friend and the address for the guest. */
+    private static void throughMenu(Minecraft mc) {
+        if (mc.getOverlay() != null || ++menuTicks % 20 != 0) return;
+        if (mc.screen instanceof AccessibilityOnboardingScreen) {
+            mc.screen.onClose();  // a fresh game folder's welcome screen
+        } else if (HOST) {
+            if (mc.screen instanceof TitleScreen && press(mc, "killclaude.menu.multiplayer")) entered = true;
+        } else if (mc.screen instanceof TitleScreen) {
+            press(mc, "killclaude.menu.join");
+        } else if (mc.screen != null) {
+            for (GuiEventListener widget : mc.screen.children()) {
+                if (!(widget instanceof EditBox box)) continue;
+                box.setValue(ADDRESS);
+                entered = press(mc, "killclaude.menu.join.go");
+                return;
+            }
         }
-        LevelSettings settings = new LevelSettings("Kill Claude", GameType.ADVENTURE, false, Difficulty.NORMAL, false, new GameRules(),
-                WorldDataConfiguration.DEFAULT);
-        mc.createWorldOpenFlows().createFreshLevel(Home.SAVE_ID, settings, new WorldOptions(0L, false, false),
-                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(Home.PRESET).value().createWorldDimensions(),
-                mc.screen);
+    }
+
+    private static boolean press(Minecraft mc, String key) {
+        for (GuiEventListener widget : List.copyOf(mc.screen.children())) {
+            if (widget instanceof AbstractButton button && button.active
+                    && button.getMessage().getContents() instanceof TranslatableContents text && text.getKey().equals(key)) {
+                button.onPress();
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void tick(Minecraft mc) {
@@ -79,6 +85,7 @@ public final class LobbySelfTest {
             finish(mc, "FAIL: stuck at step " + step + " with " + members);
             return;
         }
+        if (!entered) throughMenu(mc);
         if (mc.player == null || mc.level == null) return;
         stepTicks++;
         boolean inLobby = mc.level.dimension() == KcIds.LOBBY;

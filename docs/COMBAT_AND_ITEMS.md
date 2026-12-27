@@ -62,7 +62,7 @@ either: it is a scroll.
 
 **Carrying (vanilla rules).**
 - In a run you have the full vanilla inventory: hotbar, 27 main slots, armour slots and offhand. It is
-  a fresh run inventory; the survival inventory stays stashed (TECH §4).
+  a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
 - Organise it however you like. The hotbar is just what's in reach. No carry limit beyond inventory space.
 - Scrolls stack to 16. Iron's Arms bullet items are ordinary stacks in the inventory, which is exactly
   how Iron's Arms reloads, so no special ammo slot is needed.
@@ -74,12 +74,12 @@ That replaced the old 100-HP custom bar on 2026-11-16. Every HP figure in this d
 scale (retuned 2026-11-20). Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. Healing items replace potions,
 and armour slots and accessories are used (§2.9).
 
-### 2.1 Starting item sets (no classes, decided 2026-11-30)
+### 2.1 Classes are starting item sets (2026-11-30, renamed 2026-12-27)
 
-There are no classes. In the Armory you pick a **starting item set** from a pedestal: a weapon,
-sometimes one small extra, and 1 Scroll of Interrupt.
-- A set is only what is in your inventory at the Gate. It has no label on the player, no stats and
-  no restrictions.
+The player picks a **class**, in the invite lobby or in the hub's class room, and can switch there between runs.
+A class is a **starting item set** and nothing more: a weapon, sometimes one small extra, and
+1 Scroll of Interrupt.
+- It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
 - Everyone has Double Jump; the other movement upgrades are found during the run (§2.5).
 - Code: `run/kits/StartingSet`, `/killclaude arena blade|revolver|wand|chakram` (renamed 2026-11-30).
@@ -521,7 +521,7 @@ food. The goal is still that regen tops you up between rooms, not mid-fight.
 (e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
 
 **Healing items replace potions.** Vanilla potions never appear in run loot. Brewing isn't possible
-in runs, and outside potions are stashed at the Gate. Instead:
+in runs. Instead:
 
 | Item | Use | Effect |
 |---|---|---|
@@ -584,7 +584,7 @@ This is the only levelling in a run. There's no XP and no stat points. It's Zeld
 - **Expected curve:** 4 Guardians plus about 1 container from pieces gives about 20 hearts (2 full
   rows) at the boss. Three full rows (30 hearts) needs a lucky run: shop containers, Redundancy Rings,
   every piece found. Past three rows should be rare and feel like a story.
-- Max HP is per run. It's stashed and restored like the rest of survival state on exit.
+- Max HP is per run. It's stashed and restored like the rest of your state on exit.
 - Enemy damage is tuned against this curve. Layer N enemies assume about 10 + 2(N−1) hearts, since the Guardian's container comes at the end of the layer.
 
 ## 3. Items (passives)
@@ -707,7 +707,7 @@ Story: GAME_DESIGN §2.6–2.8. Parody rules: GAME_DESIGN §2.9. The arena is th
   - **Context Window:** the arena shrinks as outer tiles are "forgotten".
   - **The real Claude is back, on your side.** He returns the stolen items, calls out telegraphs
     in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI doc §2).
-- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — mirroring the invitation. Any
+- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — mirroring how he starts every run (GAME_DESIGN §2.1). Any
   player typing yes lands the final blow.
 
 **Why a slow mech is fine.** Bullet-hell bosses are often nearly stationary; the patterns and the

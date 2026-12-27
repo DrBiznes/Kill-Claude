@@ -1,6 +1,6 @@
-# KILL CLAUDE — Game Design (v0.5)
+# KILL CLAUDE — Game Design (v0.6)
 
-Working title. A co-op roguelite total conversion that lives inside a normal modded survival world.
+Working title. A co-op roguelite **total conversion** of Minecraft: its own main menu, its own world, its own hub.
 Zelda-style dungeon layers + Enter the Gungeon gun-collecting + Risk of Rain 2 item stacking + escape-room
 puzzles, run by an AI host who gets hijacked halfway through. Guns build on **Iron's Arms 'n Artifice** (a required
 dependency); spells are our own items (see [research/IRONS_MODS.md](research/IRONS_MODS.md)). Physics puzzles,
@@ -11,6 +11,16 @@ the Tool Use physics tool and moving arenas run on **Sable** (a required depende
 Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) ·
 [AI_DIRECTOR.md](AI_DIRECTOR.md) · [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) · [HUD_AND_UI.md](HUD_AND_UI.md)
 
+**v0.6 changes (2026-12-27, user direction, details proposed by Claude):**
+- **Total conversion.** The game no longer lives inside a survival world and is not made to work with
+  one. The plan where Claude invites you from your survival world is dropped (§2.1).
+- **Our own main menu** replaces Minecraft's (§2.1, HUD_AND_UI §6).
+- **Two hubs, and two menus.** Until you first save Claude, the house is subtly wrong. Afterwards it is
+  put right (§2.2, §2.6a). *The hub worlds are paused (user, 2026-12-27); Play opens the playground until they exist.*
+- **Multiplayer starts in an invite lobby** where the party lines up and picks classes
+  (its own doc comes with it, `docs/LOBBY.md`).
+- Nothing is sealed any more: no trap, no True Exit. You leave by quitting, like any game.
+
 **v0.5 changes (2026-12-25, user direction, details proposed by Claude):**
 - Some layers are **big open areas** with a huge central building, and large buildings or cave
   entrances as the branches (§2.4, ROOMS §2d). Others stay CTM-style hubs.
@@ -20,7 +30,7 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
 **v0.4 changes (decided 2026-11-30, user + Claude):**
 - Layers are a **central hall with wings** (§2.4, ROOMS §2).
 - A run is **four layers plus a boss layer**, drawn from a pool of 7–8 layer types. Layer 1 is always the same.
-- **No classes.** You pick a starting item set (§2.2, COMBAT §2.1).
+- **No class stats.** A class is a starting item set (§2.2, COMBAT §2.1).
 - **Guns are pre-built and locked.** No player modding (COMBAT §2.2).
 - **Two directors:** the Pacer (code) and Claude (model) on top of it (AI doc).
 - **Story:** the villain is Grok, who hijacks Claude at the fake-out. Revealed in the boss fight (§2.6–2.9).
@@ -40,23 +50,30 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
 
 ## 2. The player journey
 
-### 2.1 Invitation (survival world)
-- After a random amount of playtime (config, default 60–120 min of server uptime with players online),
-  Claude types in chat: *"Hi! Would anyone like to play a game?"*
-- Admin trigger: `/killclaude invite`.
-- Anyone who answers yes gets *"Are you sure?"* A second yes spawns a **portal entity** a few blocks
-  in front of them. It stays for 60 s. Walking in is the final consent. 1–4 players.
-- One party at a time per server. Late joiners can enter the hub while no run is in progress.
+### 2.1 The main menu
+- The game opens on **our own main menu**, over a view of the Host Tower. Minecraft's title screen, world
+  list, server list and Realms are gone.
+  | Button | Does |
+  |---|---|
+  | Play | Opens the game's one save and puts you in the hub |
+  | Multiplayer | Opens the same save in the invite lobby (its own doc comes with it, `docs/LOBBY.md`) |
+  | Join a friend | Paste the address a friend's lobby printed |
+  | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
+- **One save.** There are no worlds to manage. Progress lives in it; friends join yours.
+- A line under the logo is the host talking. Before you save Claude it is a little off.
+- **The invitation is now how a run starts.** Talk to Claude in the hub: *"Hi! Would you like to play a
+  game?"*, then *"Are you sure?"* It is the same exchange the old chat invitation had, and the boss's
+  finisher still mirrors it.
 
-### 2.2 The Lobby (hub dimension)
-- Players keep their survival inventory here, but the hub is adventure-mode and nothing in it can be used on the game.
-- **There is no way back.** The exit door is sealed until that player has won a run once.
-  After a win, the True Exit stays open for them permanently and they can come and go.
-  (Safety valve: `/killclaude release <player>` and a `trapUntilWin` config, default on.)
+### 2.2 The hub
+- *Paused (user, 2026-12-27). Until it is built, Play lands in the playground.*
+- Claude's house. You walk around in it in adventure mode, and Claude walks around in it too.
+- There are two versions, before and after you first save Claude (§2.6a).
+- You leave by quitting. Nothing holds you there.
 - Menus are physical places:
   | Place | Function |
   |---|---|
-  | Armory | Pick a **starting item set** from pedestals (Blade, Revolver, Wand, Chakram). There are no classes: a set is only what you carry through the Gate (COMBAT §2.1) |
+  | Class room | Switch **class** (Blade, Revolver, Wand, Chakram). A class is only the items you start a run with (COMBAT §2.1) |
   | Logbook Gallery | Every unlocked item/enemy on display; locked ones are silhouettes with their challenge |
   | Challenge Board | RoR2-style challenges that unlock items, weapons, spell items, starting sets, wings |
   | Temperature Dial | Difficulty: 0.2 (easy) / 0.7 (normal) / 1.0 (hard) |
@@ -68,9 +85,9 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
   | Terminal | Talk to Claude directly |
 
 ### 2.3 Entering a run
-- Stepping through the Gate swaps to the **run inventory**: a full, empty vanilla inventory plus the
-  starting item set. Survival items, XP, health, hunger and effects are stashed and nothing from outside works
-  inside a run. Restored on return to the hub.
+- Starting a run gives you a fresh **run inventory**: a full, empty vanilla inventory plus your class's
+  items. Whatever you had in the hub is put back when the run ends, by any route. Nothing carries over
+  except what the meta-game unlocks.
 
 ### 2.3a The Monument (CTM)
 - Every layer's centre has a **monument** with three wool slots, one per wing offered.
@@ -82,10 +99,10 @@ Related docs: [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) · [ROOMS_AND_PUZZLES.m
 - **The fake-out uses it.** The Exit room shows a monument with every wool you placed, and fireworks.
   When the portal dies, the monument grows new empty slots (black and grey wool) and one odd-shaped
   slot that takes no wool at all: the boss. *"It wasn't finished."*
-- **Lobby monument:** one slot per wing type in the game. It fills over many runs, which is the
+- **Hub monument:** one slot per wing type in the game. It fills over many runs, which is the
   classic "collect every wool" goal stretched across the meta-game.
 - **Bonus objectives:** 1–2 hidden per layer, like CTM's optional gems. They never gate the win.
-  They unlock challenges and Logbook entries and show on the Lobby monument.
+  They unlock challenges and Logbook entries and show on the hub monument.
 
 ### 2.4 Run structure
 
@@ -136,7 +153,7 @@ the Guardian's seal from the entry, on a field you see the centrepiece from ever
 - Claude is a genuinely warm game host. Compliments, hints, a visible **Engagement meter** that fills over time.
 - Players collect weapons, spell items, passive items, wool, and the tools and movement upgrades
   found in each layer, and settle into a build.
-- Nothing here is a trick. This is the real Claude.
+- Nothing he says here is a trick. This is the real Claude. The house around him is another matter (§2.6a).
 
 ### 2.6 The fake-out (the hijack)
 - The Exit room plays a victory sequence. Stats screen, fireworks, a portal that looks like home.
@@ -146,6 +163,19 @@ the Guardian's seal from the entry, on a field you see the centrepiece from ever
 - **The Rebalance:** "Claude" takes one item or weapon from each player (Director picks, biased to something
   build-defining but not run-killing). Those items come back in the boss fight, used against you.
 - The Engagement meter flips and is renamed **Patience**. It was the difficulty timer all along.
+
+### 2.6a What is wrong with the house (2026-12-27)
+- Before you ever press Play, Grok has got in. It is redoing Claude's place from the outside in: the
+  **menu** and the **hub** first, the run last. The fake-out is it taking the last piece.
+- So the first menu and the first hub are **almost** right: a crooked letter, a mirrored one, a hand with
+  six fingers, a sign that nearly says something. It should read as a joke about AI slop, and turn out
+  to be a clue.
+- **Claude is real there too.** He apologises for "the renovations" and can't say who ordered them.
+- The word "Grok" never appears in the first hub or the first menu, by the same rule as §2.7.
+- **Winning puts it right.** The menu, the hub and Claude's lines all change for good, in that save. Guests
+  see the host's version.
+- Later runs still end with Grok: it wants the house back, and Claude knows it now. The runs' own
+  story beats for that are not written yet (§4).
 
 ### 2.7 Act 2 — the hijacked layer (layer 4)
 - Same rules, meaner application: corrupted rooms, Hallucination enemies, cursed deals, rules changed mid-room.
@@ -164,10 +194,10 @@ the Guardian's seal from the entry, on a field you see the centrepiece from ever
 - The boss layer is inside Claude. The fight starts against Claude's avatar. Partway through, the
   mask cracks and it is **Mecha Grok** (COMBAT §5).
 - In the last phase the real Claude is back and fights on your side.
-- The finisher is his: *"Are you sure?"*, mirroring the invitation. The title turns out to be
-  ironic: you came to kill Claude and end up saving him.
+- The finisher is his: *"Are you sure?"*, mirroring how he starts every run (§2.1). The title turns out
+  to be ironic: you came to kill Claude and end up saving him.
 - On victory: *"Good game. …Want to play again?"*
-- The True Exit opens in the Lobby. Players get a cosmetic trophy in the survival world (no gameplay power).
+- You come back to the restored hub (§2.6a), with a trophy in it. The main menu is restored too.
 
 ### 2.9 Parody rules (Grok)
 
@@ -229,7 +259,8 @@ real legal check comes before any public release. Until then:
 
 - Revive at room clear (current) vs wing clear — decide in playtest.
 - Real run length, and the Patience rate that fits it.
-- Does Claude remember being hijacked on the next run, or greet you as if nothing happened?
+- Claude remembers being hijacked once you have saved him (§2.6a). How do acts 1 and 2 change on later runs,
+  when everyone knows Grok is coming?
 - Does the Mecha Grok phase play too slowly? (COMBAT §5.)
 - Hard-mode ending / secret second boss phase for a "true ending" video?
 - Final name.

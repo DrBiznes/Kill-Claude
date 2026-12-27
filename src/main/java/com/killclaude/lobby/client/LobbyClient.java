@@ -65,7 +65,8 @@ public final class LobbyClient {
         return members;
     }
 
-    private static boolean filming() {
+    /** True while the lobby has the camera. */
+    public static boolean filming() {
         return camera != null;
     }
 

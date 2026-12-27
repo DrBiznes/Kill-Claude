@@ -1,7 +1,7 @@
 # Kill Claude
 
-Co-op roguelite total-conversion mod. NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice
-(gun framework, required dependency from M1b), Sable (physics sub-levels, required from M1c; no Create), mod id `killclaude`, base package `com.killclaude`.
+Co-op roguelite, a full total conversion (own main menu, own save, no survival worlds). NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice
+(gun framework, required dependency from M1b), Sable (physics sub-levels, required from M1c; no Create), e4mc (friends' invites, client only), mod id `killclaude`, base package `com.killclaude`.
 
 Design and architecture live in `docs/` — read the relevant doc before changing a system, and record
 design decisions there, not only in code:
@@ -10,14 +10,15 @@ design decisions there, not only in code:
 - `docs/ROOM_KIT.md` — how levels get built: massing first, sculpting toolkit, layer styles, open fields and buildings, Sable physics pieces, bake and validator, the agent harness. No wall generator
 - `docs/TECH_ARCHITECTURE.md` — modules, pipelines, milestones (current: **M2a** level tools, then **M2b** first playable, **M2c** finish Onboarding; leftover M1b and M1c slices run alongside)
 - `docs/dev/PLAYGROUND.md` — the playground: the flat test world where every playtest action is a button. Anything the user is meant to playtest gets a button there; don't ask them to type commands
-- `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap)
+- `docs/HUD_AND_UI.md` — HUD direction (vanilla hearts/food + vanilla-styled additions, stitched room minimap) and the menus (§6)
+- `docs/LOBBY.md` — the invite lobby: friends join through e4mc, pick starting sets, leave for the hub together
 - `docs/research/` — evaluations of outside mods (`IRONS_MODS.md`: Iron's Arms adopted, Iron's Spells rejected; `SABLE.md`: Sable physics adopted; `CTM_MAPS.md`: vanilla-plus / CTM inspiration; `NUCLEATION.md`: headless room renders, evaluated on paper, not adopted)
 
 ## Build and run
 
 ```bash
 ./gradlew build          # compile + jar -> build/libs/killclaude-<version>.jar
-./gradlew runClient      # dev client (game dir: run/)
+./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer
@@ -25,6 +26,8 @@ design decisions there, not only in code:
 ./gradlew roomShots      # real screenshots of baked rooms (-Proom=<id> for one) -> build/room-review/; opens a client
 ./gradlew roomShots -Proom=level:<id>   # the same for a level (plateau, campus, moving_parts, containment, load_test, line_of_sight) -> build/room-review/levels/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
+./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
+./gradlew runLobbyHost    # with runLobbyGuest: two robots go through the invite lobby (docs/LOBBY.md §5)
 ./gradlew roomSim        # runs baked physics rooms for 30 s (-Proom=<id> for one) -> sim.txt in build/room-review/; it is one of the game tests
 ./gradlew runData        # the same bake: the mod has no other datagen
 ```
@@ -52,9 +55,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 
 | Package | Responsibility |
 |---|---|
-| `invite` | Playtime timer, chat consent flow, portal entity, admin commands |
-| `world` | Hub and run dimensions, room stamping, cleanup, the test arena and the playground |
-| `isolation` | Inventory/state stash and restore, outside-gear blocking |
+| `world` | The game's own save and where logins land (`Home`), hub and run dimensions, room stamping, cleanup, the run stash, the test arena and the playground |
+| `lobby` | The invite lobby: lineup, fixed camera, starting sets, opening the world through e4mc |
 | `run` | Run state machine, party, layers, difficulty clock, revive |
 | `layout` | Layer type and wing selection, hall-and-wing placement, validation |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), levels and their life during a run (`level`), the levels themselves (`content/onboarding`), and the older baked rooms (`bake`, `def`, `kit`) |
@@ -65,7 +67,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | Providers, prompt builders, schemas, budgets, fallbacks, memory |
 | `meta` | Unlocks, challenges, per-player save data |
-| `client` | HUD, effects, damage numbers (no keybinds of our own) |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
 
 Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod(dist = CLIENT)`).
@@ -84,7 +86,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
   fallback returning the same schema.
 - **Dev commands** live under `/killclaude ...` (see tech doc §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
-  The survival stash is written to disk immediately.
+  The stash of what you had in the hub is written to disk immediately.
 - Translation keys go in `assets/killclaude/lang/en_us.json`; no hard-coded player-facing strings.
 
 ## Models and animation (GeckoLib + Blockbench)
