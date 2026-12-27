@@ -7,6 +7,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
+import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
@@ -422,6 +423,75 @@ public final class BossGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
             helper.assertTrue(seen[1] && seen[2] && seen[3] && tried[0] == 3, "it skipped a round, or rang for a fall that was too short");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** One valve is enough only once, a hit from the floor never is, and roots cost a click. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void gardenerIsSwampedFromTheWater(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 174, -10));
+        GardenerEntity boss = EnemyEntities.GARDENER.get().create(s.level);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boss.setArena(new GardenerEntity.Arena() {
+            @Override
+            public Vec3 middle() {
+                return middle;
+            }
+
+            @Override
+            public int valves() {
+                return 3;
+            }
+
+            @Override
+            public void showValve(int valve, GardenerEntity.Valve look) {}
+
+            @Override
+            public void water(int layer, boolean in) {}
+        });
+        boss.moveTo(middle.x, middle.y, middle.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        int[] turns = {0}, needed = new int[4], pulled = {0}, busy = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            s.player.teleportTo(middle.x + 3, middle.y + (state == EnemyState.OPEN && busy[0] > 5 ? 3 : 0), middle.z);
+            if (boss.isFreed() || state == EnemyState.BREAKING || state == EnemyState.SPAWNING) return;
+            int round = boss.round();
+            if (boss.isDown()) {
+                seen[round] = true;
+                needed[round] = turns[0];
+                busy[0] = 0;
+                s.hit(boss, 1000);
+                turns[0] = 0;
+                return;
+            }
+            float before = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (state == EnemyState.OPEN) {
+                s.check(boss.waterNow() >= GardenerEntity.FULL - 1, "it drinks from a bowl that isn't full");
+                s.check(busy[0]++ > 5 || !boss.isDown(), "a hit from the floor swamped it");
+                return;
+            }
+            if (helper.getTick() % 30 != 0 || boss.waterNow() == GardenerEntity.FULL) return;
+            for (int i = 0; i < 3; i++) {
+                GardenerEntity.Valve was = boss.valve(i);
+                if (was == GardenerEntity.Valve.RESTING || !boss.turn(i)) continue;
+                if (was == GardenerEntity.Valve.ROOTED) pulled[0]++;
+                else turns[0]++;
+                break;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + ", water " + boss.waterNow());
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            helper.assertTrue(needed[1] == 1 && needed[2] >= 2 && needed[3] >= 2, "turns needed: " + java.util.Arrays.toString(needed));
+            helper.assertTrue(pulled[0] > 0, "its roots never held a valve");
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });

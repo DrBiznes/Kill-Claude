@@ -13,7 +13,6 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -161,7 +160,7 @@ final class Greenhouse {
         }
     }
 
-    /** The flower on the middle island: leaves for steps, a crown to stand in, and the wool at its heart. */
+    /** The flower on the middle island: leaves for steps, and a crown where the branch's boss grows (docs/BOSSES.md). */
     private void flower() {
         double cx = x + 0.5, cz = z + 0.5;
         int crown = rim + 13;
@@ -175,17 +174,8 @@ final class Greenhouse {
         }
         double[][] leaves = {{20, 1}, {90, 3}, {160, 5}, {230, 7}, {300, 9}, {330, 11}};
         for (double[] l : leaves) Props.leaf(s, cx, cz, l[0], 1.2, 5.6, rim + (int) l[1]);
-        s.set(x, crown - 1, z, s.look.light);
-        s.set(x, crown, z, s.look.stand);
-        site.wools.put("greenhouse", new BlockPos(x, crown + 1, z));
-        // A bud stays shut round the wool until the last water comes: a fast player can jump here from the rim.
-        Sdf bud = Sdf.sphere(cx, crown, cz, 4.1).cut(Sdf.sphere(cx, crown, cz, 3));
-        List<BlockPos> petals = new ArrayList<>();
-        for (BlockPos at : BlockPos.betweenClosed(x - 4, crown, z - 4, x + 4, crown + 4, z + 4)) {
-            if (bud.at(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) <= 0) petals.add(at.immutable());
-        }
-        site.doors.put("bud", new Site.Door("bud", petals, Blocks.PINK_CONCRETE.defaultBlockState(), true));
-        for (BlockPos at : petals) s.set(at.getX(), at.getY(), at.getZ(), Blocks.PINK_CONCRETE);
+        // The crown stays shut until the last water comes: a fast player can jump to the leaves from the rim.
+        GardenerArena.build(site, s, x, crown, z);
         site.supply("greenhouse", x - 3, rim, z - 3, Direction.SOUTH);
     }
 
@@ -262,7 +252,7 @@ final class Greenhouse {
             });
         }
         if (id.equals("valve3")) {
-            live.openDoor("bud");
+            live.openDoor("crown");
             live.after(30, () -> live.start("greenhouse"));
         }
     }

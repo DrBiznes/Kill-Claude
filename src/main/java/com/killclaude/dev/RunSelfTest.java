@@ -150,6 +150,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("moving_parts")) stationmaster();
                     else if (BOSS.equals("load_test")) dockhand();
                     else if (BOSS.equals("drop_tower")) highStriker();
+                    else if (BOSS.equals("greenhouse")) gardener();
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -767,6 +768,102 @@ public final class RunSelfTest {
         until("the room to be cleared", 100, () -> site.isCleared("drop_top"));
         check(on(() -> site.level.getBlockState(site.site.world(wool.above())).isAir()), "the cage is still shut");
         waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** Clicks the valves, swims up on real keys while the bowl fills, and hits the bloom from the water. */
+    private static void gardener() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "campus", SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.hub();
+        Supplier<com.killclaude.enemy.boss.GardenerEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.GardenerEntity)
+                .map(e -> (com.killclaude.enemy.boss.GardenerEntity) e).findFirst().orElse(null);
+        until("the Gardener", 400, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(60);
+        quick("1_enters");
+        List<Site.Interact> valves = site.site.interacts.stream().filter(i -> i.id().startsWith("crown_valve") && i.id().endsWith("_1")).toList();
+        int began = ticks, round = 0, turns = 0, attacks = 0, gulps = 0, clicked = 0;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", water " + boss.waterNow() + ", me " + me().position().subtract(boss.position())));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} clicks on valves and {} attacks, at {} s", round, turns, attacks, (ticks - began) / 20);
+                round = on(boss::round);
+                turns = 0;
+                attacks = 0;
+            }
+            var state = on(boss::getEnemyState);
+            if (state != last && state == com.killclaude.enemy.EnemyState.TELEGRAPH) attacks++;
+            if (state != last && state == com.killclaude.enemy.EnemyState.OPEN) gulps++;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + "_" + on(boss::attackShown);
+            int water = on(boss::waterNow);
+            // Swims whenever there is water to swim in.
+            PlaygroundSelfTest.holdJump = water > 0 && state != com.killclaude.enemy.EnemyState.STUNNED;
+            if (state == com.killclaude.enemy.EnemyState.STUNNED) {
+                act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot() + 60).scale(4.5)).add(0, 0.1, 0), 0));
+                waitTicks(9);
+                if (shots.add(shot)) quick(shot);
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                continue;
+            }
+            if (state == com.killclaude.enemy.EnemyState.OPEN) {
+                PlaygroundSelfTest.aimAt = boss::heart;
+                PlaygroundSelfTest.holdForward = on(() -> me().getEyePosition().distanceTo(boss.heart()) > 2.6);
+                waitTicks(2);
+                if (on(() -> boss.wellPlaced(me()) && me().getEyePosition().distanceTo(boss.heart()) < 3.2)) {
+                    if (shots.add(shot)) quick(shot);
+                    log("  swam up to the bloom, {} above the floor, in water {}", String.format("%.1f", on(() -> me().getY() - boss.getY())), on(() -> me().isInWater()));
+                    act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 4).noCrit().hitStop(0)));
+                    PlaygroundSelfTest.holdForward = false;
+                }
+                continue;
+            }
+            PlaygroundSelfTest.holdForward = false;
+            PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+            // It gets to show what it can do first.
+            if (attacks >= 3 && ticks - clicked >= 12 && water < com.killclaude.enemy.boss.GardenerEntity.FULL) {
+                for (int i = 0; i < valves.size(); i++) {
+                    int valve = i;
+                    if (on(() -> boss.valve(valve) == com.killclaude.enemy.boss.GardenerEntity.Valve.RESTING)) continue;
+                    act(() -> {
+                        Vec3 at = site.site.world(Vec3.atBottomCenterOf(valves.get(valve).pos().below()));
+                        run.teleport(me(), at.add(boss.position().subtract(at).multiply(1, 0, 1).normalize().scale(1.6)).add(0, boss.waterNow(), 0), 0);
+                        click(site, valves.get(valve).pos());
+                    });
+                    turns++;
+                    clicked = ticks;
+                    break;
+                }
+            }
+            waitTicks(state == com.killclaude.enemy.EnemyState.TELEGRAPH && !shots.contains(shot) ? 12 : 2);
+            if (shots.add(shot)) quick(shot);
+        }
+        PlaygroundSelfTest.holdJump = false;
+        PlaygroundSelfTest.holdForward = false;
+        log("  fought in {} s, it drank {} times", (ticks - began) / 20, gulps);
+        until("the room to be cleared", 100, () -> site.isCleared("greenhouse_crown"));
+        waitTicks(40);
+        BlockPos wool = site.site.wools.get("greenhouse");
+        check(on(() -> site.level.getBlockState(site.site.world(wool.above())).isAir()), "the bud is still shut");
+        int wet = on(() -> {
+            int n = 0;
+            for (BlockPos p : BlockPos.betweenClosed(wool.offset(-12, -14, -18), wool.offset(12, 6, 6))) if (site.level.getBlockState(site.site.world(p)).is(net.minecraft.world.level.block.Blocks.WATER)) n++;
+            return n;
+        });
+        check(on(() -> !site.level.getBlockState(site.site.world(wool)).isAir()), "the wool is gone");
+        check(wet == 0, wet + " blocks of water are left in or under the crown");
         quick("4_freed");
         waitTicks(120);
         quick("5_door");

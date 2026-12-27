@@ -391,13 +391,14 @@ counts the strong ones.
 | **Gust** (from round 2) | 1.0 s, streaks across the deck | Blows two seconds one way, over deck and stands alike | Lean into it, or jump with it |
 
 **Opening it:** land on its pad after a fall from the stand that is lit, or from as high. The puck flies up, the bell rings, and it is
-dizzy for 7 seconds. Landing on the pad never hurts. Too low, and the puck stops halfway and buzzes.
+dizzy for 7 seconds. Landing on the pad never hurts. Too low, and it buzzes and a line says so.
+It never moves during an attack, so a telegraph is a good moment to jump. A net brings back whoever is blown off the tower.
 
 | Round | The lit stand | Also |
 |---|---|---|
 | 1 | 6 up | |
 | 2 | 10 up | Gusts |
-| 3 | 14 up | Gusts more often, and it hops aside once a telegraph is over |
+| 3 | 14 up | Gusts more often, and it goes to another corner of the stand after each attack |
 
 **Free:** it rings its own bell for you.
 
@@ -451,15 +452,16 @@ Hitbox 3.0 × 4.0. The board and bell may go up to 104 px. The pad is 48 px acro
 
 A flowerpot that looked after everything under the glass. It taught people to look after something. Now it only prunes.
 
-**The room:** the crown of the giant flower, a bowl 18 across with petals for walls. The fallen petal closes behind you. Three valves stand by the
-wall. The bowl fills four deep and drains again by itself.
+**The room:** the crown of the giant flower, a bowl 18 across with petals for walls. The flower stays shut until
+the last water comes, opens for you, and closes again behind you. Three valves stand by the wall. The bowl fills four deep and drains again by
+itself. The wool is in a bud by the wall.
 
 **Shut:** it is rooted in the middle and turns to face you. Its bloom is five blocks up on a stalk, out of reach from the floor.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
 | **Lash** | 0.9 s, white fan, 70 degrees, to the wall | Whips a leaf across the floor | Get out of the fan, or swim over it |
-| **Seeds** | 0.9 s, bloom swells | A ring of slow seeds | Between them |
+| **Seeds** | 0.9 s, bloom swells | A ring of slow seeds at the height you are at, two rings from round 2 | Between them |
 | **Roots** | 1.0 s, white rings at your feet | Roots come up there. In round 3 they also hold a valve shut | Step off. Pull the roots off the valve with a click |
 
 **Opening it:** turn valves until the bowl is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
@@ -471,7 +473,8 @@ over, the water runs out, and it lies there for 7 seconds.
 | 2 | A valve fills half, and it starts to drain after 8 seconds | You need two |
 | 3 | The same | Roots hold valves shut |
 
-A valve rests for 6 seconds after a turn. A shot or a hit from the floor clinks. **Free:** it waters the flower, and the bud with the wool opens.
+A valve rests for 6 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks. **Free:** it waters
+the flower, and the bud with the wool opens.
 
 ## 14. Model brief: the Gardener
 
