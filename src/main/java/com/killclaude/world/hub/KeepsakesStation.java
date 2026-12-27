@@ -1,9 +1,11 @@
 package com.killclaude.world.hub;
 
+import com.killclaude.meta.Profiles;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.world.hub.keepsakes.Examples;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
@@ -18,11 +20,14 @@ public final class KeepsakesStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("workshop", "Workshop", "the options", player -> OddPlaces.visit(player, "workshop", true)),
-                StationButton.action("museum", "Museum", "still covered", player -> OddPlaces.visit(player, "museum", true)),
-                StationButton.action("trophies", "Trophy house", "still empty", player -> OddPlaces.visit(player, "trophies", true)),
-                StationButton.action("lighthouse", "Lighthouse", "", player -> OddPlaces.visit(player, "lighthouse", true)),
+                StationButton.action("museum", "Museum", "who you met", player -> OddPlaces.visit(player, "museum", true)),
+                StationButton.action("trophies", "Trophy house", "what you did", player -> OddPlaces.visit(player, "trophies", true)),
+                StationButton.action("lighthouse", "Lighthouse", "the log", player -> OddPlaces.visit(player, "lighthouse", true)),
                 StationButton.action("lighthouse_top", "Lighthouse", "the gallery", player -> OddPlaces.visit(player, "lighthouse_top", true)),
-                StationButton.action("keepers", "Keepers' corner", "nobody home yet", player -> OddPlaces.visit(player, "keepers", true)),
-                StationButton.action("before", "Workshop", "before the win", player -> OddPlaces.visit(player, "workshop", false)));
+                StationButton.action("keepers", "Keepers' corner", "who you freed", player -> OddPlaces.visit(player, "keepers", true)),
+                StationButton.action("before", "Workshop", "before the win", player -> OddPlaces.visit(player, "workshop", false)),
+                StationButton.action("fill", "Fill them", "all of it", Examples::fill),
+                StationButton.action("half", "Half full", "a few runs in", Examples::some),
+                StationButton.action("clear", "Empty them", "only this copy", Profiles::clearCopy));
     }
 }

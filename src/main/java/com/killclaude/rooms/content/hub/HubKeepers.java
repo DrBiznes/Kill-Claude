@@ -28,7 +28,7 @@ public final class HubKeepers {
     /** The courtyard opens this far to each side of east, in radians. */
     private static final double OPEN = Math.toRadians(42);
 
-    /** Where a Keeper can set up, from the opening round by the south: the middle of three blocks of floor under the roof. */
+    /** Where a Keeper sets up, each player seeing their own ({@code world/hub/keepsakes/client}), from the opening round by the south: the middle of three blocks of floor under the roof. */
     public static final List<BlockPos> SPOTS = spots();
 
     private static List<BlockPos> spots() {
@@ -39,6 +39,9 @@ public final class HubKeepers {
         }
         return List.copyOf(out);
     }
+
+    /** The middle of the courtyard. */
+    public static final BlockPos MIDDLE = new BlockPos(CX, F + 1, CZ);
 
     private HubKeepers() {}
 

@@ -13,16 +13,21 @@ import com.killclaude.layout.Wings;
 import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Profiles;
+import com.killclaude.meta.Worlds;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.meta.unlock.Catalogue;
 import com.killclaude.meta.unlock.Deed;
 import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.meta.unlock.Unlocks;
 import com.killclaude.net.StudyPayload;
+import com.killclaude.rooms.content.hub.HubKeepers;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.rooms.content.hub.HubLighthouse;
+import com.killclaude.rooms.content.hub.HubMuseum;
 import com.killclaude.rooms.content.hub.HubRange;
 import com.killclaude.rooms.content.hub.HubStorage;
 import com.killclaude.rooms.content.hub.HubStudy;
+import com.killclaude.rooms.content.hub.HubTrophies;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
@@ -33,6 +38,9 @@ import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
+import com.killclaude.world.hub.keepsakes.Bestiary;
+import com.killclaude.world.hub.keepsakes.Examples;
+import com.killclaude.world.hub.keepsakes.RunLog;
 import com.killclaude.world.hub.study.Study;
 import com.killclaude.world.hub.study.client.StudyClient;
 import java.util.ArrayDeque;
@@ -46,6 +54,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
@@ -96,6 +105,7 @@ public final class HubSelfTest {
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
         else if (land.equals("unlocks")) unlocks();
+        else if (land.equals("keepsakes")) keepsakes();
         else if (land.equals("won")) won();
         else land(land.equals("after"));
     }
@@ -380,6 +390,77 @@ public final class HubSelfTest {
         hanging("force_push", "unlock_earned");
         server("everything", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet())));
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
+    }
+
+    /** The museum, the trophy house, the log and the Keepers ({@code -Pland=keepsakes}): for a new player, a few runs in, and with everything. */
+    private static void keepsakes() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        Site site = Levels.get(at.id(true)).join();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        step("awake", HubSelfTest::inWorld, 100, () -> {});
+        server("to the land", player -> {
+            // The profile outlives the save, also an earlier robot's.
+            Profiles.change(player, Bestiary.PART, old -> Bestiary.NONE);
+            Profiles.change(player, RunLog.PART, old -> RunLog.NONE);
+            Profiles.change(player, Unlocked.PART, old -> Unlocked.NONE);
+            Profiles.change(player, Worlds.PART, old -> Worlds.NONE);
+            player.setGameMode(GameType.SPECTATOR);
+            Hub.toLand(player, true);
+        });
+        step("there", () -> inWorld() && mc.player.level().dimension() == at.dimension(true), 60, () -> check(MyProfile.get(Bestiary.PART).kinds().isEmpty(), "somebody was met already"));
+        // Arriving puts everybody on their feet.
+        server("fly", player -> player.setGameMode(GameType.SPECTATOR));
+        inside(site, "new_", "mus_west", "tro_in", "keep_in");
+        server("a few runs", Examples::some);
+        step("they know", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 4, 5, () -> {});
+        inside(site, "some_", "mus_west", "tro_in", "lh_in", "keep_in");
+        HubMuseum.Case first = HubMuseum.CASES.get(3);
+        look("look_case", Vec3.atCenterOf(first.feet()), Vec3.atLowerCornerOf(first.faces().getNormal()), 2.6);
+        shelf("look_trophy", 7);
+        shelf("look_open", 8);
+        server("everything", Examples::fill);
+        step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
+        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
+        shelf("look_boss", HubTrophies.SHELVES.size() / 2 + 6);
+        server("on foot to the log", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));
+            aim(player, log.add(1.6, EYE - 0.5, 0), log);
+        });
+        step("read it", HubSelfTest::inWorld, 30, () -> {
+            shot("look_log");
+            click();
+        });
+        step("the log", () -> mc.screen instanceof BookViewScreen, 10, () -> shot("log_1"));
+        for (int i = 2; i < 6; i++) {
+            int page = i;
+            step("turn", () -> true, 1, () -> ((BookViewScreen) mc.screen).keyPressed(267, 0, 0));
+            step("page " + i, () -> true, 5, () -> shot("log_" + page));
+        }
+        step("close it", () -> true, 1, () -> mc.setScreen(null));
+        server("fly on", player -> player.setGameMode(GameType.SPECTATOR));
+        inside(site, "home_", "keep_top");
+        Vec3 keeper = Vec3.atBottomCenterOf(HubKeepers.SPOTS.getFirst()), in = Vec3.atBottomCenterOf(HubKeepers.MIDDLE).subtract(keeper).normalize();
+        look("look_keeper", keeper.add(0, 1, 0), in, 2.6);
+        step("he talks", HubSelfTest::inWorld, 40, () -> shot("keeper_talks"));
+    }
+
+    private static void shelf(String name, int i) {
+        Vec3 spot = Vec3.atCenterOf(HubTrophies.SHELVES.get(i));
+        look(name, spot, Vec3.atCenterOf(HubTrophies.MIDDLE).subtract(spot).multiply(1, 0.2, 1), 2.6);
+    }
+
+    private static void inside(Site site, String prefix, String... cameras) {
+        for (Site.Camera camera : site.cameras) if (List.of(cameras).contains(camera.name())) picture(prefix + camera.name(), site, camera.eye(), camera.look());
+    }
+
+    /** From {@code far} in front of a spot of the land's plan, with the card it shows. */
+    private static void look(String name, Vec3 spot, Vec3 out, double far) {
+        Vec3 target = HubLayout.LAND.world(spot);
+        server("go to " + name, player -> aim(player, target.add(out.normalize().scale(far)), target));
+        step(name, () -> inWorld() && Minecraft.getInstance().levelRenderer.hasRenderedAllSections(), 25, () -> shot(name));
     }
 
     /** Stands before an item of the collection and looks at it. */

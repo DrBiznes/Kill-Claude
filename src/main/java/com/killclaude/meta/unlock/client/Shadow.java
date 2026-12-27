@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
  * Draws a model as nothing but its outline filled with one gray: its shape can be seen, its colours and its glint can't. A
  * {@code BufferSource} with buffers of its own, because GeckoLib draws a gun into the game's own as soon as it is given anything else.
  */
-final class Shadow extends MultiBufferSource.BufferSource {
+public final class Shadow extends MultiBufferSource.BufferSource {
     private static final int GRAY = 0x6E;
     /** The shader of the glowing outline does just this: one colour wherever the texture isn't clear. */
     private static final RenderType FLAT = RenderType.create("killclaude_shadow", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
@@ -28,7 +28,7 @@ final class Shadow extends MultiBufferSource.BufferSource {
                     .createCompositeState(false));
     private static final Set<RenderType> ITEMS = Set.of(Sheets.cutoutBlockSheet(), Sheets.solidBlockSheet(), Sheets.translucentCullBlockSheet(), Sheets.translucentItemSheet());
 
-    Shadow() {
+    public Shadow() {
         super(new ByteBufferBuilder(1536), new Object2ObjectLinkedOpenHashMap<>(Map.of(FLAT, new ByteBufferBuilder(1536))));
     }
 
