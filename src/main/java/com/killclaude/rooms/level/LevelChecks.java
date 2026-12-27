@@ -2,6 +2,8 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.lift.LiftChecks;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -33,8 +35,14 @@ public final class LevelChecks {
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
-        for (Site.ChestSpot c : site.chestSpots) loot(out, site, reach, "chest spot " + c.id(), c.pos());
-        for (Site.Secret c : site.secrets) stands(out, site, "secret " + c.id(), c.pos());
+        for (Site.ChestSpot c : site.chestSpots) {
+            loot(out, site, reach, "chest spot " + c.id(), c.pos());
+            room(out, site, "chest spot " + c.id(), c);
+        }
+        for (Site.Secret c : site.secrets) {
+            stands(out, site, "secret " + c.id(), c.pos());
+            room(out, site, "secret " + c.id(), c.spot());
+        }
         for (Site.Lid lid : site.lids) {
             for (BlockPos p : lid.cells()) if (!site.volume.isFull(p.getX(), p.getY(), p.getZ())) out.add("lid " + lid.id() + " has a hole at " + p.toShortString());
             if (lid.cells().stream().noneMatch(p -> site.volume.isOpen(p.getX(), p.getY() - 1, p.getZ()))) out.add("lid " + lid.id() + " has nothing under it");
@@ -170,6 +178,18 @@ public final class LevelChecks {
     private static void stands(List<String> out, Site site, String what, BlockPos pos) {
         if (!site.volume.isOpen(pos.getX(), pos.getY(), pos.getZ())) out.add(what + " at " + pos.toShortString() + " is inside " + site.authored(pos).getBlock());
         if (site.volume.isOpen(pos.getX(), pos.getY() - 1, pos.getZ())) out.add(what + " at " + pos.toShortString() + " floats");
+    }
+
+    /** The largest kind has to fit, whichever the seed puts there. */
+    private static void room(List<String> out, Site site, String what, Site.ChestSpot spot) {
+        for (ChestKind kind : List.of(ChestKind.LARGE, ChestKind.GOLDEN)) {
+            for (BlockPos by : ChestModule.PART.get().around(kind, spot.facing()).keySet()) {
+                BlockPos p = spot.pos().offset(by);
+                if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
+                out.add(what + " at " + spot.pos().toShortString() + " facing " + spot.facing() + " has no room for a big one, " + site.authored(p).getBlock() + " " + by.toShortString());
+                return;
+            }
+        }
     }
 
     private static boolean safe(Site site, Reachable reach, BlockPos pos) {

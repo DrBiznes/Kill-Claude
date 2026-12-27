@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
@@ -145,18 +146,20 @@ public final class SiteLoot implements SavePart {
         chests.give(player, java.util.Objects.requireNonNull(chests.spot(RunChests.BIG)), loot);
     }
 
+    /** The party's when the layer began, in hundredths among the facts: whoever comes back to a saved run finds the same chests. */
+    private double luck() {
+        if (live.facts().mark("noted", "luck")) live.facts().set("noted", "luck_then", (int) Math.round(Luck.party(live.run.party()) * 100));
+        return live.facts().count("noted", "luck_then") / 100.0;
+    }
+
     void setup() {
-        dealt = ChestDeal.deal(live.site, live.run.seed());
-        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing()));
+        dealt = ChestDeal.deal(live.site, live.run.seed(), luck());
+        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null) {
             BlockState authored = live.site.authored(big);
             Direction facing = authored.hasProperty(ChestBlock.FACING) ? authored.getValue(ChestBlock.FACING) : Direction.NORTH;
-            chest(RunChests.BIG, ChestKind.BIG, big, facing);
-            ChestModule.PART.get().around(facing).forEach((by, part) -> {
-                // Where the level has something of its own, that stays.
-                if (live.level.getBlockState(live.site.world(big.offset(by))).isAir()) live.set(big.offset(by), part);
-            });
+            chest(RunChests.BIG, ChestKind.BIG, big, facing, false);
         }
         for (Site.Shrine shrine : live.site.shrines) {
             boolean combat = shrine.kind() == Site.ShrineKind.COMBAT;
@@ -167,7 +170,7 @@ public final class SiteLoot implements SavePart {
         }
         for (Site.Supply supply : live.site.supplies) {
             if (supply.kind() == Site.SupplyKind.SUPPLY) {
-                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing());
+                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing(), false);
                 continue;
             }
             place(supply.pos(), RoomBlocks.TOKEN_STASH.get(), supply.facing());
@@ -264,9 +267,13 @@ public final class SiteLoot implements SavePart {
         return staff.all();
     }
 
-    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing) {
+    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {
         live.set(pos, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, facing));
-        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing));
+        ChestModule.PART.get().around(kind, facing).forEach((by, part) -> {
+            // Where the level has something of its own, that stays.
+            if (live.level.getBlockState(live.site.world(pos.offset(by))).isAir()) live.set(pos.offset(by), part);
+        });
+        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing, shines));
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {

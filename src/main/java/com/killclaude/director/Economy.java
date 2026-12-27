@@ -36,8 +36,8 @@ public final class Economy {
         return price(kind.price, layer);
     }
 
-    /** How much of a layer's chest spots hold a chest in one run. */
-    public static final double SPOTS_FILLED = 0.7;
+    /** Chests in the open in every layer, at a few of its many spots, and with a lucky party up to {@code MORE_CHESTS} more: one for each point of luck. */
+    public static final int CHESTS = 10, MORE_CHESTS = 4;
     /** Of the chests in the open. What is left is small, and that is about half. */
     public static final double LARGE_SHARE = 1 / 6.0, WEAPON_SHARE = 0.2, MEDICAL_SHARE = 0.12;
     /** How often one of the large ones is golden, on a map whose secrets hold the golden chest. */
