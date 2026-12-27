@@ -191,7 +191,7 @@ final class Traces {
         // On one of the peaks nobody can get to, for whoever sits down at the lunch table.
         out.add(onRock(s, "peak", new Vec3(-53, 40.2, 124.5), new Vec3(-147, 32, 164), 6.5, 130));
         // A bed of petals high on the mountain that only makes sense through the tower's context window.
-        out.add(petals(s, "petals", new Vec3(HostTower.CX, HostTower.LOFT + 2.6, HostTower.CZ - 9), new Vec3(3, 97, -120), 5.5, 75));
+        out.add(petals(s, "petals", new Vec3(HostTower.CX - 1.5, HostTower.LOFT + 2.6, HostTower.CZ - 9), new Vec3(3, 97, -120), 5.5, 75));
         // On the bottom of the spring's pool.
         out.add(flat(s, "pool", 31, -113, 95, 5, Direction.NORTH, Blocks.OCHRE_FROGLIGHT, 24, new Vec3(24.5, 98.6, -107.5)));
         // On the shop's doorstep: the easy one, that tells you there are more.

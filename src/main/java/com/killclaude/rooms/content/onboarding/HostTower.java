@@ -55,7 +55,7 @@ final class HostTower {
         lobby(s);
         study(s);
         renovation(s);
-        site.camera("desk", CX, GROUND + 3.2, Z + 14.5, CX, GROUND + 2.5, Z).camera("study", X - 9, HEAD + 3, Z + 8, X + 6, HEAD + 5, Z - 10).camera("context", CX, LOFT + 3, CZ - 8.5, CX + 14, LOFT - 14, CZ - 54);
+        site.camera("desk", CX, GROUND + 3.2, Z + 14.5, CX, GROUND + 2.5, Z).camera("study", X - 9, HEAD + 3, Z + 8, X + 6, HEAD + 5, Z - 10).camera("context", CX - 1.5, LOFT + 3, CZ - 8.5, CX + 14, LOFT - 14, CZ - 54);
         Cottage.lawn(s, X, Z, PLOT.radius(), GROUND, Blocks.OXEYE_DAISY);
     }
 
