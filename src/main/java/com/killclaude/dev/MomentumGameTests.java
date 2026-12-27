@@ -3,6 +3,8 @@ package com.killclaude.dev;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Momentum;
 import com.killclaude.combat.Move;
+import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.items.tool.HookMotion;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -10,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The double jump's speed rules (combat/Momentum). How far it really goes is measured by the playground's robot, KC_SELFTEST_ONLY=jumps. */
+/** The double jump's speed rules (combat/Momentum) and the Blade's leap. How far it really goes is measured by the playground's robot, KC_SELFTEST_ONLY=jumps. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class MomentumGameTests {
@@ -32,6 +34,16 @@ public final class MomentumGameTests {
         near(helper, "straight back loses some", Momentum.airJump(SOUTH.scale(0.6), SOUTH.scale(-1), 0).z, -(0.6 * Momentum.REVERSE_KEEP + Momentum.PUSH));
         near(helper, "stops at the cap", Momentum.airJump(SOUTH.scale(0.45), SOUTH, 0).z, Momentum.CAP);
         near(helper, "off a rope it is kept, not raised", Momentum.airJump(SOUTH.scale(HookMotion.RELEASE_MAX_SIDE), SOUTH, 0).z, HookMotion.RELEASE_MAX_SIDE);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void bladeLeapsWhereTheKeysPoint(GameTestHelper helper) {
+        near(helper, "no keys: forward", KitTargeting.cleaveStep(Vec3.ZERO, SOUTH).z, KitTuning.BLADE_CLEAVE_STEP);
+        Vec3 side = KitTargeting.cleaveStep(EAST.scale(0.3), SOUTH);
+        near(helper, "sideways, a full step even while sneaking", side.x, KitTuning.BLADE_CLEAVE_STEP);
+        near(helper, "and none of it forward", side.z, 0);
+        near(helper, "backwards", KitTargeting.cleaveStep(SOUTH.scale(-1), SOUTH).z, -KitTuning.BLADE_CLEAVE_STEP);
         helper.succeed();
     }
 
