@@ -59,7 +59,6 @@ final class HubOddments {
         s.set(x + 2, f + 2, z + 1, Blocks.POTTED_CORNFLOWER);
         s.wallSign(x + 1, f + 1, z + 1, Direction.NORTH, SIGN + "vend.discounts", 4);
         s.wallSign(x - 3, f + 1, z - 2, Direction.NORTH, SIGN + (before ? "vend.price_off" : "vend.price"), 4);
-        s.wallSign(x + 3, f + 1, z - 2, Direction.NORTH, SIGN + "vend.delivery", 4);
         s.set(x, f + 3, z, Lodge.HANGING);
         // One was put down on the sand. It is still on its way.
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx == 0 || dz == 0) s.set(x - 2 + dx, f - 1, z - 3 + dz > z - 2 ? z - 2 : z - 3 + dz, Blocks.SANDSTONE);

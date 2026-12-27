@@ -625,9 +625,11 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
-| **Firewall Bracelet** | Bracelet | Uncommon | Orange projectiles deal 15% less |
+| **Firewall Bracelet** | Bracelet | Uncommon | Enemy shots deal 15% less |
+| **Backoff Anklet** | Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over |
+| **Circuit Breaker** | Bracelet | Rare | A hit throws back everything within 5 blocks and wipes out enemy shots there. 10 s |
 | **Heartbeat Pendant** | Necklace | Uncommon | After 5 s without being hit, regen 1 HP (half a heart) every 10 s |
-| **Failover Necklace** | Necklace | Rare | Once per room, a lethal hit leaves you at 1 HP instead |
+| **Failover Necklace** | Necklace | Rare | A hit that would leave you with 3 hearts or less brings 4 golden hearts first, for 10 s. Again after a minute, or when a room is cleared. (It was a second life; Rollback does that now) |
 | **Warm Standby Locket** | Necklace | Uncommon | The room-clear heal tick is doubled |
 
 Rules:
@@ -679,7 +681,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
 Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
-Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 

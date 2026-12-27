@@ -40,6 +40,11 @@ public final class BenchStation extends BasicStation {
     }
 
     @Override
+    public int version() {
+        return 2;
+    }
+
+    @Override
     public Vec3i ground() {
         return new Vec3i(WIDTH, 7, DEPTH);
     }

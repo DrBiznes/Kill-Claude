@@ -23,7 +23,7 @@ Skin("sonnet_37").base((206, 110, 60), (72, 88, 120), cuff=5).apron((132, 96, 62
 Skin("haiku").base((232, 224, 208), (112, 132, 104), cuff=7).scarf((112, 132, 104)).save()
 Skin("opus_4").base((92, 116, 150), (70, 62, 56), cuff=7).coat((64, 82, 112), (226, 214, 190)).glasses((226, 184, 90)).save()
 # He promised a blazer and a red tie.
-Skin("claudius").base((240, 240, 236), (52, 56, 72), cuff=11).coat((36, 48, 84), (36, 48, 84)).scarf((196, 48, 44)).save()
+Skin("claudius").base((240, 240, 236), (52, 56, 72), sleeves=(36, 48, 84), cuff=11).coat((36, 48, 84), (36, 48, 84)).scarf((196, 48, 44)).save()
 Skin("bridge").base((192, 62, 44), (192, 62, 44), shoes=(120, 40, 30), cuff=11).belt((120, 40, 30), (226, 184, 90)).save()
 Skin("lost").base((150, 132, 104), (98, 86, 72), cuff=5).belt(BROWN, (240, 230, 211)).hat((120, 124, 130), (250, 226, 120), 2).save()
 
