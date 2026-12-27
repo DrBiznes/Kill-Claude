@@ -63,7 +63,7 @@ public final class HubSelfTest {
     private static final int TIMEOUT = 20 * 240;
     private static final double EYE = 1.62;
     /** Who is counted. Others come and go with the places they belong to. */
-    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "fisher", "stargazer", "blade", "revolver", "wand", "chakram");
+    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "stargazer", "blade", "revolver", "wand", "chakram");
 
     private record Step(String name, BooleanSupplier until, int settle, Runnable then) {}
 
@@ -169,7 +169,7 @@ public final class HubSelfTest {
                 () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
         overTheMiddle(at);
-        people(at.dimension(true), 10);
+        people(at.dimension(true), 9);
         portraits(at);
     }
 
