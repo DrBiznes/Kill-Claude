@@ -378,6 +378,22 @@ public final class RunSelfTest {
         until("the finale's countdown", 300, hub.run::finaleBegan);
     }
 
+    /** Drained means drained: no water between the walls, and nothing hanging where the island was. */
+    private static void nothingLeft(LiveSite hub) {
+        BlockPos middle = BlockPos.containing(hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre()));
+        List<String> left = on(() -> {
+            List<String> out = new ArrayList<>();
+            for (BlockPos p : BlockPos.betweenClosed(middle.offset(-45, -1, -45), middle.offset(44, 24, 44))) {
+                double r = Math.hypot(p.getX() - middle.getX() + 0.5, p.getZ() - middle.getZ() + 0.5);
+                boolean wet = r < 36 && !hub.level.getFluidState(p).isEmpty();
+                boolean stray = r < 11 && p.getY() >= middle.getY() && !hub.level.getBlockState(p).isAir();
+                if (wet || stray) out.add(p.subtract(hub.site.origin).toShortString() + " " + hub.level.getBlockState(p));
+            }
+            return out;
+        });
+        check(left.isEmpty(), left.size() + " blocks were left in the drained lake: " + left.stream().limit(12).toList());
+    }
+
     /** Into the last fight, by walking in or by the bell, and through it. */
     private static void exam(Run run, boolean photos) {
         LiveSite hub = run.hub();
@@ -417,6 +433,7 @@ public final class RunSelfTest {
             }
             follow = true;
             log("  rode down to {}", at);
+            nothingLeft(hub);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
             // It may set them down on a pier, which is fine too.
@@ -2243,9 +2260,11 @@ public final class RunSelfTest {
         check(saw.count(Kind.ARRIVED) == (GUEST ? 2 : 1) && saw.count(Kind.WOOL) == wools && saw.count(Kind.PLACED) == wools, "the director saw " + saw.count(Kind.ARRIVED) + " arrive, "
                 + saw.count(Kind.WOOL) + " wools taken and " + saw.count(Kind.PLACED) + " placed");
         check(saw.count(want == Run.Outcome.WON ? Kind.WON : Kind.WIPED) == 1, "the director missed how it ended");
-        check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
+        // A trial of the finale alone has no branches to fight through and opens no chests.
+        boolean whole = FINALE.isEmpty();
+        if (whole) check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
                 + saw.count(Kind.FIGHT_WON) + " wins");
-        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && saw.count(Kind.CHEST) > 0, "the director missed the finale or the chests");
+        if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && (!whole || saw.count(Kind.CHEST) > 0), "the director missed the finale or the chests");
         check(director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");
         if (Directors.mode() == Directors.Mode.PRETEND) {
             check(director.answers() > 1 && director.missed() == 0, "the pretend Claude gave " + director.answers() + " answers and missed " + director.missed());
