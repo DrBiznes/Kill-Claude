@@ -3,6 +3,8 @@ package com.killclaude.lobby.client;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
+import com.killclaude.run.Temperature;
+import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import java.util.List;
@@ -36,6 +38,7 @@ public final class LobbyClient {
     private LobbyClient() {}
 
     private static List<LobbyPayload.Member> members = List.of();
+    private static Temperature temperature = Temperature.WARM;
     /** Client-only entity the game looks through. While it is the camera, vanilla ignores movement keys. */
     private static @Nullable Entity camera;
     /** How long the camera takes from its place into the player's own eyes, and how long they take to turn round. */
@@ -44,7 +47,10 @@ public final class LobbyClient {
     private static int flight;
 
     public static void init() {
-        KcNetwork.onLobby = payload -> members = payload.members();
+        KcNetwork.onLobby = payload -> {
+            members = payload.members();
+            temperature = Temperature.byId(payload.temperature());
+        };
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> tick());
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
@@ -82,6 +88,11 @@ public final class LobbyClient {
         return members;
     }
 
+    /** What the host has picked for the next run. */
+    static Temperature temperature() {
+        return temperature;
+    }
+
     /** True while the lobby has the camera. */
     public static boolean filming() {
         return camera != null;
@@ -90,6 +101,11 @@ public final class LobbyClient {
     /** True while this player waits with their party. */
     public static boolean waiting() {
         return !members.isEmpty();
+    }
+
+    /** Is this a host who wants company? Singleplayer stays closed until they press Invite friends in the pause menu. */
+    static boolean inviting() {
+        return InviteLink.canHost() && (Home.door() != Home.Door.SOLO || InviteLink.state() != InviteLink.State.CLOSED);
     }
 
     private static void tick() {
@@ -107,7 +123,7 @@ public final class LobbyClient {
         if (mc.getCameraEntity() != camera) mc.setCameraEntity(camera);
         for (AbstractClientPlayer player : mc.level.players()) player.setYBodyRot(player.getYHeadRot());
         if (mc.screen == null) mc.setScreen(new LobbyScreen());
-        if (InviteLink.canHost() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
+        if (inviting() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
     }
 
     /** From the place where it filmed the party into the player's eyes, while they turn from it to the hub. */
@@ -144,7 +160,7 @@ public final class LobbyClient {
         return entity;
     }
 
-    /** For a host who came in by Play and wants company after all: the pause menu's top right corner. */
+    /** For a host who came in by Singleplayer and wants company after all: the pause menu's top right corner. */
     private static void addInviteButton(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu() || !InviteLink.canHost()
                 || Playground.owns(Minecraft.getInstance().getSingleplayerServer())) return;

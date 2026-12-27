@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "killclaude:item/hotfix"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "killclaude:empty": 1
+      },
+      "model": "killclaude:item/hotfix_empty"
+    }
+  ]
 }

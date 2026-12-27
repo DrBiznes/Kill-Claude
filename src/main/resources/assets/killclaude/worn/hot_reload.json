@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/hot_reload",
+  "places": [
+    {"bone": "body", "at": [-2.4, -6.8, -2], "scale": [0.8, 0.8, 1], "armor": {"slot": "chest", "at": [-2.4, -6.8, -3]}}
+  ]
+}

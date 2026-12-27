@@ -3,6 +3,7 @@ package com.killclaude.world;
 import com.killclaude.KcIds;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.enemy.PatchEntity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -154,7 +155,7 @@ public final class ArenaSpawner {
     public static int clear(ServerLevel arena) {
         List<Entity> doomed = new ArrayList<>();
         for (Entity entity : arena.getAllEntities()) {
-            if ((entity instanceof KcEnemy || entity instanceof KcEnemyProjectile) && !entity.getTags().contains(FIXTURE)) doomed.add(entity);
+            if ((entity instanceof KcEnemy || entity instanceof KcEnemyProjectile || entity instanceof PatchEntity) && !entity.getTags().contains(FIXTURE)) doomed.add(entity);
         }
         doomed.forEach(Entity::discard);
         return doomed.size();

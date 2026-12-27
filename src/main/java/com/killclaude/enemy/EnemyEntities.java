@@ -97,6 +97,21 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.HEAVY, Tag.BLOCKER).cost(10).perWave(1).fromLayer(2)
             .says("Huge and slow. Slams the floor all round it, flattens its own friends too, and is stuck for a moment after.").add();
 
+    public static final Enemy<ForkEntity> FORK = Enemy.of("fork", ForkEntity::new)
+            .size(1.0f, 0.9f, 0.6f).shadow(0.6f).health(ForkEntity.MAX_HP).speed(ForkEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.SWARMER, Tag.SPLITS).cost(3).perWave(3).fromLayer(2)
+            .says("Hops up close and snaps twice, left then right. Killed, it falls into two small ones that go on.").add();
+
+    /** What is left of a Fork, twice. No fight buys it, so it has no cost. */
+    public static final Enemy<ForkEntity> FORK_HALF = Enemy.of("fork_half", ForkEntity::new)
+            .size(0.6f, 0.75f, 0.5f).shadow(0.35f).health(ForkEntity.HALF_HP).speed(ForkEntity.HALF_SPEED)
+            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LAUNCHABLE).add();
+
+    public static final Enemy<CrawlerEntity> CRAWLER = Enemy.of("crawler", CrawlerEntity::new)
+            .size(0.9f, 0.5f, 0.3f).shadow(0.45f).health(CrawlerEntity.MAX_HP).speed(CrawlerEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(2).perWave(2).fromLayer(2)
+            .says("Climbs a wall and throws webs that slow you down. Harmless alone, and one hit brings it off the wall.").add();
+
     // ---- Bosses (docs/BOSSES.md)
 
     public static final Enemy<StargazerEntity> STARGAZER = Enemy.boss("stargazer", StargazerEntity::new, StargazerEntity.HP_PER_ROUND)
@@ -142,6 +157,11 @@ public final class EnemyEntities {
                     .sized(EnemyProjectileEntity.SIZE, EnemyProjectileEntity.SIZE).fireImmune().noSave().noSummon()
                     .clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(true)
                     .build(KcIds.ENEMY_PROJECTILE.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PatchEntity>> PATCH = ENTITY_TYPES.register("patch",
+            () -> EntityType.Builder.<PatchEntity>of(PatchEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.1f).fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(false)
+                    .build(KcIds.id("patch").toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ParcelEntity>> PARCEL = ENTITY_TYPES.register("parcel",
             () -> EntityType.Builder.<ParcelEntity>of(ParcelEntity::new, MobCategory.MISC)

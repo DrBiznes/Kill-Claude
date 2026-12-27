@@ -19,7 +19,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 **Build:** `5594acc`, 2026-12-27. james is still playing it: on the second wool when the first feedback came. They take the next build after that, with The Tutorial's three new attacks.
 **New to james in it:** every row below that says "for playtest four". Then the shopkeepers, the live director's first three cards, the new hub's bare land with the first mail tubes, and our own building blocks. The game itself still uses the old hub.
 
-**Liked. Keep it:** the idea of the Greenhouse, and how its boss looks.
+**Liked. Keep it:** the idea of the Greenhouse, and how its boss looks. The Hookshot: "really fun now". The Stargazer, Line of Sight's boss: "very good".
 
 | james said | What was done | Now |
 |---|---|---|
@@ -36,10 +36,15 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | **Difficulty levels as in Risk of Rain 2.** "check what they do and try to match our difficulty curve to theres but a little faster", since a run should take 30 to 45 minutes | | **Open:** "Add difficulty levels like Risk of Rain 2" |
 | Drops favour the kind of weapon your starting kit has: "not guarenteed but more significantly more often" | | **Open:** "Build the new run chests" |
 | Item rarity and chest rarity "should be paired better and matter more and chest type" | | **Open:** the same |
-| Click a place on the hub's big map to teleport there. Only on the big map | | **Open:** "Add the Diorama minimap" |
-| Players see each other: on the locator bar, and as a head on the minimap and the map | | **Open:** the same |
+| Click a place on the hub's big map to teleport there. Only on the big map | A click on its icon or name takes you there (`f27509d`, HUD_AND_UI §3) | **Built**, for the build after playtest four |
+| Players see each other: on the locator bar, and as a head on the minimap and the map | Heads on all three. A friend in another branch is a dimmed head at its gate (`f27509d`) | **Built**, for the build after playtest four |
 | The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
 | "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
+| "the hookshot is really fun now we should def have more harder hookshot branches for the later layers", one or two of them "as hidden options in layer 2" | Two are planned for The Sandbox, and harder ones for later worlds (ROOMS §2c) | **Open:** "Build harder Hookshot branches" |
+| The Hookshot "targets any sable moving platform as a valid hookshot block instead of just the top of the moving platform where the target block is" | | **Open:** the same, first of all |
+| **The Stargazer:** "telegraphing for what you need to do with the hookshot to beat him could be better or just better chat hints idk" | | **Open:** "Build custom bosses for layer 1" |
+| In that fight, "just one more" hanging hook "in the middle of the room high up" | | **Open:** the same |
+| In that fight, "more enemy variety that should spawn not just tokens" | | **Open:** the same |
 | Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 
 ## Playtest three, 2026-12-27

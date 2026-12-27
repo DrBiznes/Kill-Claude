@@ -34,6 +34,5 @@ public final class ItemTiers {
         for (Item item : new Item[] {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS}) {
             event.modify(item, components -> components.set(DataComponents.RARITY, Tier.UNCOMMON.rarity()));
         }
-        event.modify(Items.GOLDEN_APPLE, components -> components.set(DataComponents.RARITY, Rarity.COMMON));
     }
 }

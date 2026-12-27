@@ -6,14 +6,12 @@ import com.killclaude.combat.CombatApi.TriggerContext;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
-import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellItems.WandItem;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
-import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.items.ItemServer.Hurt;
 import com.killclaude.items.ItemServer.State;
 import com.killclaude.net.KcNetwork;
@@ -210,7 +208,6 @@ final class PassiveTriggers {
         State s = ItemServer.state(player);
         if (s == null) return;
         int now = ItemServer.now(player);
-        if (hit.direct instanceof KcEnemyProjectile shot && shot.color() == ProjectileColor.ORANGE) ItemServer.stopPatch(player);
 
         int bracelets = s.counts[Passive.RATE_LIMIT_BRACELET.ordinal()];
         if (bracelets > 0) {
@@ -232,6 +229,7 @@ final class PassiveTriggers {
         }
         s.lastHurt = now;
         s.heartbeatTicks = 0;
+        HotfixPassives.beforeDeath(player, s, hit);
     }
 
     // ---- Every tick --------------------------------------------------------------------------

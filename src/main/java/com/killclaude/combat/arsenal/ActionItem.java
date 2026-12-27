@@ -2,6 +2,7 @@ package com.killclaude.combat.arsenal;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
+import com.killclaude.items.ItemKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -15,9 +16,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * combat zone. The client only sends press/release edges; every hook runs on the server thread.
  * Cooldowns are the vanilla item cooldown, so the hotbar shows the sweep.
  */
-public abstract class ActionItem extends Item {
+public abstract class ActionItem extends Item implements ItemKind.Kinded {
     protected ActionItem(Properties properties) {
         super(properties);
+    }
+
+    /** Most of them are weapons; what isn't says so. */
+    @Override
+    public ItemKind kind() {
+        return ItemKind.WEAPON;
     }
 
     /** True when RMB belongs to this item. Otherwise RMB is left to vanilla (an offhand shield raises). */

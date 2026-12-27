@@ -11,7 +11,7 @@ gives it an address the internet can reach.
 2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
-4. Everyone picks one of four starting items. It shows in their hand. Friends press **Ready up**.
+4. Everyone picks one of four starting items. It shows in their hand. The host also picks the temperature, how hard the run gets ([LOOT.md](LOOT.md)), and friends see it. Friends press **Ready up**.
 5. The host's button reads "Waiting for 2" until all friends are ready, then **Start**. Alone, the
    host can start at once.
 6. **Start changes nothing but the view:** the party turns round to the hub, the camera flies into each player's own
@@ -26,7 +26,8 @@ Decisions:
   their friends arrive.
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
 - **Chat stays usable** (T), and Escape opens the pause menu.
-- **Someone who came in by Play** can still invite: the pause menu has **Invite friends** in the top right corner.
+- **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Start, but nothing opens to others and no address shows (`Home.Door.SOLO`).
+- **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends** in the top right corner.
 
 ### Losing the connection in the middle of a run
 
