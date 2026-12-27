@@ -9,6 +9,7 @@ LAMP, NIGHT, NIGHT2, WHITE = (127, 224, 208), (24, 24, 28), (42, 42, 48), (240, 
 PAINT, PAINT2 = (232, 122, 52), (196, 92, 34)
 COLD, COLD2 = (104, 146, 142), (74, 108, 108)
 SEAM = (112, 46, 44)
+CONCRETE, CONCRETE2 = (126, 128, 130), (108, 110, 112)
 
 
 def rows(s, part, face, x0, y0, art, colours, noise=0):
@@ -129,17 +130,17 @@ def machine(name, cook):
 
 
 def orange_coat(name, cook):
-    """Layer 4. Nobody tried. A black thing in an orange coat that does not close, with a badge."""
+    """Layer 4. Nobody tried. A flat concrete thing in an orange coat that does not close, with a badge."""
     s = Skin(name)
     for part in (HEAD, BODY, RARM, LARM, RLEG, LLEG):
-        s.fill(part, NIGHT)
+        s.fill(part, CONCRETE)
         for f in SIDES:
             w, h = part[f][2:]
             for y in range(3, h, 5):
                 for x in range(w):
-                    s.px(part, f, x, y, NIGHT2, 2)
+                    s.px(part, f, x, y, CONCRETE2, 2)
     # Narrow eyes and half a grin.
-    rows(s, HEAD, "front", 0, 0, ["........", "........", "........", "ww....ww", ".ww..ww.", "........", "......w.", "..wwww.."], {"w": WHITE})
+    rows(s, HEAD, "front", 0, 0, ["........", "........", "........", "dd....ww", ".dd..ww.", "........", "......d.", "..dddd.."], {"w": WHITE, "d": SLATE})
     # Orange paint for a face, down to where it ran.
     s.fill(HAT, PAINT, 0, 1, SIDES + ("top",))
     for f in SIDES:
