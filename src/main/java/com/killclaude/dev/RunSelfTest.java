@@ -748,7 +748,8 @@ public final class RunSelfTest {
             chests.take(who, spot, 0);
             check(chests.left(spot, who.getUUID()).size() == in.size() - 1, "one thing from chest " + chest.id() + " left " + chests.left(spot, who.getUUID()) + " of " + in);
         }
-        chests.take(who, spot, com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        // Of the big one's three things they take the first, and the others go.
+        chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
         check(who.getInventory().getFreeSlot() < 0 || chests.left(spot, who.getUUID()).isEmpty(), "chest " + chest.id() + " keeps " + chests.left(spot, who.getUUID()));
         run.hub().use(who, at);
         check(com.killclaude.items.Tokens.balance(who) == had - paid, "chest " + chest.id() + " was paid for twice");
@@ -2164,7 +2165,8 @@ public final class RunSelfTest {
         var chests = site.loot().chests();
         var spot = chests.spot(id);
         check(!chests.left(spot, who.getUUID()).isEmpty(), site.site.id + ": " + id + " has nothing for " + who.getScoreboardName());
-        chests.take(who, spot, com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        // Of the big one's three things they take the first, and the others go.
+        chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
         check(who.getInventory().getFreeSlot() < 0 || chests.left(spot, who.getUUID()).isEmpty(), site.site.id + ": " + id + " keeps " + chests.left(spot, who.getUUID()));
     }
 
@@ -2234,7 +2236,7 @@ public final class RunSelfTest {
     private static void dropOut(Run run) {
         act(() -> {
             com.killclaude.items.Hearts.addContainer(friend());
-            com.killclaude.combat.weapon.MoveServer.grant(friend(), com.killclaude.combat.Move.values()[0]);
+            friend().getInventory().add(new ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.SKIP_CONNECTION)));
         });
         waitTicks(5);
         Belongings had = on(() -> Belongings.of(friend()));
@@ -2663,7 +2665,7 @@ public final class RunSelfTest {
         shop(run);
         act(() -> {
             com.killclaude.items.Hearts.addContainer(me());
-            com.killclaude.combat.weapon.MoveServer.grant(me(), com.killclaude.combat.Move.values()[0]);
+            me().getInventory().add(new ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.SKIP_CONNECTION)));
         });
         waitTicks(40);
         run = again(run, "after shopping");

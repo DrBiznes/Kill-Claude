@@ -1,6 +1,5 @@
 package com.killclaude.run;
 
-import com.killclaude.combat.Move;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
@@ -8,7 +7,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -31,9 +29,6 @@ final class Progress implements SavePart {
     /** Of this run and no other. It stays the same when the run is left and opened again. */
     @Saved("progress")
     UUID run = UUID.randomUUID();
-    /** What the big chest teaches. */
-    @Saved("progress")
-    Move prize;
     /** Branches whose wool was taken and not placed yet, in the order they were taken. */
     @Saved("progress")
     final Set<String> held = new LinkedHashSet<>();
@@ -68,10 +63,6 @@ final class Progress implements SavePart {
     @Saved("progress")
     final List<Component> finds = new ArrayList<>();
 
-    Progress(Move prize) {
-        this.prize = prize;
-    }
-
     /** Whether this branch is done: its wool is in somebody's hands or on the monument. */
     boolean isDone(String wing) {
         return held.contains(wing) || placed.containsValue(wing);
@@ -93,7 +84,6 @@ final class Progress implements SavePart {
     public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Run", run);
-        tag.putString("Prize", prize.name().toLowerCase(Locale.ROOT));
         ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
         held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
         placed.forEach((slot, wing) -> {
@@ -133,7 +123,6 @@ final class Progress implements SavePart {
             if (text != null) findsRead.add(text);
         }
         Set<UUID> hadRead = ids(tag, "HadBigChest"), boughtRead = ids(tag, "Bought");
-        for (Move move : Move.values()) if (move.name().equalsIgnoreCase(tag.getString("Prize"))) prize = move;
         run = tag.getUUID("Run");
         held.addAll(heldRead);
         placed.putAll(placedRead);

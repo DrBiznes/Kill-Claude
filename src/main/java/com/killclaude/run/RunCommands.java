@@ -1,7 +1,8 @@
 package com.killclaude.run;
 
 import com.killclaude.combat.Move;
-import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.kits.Loadouts;
@@ -15,6 +16,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -59,7 +61,7 @@ final class RunCommands {
                 .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    for (Move move : Move.values()) MoveServer.grant(player, move);
+                    for (Move move : Move.values()) player.getInventory().placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.of(move))));
                     return 1;
                 }))
                 .then(Commands.literal("leave").executes(ctx -> {

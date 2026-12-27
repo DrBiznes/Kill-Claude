@@ -1,5 +1,6 @@
 package com.killclaude.items;
 
+import com.killclaude.combat.Move;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.LootRolls.Entry;
 import com.killclaude.director.LootRolls.Kind;
@@ -28,6 +29,11 @@ final class ItemLoot {
                     : JEWELLERY / Arrays.stream(Passive.values()).filter(p -> p.accessory && p.tier == passive.tier).count();
             tiered(passive.id, passive.accessory ? Kind.ACCESSORY : Kind.ITEM, passive.tier, weight,
                     () -> ItemModule.item(passive), passive::useful, passive.tags);
+        }
+        // Once more for the big chest, which always has a move to offer. No tier: any of the three will do.
+        for (Move move : Move.values()) {
+            LootRolls.register(new Entry("move/" + move.id(), Kind.MOVE, 1, 3, 1, EnumSet.of(Source.BIG_CHEST), (player, random) -> new ItemStack(ItemModule.item(Passive.of(move))),
+                    false, null, player -> player.getInventory().countItem(ItemModule.item(Passive.of(move))) == 0, java.util.Set.of()));
         }
         // Vanilla armour is damage reduction in a run (COMBAT §2.9), so it shares the defensive pool.
         armour(Tier.COMMON, "chainmail", Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);

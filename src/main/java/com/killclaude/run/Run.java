@@ -1,6 +1,5 @@
 package com.killclaude.run;
 
-import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
@@ -184,7 +183,7 @@ public final class Run {
         List<String> pois = new ArrayList<>(hubSite.pois);
         java.util.Collections.shuffle(pois, random);
         livePois.addAll(pois.subList(0, (int) Math.ceil(pois.size() * 0.6)));
-        this.progress = new Progress(Move.values()[random.nextInt(Move.values().length)]);
+        this.progress = new Progress();
         this.facts = new Facts();
         this.ground = new Ground(level);
         com.killclaude.combat.loot.RerollShrine.newLayer(1, seed);
@@ -799,7 +798,7 @@ public final class Run {
         }
     }
 
-    /** Opens it for everyone in the party, each with loot of their own in it, and they all learn its move. @return false if it already is */
+    /** Opens it for everyone in the party, each with things of their own to choose from. @return false if it already is */
     public boolean openBigChest() {
         if (progress.bigChestOpen) return false;
         progress.bigChestOpen = true;
@@ -809,7 +808,6 @@ public final class Run {
 
     private void bigChestFor(ServerPlayer player) {
         if (!progress.hadBigChest.add(player.getUUID())) return;
-        MoveServer.grant(player, progress.prize);
         hub.loot().big(player, LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits()));
     }
 
@@ -1086,6 +1084,9 @@ public final class Run {
         unbench();
         if (progress.ticks % BELL_CALL == 0) callToBell();
         for (ServerPlayer player : party) {
+            // Looked up instead of handed out and taken back: whichever way somebody left a branch, its move stays there.
+            LiveSite site = where.getOrDefault(player.getUUID(), hub);
+            MoveServer.lend(player, site.site.lends.getOrDefault(placeOf(player), Set.of()));
             // Ghosts fly near the living, not off through the rock.
             if (!player.isSpectator()) continue;
             party.stream().filter(p -> !p.isSpectator() && p.distanceToSqr(player) > 40 * 40).findFirst()
@@ -1237,6 +1238,7 @@ public final class Run {
         where.remove(player.getUUID());
         places.remove(player.getUUID());
         RunItems.reset(player);
+        MoveServer.forget(player);
         if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
     }
 

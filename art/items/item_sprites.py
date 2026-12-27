@@ -129,6 +129,19 @@ item("tail_call", [  # a winged heel that loops back to its own start
     "..kTk....kTtk...", "..kTk.....kk....", "..kGGk..........", "..kGGGkkkkkk....",
     "..kGGGGGGGGGk...", "..kggggggggGk...", "..kskkskkskkk...", "...k..k..k......"])
 
+item("drop_table", [  # a table on its way down, and the floor cracking under it
+    "......k..k......", ".....ktkktk.....", ".....ktkktk.....", "......k..k......", ".kkkkkkkkkkkkkk.", "kbooooooooooookk",
+    "kBbbbbbbbbbbbbBk", ".kkkkkkkkkkkkkk.", "..kbk......kbk..", "..kbk.kttk.kbk..", "..kBk.kttk.kBk..", "...k.kttttk.k...",
+    "......kttk......", ".kkkkkkkkkkkkkk.", "kgGgskgGkgGsgGgk", ".kkkk.kk.kk.kkk."])
+item("bounce_buffer", [  # a spring on a wall, and the arrow that bounces off it
+    "kkkk............", "kggk......kkkk..", "ksskk....kttttk.", "kkkkyk....kktTk.", "kggkokk...ktTtk.", "kggkkyyk.ktTkk..",
+    "ksskkoyk.kTk....", "kkkkyokkktk.....", "ksskkoyk.kTk....", "kggkkyyk.ktTkk..", "kggkokk...ktTk..", "kkkkyk.....kttk.",
+    "ksskk.......ktk.", "kggk.........k..", "kggk............", "kkkk............"])
+item("skip_connection", [  # an arc that jumps over the block in between
+    "................", ".....kkkkkk.....", "...kkTTTTTTkk...", "..kTttkkkkttTk..", ".kTtkk....kktTk.", ".kTk........kTk.",
+    ".kTk.......kkTkk", ".kTk......kTTTTk", ".ktk.......kTTk.", "kkkkkk.kkkk.kkkk", "kaaAak.kssk.kaAk", "kaaaak.kssk.kaak",
+    "kaaaak.kssk.kaak", "kqqqqk.kSSk.kqqk", "kkkkkk.kkkk.kkkk", "................"])
+
 item("attention_head", [  # an orb that is all eye, with its beam
     "....kkkkkk......", "..kkssssSSkk....", ".kssGGGGGgSSk...", ".ksGwwwwwGgSk...", "ksGwwkkkwwGgSk..", "ksGwkttdkwGgSk..",
     "ksGwktTtkwWgSk..", "ksGwkdttkwWgSk..", "ksGwwkkkwwWgSk..", ".kgGwwwwWWgSk...", ".kSggGWWggSSktk.", "..kkSSSSSSkktTtk",

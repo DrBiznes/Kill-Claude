@@ -8,6 +8,7 @@ import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.Chests;
 import com.killclaude.run.RunEvent;
 import it.unimi.dsi.fastutil.HashCommon;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
@@ -87,10 +88,26 @@ record RunChests(LiveSite live) implements Chests.Host {
 
     @Override
     public void opened(ServerPlayer player, Chests.Spot spot, List<ItemStack> loot) {
+        // Nothing is found before they have chosen.
+        if (spot.kind().chooseOne()) return;
         // A golden one counts as the first too, a medical one doesn't.
         if (keepsPromise(spot) || spot.kind() == ChestKind.GOLDEN) live.run.firstChest(player);
         if (spot.kind() != ChestKind.SUPPLY) live.run.countChest(loot);
-        live.run.tellGot(player, told(spot.kind()), spot.kind() == ChestKind.BIG ? "" : name(spot), spot.kind().price, loot);
+        live.run.tellGot(player, told(spot.kind()), name(spot), spot.kind().price, loot);
+    }
+
+    @Override
+    public void took(ServerPlayer player, Chests.Spot spot, ItemStack stack) {
+        if (!spot.kind().chooseOne()) return;
+        List<ItemStack> loot = new ArrayList<>(List.of(stack));
+        // A gun you can't feed is no find, and as a thing of its own it would be a choice nobody makes.
+        if (GunKit.isGun(stack)) {
+            List<ItemStack> ammo = WeaponLoot.ammoFor(stack);
+            ammo.forEach(one -> loot.add(one.copy()));
+            ammo.forEach(one -> player.getInventory().placeItemBackInInventory(one));
+        }
+        live.run.countChest(loot);
+        live.run.tellGot(player, told(spot.kind()), "", 0, loot);
     }
 
     private static RunEvent.Source told(ChestKind kind) {
