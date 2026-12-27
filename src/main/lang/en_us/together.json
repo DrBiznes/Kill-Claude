@@ -1,0 +1,11 @@
+{
+  "killclaude.together.lead": "%s. Step away to stop",
+  "killclaude.together.here": "%s",
+  "killclaude.together.away": "%s. You're coming along",
+  "killclaude.together.count": "%s of %s here",
+  "killclaude.together.off": "Not going yet: %s",
+  "killclaude.together.ask": "%s has to be here to start this",
+  "killclaude.together.asked": "Your friends are waiting for you: %s",
+  "killclaude.together.main": "Back to the main area",
+  "killclaude.together.fight": "The door is about to shut"
+}

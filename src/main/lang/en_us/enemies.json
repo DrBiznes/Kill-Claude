@@ -1,0 +1,7 @@
+{
+  "entity.killclaude.token": "Token",
+  "entity.killclaude.cursor": "Cursor",
+  "entity.killclaude.spinner": "Spinner",
+  "entity.killclaude.enemy_projectile": "Projectile",
+  "killclaude.elite": "Big %s"
+}

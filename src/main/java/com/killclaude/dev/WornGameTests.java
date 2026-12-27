@@ -9,23 +9,16 @@ import com.killclaude.items.Passive;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.worn.Worn;
 import com.killclaude.items.worn.WornSpec;
-import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
-import io.netty.channel.embedded.EmbeddedChannel;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -91,13 +84,7 @@ public final class WornGameTests {
     }
 
     private static ServerPlayer fakePlayer(ServerLevel level) {
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "kc-worn");
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        ServerPlayer player = TestKit.fakePlayer(level);
         player.teleportTo(level, 0.5, 100, 0.5, 0, 0);
         return player;
     }
