@@ -10,7 +10,8 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 1. **One idea: the one the branch just taught.** The boss is the branch's last exam.
 2. **Three rounds.** Each round you *open* the boss using that idea, then hit it with whatever you carry until a piece
    of the renovation breaks off and the room changes. The third time, all of it is off and the helper is free.
-3. **Opening it is the skill, damage is the build.** Shut, it takes nothing and says so (a clink, no
+3. **Every starting weapon reaches the opening,** melee too, from the place the round takes you to and not from below it (playtest three).
+   **Opening it is the skill, damage is the build.** Shut, it takes nothing and says so (a clink, no
    number). Open, everything hurts it. A strong build ends a round in one opening, a weak one in two or
    three. No build skips a round: health stops at the end of the round it is in.
 4. **Each round asks for the same idea in a harder way,** never a new one: do it, do it under a

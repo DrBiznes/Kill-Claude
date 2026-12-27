@@ -2,7 +2,7 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
-**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15 and what already runs go on until then.
+**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15, the hub's land and what already runs go on until then. The hub's briefs (BIG_ROUND §2a) are written once its plan is there.
 
 **To start a thread,** send it this, with the number and the name filled in:
 
@@ -39,7 +39,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
-9. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
+9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee too, from the place you are meant to stand. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
+10. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
 
 ## 0. Clean-up
 
