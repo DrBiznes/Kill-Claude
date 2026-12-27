@@ -62,7 +62,7 @@ public final class MainMenuScreen extends TitleScreen {
         lineY = logoY + 54;
         int y = Math.min(lineY + 16, height - 22 - 6 * ROW - 14);
 
-        Button play = addRenderableWidget(button("play", y, b -> Menus.play(Home.Door.HUB)));
+        Button play = addRenderableWidget(button("play", y, b -> Menus.play(Home.Door.SOLO)));
         if (Menus.runLeft()) {
             Button goOn = addRenderableWidget(button("continue", y, b -> Menus.play(Home.Door.CONTINUE)));
             goOn.setTooltip(Tooltip.create(Component.translatable("killclaude.menu.continue.tip")));

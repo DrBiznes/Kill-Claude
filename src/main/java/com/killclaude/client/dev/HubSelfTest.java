@@ -5,6 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.client.MyProfile;
+import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.hub.HubRange;
@@ -70,6 +71,8 @@ public final class HubSelfTest {
     private static void script() {
         Minecraft mc = Minecraft.getInstance();
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == KcIds.HUB_BEFORE, "a new save starts in " + mc.player.level().dimension().location());
         });
@@ -152,6 +155,8 @@ public final class HubSelfTest {
         HubLayout at = HubLayout.LAND;
         ResourceKey<Level> dimension = at.dimension(after);
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> Hub.toLand(player, after));
         step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));

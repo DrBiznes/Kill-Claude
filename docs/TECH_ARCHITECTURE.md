@@ -82,7 +82,7 @@ Adventure mode everywhere, no mob spawns of vanilla's own.
 A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 
 - **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
-- **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
+- **Every login goes through a door.** `Home.Door` is `SOLO` (Singleplayer), `LOBBY` (Multiplayer), `CONTINUE` or `HUB`. The menu sets
   it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
   A door with no arrival falls back to the hub. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,

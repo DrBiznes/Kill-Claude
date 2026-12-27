@@ -101,7 +101,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   list, server list and Realms are gone.
   | Button | Does |
   |---|---|
-  | Play | Opens the game's one save and puts you in the hub |
+  | Singleplayer | Opens the game's one save where you pick your starting items, closed to others (**Decided**, james, 2026-12-27); Start walks you into the hub |
   | Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
@@ -114,7 +114,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 ### 2.2 The hub
 - The plan of the place, what stands so far and how it is built: [HUB.md](HUB.md).
-- Play lands here, and so does leaving a run or a lobby.
+- Singleplayer leads here, and so does leaving a run or a lobby.
 - **Claude's survival world,** a big island you walk around on in adventure mode, a little faster than in a run because he has built a beacon (**Decided**, james, 2026-12-27). Other Claudes live there too, the early ones with their bad early builds (STORY §1a).
 - One place in two states that are nearly alike: small cracks until you first save Claude, mended afterwards (STORY §6).
 - You leave by quitting. Nothing holds you there.
