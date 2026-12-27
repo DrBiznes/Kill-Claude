@@ -17,6 +17,7 @@ public final class SubagentClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.SUBAGENT.get(), SubagentRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.ROCKET.get(), RocketRenderer::new));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SubagentClient::onClick);
     }
 
