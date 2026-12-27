@@ -595,6 +595,7 @@ and Claude explains it once.
 | **Dockhand** | Holds up a crate | Hit it. It flies the way you hit it, and finds The Tutorial if that is within 40 degrees |
 | **High Striker** | Its plate, which throws you up, most of the way to The Tutorial | Come down on its bell. It stands still while you are in the air |
 | **Gardener** | A big hand wheel | Turn it five times. Left alone it creeps back, one turn in 3.5 s. Then a wave goes over the whole floor and takes its feet away. It does nothing to players |
+| **Party Popper** | Lobs three powder kegs onto the floor, a teal ring round each, and three more once they are gone | Hit one roughly at The Tutorial, with any weapon. It flies there and bursts after a second. A keg also works when The Tutorial just stands next to it. The burst also breaks the giant keys near it. Players lose 3 in it, as with any keg |
 | Round 3, nobody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks. What is fired or thrown up there still counts when it lands up to 12 ticks later |
 
 - **They come late on purpose:** 6 s into a round, so that The Tutorial shows its own attacks first. After a try that missed, or once it is up again, a friend rests 3.5 s and most of them move.
@@ -628,10 +629,10 @@ is painted on the floor never lies.
 **The end.** The last hit opens the window's door and the Keeper climbs out, waves, and walks up the steps towards the Host Tower while the run ends. The Tutorial is itself again and says hello to you by name.
 Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
 
-**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all six helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate on the shared `FinaleFloor` (§1a) and takes them away again, so a
+**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all seven helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate on the shared `FinaleFloor` (§1a) and takes them away again, so a
 level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
 for the fight. Practice:
-`killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every friend between them.
+`killclaude run boss finale_a`, `finale_b`, `finale_c` and `finale_d`, which have every friend between them.
 
 ## 16. Model brief: The Tutorial
 

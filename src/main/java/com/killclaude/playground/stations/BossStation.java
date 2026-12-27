@@ -31,11 +31,12 @@ public final class BossStation extends BasicStation {
         out.add(StationButton.command("greenhouse_whole", "The Greenhouse", "from its door", "killclaude run branch greenhouse"));
         out.add(StationButton.command("hourglass_whole", "The Hourglass", "from its door", "killclaude run branch hourglass"));
         out.add(StationButton.command("toy_boat_whole", "The Toy Boat", "from its door", "killclaude run branch toy_boat"));
-        // The finale's fight, each time with other lessons in it.
+        out.add(StationButton.command("finale_king", "King of the Castle", "ring the bell", "killclaude run boss finale_king"));
+        // The finale's fight, each time with other helpers.
         out.add(StationButton.command("finale_a", "The Tutorial 1", "light, sign", "killclaude run boss finale_a"));
         out.add(StationButton.command("finale_b", "The Tutorial 2", "rails, crate", "killclaude run boss finale_b"));
         out.add(StationButton.command("finale_c", "The Tutorial 3", "plate, wheel", "killclaude run boss finale_c"));
-        out.add(StationButton.command("finale_king", "King of the Castle", "ring the bell", "killclaude run boss finale_king"));
+        out.add(StationButton.command("finale_d", "The Tutorial 4", "kegs, sign", "killclaude run boss finale_d"));
         return out;
     }
 
