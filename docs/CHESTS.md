@@ -124,6 +124,17 @@ Made in this order:
 | `opened` | 2 s | loop | Open, with something still inside |
 | `empty` | 0.5 s | hold | Light out, lid half down. Reads as done from far off |
 
+**What code has to know**
+- **`note`** is the director's paper, on every model. Code hides the bone unless there is a note.
+- **`light`** is white and glows, so code can tint it in the colour of the best thing inside. It is on from `near` on and goes out in `empty`; the big chest's comes on 1.15 s into `open`.
+- **`items`** is an empty bone at the place where things rise from. In the medical chest it sits on the tray and comes out with it.
+- **`reveal`** is a custom instruction key in `open`. The file says `reveal;` with a semicolon, so accept both. Its times: small and supply 0.2 s, weapon 0.3, medical 0.35, large 0.4, golden 0.75, big 1.9.
+- `open` and `refuse` start from the end of `near`. Every animation sets every moving bone, so any can follow any other; only `root` is moved by `refuse` and `open` alone, and both end at rest.
+- **How far an open one sticks out:** golden about 10 px on each side, weapon 10 px to the front, medical 5 px to the front, supply 8 px to its left. The big one's lock lands 11 px in front of it and its lid leans 15 px over the back.
+- The big chest's lock is a block of plain wool, a bone of its own (`lock`).
+
+All seven come from `art/scripts/chest_models.py`.
+
 Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textures/block/<id>.png` and `<id>_glowmask.png`, source in `art/models/<id>.bbmodel`.
 
 ## 7. In which order
