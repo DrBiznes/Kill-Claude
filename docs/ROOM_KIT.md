@@ -72,7 +72,7 @@ The branch rework adds a palette per branch and a set of props here; its own not
 
 ### 2d. The sky
 
-`client/RunSky` draws one sky for the whole run dimension: a clear day with clouds far below. Worlds with their own sky and time of day (STORY §4 rule 3) need
+`client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
 work here first.
 
 ## 3. The tools
@@ -188,6 +188,9 @@ In a cloud session, start everything but the game tests through the script: `scr
 `LevelChecks` and `Reachable`: every arrival, chest, wool, button, portal, fight and spawn can be reached; no place nobody can leave; bodies aren't empty and don't run into walls;
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
+
+`LevelChecks.skips` lists what speed alone reaches that is meant to need a ride or the Hookshot (chained double jumps, COMBAT §2.5). The game test
+`speedSkipsNoWing` logs it for every level and fails only when it reaches a wool. A gap nobody can jump is 17 wide, or 3 up.
 
 ### 9c. Pictures
 

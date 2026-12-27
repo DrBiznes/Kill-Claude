@@ -77,7 +77,7 @@ neoForge {
             if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
             }
-            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console.
+            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console. =jumps: only the double jump and the jump course.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
             }
@@ -93,15 +93,17 @@ neoForge {
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
-        // A robot plays whole runs and checks what is left behind: gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]
+        // A robot plays whole runs and checks what is left behind: gradlew runRunSelfTest [-Pruns=<n>] [-Pmap=<id>] [-Pseed=<first seed>]
         // (dev/RunSelfTest). Opens a client. Each first seed has a game directory of its own, so two can run side by side.
         runSelfTest {
             client()
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
             systemProperty 'killclaude.dev.runSelfTest.boss', (project.findProperty('boss') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.finale', (project.findProperty('finale') ?: '').toString()
+            systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'

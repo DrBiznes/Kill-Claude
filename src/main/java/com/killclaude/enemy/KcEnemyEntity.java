@@ -50,7 +50,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     public static final String CTRL_HURT = "hurt";
 
     /** What the client draws on the floor while this enemy is in TELEGRAPH. */
-    public enum TelegraphShape { NONE, LINE, RING }
+    public enum TelegraphShape { NONE, LINE, RING, FAN }
 
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation ANIM_MOVE = RawAnimation.begin().thenLoop("move");
@@ -104,6 +104,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return false;
     }
 
+    /** The same for one attack of several. */
+    protected boolean attackAnimLoops(String attack) {
+        return attackAnimLoops();
+    }
+
     /** True if the base controller should switch to {@code move} while the entity is moving. */
     protected boolean usesMoveAnim() {
         return false;
@@ -132,6 +137,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
 
     public TelegraphShape telegraphShape() {
         return TelegraphShape.NONE;
+    }
+
+    /** Half the width of a LINE in blocks, or half the angle of a FAN in degrees. A FAN reaches {@link #telegraphLength}. */
+    public float telegraphHalfWidth() {
+        return 0.25f;
     }
 
     /** Length of this enemy's telegraph in ticks. */
@@ -422,7 +432,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         for (String name : attackNames()) {
             String telegraph = "telegraph_" + name, attack = "attack_" + name;
             action.triggerableAnim(telegraph, RawAnimation.begin().thenPlayAndHold(telegraph));
-            action.triggerableAnim(attack, attackAnimLoops() ? RawAnimation.begin().thenLoop(attack) : RawAnimation.begin().thenPlay(attack));
+            action.triggerableAnim(attack, attackAnimLoops(name) ? RawAnimation.begin().thenLoop(attack) : RawAnimation.begin().thenPlay(attack));
         }
         controllers.add(action.triggerableAnim("death", ANIM_DEATH));
         controllers.add(new AnimationController<KcEnemyEntity>(this, CTRL_HURT, 0, state -> PlayState.STOP)

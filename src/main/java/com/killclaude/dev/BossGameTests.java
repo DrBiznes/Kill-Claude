@@ -6,6 +6,7 @@ import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.items.tool.HookEntity;
 import java.util.List;
@@ -118,6 +119,64 @@ public final class BossGameTests {
             s.check(boss.getHealth() == boss.getMaxHealth(), "the hook hurt it");
             boss.discard();
             s.done();
+        });
+    }
+
+    /** Only a post opens it, and from round 2 a post in between doesn't tempt it. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void hallMonitorRunsIntoPosts(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 110, -10));
+        HallMonitorEntity boss = EnemyEntities.HALL_MONITOR.get().create(s.level);
+        Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        List<Vec3> posts = java.util.stream.IntStream.range(0, 6).mapToObj(i -> centre.add(Math.cos(i * Math.PI / 3) * 9, 0, Math.sin(i * Math.PI / 3) * 9)).toList();
+        boss.setArena(new HallMonitorEntity.Arena() {
+            @Override
+            public Vec3 centre() {
+                return centre;
+            }
+
+            @Override
+            public double radius() {
+                return 13;
+            }
+
+            @Override
+            public List<Vec3> posts() {
+                return posts;
+            }
+
+            @Override
+            public void setPost(int post, boolean up) {}
+        });
+        boss.moveTo(centre.x, centre.y, centre.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] seen = new boolean[4];
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            if (boss.isFreed()) return;
+            if (boss.isDown()) {
+                seen[boss.round()] = true;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end the round");
+                return;
+            }
+            float before = boss.getHealth();
+            if (helper.getTick() % 20 == 0) s.hit(boss, 50);
+            s.check(boss.getHealth() == before, "hurt while shut");
+            if (boss.getEnemyState() != EnemyState.MOVE) return;
+            // Between it and the post that is furthest from it.
+            boss.standingPosts().stream().max(java.util.Comparator.comparingDouble(p -> p.distanceTo(boss.position()))).ifPresent(post -> {
+                Vec3 at = post.subtract(post.subtract(boss.position()).multiply(1, 0, 1).normalize().scale(3));
+                s.player.teleportTo(at.x, centre.y, at.z);
+            });
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(centre));
+            helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            helper.assertTrue(boss.piecesLost() == 3 && boss.isAlive(), "it should be whole and free");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
         });
     }
 }

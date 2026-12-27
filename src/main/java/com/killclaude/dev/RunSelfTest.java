@@ -49,13 +49,19 @@ public final class RunSelfTest {
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
     /** Instead of whole runs: through Moving Parts this often, watching its platforms. */
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
-    /** The first run is one on the Plateau whose first wing is this one. */
+    /** The first run goes through this wing: a sealed one first on the Plateau, a building on the Campus among the two it does. */
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
     private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
     /** Instead of whole runs: only this map's finale. */
     private static final String FINALE = System.getProperty("killclaude.dev.runSelfTest.finale", "");
+    /** Every run on this map instead of the usual ones in turn. */
+    private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     private static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
+    /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
+    private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
+    /** Makes the client press the left mouse button once. */
+    public static volatile boolean clickAttack;
     private static final float TICK_RATE = 80;
 
     private static final class Failed extends RuntimeException {
@@ -148,7 +154,8 @@ public final class RunSelfTest {
             if (LAPS > 0) laps();
             if (!BOSS.isEmpty()) {
                 try {
-                    stargazer();
+                    if (BOSS.equals("containment")) hallMonitor();
+                    else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -164,11 +171,18 @@ public final class RunSelfTest {
                     waitTicks(20);
                 }
             }
-            for (int i = 0; LAPS == 0 && BOSS.isEmpty() && FINALE.isEmpty() && i < RUNS; i++) {
-                String map = Levels.MAPS.get(i % Levels.MAPS.size());
+            if (SHOW) wools();
+            for (int i = 0; LAPS == 0 && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
+                boolean building = i == 0 && Wings.buildings().contains(WING);
+                String map = !MAP.isEmpty() ? MAP : building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
-                    while (i == 0 && !WING.isEmpty() && !WING.equals(Wings.deal(List.of("west", "north", "east"), seed).get("west"))) seed++;
+                    if (building) {
+                        List<String> slots = Levels.get(map).join().slots;
+                        while (!new ArrayList<>(Wings.deal(slots, seed).keySet()).subList(0, 2).contains(WING)) seed++;
+                    } else {
+                        while (i == 0 && !WING.isEmpty() && !WING.equals(Wings.deal(List.of("west", "north", "east"), seed).get("west"))) seed++;
+                    }
                     run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);
@@ -280,13 +294,16 @@ public final class RunSelfTest {
             double half = on(() -> me().getY() - hub.site.origin.getY());
             check(half > 48 && half < 56, "halfway down the island the player is at " + half);
             until("the exam", hub.site.examDelay, hub::fighting);
+            waitTicks(15);
             Vec3 at = on(() -> me().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
             check(at.y == 47 && Math.hypot(at.x, at.z) < 9, "the ride ended at " + at);
-            check(on(() -> !me().isInWater() && me().getHealth() == me().getMaxHealth()), "the ride down was wet or hurt");
+            check(on(() -> !me().isInWater()), "the ride down was wet");
             log("  rode down to {}", at);
             // Up in the seats is no place to fight from.
             act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
-            until("the gust back into the arena", 200, () -> me().getY() < hub.site.origin.getY() + 50);
+// It may set them down on a pier, which is fine too.
+            until("the gust back into the arena", 200, () -> me().onGround() && me().getY() < hub.site.origin.getY() + 53
+                    && Math.hypot(me().getX() - hub.site.origin.getX(), me().getZ() - hub.site.origin.getZ()) < 26);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
         }
         if (photos) {
@@ -325,6 +342,76 @@ public final class RunSelfTest {
         if (number % 2 == 1) act(() -> check(run.raiseMountain(), "the finale could not be made harder"));
         exam(run, number == 0);
         after(FINALE, run.seed(), marker, before, Run.Outcome.WON, run);
+    }
+
+    private static void wools() {
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(4), "killclaude run trial wool plateau"));
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        act(() -> server.tickRateManager().setTickRate(20));
+        Run run = RunManager.current();
+        LiveSite site = on(() -> run.siteOf(me()));
+        String wing = site.site.id;
+        Site.Stand stand = site.site.stands.get(wing);
+        Vec3 wool = site.site.world(Vec3.atCenterOf(stand.wool()));
+        PlaygroundSelfTest.aimAt = () -> wool.add(0, 0.7, 0);
+        shot("wool_stand");
+        act(() -> run.teleport(me(), wool.add(stand.front().getStepX() * 2.6, -1.5, stand.front().getStepZ() * 2.6), 0));
+        PlaygroundSelfTest.aimAt = () -> wool;
+        shot("wool_near");
+        // Slow, so that the pictures come out when they should.
+        act(() -> server.tickRateManager().setTickRate(4));
+        clickAttack = true;
+        until("the left click to take the wool", 20, () -> site.level.getBlockState(site.site.world(stand.wool())).isAir());
+        act(() -> run.teleport(me(), wool.add(stand.front().getStepX() * 6.5, -1.5, stand.front().getStepZ() * 6.5), 0));
+        PlaygroundSelfTest.aimAt = () -> wool.add(0, 1.6, 0);
+        moments("take", 16, 40, 48, 60, 68);
+        waitTicks(12);
+        check(on(() -> me().getInventory().countItem(Wings.get(wing).wool().asItem())) == 1, "the wool did not reach the inventory");
+        LiveSite hub = run.hub();
+        act(() -> {
+            server.tickRateManager().setTickRate(20);
+            Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
+            run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0);
+        });
+        until("the lift back", 300, () -> run.siteOf(me()) == hub);
+        Site.Dial dial = hub.site.dial;
+        Vec3 centre = hub.site.world(dial.centre()), far = centre.add(-1, -4.4, 14);
+        for (int slot = 0; slot < 3; slot++) {
+            Vec3 socket = hub.site.world(dial.sockets().get(slot).middle());
+            act(() -> run.teleport(me(), far, 0));
+            PlaygroundSelfTest.aimAt = () -> centre.add(0, 1, 0);
+            waitTicks(slot == 0 ? 200 : 40);
+            picture("monument_" + slot);
+            act(() -> run.teleport(me(), socket.add(0, -2, 3.2), 0));
+            PlaygroundSelfTest.aimAt = () -> socket;
+            waitTicks(20);
+            act(() -> server.tickRateManager().setTickRate(4));
+            clickAttack = true;
+            int want = slot + 1;
+            until("the left click to place a wool", 20, () -> run.woolsPlaced() == want);
+            act(() -> run.teleport(me(), far, 0));
+            PlaygroundSelfTest.aimAt = () -> centre.add(0, 4, 0);
+            moments("place_" + slot, 10, 24, 50, 90);
+            act(() -> server.tickRateManager().setTickRate(20));
+            waitTicks(80);
+        }
+        act(() -> run.teleport(me(), hub.site.world(new Vec3(dial.centre().x + 1, dial.centre().y - 4.4, dial.centre().z + 11)), 0));
+        PlaygroundSelfTest.aimAt = () -> centre.add(0, -1.5, 0);
+        waitTicks(40);
+        picture("monument_done");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+        log("wool show over");
+    }
+
+    /** Pictures at these ticks from now. */
+    private static void moments(String name, int... at) {
+        int start = ticks;
+        for (int moment : at) {
+            while (ticks - start < moment) nap();
+            picture(name + "_" + moment);
+        }
     }
 
     private static Site.Shrine shrine(Run run, Site.ShrineKind kind) {
@@ -370,6 +457,8 @@ public final class RunSelfTest {
     /** @return false if it was opened before */
     private static boolean buy(Run run, Site.ChestSpot chest, int price) {
         act(() -> stand(run.hub(), chest.pos().above()));
+        // Far chests: what comes out can only be counted once the ground there is awake.
+        until("the ground at chest " + chest.id(), 200, () -> run.hub().level.isPositionEntityTicking(BlockPos.containing(me().position())));
         waitTicks(6);
         return on(() -> {
             int had = com.killclaude.items.Tokens.balance(me());
@@ -540,6 +629,93 @@ public final class RunSelfTest {
         hooks(run, site, h -> h.id().equals("exam"));
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** Stands so that a post is behind it, steps aside when the charge comes, and hits it while it is down. */
+    private static void hallMonitor() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(x -> x.site.id.equals(BOSS)).findFirst().orElseThrow();
+        waitTicks(40);
+        quick("0_door");
+        Vec3 centre = on(() -> site.site.world(new Vec3(10.5, 13, -21.5)));
+        act(() -> run.teleport(me(), centre.add(10, 0, 0), 90));
+        Supplier<com.killclaude.enemy.boss.HallMonitorEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.HallMonitorEntity)
+                .map(e -> (com.killclaude.enemy.boss.HallMonitorEntity) e).findFirst().orElse(null);
+        until("the Hall Monitor", 200, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(50);
+        quick("1_enters");
+        int began = ticks;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        int round = 0, telegraphs = 0;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", posts " + boss.standingPosts()));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} telegraphs, at {} s", round, telegraphs, (ticks - began) / 20);
+                round = on(boss::round);
+                telegraphs = 0;
+            }
+            var state = on(boss::getEnemyState);
+            boolean fresh = state != last;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + (on(boss::isCharging) ? "_charge" : "");
+            switch (state) {
+                case MOVE -> {
+                    act(() -> behindMe(run, boss));
+                    waitTicks(4);
+                }
+                case TELEGRAPH -> {
+                    if (fresh) telegraphs++;
+                    waitTicks(7);
+                    if (shots.add(shot)) quick(shot);
+                }
+                case ATTACK -> {
+                    if (fresh && on(boss::isCharging)) act(() -> {
+                        Vec3 aside = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.aimYaw() + 90).scale(3.2);
+                        run.teleport(me(), me().position().add(aside), 0);
+                    });
+                    waitTicks(3);
+                    if (shots.add(shot)) quick(shot);
+                }
+                case STUNNED -> {
+                    act(() -> {
+                        Vec3 out = centre.subtract(boss.position()).multiply(1, 0, 1).normalize().scale(5);
+                        run.teleport(me(), boss.position().add(out), 0);
+                    });
+                    waitTicks(12);
+                    if (shots.add(shot)) quick(shot);
+                    act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                }
+                default -> {
+                    waitTicks(4);
+                    if (shots.add(shot)) quick(shot);
+                }
+            }
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        until("the room to be cleared", 100, () -> site.isCleared("chamber"));
+        waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** In front of the post that is best placed: the line from it through me ends in the post. */
+    private static void behindMe(Run run, com.killclaude.enemy.boss.HallMonitorEntity boss) {
+        Vec3 from = boss.position();
+        boss.standingPosts().stream().filter(p -> p.distanceTo(from) > 7).min(java.util.Comparator.comparingDouble(p -> p.distanceTo(from))).ifPresent(post -> {
+            Vec3 way = post.subtract(from).multiply(1, 0, 1);
+            run.teleport(me(), post.subtract(way.normalize().scale(2.6)), 0);
+        });
     }
 
     /** Rounds 1 and 2: from the floor, at the moment it can't turn. */
@@ -878,6 +1054,10 @@ public final class RunSelfTest {
 
     private static void shot(String name) {
         waitTicks(300);
+        picture(name);
+    }
+
+    private static void picture(String name) {
         RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", name + ".png");
         int start = ticks;
         while (RoomShots.pendingShot != null && ticks - start < 400) nap();

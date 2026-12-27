@@ -35,6 +35,10 @@ public final class RoomShotsClient {
             mc.options.hideGui = RoomShots.ENABLED;
             var aim = com.killclaude.dev.PlaygroundSelfTest.aimAt;
             if (aim != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.get());
+            if (com.killclaude.dev.RunSelfTest.clickAttack) {
+                com.killclaude.dev.RunSelfTest.clickAttack = false;
+                net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
+            }
             if (com.killclaude.dev.RunSelfTest.enabled()) {
                 mc.options.keyUse.setDown(com.killclaude.dev.PlaygroundSelfTest.holdUse);
                 mc.options.keyDown.setDown(com.killclaude.dev.PlaygroundSelfTest.holdBack);

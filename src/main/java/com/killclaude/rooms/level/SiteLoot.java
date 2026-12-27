@@ -6,6 +6,7 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -70,7 +71,8 @@ public final class SiteLoot {
      */
     public static Map<Site.ChestSpot, Size> deal(Site site, long seed) {
         List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
-        java.util.Collections.shuffle(rest, new Random(seed ^ site.id.hashCode() ^ 0xC4E57L));
+        // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
+        java.util.Collections.shuffle(rest, new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L)));
         int count = (int) Math.ceil(rest.size() * Economy.SPOTS_FILLED);
         Map<Site.ChestSpot, Size> out = new LinkedHashMap<>();
         site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> rest.stream()
@@ -113,6 +115,11 @@ public final class SiteLoot {
             place(supply.pos(), supply.kind() == Site.SupplyKind.MONEY ? RoomBlocks.TOKEN_STASH.get() : RoomBlocks.SUPPLY_CRATE.get(), supply.facing());
             supplies.put(supply.pos(), supply);
         }
+    }
+
+    /** Whether a chest, shrine or supply stands here. */
+    boolean holds(BlockPos pos) {
+        return chests.containsKey(pos) || shrines.containsKey(pos) || supplies.containsKey(pos);
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {

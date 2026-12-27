@@ -55,8 +55,7 @@ public final class KitTuning {
     public static final int AIR_JUMPS_CLIENT = 1;
     public static final double AIR_JUMP_BASE = 0.42;
     public static final double AIR_JUMP_SCALE = 1.1;
-    /** Horizontal push in the movement-input direction. */
-    public static final double AIR_JUMP_PUSH = 0.15;
+    // What it does to your speed along the ground is in combat/Momentum.
 
     /** Cooldown length in ticks after a rate stat, never below one tick. */
     public static double scaled(double baseTicks, double rate) {

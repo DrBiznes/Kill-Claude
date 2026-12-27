@@ -19,8 +19,9 @@ import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Garden;
 import com.killclaude.run.Run;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,7 +70,7 @@ final class FinaleArena {
         bell(site, s);
         stages(site);
         fight(site);
-        site.camera("arena_shore", -33, 60, 25, 6, 57, -10).camera("arena_bell", 3, 59.5, 4, -2, 60, -14).camera("arena_colonnade", 35, 58.6, 6, 30, 58, -20);
+        site.camera("arena_shore", -33, 60, 25, 6, 57, -10).camera("arena_bell", 9, 60.5, -27, -3, 59.5, -8).camera("arena_colonnade", 35, 58.6, 6, 30, 58, -20);
     }
 
     // ---- Measuring ---------------------------------------------------------------------------
@@ -254,7 +255,8 @@ final class FinaleArena {
         ring(33.4, 38.4, (x, z, r) -> {
             double a = angle(x, z);
             boolean paved = roofed(a, 1.5);
-            if (stream(a) || r > 35 && !paved) return;
+            // Past the edge the ground is the garden's, but the lake's old puddles there are filled in.
+            if (stream(a) || r > 35 && !paved && s.v.isFull(x, SHORE, z)) return;
             for (int y = SHELF - 1; y < SHORE; y++) s.set(x, y, z, Garden.ROCK);
             s.set(x, SHORE, z, r <= 34.4 ? Mix.of(TRIM).at(x, SHORE, z, s.seed, 0) : paved ? STONE.at(x, SHORE, z, s.seed, 0) : Garden.GROUND.at(x, SHORE, z, s.seed, 0));
             for (int y = SHORE + 1; y <= SHORE + 3; y++) if (!s.v.isAir(x, y, z)) s.set(x, y, z, Sculpt.AIR);
@@ -512,6 +514,7 @@ final class FinaleArena {
     /** The island is the lift: it goes down half a block at a time, and the water goes just ahead of it. */
     private static void start(LiveSite live) {
         face(live, "off");
+        live.clearMonument();
         live.stage("island_bare");
         // Whoever stands on the boardwalk by the bell comes along.
         for (ServerPlayer player : live.playersHere()) {
@@ -531,7 +534,7 @@ final class FinaleArena {
             live.stage("arena_fight");
             for (int bay = 1; bay < 16; bay += 2) live.sound(gateSpot(bay * 22.5), SoundEvents.FENCE_GATE_OPEN, 1f, 0.6f);
         });
-        live.after(RIDE + LOOK_ROUND + 20, () -> keepIn(live));
+        live.after(RIDE + LOOK_ROUND + 20, () -> keepIn(live, new HashMap<>()));
     }
 
     private static void sink(LiveSite live, int half) {
@@ -557,19 +560,28 @@ final class FinaleArena {
     }
 
     /** The seats are for watching. Nobody shoots from there while the fight is on: a gust takes them back in. */
-    private static void keepIn(LiveSite live) {
+    private static void keepIn(LiveSite live, Map<UUID, Integer> gusts) {
         if (!live.fighting()) return;
         for (ServerPlayer player : live.playersHere()) {
             Vec3 at = player.position().subtract(Vec3.atLowerCornerOf(live.site.origin));
             double r = Math.hypot(at.x, at.z);
-            if (player.isSpectator() || r < ARENA || r > LAKE + 12 || at.y < SHELF) continue;
+            if (player.isSpectator() || r < ARENA || r > LAKE + 12 || at.y < SHELF) {
+                gusts.remove(player.getUUID());
+                continue;
+            }
+            // Caught on something, or holding on: the fourth one takes them all the way.
+            if (gusts.merge(player.getUUID(), 1, Integer::sum) > 3) {
+                gusts.remove(player.getUUID());
+                live.run.teleport(player, live.site.world(new Vec3(at.x / r * 23, BED + 1, at.z / r * 23)), player.getYRot());
+                continue;
+            }
             player.setDeltaMovement(-at.x / r * 1.1, 0.45, -at.z / r * 1.1);
             player.hurtMarked = true;
             player.resetFallDistance();
             live.level.sendParticles(ParticleTypes.GUST, player.getX(), player.getY() + 0.5, player.getZ(), 1, 0, 0, 0, 0);
             live.sound(player.blockPosition().subtract(live.site.origin), SoundEvents.WIND_CHARGE_BURST.value(), 1f, 0.9f);
         }
-        live.after(10, () -> keepIn(live));
+        live.after(10, () -> keepIn(live, gusts));
     }
 
     private static void won(LiveSite live) {

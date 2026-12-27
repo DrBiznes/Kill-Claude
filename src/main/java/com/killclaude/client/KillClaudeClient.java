@@ -34,6 +34,7 @@ public final class KillClaudeClient {
         RunSky.init(modBus);
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init();
+        ClickClient.init();
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.RoomShotsClient.init();

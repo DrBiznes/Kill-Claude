@@ -95,6 +95,7 @@ public final class RunManager {
         // Before anything that treats a cancelled death as survival.
         bus.addListener(EventPriority.HIGH, RunManager::onDeath);
         bus.addListener(RunManager::onUse);
+        com.killclaude.net.KcNetwork.onClick = RunManager::onClick;
         bus.addListener(RunManager::onJoinLevel);
         // Before the stash restore, which moves the player out.
         bus.addListener(EventPriority.HIGH, (PlayerEvent.PlayerLoggedOutEvent event) -> {
@@ -168,6 +169,13 @@ public final class RunManager {
         lastSeed = useSeed;
         lastBoss = boss;
         return null;
+    }
+
+    /** A click on a {@link com.killclaude.rooms.block.ClickBlock}. */
+    private static void onClick(com.killclaude.net.ClickPayload payload, ServerPlayer player) {
+        if (current == null || player.level().dimension() != KcIds.RUN || player.isSpectator() || !player.canInteractWithBlock(payload.pos(), 1)) return;
+        LiveSite site = current.siteOf(player);
+        if (site != null) site.use(player, payload.pos());
     }
 
     /** A run on a map with some of it already done, for playtests. */
