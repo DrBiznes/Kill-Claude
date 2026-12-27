@@ -143,6 +143,10 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
 | Swap Space, pack slots opened | Linear | 2 | 4 | 6 | 6 | 6, all there are |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
+| Firewall Bracelet, off enemy shots | Up to 3 | 15% | 22% | 32% | 38% | 45% |
+| Backoff Anklet, off each next hit | Up to 2.5 | 8% | 11% | 15% | 17% | 20% |
+| Circuit Breaker, ready after | Up to 2.5 | 10 s | 7 s | 5.2 s | 4.6 s | 4 s |
+| Failover Necklace, golden hearts | Linear | 4 | 8 | 20 | 40 | no limit |
 | Backport, hearts over 4 s | Linear | 2 | 4 | 10 | 20 | no limit |
 | Hot Reload, how long | Up to 4 | 5 s | 8 s | 12.5 s | 15.4 s | 20 s |
 | Rollback, hearts for each charge | Linear | 2 | 4 | 10 | 20 | no limit |
@@ -189,7 +193,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 
 | | Common | Uncommon | Rare |
 |---|---|---|---|
-| Jewellery | **Checksum Ring**, **Rate Limit Bracelet** | **Heartbeat Pendant**, Sandbox Bracelet, Firewall Bracelet, Warm Standby Locket (was Rare) | Failover Necklace |
+| Jewellery | **Checksum Ring**, **Rate Limit Bracelet** | **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet**, Sandbox Bracelet, Warm Standby Locket (was Rare) | **Failover Necklace**, **Circuit Breaker** |
 
 **No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
@@ -202,7 +206,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: more accessories of every tier (three were left when armour went, so most finds are a second Ring or Bracelet) and a Rare one first, a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
+**Gaps** the next items should fill, in this order: more Common accessories (still only the Ring and the Rate Limit Bracelet), a second Legendary passive, more Uncommon passives, a Legendary melee weapon.
 
 ## 6a. Whom an item suits
 
@@ -214,14 +218,14 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Ensemble |
 | Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload, Ensemble |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
-| Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop |
+| Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop, Backoff Anklet |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Drop Table, Skip Connection |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Circuit Breaker, Drop Table, Skip Connection |
 | Crit | Better with crits | Full Stop | Zero-Shot |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
 | Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
@@ -281,7 +285,7 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
 | Passives: now | 6 | 4 | 4 | 1 |
 | Passives: first complete run | 10 | 12 | 8 | 4 |
-| Accessories: now | 2 | 1 | 0 | 0 |
+| Accessories: now | 2 | 3 | 2 | 0 |
 | Accessories: first complete run | 4 | 5 | 3 | 0 |
 
 **Strength, for later.** When numbers are tuned, compare each weapon's damage over ten seconds in the same fight with the Blade's. Yardstick: Common 1, Uncommon 1.15, Rare 1.3, Legendary 1.5. Measured, not applied.
