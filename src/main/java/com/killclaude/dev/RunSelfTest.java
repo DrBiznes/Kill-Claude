@@ -117,6 +117,7 @@ public final class RunSelfTest {
 
     public static void init() {
         if (RUNS <= 0) return;
+        ToldCheck.init();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
             if (turnAway && event.getEntity() instanceof ServerPlayer player) player.connection.disconnect(Component.literal("not now"));
         });
@@ -2155,7 +2156,7 @@ public final class RunSelfTest {
         cut();
         waitTicks(5);
         check(on(() -> run.party().size()) == 1 && run.outcome() == null, "the run did not go on without the friend");
-        act(() -> run.pay(7, Component.literal("a test")));
+        act(() -> run.pay(com.killclaude.run.RunEvent.Pay.TEST, 7, Component.literal("a test")));
         until("the friend to come back", 80 * 90, () -> friend() != null && run.has(friend()));
         waitTicks(40);
         Belongings has = on(() -> Belongings.of(friend()));
@@ -2356,6 +2357,7 @@ public final class RunSelfTest {
         waitTicks(10);
         check(run.outcome() == want, "the run ended " + run.outcome() + ", not " + want);
         director(want);
+        ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
         act(() -> {
             check(Playground.isPlayground(me().level()), "not back in the playground");
             check(me().position().distanceTo(before) < 1.5, "back in the wrong place: " + me().position());
