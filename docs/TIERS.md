@@ -96,19 +96,47 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 
 **The same item is always one stack,** wherever it came from. A Common passive should fill one slot, not five. So nothing that depends on the chest, the shop or the player may be written on the item.
 
-| Kind | One slot holds | Each copy adds |
-|---|---|---|
-| Passive, a number or an amount | 64 | The same again |
-| Passive, a chance | 64 | A chance of what is left: two of 15% are 28%, so never 100% |
-| Passive, Rare or Legendary | 64 | Less than the first, and never nothing. Its card says what a second one does |
-| Accessory | 64 | 70% of the one before |
-| Weapon, spell, armour | 1 | Nothing. Two of the same don't add up |
-| Scroll, grenade | 16 | |
-| Healing | 8 | |
+| Kind | One slot holds |
+|---|---|
+| Passive, accessory | 64 |
+| Weapon, spell, armour | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
+| Scroll, grenade | 16 |
+| Healing | 8 |
 
-- **Every passive says what a second copy does** before it is built. "Nothing" is not an answer.
-- **A second copy of a gun** is what the Reroll Shrine is for.
-- **To watch:** Air Gap gives 15% less damage in the air per copy with no limit but the pipeline's 90%, and the new double jump keeps you in the air. Six copies reach it. Look at it when numbers are tuned.
+**Carry as many as you find, and copies add up as in Risk of Rain 2** (**Decided**, james, 2026-12-27). The curves and limits below are **Claude's call**, awaiting playtest.
+There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/Item_Stacking)):
+
+- **Linear:** every copy counts in full, for ever. For damage and health, where more is just more.
+- **Up to L:** every copy adds something, each less than the one before, and all together never as much as L copies: `L·n / (n + L − 1)`. For what breaks the game at some amount: chances, damage taken, speed, cooldowns.
+
+**One copy is always worth exactly one.** So a curve never changes the item itself, only what the next ones add.
+
+| Item | Curve | 1 | 2 | 5 | 10 | Never reaches |
+|---|---|---|---|---|---|---|
+| Headroom, hearts | Linear | +1 | +2 | +5 | +10 | no limit |
+| Autocomplete, bolt damage | Linear | 4 | 8 | 20 | 40 | no limit |
+| Stack Trace, damage taken by the marked | Linear | +10% | +20% | +50% | +100% | no limit |
+| Fine-Tune, the most it builds up to | Linear | +40% | +60% | +120% | +220% | no limit |
+| Zero-Shot, on top of the crit | Linear | +0% | +50% | +200% | +450% | no limit |
+| Gradient Descent, damage per block fallen | Linear | 2 | 4 | 10 | 20 | no limit |
+| Air Gap, damage | Linear | +20% | +40% | +100% | +200% | no limit |
+| Air Gap, less damage taken | Up to 2.5 | 15% | 21% | 29% | 33% | 37.5% |
+| Low Latency | Up to 20 | +10% | +19% | +42% | +69% | +200% |
+| Lazy Loading | Up to 20 | +30% | +57% | +125% | +207% | +600% |
+| Warm Cache, per kill | Up to 6 | 0.5 s | 0.9 s | 1.5 s | 2.0 s | 3 s |
+| Retry | Up to 5 | 15% | 25% | 42% | 54% | 75% |
+| Tail Call, top speed in blocks a tick | Up to 2 | 0.650 | 0.667 | 0.683 | 0.691 | 0.7 |
+| Checksum Ring | Up to 4 | 6% | 10% | 15% | 18% | 24% |
+| Rate Limit Bracelet, cut past 3 hearts a second | Up to 1.8 | 50% | 64% | 78% | 83% | 90% |
+| Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
+
+**Rules for a new item**
+
+- It names its curve or it doesn't compile (`Passive`), and its card says what a second copy does (`item.killclaude.<id>.stack`) or the tests fail. "Nothing" is not an answer.
+- Pick linear unless a large number of copies would make you unkillable, make something free or instant, or outrun the level. Then choose the limit first: what may 64 copies do at most?
+- An effect that is two things may need two curves, as Air Gap has.
+
+**Open:** every different item takes an inventory slot. With the 25 or more passives of the first complete run that fills the inventory, so they may need a row of their own.
 
 ## 6. Every item, sorted
 
@@ -159,6 +187,28 @@ Slam, Wall Kick, Leap; **Hookshot** and every other branch tool. **Cursed:** Rat
 
 **Gaps** the next items should fill, in this order: Rare passives, then a first Legendary passive, a Rare melee weapon, a Rare accessory.
 
+## 6a. Whom an item suits
+
+Every weapon, passive and accessory has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
+Chests and shops don't use them. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
+
+| Tag | Means | Weapons | Passives and accessories |
+|---|---|---|---|
+| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry |
+| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache |
+| Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
+| Melee | Blades and thrown weapons | Blade, Chakram | Low Latency |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry |
+| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand | Zero-Shot |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent |
+| Crit | Better with crits | Full Stop | Zero-Shot |
+| Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call |
+| Speed | For moving fast |  | Tail Call |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant and all armour |
+| Healing | Gives health back |  | Heartbeat Pendant |
+
+A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.
+
 ## 7. Movement (Decided)
 
 james, 2026-12-27, on their own worry that the bhop makes the other movement finds irrelevant: **split it.** Both halves are built, awaiting playtest.
@@ -184,9 +234,11 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 |---|---|
 | The tiers, their colours and words | `items/Tier`. The three coloured ones extend Minecraft's `Rarity` (`META-INF/enumextensions.json`), so an item's `RARITY` component is the one place its tier is kept |
 | Which stacks have a tier | `items/ItemTiers.of`, null for things without one |
+| What more copies are worth (§5) | `items/Stacking`, named by each entry in `Passive` |
+| Whom an item suits (§6a) | `items/BuildTag`. `BuildTag.of(stack)` gives the tags of anything |
 | The odds of §3 | `director/LootOdds` |
-| Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line |
-| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier; if it needs a gun or a wand, one line in `Passive.useful` |
+| Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line, with its tags |
+| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
 | Fewer weapons from 4 on | `LootTuning`, `LootRolls.roll` |
 | Shop prices | `Economy.shopPrice` |
 | The word on the card | `items/client/TierTooltip` |
@@ -195,6 +247,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 
 **Tests** (`WeaponGameTests.weaponLootRolls`, `carriedLootRolls`, `ItemGameTests.lootStacks`): 4,000 rolls for each kind and grade match §3 within 3 points; everything that drops has a tier or is meant to have none;
 more Commons leave the odds of a Rare as they were; a golden chest never holds a Common; two finds of a stackable item make one stack.
+For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything`): one copy is worth one, each further copy adds something and never more than the last, limits hold, every card has its line, and with 64 of everything each gun still fires, hits and reloads.
 
 ## 9. How it grows
 

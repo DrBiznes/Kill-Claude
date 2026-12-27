@@ -49,7 +49,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Server-side end-to-end smoke test for the M1/M1b combat slice, run by {@code gradlew runGameTestServer}.
  * A fake player enters the arena, gets attacked, fights back with the Blade, sits through a mixed
  * wave, switches to the Gunslinger and shoots a Token with the starter revolver (bullet damage must
- * go through the pipeline, the starter must use one round), and leaves; the survival inventory must
+ * go through the pipeline, the starter must use one round), and leaves; the inventory from before must
  * come back. Covers no client code.
  */
 @GameTestHolder(KillClaude.MODID)

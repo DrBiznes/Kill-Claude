@@ -9,9 +9,11 @@ import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.BuildTag;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -36,21 +38,26 @@ public final class WeaponLoot {
 
     /** What an entry is, and how often that kind is rolled relative to the others. */
     public enum Kind {
-        GUN(45, true), MELEE_THROWN(12, true), WAND(30, true), SUMMON(8, true), BOOK(13, false);
+        GUN(45, true, BuildTag.GUN), MELEE_THROWN(12, true, BuildTag.MELEE), WAND(30, true, BuildTag.WAND),
+        SUMMON(8, true, BuildTag.MELEE), BOOK(13, false, BuildTag.BOOK);
 
         final double weight;
         /** Something you fight with all the time, as opposed to one you use up or save. */
         final boolean weapon;
+        /** The tag every weapon of the kind has. */
+        final BuildTag tag;
 
-        Kind(double weight, boolean weapon) {
+        Kind(double weight, boolean weapon, BuildTag tag) {
             this.weight = weight;
             this.weapon = weapon;
+            this.tag = tag;
         }
     }
 
     public static final Set<Kind> WEAPONS = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON, Kind.BOOK);
 
-    public record Entry(String id, Kind kind, Tier tier, Supplier<ItemStack> stack) {}
+    /** @param tags what it is: its kind, and what it says for itself (docs/TIERS.md §6a) */
+    public record Entry(String id, Kind kind, Tier tier, Set<BuildTag> tags, Supplier<ItemStack> stack) {}
 
     private static @Nullable List<Entry> entries;
 
@@ -58,27 +65,40 @@ public final class WeaponLoot {
     public static synchronized List<Entry> all() {
         if (entries != null) return entries;
         List<Entry> out = new ArrayList<>();
-        for (GunBuild build : GunBuilds.pool()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), () -> GunBuilds.create(build)));
+        for (GunBuild build : GunBuilds.pool()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), with(Kind.GUN, build.tags()), () -> GunBuilds.create(build)));
 
-        add(out, Kind.MELEE_THROWN, () -> new ItemStack(KitRegistry.BLADE.get()));
-        add(out, Kind.MELEE_THROWN, () -> new ItemStack(ThrownModule.CHAKRAM.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(KitRegistry.BLADE.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(ThrownModule.CHAKRAM.get()));
 
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.SPARK_WAND.get()));
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
-        add(out, Kind.WAND, () -> new ItemStack(SpellModule.FROST_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA), () -> new ItemStack(SpellModule.FROST_WAND.get()));
 
         // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
 
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
-        add(out, Kind.BOOK, () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
+        add(out, Kind.BOOK, BuildTag.of(BuildTag.AREA), () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));
+        add(out, Kind.BOOK, BuildTag.of(BuildTag.AREA, BuildTag.RAPID), () -> new ItemStack(SpellModule.BOOK_OF_FULL_ATTENTION.get()));
 
         entries = List.copyOf(out);
         return entries;
     }
 
-    private static void add(List<Entry> out, Kind kind, Supplier<ItemStack> stack) {
+    private static void add(List<Entry> out, Kind kind, Set<BuildTag> tags, Supplier<ItemStack> stack) {
         ItemStack sample = stack.get();
-        out.add(new Entry(BuiltInRegistries.ITEM.getKey(sample.getItem()).getPath(), kind, java.util.Objects.requireNonNull(ItemTiers.byRarity(sample.getRarity()), "tier"), stack));
+        out.add(new Entry(BuiltInRegistries.ITEM.getKey(sample.getItem()).getPath(), kind, java.util.Objects.requireNonNull(ItemTiers.byRarity(sample.getRarity()), "tier"), with(kind, tags), stack));
+    }
+
+    private static Set<BuildTag> with(Kind kind, Set<BuildTag> tags) {
+        EnumSet<BuildTag> all = EnumSet.of(kind.tag);
+        all.addAll(tags);
+        return Collections.unmodifiableSet(all);
+    }
+
+    /** What a weapon is. Guns outside the pool are just guns; none for what is no weapon. Use {@link BuildTag#of(ItemStack)}. */
+    public static Set<BuildTag> tags(ItemStack stack) {
+        String id = idOf(stack);
+        for (Entry entry : all()) if (entry.id().equals(id)) return entry.tags();
+        return GunKit.isGun(stack) ? BuildTag.of(BuildTag.GUN) : Set.of();
     }
 
     private static @Nullable Set<String> ids;

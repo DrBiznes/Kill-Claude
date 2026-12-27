@@ -210,11 +210,41 @@ public final class ItemGameTests {
                 }
             }
         }
+        for (ItemStack stack : found.values()) {
+            boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
+            s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
+        }
         for (Passive passive : Passive.values()) s.check(found.containsKey(ItemModule.item(passive)), passive.id + " never came up");
         s.done();
     }
 
-    /** Stats follow the inventory both ways, accessories fall off, and guns get their attributes. */
+    /** The first copy is worth one, every further one adds something but never more than the last, limits hold, and every card says what a second copy does. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void stackingCurves(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(16, 70, -30));
+        for (Passive passive : Passive.values()) {
+            s.near(passive.strength(1), 1, passive.id + ", one copy");
+            double step = 1;
+            for (int n = 2; n <= 500; n++) {
+                double more = passive.strength(n) - passive.strength(n - 1);
+                s.check(more > 0 && more <= step + 1e-9, passive.id + ": copy " + n + " adds " + more);
+                step = more;
+            }
+            s.check(passive.strength(500) < passive.stacking.limit(), passive.id + " went past its limit");
+            s.check(net.minecraft.locale.Language.getInstance().has("item.killclaude." + passive.id + ".stack"), passive.id + "'s card doesn't say what copies add");
+        }
+        // Far more of everything than a run gives.
+        for (Passive passive : Passive.values()) s.give(passive, 64);
+        s.tick();
+        // The ring's 24% and, as this player hangs in the air, Air Gap's 37.5%.
+        s.check(s.stat(Stat.DAMAGE_REDUCTION) < 0.24 + 0.375, "rings and Air Gap stop " + s.stat(Stat.DAMAGE_REDUCTION));
+        s.check(s.stat(Stat.ATTACK_SPEED) < 3, "attack speed " + s.stat(Stat.ATTACK_SPEED));
+        s.check(s.gun("ammo_consume_chance") > -0.75, "ammo is all but free: " + s.gun("ammo_consume_chance"));
+        s.done();
+    }
+
+    /** Stats follow the inventory both ways, copies fall off, and guns get their attributes. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
     public static void passivesFollowInventory(GameTestHelper helper) {
@@ -228,11 +258,11 @@ public final class ItemGameTests {
         s.tick();
         s.tick(); // the zone rules copy the stat to vanilla health one tick later
         s.near(s.stat(Stat.MAX_HEALTH), 26, "max health");
-        s.near(s.stat(Stat.ATTACK_SPEED), 1.2, "attack speed");
-        s.near(s.stat(Stat.DAMAGE_REDUCTION), 0.06 * 1.7, "damage reduction from two rings");
-        s.near(s.gun("fire_rate"), 0.2, "gun fire rate");
+        s.near(s.stat(Stat.ATTACK_SPEED), 1 + 0.1 * 40 / 21, "attack speed");
+        s.near(s.stat(Stat.DAMAGE_REDUCTION), 0.06 * 1.6, "damage reduction from two rings");
+        s.near(s.gun("fire_rate"), 0.1 * 40 / 21, "gun fire rate");
         s.near(s.gun("reload_speed_multiplier"), 0.3, "gun reload speed");
-        s.near(s.gun("ammo_consume_chance"), 0.85 * 0.85 - 1, "gun ammo chance");
+        s.near(s.gun("ammo_consume_chance"), -0.25, "gun ammo chance");
         s.near(s.player.getMaxHealth(), 26, "vanilla max health");
         s.player.getInventory().clearContent();
         s.tick();
@@ -285,9 +315,9 @@ public final class ItemGameTests {
         });
     }
 
-    /** A kill cools the wands and drops Tokens that reach the purse, not the inventory. */
+    /** A kill cools the wands and drops Tokens that reach the purse, not the inventory. Alone: a coin another test's player picks up is paid to everyone. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    @GameTest(template = "empty", batch = BATCH + "_purse", timeoutTicks = 100)
     public static void killPaysTokensAndCoolsWands(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(0, 86, -10));
         s.give(Passive.WARM_CACHE, 1);
