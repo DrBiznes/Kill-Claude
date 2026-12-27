@@ -69,7 +69,7 @@ final class HookRobot {
         check(on(() -> free(wool)), "the wool is still there");
         waitTicks(10);
         Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
-        teleport(back.volume().getBottomCenter());
+        act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
         until("the lift back", 300, () -> run.siteOf(me()) == run.hub());
         log("  {} done", id);
         end();
@@ -84,6 +84,8 @@ final class HookRobot {
                 grab(anchor);
                 if (i == 1) quick("garbage_collection_1_" + hook.id());
             }
+            // Hanging to a rest, or the speed carries me past a small landing.
+            waitTicks(14);
             letGo();
             waitTicks(35);
             Vec3 at = on(() -> local(me().position()));
@@ -113,7 +115,7 @@ final class HookRobot {
         waitTicks(40);
         quick("garbage_collection_4_below");
         Vec3 at = on(() -> local(me().position()));
-        check(at.y < 6, "nobody fell through the lid: " + at);
+        check(at.y < 7, "nobody fell through the lid: " + at);
 
         teleport(new Vec3(0.5, 1, 217.5));
         until("the fight to start", 200, () -> site.fighting("sorting"));
@@ -135,29 +137,19 @@ final class HookRobot {
         log("  over the bridge to {}", at);
         until("the bridge to go back in", 300, () -> reach("bridge") < 0.4);
 
-        teleport(new Vec3(-4.5, 1, 76.5));
+        teleport(new Vec3(0.5, 1, 73.5));
         waitTicks(30);
         until("the handles of the steps", 100, () -> site.handles().entity("west") != null && site.handles().entity("east") != null);
         pull(on(() -> site.handles().entity("west")));
         waitTicks(50);
         quick("pull_request_2_steps");
-        PlaygroundSelfTest.aimAt = () -> site.site.world(new Vec3(-4.5, 2.5, 86));
-        PlaygroundSelfTest.holdForward = true;
-        waitTicks(3);
-        jump();
-        until("a landing on the first drawer", 60, () -> SableBridge.bodyUnder(me()) != null && me().onGround());
-        PlaygroundSelfTest.holdForward = false;
+        leap(new Vec3(0.5, 2.5, 90), 78, "the first drawer");
         waitTicks(6);
         pull(on(() -> site.handles().entity("east")));
         waitTicks(50);
         check(on(() -> SableBridge.bodyUnder(me()) != null), "fell off the first drawer while pulling the second: " + on(() -> local(me().position())));
         // Straight up to the anchor would be from too far: over to the second first.
-        PlaygroundSelfTest.aimAt = () -> site.site.world(new Vec3(-1, 2.5, 96));
-        PlaygroundSelfTest.holdForward = true;
-        waitTicks(6);
-        jump();
-        until("a landing on the second drawer", 60, () -> local(me().position()).z > 91.7 && me().onGround());
-        PlaygroundSelfTest.holdForward = false;
+        leap(new Vec3(0.5, 2.5, 100), 87, "the second drawer");
         quick("pull_request_3_second");
         grab(new BlockPos(0, 16, 110));
         letGo();
@@ -340,7 +332,7 @@ final class HookRobot {
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         run = RunManager.current();
         site = run.sites().stream().filter(x -> x.site.id.equals(id)).findFirst().orElseThrow();
-        waitTicks(40);
+        waitTicks(100);
     }
 
     private static void end() {
@@ -418,6 +410,28 @@ final class HookRobot {
         PlaygroundSelfTest.holdJump = true;
         waitTicks(3);
         PlaygroundSelfTest.holdJump = false;
+    }
+
+    /** Runs at a spot and jumps off just before an edge. */
+    private static void leap(Vec3 toward, double edge, String onto) {
+        PlaygroundSelfTest.aimAt = () -> site.site.world(toward);
+        waitTicks(6);
+        // Room for a run-up, as a player would take it.
+        PlaygroundSelfTest.holdBack = true;
+        for (int i = 0; i < 40 && on(() -> local(me().position()).z > edge - 4.2); i++) waitTicks(1);
+        PlaygroundSelfTest.holdBack = false;
+        PlaygroundSelfTest.holdForward = true;
+        until("the edge before " + onto, 60, () -> local(me().position()).z > edge - 0.9);
+        jump();
+        try {
+            until("a landing on " + onto, 60, () -> local(me().position()).z > edge + 2 && SableBridge.bodyUnder(me()) != null && me().onGround());
+        } catch (RunSelfTest.Failed e) {
+            log("    I am at {}, the drawers are out {} and {}", on(() -> local(me().position())), reach("west"), reach("east"));
+            throw e;
+        } finally {
+            PlaygroundSelfTest.holdForward = false;
+        }
+        PlaygroundSelfTest.holdForward = false;
     }
 
     /** Forward, with a jump now and then. */

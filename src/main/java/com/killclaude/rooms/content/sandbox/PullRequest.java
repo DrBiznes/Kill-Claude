@@ -33,6 +33,8 @@ public final class PullRequest {
     private PullRequest() {}
 
     private static final double DRAWER_SPEED = 8.5, DRAWER_STAY = 7;
+    /** Long enough to stand on the first, look round and pull the second. */
+    private static final double STEPS_STAY = 11;
     private static final Vec3 TRAY_TRAVEL = new Vec3(0, 0, -20);
     private static final double TRAY_SPEED = 9, TRAY_STAY = 6;
     private static final int CZ = 258, FEET = 9;
@@ -110,15 +112,15 @@ public final class PullRequest {
         }
     }
 
-    /** Two drawers over a real drop, one from either wall. The second is too far to reach until you stand on the first. */
+    /** Two drawers over a real drop, one from either wall. Either handle can be reached from the ledge, but both slide back in. */
     private static void steps(Site site, Sculpt s) {
         Sdf hall = Sdf.slabRound(-16, -24, 68, 16, 27, 118, 2);
         Space.build(s, hall, null, 1, Space.Bays.STRAIGHT);
         Props.cloud(s, hall, -24);
         Halls.platform(s, hall, Sdf.box(-20, 0, 66, 20, 0, 77), 1);
         Halls.platform(s, hall, Sdf.box(-20, 8, 107, 20, 8, 120), FEET);
-        side(site, s, "west", -1, 82, 87);
-        side(site, s, "east", 1, 92, 97);
+        side(site, s, "west", -1, 81, 86);
+        side(site, s, "east", 1, 90, 95);
         Halls.anchor(s, 0, 16, 110);
         site.route(0, 1, 77, 0, FEET, 109);
         site.supply("steps", 12, FEET, 112, Direction.WEST, SupplyKind.MONEY);
@@ -138,7 +140,7 @@ public final class PullRequest {
         for (int z = z0 - 2; z <= z1 + 2; z++) for (int y = -2; y <= 2; y++) if (y == -2 || y == 2 || z == z0 - 2 || z == z1 + 2) s.set(front, y, z, s.look.rim);
         board(s, lo, 0, z0, hi, z1);
         double x = front + 0.5 - 0.95 * way;
-        Drawers.add(site, id, new BlockPos(lo, 0, z0), new BlockPos(hi, 0, z1), new Vec3(x, 0.5, (z0 + z1 + 1) / 2.0), way < 0 ? Direction.EAST : Direction.WEST, new Vec3(-18.9 * way, 0, 0), DRAWER_SPEED, DRAWER_STAY + 1);
+        Drawers.add(site, id, new BlockPos(lo, 0, z0), new BlockPos(hi, 0, z1), new Vec3(x, 0.5, (z0 + z1 + 1) / 2.0), way < 0 ? Direction.EAST : Direction.WEST, new Vec3(-18.9 * way, 0, 0), DRAWER_SPEED, STEPS_STAY);
     }
 
     /** A tray on a rail, with an anchor under it. It comes when you call it, and goes home as soon as you hang on. */

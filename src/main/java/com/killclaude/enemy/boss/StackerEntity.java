@@ -37,8 +37,8 @@ public class StackerEntity extends BossEntity {
     public static final double HP_PER_ROUND = 140;
     /** After the first handle of round 3, so long for the second. */
     public static final int PAIR_TICKS = 140;
-    /** Each drawer of the stack is this high. */
-    public static final int STEP = 3;
+    /** Each drawer of the stack is this high. Any higher and the stack hides it from whoever stands close. */
+    public static final int STEP = 2;
     public static final double STACK_RADIUS = 2.9;
 
     private static final int STUN_TICKS = 150, ROUND_PAUSE = 50, CONTACT = 3, BEAM_TICKS = 64;
@@ -153,7 +153,7 @@ public class StackerEntity extends BossEntity {
             }
             float yaw = getYRot() + sides[i];
             // Pulled halfway it stands out further.
-            Vec3 at = arena().centre().add(dirOfYaw(yaw).scale(STACK_RADIUS + (tickCount < out[i] ? 1.4 : 0.5))).add(0, 1.5, 0);
+            Vec3 at = arena().centre().add(dirOfYaw(yaw).scale(STACK_RADIUS + (tickCount < out[i] ? 1.4 : 0.5))).add(0, STEP / 2.0, 0);
             if (handles[i] == null || handles[i].isRemoved()) {
                 int which = i;
                 handles[i] = HandleEntity.put(server, at, yaw, player -> pulled(which));

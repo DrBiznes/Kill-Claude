@@ -130,14 +130,14 @@ public final class GarbageCollection {
         HookBranch.words(site, "plate", 0.5, 11.4, 165.5);
 
         s.box(-4, 7, 177, 4, 8, 185, s.look.rim);
-        s.box(-3, 7, 178, 3, 7, 184, Sculpt.AIR);
+        s.box(-3, 5, 178, 3, 7, 184, Sculpt.AIR);
         s.box(-3, 8, 178, 3, 8, 184, Blocks.ORANGE_TERRACOTTA);
         site.stage("lid_cracked", o -> {
             for (int x = -3; x <= 3; x++) for (int z = 178; z <= 184; z++) o.set(x, 8, z, (x * 7 + z * 3) % 5 == 0 ? Blocks.RED_SANDSTONE : Blocks.CHISELED_RED_SANDSTONE);
         });
         site.stage("lid_gone", o -> o.box(-3, 8, 178, 3, 8, 184, Sculpt.AIR));
         // Something soft to come down on.
-        s.fill(Sdf.cone(0.5, 181.5, 5.2, 2.2, 1, 3), Mix.of(Blocks.SAND));
+        s.fill(Sdf.cone(0.5, 181.5, 5.2, 2.2, 1, 2), Mix.of(Blocks.SAND));
         HookBranch.crumbling(site, s, -3, 17, 179, HOLD, GarbageCollection::onLid);
         HookBranch.crumbling(site, s, 3, 17, 183, HOLD, GarbageCollection::onLid);
         site.route(0, 9, 176, 0, 4, 181);
