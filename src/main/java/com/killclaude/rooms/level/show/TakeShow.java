@@ -113,12 +113,17 @@ public final class TakeShow extends Show {
         return stage.lerp(chest, k).add(0, Math.sin(k * Math.PI) * 0.6, 0);
     }
 
+    /** How a stand looks once its wool is gone. */
+    public static void bloomed(LiveSite site, Site.Stand stand, Wings.Wing wing) {
+        for (BlockPos petal : stand.petals()) site.set(petal, Dyed.block(wing, "concrete"));
+    }
+
     private void land() {
         if (landed) return;
         landed = true;
         site.run.woolTitle(wing);
         // Whatever was still gray.
-        for (BlockPos petal : stand.petals()) site.set(petal, Dyed.block(wing, "concrete"));
+        bloomed(site, stand, wing);
         onLanded.run();
     }
 }

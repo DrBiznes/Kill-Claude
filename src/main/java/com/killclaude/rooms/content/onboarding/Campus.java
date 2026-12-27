@@ -258,7 +258,6 @@ public final class Campus {
         site.onWool = (live, count) -> {
             if (count == 1) {
                 live.openDoor("tower_lift");
-                live.after(60, () -> live.start("ambush"));
             }
             if (count == 2) live.openDoor("crown_lift");
         };
