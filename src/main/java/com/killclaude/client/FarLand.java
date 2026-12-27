@@ -139,7 +139,7 @@ final class FarLand {
     private static void level(BufferBuilder out, int x, int z, int wide, boolean land) {
         float y = SURFACE;
         for (int[] c : new int[][] {{0, 0}, {0, wide}, {wide, wide}, {wide, 0}}) {
-            out.addVertex(x + c[0], y, z + c[1]).setUv(0.5f, 0.5f).setColor(land ? 0.27f : 0.13f, land ? 0.42f : 0.24f, land ? 0.22f : 0.55f, 1).setNormal(0, 1, 0);
+            out.addVertex(x + c[0], y, z + c[1]).setUv(0.5f, 0.5f).setColor(land ? 0.27f : 0.19f, land ? 0.42f : 0.3f, land ? 0.22f : 0.58f, 1).setNormal(0, 1, 0);
         }
     }
 
