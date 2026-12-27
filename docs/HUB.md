@@ -120,6 +120,23 @@ Open, for H5: how rare they are, whether a kind can grow, what is saved (with de
 **The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
 The songs of the menu and the hub are there from the start. Everybody in the hub hears the same one. It belongs to the thread for sound and music.
 
+## 4b. Brief for the models of §4a
+
+For the Blockbench thread (ENEMIES §8). All are **block entities**, because each player sees their own progress. Sizes are the most they may take, in pixels (16 to a block), wide × high × deep. Loops unless it says once.
+Outlines first: you see them from the path, six blocks away. No text on any of them; the sign beside the table carries it.
+
+| Id | Size | Look | Moves | Variants | Glows |
+|---|---|---|---|---|---|
+| `world_table` | 32 × 14 × 32 | Claude's worktable: spruce top, crooked legs, a ruler, two pencils, a saucer with crumbs. The middle 24 × 24 stays free | Nothing | One | Nothing |
+| `world_sheet` | 26 × 20 × 26 | A white sheet over something, with an orange patch and a request card pinned on. You must not be able to guess the world under it | `idle` 3 s: one corner lifts a little. `reveal` 1.2 s, once: it is pulled up and away | One | Nothing |
+| `world_terraces` | 24 × 24 × 24 | Three garden terraces on a cut block of earth, the Host Tower with its smile, a waterfall over the edge | `idle` 4 s, only when finished: the water runs, a cloud goes round the tower | `unfinished`: scaffolding on the tower, one terrace is bare planks. `finished` | The tower's face, when finished |
+| `world_sandbox` | 24 × 24 × 24 | A dune and a canyon, the bucket the size of a house lying in it, a flag on a sandcastle | `idle` 4 s, only when finished: sand falls from the bucket's edge, the flag waves | `unfinished`: half the castle is pencil lines on blue paper. `finished` | Nothing |
+| `hub_jukebox` | 16 × 32 × 14 | Two blocks tall, round at the top like an old bar's: oak, copper trim, a window with the record in it, a row of small record sleeves, two warm tubes at the sides | `idle` 2 s: next to nothing. `play` 2 s: the record turns, the front bounces on the beat. `change` 1 s, once: an arm lifts one record out and lays in the next | One. The record's middle is a bone of its own, so that it can take a track's colour | Both tubes and the window, only while it plays |
+
+- **Order:** `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
+- **The front faces north** in the file. Nothing may stand out over the size, or it reaches into the path.
+- Stand-ins with these ids and sizes come from the thread that builds the place: H7 for the worlds, sound and music for the jukebox.
+
 ## 5. One place, two versions
 
 Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing once and both follow.** You should need a moment to notice that something is wrong.
