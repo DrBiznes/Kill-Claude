@@ -37,14 +37,17 @@ of the layer, fought in the main area; its fight is the **finale**.
   | Play | Opens the game's one save and puts you in the hub |
   | Multiplayer | Opens the same save in the invite lobby ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
+  | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
-- **One save.** There are no worlds to manage. Progress lives in it; friends join yours.
+- **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours.
 - **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
 - A line under the logo is the host talking. Before you save Claude it is a little off.
 - **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"* The boss's
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
+- How it is built, and which of the places below stand in it so far: [HUB.md](HUB.md).
+- Play lands here, and so does leaving a run or a lobby.
 - Claude's house. You walk around in it in adventure mode, and Claude walks around in it too, with other Claudes as residents.
 - One place in two states: subtly wrong until you first save Claude, put right afterwards. What it looks like and why: STORY §6. Claude's bad early builds stand in it (STORY §1a).
 - You leave by quitting. Nothing holds you there.

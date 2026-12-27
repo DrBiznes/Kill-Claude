@@ -63,7 +63,8 @@ final class FxSparks {
         Spark s = new Spark(layer, cell, at, speed, size, life, from, to);
         ParticleStatus status = Minecraft.getInstance().options.particles().get();
         boolean skip = status == ParticleStatus.MINIMAL ? RANDOM.nextInt(4) != 0 : status == ParticleStatus.DECREASED && RANDOM.nextInt(2) != 0;
-        if (!skip && LIVE.size() < MAX) LIVE.add(s);
+        // One in three is left out: fewer reads better at 16 pixels a block.
+        if (!skip && LIVE.size() < MAX && RANDOM.nextInt(3) != 0) LIVE.add(s);
         return s;
     }
 
@@ -100,10 +101,16 @@ final class FxSparks {
             if (near < NEAR || at.subtract(c.eye).dot(c.look) < 0.1) continue;
             double size = s.grow < 0 ? s.size * (1 - t * t) : s.size * Mth.lerp(1 - (1 - t) * (1 - t), 1, s.grow);
             float alpha = s.alpha * Math.min(1, (1 - t) * 2.5f) * (float) Math.min(1, (near - NEAR) / 2);
+            if (s.cell == Cell.SMOKE) {
+                // Puffs shrink away instead of thinning out: big see-through circles over each other look like bubbles.
+                size = s.size * Mth.lerp(t, 1, 1 + (s.grow - 1) * 0.5) * (1 - t * t);
+                alpha = Math.min(0.7f, s.alpha * 1.6f) * (float) Mth.clamp((near - 2.5) / 3, 0, 1);
+            }
+            size = FxCanvas.pixels(size);
             int rgb = s.middle < 0 ? FxCanvas.mix(s.from, s.to, t) : t < 0.25f ? s.from : t < 0.6f ? s.middle : s.to;
             if (s.streak) {
                 Vec3 tail = at.subtract(s.speed.scale(1.4));
-                c.strip(s.layer, s.cell, tail, at, size * 0.2, size, rgb, 0, rgb, alpha);
+                c.strip(s.layer, Cell.WHITE, tail, at, size * 0.5, size, rgb, alpha * 0.3f, rgb, alpha);
             } else {
                 c.sprite(s.layer, s.cell, at, size, s.turn, rgb, alpha);
             }

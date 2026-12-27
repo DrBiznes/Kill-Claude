@@ -561,15 +561,17 @@ public final class RunSelfTest {
             act(() -> run.teleport(me(), hub.site.world(path.boarding(false)), 180));
             until("another chair of lift " + lift.id(), 400, () -> me().isPassenger());
             waitTicks(70);
-            act(() -> me().setShiftKeyDown(true));
-            waitTicks(5);
+            // The real client keeps saying that the keys are up, so say it more than once.
+            for (int i = 0; i < 20 && on(() -> me().isPassenger()); i++) {
+                act(() -> me().setPlayerInput(0, 0, false, true));
+                waitTicks(1);
+            }
             act(() -> me().setShiftKeyDown(false));
             check(!on(() -> me().isPassenger()), "sneaking does not get you off lift " + lift.id());
             waitTicks(60);
             act(() -> run.teleport(me(), hub.site.world(path.boarding(false)), 180));
             until("a third chair of lift " + lift.id(), 400, () -> me().isPassenger());
             waitTicks(70);
-            // The real client keeps saying that the key is up, so say it more than once.
             for (int i = 0; i < 20 && on(() -> me().isPassenger()); i++) {
                 act(() -> me().setPlayerInput(0, 0, true, false));
                 waitTicks(1);

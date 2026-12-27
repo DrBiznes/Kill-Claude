@@ -152,7 +152,7 @@ public final class SpellFx {
 
     // --- casting --------------------------------------------------------------------------------
 
-    /** Two counter-turning rune circles in front of the hand, with motes drawn in. */
+    /** A rune circle and a burst turning against each other in front of the hand, with motes drawn in. */
     private static final class Cast extends Effect {
         Cast(SpellFxPayload p) {
             super(p, p.ticks());
@@ -183,8 +183,8 @@ public final class SpellFx {
             Vec3 ahead = at.add(look.scale(own ? 0.35 : 0.25));
             g.plane(Layer.ALPHA, c.rune(), ahead, x, y, half * 1.03, turn, c.edge(), a * 0.8f);
             g.plane(Layer.ADD, c.rune(), ahead, x, y, half, turn, c.body(), a);
-            g.plane(Layer.ADD, c.rune(), ahead.add(look.scale(0.18)), x, y, half * 0.55, -turn * 1.7, c.core(), a);
-            g.light(ahead, half * 0.55, c, a * 0.6f);
+            g.plane(Layer.ADD, Cell.STAR, ahead.add(look.scale(0.18)), x, y, half * 0.45, -turn * 1.7, c.core(), a);
+            g.light(ahead, half * 0.55, c, a * 0.35f);
         }
     }
 
@@ -296,8 +296,9 @@ public final class SpellFx {
             Vec3 at = atHand ? hand(p.caster(), partial) : p.a();
             if (at == null) return;
             float t = t(partial), out = easeOut(t);
-            g.light(at, p.size() * (1 + out), c, 1 - t);
-            g.sprite(Layer.ADD, Cell.STAR, at, p.size() * (1.6 - t), seed, c.core(), 1 - t);
+            double size = p.size() * (atHand ? 0.6 : 1); // a wand does this several times a second, in your face
+            g.light(at, size * (1 + out), c, 1 - t);
+            g.sprite(Layer.ADD, Cell.STAR, at, size * (1.6 - t), seed, c.core(), 1 - t);
             if (!atHand) g.sprite(Layer.ADD, Cell.WAVE, at, p.size() * 1.6 * out, 0, c.body(), 1 - out);
             if (!atHand && p.school() == School.SHOCK) {
                 for (int i = 0; i < 3; i++) {
@@ -485,7 +486,7 @@ public final class SpellFx {
             double r = p.size() * 0.19 * in * (1 + 0.05 * Math.sin(time * 0.9)) * (0.15 + 0.85 * shut);
             double tilt = 0.42;
             Vec3 x = new Vec3(1, 0, 0), y = new Vec3(0, Math.sin(tilt), Math.cos(tilt));
-            g.sprite(Layer.ALPHA, Cell.GLOW, p.a(), r * 3.2, 0, 0x1C0211, 0.8f);
+            g.sprite(Layer.ALPHA, Cell.GLOW, p.a(), r * 3.2, 0, 0x1C0211, 0.5f);
             // The disc: turning fast inside, slower outside. The hole hides its far side.
             g.plane(Layer.ALPHA, Cell.SWIRL, p.a(), x, y, r * 3.5, -time * 0.16, c.edge(), 0.95f);
             g.plane(Layer.ADD, Cell.SWIRL, p.a(), x, y, r * 3.2, -time * 0.24, c.body(), 1);

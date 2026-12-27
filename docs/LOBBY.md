@@ -66,7 +66,6 @@ the game ends for all. Picking the run up again later is planned (GAME_DESIGN §
 
 ## 4. Not done
 
-- The hub isn't built yet, so the party lands in the playground for now, all on one spot.
 - No kick button. e4mc gives the host `/ban` and `/whitelist`.
 
 ## 5. Testing

@@ -3,6 +3,7 @@ package com.killclaude.client.menu;
 import com.killclaude.KillClaude;
 import com.killclaude.client.hud.KcInventoryScreen;
 import com.killclaude.world.Home;
+import com.killclaude.world.Playground;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -89,6 +91,29 @@ public final class Menus {
                 WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(Home.SAVE_ID, settings, new WorldOptions(0L, false, false),
                 registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(Home.PRESET).value().createWorldDimensions(),
+                mc.screen);
+    }
+
+    /** Opens the playground's own save, making it the first time. Also what {@code gradlew runPlayground} does. */
+    public static void openPlayground() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) return;
+        if (mc.getLevelSource().levelExists(Playground.WORLD_ID)) {
+            KillClaude.LOGGER.info("Opening playground world '{}'", Playground.WORLD_ID);
+            mc.createWorldOpenFlows().openWorld(Playground.WORLD_ID, () -> mc.setScreen(new MainMenuScreen()));
+            return;
+        }
+        KillClaude.LOGGER.info("Creating playground world '{}'", Playground.WORLD_ID);
+        GameRules rules = new GameRules();
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        rules.getRule(GameRules.RULE_KEEPINVENTORY).set(true, null);
+        // Creative with cheats on: the world is disposable. The overworld is a plain superflat nobody visits.
+        LevelSettings settings = new LevelSettings("Kill Claude Playground", GameType.CREATIVE, false, Difficulty.NORMAL, true, rules,
+                WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(Playground.WORLD_ID, settings, new WorldOptions(0L, false, false),
+                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                 mc.screen);
     }
 

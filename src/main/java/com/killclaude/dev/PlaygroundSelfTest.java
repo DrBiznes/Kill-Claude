@@ -94,7 +94,7 @@ public final class PlaygroundSelfTest {
         if (finished) return;
         MinecraftServer server = event.getServer();
         ServerPlayer player = server.getPlayerList().getPlayers().stream()
-                .filter(p -> Playground.isPlayground(p.level()) || p.level().dimension() == KcIds.RUN).findFirst().orElse(null);
+                .filter(p -> Playground.isPlayground(p.level()) || p.level().dimension() == KcIds.RUN || com.killclaude.world.hub.Hub.isHub(p.level())).findFirst().orElse(null);
         if (player == null) return;
         if (!started) {
             started = true;
@@ -132,6 +132,11 @@ public final class PlaygroundSelfTest {
         // KC_SELFTEST_ONLY=chairlift: the lift plot, up and down once each, and that there is only ever one lift.
         if ("chairlift".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             chairlift(buttons);
+            return;
+        }
+        // KC_SELFTEST_ONLY=hub: the buttons that lead to both hubs, and the one that leads back.
+        if ("hub".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            hub(buttons);
             return;
         }
         // KC_SELFTEST_ONLY=hookshot: the Hookshot range, with the marks, the model and a full crossing.
@@ -342,6 +347,32 @@ public final class PlaygroundSelfTest {
         press(buttons, "chairlift/terraces", 400);
         then(5, player -> KillClaude.LOGGER.info("[selftest] {} the button leads to {} {}", player.level().dimension() == KcIds.RUN ? "ok" : "FAIL",
                 player.level().dimension().location(), player.position()));
+    }
+
+    /** Each button of the hub's board: the right version, and the green button home. */
+    private static void hub(Map<String, PlacedButton> buttons) {
+        for (String key : new String[] {"before", "after", "win"}) {
+            BlockPos front = buttons.get("hub/" + key).buttonPos();
+            view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+            press(buttons, "hub/" + key, 100);
+            if (key.equals("win")) {
+                inHub(KcIds.HUB_BEFORE, key);
+                then(80, player -> {});
+            }
+            inHub(key.equals("before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
+            then(60, player -> {
+                BlockPos back = com.killclaude.rooms.content.hub.HubPlan.DEV_RETURN;
+                player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
+            });
+            then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the hub to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
+                    player.level().dimension().location()));
+        }
+    }
+
+    private static void inHub(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> which, String key) {
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} hub button {} leads to {}", player.level().dimension() == which ? "ok" : "FAIL",
+                key, player.level().dimension().location()));
     }
 
     /** Shoots at each arrangement of targets, and checks that they measure and survive it. */
