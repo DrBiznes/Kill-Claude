@@ -44,6 +44,8 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     private static final double WIDE = 2.6;
     private static final int[] STEPS = {2, 3, 3}, HILL = {0, 3, 3}, TOWERS = {2, 2, 3};
     private static final int STEP_HIGH = 2;
+    /** Never what the level had there: that may be a castle. */
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     /** How long a tower stands in round 3, and how long before that it says so. */
     private static final int DRIES = 260, CRUMBLES = 80;
 
@@ -102,8 +104,8 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
         @Nullable Vec3 keeperGoes();
 
-        /** Counted from the middle, 0 is where feet are. Null puts back what was there. */
-        void set(int x, int y, int z, @Nullable BlockState state);
+        /** Counted from the middle, 0 is where feet are. */
+        void set(int x, int y, int z, BlockState state);
 
         void lift(ServerPlayer player, double y);
 
@@ -157,7 +159,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
                 }
 
                 @Override
-                public void set(int x, int y, int z, @Nullable BlockState state) {}
+                public void set(int x, int y, int z, BlockState state) {}
 
                 @Override
                 public void lift(ServerPlayer player, double y) {}
@@ -202,7 +204,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     }
 
     /** Fills or clears a round of sand. */
-    private void heap(Vec3 at, double wide, int from, int to, @Nullable BlockState body, @Nullable BlockState rim) {
+    private void heap(Vec3 at, double wide, int from, int to, BlockState body, BlockState rim) {
         int r = (int) Math.ceil(wide), mx = (int) at.x, mz = (int) at.z;
         for (int x = -r; x <= r; x++) {
             for (int z = -r; z <= r; z++) {
@@ -210,7 +212,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
                 for (int y = from; y < to; y++) yard().set(mx + x, y, mz + z, y == to - 1 ? rim : body);
             }
         }
-        if (body == null) return;
+        if (body == AIR) return;
         // Whoever stood there now stands on it.
         Vec3 middle = yard().middle().add(at.x, 0, at.z);
         for (ServerPlayer player : ((ServerLevel) level()).players()) {
@@ -226,7 +228,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
     }
 
     private void fell(int place) {
-        for (int step = 0; step < 3; step++) heap(step(place, step), WIDE, 0, 3 * STEP_HIGH, null, null);
+        for (int step = 0; step < 3; step++) heap(step(place, step), WIDE, 0, 3 * STEP_HIGH, AIR, AIR);
         for (int step = 0; step < steps(); step++) dust(middle().add(step(place, step)).add(0, 1, 0), 40);
         playEnemySound(SoundEvents.SAND_BREAK, 2f, 0.5f);
         mark(place, false);
@@ -234,7 +236,7 @@ public class CastleKingEntity extends FinalBossEntity implements FloorMarks {
 
     /** Its own hill, in steps that can be walked down. */
     private void hill(int high) {
-        if (high < hill) for (int y = 0; y < 3; y++) heap(Vec3.ZERO, 6.5 - y, y, y + 1, null, null);
+        if (high < hill) for (int y = 0; y < 3; y++) heap(Vec3.ZERO, 6.5 - y, y, y + 1, AIR, AIR);
         for (int y = 0; y < high; y++) heap(Vec3.ZERO, 6.5 - y, y, y + 1, Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CUT_SANDSTONE.defaultBlockState());
         if (high != hill) dust(middle().add(0, 1, 0), 120);
         hill = high;

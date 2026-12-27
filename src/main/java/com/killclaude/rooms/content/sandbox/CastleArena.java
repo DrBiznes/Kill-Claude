@@ -29,7 +29,7 @@ public final class CastleArena {
             }
 
             @Override
-            public void set(int x, int y, int z, @Nullable BlockState state) {
+            public void set(int x, int y, int z, BlockState state) {
                 floor.set(x, y, z, state);
             }
 

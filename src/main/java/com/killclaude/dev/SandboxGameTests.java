@@ -1,8 +1,8 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Move;
 import com.killclaude.rooms.content.sandbox.Finds;
-import com.killclaude.rooms.content.sandbox.Finds.Way;
 import com.killclaude.rooms.content.sandbox.Sandbox;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
@@ -44,7 +44,7 @@ public final class SandboxGameTests {
         Reachable fast = new Reachable(site, Reachable.FASTEST, true).flood(start);
         List<BlockPos> ground = fast.all();
         List<String> problems = new ArrayList<>();
-        for (Finds.Secret secret : Finds.SECRETS) {
+        for (Site.Secret secret : Finds.SECRETS) {
             BlockPos at = secret.pos();
             if (!fast.standable(at.getX(), at.getY(), at.getZ())) problems.add(secret.id() + " has no room for a chest");
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1))) {
@@ -52,20 +52,20 @@ public final class SandboxGameTests {
                 problems.add(secret.id() + " is reached by jumping " + fast.bigJumps(p));
                 break;
             }
-            if (secret.way() != Way.LEAP) continue;
+            if (secret.move() != Move.LEAP) continue;
             // From ground that is no lower, to the edge of the needle's top.
             double gap = ground.stream().filter(p -> p.getY() >= at.getY() && !(Math.abs(p.getX() - at.getX()) <= 3 && Math.abs(p.getZ() - at.getZ()) <= 3)).mapToDouble(p -> Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) - 3).min().orElse(99);
             KillClaude.LOGGER.info("[sandbox] {} is {} blocks from the rim", secret.id(), gap);
             if (gap > LEAP) problems.add(secret.id() + " is " + gap + " away, too far for a Leap");
         }
-        for (Way way : Way.values()) if (Finds.SECRETS.stream().filter(s -> s.way() == way).count() < 2) problems.add("fewer than two secrets for " + way);
+        for (Move move : Move.values()) if (Finds.SECRETS.stream().filter(s -> s.move() == move).count() < 2) problems.add("fewer than two secrets for " + move);
         // With the lids gone, as they are once somebody is inside.
-        for (Finds.Secret secret : Finds.SECRETS) {
-            if (secret.way() != Way.SLAM) continue;
+        for (Site.Secret secret : Finds.SECRETS) {
+            if (secret.move() != Move.SLAM) continue;
             BlockPos at = secret.pos();
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 5, -4), at.offset(1, 5, -2))) site.sculpt.set(p.getX(), p.getY(), p.getZ(), Sculpt.AIR);
         }
-        for (Finds.Secret secret : Finds.SECRETS) {
+        for (Site.Secret secret : Finds.SECRETS) {
             if (!new Reachable(site).flood(secret.pos()).reached(start)) problems.add("there is no way back from " + secret.id());
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));

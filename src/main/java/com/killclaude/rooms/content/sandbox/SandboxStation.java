@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-/** Layer 2's land, to walk on before any run goes there. */
+/** Layer 2's land, to walk on or to play, before any run leads there. */
 @PlaygroundStation
 public final class SandboxStation extends BasicStation {
     public SandboxStation() {
@@ -20,6 +20,8 @@ public final class SandboxStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
+                StationButton.command("run", "Play it", "a whole run", "killclaude run start sandbox"),
+                StationButton.command("finale", "The castle", "ring the bell", "killclaude run trial finale sandbox"),
                 StationButton.action("in", "Walk it", "the way in", player -> SandboxWalk.enter(player, "in")),
                 StationButton.action("canyon", "Walk it", "the canyon", player -> SandboxWalk.enter(player, "canyon")),
                 StationButton.action("castle", "Walk it", "the castle", player -> SandboxWalk.enter(player, "castle")),

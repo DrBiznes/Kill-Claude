@@ -1,11 +1,14 @@
 package com.killclaude.rooms.content.sandbox;
 
+import com.killclaude.combat.Move;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
+import com.killclaude.rooms.style.Canteen;
+import com.killclaude.rooms.style.Halls;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -17,25 +20,17 @@ import net.minecraft.world.level.block.LadderBlock;
 public final class Finds {
     private Finds() {}
 
-    public enum Way { LEAP, WALL_KICK, SLAM }
-
-    /**
-     * A place only one move gets you to. The site has no word for it yet; once it does, these go there.
-     *
-     * @param pos the empty block a chest would stand in
-     */
-    public record Secret(String id, BlockPos pos, Direction facing, Way way) {}
-
     /** Ground of the canyon's floor at its walls, and of the rooms at the top of the two shafts. */
     private static final int FLOOR = Sandbox.CANYON + 1, LOFT = 41;
 
-    public static final List<Secret> SECRETS = List.of(
-            new Secret("needle_bridge", new BlockPos(29, 60, 74), Direction.WEST, Way.LEAP),
-            new Secret("needle_west", new BlockPos(-120, 60, -13), Direction.SOUTH, Way.LEAP),
-            new Secret("shaft_south", new BlockPos(-19, LOFT + 1, 89), Direction.NORTH, Way.WALL_KICK),
-            new Secret("shaft_castle", new BlockPos(29, LOFT + 1, 45), Direction.SOUTH, Way.WALL_KICK),
-            new Secret("lid_bridge", new BlockPos(11, 55, 109), Direction.NORTH, Way.SLAM),
-            new Secret("lid_dunes", new BlockPos(26, 59, -71), Direction.NORTH, Way.SLAM));
+    /** Only one move gets you to each. Those under a lid hold no chest yet: nothing breaks a lid so far. */
+    public static final List<Site.Secret> SECRETS = List.of(
+            new Site.Secret("needle_bridge", new BlockPos(29, 60, 74), Direction.WEST, Move.LEAP),
+            new Site.Secret("needle_west", new BlockPos(-120, 60, -13), Direction.SOUTH, Move.LEAP),
+            new Site.Secret("shaft_south", new BlockPos(-19, LOFT + 1, 89), Direction.NORTH, Move.WALL_KICK),
+            new Site.Secret("shaft_castle", new BlockPos(29, LOFT + 1, 45), Direction.SOUTH, Move.WALL_KICK),
+            new Site.Secret("lid_bridge", new BlockPos(11, 55, 109), Direction.NORTH, Move.SLAM),
+            new Site.Secret("lid_dunes", new BlockPos(26, 59, -71), Direction.NORTH, Move.SLAM));
 
     private record Spot(String id, int x, int z, Direction facing, Site.Reach reach) {}
 
@@ -59,12 +54,13 @@ public final class Finds {
 
     static boolean near(int x, int z) {
         return SPOTS.stream().anyMatch(s -> Math.abs(s.x - x) <= 3 && Math.abs(s.z - z) <= 3)
-                || SECRETS.stream().anyMatch(s -> Math.abs(s.pos.getX() - x) <= 5 && Math.abs(s.pos.getZ() - z) <= 5);
+                || SECRETS.stream().anyMatch(s -> Math.abs(s.pos().getX() - x) <= 5 && Math.abs(s.pos().getZ() - z) <= 5);
     }
 
     static void build(Site site, Land land) {
         Sculpt s = site.sculpt;
         for (Spot spot : SPOTS) site.lootChest(spot.id, spot.x, land.top(spot.x, spot.z) + 1, spot.z, spot.facing, spot.reach);
+        for (Site.Secret secret : SECRETS) if (secret.move() != Move.SLAM) site.secrets.add(secret);
         // Two caves at the foot of the canyon's walls, each beside a curtain of falling sand.
         den(site, "den_south", 17, 88, 1);
         den(site, "den_castle", -36, 53, -1);
@@ -86,6 +82,24 @@ public final class Finds {
             spawns.add(i % 4 == 3 ? Site.air(x, p.y() + 6, z) : Site.ground(x, p.y() + 1, z));
         }
         site.combatShrine("combat", p.x(), p.y() + 1, p.z(), p.faces(), spawns);
+    }
+
+    /** What every main area has to offer. The food stand is a plain one until the shops are built. */
+    static void services(Site site) {
+        Sculpt s = site.sculpt;
+        Plot p = Sandbox.plot("canteen");
+        Canteen.build(site, s, p.x(), p.y() + 1, p.z(), p.faces(), Canteen.GARDEN);
+
+        p = Sandbox.plot("big_chest");
+        s.box(p.x() - 1, p.y() + 1, p.z() - 1, p.x() + 1, p.y() + 1, p.z() + 1, Beach.CROWN);
+        site.bigChest = new BlockPos(p.x(), p.y() + 2, p.z());
+        s.set(p.x(), p.y() + 2, p.z(), Sculpt.facing(Blocks.ENDER_CHEST, p.faces()));
+
+        p = Sandbox.plot("reroll_shrine");
+        s.set(p.x(), p.y() + 1, p.z(), Blocks.CHISELED_SANDSTONE);
+        site.shrine = new BlockPos(p.x(), p.y() + 2, p.z());
+        s.set(p.x(), p.y() + 2, p.z(), Halls.shrine());
+        s.text(p.x() - 2, p.y() + 1, p.z() - 1, "killclaude.sign.shrine", 3);
     }
 
     /** A room at the end of a short way in, straight into the wall. {@code face} is where the wall starts, {@code in} which way it goes. */

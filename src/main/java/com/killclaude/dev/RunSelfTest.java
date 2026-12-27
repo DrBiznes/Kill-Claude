@@ -25,6 +25,7 @@ import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.content.onboarding.GardenLessons;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Reachable;
@@ -231,7 +232,7 @@ public final class RunSelfTest {
             if (LAPS > 0) laps();
             if (!BOSS.isEmpty()) {
                 try {
-                    if (Wings.hidden().stream().anyMatch(w -> w.id().equals(BOSS))) HookRobot.boss(BOSS);
+                    if (SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(BOSS))) HookRobot.boss(BOSS);
                     else if (BOSS.equals("containment")) hallMonitor();
                     else if (BOSS.equals("moving_parts")) stationmaster();
                     else if (BOSS.equals("load_test")) dockhand();
@@ -261,8 +262,8 @@ public final class RunSelfTest {
             }
             if (SHOW) wools();
             for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
-                // No run is dealt a hidden branch: it goes through that one alone.
-                if (Wings.hidden().stream().anyMatch(w -> w.id().equals(WING))) {
+                // One crossed with the Hookshot: through that one alone, with the real tool.
+                if (SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING))) {
                     try {
                         HookRobot.branch(WING);
                     } catch (RuntimeException e) {
@@ -332,6 +333,12 @@ public final class RunSelfTest {
         check(got[2] < 1.001, "a player's hit of 1 did " + got[2]);
     }
 
+    /** From this map on through the layers of the game; over again where they end. */
+    private static List<String> route(String map) {
+        int first = Layers.ALL.indexOf(Layers.ofMap(map));
+        return java.util.stream.IntStream.range(first, first + LAYERS).mapToObj(i -> Layers.ALL.get(i % Layers.ALL.size()).id()).toList();
+    }
+
     private static void run(String map, long seed, int number) {
         ItemStack marker = new ItemStack(Items.DIAMOND, 7);
         marker.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("run " + number));
@@ -342,7 +349,7 @@ public final class RunSelfTest {
         packFriend();
         Vec3 before = on(() -> me().position());
         StartingSet set = StartingSet.values()[number % StartingSet.values().length];
-        Component refused = on(() -> LAYERS > 1 ? RunManager.startRoute(server, party(), java.util.Collections.nCopies(LAYERS, Layers.ofMap(map).id()), seed, set)
+        Component refused = on(() -> LAYERS > 1 ? RunManager.startRoute(server, party(), route(map), seed, set)
                 : RunManager.start(server, party(), map, seed, set));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
@@ -524,7 +531,7 @@ public final class RunSelfTest {
         until("the finale's countdown", 300, hub.run::finaleBegan);
     }
 
-    /** Drained means drained: no water between the walls, and nothing hanging where the island was. */
+    /** Drained means drained: no water between the walls. And nothing stands or hangs where the island was, or the castle. */
     private static void nothingLeft(LiveSite hub) {
         BlockPos middle = BlockPos.containing(hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre()));
         List<String> left = on(() -> {
@@ -532,7 +539,7 @@ public final class RunSelfTest {
             for (BlockPos p : BlockPos.betweenClosed(middle.offset(-45, -1, -45), middle.offset(44, 24, 44))) {
                 double r = Math.hypot(p.getX() - middle.getX() + 0.5, p.getZ() - middle.getZ() + 0.5);
                 boolean wet = r < 36 && !hub.level.getFluidState(p).isEmpty();
-                boolean stray = r < 11 && p.getY() >= middle.getY() && !hub.level.getBlockState(p).isAir();
+                boolean stray = r < Math.min(11, hub.site.examFloor.radius()) && p.getY() >= middle.getY() && !hub.level.getBlockState(p).isAir();
                 if (wet || stray) out.add(p.subtract(hub.site.origin).toShortString() + " " + hub.level.getBlockState(p));
             }
             return out;
@@ -563,7 +570,10 @@ public final class RunSelfTest {
             follow = false;
             waitTicks(hub.site.examDelay / 2);
             double half = on(() -> me().getY() - hub.site.origin.getY());
-            check(half > 48 && half < 56, "halfway down the island the player is at " + half);
+            double floor = java.util.Objects.requireNonNull(hub.site.examFloor).centre().y;
+            // The Terraces' island takes them down, elsewhere they stay where they are.
+            boolean ride = Layers.ofMap(run.map()) == Layers.ALL.getFirst();
+            check(ride ? half > 48 && half < 56 : Math.abs(half - floor) < 0.1, "halfway to the last fight the player is at " + half);
             if (photos) {
                 lookNorth();
                 picture("exam_" + run.map() + "_ride");
@@ -571,20 +581,20 @@ public final class RunSelfTest {
             until("the exam", hub.site.examDelay, () -> hub.fighting(Run.EXAM));
             waitTicks(15);
             Vec3 at = on(() -> me().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
-            check(at.y == 47 && Math.hypot(at.x, at.z) < 9, "the ride ended at " + at);
+            check(at.y == floor && Math.hypot(at.x, at.z) < (ride ? 9 : hub.site.examFloor.radius()), "the way to the last fight ended at " + at);
             check(on(() -> !me().isInWater()), "the ride down was wet");
             if (GUEST) {
                 Vec3 theirs = on(() -> friend().position().subtract(Vec3.atLowerCornerOf(hub.site.origin)));
-                check(Math.abs(theirs.y - 47) < 0.1 && Math.hypot(theirs.x, theirs.z) < 9, "the friend's ride ended at " + theirs);
+                check(Math.abs(theirs.y - floor) < 0.1 && Math.hypot(theirs.x, theirs.z) < (ride ? 9 : hub.site.examFloor.radius()), "the friend's ride ended at " + theirs);
             }
             follow = true;
-            log("  rode down to {}", at);
+            log("  the last fight starts at {}", at);
             nothingLeft(hub);
             // Up in the seats is no place to fight from.
-            act(() -> run.teleport(me(), hub.site.world(new Vec3(-20.5, 55, 20.5)), 0));
+            act(() -> run.teleport(me(), hub.site.world(ride ? new Vec3(-20.5, 55, 20.5) : new Vec3(0.5, floor, hub.site.examFloor.radius() + 7)), 0));
             // It may set them down on a pier, which is fine too.
-            until("the gust back into the arena", 200, () -> me().onGround() && me().getY() < hub.site.origin.getY() + 53
-                    && Math.hypot(me().getX() - hub.site.origin.getX(), me().getZ() - hub.site.origin.getZ()) < 26);
+            until("the gust back into the arena", 200, () -> me().onGround() && me().getY() < hub.site.origin.getY() + floor + 6
+                    && Math.hypot(me().getX() - hub.site.origin.getX(), me().getZ() - hub.site.origin.getZ()) < hub.site.examFloor.radius() + 6);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
         }
         if (photos) {
@@ -595,11 +605,11 @@ public final class RunSelfTest {
                 act(() -> {
                     me().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
                     me().setXRot(38);
-                    run.teleport(me(), hub.site.world(new Vec3(0.5, 76, 40.5)), 180);
+                    run.teleport(me(), hub.site.world(new Vec3(0.5, hub.site.examFloor.centre().y + 29, 40.5)), 180);
                 });
                 shot("exam_" + run.map() + "_above");
                 act(() -> {
-                    run.teleport(me(), hub.site.world(new Vec3(0.5, 47, 10.5)), 180);
+                    run.teleport(me(), hub.site.world(new Vec3(0.5, hub.site.examFloor.centre().y, 10.5)), 180);
                     me().setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
                 });
             }
@@ -1840,7 +1850,7 @@ public final class RunSelfTest {
     /** Up a tower, step by step with real double jumps, and off again when the king comes. */
     private static void castleKing() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, SET, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "sandbox", SEED, SET, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();

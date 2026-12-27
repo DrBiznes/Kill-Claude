@@ -15,7 +15,7 @@ For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/R
 - **Level ids:** `cold_storage` and `cache`. No dots in an id: they separate the buildings.
 - **A branch** is a `Wing` in the layer's list. A sealed one has a level of its own, a building has `null` there and stands in the land. The last text in it is the sentence the live director reads.
 - **A new boss or model** needs a line in the shared list `EnemyEntities`. Add it at the end, with `.standIn(...)`, which borrows a finished model.
-- **A final boss** fights on the `examFloor` of any map and brings what it needs. Until yours comes from Claude, put `new FinalBoss(KcIds.TUTORIAL, TutorialArena::fight)` in the list. So the whole world can be won from the first day.
+- **A final boss** fights on the `examFloor` of any map and brings what it needs. Until yours comes from Claude, put `Onboarding.LAYER.finals()` there, as `SandboxLayer` does. So the whole world can be won from the first day.
 - **`LayerGameTests`** checks every layer in `ALL`. Read it before step 3.
 
 **Places in the run world.** Physics wants small coordinates, and nothing may overlap. These were free; look before you use them.

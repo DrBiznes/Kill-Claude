@@ -5,7 +5,7 @@ import static com.killclaude.dev.TestKit.fakePlayer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.killclaude.KillClaude;
-import com.killclaude.layout.Wings;
+import com.killclaude.layout.Layers;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Profiles;
 import com.killclaude.meta.Worlds;
@@ -67,7 +67,8 @@ public final class SoundGameTests {
             world.bosses().values().forEach(boss -> helper.assertTrue(had.add(boss.choices().getFirst().songs().getFirst()), boss.id() + " shares its song"));
             helper.assertTrue(had.add(world.finale().choices().getFirst().songs().getFirst()), "the finale shares its song");
         }
-        Wings.all().stream().filter(w -> !w.id().equals("start")).forEach(w -> helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> world.bosses().containsKey(w.id())), "no song for " + w.id()));
+        // Those a run can come to. A layer that isn't in the route yet borrows.
+        Layers.ROUTE.stream().flatMap(id -> Layers.get(id).branches().stream()).filter(w -> !w.id().equals("start")).forEach(w -> helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> world.bosses().containsKey(w.id())), "no song for " + w.id()));
         helper.succeed();
     }
 

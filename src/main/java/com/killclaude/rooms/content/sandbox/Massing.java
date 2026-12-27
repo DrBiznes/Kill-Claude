@@ -21,7 +21,6 @@ final class Massing {
         spade(s);
         yacht(s);
         falls(s, land);
-        for (String id : new String[] {"door_south", "door_west", "door_east", "door_north"}) door(s, Sandbox.plot(id));
         works(s);
     }
 
@@ -58,7 +57,7 @@ final class Massing {
         }
     }
 
-    private static void flag(Sculpt s, int x, int y, int z, int high, int long_, Block cloth) {
+    static void flag(Sculpt s, int x, int y, int z, int high, int long_, Block cloth) {
         s.box(x, y, z, x, y + high, z, Blocks.STRIPPED_BIRCH_LOG);
         for (int k = 1; k <= long_; k++) {
             int half = Math.max(0, (long_ - k) * high / 5 / long_);
@@ -79,6 +78,8 @@ final class Massing {
             double a = Math.PI / 4 + k * Math.PI / 2;
             turnedOut(s, 0.5 + Math.cos(a) * 32, 0.5 + Math.sin(a) * 32, y - 3, 25, 9.5, 7.5, 0);
         }
+        // None of them stands in the court: that is the arena.
+        s.carve(Sdf.cylinder(0.5, 0.5, 27, y, y + 26));
         // One tower is flat gray: somebody replaced it. The south-east one still wants its top.
         s.paint(Sdf.cylinder(0.5 - 22.6, 0.5 + 22.6, 11, y - 3, y + 26), Mix.of(Blocks.LIGHT_GRAY_CONCRETE));
         gates(s, y);
@@ -100,9 +101,11 @@ final class Massing {
             double a = Math.PI / 8 + k * Math.PI / 4;
             s.carve(Sdf.capsule(new Vec3(0.5 + Math.cos(a) * 8, y + 35, 0.5 + Math.sin(a) * 8), new Vec3(0.5 + Math.cos(a) * 14, y + 35, 0.5 + Math.sin(a) * 14), 1.6));
         }
-        // Where the monument stands.
-        s.fill(Sdf.cylinder(0.5, 0.5, 6, y, y), Mix.of(Blocks.CUT_SANDSTONE));
-        for (int k = -1; k <= 1; k++) s.box(k * 3, y + 1, 0, k * 3, y + 2, 0, Blocks.CHISELED_SANDSTONE);
+        // And big ones that light the hall.
+        for (int k = 0; k < 8; k++) {
+            double a = Math.PI / 8 + k * Math.PI / 4;
+            s.carve(Sdf.capsule(new Vec3(0.5 + Math.cos(a) * 12, y + 13, 0.5 + Math.sin(a) * 12), new Vec3(0.5 + Math.cos(a) * 20, y + 13, 0.5 + Math.sin(a) * 20), 2.6));
+        }
     }
 
     /** Ways in, on all four sides: through the wall, and once the keep stands into its hall. */
@@ -207,15 +210,6 @@ final class Massing {
             int hi = Math.max(Math.max(land.top(x + 1, z), land.top(x - 1, z)), Math.max(land.top(x, z + 1), land.top(x, z - 1)));
             for (int h = Sandbox.CANYON; h <= hi; h++) s.set(x, h, z, Blocks.SAND);
         }
-    }
-
-    /** The front every hidden branch shares: a gate turned out of a small bucket, with a flag. */
-    private static void door(Sculpt s, Plot p) {
-        int y = p.y() + 1;
-        turnedOut(s, p.x() + 0.5, p.z() + 0.5, y, 13, 7.5, 6, 0);
-        flag(s, p.x(), y + 13, p.z(), 9, 6, Blocks.WHITE_WOOL);
-        int dx = p.faces().getStepX(), dz = p.faces().getStepZ();
-        for (int d = 1; d <= 9; d++) for (int w = -2; w <= 2; w++) for (int h = 0; h <= 5 - Math.abs(w) / 2; h++) s.set(p.x() + dx * d + dz * w, y + h, p.z() + dz * d + dx * w, d == 1 ? Blocks.BLACK_CONCRETE.defaultBlockState() : Sculpt.AIR);
     }
 
     /** What Claude is still busy with. */
