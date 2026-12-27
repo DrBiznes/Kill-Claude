@@ -117,6 +117,7 @@ public final class Terraces {
         archOverTheFall(s);
         stacks(s);
         grotto(s);
+        site.mapInsides.add(box(plot("chest_14").x() - 9, SHORE - 3, plot("chest_14").z() - 9, plot("chest_14").x() + 9, SHORE + 9, -90));
         FinaleArena.build(site, s);
         Monument.build(site, s, 0, SHORE + 1, 0);
         plots(s, land);

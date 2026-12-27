@@ -3,6 +3,7 @@ package com.killclaude.client.hud;
 import com.killclaude.KcIds;
 import com.killclaude.client.fx.DamageNumbers;
 import com.killclaude.client.fx.ImpactFx;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.net.KcNetwork;
@@ -70,13 +71,13 @@ public final class HudClient {
         event.registerAbove(VanillaGuiLayers.TAB_LIST, KcIds.id("party_list"), CombatHud::renderPartyList);
     }
 
-    /** Vanilla's effect icons start in the corner the difficulty stands in: they go under it. */
+    /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. */
     private static void makeRoom(RenderGuiLayerEvent.Pre event) {
         if (!event.getName().equals(VanillaGuiLayers.EFFECTS)) return;
         event.getGuiGraphics().pose().pushPose();
-        if (CombatHud.active(Minecraft.getInstance()) && DifficultyFace.shown()) {
-            event.getGuiGraphics().pose().translate(0, DifficultyFace.MARGIN + DifficultyFace.HEIGHT + 1, 0);
-        }
+        if (!CombatHud.active(Minecraft.getInstance())) return;
+        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
+        event.getGuiGraphics().pose().translate(0, down, 0);
     }
 
     private static void madeRoom(RenderGuiLayerEvent.Post event) {
