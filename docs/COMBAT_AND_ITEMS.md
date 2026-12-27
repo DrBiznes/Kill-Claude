@@ -613,7 +613,7 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 
 The food bar is the slow way back between fights, the Hotfix the quick one inside them. Revive and death rules are unchanged.
 
-**No armour** (**Decided**, james, 2026-12-27): "remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items". So no armour in chests, shops or kits, no armour slots and no armour bar, and no armour sets of our own.
+**No armour** (**Decided**, james, 2026-12-27): "remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items". So no armour in chests, shops or kits, no armour slots and no armour bar, and no armour sets of our own. A run from before that still holds armour gets a Checksum Ring for each piece (`PackRules.tidy`).
 What armour did, passive items and accessories do now: less damage taken, more health, shields. All of it goes through `DAMAGE_REDUCTION` and the damage pipeline, with its cap of 90%. What the armour sets promised (shorter statuses, knockback immunity, faster cooldowns) can come back as passives.
 
 **Accessories: passive defence, carried in your inventory.** Necklaces, bracelets and rings work

@@ -158,6 +158,8 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
+There are no armour slots (COMBAT §2.9), and the figure has their room.
+
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
 In the bottom row of the pack (COMBAT §2), closed slots are bare paper with four corners and a dot, and empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
