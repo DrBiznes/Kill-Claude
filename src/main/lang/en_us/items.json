@@ -18,7 +18,7 @@
   "killclaude.hotfix.empty": "Your Hotfix is empty. Find a Patch.",
   "killclaude.hotfix.full": "Your Hotfix is full, and so are you.",
   "item.killclaude.heart_container": "Heart Container",
-  "item.killclaude.heart_container.desc": "RMB: two more hearts for this run, and a full heal.",
+  "item.killclaude.heart_container.desc": "RMB: two more hearts for this run, full health and a full stomach.",
   "item.killclaude.heart_piece": "Heart Piece",
   "item.killclaude.heart_piece.desc": "Four of these become a Heart Container.",
   "item.killclaude.token_coin": "Token",

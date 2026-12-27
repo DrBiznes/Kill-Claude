@@ -665,7 +665,7 @@ Accessories are just the defensive part of that pool, with jewellery looks.
 This is the only levelling in a run. There's no XP and no stat points. It's Zelda heart containers.
 
 - **Start:** 10 hearts (vanilla 20 HP).
-- **Heart Container:** +2 hearts, and heals you to full when used. This is a consumable item: right-click
+- **Heart Container:** +2 hearts, and fills your health, hunger and saturation when used (**Decided**, james, 2026-12-27). This is a consumable item: right-click
   to use. It's an item, not an instant pickup, so in co-op it can be handed to the teammate who needs it.
 - **Heart Piece:** collect 4 and they combine into a container. Usually hidden in CTM-style secret
   chests, so exploring pays off.

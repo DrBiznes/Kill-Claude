@@ -60,7 +60,7 @@ It is a **tool**: granted by a wing, never dropped, given back within a second i
 place that changes it. `RefillItem` is a Patch or an Update; both go into the Hotfix as they are picked up. Every heal goes through `CombatApi.heal`.
 You see the effect of a heal at your feet and friends see hearts over your head: hearts at eye level hid the enemy.
 
-**Hearts.** Heart Container: +2 hearts for the run and a full heal. Four Heart Pieces in one
+**Hearts.** Heart Container: +2 hearts for the run, a full heal, full hunger and full saturation. Four Heart Pieces in one
 inventory become a container.
 
 **Tokens** are the currency. They are a number, not a stack in your inventory.
