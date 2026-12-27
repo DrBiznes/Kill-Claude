@@ -125,7 +125,7 @@ takes and what it cost. Thirty plans on Sonnet are about $0.70 by the estimate a
 
 ## 6. Hooks in the game
 
-Asked of the clean-up (ROADMAP §3, step 2). The shapes are from the code review thread:
+Asked of the clean-up (ROADMAP §3, step 1). The shapes are from the code review thread:
 
 | Hook | Shape | Clean-up part |
 |---|---|---|

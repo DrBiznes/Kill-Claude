@@ -108,20 +108,14 @@ says what he sees and does there, in the design and not afterwards.** Six answer
 | **Moments** | Where does he have something to react to, or a place to appear? | A window he looks through, a sign he can write, a bet before the boss | A line every ten seconds |
 | **Without him** | What happens with no key, no answer in time, or no money left? | The seed picks from the same list | A hole in the game |
 
-| Part | It must bring |
-|---|---|
-| **Branch** | One sentence of what is new about it, which builds it suits. A choice of twist room or fight variant, a lean for its enemies. Two hint steps per puzzle. One place where he can speak |
-| **Enemy** | Its tags, which builds find it hard or easy, whether he may ask for it by name. Only one that can stand alone as a rival |
-| **Boss** | What opened it, how close it was. One thing he may offer or bet before the last round |
-| **Item, chest** | Who would want it. Whether he may lean towards it, show it, reroll it or offer it in a deal |
-| **World** | Who asked for it (STORY §4), its mutators, one or two set pieces he can set off, and a stage for him |
+What a branch, boss, enemy, item, chest or world must bring, in one table: [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §7.
 
 - **Every option is fair and can be finished,** in every combination. The checks try them all, so keep the lists short.
 - **What he sees is written in code,** beside the definition of the thing, so that his list of what exists fills itself.
 - **He chooses, code does it.** What he chose goes through the same path as the seed's choice, and is undone on every way out of a run.
 - **The best test:** could a friend watching tell that he did it? If not, leave it out.
 
-How it reaches the model, the budget and the safety rules: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
+Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 
 ## 4. Git
 

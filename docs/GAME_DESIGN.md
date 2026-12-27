@@ -160,7 +160,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 - **One combat shrine** near the start of each layer (**Decided**): a fight you choose, once, that pays for a few items before your first branch.
 - **Challenge of the Mountain** (**Decided**): an optional shrine that makes the layer's finale harder and pays extra items for it.
 - **Two directors.** The **Pacer** is code: it watches how the party is doing and decides waves, health, food, ammo and loot. **Claude** is the model on
-  top: he turns the Pacer's settings and picks which branches open. [AI_DIRECTOR.md](AI_DIRECTOR.md).
+  top: he holds a few cards and plays them face up, talks, and picks which branches open. [AI_DIRECTOR.md](AI_DIRECTOR.md).
 - **Death.** A downed player becomes a ghost who can fly and look, and comes back at half health when a room is cleared. Everyone down ends
   the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own

@@ -9,7 +9,7 @@ something, updates it in the same pull request.
 
 **The most important feature is the live AI director** (**Decided**, james, 2026-12-27: "the huge most important feature of this game which is the live agent api feature we want to design our game in a way
 that the ai director actually does some cool stuff so consider that in the branches and all of that"). So every branch, enemy, chest and world is planned with what he can see and do there:
-[dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3a. The director himself is in [AI_DIRECTOR.md](AI_DIRECTOR.md).
+[dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) §3a. The director himself is in [AI_DIRECTOR.md](AI_DIRECTOR.md), how he is built in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
 **What the playtest told us**
 
@@ -50,8 +50,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **The new UI:** HUD, token, buttons, inventory. The direction is approved and the rest is left to us (**Decided**) | Redesign the game's UI |
 | **A chairlift of our own,** a rope with a seat that moves along it | Build a custom chairlift |
 | **Stacking items:** carry as many as you find, and copies add up as in Risk of Rain 2, with falloff (**Decided**, james, 2026-12-27). Built in PR 29, not in PR 16 yet | Set item tiers and rarities |
-| **The finale's bell,** a fix | |
-| **The live AI director:** his design, and the first part, what he knows about a run | Design the live AI director |
+| **The finale's bell:** it says clearly that it has to be rung | Fixed, in the trunk |
+| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is being built: what he sees, a stand-in, tests that cost nothing. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 
 Menu, hub and lobby belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
 
@@ -91,7 +91,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    |---|---|
    | **Weapons and items** | [TIERS.md](TIERS.md) §6 and §9, COMBAT §2 and §3 |
    | **About fifteen new enemies,** each its own design, with tags that let fights swap them (**Decided**) | [ENEMIES.md](ENEMIES.md) |
-   | **The live AI director on layer 1:** he knows, he talks and chooses, he does things you notice. james plays with him before The Sandbox's branches are finished | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
+   | **The live AI director on layer 1:** jobs D2 to D6. james plays with him before The Sandbox's branches are designed in detail | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 |
    | **Layer 1 revisions:** tools stay in their branch, secrets reached with the moves, branch entrances | COMBAT §2.7, ROOMS §2d and §3b |
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |

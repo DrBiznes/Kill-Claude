@@ -91,9 +91,8 @@ Common code never touches the renderer; it has to run on a dedicated server. The
 
 **Without waiting for models:** build it with plain stand-ins that have the right bones, as the bosses do. The real models then drop in.
 
-**For the director** (dev/ORCHESTRATION §3a). He sees which chests stand where, their kind, price and grade, who opened what and what was left behind. He may choose, for one chest at a time: lean it towards
-something a player lacks, let everyone see what is inside, reroll it, or put a deal on it. The model of a chest he touched shows it, for example a note on the lid. Prices, odds and what is promised by a
-grade stay as they are. Without him, the seed decides.
+**For the director** (AI_DIRECTOR §4, "Note on a chest"). He sees which chests stand where, their kind, price and grade, who opened what and what was left behind. He may put a note on one, for one player: it
+leans towards a sort of weapon, or that player sees what is inside. Price, grade, kind and tier odds stay. **The lid needs a place for his note,** on every model. Without him, the stand-in does the same.
 
 ## 6. The models
 

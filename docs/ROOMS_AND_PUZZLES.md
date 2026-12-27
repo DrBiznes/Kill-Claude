@@ -267,8 +267,8 @@ a Layer 1 room is stamped upside down with the door on the ceiling.
 
 - Each arena has a shape idea: pit, pillars, ring, two-level, corridor. Cover matters because there is no dodge.
 - Spawn markers are authored; the **Pacer** (plain code, AI doc §2) fills them from a threat budget
-  set by layer, difficulty and party size, and times the waves by how the party is doing. Claude can
-  bias the mix but not the budget.
+  set by layer, difficulty and party size, and times the waves by how the party is doing. Claude changes a
+  fight only with a card you can see (AI_DIRECTOR §4), and never past the cap.
 - **Supply spots,** not chests: ammo and healing on side routes and before the boss (§2b). In the main area, put some chests off the obvious route,
   behind a waterfall or round a corner, and the best ones in secrets (§2d). Exploring pays.
 - **Spawner Hall.** Instead of waves, 2–4 spawner constructs keep producing enemies until they are
