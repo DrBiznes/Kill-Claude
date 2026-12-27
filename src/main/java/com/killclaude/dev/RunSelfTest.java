@@ -49,7 +49,7 @@ public final class RunSelfTest {
     private static final int RUNS = Integer.getInteger("killclaude.dev.runSelfTest", 0);
     /** Instead of whole runs: through Moving Parts this often, watching its platforms. */
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
-    /** The first run is one on the Plateau whose first wing is this one. */
+    /** The first run goes through this wing: a sealed one first on the Plateau, a building on the Campus among the two it does. */
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
     private static final String BOSS = System.getProperty("killclaude.dev.runSelfTest.boss", "");
@@ -153,10 +153,16 @@ public final class RunSelfTest {
                 }
             }
             for (int i = 0; LAPS == 0 && BOSS.isEmpty() && i < RUNS; i++) {
-                String map = Levels.MAPS.get(i % Levels.MAPS.size());
+                boolean building = i == 0 && Wings.buildings().contains(WING);
+                String map = building ? "campus" : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
-                    while (i == 0 && !WING.isEmpty() && !WING.equals(Wings.deal(List.of("west", "north", "east"), seed).get("west"))) seed++;
+                    if (building) {
+                        List<String> slots = Levels.get(map).join().slots;
+                        while (!new ArrayList<>(Wings.deal(slots, seed).keySet()).subList(0, 2).contains(WING)) seed++;
+                    } else {
+                        while (i == 0 && !WING.isEmpty() && !WING.equals(Wings.deal(List.of("west", "north", "east"), seed).get("west"))) seed++;
+                    }
                     run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);

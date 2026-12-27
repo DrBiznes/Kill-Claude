@@ -13,6 +13,7 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -177,6 +178,14 @@ final class Greenhouse {
         s.set(x, crown - 1, z, s.look.light);
         s.set(x, crown, z, s.look.stand);
         site.wools.put("greenhouse", new BlockPos(x, crown + 1, z));
+        // A bud stays shut round the wool until the last water comes: a fast player can jump here from the rim.
+        Sdf bud = Sdf.sphere(cx, crown, cz, 4.1).cut(Sdf.sphere(cx, crown, cz, 3));
+        List<BlockPos> petals = new ArrayList<>();
+        for (BlockPos at : BlockPos.betweenClosed(x - 4, crown, z - 4, x + 4, crown + 4, z + 4)) {
+            if (bud.at(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) <= 0) petals.add(at.immutable());
+        }
+        site.doors.put("bud", new Site.Door("bud", petals, Blocks.PINK_CONCRETE.defaultBlockState(), true));
+        for (BlockPos at : petals) s.set(at.getX(), at.getY(), at.getZ(), Blocks.PINK_CONCRETE);
         site.supply("greenhouse", x - 3, rim, z - 3, Direction.SOUTH);
     }
 
@@ -252,6 +261,9 @@ final class Greenhouse {
                 if (layer % 2 == 0) live.sound(new BlockPos(x, layer, z), SoundEvents.BUCKET_EMPTY, 1.5f, 0.7f);
             });
         }
-        if (id.equals("valve3")) live.after(30, () -> live.start("greenhouse"));
+        if (id.equals("valve3")) {
+            live.openDoor("bud");
+            live.after(30, () -> live.start("greenhouse"));
+        }
     }
 }
