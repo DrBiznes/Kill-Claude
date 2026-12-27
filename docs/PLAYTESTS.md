@@ -39,7 +39,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | Players see each other: on the locator bar, and as a head on the minimap and the map | | **Open:** the same |
 | The double jump mark swelling with every jump "is annoying it should just flash or not even" | | **Open:** "Redesign the game's UI" |
 | "Fewer signs and sign posts more floating text entity holograms" | A rule for everything we build from now on (ROOM_KIT §4c) | **Open:** the same, for what stands already |
-| **A question:** should all movement come from passive items instead of being unlocked layer by layer? "it does limit our design freedom in later layers but what do you think the benefits are?" | The advice was yes, with main paths that need only basic movement and branches that lend a move | **Open:** james (ROADMAP §5) |
+| Should all movement come from passive items "and not unlocks between layers? what do you think about this? it does limit our design freedom in later layers" | **Decided,** yes: "yeah okay that sounds good". Main paths need only basic movement, and a branch built round a move lends it (COMBAT §2.5) | **Open:** "Turn movement unlocks into items" |
 
 ## Playtest three, 2026-12-27
 
