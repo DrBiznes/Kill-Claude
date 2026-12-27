@@ -1012,6 +1012,18 @@ public final class RunSelfTest {
             until("round " + round, 400, () -> boss.round() == now && boss.getEnemyState() == com.killclaude.enemy.EnemyState.MOVE);
             if (round > 1) waitTicks(100); // its floor goes
             quick("r" + round + "_floor");
+            // Too long at it: the words come, and who joins it.
+            if (round < 3) {
+                waitTicks(round == 1 ? 420 : 130);
+                quick("r" + round + "_told");
+                log("  with it: {}", on(() -> enemies(site.level).stream().filter(e -> e != boss).map(e -> e.getType().toShortString()).sorted().toList()));
+                if (round == 2) {
+                    PlaygroundSelfTest.aimAt = () -> new Vec3(boss.getX(), centre.y, boss.getZ()).subtract(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(3));
+                    waitTicks(8);
+                    quick("r2_where");
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                }
+            }
             int misses = 0;
             while (!on(boss::isDown)) {
                 if (misses++ > 6) throw new Failed("round " + round + ": the hook never brought it down; " + on(() -> boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", me " + me().position().subtract(centre)));
@@ -1854,6 +1866,7 @@ public final class RunSelfTest {
         });
         PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
+        if (round == 1) quick("r1_open");
         PlaygroundSelfTest.holdUse = true;
         waitTicks(12);
         quick("r" + round + "_hooked");
@@ -1868,6 +1881,9 @@ public final class RunSelfTest {
         waitTicks(10);
         BlockPos anchor = on(() -> boss.anchors().stream().filter(a -> site.level.getBlockState(a).is(com.killclaude.items.tool.HookshotItem.ANCHORS))
                 .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElseThrow());
+        PlaygroundSelfTest.aimAt = boss::aimPoint;
+        waitTicks(6);
+        quick("r3_from_the_floor");
         PlaygroundSelfTest.aimAt = () -> Vec3.atCenterOf(anchor);
         waitTicks(6);
         PlaygroundSelfTest.holdUse = true;
