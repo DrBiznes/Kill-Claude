@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.player.Player;
@@ -70,6 +71,8 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     private static final EntityDataAccessor<Float> DATA_TELEGRAPH_LENGTH = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.FLOAT);
     /** World Y of the floor surface the telegraph is painted on. */
     private static final EntityDataAccessor<Float> DATA_FLOOR_Y = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.FLOAT);
+    /** The id of its modifier, or nothing: clients draw the crown. */
+    private static final EntityDataAccessor<String> DATA_MODIFIER = SynchedEntityData.defineId(KcEnemyEntity.class, EntityDataSerializers.STRING);
 
     protected static final double TARGET_RANGE = 48;
     /** Shot by a player, an enemy sees this far for a while, so nobody clears an open layer from out of its sight. */
@@ -99,6 +102,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     }
 
     // ---------------------------------------------------------------- per-enemy hooks
+
+    /** Who goes on for it once it is dead: the fight waits for them too. */
+    public List<LivingEntity> heirs() {
+        return List.of();
+    }
 
     /** The attack name used in {@code telegraph_<attack>} / {@code attack_<attack>}. */
     protected abstract String attackName();
@@ -171,6 +179,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         builder.define(DATA_AIM_YAW, 0f);
         builder.define(DATA_TELEGRAPH_LENGTH, 0f);
         builder.define(DATA_FLOOR_Y, 0f);
+        builder.define(DATA_MODIFIER, "");
     }
 
     public EnemyState getEnemyState() {
@@ -191,6 +200,12 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
 
     public void setModifier(@Nullable Modifier modifier) {
         this.modifier = modifier;
+        this.entityData.set(DATA_MODIFIER, modifier == null ? "" : modifier.id());
+    }
+
+    /** On both sides. Empty without one. */
+    public String modifierId() {
+        return this.entityData.get(DATA_MODIFIER);
     }
 
     public float aimYaw() {
@@ -462,7 +477,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         super.readAdditionalSaveData(tag);
         // Mid-attack state is not saved: a reloaded enemy starts over from IDLE.
         if (tag.getBoolean("KcSpawned")) setEnemyState(EnemyState.IDLE);
-        this.modifier = Modifiers.get(tag.getString("KcModifier"));
+        setModifier(Modifiers.get(tag.getString("KcModifier")));
     }
 
     // ---------------------------------------------------------------- GeckoLib

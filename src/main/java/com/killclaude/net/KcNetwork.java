@@ -30,7 +30,8 @@ public final class KcNetwork {
     public static volatile BiConsumer<LobbyActionPayload, ServerPlayer> onLobbyAction = (payload, player) -> {};
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
-
+    /** Wired by world.hub.Hub. */
+    public static volatile BiConsumer<TravelPayload, ServerPlayer> onTravel = (payload, player) -> {};
     /** Wired by world.hub.study.Study. */
     public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
 
@@ -51,6 +52,8 @@ public final class KcNetwork {
     public static volatile Consumer<MapViewPayload> onMapView = payload -> {};
     /** Wired by combat.spell.client.SpellFx. */
     public static volatile Consumer<SpellFxPayload> onSpellFx = payload -> {};
+    /** Wired by items.client.ItemsClient. */
+    public static volatile Consumer<HookLoosePayload> onHookLoose = payload -> {};
     /** Wired by lobby.client.LobbyClient. */
     public static volatile Consumer<LobbyPayload> onLobby = payload -> {};
 
@@ -97,8 +100,12 @@ public final class KcNetwork {
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);
         });
+        registrar.playToServer(TravelPayload.TYPE, TravelPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onTravel.accept(payload, player);
+        });
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
+        registrar.playToClient(HookLoosePayload.TYPE, HookLoosePayload.CODEC, (payload, ctx) -> onHookLoose.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
         registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
         registrar.playToClient(HudPayload.TYPE, HudPayload.CODEC, (payload, ctx) -> onHud.accept(payload));

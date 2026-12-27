@@ -15,7 +15,7 @@ It measures and changes nothing. It shows; james and the owner of a number decid
 | The last real run in the chat | "Last run" on the same board |
 | To see it without playing | "Made-up run", then the "Report page" that counts made-up ones |
 
-**Difficulty levels never mix:** once there are several, each has a part of the page of its own.
+**Difficulty levels never mix:** with runs on more than one of them (`run.temperature()`), each has a part of the page of its own.
 
 **Left out unless asked for:** runs started in the playground, practice (`run.counts()` is false), robots, made-up ones. The page says how many it left out.
 
@@ -40,7 +40,7 @@ shows as "unfinished". A failed write is one line in the log. Nothing is sent an
 |---|---|---|
 | `run` | It begins, goes on from a save (`again`), or comes to another layer | Run id, build (commit), kind, where it was started, difficulty level, layer with map, seed and branches |
 | `director` | A second later | Who thinks for the live director. His own log is found by its time |
-| `look` | Every 5 seconds | Place, health, food bar, bullets, heals, food and Tokens of everybody, and the difficulty |
+| `look` | Every 5 seconds | Place, health, food bar, bullets, Hotfix charges, food and Tokens of everybody, the difficulty and how hard enemies hit |
 | `fight` | One is over | How long, how it ended, and for each player health and supplies before and after, damage, downs |
 | `down`, `spared`, `up`, `arrived`, `dropped`, `wool_taken`, `wool_placed`, `mountain`, `finale` | It happens | Who, where, by what |
 | `totals` | Every 30 seconds and at the end | All sums so far, by player, place and `stats/Measure`. The last one counts |
@@ -58,7 +58,8 @@ attempt as abandoned, with its place.
 | A way to heal | `Combat.api().heal(player, amount, "your_id")`, never `setHealth`. Without an id it counts as "other" |
 | A way to get Tokens | Announce it (`RunEvent.Paid`, or `Got` with a price for spending), or `Tokens.add(player, amount, "your_id")`. What nobody told shows up as "other" |
 | Loot | `Run.tellGot`, as before |
-| A new supply, or another item that heals | `stats/Supplies`, one place |
+| A new supply | `stats/Supplies`, one place |
+| Something that fills or uses the Hotfix | `Stats.chargesFound` and `Stats.chargesUsed`. Healing is counted in its charges, and a Patch is one |
 | A weapon | Nothing, if its hits have the item's id as `sourceId` and it fires `ON_SHOT`, `ON_CAST` or `ON_SWING` |
 | A cause of damage that is no enemy | A text `killclaude.stats.by.<id>` for the summary after a run |
 | Another thing to count | A `Measure`, and a line in `StatsRecorder`. Never rename one: old files would lose it |

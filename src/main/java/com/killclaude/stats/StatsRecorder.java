@@ -263,9 +263,9 @@ public final class StatsRecorder {
         return test ? "robot" : run.counts() ? "real" : "practice";
     }
 
-    /** The difficulty level the party chose, as an id. Empty while there is none to choose. */
+    /** The difficulty level the party chose, as an id. */
     static String level(Run run) {
-        return "";
+        return run.temperature().id();
     }
 
     private static void arrived(RunEvent.Arrived e) {
@@ -419,6 +419,7 @@ public final class StatsRecorder {
     private static JsonObject look(List<ServerPlayer> party) {
         JsonObject line = now.line("look"), players = new JsonObject();
         line.addProperty("difficulty", Math.round(now.run.difficulty() * 100) / 100.0);
+        line.addProperty("hits", Math.round(now.run.hits() * 100) / 100.0);
         for (ServerPlayer player : party) {
             JsonObject one = new JsonObject();
             one.addProperty("place", now.place(now.run.placeOf(player)));
@@ -441,6 +442,10 @@ public final class StatsRecorder {
     }
 
     // ---- Tokens ----------------------------------------------------------------------------------
+
+    static void supply(ServerPlayer player, Measure measure, String what, int count) {
+        if (on(player)) safely(() -> now.at(player).add(measure, what, count));
+    }
 
     static void earned(ServerPlayer player, int tokens, String source) {
         if (on(player)) safely(() -> earned(player.getUUID(), tokens, source));
@@ -577,10 +582,12 @@ public final class StatsRecorder {
     }
 
     private static void pickedUp(ItemEntityPickupEvent.Post event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player) || !on(player)) return;
-        ItemEntity item = event.getItemEntity();
-        int count = event.getOriginalStack().getCount() - event.getCurrentStack().getCount();
-        String kind = Supplies.kind(event.getOriginalStack());
+        if (event.getPlayer() instanceof ServerPlayer player) pickedUp(player, event.getItemEntity(), event.getOriginalStack(), event.getOriginalStack().getCount() - event.getCurrentStack().getCount());
+    }
+
+    static void pickedUp(ServerPlayer player, ItemEntity item, ItemStack stack, int count) {
+        if (!on(player)) return;
+        String kind = Supplies.kind(stack);
         // What somebody threw down was found before.
         if (kind == null || count <= 0 || item.getOwner() != null) return;
         if (item.getTarget() != null) now.at(player).add(Measure.PICKED, kind, count);
@@ -604,6 +611,7 @@ public final class StatsRecorder {
         line.addProperty("wools", now.run.woolsPlaced());
         line.addProperty("mountains", now.run.mountains());
         line.addProperty("difficulty", Math.round(now.run.difficulty() * 100) / 100.0);
+        line.addProperty("hits", Math.round(now.run.hits() * 100) / 100.0);
         now.file.write(line);
         if (!ended && outcome != Run.Outcome.LEFT) now.stats.before += now.run.ticks();
         now.closed = true;

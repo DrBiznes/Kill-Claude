@@ -1,8 +1,8 @@
 package com.killclaude.stats;
 
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
-import java.util.Set;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -15,20 +15,20 @@ final class Supplies {
     private Supplies() {}
 
     static final String BULLETS = "bullets", HEALING = "healing", FOOD = "food", TOKENS = "tokens";
-    /** By id, since these change with the healing rework. Golden Apples heal more than they feed. */
-    private static final Set<String> HEALS = Set.of("hotfix", "patch", "golden_apple");
+    /** A Patch is one charge of the Hotfix, and healing is counted in those. */
+    private static final String PATCH = "patch";
 
     static @Nullable String kind(ItemStack stack) {
         if (stack.isEmpty()) return null;
         if (GunKit.isBullet(stack)) return BULLETS;
         if (stack.is(ItemModule.TOKEN_COIN.get())) return TOKENS;
-        if (HEALS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath())) return HEALING;
+        if (stack.is(ItemModule.PATCH.get())) return HEALING;
         return stack.has(DataComponents.FOOD) ? FOOD : null;
     }
 
     /** For a thing a run has told of, which is only an id. */
     static @Nullable String kind(String id) {
-        if (HEALS.contains(id)) return HEALING;
+        if (id.equals(PATCH)) return HEALING;
         if (id.equals("bullet")) return BULLETS;
         if (id.equals("token_coin")) return TOKENS;
         ResourceLocation at = ResourceLocation.tryBuild(ResourceLocation.DEFAULT_NAMESPACE, id);
@@ -38,6 +38,7 @@ final class Supplies {
     /** How many of a kind somebody carries. For bullets with the loaded ones. */
     static int carried(Player player, String kind) {
         if (kind.equals(BULLETS)) return GunKit.rounds(player);
+        if (kind.equals(HEALING)) return Hotfix.charges(player);
         int sum = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);

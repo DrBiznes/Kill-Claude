@@ -36,7 +36,7 @@ item's tier means, the odds of each grade, and what the chest thread needs from 
 |---|---|---|---|
 | **Small** | 10 | 2: grade 1. A weapon or a passive, and something small | Everywhere |
 | **Weapon** | 20 | 2: grade 2. Always a weapon, and an accessory. Ammo if it is a gun | Everywhere, fewer |
-| **Medical** | 10 | 2 or 3: Hotfixes or Patches as a stack, a scroll, sometimes a Heart Piece | Everywhere, fewer. One near the finale |
+| **Medical** | 10 | 2 or 3: an Update or Patches for your Hotfix, a scroll, sometimes a Heart Piece | Everywhere, fewer. One near the finale |
 | **Large** | 25 | 3: grade 2. A weapon, a passive, and an accessory or consumable | Now and then |
 | **Golden** | 60 | 4: grade 3. A Rare or Legendary weapon, two passives, a Heart Piece | In secrets. In the open about once in ten runs |
 | **Supply** | Free | Healing, and ammo for the guns you carry or food | Only in branches |

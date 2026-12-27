@@ -38,7 +38,7 @@ public enum Measure {
     FOUND,
     /** Supplies thrown to this player out of a chest or over a counter, and picked up. The rest of those was left lying. */
     PICKED,
-    /** Supplies used up: {@code bullets}. */
+    /** Supplies used up: {@code bullets}, {@code healing} in charges of the Hotfix, {@code food}. */
     USED,
     /** Supplies that fell out of enemies for whoever comes first. Only counted for the party. */
     FELL,

@@ -1,6 +1,8 @@
 package com.killclaude.director;
 
 import com.killclaude.KcIds;
+import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -13,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A fight with a {@link Site.Boss}: brings it in, tells the room when a round is lost, and sends a few
- * Tokens now and then, because they carry ammo and healing. Won when the boss is free.
+ * enemies now and then, because they carry ammo and healing. Won when the boss is free.
  */
 public final class BossBattle implements Encounter {
     private static final int ENTER_AT = 20;
@@ -45,6 +48,8 @@ public final class BossBattle implements Encounter {
     private int round = 1;
     private int ticks;
     private int nextMinions = MINIONS_EVERY;
+    /** A new round brings its own, whoever is left of the last. */
+    private boolean newRound;
     private int hintAt = HINT_AFTER;
     private int killed;
     private float left = 1;
@@ -94,18 +99,19 @@ public final class BossBattle implements Encounter {
         if (entity.round() != round) {
             int lost = round;
             round = entity.round();
-            hintAt = ticks + HINT_AFTER;
+            hintAt = ticks + entity.firstHintAfter();
             nextMinions = ticks + 110;
+            newRound = !spec.crowd().isEmpty();
             spec.onRound().accept(live, lost);
-        }
-        if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
+        } else if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
         if (ticks >= hintAt) {
             hintAt = ticks + HINT_AFTER;
             live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + "." + entity.hint()));
         }
         if (ticks >= nextMinions) {
             nextMinions = ticks + MINIONS_EVERY;
-            if (minions.isEmpty()) sendMinions();
+            if (minions.isEmpty() || newRound) sendMinions();
+            newRound = false;
         }
         return false;
     }
@@ -117,7 +123,10 @@ public final class BossBattle implements Encounter {
         entity.addTag(Site.RUN_TAG);
         entity.moveTo(at.x, at.y, at.z, 180, 0);
         entity.prepare(health * (1 + 0.6 * (party - 1)), round);
-        if (boss == null) live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
+        if (boss == null) {
+            live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
+            hintAt = ticks + entity.firstHintAfter();
+        }
         wired = entity;
         spec.onEnter().accept(live, entity);
         live.level.addFreshEntity(entity);
@@ -133,9 +142,13 @@ public final class BossBattle implements Encounter {
             if (flying || !live.level.getBlockState(BlockPos.containing(at).below()).isAir()) spots.add(at);
         }
         if (spots.isEmpty()) return;
-        for (int i = 0; i < (flying ? 1 : 2) + party; i++) {
+        List<ResourceLocation> crowd = round <= spec.crowd().size() ? spec.crowd().get(round - 1) : List.of();
+        int count = crowd.isEmpty() ? (flying ? 1 : 2) + party : crowd.size() + party - 1;
+        for (int i = 0; i < count; i++) {
+            ResourceLocation kind = !crowd.isEmpty() ? crowd.get(i % crowd.size()) : flying ? KcIds.CURSOR : KcIds.TOKEN;
             Vec3 at = spots.get(random.nextInt(spots.size())).add(random.nextDouble() - 0.5, 0, random.nextDouble() - 0.5);
-            Entity minion = BuiltInRegistries.ENTITY_TYPE.get(flying ? KcIds.CURSOR : KcIds.TOKEN).create(live.level);
+            if (!flying && EnemyEntities.all().stream().anyMatch(e -> e.id().equals(kind) && e.has(Tag.FLYING))) at = at.add(0, 3, 0);
+            Entity minion = BuiltInRegistries.ENTITY_TYPE.get(kind).create(live.level);
             if (minion == null) return;
             minion.addTag(Site.RUN_TAG);
             minion.moveTo(at.x, at.y, at.z, random.nextFloat() * 360, 0);

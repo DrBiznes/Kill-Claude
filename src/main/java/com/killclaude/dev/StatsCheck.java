@@ -7,6 +7,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.items.Hotfix;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -87,6 +88,9 @@ final class StatsCheck {
         player.setHealth(player.getMaxHealth() - 6);
         Combat.api().heal(player, 4, "robot");
         Combat.api().heal(player, 5, "robot");
+        Hotfix.refill(player);
+        Hotfix.drain(player);
+        Hotfix.refill(player);
         int hunger = player.getFoodData().getFoodLevel();
         player.getFoodData().setFoodLevel(18);
         ItemStack bread = new ItemStack(Items.BREAD);
@@ -101,6 +105,7 @@ final class StatsCheck {
         if (stats.get(tag, "used", "bullets") != 1 || stats.get(tag, "uses", "six_shooter") != 1) out.add("one shot counts as " + stats.of(tag, "used") + " and " + stats.of(tag, "uses"));
         if (stats.get(tag, "taken", "cursor/cursor_beam") < 1) out.add("a hit without its enemy counts as " + stats.of(tag, "taken"));
         if (stats.get(tag, "healed", "robot") != 6 || stats.get(tag, "wasted", "health") < 3) out.add("6 health back and 3 too many count as " + stats.of(tag, "healed") + " and " + stats.of(tag, "wasted"));
+        if (stats.get(tag, "used", "healing") < 1 || stats.get(tag, "found", "healing/refill") < 1) out.add("a drained and filled Hotfix counts as " + stats.of(tag, "used") + " and " + stats.of(tag, "found"));
         if (stats.get(tag, "eaten", "bread") != 1 || stats.get(tag, "wasted", "food") != 3) out.add("a bread with 2 points to fill counts as " + stats.of(tag, "eaten") + " and " + stats.of(tag, "wasted"));
     }
 

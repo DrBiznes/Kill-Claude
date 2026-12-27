@@ -109,7 +109,7 @@ public final class ArsenalGameTests {
         });
     }
 
-    /** Every starting set is one weapon (plus a scroll for the Wand set) and a Scroll of Interrupt, with some bread; only the Revolver brings bullets. */
+    /** Every starting set is one weapon, the Hotfix and a Scroll of Interrupt, with some bread; only the Revolver brings bullets. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void startingSets(GameTestHelper helper) {
@@ -119,7 +119,7 @@ public final class ArsenalGameTests {
             check(helper, bullets == (set == StartingSet.REVOLVER ? GunTuning.STARTING_BULLETS : 0), set.id() + ": " + bullets + " bullets");
             items.removeIf(GunKit::isBullet);
             check(helper, items.removeIf(s -> s.is(net.minecraft.world.item.Items.BREAD) && s.getCount() == StartingSet.BREAD), set.id() + ": no food");
-            check(helper, items.size() >= 2 && items.size() <= 3, set.id() + ": " + items.size() + " items");
+            check(helper, items.size() == 3 && items.get(1).is(com.killclaude.items.ItemModule.HOTFIX.get()), set.id() + ": starts with " + items);
             check(helper, items.get(items.size() - 1).is(SpellModule.SCROLL_OF_INTERRUPT.get()), set.id() + ": no Interrupt last");
         }
         check(helper, StartingSet.byId("gunslinger") == StartingSet.REVOLVER, "legacy id gunslinger");

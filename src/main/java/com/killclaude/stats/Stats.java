@@ -3,6 +3,7 @@ package com.killclaude.stats;
 import com.killclaude.combat.DamageEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -64,6 +65,20 @@ public final class Stats {
     /** Tokens a run doesn't announce itself, such as coins off the ground. */
     public static void earned(ServerPlayer player, int tokens, String source) {
         StatsRecorder.earned(player, tokens, source);
+    }
+
+    /** Charges of the Hotfix that came back without a Patch. */
+    public static void chargesFound(ServerPlayer player, int charges, String source) {
+        StatsRecorder.supply(player, Measure.FOUND, Supplies.HEALING + "/" + source, charges);
+    }
+
+    public static void chargesUsed(ServerPlayer player, int charges) {
+        StatsRecorder.supply(player, Measure.USED, Supplies.HEALING, charges);
+    }
+
+    /** For what is taken off the ground without going into the pack, which the game doesn't announce. */
+    public static void pickedUp(ServerPlayer player, ItemEntity item, int count) {
+        StatsRecorder.pickedUp(player, item, item.getItem(), count);
     }
 
     static void clear() {

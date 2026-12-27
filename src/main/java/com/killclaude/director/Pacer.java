@@ -2,6 +2,7 @@ package com.killclaude.director;
 
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.items.Hotfix;
 import com.killclaude.rooms.level.Site;
 import java.util.Collection;
 import java.util.HashMap;
@@ -87,7 +88,10 @@ public final class Pacer {
     /** One enemy died: maybe healing, food or ammo, by what the killer is short of. */
     public void killed(ServerPlayer killer, Entity enemy) {
         boolean elite = enemy.getTags().contains(Modifiers.STRONG);
-        double hurt = 1 - killer.getHealth() / killer.getMaxHealth(), hungry = 1 - killer.getFoodData().getFoodLevel() / 20.0;
+        // An empty Hotfix counts like missing health: it is what the next hit will cost.
+        int room = Hotfix.capacity(killer);
+        double spent = room == 0 ? 0 : 1 - Hotfix.charges(killer) / (double) room;
+        double hurt = Math.max(1 - killer.getHealth() / killer.getMaxHealth(), spent), hungry = 1 - killer.getFoodData().getFoodLevel() / 20.0;
         sinceHeal++;
         sinceAmmo++;
         if (elite || random.nextDouble() < 0.02 + hurt * 0.16 + hungry * 0.10 || (sinceHeal >= HEAL_PITY && hurt + hungry > 0.2)) {
@@ -108,7 +112,7 @@ public final class Pacer {
         ItemStack stack = LootRolls.one(killer, kind, 1, random.nextLong());
         if (stack.isEmpty()) return;
         if (kind == LootRolls.Kind.AMMO) stack.setCount(Math.min(stack.getCount(), AMMO_DROP));
-        if (kind == LootRolls.Kind.FOOD) stack.setCount(1);
+        if (kind == LootRolls.Kind.FOOD || kind == LootRolls.Kind.HEALING) stack.setCount(1);
         drop(enemy, stack);
     }
 

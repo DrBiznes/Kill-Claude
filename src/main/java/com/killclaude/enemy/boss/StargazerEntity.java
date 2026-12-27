@@ -10,10 +10,12 @@ import com.killclaude.items.tool.HookMotion;
 import com.killclaude.items.tool.HookTarget;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -49,6 +51,23 @@ public class StargazerEntity extends BossEntity implements HookTarget {
 
     enum Attack { STARE, DROP, BLACKOUT }
 
+    /** What a player should do about it now. */
+    public enum Advice {
+        WAIT, FRONT, EYE, BEHIND, BACK, UP, TOP;
+
+        /** It can be hooked at this moment, from where they are. */
+        public boolean isNow() {
+            return this == EYE || this == BACK || this == TOP;
+        }
+
+        public Component text() {
+            return Component.translatable("killclaude.boss.stargazer.do." + name().toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /** What to do is only written over it once a round has gone on this long. */
+    private static final int ADVICE_AFTER = 160;
+
     /** The room it fights in, in world coordinates. */
     public interface Arena {
         /** Middle of the floor, at foot height. */
@@ -75,6 +94,8 @@ public class StargazerEntity extends BossEntity implements HookTarget {
     private @Nullable ServerPlayer puller;
     private boolean riding;
     private Vec3 landing = Vec3.ZERO;
+    /** Client: when this round, or the last time it was down, was over. */
+    private int shutSince;
 
     public StargazerEntity(EntityType<? extends StargazerEntity> type, Level level) {
         super(type, level);
@@ -244,7 +265,15 @@ public class StargazerEntity extends BossEntity implements HookTarget {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || this.dark.isEmpty()) return;
+        if (level().isClientSide) {
+            if (getEnemyState() == EnemyState.STUNNED || getEnemyState() == EnemyState.BREAKING || getEnemyState() == EnemyState.SPAWNING) this.shutSince = tickCount;
+            return;
+        }
+        // The way up to the last handle.
+        if (round() == 3 && offering(getEnemyState()) && tickCount % 6 == 0) {
+            for (BlockPos anchor : arena().anchors()) if (!this.dark.containsKey(anchor)) particles(ParticleTypes.GLOW, Vec3.atCenterOf(anchor), 2, 0.5);
+        }
+        if (this.dark.isEmpty()) return;
         this.dark.entrySet().removeIf(entry -> {
             if (tickCount < entry.getValue() && !isFreed()) return false;
             arena().setAnchor(entry.getKey(), true);
@@ -277,6 +306,32 @@ public class StargazerEntity extends BossEntity implements HookTarget {
     }
 
     // ---------------------------------------------------------------- the hook
+
+    /** Null while there is nothing to do but hit it. Works on both sides. */
+    public @Nullable Advice advice(Player player) {
+        EnemyState state = getEnemyState();
+        boolean shut = switch (state) {
+            case MOVE, TELEGRAPH, ATTACK, OPEN, RECOVER -> true;
+            default -> false;
+        };
+        if (!shut) return null;
+        boolean placed = wellPlaced(player);
+        return switch (round()) {
+            case 1 -> state != EnemyState.OPEN ? Advice.WAIT : placed ? Advice.EYE : Advice.FRONT;
+            case 2 -> placed ? Advice.BACK : Advice.BEHIND;
+            default -> placed ? Advice.TOP : Advice.UP;
+        };
+    }
+
+    /** Client: they have been at this round for a while, so it is written out. */
+    public boolean spellsItOut() {
+        return tickCount - this.shutSince > ADVICE_AFTER;
+    }
+
+    /** Client: how much of the time its eye is open has gone, 0 to 1. */
+    public float openFor(float partialTick) {
+        return Mth.clamp(clientTelegraphTicks(partialTick) / OPEN_TICKS, 0, 1);
+    }
 
     private Vec3 eye() {
         return position().add(0, 1.3, 0).add(dirOfYaw(getYRot()).scale(1.3));
@@ -345,6 +400,8 @@ public class StargazerEntity extends BossEntity implements HookTarget {
             if (!isFreed() && state != EnemyState.YANKED) {
                 clink();
                 particles(ParticleTypes.WAX_ON, grip(), 12, 0.3);
+                Advice advice = advice(player);
+                if (advice != null && !advice.isNow()) player.displayClientMessage(advice.text(), true);
             }
             return Answer.SLIP;
         }
@@ -426,6 +483,11 @@ public class StargazerEntity extends BossEntity implements HookTarget {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ATTACK, (byte) 0);
+    }
+
+    @Override
+    public int firstHintAfter() {
+        return 140;
     }
 
     @Override

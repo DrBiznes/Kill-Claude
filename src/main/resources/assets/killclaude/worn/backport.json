@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/backport",
+  "places": [
+    {"bone": "body", "at": [4.1, -10.5, 0], "turn": [0, -90, 0], "armor": {"slot": "legs", "at": [4.8, -10.5, 0]}}
+  ]
+}
