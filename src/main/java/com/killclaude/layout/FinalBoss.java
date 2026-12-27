@@ -14,8 +14,9 @@ public record FinalBoss(ResourceLocation entity, Battle battle) {
          * @param branches  what the party finished, in that order
          * @param party     how many are standing
          * @param mountains mountain shrines used
+         * @param health    what the difficulty makes of its health, 1 at the start of a run
          */
-        BossBattle begin(LiveSite live, List<String> branches, int party, int mountains, long seed);
+        BossBattle begin(LiveSite live, List<String> branches, int party, int mountains, double health, long seed);
     }
 
     public String id() {

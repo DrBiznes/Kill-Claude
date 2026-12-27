@@ -6,23 +6,33 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.status.Statuses;
+import com.killclaude.director.Battle;
+import com.killclaude.enemy.Cast;
+import com.killclaude.enemy.CrawlerEntity;
 import com.killclaude.enemy.DaemonEntity;
+import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.ForkEntity;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.enemy.LegacyEntity;
 import com.killclaude.enemy.LinterEntity;
 import com.killclaude.enemy.ParcelEntity;
+import com.killclaude.enemy.PatchEntity;
 import com.killclaude.enemy.PingEntity;
 import com.killclaude.enemy.PopUpEntity;
 import com.killclaude.enemy.ScraperEntity;
 import com.killclaude.enemy.SpeculatorEntity;
+import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.TokenEntity;
 import com.killclaude.enemy.UploaderEntity;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +44,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -440,6 +451,215 @@ public final class SmallEnemyGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(heard.equals(List.of("spawn", "tick", "attack", "hit", "hurt", "death")), "it heard " + heard);
+            s.done();
+        });
+    }
+
+    /** Two bites, one from each jaw, and out of reach is out of both. Dead, it is two halves, and those are the end of it. */
+    @GameTest(template = "empty", batch = "enemy_fork", timeoutTicks = 400)
+    public static void forkSnapsTwiceAndSplits(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        ForkEntity fork = s.add(EnemyEntities.FORK.get(), 0, 0, 5);
+        s.begin();
+        int[] bites = {0};
+        float[] last = {s.player.getHealth()};
+        helper.onEachTick(() -> {
+            if (s.player.getHealth() < last[0]) bites[0]++;
+            s.player.setHealth(s.player.getMaxHealth());
+            last[0] = s.player.getHealth();
+            if (fork.getEnemyState() != EnemyState.RECOVER || fork.isDeadOrDying()) return;
+            check(helper, bites[0] == 2, bites[0] + " bites on someone standing right in front of it");
+            strike(s.player, fork, 500, Vec3.ZERO);
+            check(helper, fork.heirs().size() == 2, "it left " + fork.heirs().size() + " halves");
+            for (LivingEntity half : fork.heirs()) {
+                check(helper, half instanceof ForkEntity f && f.isHalf() && half.getMaxHealth() == ForkEntity.HALF_HP, "half a Fork has " + half.getMaxHealth() + " health");
+                strike(s.player, half, 500, Vec3.ZERO);
+                check(helper, ((ForkEntity) half).heirs().isEmpty(), "a half split again");
+            }
+            s.done();
+        });
+    }
+
+    /** It finds the wall by itself and climbs it, its web slows and doesn't hurt, and one hit brings it down. */
+    @GameTest(template = "empty", batch = "enemy_crawler", timeoutTicks = 500)
+    public static void crawlerClimbsAndThrowsWebs(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        for (int x = -6; x <= 6; x++) for (int y = 1; y <= 6; y++) s.world.setBlock(s.base.offset(x, y, 14), Blocks.STONE.defaultBlockState(), 3);
+        CrawlerEntity crawler = s.add(EnemyEntities.CRAWLER.get(), 0, 0, 5);
+        s.begin();
+        boolean[] seen = {false, false, false};
+        helper.onEachTick(() -> {
+            if (crawler.wall() != null && crawler.getY() - s.player.getY() > 1.8) seen[0] = true;
+            if (s.player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) seen[1] = true;
+            if (seen[0] && seen[1] && !seen[2] && crawler.wall() != null) {
+                seen[2] = true;
+                strike(s.player, crawler, 5, Vec3.ZERO);
+                check(helper, crawler.wall() == null && crawler.isOnItsBack(), "a hit doesn't bring it off the wall");
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seen[0], "it is not up a wall, it is at " + crawler.position().subtract(s.at(0, 0, 0)) + " in " + crawler.getEnemyState() + " on " + crawler.wall());
+            helper.assertTrue(seen[1], "no web has slowed the player");
+            helper.assertTrue(seen[2] && crawler.onGround() && !crawler.isOnItsBack(), "it didn't get up again");
+            check(helper, s.player.getHealth() == s.player.getMaxHealth(), "a web hurt");
+            s.done();
+        });
+    }
+
+    /** What each modifier leaves behind, on a Token: the plainest enemy there is. */
+    @GameTest(template = "empty", batch = "enemy_modifier_kinds", timeoutTicks = 900)
+    public static void modifiersDoWhatTheySay(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        List<String> kinds = List.of("ignited", "shocking", "frozen", "echoing", "verbose");
+        int[] at = {-1, 0};
+        TokenEntity[] token = {null};
+        Set<String> seen = new HashSet<>();
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 65) return;
+            s.player.setHealth(s.player.getMaxHealth());
+            if (token[0] == null || at[1]++ > 130) {
+                if (token[0] != null) {
+                    String kind = kinds.get(at[0]);
+                    Set<String> wanted = switch (kind) {
+                        case "ignited" -> Set.of("EMBER", "burn");
+                        case "shocking" -> Set.of("SHOCK");
+                        case "frozen" -> Set.of("FROST", "slow");
+                        case "echoing" -> Set.of("ECHO");
+                        default -> Set.of("shots");
+                    };
+                    check(helper, seen.containsAll(wanted), kind + ": saw " + seen + ", wanted " + wanted);
+                    token[0].discard();
+                }
+                if (++at[0] == kinds.size()) {
+                    s.done();
+                    return;
+                }
+                clean(s);
+                seen.clear();
+                at[1] = 0;
+                token[0] = EnemyEntities.TOKEN.get().create(s.world);
+                token[0].moveTo(s.at(0, 0, 8));
+                Modifiers.put(token[0], Modifiers.get(kinds.get(at[0])));
+                s.world.addFreshEntity(token[0]);
+                s.enemies.add(token[0]);
+            }
+            if (at[1] == 100) strike(s.player, token[0], 5, Vec3.ZERO);
+            if (at[1] == 105) strike(s.player, token[0], 500, Vec3.ZERO);
+            for (PatchEntity patch : patches(s)) seen.add(patch.kind().name());
+            if (!s.shots().isEmpty()) seen.add("shots");
+            if (s.player.getRemainingFireTicks() > 0) seen.add("burn");
+            if (s.player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) seen.add("slow");
+        });
+    }
+
+    private static List<PatchEntity> patches(Stage s) {
+        return s.world.getEntitiesOfClass(PatchEntity.class, new AABB(s.base).inflate(24));
+    }
+
+    private static void clean(Stage s) {
+        patches(s).forEach(Entity::discard);
+        s.shots().forEach(Entity::discard);
+        s.player.removeAllEffects();
+        s.player.clearFire();
+    }
+
+    /** Three hits, a second apart, however often it is lit again meanwhile. */
+    @GameTest(template = "empty", batch = "enemy_burn", timeoutTicks = 300)
+    public static void burnsDontAddUp(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        float[] lost = {0};
+        helper.runAtTickTime(65, () -> {
+            for (int i = 0; i < 5; i++) Statuses.burn(null, s.player, PatchEntity.EMBER, 1, 3);
+        });
+        helper.onEachTick(() -> {
+            lost[0] += s.player.getMaxHealth() - s.player.getHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+        });
+        helper.runAtTickTime(180, () -> {
+            check(helper, Math.abs(lost[0] - 3) < 0.05, "five burns at once took " + lost[0] + " and not 3");
+            s.done();
+        });
+    }
+
+    /** Any modifier on anyone: no error, and it can still be killed. */
+    @GameTest(template = "empty", batch = "enemy_modifier_all", timeoutTicks = 1200)
+    public static void everyModifierFitsEveryEnemy(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        List<Enemy<?>> all = EnemyEntities.forSale().stream().filter(e -> !e.has(Tag.NO_MODIFIER)).toList();
+        List<Modifier> modifiers = Modifiers.on(2);
+        check(helper, modifiers.size() == 5, modifiers.size() + " modifiers on layer 2");
+        for (int round = 0; round < modifiers.size(); round++) {
+            Modifier modifier = modifiers.get(round);
+            helper.runAtTickTime(65 + round * 200L, () -> {
+                clean(s);
+                for (int i = 0; i < all.size(); i++) {
+                    KcEnemyEntity enemy = (KcEnemyEntity) all.get(i).get().create(s.world);
+                    enemy.moveTo(s.at(-6 + i % 4 * 4, all.get(i).has(Tag.FLYING) ? 2.5 : 0, 3 + i / 4 * 3));
+                    Modifiers.put(enemy, modifier);
+                    s.world.addFreshEntity(enemy);
+                    s.enemies.add(enemy);
+                }
+            });
+            helper.runAtTickTime(65 + round * 200L + 180, () -> {
+                for (KcEnemyEntity enemy : s.enemies) {
+                    check(helper, enemy.modifierId().equals(modifier.id()), enemy.getType() + " has " + enemy.modifierId());
+                    for (int i = 0; i < 4 && enemy.isAlive(); i++) strike(s.player, enemy, 5000, Vec3.ZERO);
+                    check(helper, enemy.isDeadOrDying(), modifier.id() + " " + enemy.getType() + " doesn't die");
+                    enemy.heirs().forEach(Entity::discard);
+                    enemy.discard();
+                }
+                s.enemies.clear();
+            });
+        }
+        helper.onEachTick(() -> s.player.setHealth(s.player.getMaxHealth()));
+        helper.runAtTickTime(65 + modifiers.size() * 200L, () -> {
+            clean(s);
+            s.done();
+        });
+    }
+
+    /** A room with one Fork in it is won when both halves are gone, and not before. */
+    @GameTest(template = "empty", batch = "enemy_fork_room", timeoutTicks = 500)
+    public static void aRoomWaitsForTheHalves(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        BlockPos origin = s.base.offset(0, 1, 12);
+        Site.Fight fight = new Site.Fight("test", Site.box(-9, 0, -9, 9, 9, 9), List.of(), List.of(), List.of(Site.ground(0, 0, 0)), 3, 1, false, null, null).only("fork");
+        Battle battle = Battle.of(s.world, new Site("test_fork", origin, 1), fight, 1, 1, Cast.everyone(2), 1);
+        check(helper, battle.plan().equals(List.of(List.of("fork"))), "the fight brings " + battle.plan());
+        int[] killed = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            if (battle.tick(List.of(s.player), 0)) {
+                check(helper, killed[0] == 3, "the room opened after " + killed[0] + " kills");
+                battle.end();
+                s.done();
+                return;
+            }
+            if (helper.getTick() % 20 != 0 || battle.enemies().isEmpty() || !(s.world.getEntity(battle.enemies().get(0)) instanceof KcEnemyEntity enemy)) return;
+            strike(s.player, enemy, 5000, Vec3.ZERO);
+            killed[0]++;
+        });
+    }
+
+    /** Whatever bursts moves what lies about. */
+    @GameTest(template = "empty", batch = "enemy_push", timeoutTicks = 300)
+    public static void popUpsThrowCrates(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        PopUpEntity popUp = s.add(EnemyEntities.POP_UP.get(), 0, 0.5, 5);
+        BlockPos at = BlockPos.containing(s.at(1.2, 0, 5));
+        s.world.setBlock(at, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        UUID crate = SableBridge.assemble(s.world, at, at, at, "kc_pushed_crate");
+        check(helper, crate != null, "no crate");
+        Vec3[] before = {null};
+        helper.runAtTickTime(80, () -> {
+            before[0] = SableBridge.position(s.world, crate);
+            check(helper, before[0] != null, "the crate is gone");
+            strike(s.player, popUp, 500, Vec3.ZERO);
+        });
+        helper.runAtTickTime(110, () -> {
+            Vec3 now = SableBridge.position(s.world, crate);
+            check(helper, now != null && now.x - before[0].x > 0.5, "the crate went from " + before[0] + " to " + now);
+            SableBridge.removeNamed(s.world, "kc_pushed_crate");
             s.done();
         });
     }

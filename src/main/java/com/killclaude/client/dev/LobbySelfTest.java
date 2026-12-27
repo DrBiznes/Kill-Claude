@@ -40,6 +40,7 @@ public final class LobbySelfTest {
     private static final int TIMEOUT_TICKS = 20 * 180;
 
     private static List<LobbyPayload.Member> members = List.of();
+    private static String temperature = "";
     private static boolean entered;
     private static int menuTicks, ticks, step, stepTicks;
 
@@ -49,6 +50,7 @@ public final class LobbySelfTest {
         KcNetwork.onLobby = payload -> {
             real.accept(payload);
             members = payload.members();
+            if (!payload.temperature().isEmpty()) temperature = payload.temperature();
         };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
     }
@@ -106,14 +108,21 @@ public final class LobbySelfTest {
                 if (HOST) {
                     // A start while the guest is still choosing must be refused.
                     if (members.size() == 2 && !guestReady()) send(new LobbyActionPayload(Action.START));
+                    if (members.size() == 2 && !temperature.equals("hot") && stepTicks % 20 == 0) send(new LobbyActionPayload(Action.TEMPERATURE, "hot"));
                     if (members.size() == 2 && guestReady() && stepTicks > 60) next(mc, "ready");
                 } else if (members.size() == 2 && stepTicks > 60) {
                     send(new LobbyActionPayload(Action.CHOOSE, "wand"));
+                    // The host's choice, so this must do nothing.
+                    send(new LobbyActionPayload(Action.TEMPERATURE, "cool"));
                     next(mc, "arrived");
                 }
             }
             case 2 -> {
                 if (stepTicks < 60) return;
+                if (!temperature.equals("hot")) {
+                    finish(mc, "FAIL: the host picked hot and it is " + temperature);
+                    return;
+                }
                 if (HOST) {
                     if (!members.get(1).set().equals("wand")) finish(mc, "FAIL: the guest's set is " + members.get(1).set());
                     else send(new LobbyActionPayload(Action.START));

@@ -58,7 +58,7 @@ public final class LooseHitGameTests {
         uses.add(action(s, "ice wave", SpellModule.FROST_WAND.get(), true, 40, 60));
         uses.add(action(s, "black hole", SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 90));
         uses.add(action(s, "beam", SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 60));
-        uses.add(action(s, "pulse", SpellModule.SCROLL_OF_PULSE.get(), false, 1, 30));
+        uses.add(action(s, "interrupt", SpellModule.SCROLL_OF_INTERRUPT.get(), false, 1, 30));
         for (String gun : new String[] {"token_stream", "full_stop"}) {
             uses.add(again(s, new Use(gun, 40, () -> {
                 s.player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(gun));

@@ -4,8 +4,11 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.run.Temperature;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /** The game itself (docs/FIRST_PLAYABLE.md). */
 @PlaygroundStation
@@ -23,7 +26,23 @@ public final class RunStation extends BasicStation {
                 StationButton.command("two_layers", "Two layers", "win, and go on", "killclaude run two_layers"),
                 StationButton.command("again", "Again", "same seed", "killclaude run again"),
                 StationButton.command("wool", "Wool show", "take 1, place 3", "killclaude run trial wool terraces"),
+                StationButton.toggle("temperature", "Temperature", RunStation::temperature, RunStation::turn),
                 StationButton.command("loot", "Loot run", "200 Tokens", "killclaude run trial loot terraces"),
                 StationButton.command("finale", "Finale run", "ring the bell", "killclaude run trial finale terraces"));
+    }
+
+    private static String temperature() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        Temperature now = server == null ? Temperature.WARM : Temperature.next(server);
+        return now.degrees + " " + now.displayName().getString();
+    }
+
+    /** The next level up, and round again. It counts from the next run. */
+    private static void turn(ServerPlayer player) {
+        Temperature[] all = Temperature.values();
+        Temperature next = all[(Temperature.next(player.server).ordinal() + 1) % all.length];
+        Temperature.choose(player.server, next);
+        player.sendSystemMessage(next.line());
+        player.sendSystemMessage(next.describe());
     }
 }

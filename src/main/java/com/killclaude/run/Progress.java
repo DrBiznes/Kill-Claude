@@ -64,9 +64,12 @@ final class Progress implements SavePart {
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
     @Saved("progress")
     int branches, clock;
-    /** Layers that are done, and the wools that were placed in them. */
+    /** Wools that were placed in earlier layers. */
     @Saved("progress")
-    int layers, woolsBefore;
+    int woolsBefore;
+    /** How hard the run is. Picked before it starts and never changed in it. */
+    @Saved("progress")
+    Temperature temperature = Temperature.WARM;
     /** How often the last fight was made harder at a mountain shrine. */
     @Saved("progress")
     int mountains;
@@ -105,7 +108,6 @@ final class Progress implements SavePart {
         ListTag taughtTag = new ListTag();
         taught.forEach(move -> taughtTag.add(StringTag.valueOf(move.name().toLowerCase(Locale.ROOT))));
         tag.put("Taught", taughtTag);
-        tag.putInt("Layers", layers);
         tag.putInt("WoolsBefore", woolsBefore);
         ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
         held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
@@ -127,6 +129,7 @@ final class Progress implements SavePart {
         tag.putInt("Branches", branches);
         tag.putInt("Clock", clock);
         tag.putInt("Mountains", mountains);
+        tag.putString("Temperature", temperature.id());
         tag.putInt("Kills", kills);
         tag.putInt("Chests", chests);
         tag.putInt("Rooms", rooms);
@@ -140,7 +143,6 @@ final class Progress implements SavePart {
         CompoundTag tag = save(registries);
         if (bigChestOpen) tag.getList("Taught", Tag.TAG_STRING).add(StringTag.valueOf(prize.name().toLowerCase(Locale.ROOT)));
         for (String key : List.of("Prize", "Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
-        tag.putInt("Layers", layers + 1);
         tag.putInt("WoolsBefore", woolsBefore + placed.size());
         return tag;
     }
@@ -163,7 +165,6 @@ final class Progress implements SavePart {
             if (move.name().equalsIgnoreCase(tag.getString("Prize"))) prize = move;
             if (taughtRead.contains(StringTag.valueOf(move.name().toLowerCase(Locale.ROOT)))) taught.add(move);
         }
-        layers = tag.getInt("Layers");
         woolsBefore = tag.getInt("WoolsBefore");
         run = tag.getUUID("Run");
         held.addAll(heldRead);
@@ -177,6 +178,7 @@ final class Progress implements SavePart {
         branches = tag.getInt("Branches");
         clock = tag.getInt("Clock");
         mountains = tag.getInt("Mountains");
+        temperature = Temperature.byId(tag.getString("Temperature"));
         kills = tag.getInt("Kills");
         chests = tag.getInt("Chests");
         rooms = tag.getInt("Rooms");

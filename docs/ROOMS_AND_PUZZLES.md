@@ -86,22 +86,28 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | | Main areas | Branches |
 |---|---|---|
 | Layer 1 | 1 | 6, then 8 with the second building at each landmark spot (§3b) |
-| The Sandbox | 1 | 4 to start, then 6 the same way |
-| First complete run | 4 worlds and The Weights | 18, and the second buildings on top |
+| The Sandbox | 1 | 6 to start, two of them Hookshot branches, then 8 the same way |
+| First complete run | 4 worlds and The Weights | 20, and the second buildings on top |
 | Full | 8 worlds and The Weights | About 32 |
 
-**The mix for the first 18** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
+**The mix for the first 20** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
 element in them not just basic combat rooms one after another"). Mostly combat, with floors like Zelda's dungeons that you can fall through as in Gungeon:
 
 | | Combat | Puzzle | Movement | Tool first |
 |---|---|---|---|---|
 | Layer 1, as built | Containment | Load Test, The Greenhouse | Moving Parts, The Drop Tower | Line of Sight |
 | Each of the next three worlds, to start | 3 | 1 | | |
-| **Total** | **10** | **5** | **2** | **1** |
+| The Sandbox, on top | | | | Two with the Hookshot |
+| **Total** | **10** | **5** | **2** | **3** |
+
+- **More and harder Hookshot branches in later worlds** (**Decided**, james, playtest four: "the hookshot is really fun now we should def have more harder hookshot branches for the
+  later layers"). The Sandbox gets two, both hidden. Claude's call for the rest: each world after it plans one, harder than the last and with one new idea for the Hookshot, on top of its
+  four. Line of Sight stays the easy one. A layer opens at most one Hookshot branch in a run, so two of them never fill a run's three places. Nobody can be sure to have played Line of
+  Sight first, so each still shows the Hookshot in one safe room.
 
 - **The second building of a spot** comes on top: on The Terraces two more fights, in The Sandbox whatever that spot doesn't have yet.
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
-  one or two of a world's four, so that a tool stays a treat.
+  one or two of a world's four, so that a tool stays a treat. The Hookshot branches come on top.
 - **Some of the ten fights come from themed sets** (§3c), once the first set has proved to be fun. The handcrafted ones are then the special ones.
 - **No combat branch is a row of plain fights.** Each handcrafted one has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
   can't say in one sentence what is new about it, it isn't ready to build. Usually that element is the floor:

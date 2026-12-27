@@ -82,7 +82,7 @@ Adventure mode everywhere, no mob spawns of vanilla's own.
 A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 
 - **One save**, `saves/kill_claude`, which the main menu makes and opens. Adventure mode, cheats off.
-- **Every login goes through a door.** `Home.Door` is `HUB` (Play) or `LOBBY` (Multiplayer). The menu sets
+- **Every login goes through a door.** `Home.Door` is `SOLO` (Singleplayer), `LOBBY` (Multiplayer), `CONTINUE` or `HUB`. The menu sets
   it before opening the world. The hub and the lobby each register their arrival with `Home.onArrive`.
   A door with no arrival falls back to the hub. When a lobby party moves on, the lobby sets the door back to `HUB`, so latecomers land in the hub.
 - **Worlds made without the mod are left alone.** A save counts as ours if it has `Home`'s saved data,
@@ -100,7 +100,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
   (win, wipe, disconnect, crash). The snapshot is written to disk immediately so a crash cannot lose it.
 - Vanilla damage and XP are disabled in the run dimension; combat uses our own pipeline.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
-- Vanilla potions are removed from run loot. Our healing items call `CombatApi.heal`.
+- Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
 - **Armour:** worn armour points become a `DAMAGE_REDUCTION` modifier on the `StatSheet`. Our damage
   type still bypasses vanilla armour maths. Our armour sets add their stat modifiers and set bonuses
   the same way.
