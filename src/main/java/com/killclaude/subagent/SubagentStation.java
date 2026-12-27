@@ -45,6 +45,10 @@ public final class SubagentStation extends BasicStation {
                 call(SubagentKind.CARRY, "click: put in"),
                 call(SubagentKind.DISTRACT, "waves at one"),
                 call(SubagentKind.SCOUT, "machine gun"),
+                call(SubagentKind.TORCH, "flamethrower"),
+                call(SubagentKind.ROCKET, "homing rocket"),
+                call(SubagentKind.WIZARD, "frost, thunder"),
+                call(SubagentKind.MEDIC, "heals in fights"),
                 StationButton.toggle("skin", "Next skin", () -> skin.title().getString(), player -> {
                     skin = SubagentSkin.byNumber(skin.ordinal() + 1);
                     Subagents.paint(player, skin);
@@ -62,6 +66,7 @@ public final class SubagentStation extends BasicStation {
                 player -> {
                     Subagents.call(player, kind, skin);
                     DistractJob.ready(player.level());
+                    MedicJob.ready(player.level());
                 });
     }
 
