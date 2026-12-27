@@ -72,7 +72,7 @@ The branch rework adds a palette per branch and a set of props here; its own not
 
 ### 2d. The sky
 
-`client/RunSky` draws one sky for the whole run dimension: a clear day with clouds far below. Worlds with their own sky and time of day (STORY §4 rule 3) need
+`client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
 work here first.
 
 ## 3. The tools

@@ -36,6 +36,8 @@ recognised in any branch.
   rockets. 7, 10 and 13 rockets for the first, second and third.
 - **Shows are only for the eyes.** The wool counts from the click, so leaving, dying or a crash halfway loses
   nothing. Everything a show changes goes through `LiveSite.set`, so it is put back after the run.
+- **Taking the monument away** (the finale does): call `LiveSite.clearMonument()` first. It ends a show that is still
+  running and removes the name labels, the only entities the monument leaves standing.
 - Fireworks are particles sent to the clients, not rockets: vanilla rockets hurt people near them.
 
 ## Clicking

@@ -117,6 +117,11 @@ public final class SiteLoot {
         }
     }
 
+    /** Whether a chest, shrine or supply stands here. */
+    boolean holds(BlockPos pos) {
+        return chests.containsKey(pos) || shrines.containsKey(pos) || supplies.containsKey(pos);
+    }
+
     private void place(BlockPos pos, LootBlock block, Direction facing) {
         live.set(pos, block.defaultBlockState().setValue(LootBlock.FACING, facing));
     }

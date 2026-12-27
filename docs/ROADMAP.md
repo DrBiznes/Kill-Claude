@@ -32,15 +32,17 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Revolver ammo, and six reworked guns as the whole gun pool | `claude/project-thread-fdkuu9`, PR 8 | Ready for review; merge after PRs 12 and 13 |
 | Story and design language | `claude/project-thread-v2867z`, PR 9 | **Proposed**, waiting for james |
 | These docs | `claude/project-thread-q1mixc`, PR 12 | Contains PRs 7 to 11. Merge it after them |
-| Main area: one new map | `claude/project-thread-d92x34`, not pushed yet | Shaping the ground |
+| Main area: one new map | `claude/project-thread-d92x34`, PR 16, contains PR 9 | **The Terraces**: land ready, its sites still empty. Nobody has walked it yet |
 | The six branches' new look | `claude/project-thread-c9g4ns` | Moving Parts first |
-| Branch bosses and the finale | `claude/project-thread-hpc15u` | Stargazer first |
-| Chests, money, shrines, difficulty | Not pushed yet | Started |
+| Branch bosses and the finale | `claude/project-thread-hpc15u`, PR 14 | The Stargazer is ready for review |
+| Chests, money, shrines, difficulty | `claude/project-thread-od1gk0`, PR 13 | Ready for review. Not yet placed on the new map |
 | Hookshot | `claude/project-thread-wt9h55`, PR 11 | Ready for review |
 | Invite lobby | `claude/project-thread-uzigto`, PR 10 | Ready for review, contains PR 7 |
-| Magic, redone | `claude/project-thread-1tye31` | Ready for review, contains PR 12. Three wands, two books, three scrolls ([MAGIC.md](MAGIC.md)). We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
-| Double jump and momentum | `claude/project-thread-11z374`, PR | Ready for review, contains PR 12 |
+| Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review, contains PR 12. Three wands, two books, three scrolls ([MAGIC.md](MAGIC.md)). We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
+| Double jump and momentum | `claude/project-thread-11z374`, PR 17 | Ready for review, contains PR 12 |
 | Monument and wool pickups | Not pushed yet | Started |
+| Host Tower, arch, entry, shop, easter eggs; branch entrances; finale arena | Not pushed yet | Started, three threads ([brief §4](layers/onboarding/README.md)) |
+| **Combining it all on The Terraces** | `claude/project-thread-d92x34` | The terrain thread. Then a detail pass and an independent review |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
 
 **Ready for playtest two when** all of it plays together in one build. james agreed to the list on 2026-12-27: new main area, prettier branches, the first new
@@ -69,7 +71,8 @@ james wants larger orchestration and independent development from here. The orde
    | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
-2. **A second world, and a run that crosses two layers.** Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
+2. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
+   Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
 3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
 4. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
@@ -95,7 +98,6 @@ When a choice is cheap to undo, make it and go on. Bring james a short list of r
 | Question | Until then we assume |
 |---|---|
 | Is the **story** right: every world is a request Claude granted, Grok "renovates" it and signs Claude's name? | Yes. All of layer 1 is being built on it |
-| Which world comes second? | **The Sandbox** (desert). It is the furthest from layer 1 in look and terrain, so it tests the method best |
 | Do later runs keep the same story once Claude has been saved? | STORY §2, "Later runs" |
 
 ## 6. Open, for a playtest to answer
