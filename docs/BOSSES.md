@@ -686,7 +686,7 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 
 ## 17. The Party Popper
 
-A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built on the Hall Monitor's model as a stand-in.** Robots beat it, no person has. Claude built it for one birthday and it never knew
+A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it and likes it; getting kegs to it was a little too hard and its hits a little too weak (2026-12-27). Claude built it for one birthday and it never knew
 when the party was over.
 
 **Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.
@@ -703,7 +703,7 @@ when the party was over.
 | Ring of sparks | 0.9 s | Jump over it, or slip between two. More of them each round |
 | Mortar | 1.1 s, then circles on the floor for 1.4 s; a green circle is a dud | Leave the circle, remember the green one |
 
-**Still to come:** its own model (§19) and sounds.
+**Still to come:** sounds.
 
 ## 18. The Catherine Wheel
 
@@ -729,8 +729,8 @@ A keg it rolls into is knocked aside and goes off behind it, so it doesn't open 
 
 ## 19. Model brief: the Party Popper
 
-GeckoLib Animated Model, object id `party_popper`, cubes only, 16 px a block, origin at the feet centre, front −Z. Technical rules and gray renovation parts as in §4 and §6. **Settled as far as the fight goes; nobody has played it yet,** so it can wait
-until james says the set is fun.
+GeckoLib Animated Model, object id `party_popper`, cubes only, 16 px a block, origin at the feet centre, front −Z. Technical rules and gray renovation parts as in §4 and §6. **Made** by `art/scripts/party_popper.py`,
+exported from Blockbench. The fight's timing is in the lengths below.
 
 **Look.**
 - *The helper:* a party popper as big as a wardrobe, standing on two short bamboo legs, open end up. A cardboard tube, cream with orange and lime stripes, wider at the top. Round cheerful face on the front, two mitten arms. A pull string with a wooden bead hangs
@@ -747,6 +747,10 @@ Hitbox 2.2 × 3.6. About 58 px tall, no wider than 40 px.
 | `arm_left`, `arm_right` | `body` | at the shoulders | arms with mittens |
 | `leg_left`, `leg_right` | `root` | at the hips | short legs |
 | `string` | `body` | on its back | string and bead, swings |
+| `bead` | `string` | 0,12,12 | the bead at its end |
+| `cheeks` | `body` | 0,29,−14.5 | puff up when it holds its breath |
+| `face`, `face_push`, `face_dizzy`, `face_glad` | `body` | at the face | holding it in, pushing, dizzy, glad. The animations show one of them |
+| `bit_1` to `bit_12` | `body` | inside the tube | confetti. Hidden in the tube until `freed` |
 | `box_1a`, `box_1b` | `body` | at the lid's sides | the clamps. Gone after round 1 |
 | `box_2` | `body` | 0,52,0 | the lid. Gone after round 2 |
 | `box_3` | `body` | at the face | the band with the lamp. Gone at the end |
@@ -755,7 +759,7 @@ Code hides the `box_*` bones and nothing else. The lamp and the bead glow.
 
 | Animation | Length | Loop | What it does |
 |---|---|---|---|
-| `idle` | 3.0 s | loop | Breathes, the lid rattles once |
+| `idle` | 3.0 s | loop | Breathes, and once nearly doesn't hold it: cheeks out, the lid rattles |
 | `move` | 1.0 s | loop | Waddles, two steps |
 | `spawn` | 2.0 s | once | Hops on the spot, lands, the lid jumps and is pressed down again |
 | `telegraph_stomp` | 0.7 s | hold | One leg up high |
@@ -764,14 +768,15 @@ Code hides the `box_*` bones and nothing else. The lamp and the bead glow.
 | `attack_ring` | 0.6 s | once | Springs up, contact at 0.15 s |
 | `telegraph_mortar` | 1.1 s | hold | Leans back and pulls its own string tight |
 | `attack_mortar` | 0.6 s | once | Lets go, fires from the top at 0.15 s |
-| `stunned` | 2.0 s | loop | Sitting on the floor, legs out, smoking, head end swaying |
+| `stunned` | 2.0 s | loop | Sitting on the floor, legs out, the lid hanging open, top end going round |
+| `strain`, `yanked` | 1.0 s, 0.5 s | loop | Every boss has them; this fight doesn't use them |
 | `break` | 1.5 s | once | Starts seated, shakes 0.8 s, bursts at 1.0 s, on its feet at the end |
 | `hurt` | 0.25 s | once | `root` only |
 | `freed` | 3.0 s | once | Goes off at last: confetti out of the top, a long sigh, it is two pixels thinner |
 | `happy` | 4.0 s | loop | Sways, claps |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
 
-Until then the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for these three. Changing the names is one line in `PartyPopperEntity.Attack`, done when the model goes in.
+Until the model is wired in, the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for these three. Changing the names is one line in `PartyPopperEntity.Attack`, done when the model goes in.
 
 ## 20. Model brief: the Catherine Wheel
 
