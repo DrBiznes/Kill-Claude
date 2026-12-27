@@ -11,6 +11,7 @@ something, updates it in the same pull request.
 |---|---|---|
 | 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first combat branch set, has a first version (PR 57) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
 | 2 | **Running:** weapons and items (first lot in the trunk: Force Push, Attention Head, Backprop, the Ensemble), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
+| 2b | **Running, from playtest four:** the Greenhouse and its boss, the hotbar and item slots, healing and consumables, difficulty levels | Each in the playground |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
@@ -138,6 +139,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes, after this round. The goal now is two whole layers |
 | **The combat branch generator:** is a layout of The Firework Shed fun, and does the next one feel different? (Playground, board FIREWORK SHED, once PR 57 is in the build) | It goes on to a full set, seven rooms to about eight and a second boss. No second set and no place in a run until the answer |
 | **The Tutorial's own attacks:** the ideas "Build custom bosses for layer 1" sent | Nothing of them is built |
+| **Movement from passive items** instead of one move per layer from the big chest? (PLAYTESTS, playtest four) It would change COMBAT §2.5, the secrets (ROOMS §2d) and the big chest | The moves stay as they are. **Build nothing new that only works with one move per layer,** and no way forward needs more than basic movement |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

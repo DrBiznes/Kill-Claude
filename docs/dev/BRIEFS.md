@@ -27,6 +27,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
 | **19** | A new thread | 15 is connected. **Waits only for 0.** The events it needs are in PR 62 |
 | **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
+| **22** | Rework the hotbar and item slots | Running |
+| **23** | Redo healing and consumables | Running |
+| **24** | Add difficulty levels like Risk of Rain 2 | Running |
+| **25** | Rework the greenhouse and its boss | Running |
 | 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
 | 13 | A new thread | A place is free |
@@ -50,7 +54,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
-9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee and gun, from the place you are meant to stand, and **a robot proves it with each.** Both bosses james met had an opening they couldn't hit. A final boss's attacks are its own. A move that carries you goes where the movement keys point. Name the places worth a waypoint in your level's list; the map shows only the zone you are in. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
+9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee and gun, from the place you are meant to stand, and **a robot proves it with each.** Both bosses james met had an opening they couldn't hit. A final boss's attacks are its own. A move that carries you goes where the movement keys point. Name the places worth a waypoint in your level's list; the map shows only the zone you are in.
+   **From playtest four:** a boss needs room, never a small platform. What opens him is met earlier in the branch, in safety: james "didnt know how to do this boss at all". When the wool isn't where the boss fell, Claude gives a hint after a while. A fight leaves nothing behind, water included. **Text floats, signs are the exception** (ROOM_KIT §4c). Don't lean on one move per layer: that is an open question (ROADMAP §5). Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
 10. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
 
 ## 0. Clean-up
@@ -71,6 +76,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Do:** lots of three to five things, the biggest gaps first: Rare passives, the first Legendary passive, a Rare melee weapon. Then guns, wands and books. For each: a tier, tags, a stacking curve (`items/Stacking`) and what more copies do on its card, a
   sentence for the director, a button, a place on the weapon range.
 - **First lot:** two Rare passives, one Legendary passive, one Rare melee weapon.
+- **Kinds and grenades:** 22 owns where an item may go, 23 owns healing, grenades and utility. Give each weapon the kind of starting kit it belongs to, so that 6 can favour it.
 - **Balance:** james says what is off in the playground, you change the numbers, then comes the next lot. Old weapon damage changes only when james says so.
 - **Agree with:** 2, which new enemy is a good test for what. 6, prices and odds are theirs. 13, name your sounds and point them at Minecraft ones. 14, how hard each thing pushes (GAME_DESIGN §1b).
 - **Done when:** the pool is near TIERS §9's numbers for the first complete run, and james has tried every lot.
@@ -193,6 +199,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** one direction for everything you hear, and Minecraft's own music that answers what happens.
 - **Read:** [SOUND.md](../SOUND.md), all of it.
 - **Do:** its jobs in order. Sound Physics Remastered first, that needs nobody. **New from james: a jukebox in the hub** whose tracks you unlock by playing each world (SOUND §3 and job S7). So keep each world's tracks as one list that it can read.
+- **The playground gets a song too** (james); "Convert mod to total conversion" picks it, you take it over.
 - **Watch for:** nothing can be heard in a cloud session. Bring james short lots to listen to, with buttons.
 - **Agree with:** everybody names their own sounds; you make them good. For the jukebox: 21, what is unlocked. Its spot is ready.
 - **Done when:** both layers have their music, and each lot of weapons, enemies and chests has had its pass.
@@ -306,6 +313,17 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Watch for:** the hub is one place with four players in it. What differs between them, such as a covered miniature, is drawn on each player's own screen. A run that is quit or lost still counts its time and visits.
 - **Agree with:** 15, before you listen to a run, and that a continued run counts its time once. 19, one clock for time played. H5, H7 and 13, what their part looks like. `Loadouts` may move in later, with whoever owns it.
 - **Done when:** two real clients play in one hub, the guest leaves, opens their own game and has what they earned. A broken file costs nothing but the last change.
+
+## 22 to 25. From playtest four
+
+james's words are in [PLAYTESTS.md](../PLAYTESTS.md), playtest four. They come first; this is what each has to agree with others. Who owns what is in BIG_ROUND §4.
+
+| # | Do | Watch for | Done when |
+|---|---|---|---|
+| **22. Hotbar and item slots** | One kind for every item, and one place that says where a kind may go: weapons, consumables, utility and tools on the hotbar, ammo and passives only in the other slots. Then the ideas: a slot for ammo, a pouch, a passive with two more slots | First thing out, because 23, 1 and 6 build on the kinds. Every way in: pickup, shift-click, number keys, dragging, a full inventory, chests, a saved run, a pack given back after a run. Do passives need a row of their own (ROADMAP §6)? This answers it | A robot tries every way in, with a full and an empty inventory, and nothing is lost |
+| **23. Healing and consumables** | A page first: what exists, what goes, what stays. Few kinds, each with a use of its own. Then grenades and utility the same way | What is removed also leaves chests, shops, the canteen, starting kits, the director's cards, the texts and old saves. 19 measures afterwards whether there is too much | james can say what each one is for without reading its card |
+| **24. Difficulty levels** | Look up how Risk of Rain 2 does it before choosing numbers, and write the sources down. The design already has a name for this, the **temperature** (AI_DIRECTOR §2, HUB §2): use it, don't add a second dial. Levels, picked by the host on the party screen and at the dial in the hub. The curve for 30 to 45 minutes | **Finished branches and layers raise it, and the clock runs only in the main area** (**Decided**, GAME_DESIGN §3). A level changes start and speed. If matching the other game needs more than that, ask james. More hits to kill must not make bosses dull. Telegraphs never get faster | A table shows enemy health and damage by minute for each level, beside theirs, and robots win on every level |
+| **25. The Greenhouse** | One space: a big central platform where the puzzle, the fights and then the boss happen. The wool alone up top, with Claude's hint. Waterlogged blocks go back. Double jump out of and in water | Its water idea and the boss's look stay, james likes both. The footprint is shared with 16. Each of the boss's openings appears earlier as part of the puzzle | Somebody who doesn't know the boss can say after the second round how to open him. Until james has played it, say that nobody has |
 
 ## The hub: H2a to H7
 
