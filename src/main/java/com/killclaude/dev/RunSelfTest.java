@@ -25,6 +25,7 @@ import com.killclaude.rooms.level.SiteStamper;
 import com.killclaude.run.Locator;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
@@ -76,6 +77,7 @@ public final class RunSelfTest {
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
     /** Instead of whole runs: one that is left and opened again at every stage. */
+    private static final Temperature TEMPERATURE = Temperature.byId(System.getProperty("killclaude.dev.runSelfTest.temperature", ""));
     private static final boolean SAVE = Boolean.getBoolean("killclaude.dev.runSelfTest.save");
     /**
      * Two players: waits for a second client ({@code gradlew runRunGuest}) and takes it along. The friend stands wherever the
@@ -212,6 +214,7 @@ public final class RunSelfTest {
         try {
             waitTicks(60);
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+            act(() -> Temperature.choose(server, TEMPERATURE));
             if (LAPS > 0) laps();
             if (!BOSS.isEmpty()) {
                 try {
@@ -279,6 +282,26 @@ public final class RunSelfTest {
         }
     }
 
+    /** What an enemy does to a player at the start of a run is what the temperature says, and what a player does to an enemy is left alone. */
+    private static void hits(Run run) {
+        check(run.temperature() == TEMPERATURE, "the run started with the temperature " + run.temperature());
+        double[] got = on(() -> {
+            var token = com.killclaude.enemy.EnemyEntities.TOKEN.get().create(me().serverLevel());
+            token.setPos(me().position().add(3, 0, 0));
+            DamageEvent bite = DamageEvent.of(token, me(), KcIds.id("test"), DamageEvent.Kind.MELEE, 1).noCrit().hitStop(0);
+            DamageEvent blow = DamageEvent.of(me(), token, KcIds.id("test"), DamageEvent.Kind.MELEE, 1).noCrit().hitStop(0);
+            double guard = 1 - Combat.api().stats(me()).get(com.killclaude.combat.Stat.DAMAGE_REDUCTION), strength = Combat.api().stats(me()).get(com.killclaude.combat.Stat.DAMAGE);
+            double expected = run.hits();
+            Combat.api().damage(bite);
+            Combat.api().damage(blow);
+            token.discard();
+            return new double[] {bite.amount / guard, expected, blow.amount / strength};
+        });
+        log("  {}: an enemy's hit of 1 does {}", run.temperature(), got[0]);
+        check(Math.abs(got[0] - got[1]) < 1e-6 && Math.abs(got[0] - TEMPERATURE.hits) < 0.05, "an enemy's hit of 1 did " + got[0] + " and not " + got[1]);
+        check(got[2] < 1.001, "a player's hit of 1 did " + got[2]);
+    }
+
     private static void run(String map, long seed, int number) {
         ItemStack marker = new ItemStack(Items.DIAMOND, 7);
         marker.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("run " + number));
@@ -301,6 +324,7 @@ public final class RunSelfTest {
             check(on(() -> friend().getInventory().countItem(Items.EMERALD)) == 0, "the friend's outside items came along");
             check(on(() -> !friend().getInventory().getItem(0).isEmpty()), "the friend has no starting set");
         }
+        hits(run);
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
         if (photos) shot("hub_start");
@@ -353,6 +377,7 @@ public final class RunSelfTest {
         fights(run, run.hub(), f -> f.poi() != null && run.livePoi(f.poi()));
         chests(run, run.hub());
         check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
+        log("difficulty {} after two branches, hits times {}", on(run::difficulty), on(run::hits));
         check(on(run::difficulty) > 1 + 0.15 * run.temperature().pace, "two branches did not raise the difficulty: " + run.difficulty());
         act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
         int bought = 0;
@@ -2566,6 +2591,8 @@ public final class RunSelfTest {
     /** One run, left and opened again at every stage up to the win, and two whose save has to be gone. */
     private static void leaveAndReturn() {
         Run run = startToLeave(SEED);
+        // The next run would be another one. This one must not care.
+        act(() -> Temperature.choose(server, Temperature.values()[(TEMPERATURE.ordinal() + 1) % Temperature.values().length]));
         check(!kept(), "a run is kept before anything happened");
         combatShrine(run, false);
         chests(run, run.hub());
@@ -2580,6 +2607,7 @@ public final class RunSelfTest {
         });
         waitTicks(40);
         run = again(run, "after shopping");
+        check(run.temperature() == TEMPERATURE, "the run came back with the temperature " + run.temperature());
 
         List<String> slots = new ArrayList<>(run.dealt().keySet());
         java.util.Map<String, String> dealt = run.dealt();
