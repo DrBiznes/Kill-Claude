@@ -2722,7 +2722,7 @@ public final class RunSelfTest {
                 Vec3 at = SableBridge.position(site.level, real), want = KinematicMover.target(site.level, real);
                 if (LAPS > 0 && at != null && want != null && at.distanceTo(want) > 0.15) log("    {} off by {}", body.id(), at.distanceTo(want));
                 // One that tips goes down with whatever lies on it.
-                double off = body.path() instanceof com.killclaude.physics.deck.TippingDeck ? 1.5 : 0.5;
+                double off = site.memory().containsKey("deck_" + body.id()) ? 1.5 : 0.5;
                 if (at == null || want == null || at.distanceTo(want) > off) problem(site.site.id + ": platform " + body.id() + " is at " + at + ", should be at " + want);
             });
         }
