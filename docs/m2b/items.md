@@ -42,6 +42,7 @@ anchor in reach. A grey mark with a number is an anchor that is too far, up to 4
 | Late release | Up to 6 ticks after arriving, letting go still throws you. After that you drop straight down |
 | Jump off | The same with more height (0.6 at least), and it doesn't use up an air jump |
 | Sneak | Just lets go |
+| Double jump | Keeps the rope's speed and turns it to the keys; landing and jumping at once keeps it going too (COMBAT §2.5) |
 | Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes |
 
 You hang 1.15 blocks under an anchor's grip and just short of it, and flying on takes you under the

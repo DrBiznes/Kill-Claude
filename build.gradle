@@ -77,7 +77,7 @@ neoForge {
             if (providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.playgroundSelfTest', 'true'
             }
-            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console.
+            // KC_SELFTEST_ONLY=rooms: only the room shots. =physics: only Tool Use. =weapons: only weapon loot and Token Stream. =items: only the items console. =jumps: only the double jump and the jump course.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
             }
