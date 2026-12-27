@@ -43,6 +43,11 @@ public final class GunKit {
         return !stack.isEmpty() && stack.is(item(GunTuning.BULLET));
     }
 
+    /** An item of Iron's Arms' modifier screen, theirs or ours. */
+    public static boolean isModifier(ItemStack stack) {
+        return !stack.isEmpty() && ArtificeBridge.isModifier(stack);
+    }
+
     /** Every round this player could still fire: bullets carried, and what is loaded in each gun. */
     public static int rounds(Player player) {
         int rounds = 0;
