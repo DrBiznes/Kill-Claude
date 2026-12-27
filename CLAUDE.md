@@ -12,7 +12,8 @@ base package `com.killclaude`.
 | Task | Read |
 |---|---|
 | Any part of a level | `docs/STORY.md` (the look), `docs/layers/<layer>/README.md` (the brief), `docs/ROOM_KIT.md` (how) |
-| Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md` |
+| Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
+| Anything a run must remember | `docs/dev/SAVING.md` |
 | Branch bosses and the finale | `docs/BOSSES.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |

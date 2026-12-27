@@ -162,6 +162,8 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 | Any level | What §5a asks for has passed, with a robot through it; you have looked at pictures of every space |
 | Anything james should try | It has a playground button ([PLAYGROUND.md](PLAYGROUND.md)) |
 | A branch, enemy, boss, chest or world | The director sees it and can use it (§3a), and it plays well without him |
+| A branch or a boss | It meets the eight points in [PLAYING_TOGETHER](../PLAYING_TOGETHER.md), for one player and for four |
+| Anything a run must remember | It is noted as [SAVING.md](SAVING.md) says, and a test covers it |
 | A design decision | It is in the doc that owns it, with how sure it is |
 | A part of a layer | Its page is written and has its "For the detail pass" section |
 | The layer | Someone who built none of it has reviewed it from the pictures and the code, against STORY's look and ROOM_KIT §3b |
@@ -174,11 +176,13 @@ Copy this, fill it in, leave nothing implied.
 
 ```
 Build:       <the part, in one sentence>
-Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, <code to copy from>
+Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, PLAYING_TOGETHER, dev/SAVING, <code to copy from>
 It must:     <three to six things a player will notice>
 Biome:       <a normal Minecraft one, ROOM_KIT §2f>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>
+Party:       <door in and out, where four gather before the boss, where a pulled-in player lands, how one player does it (PLAYING_TOGETHER)>
+Saved:       <what a run must remember of it, by which id (dev/SAVING). Usually only that it is done>
 Director:    <what he sees, what he can change, never here, spots, moments, without him (§3a)>
 Not yours:   <what others do, and which thread>
 Agree with:  <threads>, about <what>

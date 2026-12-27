@@ -131,7 +131,7 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 ## 2d. Party
 
 - **Frames:** head, name, a thin health line, red under 30%. A downed friend's frame turns red. There is no
-  timer: they come back when a room is cleared.
+  timer: they come back at the boss fight and when the branch is cleared (PLAYING_TOGETHER).
 - **Party list** (hold the player list key): everyone's health, Tokens, weapons and tools, and every passive with its count. Works alone too.
 
 ## 2e. Difficulty

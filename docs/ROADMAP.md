@@ -36,20 +36,19 @@ that the ai director actually does some cool stuff so consider that in the branc
 | Fighting | Six guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
 | Money | Paid chests, shop, a canteen with cheap food, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
 | Getting about | A chairlift of our own on both cliffs |
-| Around it | Total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
+| Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
-**No person has played** what came in after the playtest: The Tutorial, the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI, playground v2.
+**No person has played** what came in after the playtest: The Tutorial, the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI, the hub, the minimap, playground v2.
 
 **What runs now.** The big round waits for all of it (**Decided**, james, 2026-12-27: "when thats stuff all finished we can start a new round of orchestration"). It ends in PR 16.
 
 | Work | Thread |
 |---|---|
-| **Multiplayer:** the invite lobby, finished | Explore multiplayer invites with e4mc |
-| **The hub worlds:** one place in two states (STORY §6). No longer paused | Build the two hub worlds |
-| **The minimap,** from the mod Diorama ([HUD_AND_UI.md](HUD_AND_UI.md) §3) | Add the Diorama minimap |
+| **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
+| **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are written and the save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Job D1 is being built: what he sees, a stand-in, tests that cost nothing. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 
-Menu, hub and lobby belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
+Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
 **Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
 
@@ -92,7 +91,6 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **The chest system:** own models, opening, medical and weapon chests (**Decided**) | [CHESTS.md](CHESTS.md) |
    | **Our own building blocks:** a black and yellow stripe, borders and trim (**Decided**) | ROOM_KIT §2e |
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
-   | **Leaving a run and coming back.** If everyone dies it is over for good (**Decided**, james, 2026-12-27; the details are **Proposed**). Straight after the clean-up, because every later feature has to fit it | GAME_DESIGN §2.4a, TECH_ARCHITECTURE §8a |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
    **For every world:** at least one feature with a custom model that only it has and that you use, as The Terraces has its chairlift (**Decided**, james, 2026-12-27; ROOM_KIT §4f). Chosen before the
@@ -126,7 +124,6 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Branch entrances:** how much of the map is random? (**Proposed**, ROOMS §3b) | Today's fixed entrances on The Terraces. Settle it before The Sandbox's terrain is laid out |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **Saving a run:** one save, written after each branch or area, back to that point after quitting? (**Proposed**, GAME_DESIGN §2.4a) | Yes |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes. It starts after The Sandbox stands |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
@@ -135,7 +132,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 - Do passives need a row of their own? Each different one takes an inventory slot, and more than 25 are planned. Settle it before the new items fill the pool.
 - Is each item's stacking curve right? (TIERS §5)
 - How long does a layer take? The targets are guesses.
-- Revive when a room is cleared (now), or only when a branch is?
+- Are the countdowns at doors right (10 seconds, 3 if everyone is there), and is waiting as a ghost until the boss too long? ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)) Needs two people.
 - Is Double Jump right as something everyone has from the start? Everything so far assumes it.
 - Dodge roll, as in Gungeon, or stay with position and jumps?
 - Is a slow Mecha Grok dull? (COMBAT §5)
