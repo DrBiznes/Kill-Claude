@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -20,9 +21,6 @@ import org.jetbrains.annotations.Nullable;
 final class RunCommands {
     private RunCommands() {}
 
-    /** The set the next run starts with; the console's set buttons change it. */
-    private static StartingSet set = StartingSet.BLADE;
-
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
         for (String map : Stream.concat(Levels.MAPS.stream(), Levels.DRAFTS.stream()).toList()) {
@@ -39,7 +37,7 @@ final class RunCommands {
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
         for (StartingSet s : StartingSet.values()) {
             sets.then(Commands.literal(s.id()).executes(ctx -> {
-                set = s;
+                Loadouts.choose(ctx.getSource().getPlayerOrException(), s);
                 ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.run.set", s.displayName()), true);
                 return 1;
             }));
@@ -64,7 +62,7 @@ final class RunCommands {
     private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.startTrial(source.getServer(), players, map, set, trial);
+        Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
     }
@@ -72,7 +70,7 @@ final class RunCommands {
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.start(source.getServer(), players, map, seed, set);
+        Component problem = RunManager.start(source.getServer(), players, map, seed, null);
         if (problem != null) {
             source.sendFailure(problem);
             return 0;

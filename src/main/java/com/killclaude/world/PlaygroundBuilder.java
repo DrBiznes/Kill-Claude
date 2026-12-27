@@ -30,7 +30,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump to make existing playground worlds rebuild the next time someone arrives. */
-    public static final int BUILD_VERSION = 18;
+    public static final int BUILD_VERSION = 20;
 
     private static final String DATA_NAME = "killclaude_playground";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -332,11 +332,9 @@ public final class PlaygroundBuilder {
                 new Console(new BlockPos(-7, Y, -31), Direction.WEST, Direction.NORTH, "arsenal", Blocks.YELLOW_CONCRETE.defaultBlockState(),
                         ChatFormatting.GOLD, List.of(
                         buttonSub("arsenal_builds", "execute as @p run killclaude arena give builds"),
-                        buttonSub("guns", "execute as @p run killclaude arena give guns"),
                         buttonSub("arsenal_spells", "execute as @p run killclaude arena give spells"),
                         buttonSub("arsenal_weapons", "execute as @p run killclaude arena give weapons"),
-                        buttonSub("arsenal_refill", "execute as @p run killclaude arena give refill"),
-                        buttonSub("arsenal_summoner", "execute as @p run killclaude arena give summoner"))),
+                        buttonSub("arsenal_refill", "execute as @p run killclaude arena give refill"))),
                 // One row past the enemies: everything the items module adds (docs/m2b/items.md).
                 new Console(new BlockPos(12, Y, -27), Direction.WEST, Direction.NORTH, "items", Blocks.PINK_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_PURPLE, List.of(
@@ -352,7 +350,6 @@ public final class PlaygroundBuilder {
                 // Between the arsenal and the arena path, on the grass south of the hub: rolls and the shrine.
                 new Console(new BlockPos(-7, Y, -26), Direction.WEST, Direction.NORTH, "weapon_loot", Blocks.MAGENTA_CONCRETE.defaultBlockState(),
                         ChatFormatting.DARK_PURPLE, List.of(
-                        buttonSub("loot_own_guns", "execute as @p run killclaude arena give own_guns"),
                         buttonSub("loot_tier1", "execute as @p run killclaude arena give loot 1"),
                         buttonSub("loot_tier2", "execute as @p run killclaude arena give loot 2"),
                         buttonSub("loot_tier3", "execute as @p run killclaude arena give loot 3"))),

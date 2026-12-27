@@ -55,9 +55,8 @@ Verified in its 1.21.1 source (commit e03c78c):
   call behind one bridge class (`combat/gun/ArtificeBridge`) so an API change touches few files. 1.2.0
   already shipped soft-breaking changes (`ValueModifier`, deprecated registries).
 - **Survival-world content.** Illificer gunmen replace patrol leaders, drowned pirates ambush treasure
-  chests, and drowned and skeletons can carry guns. That is Iron's Arms' survival content, and the
-  player's modpack config controls it. Isolation already strips outside gear at the Gate, which
-  includes guns crafted in survival and gun-attribute enchantments and armour.
+  chests, and drowned and skeletons can carry guns. That is Iron's Arms' survival content. Since the
+  total conversion (2026-12-27) there is no survival world for it to appear in.
 - **Its mixins touch the crosshair and attack input.** Our M1 input suppression and HUD were written
   without it. The first M1b task is to load it next to the M1 slice and check Blade, Repeater and HUD
   still behave.

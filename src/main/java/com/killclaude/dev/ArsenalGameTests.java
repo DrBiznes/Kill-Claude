@@ -64,7 +64,7 @@ public final class ArsenalGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gunBuildsBake(GameTestHelper helper) {
         List<GunBuild> builds = GunBuilds.all();
-        check(helper, builds.size() == 40, "expected 40 builds, got " + builds.size());
+        check(helper, builds.size() == 41, "expected 41 builds, got " + builds.size());
         Set<String> names = new HashSet<>();
         for (GunBuild build : builds) {
             check(helper, names.add(build.id()), "duplicate build " + build.id());
@@ -79,14 +79,14 @@ public final class ArsenalGameTests {
         helper.succeed();
     }
 
-    /** G opens for a survival player's own gun outside a zone, never for a build. Goes through the mixin. */
+    /** G never opens, for a plain gun or a build, in a zone or out. Goes through the mixin. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gunModifierLock(GameTestHelper helper) {
         ServerPlayer player = fakePlayer(helper.getLevel());
         player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.gun(GunTuning.SIX_SHOOTER));
         ArtificeBridge.pressModifierKeyForTest(player);
-        check(helper, ArtificeBridge.isModifierMenuOpen(player), "plain gun outside a zone: menu should open");
+        check(helper, !ArtificeBridge.isModifierMenuOpen(player), "plain gun outside a zone: menu opened, the lock mixin did not apply");
         player.closeContainer();
 
         player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("live_wire"));
@@ -326,12 +326,15 @@ public final class ArsenalGameTests {
         });
     }
 
-    /** Every starting set is one weapon (plus a scroll for the Wand set) and a Scroll of Interrupt. */
+    /** Every starting set is one weapon (plus a scroll for the Wand set) and a Scroll of Interrupt; only the Revolver brings bullets. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void startingSets(GameTestHelper helper) {
         for (StartingSet set : StartingSet.values()) {
-            List<ItemStack> items = set.startingItems();
+            List<ItemStack> items = new java.util.ArrayList<>(set.startingItems());
+            int bullets = items.stream().filter(GunKit::isBullet).mapToInt(ItemStack::getCount).sum();
+            check(helper, bullets == (set == StartingSet.REVOLVER ? GunTuning.STARTING_BULLETS : 0), set.id() + ": " + bullets + " bullets");
+            items.removeIf(GunKit::isBullet);
             check(helper, items.size() >= 2 && items.size() <= 3, set.id() + ": " + items.size() + " items");
             check(helper, items.get(items.size() - 1).is(SpellModule.SCROLL_OF_INTERRUPT.get()), set.id() + ": no Interrupt last");
         }

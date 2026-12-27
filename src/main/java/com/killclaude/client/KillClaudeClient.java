@@ -32,9 +32,13 @@ public final class KillClaudeClient {
         EnemyClient.init(modBus);
         HudClient.init(modBus);
         RunSky.init(modBus);
+        com.killclaude.lobby.client.LobbyClient.init();
+        com.killclaude.client.menu.Menus.init();
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.RoomShotsClient.init();
+        com.killclaude.client.dev.MenuSelfTest.init();
+        com.killclaude.client.dev.LobbySelfTest.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }
 }

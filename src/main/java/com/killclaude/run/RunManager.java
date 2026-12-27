@@ -12,6 +12,7 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -60,7 +61,8 @@ public final class RunManager {
     private static final class Preparing {
         final String map;
         final long seed;
-        final StartingSet set;
+        /** One set for everybody (dev checks), or null for each player's own. */
+        final @Nullable StartingSet set;
         Run.Trial trial = Run.Trial.NONE;
         final List<UUID> players = new ArrayList<>();
         final Map<String, String> dealt = new LinkedHashMap<>();
@@ -70,7 +72,7 @@ public final class RunManager {
         @Nullable Deque<SiteStamper> stampers;
         int count;
 
-        Preparing(String map, long seed, StartingSet set) {
+        Preparing(String map, long seed, @Nullable StartingSet set) {
             this.map = map;
             this.seed = seed;
             this.set = set;
@@ -126,9 +128,10 @@ public final class RunManager {
      *
      * @param map  null for one that is not the last one played
      * @param seed null for a new one
+     * @param set  null for each player's own ({@link Loadouts})
      * @return a problem to show, or null if it is on its way
      */
-    public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, StartingSet set) {
+    public static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null) return Component.translatable("killclaude.arena.error.no_dimension");
@@ -154,7 +157,7 @@ public final class RunManager {
     }
 
     /** A run on a map with some of it already done, for playtests. */
-    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, StartingSet set, Run.Trial trial) {
+    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, @Nullable StartingSet set, Run.Trial trial) {
         Component problem = start(server, players, map, null, set);
         if (problem == null && preparing != null) preparing.trial = trial;
         return problem;
@@ -222,7 +225,7 @@ public final class RunManager {
         int joined = 0;
         for (UUID id : p.players) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player != null && run.join(player, p.set.startingItems())) joined++;
+            if (player != null && run.join(player, (p.set != null ? p.set : Loadouts.get(player)).startingItems())) joined++;
         }
         KillClaude.LOGGER.info("[run] started on {} seed {} with {} players; wings {}", p.map, p.seed, joined, p.dealt);
         if (joined == 0) close(server);

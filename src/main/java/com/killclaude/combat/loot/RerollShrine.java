@@ -94,7 +94,7 @@ public final class RerollShrine {
         level.addFreshEntity(shown);
         KitFx.sound(level, at, SoundEvents.ENCHANTMENT_TABLE_USE, 1.0f, 0.8f);
 
-        List<GunBuild> all = GunBuilds.all();
+        List<GunBuild> all = GunBuilds.pool();
         int steps = LootTuning.REROLL_TICKS / LootTuning.REROLL_CYCLE_TICKS;
         DelayedHits.repeat(LootTuning.REROLL_CYCLE_TICKS, steps, i -> {
             if (i < steps - 1) {

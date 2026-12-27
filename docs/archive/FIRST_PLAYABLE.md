@@ -1,9 +1,13 @@
 # First Playable: Layer 1 (v0.2)
 
+> **History.** The build spec for the version james played in playtest one (2026-12-27): two maps, the Plateau and
+> the Campus, and six wings. Both maps are being replaced by one. The current brief for layer 1 is
+> [../layers/onboarding/README.md](../layers/onboarding/README.md). Code comments that say "FIRST_PLAYABLE §n" mean this file.
+
 Written 2026-12-25 from the user's ask: a basic single-layer version of the game to run through a
 few times, levels first, with variations, plus items and weapons. This is the build spec for
-**M2b** (TECH §9). Level rules are in [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §2, the building
-method in [ROOM_KIT.md](ROOM_KIT.md). Names and numbers are first guesses.
+**M2b** (TECH §9). Level rules are in [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §2, the building
+method in [ROOM_KIT.md](../ROOM_KIT.md). Names and numbers are first guesses.
 
 > **Status 2026-12-25: built and robot-tested, not yet played by a person.** Both maps, all six
 > wings, the run loop and the exam exist. Start one from the white **Play a run** console in the
@@ -101,8 +105,8 @@ Each part has a fallback, so nothing waits for anything else.
 | Work | Needed for the first playable | Until it lands |
 |---|---|---|
 | **Levels** | Everything in §2–§4, the run loop, Pacer v0 (waves, need-based health and ammo), `PlayerPush` | — |
-| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency. **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)) | Chests give weapons, spells, vanilla food and ammo, which exist |
-| **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus. **Built 2026-12-25** ([m1b/arsenal.md](m1b/arsenal.md) §12) | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
+| **Items** | **Hookshot.** Hotfix and Patch (healing). Heart Container and Heart Piece. 3 accessories. About 10 simple passive items from COMBAT §3. Tokens as currency. **Built 2026-12-25, awaiting playtest** ([m2b/items.md](../m2b/items.md)) | Chests give weapons, spells, vanilla food and ammo, which exist |
+| **Weapons and gun modifiers** | A loot tier for every weapon, gun build and spell item we have, so chests and the Reroll Shrine can roll by layer. Token Stream. Tuning for longer ranges on the Campus. **Built 2026-12-25** ([m1b/arsenal.md](../m1b/arsenal.md) §12) | Equal-chance rolls over the existing 30 gun builds, wands, books, scrolls and throwables |
 | **Enemies** | Elite versions without a new model | Plain enemies with more HP |
 
 **Where they meet.** These are the only shared points, so the work can go on side by side:

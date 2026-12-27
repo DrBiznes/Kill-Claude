@@ -81,6 +81,14 @@ public final class GunBuilds {
     private static final ResourceLocation FAR_LOOKUP = own("far_lookup");
     private static final ResourceLocation CACHE_HIT = own("cache_hit");
 
+    // Signatures: one gun each.
+    private static final ResourceLocation STREAMING = own("streaming");
+    private static final ResourceLocation WILDFIRE = own("wildfire");
+    private static final ResourceLocation KICKBACK = own("kickback");
+    private static final ResourceLocation PUNCTUATION = own("punctuation");
+    private static final ResourceLocation BANK = own("bank");
+    private static final ResourceLocation LONG_CONTEXT = own("long_context");
+
     private static ResourceLocation own(String name) {
         return KcIds.id(name + "_modifier");
     }
@@ -90,6 +98,14 @@ public final class GunBuilds {
     }
 
     private static final Map<String, GunBuild> BUILDS = new LinkedHashMap<>();
+    private static final List<GunBuild> POOL = new ArrayList<>();
+
+    /** A gun of the current pool: the ones that drop. Its tier is chosen, not counted. */
+    private static void pool(String id, Tier tier, ResourceLocation frame, ResourceLocation... modifiers) {
+        GunBuild build = new GunBuild(id, frame, List.of(modifiers), tier);
+        BUILDS.put(id, build);
+        POOL.add(build);
+    }
 
     private static void build(String id, ResourceLocation frame, ResourceLocation... modifiers) {
         List<ResourceLocation> mods = List.of(modifiers);
@@ -101,6 +117,15 @@ public final class GunBuilds {
                 flintlock = GunTuning.FLINTLOCK, blunderbuss = GunTuning.BLUNDERBUSS, musket = GunTuning.MUSKET,
                 arquebus = GunTuning.ARQUEBUS, clockwork = GunTuning.CLOCKWORK_RIFLE,
                 tokenStream = GunTuning.TOKEN_STREAM;
+        // The pool for playtest two (arsenal §2): six guns, one per frame, each with a trick of its own.
+        pool("token_stream", Tier.COMMON, tokenStream, STREAMING);
+        pool("hot_path", Tier.UNCOMMON, six, WILDFIRE, HAIR_TRIGGER);
+        pool("breaking_change", Tier.RARE, blunderbuss, KICKBACK, BLACKPOWDER, LEAD_CORE);
+        pool("full_stop", Tier.RARE, arquebus, PUNCTUATION, STEEL_CORE);
+        pool("edge_case", Tier.LEGENDARY, revolver, BANK, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
+        pool("long_context", Tier.LEGENDARY, musket, LONG_CONTEXT, SCOPE);
+
+        // Benched on 2026-12-27: still built and tested, but nothing drops them. To bring one back, make it a pool(...) line.
         // Common
         build("hello_world", revolver, GUN_OIL);
         build("quick_reply", six, HAIR_TRIGGER);
@@ -114,7 +139,6 @@ public final class GunBuilds {
         build("deep_copy", musket, STEEL_CORE, LEAD_CORE);
         build("air_gapped", six, WIND_CHAMBER, GUN_OIL);
         build("cold_cache", flintlock, FROZEN_JACKET, GUN_OIL);
-        build("hot_path", six, INCENDIARY, HAIR_TRIGGER);
         build("linked_list", arquebus, CHAIN_SHOT, STEEL_CORE);
         build("pull_request", musket, HOOK_SHOT, SCOPE);
         build("spray_and_pray", clockwork, SCATTERSHOT, GAS_VENT);
@@ -122,7 +146,6 @@ public final class GunBuilds {
         build("heuristic", six, SEEKING, GUN_OIL);
         build("autopilot", arquebus, REPEATER, GUN_OIL);
         // Rare
-        build("breaking_change", blunderbuss, BLACKPOWDER, OVERCHARGED, LEAD_CORE);
         build("garbage_collector", musket, SINGULARITY, SCOPE, STEEL_CORE);
         build("spin_up", clockwork, ACCELERATOR, HAIR_TRIGGER, GAS_VENT);
         build("ghost_in_the_machine", revolver, SOULFIRE, TRICK_BULLET, GUN_OIL);
@@ -133,12 +156,10 @@ public final class GunBuilds {
         // Legendary
         build("zero_day", arquebus, SEEKING, STEEL_CORE, OVERCHARGED, SCOPE, VOLTAIC);
         build("context_collapse", musket, SINGULARITY, BLACKPOWDER, LEAD_CORE, STEEL_CORE);
-        build("edge_case", revolver, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
         build("monolith", clockwork, ACCELERATOR, OVERCHARGED, FROZEN_JACKET, VOLTAIC, GUN_OIL);
 
         // Our own gun and modifiers. First Token and Stop Sequence never go on a one-shot frame, where
         // every shot would be the first and the last.
-        build("token_stream", tokenStream);
         build("verbose_mode", tokenStream, SCATTERSHOT, BUFFER_SPRING);
         build("keep_alive", tokenStream, CACHE_HIT);
         build("remote_call", musket, FAR_LOOKUP);
@@ -147,9 +168,14 @@ public final class GunBuilds {
         build("random_seed", clockwork, HIGH_TEMPERATURE, GUN_OIL);
         build("edge_network", arquebus, FAR_LOOKUP, SCOPE);
         build("stream_of_consciousness", tokenStream, CACHE_HIT, HIGH_TEMPERATURE, VOLTAIC);
-        build("full_stop", arquebus, FIRST_TOKEN, STOP_SEQUENCE, STEEL_CORE);
     }
 
+    /** The guns that drop, by rarity. */
+    public static List<GunBuild> pool() {
+        return Collections.unmodifiableList(POOL);
+    }
+
+    /** Every build, benched ones included. */
     public static List<GunBuild> all() {
         return Collections.unmodifiableList(new ArrayList<>(BUILDS.values()));
     }
@@ -188,17 +214,11 @@ public final class GunBuilds {
         return build == null ? ItemStack.EMPTY : create(build);
     }
 
-    /** True if the frame or any modifier is one of our own. */
-    public static boolean usesOurs(GunBuild build) {
-        if (build.frame().getNamespace().equals(KillClaude.MODID)) return true;
-        return build.modifiers().stream().anyMatch(id -> id.getNamespace().equals(KillClaude.MODID));
-    }
-
-    /** The builds with or without anything of ours, in table order. For the playground racks (all of them don't fit one inventory). */
-    public static List<ItemStack> rack(boolean ours) {
+    /** A stack of each gun in the pool, or of each benched one. */
+    public static List<ItemStack> rack(boolean benched) {
         List<ItemStack> out = new ArrayList<>();
         for (GunBuild build : BUILDS.values()) {
-            if (usesOurs(build) != ours) continue;
+            if (POOL.contains(build) == benched) continue;
             ItemStack stack = create(build);
             if (!stack.isEmpty()) out.add(stack);
         }

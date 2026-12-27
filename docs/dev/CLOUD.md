@@ -8,6 +8,7 @@ mod builds there, all 19 game tests pass, and the playground client runs on Mesa
 | Build | `./gradlew build` |
 | Game tests | `./gradlew runGameTestServer` (about 30 s once built; look for `All N required tests passed`) |
 | Playground | `scripts/cloud-client.sh` |
+| Any other client task, with its options | `scripts/cloud-client.sh roomShots -Proom=level:campus` |
 | Playground self-test | `KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` |
 
 Screenshots from the self-test land in `run/screenshots/`. They are the way to look at a build from a
@@ -26,6 +27,7 @@ On top of the common package registries, the network settings need these hosts:
 - GeckoLib: `dl.cloudsmith.io`
 - Iron's Arms 'n Artifice: `code.redspace.io`
 - Sable: `maven.ryanhcode.dev`
+- e4mc: `api.modrinth.com`, `cdn.modrinth.com`; and `natives.e4mc.link` to test invites
 
 ## Not available there
 

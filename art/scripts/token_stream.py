@@ -10,32 +10,49 @@ from pathlib import Path
 from PIL import Image
 
 ASSETS = Path("src/main/resources/assets/killclaude")
-SIZE = 64
+SIZE = 128
 WHITE, GREY, DARK, TEAL, SCREEN = (222, 226, 228), (128, 136, 142), (52, 58, 66), (26, 242, 217), (12, 40, 44)
 
-# bone: (parent, pivot, rotation, [(name, origin, size, colour, inflate)])
+# bone: (parent, pivot, rotation, [(name, origin, size, colour, inflate)]). TEAL and SCREEN parts also glow.
 BONES = {
     "gun": ("root", [0, 0, 1.5], None, [
-        ("receiver", [-1.5, 2, -9], [3, 4, 12], WHITE, 0),
-        ("shroud", [-1, 2.5, -14], [2, 3, 5], DARK, 0),
-        ("barrel", [-0.5, 3.5, -17], [1, 1, 3], GREY, 0),
-        ("rail", [-0.5, 6, -8], [1, 1, 9], DARK, 0),
-        ("foregrip", [-1, 0, -13], [2, 3, 2], DARK, -0.05),
-        ("stock", [-0.5, 3, 3], [1, 2, 6], GREY, 0),
-        ("butt", [-1, 1, 9], [2, 5, 1], DARK, 0),
-        ("screen", [1.25, 3, -7], [1, 2, 5], SCREEN, 0),
-        ("stripe", [-2.25, 3, -7], [1, 1, 8], TEAL, -0.1),
+        ("receiver", [-1.5, 2, -8], [3, 3, 11], WHITE, 0),
+        ("top_cover", [-1, 5, -8], [2, 1, 10], GREY, 0),
+        ("lower", [-1, 1, -8], [2, 1, 9], DARK, 0),
+        ("rail", [-0.5, 6, -7], [1, 1, 7], DARK, -0.1),
+        ("rear_sight_l", [-1, 6, 0], [1, 1, 1], DARK, -0.15),
+        ("rear_sight_r", [0, 6, 0], [1, 1, 1], DARK, -0.15),
+        # The shroud is an open cage with the glowing barrel inside it.
+        ("barrel", [-0.5, 3, -17], [1, 1, 9], TEAL, 0.05),
+        ("shroud_top", [-1, 4.5, -15], [2, 1, 7], WHITE, 0),
+        ("shroud_bottom", [-1, 1.5, -15], [2, 1, 7], DARK, 0),
+        ("ring_1", [-1.5, 2, -10], [3, 3, 1], DARK, 0.05),
+        ("ring_2", [-1.5, 2, -13], [3, 3, 1], DARK, 0.05),
+        ("ring_3", [-1.5, 2, -16], [3, 3, 1], GREY, 0.05),
+        ("brake", [-1, 2.5, -18], [2, 2, 1], DARK, 0.1),
+        ("front_sight", [-0.5, 5.5, -15], [1, 1, 1], TEAL, -0.2),
+        ("foregrip", [-1, -1, -13], [2, 3, 2], DARK, -0.05),
+        ("stock_top", [-0.5, 4, 3], [1, 1, 6], GREY, 0),
+        ("stock_bottom", [-0.5, 2, 3], [1, 1, 6], DARK, 0),
+        ("butt", [-1, 1, 9], [2, 5, 1], DARK, 0.05),
+        ("screen", [1, 3, -6], [1, 2, 6], SCREEN, -0.05),
+        ("screen_left", [-2, 3, -6], [1, 2, 6], SCREEN, -0.05),
     ]),
     "grip": ("gun", [0, 2, 0], [15, 0, 0], [("handle", [-1, -3, 0], [2, 5, 3], DARK, -0.02)]),
-    "magazine": ("gun", [0, 2, -6], None, [
-        ("mag", [-1, -4, -7], [2, 6, 3], GREY, -0.05),
-        ("mag_glow", [-1, -3, -7], [2, 1, 3], TEAL, 0.03),
-        ("mag_glow2", [-1, -1, -7], [2, 1, 3], TEAL, 0.03),
+    # A clear magazine: tokens stacked in a cage.
+    "magazine": ("gun", [0, 2, -6], [-8, 0, 0], [
+        ("mag_back", [-1, -5, -4], [2, 7, 1], GREY, 0),
+        ("mag_front", [-1, -5, -7], [2, 7, 1], GREY, 0),
+        ("mag_base", [-1, -6, -7], [2, 1, 4], DARK, 0.1),
+        ("token_1", [-1, 0, -6], [2, 1, 2], TEAL, -0.05),
+        ("token_2", [-1, -1.5, -6], [2, 1, 2], TEAL, -0.05),
+        ("token_3", [-1, -3, -6], [2, 1, 2], TEAL, -0.05),
+        ("token_4", [-1, -4.5, -6], [2, 1, 2], TEAL, -0.05),
     ]),
 }
 SOCKETS = {
     "attachment_optic": ("gun", [0, 7, -4]),
-    "attachment_muzzle": ("gun", [0, 4, -18]),
+    "attachment_muzzle": ("gun", [0, 3.5, -18.5]),
     "attachment_bayonet": ("gun", [0, 3, -15]),
 }
 
@@ -47,6 +64,7 @@ def shade(c, f):
 def build():
     rng = random.Random(7)
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     x = y = row = 0
     bones = [{"name": "root", "pivot": [0, 0, 0]},
              {"name": "right_arm", "parent": "root", "pivot": [0, 0, 0]},
@@ -74,9 +92,11 @@ def build():
                         if colour in (WHITE, GREY, DARK) and py == fh - 1 and fh > 2:
                             f *= 0.86
                         c = colour
-                        if part == "screen" and fw == d and (px + 2 * py) % 3 != 0:
+                        if part.startswith("screen") and fw == d and (px + 2 * py) % 3 != 0:
                             c, f = TEAL, rng.uniform(0.7, 1.0)  # a line of text scrolling by
                         img.putpixel((fx + px, fy + py), shade(c, f))
+                        if c == TEAL:
+                            glow.putpixel((fx + px, fy + py), shade(c, f))
             x += uw
             row = max(row, uh)
         bones.append(bone)
@@ -86,11 +106,11 @@ def build():
         "description": {"identifier": "geometry.token_stream", "texture_width": SIZE, "texture_height": SIZE,
                         "visible_bounds_width": 3, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.25, 0]},
         "bones": bones}]}
-    return geo, img
+    return geo, img, glow
 
 
 RIGHT = {"rotation": [-100, 0, 0], "position": [-0.5, -1, 0]}
-LEFT = {"rotation": [-60, 30, 92], "position": [0, 1, -10]}
+LEFT = {"rotation": [-60, 30, 92], "position": [0, 0, -10]}
 
 
 def keys(track, ease="easeInOutSine"):
@@ -131,8 +151,9 @@ def write(path, data):
 
 
 if __name__ == "__main__":
-    geo, img = build()
+    geo, img, glow = build()
     write(ASSETS / "geo/item/token_stream.geo.json", geo)
     write(ASSETS / "animations/item/token_stream.animation.json", animations())
     write(ASSETS / "models/item/token_stream.json", {"parent": "irons_artifice:item/gun_display"})
     img.save(ASSETS / "textures/item/token_stream.png")
+    glow.save(ASSETS / "textures/item/token_stream_glowmask.png")

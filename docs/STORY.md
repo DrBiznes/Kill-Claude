@@ -2,7 +2,7 @@
 
 Written 2026-12-27 from the user's ask: one simple story that explains why every layer can look
 completely different, and that guides the levels, the bosses and both hubs. **Proposed by Claude, not
-yet approved by the user.** Where it differs from GAME_DESIGN §2.4–2.8, this doc wins once approved.
+yet approved by james.** Layer 1 is being built on it meanwhile, because palettes and signs are cheap to change.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
@@ -71,7 +71,7 @@ The same in every world, so players learn to recognise it. It has two strengths.
 |---|---|---|
 | Feels like | A joke about AI slop | A threat |
 | Shapes | Stairs into a wall, a door on the second floor, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
-| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Blackstone and sculk (ROOM_KIT §8) |
+| Blocks | Flat gray concrete patches, scaffolding, tuff bricks, a texture that stops mid-wall | Blackstone and sculk (ROOMS §8) |
 | Light | A cold white lamp where a warm one belongs | Most lights out |
 | Words | Work orders. Almost-words: *"WELCOM TO TO"* | Smug edits in another hand |
 
@@ -145,6 +145,9 @@ Work order: *"Removed fun. Saves 4 minutes. — Claude"*.
 
 ### 5c. The two maps
 
+> Since this was written the two became **one map**: garden terraces round a lake, with the Host Tower on its shore
+> ([layers/onboarding/README.md](layers/onboarding/README.md) §1). Read what follows for the ideas, not the layout.
+
 - **The Plateau** is the highest peak: small, windy, clouds on every side. The glass floor over the shaft
   stays and becomes the **well** the spring rises from. The lab floors seen below are Claude's first drafts of
   other worlds, one per level: a bit of desert, a bit of cake, a bit of ice. It shows where the game is going.
@@ -186,7 +189,7 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 ## 6. The two hubs
 
-Described only; the build is paused. It is one place in two states, so each room is designed once.
+Described only; the build waits for playtest two (ROADMAP §3). It is one place in two states, so each room is designed once.
 
 - **What it is.** Claude's house, where requests arrive. They hang as cards on a wall, and each world you
   have visited has its card turned round to show a picture.
