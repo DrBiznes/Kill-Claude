@@ -9,9 +9,11 @@ import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.WoolStand;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -44,10 +46,8 @@ final class GardenerArena {
             }
         }
 
-        BlockPos wool = new BlockPos(x, crown + 1, z + BUD_Z);
-        s.set(x, crown - 1, z + BUD_Z, s.look.light);
-        s.set(x, crown, z + BUD_Z, s.look.stand);
-        site.wools.put("greenhouse", wool);
+        WoolStand.build(site, s, "greenhouse", x, crown, z + BUD_Z, Direction.NORTH);
+        BlockPos wool = site.wools.get("greenhouse");
         List<BlockPos> bud = new ArrayList<>();
         for (BlockPos at : BlockPos.betweenClosed(wool.offset(-1, -1, -1), wool.offset(1, 1, 1))) {
             if (!at.equals(wool) && s.v.isAir(at.getX(), at.getY(), at.getZ())) bud.add(at.immutable());

@@ -180,9 +180,9 @@ public final class RunSelfTest {
                 String map = !MAP.isEmpty() ? MAP : Levels.MAPS.get(i % Levels.MAPS.size());
                 try {
                     long seed = SEED + i;
-                    // The first run does the first two.
+                    // The first run has it, and goes there first.
                     List<String> slots = Levels.get(map).join().slots;
-                    while (i == 0 && !WING.isEmpty() && !new ArrayList<>(Wings.deal(slots, seed).values()).subList(0, 2).contains(WING)) seed++;
+                    while (i == 0 && !WING.isEmpty() && !Wings.deal(slots, seed).containsValue(WING)) seed++;
                     run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);
@@ -223,6 +223,7 @@ public final class RunSelfTest {
         boolean dies = number == RUNS - 1 && RUNS > 2;
         List<String> slots = new ArrayList<>(run.dealt().keySet());
         if (number % 2 == 1) java.util.Collections.reverse(slots);
+        if (number == 0 && !WING.isEmpty()) slots.sort(java.util.Comparator.comparing(s -> !WING.equals(run.dealt().get(s))));
         for (int w = 0; w < 2; w++) {
             wing(run, slots.get((w + number) % 3));
             int placed = w;
