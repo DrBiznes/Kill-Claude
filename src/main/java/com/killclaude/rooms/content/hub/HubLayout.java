@@ -1,11 +1,15 @@
 package com.killclaude.rooms.content.hub;
 
+import com.killclaude.KcIds;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Where the life of a hub takes place (docs/HUB.md §8): what {@code world/hub/Hub}, the lobby and the training ground need
@@ -48,6 +52,17 @@ public record HubLayout(String before, String after, BlockPos origin, List<Spot>
     public static final HubLayout GAME = OLD;
 
     public static final List<HubLayout> ALL = List.of(OLD, LAND);
+
+    /** The world it stands in. */
+    public ResourceKey<Level> dimension(boolean isAfter) {
+        return this == LAND ? isAfter ? KcIds.HOMESTEAD : KcIds.HOMESTEAD_BEFORE : isAfter ? KcIds.HUB : KcIds.HUB_BEFORE;
+    }
+
+    /** Which of them this world is, or null for a world that is no hub. */
+    public static @Nullable HubLayout of(@Nullable Level level) {
+        if (level != null) for (HubLayout layout : ALL) if (level.dimension() == layout.dimension(false) || level.dimension() == layout.dimension(true)) return layout;
+        return null;
+    }
 
     public String id(boolean isAfter) {
         return isAfter ? after : before;
