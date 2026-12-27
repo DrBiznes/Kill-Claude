@@ -1,5 +1,8 @@
 package com.killclaude.director;
 
+import com.killclaude.items.Tier;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * What a layer pays and what its chests cost, in Tokens, and how fast it gets harder. First guesses, mirrored in
  * docs/LOOT.md; change both together. Enemies pay on top of this, by their health (items/Tokens).
@@ -17,7 +20,17 @@ public final class Economy {
     public static final int STARTERS = 3;
 
     // The shop: you see what you get, so one thing costs about what a small or large chest does.
-    public static final int SHOP_WEAPON = 20, SHOP_ITEM = 15, SHOP_OTHER = 10;
+    // By tier, Common first.
+    private static final int[] SHOP_WEAPON = {12, 20, 30, 55}, SHOP_ITEM = {10, 15, 25, 50}, SHOP_OTHER = {8, 10, 20, 40};
+
+    public static int shopPrice(LootRolls.Kind kind, @Nullable Tier tier) {
+        int[] prices = switch (kind) {
+            case WEAPON -> SHOP_WEAPON;
+            case ITEM -> SHOP_ITEM;
+            default -> SHOP_OTHER;
+        };
+        return prices[tier == null ? 0 : tier.ordinal()];
+    }
 
     // The canteen: food is a small tax and never the reason to skip a chest. A branch pays about 100.
     public static final int BREAD_PRICE = 2, STEAK_PRICE = 4, CARROT_PRICE = 6;

@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/autocomplete",
+  "places": [
+    {"bone": "left_arm", "at": [-1.2, 2.4, 0], "turn": [-35, 0, 15], "armor": {"slot": "chest", "at": [-1.4, 3.3, 0]}}
+  ]
+}

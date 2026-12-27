@@ -21,12 +21,13 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class KillClaudeClient {
     public KillClaudeClient(IEventBus modBus, ModContainer container) {
         KcNetwork.onCooldown = p -> ClientCombatState.setCooldown(p.slot(), p.totalTicks(), p.remainingTicks());
-        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps());
+        KcNetwork.onMoves = p -> ClientCombatState.setMoves(p.mask(), p.airJumps(), p.tailCalls());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientCombatState.tick());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
         KitClient.init(modBus);
         GunClient.init();
+        com.killclaude.items.client.TierTooltip.init();
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         EnemyClient.init(modBus);
@@ -41,6 +42,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
         com.killclaude.client.dev.LobbySelfTest.init();
+        com.killclaude.client.dev.WornShots.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }
 }

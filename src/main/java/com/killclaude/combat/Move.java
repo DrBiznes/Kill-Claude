@@ -42,12 +42,19 @@ public enum Move {
         public static final double SLAM_RADIUS_BASE = 2.0;
         public static final double SLAM_RADIUS_PER_BLOCK = 0.25;
         public static final double SLAM_KNOCKBACK = 0.6;
+        /** Jump within this many ticks of a Slam's landing and you shoot off, faster from higher up. */
+        public static final int SLAM_DASH_WINDOW = 6;
+        public static final double SLAM_DASH_BASE = 0.35;
+        public static final double SLAM_DASH_PER_BLOCK = 0.03;
+        public static final double SLAM_DASH_MAX = 0.65;
 
         // Wall Kick: jump in the air while touching a wall.
         /** How close a wall must be to the player's side, in blocks. */
-        public static final double WALL_REACH = 0.2;
+        public static final double WALL_REACH = 0.3;
         public static final double WALL_KICK_UP = 0.6;
         public static final double WALL_KICK_PUSH = 0.42;
+        /** Speed along the wall is kept, up to this. */
+        public static final double WALL_KICK_ALONG = 0.5;
         /** Brief slow fall after a kick: falling speed is capped for this many ticks. */
         public static final int WALL_KICK_SLOW_TICKS = 8;
         public static final double WALL_KICK_FALL_CAP = 0.12;
@@ -55,6 +62,9 @@ public enum Move {
         // Leap: jump while sneaking, on the ground.
         public static final double LEAP_SPEED = 1.15;
         public static final double LEAP_UP = 0.5;
+        /** For this long the lunge holds its speed while you hold the way you fly; holding back brakes. */
+        public static final int LEAP_GLIDE_TICKS = 20;
+        public static final double LEAP_GLIDE = 1.03;
         public static final int LEAP_COOLDOWN = 30;
         public static final double LEAP_DAMAGE = 15;
         public static final double LEAP_RADIUS = 2.0;

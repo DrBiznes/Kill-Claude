@@ -1,0 +1,168 @@
+"""Builds the 3D models of passives and accessories as worn on the player's body (docs/m2b/items.md, "Worn on the body").
+
+Run from the repo root; needs Pillow. Edit here and re-run, never the output (models/worn/*.json and
+textures/item/worn.png). Where a model sits on the body is not decided here but in assets/killclaude/worn/<item>.json,
+which is written by hand.
+
+    python art/items/worn_models.py
+
+Units are player-model pixels (16 to a block), with (0, 0, 0) the point that is pinned to the body: x to the wearer's
+right, y up, and -z forward. A model that lies against the body has its back on z = 0 and faces -z.
+"""
+import json
+import random
+from pathlib import Path
+
+from PIL import Image
+
+ASSETS = Path("src/main/resources/assets/killclaude")
+TILE = 16
+SIZE = 128
+# The letters and colours of item_sprites.py, so a worn item matches its icon. Glowing ones are drawn at full light.
+MATERIALS = {
+    "k": (40, 38, 48), "t": (31, 224, 204), "r": (216, 40, 48), "R": (255, 138, 130), "g": (150, 154, 164),
+    "G": (214, 218, 226), "s": (92, 96, 108), "y": (244, 200, 62), "Y": (255, 240, 160), "o": (176, 118, 28),
+    "w": (246, 246, 240), "W": (214, 206, 190), "b": (120, 82, 48), "B": (82, 54, 32), "l": (112, 208, 72),
+    "L": (186, 244, 130), "e": (52, 122, 44), "c": (90, 150, 240), "C": (176, 212, 255), "n": (40, 74, 160),
+    "a": (240, 134, 48), "A": (255, 196, 120), "v": (166, 108, 220), "V": (216, 180, 250), "u": (94, 50, 140),
+}
+GLOW = set("taAY")
+TILES = {letter: (i % (SIZE // TILE), i // (SIZE // TILE)) for i, letter in enumerate(MATERIALS)}
+
+
+def texture():
+    rng = random.Random(11)
+    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    for letter, base in MATERIALS.items():
+        tx, ty = TILES[letter]
+        for y in range(TILE):
+            for x in range(TILE):
+                k = rng.choice((0.93, 1, 1, 1.05))
+                img.putpixel((tx * TILE + x, ty * TILE + y), tuple(min(255, round(c * k)) for c in base) + (255,))
+    img.save(ASSETS / "textures/item/worn.png")
+
+
+def box(x0, y0, z0, x1, y1, z1, mat, turn=None):
+    """One cuboid; turn = (axis, angle, origin). Angles: multiples of 22.5 up to 45, as the format allows."""
+    unit = 16 / SIZE  # one texture pixel in the format's 0..16
+    tx, ty = TILES[mat][0] * TILE, TILES[mat][1] * TILE
+    w, h, d = x1 - x0, y1 - y0, z1 - z0
+    assert min(w, h, d) > 0, f"inside out: {(x0, y0, z0, x1, y1, z1)}"
+    faces = {}
+    for face, (a, b) in {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}.items():
+        u, v = tx + round(abs(x0) * 3) % 5, ty + round(abs(y0) * 3) % 5
+        faces[face] = {"uv": [round(n * unit, 4) for n in (u, v, u + min(a, 11), v + min(b, 11))], "texture": "#all"}
+    e = {"from": [round(n + 8, 3) for n in (x0, y0, z0)], "to": [round(n + 8, 3) for n in (x1, y1, z1)], "faces": faces}
+    if turn:
+        e["rotation"] = {"axis": turn[0], "angle": turn[1], "origin": [n + 8 for n in turn[2]]}
+    if mat in GLOW:
+        e["neoforge_data"] = {"block_light": 15, "sky_light": 15}
+    return e
+
+
+def pixels(rows, px, z0, z1, x=0, y=0):
+    """Pixel art as solid blocks of px each, centred on (x, y), as seen by someone looking at the wearer's front."""
+    width = len(rows[0])
+    assert all(len(r) == width for r in rows), rows
+    out = []
+    for j, row in enumerate(rows):
+        top = y + (len(rows) / 2 - j) * px
+        i = 0
+        while i < width:
+            n = i
+            while n < width and row[n] == row[i]:
+                n += 1
+            if row[i] != ".":
+                # Facing the wearer, their right is on the left.
+                out.append(box(x + (width / 2 - n) * px, top - px, z0, x + (width / 2 - i) * px, top, z1, row[i]))
+            i = n
+    return out
+
+
+def band(half_x, half_z, y0, y1, thick, mat, x=0, z=0):
+    """A square ring round a limb, the head or the waist; the halves are its inside."""
+    a, b = half_x + thick, half_z + thick
+    return [box(x - a, y0, z - b, x + a, y1, z - half_z, mat), box(x - a, y0, z + half_z, x + a, y1, z + b, mat),
+            box(x - a, y0, z - half_z, x - half_x, y1, z + half_z, mat), box(x + half_x, y0, z - half_z, x + a, y1, z + half_z, mat)]
+
+
+MODELS = {
+    # A monitor standing on the head.
+    "headroom": [
+        box(-2, 0, -1.5, 2, 0.6, 1.5, "s"), box(-0.75, 0.6, -0.5, 0.75, 1.8, 0.5, "g"),
+        box(-3.75, 1.6, -0.75, 3.75, 6.9, 0.75, "k"), box(-2.5, 2.4, 0.75, 2.5, 6, 1.75, "s"),
+        box(-3.5, 1.85, -1, 3.5, 6.65, -0.75, "G"), box(-3, 2.75, -1.1, 3, 6.15, -1, "n"),
+        box(-0.9, 3.7, -1.2, 0.9, 4.7, -1.1, "c"), box(-0.4, 4.1, -1.25, 0.4, 4.6, -1.2, "C")],
+    # A lightning bolt for the outside of each boot.
+    "low_latency": pixels(["...YY", "..Yy.", ".Yyy.", "Yyyyy", "..yy.", ".yy..", ".y...", "o...."], 0.8, -0.9, 0),
+    # The Tab key, as a shoulder pad.
+    "autocomplete": [
+        box(-2.6, 0, -2.6, 2.6, 0.9, 2.6, "k"), box(-2.35, 0.9, -2.35, 2.35, 1.9, 2.35, "g"), box(-2, 1.9, -2, 2, 2.3, 2, "w"),
+        # An arrow against a bar, pointing outwards on the left shoulder.
+        box(-0.6, 2.3, -0.25, 1.5, 2.45, 0.25, "k"), box(-1, 2.3, -0.6, -0.5, 2.45, 0.6, "k"), box(-0.6, 2.3, -0.9, -0.1, 2.45, 0.9, "k"),
+        box(-1.6, 2.3, -1, -1.2, 2.45, 1, "k")],
+    # Three pages under a clip. The top one has the red line.
+    "stack_trace": [
+        box(-1.1, -4.4, -0.35, 2.5, 0.3, 0, "W", ("z", 22.5, (0, 0, 0))), box(-1.8, -4.8, -0.7, 1.8, 0.1, -0.35, "w", ("z", -22.5, (0, 0, 0))),
+        box(-1.9, -5, -1.05, 1.9, 0.2, -0.7, "w"), box(-1.4, -1.7, -1.15, 1.4, -1.1, -1.05, "r"), box(-0.5, -2.8, -1.15, 1.4, -2.3, -1.05, "s"),
+        box(0, -3.9, -1.15, 1.4, -3.4, -1.05, "s"), box(-1, -0.4, -1.35, 1, 0.7, 0, "k"), box(-0.5, 0.7, -0.9, 0.5, 1.2, -0.3, "g")],
+    # A hot chip as a backpack.
+    "warm_cache": [
+        box(-3, -3, -1, 3, 3, 0, "k"), box(-2.6, -2.6, -1.5, 2.6, 2.6, -1, "s"), box(-1.7, -1.7, -1.7, 1.7, 1.7, -1.5, "k"),
+        box(-1.3, -1.1, -1.9, 1.3, 1.1, -1.7, "a"), box(-0.8, -0.5, -2, 0.8, 0.5, -1.9, "Y")]
+        + [box(s * 3.35 - 0.35, y, -0.8, s * 3.35 + 0.35, y + 0.7, -0.2, "g") for s in (-1, 1) for y in (-2.4, -0.35, 1.7)]
+        + pixels(["...a....", ".a.a..a.", ".aaAa.aa", "aaAAaaAa", "aAYYAAAa"], 0.7, -1.4, -0.3, y=4.75),
+    # An hourglass on the hip.
+    "lazy_loading": [
+        box(-1.8, 1.9, -2.6, 1.8, 2.7, 0, "b"), box(-1.8, -2.7, -2.6, 1.8, -1.9, 0, "b"),
+        box(-1.2, 0.7, -2, 1.2, 1.9, -0.6, "C"), box(-0.8, 0.2, -1.8, 0.8, 0.7, -0.8, "C"), box(-0.35, -0.3, -1.55, 0.35, 0.2, -1.05, "Y"),
+        box(-0.8, -0.8, -1.8, 0.8, -0.3, -0.8, "C"), box(-1.2, -1.9, -2, 1.2, -0.8, -0.6, "y")]
+        + [box(x - 0.2, -1.9, z - 0.2, x + 0.2, 1.9, z + 0.2, "B") for x in (-1.5, 1.5) for z in (-2.3, -0.3)],
+    # A dial as a belt buckle, with its belt.
+    "fine_tune": band(4.3, 2.3, -0.65, 0.65, 0.3, "B", z=2.6) + [
+        box(-1.3, -2.2, -0.7, 1.3, 2.2, 0, "g"), box(-2.2, -1.3, -0.7, 2.2, 1.3, 0, "g"), box(-1.8, -1.8, -0.65, 1.8, 1.8, 0, "G"),
+        box(-1.4, -1.4, -0.85, 1.4, 1.4, -0.65, "s"), box(-0.25, -0.3, -1, 0.25, 1.7, -0.85, "t", ("z", -45, (0, 0, 0))),
+        box(-0.4, -0.4, -1.1, 0.4, 0.4, -0.95, "G")],
+    # Two plates that don't touch, with a cloud between them.
+    "air_gap": [
+        box(-2.5, 0, -2.5, 2.5, 0.7, 2.5, "s"), box(-2.2, 0.7, -2.2, 2.2, 0.9, 2.2, "G"),
+        box(-1.5, 1.4, -1.1, 1.5, 2.2, 1.1, "w"), box(-0.8, 1.3, -1.6, 1, 2.4, 1.5, "w"),
+        box(-2.2, 2.9, -2.2, 2.2, 3.1, 2.2, "g"), box(-2.5, 3.1, -2.5, 2.5, 3.8, 2.5, "G")],
+    # A slope on each toe.
+    "gradient_descent": [
+        box(-2.4, 0, -0.9, 2.4, 3.6, 0, "v"), box(-2.4, 0, -1.8, 2.4, 2.7, -0.9, "v"), box(-2.4, 0, -2.7, 2.4, 1.8, -1.8, "v"),
+        box(-2.4, 0, -3.6, 2.4, 0.9, -2.7, "u"), box(-2.4, 3.6, -0.9, 2.4, 3.8, 0, "V"), box(-2.4, 2.7, -1.8, 2.4, 2.9, -0.9, "V"),
+        box(-2.4, 1.8, -2.7, 2.4, 2, -1.8, "V"), box(-0.5, 2, -2.85, 0.5, 2.7, -1.75, "t"), box(-0.5, 0.9, -3.75, 0.5, 1.8, -2.65, "t")],
+    # The arrow round a cartridge.
+    "retry": pixels(["..LLLL..l", ".LllllLll", "Ll...llll", "l..Y.....", "l..y.....", "l..y...l.", "ll....le.", ".elllle..", "..eeee..."], 0.62, -0.8, 0),
+    # A crosshair over one eye, on a strap round the head.
+    "zero_shot": pixels(["....G....", "..ggGgg..", ".g.....g.", ".g.....g.", "GG..r..GG", ".g.....g.", ".g.....g.", "..ggGgg..", "....G...."], 0.5, -0.7, 0)
+        + band(4.55, 4.55, -0.45, 0.45, 0.2, "k", x=-2, z=4.75)[1:] + [box(-6.75, -0.45, 0, -1.1, 0.45, 0.2, "k"), box(1.1, -0.45, 0, 2.75, 0.45, 0.2, "k")],
+    # A tail that curls round into an arrowhead: it calls itself. Down from the belt, out, and back up.
+    "tail_call": [
+        box(-1.1, -1.1, -0.5, 1.1, 1.1, 0, "k"), box(-0.8, -1.6, -1.8, 0.8, 0, -0.5, "e"),
+        box(-0.8, -3.4, -2.8, 0.8, -1.2, -1.4, "l"), box(-0.75, -4.8, -4.4, 0.75, -3.2, -2.2, "l"), box(-0.7, -5, -6.4, 0.7, -3.6, -4.4, "l"),
+        box(-0.65, -4.4, -7.6, 0.65, -2.4, -6.2, "l"), box(-0.6, -2.4, -7.8, 0.6, -0.4, -6.6, "L"),
+        box(-1.8, -0.4, -7.8, 1.8, 0.4, -6.6, "t"), box(-1.2, 0.4, -7.7, 1.2, 1.2, -6.7, "t"), box(-0.6, 1.2, -7.6, 0.6, 2, -6.8, "t")],
+    # Rings are worn round the whole hand: a finger is less than a pixel.
+    "checksum_ring": band(2.3, 2.3, -0.4, 0.4, 0.35, "G") + [
+        box(-0.9, -0.7, -3, 0.9, 0.7, -2.6, "g"), box(-0.65, -0.5, -3.5, 0.65, 0.5, -3, "c"), box(-0.35, 0, -3.6, 0.35, 0.4, -3.5, "C")],
+    "rate_limit_bracelet": band(2.3, 2.3, -0.7, 0.7, 0.45, "y") + band(2.3, 2.3, 0.7, 0.9, 0.3, "Y") + [
+        box(-1, -0.6, -3.1, 1, 0.6, -2.7, "r"), box(-0.7, 0, -3.2, 0, 0.4, -3.1, "R")],
+    # Hangs from the neck: the pinned point is the top of the chest.
+    "heartbeat_pendant": [
+        box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", 45, (0, 0, 0))), box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", -45, (0, 0, 0))),
+        box(-0.5, -0.5, -0.5, 0.5, 0.4, 0, "y")]
+        + pixels([".rr.rr.", "rRrrrrr", "rRrrrrr", ".rrrrr.", "..rrr..", "...r..."], 0.62, -1, 0, y=-2.1),
+}
+
+
+def main():
+    texture()
+    folder = ASSETS / "models/worn"
+    for name, elements in MODELS.items():
+        model = {"textures": {"all": "killclaude:item/worn", "particle": "killclaude:item/worn"}, "elements": elements}
+        (folder / f"{name}.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
+
+
+main()

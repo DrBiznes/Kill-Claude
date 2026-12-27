@@ -3,6 +3,7 @@ package com.killclaude.items.client;
 import com.killclaude.KcIds;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.TokensPayload;
+import com.killclaude.items.worn.client.WornClient;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -19,6 +20,7 @@ public final class ItemsClient {
     private ItemsClient() {}
 
     public static void init(IEventBus modBus) {
+        WornClient.init(modBus);
         TokensPayload.onReceive = amount -> ItemHud.tokens = amount;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));

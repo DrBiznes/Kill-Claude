@@ -4,6 +4,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookshotItem;
 import com.killclaude.items.tool.ToolServer;
+import com.killclaude.items.worn.Worn;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -17,7 +18,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -41,15 +41,15 @@ public final class ItemModule {
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, KillClaude.MODID);
 
     public static final DeferredItem<HookshotItem> HOOKSHOT = ITEMS.register("hookshot",
-            () -> new HookshotItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+            () -> new HookshotItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<HealItem> HOTFIX = ITEMS.register("hotfix",
             () -> new HealItem(new Item.Properties(), HealItem.Kind.HOTFIX));
     public static final DeferredItem<HealItem> PATCH = ITEMS.register("patch",
             () -> new HealItem(new Item.Properties(), HealItem.Kind.PATCH));
     public static final DeferredItem<HeartContainerItem> HEART_CONTAINER = ITEMS.register("heart_container",
-            () -> new HeartContainerItem(new Item.Properties().stacksTo(8).rarity(Rarity.RARE)));
+            () -> new HeartContainerItem(new Item.Properties().stacksTo(8)));
     public static final DeferredItem<DescribedItem> HEART_PIECE = ITEMS.register("heart_piece",
-            () -> new DescribedItem(new Item.Properties().stacksTo(ItemTuning.PIECES_PER_CONTAINER).rarity(Rarity.UNCOMMON)));
+            () -> new DescribedItem(new Item.Properties().stacksTo(ItemTuning.PIECES_PER_CONTAINER)));
     public static final DeferredItem<DescribedItem> TOKEN_COIN = ITEMS.register("token_coin", () -> new DescribedItem(new Item.Properties()));
 
     private static final Map<Passive, DeferredItem<PassiveItem>> PASSIVES = new EnumMap<>(Passive.class);
@@ -82,9 +82,11 @@ public final class ItemModule {
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
+        Worn.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
         modBus.addListener(ItemModule::addToCreativeTab);
+        modBus.addListener(ItemTiers::vanilla);
         ItemLoot.register();
         PassiveTriggers.register();
         com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);

@@ -9,6 +9,7 @@ config="killclaude.mixins.json"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+enumExtensions="META-INF/enumextensions.json"
 description='''
 A co-op roguelite run by an AI director who is also the villain.
 '''

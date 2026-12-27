@@ -5,7 +5,7 @@ Prices are in [LOOT.md](LOOT.md), chests in [CHESTS.md](CHESTS.md), what an item
 
 james left the setup to us (2026-12-27: "you decide how we set that up and sort weapons and items and all that stuff"), so all of it is Claude's call unless marked.
 **Nothing here changes what an item does or how hard it hits** (**Decided**: weapon damage waits for more enemies, more layers and a multiplayer test).
-§8 lists what the code does differently today.
+§8 says where it lives in code and what isn't built.
 
 ## 1. Two words
 
@@ -14,7 +14,7 @@ james left the setup to us (2026-12-27: "you decide how we set that up and sort 
 | **Tier** | An item. How special it is | Common, Uncommon, Rare, Legendary |
 | **Grade** | A source, such as a chest. How good its odds are | 1, 2, 3 |
 
-The code and older notes say "loot tier 1 to 3" for grade. New text says grade.
+Older notes say "loot tier 1 to 3" for grade.
 
 ## 2. What a tier means
 
@@ -54,15 +54,15 @@ You use them up, or everybody gets them. Their names are white and they are draw
 
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
-  Today there is one Rare passive, Zero-Shot. Without this rule it would be every Rare passive anyone finds. With it, grade 1 gives it 1% of the time, as today.
+  Today there is one Rare passive, Zero-Shot. Without this rule it would be every Rare passive anyone finds. With it, grade 1 gives it about 1% of the time.
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories: jewellery 3, armour 1.
-- **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache.
-- **As now:** never a weapon you carry, and no book while you have one weapon or fewer.
+- **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
+- **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Scroll of Pulse 30, Hard Reset 28, Interrupt 21, Blink 21.
 
-**Fewer weapons once you have some.** By simulation, someone who opens every chest of today's layer 1 finds 8 weapons, out of a pool of 13. COMBAT §2.8 aims for 3 a layer, and a second
-layer would run dry. So while you carry fewer than 4 weapons, nothing changes. From 4 on, a small chest rolls one 15% of the time instead of 45%, and a large chest gives a
-second passive half the time. That comes to about 6 today. Weapon chests and golden chests always give one.
+**Fewer weapons once you have some.** At a steady 45% a small chest, someone who opens every chest of layer 1 would find 8 weapons (simulated), out of a pool of 13. COMBAT §2.8 aims for 3 a layer, and a second
+layer would run dry. So from 4 carried weapons on, a small chest rolls one 15% of the time instead of 45%, and a large chest gives a
+second passive half the time. That comes to about 6. Weapon chests and golden chests always give one.
 
 ## 4. Where each grade is found
 
@@ -84,7 +84,7 @@ second passive half the time. That comes to about 6 today. Weapon chests and gol
 - **The chest shows its grade, the light shows the tier.** From far off the model tells you how good the odds are. When the lid opens, the colour of the best item inside comes out first.
 - **Everyone rolls for themselves,** and nobody sees what they can't take (**Decided**, CHESTS §1). A friend's Legendary is announced in chat with its name, so there is something to be happy or jealous about.
 
-**The shop asks for the tier.** Flat prices make a Legendary weapon cost 20 Tokens. Once this is built:
+**The shop asks for the tier:**
 
 | Tokens | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Stack Trace** | **Gradient Descent** | Last Token | Bottomless Context |
 | **Warm Cache** | **Autocomplete** (was Common) | Attention Head | Second Opinion (needs a new effect) |
 | **Lazy Loading** | Chain of Thought | Backprop | |
-| **Retry** (was Uncommon) | Overfit, Fork, Ricochet Policy | Tail Call (**Proposed**, §7) | |
+| **Retry** (was Uncommon) | Overfit, Fork, Ricochet Policy | Tail Call (§7) | |
 | Bigger Context | Rubber Duck (was Common) | | |
 
 **Accessories and armour**
@@ -159,45 +159,42 @@ Slam, Wall Kick, Leap; **Hookshot** and every other branch tool. **Cursed:** Rat
 
 **Gaps** the next items should fill, in this order: Rare passives, then a first Legendary passive, a Rare melee weapon, a Rare accessory.
 
-## 7. Movement (Proposed, waiting for james)
+## 7. Movement (Decided)
 
-james, 2026-12-27: "I like the new bhop double jump its good but i worry it makes some of our other movement items irrelevant should we update those to feel better too or maybe move this cool
-bhop leap to a seperate rare or epic item and go back to a simple double jump".
-
-**We suggest splitting it.** Until james answers, nothing changes in the game.
+james, 2026-12-27, on their own worry that the bhop makes the other movement finds irrelevant: **split it.** Both halves are built, awaiting playtest.
 
 | | Everyone, from the start | **Tail Call**, a Rare passive |
 |---|---|---|
-| Double jump | Turns your speed to where the keys point, with a small push | A stronger push |
+| Double jump | Turns your speed to where the keys point, with a small push: 9 blocks | A stronger push: 10 blocks |
 | Landing | An ordinary landing | Jump as you land and you keep your speed |
-| Chaining | No | Yes. This is the bhop |
-| A second copy | | A higher top speed |
+| Chaining | Hardly worth it: 10.6 blocks | This is the bhop: 13.4 to 14.5 blocks |
+| More copies | | A slightly higher top speed, each worth half the last. 64 of them chain only 0.4 further than one |
+
+Measured by a robot in the game. The speeds are in COMBAT §2.5.
 
 - **Why:** the plain jump stays nice to use, the bhop becomes something to find, and Leap is the long jump again.
-- **It also helps levels.** A chained double jump covers about 14 blocks today, a single one about 10. If the bhop is an item, ordinary gaps can be built for the single jump. Secrets still have to hold
-  against the bhop, so ROOMS §2d keeps its 17.
+- **It also helps levels.** Ordinary gaps can be built for the single jump. Secrets still have to hold against the bhop, so ROOMS §2d keeps its 17.
 - **The price:** a Rare passive turns up in few runs. So it also gets a playground button, and it is the first thing to put in an early challenge as an unlock.
-- **Leap, Wall Kick and Slam** stay moves from the big chest: no tier, for the whole party.
+- **Leap, Wall Kick and Slam** stay moves from the big chest: no tier, for the whole party. Each got better: Leap holds its speed and steers (20 blocks with a double jump), jumping as a Slam
+  lands turns its height into speed, and a Wall Kick keeps your speed and gives the double jump back.
 
-## 8. What the code does differently today
+## 8. In code
 
-For the thread that owns the loot code. None of it touches damage.
+| What | Where |
+|---|---|
+| The tiers, their colours and words | `items/Tier`. The three coloured ones extend Minecraft's `Rarity` (`META-INF/enumextensions.json`), so an item's `RARITY` component is the one place its tier is kept |
+| Which stacks have a tier | `items/ItemTiers.of`, null for things without one |
+| The odds of §3 | `director/LootOdds` |
+| Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line |
+| Passives, accessories, armour | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier; if it needs a gun or a wand, one line in `Passive.useful` |
+| Fewer weapons from 4 on | `LootTuning`, `LootRolls.roll` |
+| Shop prices | `Economy.shopPrice` |
+| The word on the card | `items/client/TierTooltip` |
 
-| # | Change | Where |
-|---|---|---|
-| 1 | Passives, accessories and armour roll the tier first, with §3's table. Today each has a weight, so every new Common makes Rares rarer | `items/ItemLoot`, and one shared table instead of `LootTuning.RARITY_WEIGHTS` |
-| 2 | Thin tiers pass their share down. Today an empty weapon tier passes it **up** first | `WeaponLoot.pick` |
-| 3 | Grade 3 weapons 0/0/67/33. Today 0/15/57/28 | `LootTuning` |
-| 4 | Supplies drawn by weight, not by tier | `WeaponLoot` |
-| 5 | Fewer weapons from 4 on | `LootRolls.roll` |
-| 6 | Only what you can use | `ItemLoot` |
-| 7 | New tiers: Chakram, Autocomplete, Retry, iron armour. None for scrolls, grenades, hearts, Hookshot, Tool Use | Where each is registered |
-| 8 | Our colours and the word on the card. Minecraft's `Rarity` can be extended through NeoForge, so `getRarity()` can stay the one place a tier is kept | `GunBuilds.Tier` moves out of the gun package, because everything uses it |
-| 9 | Shop prices by tier | `Economy`, `SiteLoot.stock` |
-| 10 | Stacks of 64 for passives and accessories | `ItemTuning.PASSIVE_STACK`, `PassiveItem` |
+**Not built yet:** weapon and medical chests, secrets, the light in the tier's colour and the chat line for a Legendary (all with the chest thread, CHESTS §7).
 
-**Tests:** 4,000 rolls for each grade match §3 within a point or two; every item that drops has a tier or is on the no-tier list; adding a made-up Common leaves the odds of a Rare as they were;
-two of any stackable item from two sources make one stack.
+**Tests** (`WeaponGameTests.weaponLootRolls`, `carriedLootRolls`, `ItemGameTests.lootStacks`): 4,000 rolls for each kind and grade match §3 within 3 points; everything that drops has a tier or is meant to have none;
+more Commons leave the odds of a Rare as they were; a golden chest never holds a Common; two finds of a stackable item make one stack.
 
 ## 9. How it grows
 
@@ -227,7 +224,7 @@ A bigger gap than that would make a Common find worthless.
 What the chest thread needs from this page, on top of [CHESTS.md](CHESTS.md):
 
 - **Model by kind and grade, never by what is inside.** Small is grade 1, weapon and large 2, golden 3. Medical and supply have none.
-- **The light and the item's glow take the tier's colour** from §2, from the best item with a tier. Only supplies inside: white. Read the colour from the one place in code (§8), don't copy it.
+- **The light and the item's glow take the tier's colour** from §2, from the best item with a tier. Only supplies inside: white. Read the colour from `Tier.color`, don't copy it.
 - **Best last** means highest tier; a weapon goes before a passive of the same tier.
 - **Two copies in one chest** show as one with ×2 and are taken as one stack.
 - **Legendary** gets the sound, the beam and the line in chat. It is rare enough: about 6 in 10 players who open every chest of a layer see one, nearly always a weapon.
