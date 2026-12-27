@@ -1,0 +1,16 @@
+{
+  "item.killclaude.blade": "Blade",
+  "item.killclaude.chakram": "Chakram",
+  "item.killclaude.rate_limiter": "Rate Limiter",
+  "entity.killclaude.chakram": "Chakram",
+  "entity.killclaude.grenade": "Grenade",
+  "item.killclaude.chakram.desc": "LMB throws. It ricochets off walls toward enemies, harder each bounce, and always comes back. Press LMB as it flashes on the way back for a Perfect catch: thrown again at once. RMB recalls.",
+  "item.killclaude.rate_limiter.desc": "Sticks where it lands. Slows enemies and freezes their shots, then shatters them.",
+  "item.killclaude.wolf_whistle": "Wolf Whistle",
+  "item.killclaude.wolf_whistle.desc": "LMB summons a wolf that fights beside you. Up to two; a third replaces the oldest.",
+  "item.killclaude.tagging_whip": "Tagging Whip",
+  "item.killclaude.tagging_whip.desc": "LMB cracks the enemy in front of you and tags it: your companions go for it and hit it harder.",
+  "entity.killclaude.companion_wolf": "Wolf",
+  "item.killclaude.hotfix": "Hotfix",
+  "item.killclaude.hotfix.desc": "Hold RMB: heals 2.5 hearts at once."
+}

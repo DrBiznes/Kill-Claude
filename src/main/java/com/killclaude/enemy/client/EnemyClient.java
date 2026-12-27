@@ -1,6 +1,7 @@
 package com.killclaude.enemy.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -15,18 +16,18 @@ public final class EnemyClient {
         NeoForge.EVENT_BUS.addListener(TelegraphRenderer::onRenderStage);
     }
 
+    /** Everything on the list is drawn from its entry. Only what needs more than its model has a renderer of its own here. */
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        for (Enemy<?> enemy : EnemyEntities.all()) register(event, enemy);
         event.registerEntityRenderer(EnemyEntities.TOKEN.get(), TokenRenderer::new);
-        event.registerEntityRenderer(EnemyEntities.CURSOR.get(), ctx -> new KcEnemyRenderer<>(ctx, KcIds.CURSOR, 0.3f));
-        event.registerEntityRenderer(EnemyEntities.SPINNER.get(), ctx -> new KcEnemyRenderer<>(ctx, KcIds.SPINNER, 0.6f));
-        event.registerEntityRenderer(EnemyEntities.STARGAZER.get(), ctx -> new BossRenderer<>(ctx, KcIds.STARGAZER, 1.2f));
-        event.registerEntityRenderer(EnemyEntities.HALL_MONITOR.get(), ctx -> new BossRenderer<>(ctx, KcIds.HALL_MONITOR, 1.1f));
-        event.registerEntityRenderer(EnemyEntities.STATIONMASTER.get(), ctx -> new BossRenderer<>(ctx, KcIds.STATIONMASTER, 1.2f));
-        event.registerEntityRenderer(EnemyEntities.DOCKHAND.get(), ctx -> new DockhandRenderer(ctx, KcIds.DOCKHAND, 1.4f));
-        event.registerEntityRenderer(EnemyEntities.HIGH_STRIKER.get(), ctx -> new BossRenderer<>(ctx, KcIds.HIGH_STRIKER, 1.4f));
-        event.registerEntityRenderer(EnemyEntities.GARDENER.get(), ctx -> new BossRenderer<>(ctx, KcIds.GARDENER, 1.3f));
-        event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, 1.6f));
+        event.registerEntityRenderer(EnemyEntities.DOCKHAND.get(), ctx -> new DockhandRenderer(ctx, KcIds.DOCKHAND, EnemyEntities.DOCKHAND.shadow()));
+        event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void register(EntityRenderersEvent.RegisterRenderers event, Enemy enemy) {
+        event.registerEntityRenderer(enemy.get(), ctx -> enemy.isBoss() ? new BossRenderer(ctx, enemy.model(), enemy.shadow()) : new KcEnemyRenderer(ctx, enemy.model(), enemy.shadow()));
     }
 }

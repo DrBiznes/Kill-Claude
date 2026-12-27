@@ -223,7 +223,7 @@ How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What hold
 
 | Data | Where |
 |---|---|
-| Unlocks, challenge progress, has-won flag | Player data attachment |
+| Unlocks, challenge progress, worlds visited, subagents: all that a player keeps between runs | The player's profile (§8b), not built yet |
 | What Claude remembers about each player | Server saved data (world folder) |
 | Has Claude been saved | `Home`'s saved data in the save folder; the menu reads the file directly |
 | Hub inventory and state during a run | Player data attachment, flushed on write |
@@ -235,6 +235,15 @@ How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What hold
 or branch has to do: [dev/SAVING.md](dev/SAVING.md). What players get: GAME_DESIGN §2.4a.
 
 The director saves his choices, his plan, the cards he has played and what he has spent of the run's limit. On coming back he is not asked, or paid, again for what he already chose. Never the key.
+
+### 8b. What a player keeps between runs
+
+**Claude's call.** Worlds visited and beaten, time played in each, subagents, and later unlocks, achievements, the bestiary and records all go into **one profile per player,** built once in `meta` (dev/BRIEFS §21). Nobody makes a store of their own for these.
+
+- **It belongs to the player, not to the host's world.** Player data alone would stay in the save of whoever hosted, and a guest would come home with nothing. So each player's own game keeps their file, sends it to the host on joining, and gets every change back at once.
+- **It is not the saved run.** A run's save is the party's, and is deleted when the run ends (§8a). The profile only ever grows. What was earned stays earned when a run is lost.
+- **It is not the playtest stats** either. Those are files for us to read, and the game never does.
+- **Which hub you see** stays with the host's world (`Home`), as today.
 
 ## 9. Milestones
 

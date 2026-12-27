@@ -76,5 +76,5 @@ Rules, learned from the screenshots:
 
 - `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, checks
   the damage and takes close-up screenshots. About a minute and a half.
-- Game tests `spellsWork` and `bigSpellsWork` in `ArsenalGameTests`.
+- Game tests `spellsWork` and `bigSpellsWork` in `SpellGameTests`.
 - By hand: playground, weapon range, **MAGIC** board.

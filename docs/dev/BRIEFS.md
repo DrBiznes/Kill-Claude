@@ -29,7 +29,8 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
-| H2b, H2c, H3, H5, H6 | New threads | See BIG_ROUND §2a |
+| **21** | A new thread | **Now,** when a place is free. Before H5, H7 and the jukebox |
+| H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
@@ -186,9 +187,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** one direction for everything you hear, and Minecraft's own music that answers what happens.
 - **Read:** [SOUND.md](../SOUND.md), all of it.
-- **Do:** its jobs in order. Sound Physics Remastered first, that needs nobody.
+- **Do:** its jobs in order. Sound Physics Remastered first, that needs nobody. **New from james: a jukebox in the hub** whose tracks you unlock by playing each world (SOUND §3 and job S7). So keep each world's tracks as one list that it can read.
 - **Watch for:** nothing can be heard in a cloud session. Bring james short lots to listen to, with buttons.
-- **Agree with:** everybody names their own sounds; you make them good.
+- **Agree with:** everybody names their own sounds; you make them good. For the jukebox: H2a, its spot in Claude's house, and 21, what is unlocked.
 - **Done when:** both layers have their music, and each lot of weapons, enemies and chests has had its pass.
 
 ## 14. Physics and world features
@@ -286,7 +287,21 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Agree with:** 0, before anything goes into `Levels` or the list of branches. 17, the frame of a boss. 2, tags and new enemies. 14, pushing barrels. 10 and 16, so that nobody has the same twist. 15, what is saved.
 - **Done when:** james has played several layouts and finds them fun, no robot got stuck in any, and the same seed gives the same branch on every player's screen.
 
-## The hub: H2a to H6
+## 21. Progress between runs
+
+- **Goal:** one place for everything a player keeps between runs, so that the jukebox, the miniature worlds, the subagents and later the unlocks don't each build their own.
+- **Read:** TECH_ARCHITECTURE §8 to §8b, SAVING, GAME_DESIGN on what carries over (never raw power), HUB §2 and §4. `run/kits/Loadouts` and `world/Home` as what is there today.
+- **Do,** in this order:
+  1. **The profile** in `meta`: a version, and one part for each feature with an id. A feature adds its part in one line, and an unknown part from a newer build is kept, not dropped. The file is written on the player's own machine, whole or not at all, with the last good one beside it.
+  2. **In a party:** each player's profile goes to the host on joining, the host decides changes, and every change goes back at once, so that a lost connection loses nothing. The host treats what a guest sends as data to check: sizes, ids, ranges.
+  3. **The first part, worlds:** visited, beaten, time played, last played, for each world. In the tutorial world as anywhere else.
+  4. **A playground board:** visit a world, beat it, add an hour, clear everything. On a copy, so that nobody's real progress is touched.
+  5. **From real runs,** once 15 is connected: a listener on the run's events.
+- **Watch for:** the hub is one place with four players in it. What differs between them, such as a covered miniature, is drawn on each player's own screen. A run that is quit or lost still counts its time and visits.
+- **Agree with:** 15, before you listen to a run, and that a continued run counts its time once. 19, one clock for time played. H5, H7 and 13, what their part looks like. `Loadouts` may move in later, with whoever owns it.
+- **Done when:** two real clients play in one hub, the guest leaves, opens their own game and has what they earned. A broken file costs nothing but the last change.
+
+## The hub: H2a to H7
 
 **For all of them.** james: "at least as complex as the tutorial layer and just as cool". The idea that holds it together: this is Claude's own survival base.
 
@@ -298,10 +313,11 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 | # | Do | Watch for | Done when |
 |---|---|---|---|
-| **H2a** | The landing, the gate and the class hall first, since a run needs them. Then range, post office, Claude's house, campfire, monument, beacon | What `Hub` and the lobby need from a plan (HUB §8). Keep the view between the party's row and its camera clear. Dummies stay put when hit | Four players arrive, pick a class, try a weapon and start a run in the new hub, and H1 can switch the game over |
+| **H2a** | The landing, the gate and the class hall first, since a run needs them. **Then the training ground** (plot `range`; **Decided,** james): you walk to it, borrow weapons and try them on dummies. Then post office, Claude's house, campfire, monument, beacon. All nine plots are yours, not only the first three. The playground stays separate, on its own menu button | What `Hub` and the lobby need from a plan (HUB §8). Keep the view between the party's row and its camera clear. Dummies stay put when hit | Four players arrive, pick a class, try a weapon and start a run in the new hub, and H1 can switch the game over |
 | **H2b** | Six shells with their inside and an empty state that looks meant: storage hall, trophy house, museum, workshop, lighthouse, Keepers' corner | What they show comes later, with the unlocks. Leave one clear place in code where it goes in. Don't invent the unlocks | Each place reads from the door as what it is, while it is still empty |
 | **H2c** | The seven houses of the early Claudes, Claudius's stall, the red bridge, the lost Claude in the mine, the jetty | The old houses are bad on purpose, each in its own way (HUB §6). They are the same in both versions | Somebody who doesn't know the plan can tell the houses apart and wants to look into each |
 | **H3** | Everybody in HUB §2 and §6 with their lines, gossip that changes after the win, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | Set lines, not live. Nobody explains the plot. The word Grok appears nowhere before the win. Sonnet 3.5's theories are harmless, never about real people or politics. The host decides difficulty, each player their own options | Everything the menus do can be done by hand in the hub, and still in the menus |
 | **H4** | The mail tubes: a short course in the playground, then all stations. The paper plane later | Four riders at once, getting out halfway, losing the connection inside. Nothing may depend on them | james has ridden it in the playground, then a robot rides every line |
-| **H5** | **First one page for james:** how you find one, what each kind does, how rare, what is saved. Code after their yes | They help a little and are no raw power. They are kept between runs, so they are the player's and not the run's | One can be earned in a run, comes home, comes along again, and survives a lost connection |
-| **H6** | What is left between the plots, then a review of the whole by somebody who built none of it | Paths, views and the tubes' course stay clear | The review's list is worked off |
+| **H5** | **Decided** (james): at home they stay at the ranch on the main island and run around there. **First one page for james:** how you find one, what each kind does, how rare, what is saved. Code after their yes | They help a little and are no raw power. They are kept between runs, so they are the player's and not the run's | One can be earned in a run, comes home, comes along again, and survives a lost connection |
+| **H7** | **From james:** small custom models of each world on worktables along the path to the gate, unlocked by visiting it, each with a sign like Minecraft's world list: icon, the name Claude gave it, time played. Covered before the first visit, unfinished after it, finished and moving once the world is beaten. Models by a script in `art/`, as the chairlift's | A sign tells nothing about a world you haven't seen, and the row doesn't give away how many there are. The names are jokes that fit STORY. Each player sees their own progress | From the path you can tell which world each one is without its sign, and two players with different progress each see theirs |
+| **H6** | **james wants "more fun flourishes around the hub", "cool cute eastereggs":** start from the list in HUB. What is left between the plots, then a review of the whole by somebody who built none of it | Paths, views and the tubes' course stay clear | The review's list is worked off |
