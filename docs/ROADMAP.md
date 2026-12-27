@@ -83,7 +83,9 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 
-2. **The round itself,** side by side.
+2. **Playtest stats,** as soon as the clean-up is done and run saving is connected to the run. It doesn't wait for the round (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
+
+3. **The round itself,** side by side.
 
    | What | Brief |
    |---|---|
@@ -104,8 +106,8 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
-3. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
-4. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
+4. **After the round: two more worlds,** then the hijacked layer and the boss layer. That is the first complete run.
+5. **Unlocks:** logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 

@@ -14,7 +14,8 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 2. It is logged in [PLAYTESTS.md](../PLAYTESTS.md).
 3. It is worked into the briefs, and ROADMAP §1 says that the round is open.
 
-Until then no new thread of this round starts. **What carries on:** the clean-up (0), run saving (15), the hub's land (H1), fixes from the playtest and whatever else already runs (ROADMAP §2).
+Until then no new thread of this round starts, but for one. **What carries on:** the clean-up (0), run saving (15), the hub's land (H1), fixes from the playtest and whatever else already runs (ROADMAP §2).
+**One new thread doesn't wait for it: 19, playtest stats** (**Decided**, james, 2026-12-27): it starts "immediately after the code structure cleanup is done and run saving is connected".
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
@@ -25,11 +26,12 @@ Until then no new thread of this round starts. **What carries on:** the clean-up
 | When | Threads | james plays |
 |---|---|---|
 | **Now** | What still runs (ROADMAP §2). 15. Saving and playing together · 0. Clean-up · H1. The hub's land | Playtest three |
+| **When 0 is done and 15 is connected,** round open or not | 19. Playtest stats | Nothing new. Their runs are recorded from then on |
 | **When the round is open** | 14. Physics and world features, in the playground, while 0 finishes · H2 to H6. The hub (§2a), as its site list allows | The new hub, bare land first |
 | **Then, first** | 1. Weapons and items · 2. New enemies · 3. Blockbench · 4. Live AI director · 5. Building blocks · 7. Layer 1 revisions · 8. The Sandbox, terrain | New items and enemies in the playground, lot by lot |
 | **As places come free** | 6. Chests · 17. Final bosses · 16. Second buildings on The Terraces · 13. Sound and music | Layer 1 with what is new in it |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
-| **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers** |
+| **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers,** recorded by 19 |
 | **After that** | 18. The Sandbox's second buildings. Detail pass and review of The Sandbox | **Both layers whole, in multiplayer** |
 
 **Done** when a party has played from the entry of The Terraces through The Sandbox's final boss, and in the next run met another building and another final boss.
@@ -59,10 +61,11 @@ Packages are under `src/main/java/com/killclaude/`.
 | 16 | **Second buildings on The Terraces** | One more branch for the tower spot and one for the house spot, and the choice between them (ROOMS §3b) | 0, part 5. 7's biome, 5 | Its own classes in `rooms/content/onboarding`. Page: `layers/onboarding/LANDMARKS.md` |
 | 17 | **Final bosses** | The Tutorial after james has fought it, the shape every final boss shares, a second one for The Terraces, bosses for 16's two buildings, briefs for 3 (BOSSES §1a) | 0, part 3. The two buildings' ideas from 16 | `enemy/boss`, its arena classes in `onboarding`. Doc: BOSSES |
 | 18 | **The Sandbox's second buildings** | One more branch for each of its two spots, with bosses | A robot crosses both layers, and james has played them | Its own classes in `rooms/content/sandbox` |
+| 19 | **Playtest stats** | Every run leaves a local file with what happened in it, and one command turns those files into a report for balancing (**Decided,** james, playtest three; how is in BRIEFS §19). Short, and before the round | 0 finished, and 15 connected to the run. **Not** the round being open | A package of its own, `stats/`, and its report script |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
-- **Keep it to about eight at once.** More would wait on the trunk keeper. 5 is short and makes room for the next. 13 works in lots behind the others, so it can pause.
+- **Keep it to about eight at once.** More would wait on the trunk keeper. 5 and 19 are short and make room for the next. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
 - **The third world** (**Proposed: The Workshop**) is not in this round. What went wrong in The Sandbox goes into its brief.
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
@@ -97,6 +100,7 @@ The cut below is **a first sketch.** "Rebuild the hub world bigger" plans the pl
 | Biome rules | 7, 13 | 7 blocks spawning, weather and freezing in all our dimensions. 13 decides on a biome's music and cave noises |
 | `Site`, `LiveSite` | 4, 6, 7 | One record and one line each (ORCHESTRATION §3). Bigger changes: ask the trunk keeper |
 | A run's save | 15, and 4, 6, 7, 8 | Whoever adds something a run must remember notes it as SAVING.md says, with a test |
+| What happened in a run | 19, 4, 15 | All three listen to the same events. 4's log says why the director did something, 19's file what happened, with or without him, 15's save what the run needs to go on |
 | `SiteLoot` | 6, 4, 7 | 6 owns it. Director and secrets come in through a call 6 offers. 6 defines `secret(...)` in its first days |
 | `LevelChecks`, `Reachable` | 7, and every level thread | 7 owns them. Others send what a check gets wrong |
 | `enemy/boss` and `enemy/` | 11, 17 and 2 | Shared enemy classes belong to 2, what final bosses share to 17. 11 starts from 17's shape |

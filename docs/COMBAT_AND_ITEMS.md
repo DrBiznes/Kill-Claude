@@ -74,8 +74,8 @@ and armour slots and accessories are used (§2.9).
 ### 2.1 Classes are starting item sets
 
 The player picks a **class**, in the invite lobby or in the hub's class room, and can switch there between runs.
-A class is a **starting item set** and nothing more: a weapon, sometimes one small extra, and
-1 Scroll of Interrupt.
+A class is a **starting item set** and nothing more: a weapon, sometimes one small extra,
+1 Scroll of Interrupt and 4 Bread (**Decided**, james, 2026-12-27: a bit of food in every kit).
 - It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
 - Everyone has Double Jump; the other movement upgrades are found during the run (§2.5).
