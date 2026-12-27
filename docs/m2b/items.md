@@ -43,7 +43,7 @@ anchor in reach. A grey mark with a number is an anchor that is too far, up to 4
 | Jump off | The same with more height (0.6 at least), and it doesn't use up an air jump |
 | Sneak | Just lets go |
 | Double jump | Keeps the rope's speed and turns it to the keys; landing and jumping at once keeps it going too (COMBAT §2.5) |
-| Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes |
+| Glide | For 24 ticks after letting go, holding the way you fly keeps the speed up; holding back brakes, also after bumping into something |
 
 You hang 1.15 blocks under an anchor's grip and just short of it, and flying on takes you under the
 block, never into it. On anything else you stop 1.2 blocks away. At most 3.5 s on one grip: a vanilla

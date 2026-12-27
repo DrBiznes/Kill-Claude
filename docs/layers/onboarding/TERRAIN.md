@@ -147,9 +147,18 @@ Builders: add yours at the end, with a position.
   sluice. The renovated end of the colonnade is the north-east one, round (28, -23): gray roof, a column that stops short, scaffolding, a work order. Its window below is at (19, 50, -19).
   Leave the bed, the piers and the wall plain.
 
+From the branch entrances ([ENTRANCES.md](ENTRANCES.md)):
+
+- The Greenhouse has no smile yet. The potting shed's gable at (49, 53, 80) would fit one.
+- The playground's yard (-106, 68, -6) has swings, a seesaw and a sandpit but no edges to its lawn. It could take a path round the castle.
+- The west end of the station's track stops at (58, 83, -107) in plain grass. It wants a shed or a stack of sleepers.
+- The road meets the front paving with a hard change of blocks at (-60, 46, 62), (72, 82, -76) and (78, 67, -30).
+- Nothing moves: the crane (-68, 47, 79), the carousel (91, 68, -12) and the train (78, 83, -107) are the best candidates for it.
+- The two launch pads land at about (-62, 91, -84) and (62, 85, -88). Both spots are free.
+
 ## 7. What worked, for the next terrain
 
 1. Agree the footprints with the builders **before** shaping. Every size here came from another thread, and changing a number was free.
 2. Terraces as overlapping blobs with steep edges read better than hills from noise. Real ledges come from pushing the cliff in and out by height.
 3. Few rock colours in wide beds. Sprinkled mixes look like dirt from 50 blocks away.
-4. Shape by looking: a throwaway ray tracer over the `Volume` showed 12 views in 20 seconds, against minutes for real screenshots. It is worth making a proper tool.
+4. Shape by looking: a throwaway ray tracer over the `Volume` showed 12 views in 20 seconds, against minutes for real screenshots. It is a proper tool now: `gradlew levelViews`.
