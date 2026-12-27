@@ -4,6 +4,8 @@ Written 2026-12-27 after james's first playtest: the branches play well but look
 they are built from, and what is left for the detail pass. The story and the reasons behind each theme are in
 docs/STORY.md §5e, which james approved. Colours are still easy to change (§2).
 
+Before and after pictures are in `pictures/`.
+
 ## 1. The six
 
 All share cream or white walls, birch, warm lamps, one bright line on every edge you can fall off, and copper decks to
@@ -26,6 +28,11 @@ of it. The Drop Tower's deck is 25 across instead of 19 and has three stands abo
 flower: six leaves are the stairs, and the fallen petal is the way in.
 
 **Renovations** (STORY §3): one per sealed branch so far. A gray slab over the wall, scaffolding, a cold lamp and a work order.
+
+**Push crates** are `RoomBlocks.PUSH_CRATE`: orange frame, pale panel, arrows. Nothing else may look like that. Once the
+player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old long slide, higher stops sooner).
+
+**The ferry in Load Test** has a pier on each side with a Cursor on it, sent when someone boards. It locks nothing.
 
 ## 2. Looks: what a place is made of
 

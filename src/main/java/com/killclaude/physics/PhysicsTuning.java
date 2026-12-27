@@ -54,6 +54,9 @@ public final class PhysicsTuning {
     public static final double PUSH_IMPULSE = 1.2;
     /** A pushed body is never pushed past this speed. */
     public static final double PUSH_MAX_SPEED = 4.0;
+    /** Share of its speed a body loses each game tick once nobody pushes it any more, and for how long. 0 lets it slide on. */
+    public static final double PUSH_BRAKE = 0.12;
+    public static final int PUSH_BRAKE_TICKS = 12;
     /** Bodies heavier than this ignore a walking player. */
     public static final double PUSH_MAX_MASS = 3.0;
 }

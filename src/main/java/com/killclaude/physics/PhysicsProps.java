@@ -43,13 +43,13 @@ public enum PhysicsProps {
      */
     public int spawn(ServerLevel level, BlockPos drop, BlockPos ground, String owner) {
         return switch (this) {
-            case CRATE -> box(level, drop, 1, 1, 1, Blocks.OAK_PLANKS.defaultBlockState(), owner);
+            case CRATE -> box(level, drop, 1, 1, 1, com.killclaude.rooms.block.RoomBlocks.PUSH_CRATE.get().defaultBlockState(), owner);
             case WEIGHT -> box(level, drop, 1, 1, 1, Blocks.IRON_BLOCK.defaultBlockState(), owner);
             case BIG_CRATE -> box(level, drop, 2, 2, 2, Blocks.SPRUCE_PLANKS.defaultBlockState(), owner);
             case BEAM -> box(level, drop, 5, 1, 1, Blocks.STRIPPED_OAK_LOG.defaultBlockState(), owner);
             case STACK -> {
                 int made = 0;
-                for (int i = 0; i < 3; i++) made += box(level, drop.above(i * 2), 1, 1, 1, Blocks.OAK_PLANKS.defaultBlockState(), owner);
+                for (int i = 0; i < 3; i++) made += box(level, drop.above(i * 2), 1, 1, 1, com.killclaude.rooms.block.RoomBlocks.PUSH_CRATE.get().defaultBlockState(), owner);
                 yield made;
             }
             case WALL -> {
