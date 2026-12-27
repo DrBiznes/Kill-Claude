@@ -167,7 +167,7 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 | **Digger** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A toy spade that swims under the sand as a moving bump. Circle under you for 0.8 s, up it comes, and you go up with it. 3. Then it stands about for 2 s | Keep moving, or stand on paths, planks and stone (block tag `too_hard_to_dig`). There it has to climb out, and is slow | built |
 | **Bucket** | `GROUND` `NORMAL` `LOBBER` `SHIELDED` | 4 | 45 | A crab under an upturned sand bucket, going sideways round you. Shut, nothing hurts it. It lifts the bucket to throw a ball of wet sand: 2.4, and slow for 2 s | Hit it while it throws. A blast, a thrown thing or a launching hit takes the bucket off for good | built |
 
-In code they are `own()`: a world's own are always in its cast. As long as The Sandbox is layer 2's only world, they are simply on layer 2. Whoever adds the second world makes `own` name the world.
+In code they are `own()`: a world's own are always in its cast. As long as The Sandbox is layer 2's only world, they are simply on layer 2. Whoever adds the second world makes `own` name the world. **Still to do:** no person has played the three. The robot's mixed fights (`KC_MIX_FIGHTS=7 ./gradlew runGameTestServer`, `MixGameTests`) stand on stone, where the Digger can't dig, so its damage in a mix isn't measured: give layer 2 a floor of sandstone there. Nine of those fights ran and all ended.
 
 **Layer 2's other two worlds** (james picked them on 2026-12-27; nobody builds them before The Sandbox is played). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither:
 
