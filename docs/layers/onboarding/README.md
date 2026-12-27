@@ -58,17 +58,17 @@ Bosses in detail: `docs/BOSSES.md`. Money and chests: `docs/LOOT.md`. Both arriv
 
 | Part | Thread | Writes in | Its page |
 |---|---|---|---|
-| Terrain and site list (done) | Shape the layer 1 main terrain | `Terraces`, `Garden`, `sculpt/Land` | `TERRAIN.md` |
-| Branch interiors, the four fronts, the two buildings, shared palettes and props | Build the playable layer 1 levels | `rooms/content/onboarding`, `rooms/style` | `BRANCHES.md` |
-| Bosses, their arenas' moving parts, the finale | Build custom bosses for layer 1 | Its own boss and arena classes | `docs/BOSSES.md` |
+| Terrain and site list (done), **then combining it all** in `Terraces.build` | Shape the layer 1 main terrain | `Terraces`, `Garden`, `sculpt/Land` | `TERRAIN.md` |
+| Branch interiors, the Drop Tower and the Greenhouse, shared palettes and props | Build the playable layer 1 levels | `rooms/content/onboarding`, `rooms/style` | `BRANCHES.md` |
+| Fronts of the four sealed branches | Build the layer 1 branch entrances | Its own classes | |
+| Bosses and their arenas' moving parts, The Tutorial | Build custom bosses for layer 1 | Its own boss and arena classes | `docs/BOSSES.md` |
 | Chests, shrines, pay, difficulty | Rework loot, money and challenges | `run`, `director`, its own classes | `docs/LOOT.md` |
 | Hookshot | Improve the Hookshot | `items/tool` | [m2b/items.md](../../m2b/items.md) |
 | Monument and wool | Improve the monument and wool pickups | Its own class, on the island | |
-| **Host Tower, WELCOM arch, entry, shop building** | **Nobody yet.** The tower matters most: it is the landmark and the finale's backdrop | | |
-| Easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | **Nobody yet** | | |
-| Combining it all | **Not settled.** Suggested: the terrain thread. Chests, shrines, monument and buildings still have to be called from `Terraces.build` | | |
-| Detail pass | **Nobody yet.** Starts when the parts stand together | | |
-| Review | **Nobody yet.** Someone who built none of it | | |
+| The finale arena on the lake bed | Build the layer 1 finale arena | Its own classes | |
+| Host Tower (landmark, and the finale's backdrop), WELCOM arch, entry, shop building; easter eggs: five hidden smiles, a fishing spot over the clouds, a lunch table for one | Add layer 1 landmarks and easter eggs | Its own classes | |
+| Detail pass | Assigned by the coordinator once the parts stand together | | |
+| Review | The same, after that. Someone who built none of it | | |
 
 ## 5. What to watch in playtest two
 

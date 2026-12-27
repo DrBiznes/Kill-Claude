@@ -41,7 +41,8 @@ Layer 1 rebuilt as a whole. The brief is [layers/onboarding/README.md](layers/on
 | Magic, redone | `claude/project-thread-1tye31`, PR 15 | Ready for review. We improve our own and take inspiration from the look of Iron's Spells; that mod is not added |
 | Double jump and momentum | Not pushed yet | Started |
 | Monument and wool pickups | Not pushed yet | Started |
-| **Combining it all on The Terraces**, and the buildings nobody has yet | | **Not assigned** ([brief §4](layers/onboarding/README.md)) |
+| Host Tower, arch, entry, shop, easter eggs; branch entrances; finale arena | Not pushed yet | Started, three threads ([brief §4](layers/onboarding/README.md)) |
+| **Combining it all on The Terraces** | `claude/project-thread-d92x34` | The terrain thread. Then a detail pass and an independent review |
 | Hubs | `claude/project-thread-t4zze3`, a draft without a PR | Paused until playtest two's feedback is in, then first in line (§3) |
 
 **Ready for playtest two when** all of it plays together in one build. james agreed to the list on 2026-12-27: new main area, prettier branches, the first new
