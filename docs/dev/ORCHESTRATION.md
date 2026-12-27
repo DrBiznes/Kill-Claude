@@ -102,7 +102,7 @@ says what he sees and does there, in the design and not afterwards.** Six answer
 | | Question | Good | Bad |
 |---|---|---|---|
 | **Sees** | What does he know about it, and what does he hear while it is played? | An id, one sentence written for him, tags, usual minutes. Events: entered, nearly died, finished, something funny. Code works out "stuck" from the usual minutes | Every hit and every step |
-| **Can change** | Which two to four things may he choose? | A choice from a short list, each option built and tested by us, and you notice the difference | A number nobody feels, or free text that builds something |
+| **Cards and choices** | Which of his cards work here (AI_DIRECTOR §4), and which one choice of its own does it have, with two or three versions? | Dare yes, low gravity no. A twist room in two versions, both built and tested, and you notice the difference | A number nobody feels, or free text that builds something |
 | **Never here** | What would break this place? | Low gravity over a pit | Nothing listed, and found out by a player |
 | **Spots** | Where can a note float, a delivery land, and he be seen? | Beside the way in, in view | On a jump, a hook route or a telegraph |
 | **Moments** | Where does he have something to react to, or a place to appear? | A window he looks through, a sign he can write, a bet before the boss | A line every ten seconds |

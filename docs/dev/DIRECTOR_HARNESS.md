@@ -1,6 +1,6 @@
 # The director's harness
 
-How the live director in [../AI_DIRECTOR.md](../AI_DIRECTOR.md) is built, tested and given to the builders. **Proposed** (2026-12-27), nothing is built. Facts about the API were read in Anthropic's documentation that day; check them again before
+How the live director in [../AI_DIRECTOR.md](../AI_DIRECTOR.md) is built, tested and given to the builders. The direction is **Decided** (james, 2026-12-27). Facts about the API were read in Anthropic's documentation that day; check them again before
 writing the code.
 
 ## 1. The parts

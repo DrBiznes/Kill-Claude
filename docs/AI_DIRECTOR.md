@@ -4,7 +4,7 @@ Claude, a real one, called through the API while you play, runs the show. This p
 How it is built and tested, and the jobs: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
 **Decided** (james, 2026-12-27): he is the most important feature, and the game is designed so that he "actually does some cool stuff".
-**Everything else here is Proposed** until james has said yes, except §2, which is partly built. No model call exists yet.
+**Decided** as well: he directs with cards he plays face up (james, 2026-12-27, "Build it" on that proposal). The cards, numbers and models below are Claude's call. §2 is partly built. No model call exists yet.
 
 ## 1. The idea
 

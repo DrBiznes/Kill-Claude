@@ -209,7 +209,7 @@ for the next layer have to be found close to the origin (§5b).
 
 ## 7. AI integration (not built, except the Pacer)
 
-How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) (**Proposed**). What holds whatever the design:
+How it will work: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) . What holds whatever the design:
 
 - Model calls run on their own threads, never on the server tick thread, with hard timeouts, and are asked for early.
 - Every answer has a rule-based stand-in with the same shape.
