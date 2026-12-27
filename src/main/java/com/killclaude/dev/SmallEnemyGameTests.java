@@ -6,14 +6,21 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.DaemonEntity;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.enemy.LegacyEntity;
+import com.killclaude.enemy.LinterEntity;
+import com.killclaude.enemy.ParcelEntity;
 import com.killclaude.enemy.PingEntity;
 import com.killclaude.enemy.PopUpEntity;
 import com.killclaude.enemy.ScraperEntity;
+import com.killclaude.enemy.SpeculatorEntity;
 import com.killclaude.enemy.TokenEntity;
+import com.killclaude.enemy.UploaderEntity;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
 import java.util.ArrayList;
@@ -27,6 +34,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -57,9 +65,11 @@ public final class SmallEnemyGameTests {
             this.helper = helper;
             this.base = TestKit.floor(helper, FLOOR);
             this.world = TestKit.arena(helper);
+            // Flyers go higher and wider than a floor is cleared, and other tests leave blocks about.
+            for (BlockPos at : BlockPos.betweenClosed(base.offset(-10, 1, -9), base.offset(10, 12, 21))) world.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
             // A test that failed leaves its player and its enemies behind, and they would join in here. Each of these runs alone.
             List.copyOf(world.getServer().getPlayerList().getPlayers()).forEach(TestKit::leave);
-            world.getEntitiesOfClass(KcEnemyEntity.class, new AABB(base).inflate(120)).forEach(KcEnemyEntity::discard);
+            world.getEntities((Entity) null, new AABB(base).inflate(120), e -> e instanceof KcEnemyEntity || e instanceof KcEnemyProjectile).forEach(Entity::discard);
             this.player = TestKit.fakePlayer(world);
             player.setGameMode(GameType.ADVENTURE);
             stand(0, 0);
@@ -103,7 +113,7 @@ public final class SmallEnemyGameTests {
     }
 
     private static void strike(LivingEntity by, LivingEntity target, double amount, Vec3 push) {
-        Combat.api().damage(DamageEvent.of(by, target, KcIds.id("test"), DamageEvent.Kind.AREA, amount).knockback(push));
+        Combat.api().damage(DamageEvent.of(by, target, KcIds.id("test"), DamageEvent.Kind.AREA, amount).noCrit().knockback(push));
     }
 
     /** Six of them are a light rain: they take turns, and the one that fired comes down to where a sword reaches. */
@@ -127,7 +137,7 @@ public final class SmallEnemyGameTests {
             check(helper, fired.size() >= 7 && fired.size() <= 11, "six Pings fired " + fired.size() + " shots in 15 seconds, at " + fired);
             for (int i = 1; i < fired.size(); i++) check(helper, fired.get(i) - fired.get(i - 1) >= PingEntity.TURN - 2, "two shots at once: " + fired);
             check(helper, low[0], "no Ping came down after its shot");
-            check(helper, hurt[0], "nobody was hit standing still");
+            check(helper, hurt[0], "nobody was hit standing still at " + s.player.position().subtract(s.at(0, 0, 0)) + ", they hunt " + s.enemies.get(0).huntedPlayer());
             s.done();
         });
     }
@@ -192,7 +202,8 @@ public final class SmallEnemyGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(!popUp.isAlive(), "it never burst: " + popUp.getEnemyState() + " at " + popUp.position().subtract(s.player.position()));
-            helper.assertTrue(warned[0] && s.player.getHealth() == s.player.getMaxHealth() - PopUpEntity.BURST_DAMAGE, "the player has " + s.player.getHealth());
+            helper.assertTrue(warned[0] && s.player.getHealth() == s.player.getMaxHealth() - PopUpEntity.BURST_DAMAGE, "warned " + warned[0] + ", the player has " + s.player.getHealth() + " and it went off "
+                    + popUp.position().subtract(s.player.position()) + " from them, after " + popUp.huntedPlayer());
             s.done();
         });
     }
@@ -231,6 +242,151 @@ public final class SmallEnemyGameTests {
             s.player.setHealth(s.player.getMaxHealth());
             check(helper, scraper.getY() > s.base.getY() + 0.5, "it fell off the floor at " + scraper.position().subtract(s.at(0, 0, 0)));
             if (runs[0] >= 2) s.done();
+        });
+    }
+
+    /** Nothing gets through the shield from the front. Behind it, over it and round it with a blast does. And its wave has to be jumped. */
+    @GameTest(template = "empty", batch = "enemy_linter", timeoutTicks = 400)
+    public static void linterIsHitFromBehind(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        LinterEntity linter = s.add(EnemyEntities.LINTER.get(), 0, 0, 5);
+        s.begin();
+        helper.onEachTick(() -> {
+            float full = linter.getMaxHealth();
+            if (linter.getEnemyState() != EnemyState.TELEGRAPH || linter.getHealth() < full) return;
+            Vec3 front = KcEnemyEntity.dirOfYaw(linter.getYRot()), back = linter.position();
+            swing(s, linter, back.add(front.scale(2)));
+            check(helper, linter.getHealth() == full, "hurt through its shield");
+            swing(s, linter, back.add(front.scale(1.5)).add(0, 1.2, 0));
+            check(helper, linter.getHealth() == full - 1, "not hurt from above");
+            swing(s, linter, back.add(front.scale(-2)));
+            check(helper, linter.getHealth() == full - 2, "not hurt from behind");
+            s.player.teleportTo(back.x + front.x * 5, back.y, back.z + front.z * 5);
+            strike(s.player, linter, 1, Vec3.ZERO);
+            check(helper, linter.getHealth() == full - 3, "a blast does not go round the shield");
+        });
+        helper.succeedWhen(() -> {
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            helper.assertTrue(Math.abs(lost - LinterEntity.WAVE_DAMAGE) < 0.01, "one wave took " + lost + ", it is in " + linter.getEnemyState());
+            s.done();
+        });
+    }
+
+    private static void swing(Stage s, LivingEntity target, Vec3 from) {
+        s.player.teleportTo(from.x, from.y, from.z);
+        Combat.api().damage(DamageEvent.of(s.player, target, KcIds.id("test"), DamageEvent.Kind.MELEE, 1).noCrit().hitStop(0));
+    }
+
+    /** It backs off from you, and its parcel comes down where you stood: only the one who stays is hit. */
+    @GameTest(template = "empty", batch = "enemy_uploader", timeoutTicks = 500)
+    public static void uploaderHitsWhoStandsStill(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        UploaderEntity uploader = s.add(EnemyEntities.UPLOADER.get(), 0, 0, 5);
+        s.stand(0, 0);
+        s.begin();
+        int[] thrown = {0};
+        ParcelEntity[] seen = {null};
+        helper.onEachTick(() -> {
+            List<ParcelEntity> flying = s.world.getEntitiesOfClass(ParcelEntity.class, new AABB(s.base).inflate(24));
+            if (flying.isEmpty() || flying.get(0) == seen[0]) return;
+            seen[0] = flying.get(0);
+            check(helper, seen[0].landing().distanceTo(s.player.position()) < 0.1, "it aims at " + seen[0].landing() + ", not at " + s.player.position());
+            // The first one is walked away from, the second is not.
+            if (++thrown[0] == 1) s.stand(3, 0);
+            else check(helper, s.player.getHealth() == s.player.getMaxHealth(), "hit by the one that was walked away from");
+        });
+        helper.succeedWhen(() -> {
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            helper.assertTrue(thrown[0] == 2 && Math.abs(lost - ParcelEntity.DAMAGE) < 0.01, thrown[0] + " parcels took " + lost);
+            double away = uploader.position().subtract(s.player.position()).horizontalDistance();
+            helper.assertTrue(away > 6.5, "it stayed " + away + " away");
+            s.done();
+        });
+    }
+
+    /** The slam gets whoever stands by it, its own friends most of all. A jump is over the slam and over its wave. */
+    @GameTest(template = "empty", batch = "enemy_legacy", timeoutTicks = 500)
+    public static void legacySlamsTheFloor(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        LegacyEntity legacy = s.add(EnemyEntities.LEGACY.get(), 0, 0, 4);
+        TokenEntity token = s.add(EnemyEntities.TOKEN.get(), 3, 0, 4);
+        helper.runAtTickTime(65, () -> legacy.setNoAi(false));
+        int[] slams = {0};
+        EnemyState[] last = {EnemyState.SPAWNING};
+        int[] into = {0};
+        helper.onEachTick(() -> {
+            EnemyState now = legacy.getEnemyState();
+            if (now == EnemyState.ATTACK && last[0] != EnemyState.ATTACK) {
+                slams[0]++;
+                into[0] = 0;
+            }
+            last[0] = now;
+            if (slams[0] == 0) return;
+            into[0]++;
+            // As high as a jump is, for as long as it is that high.
+            if (slams[0] == 1 && into[0] <= 9) s.player.teleportTo(s.player.getX(), s.base.getY() + 1.9, s.player.getZ());
+            if (slams[0] == 1 && into[0] == 10) s.stand(0, 0);
+            if (slams[0] == 1) check(helper, s.player.getHealth() == s.player.getMaxHealth(), "hurt in the air " + into[0] + " ticks in");
+        });
+        helper.succeedWhen(() -> {
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            helper.assertTrue(slams[0] == 2 && lost >= LegacyEntity.SLAM_DAMAGE - 0.01, "slam " + slams[0] + " took " + lost);
+            helper.assertTrue(!token.isAlive(), "the Token beside it has " + token.getHealth());
+            s.done();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "enemy_guess_on", timeoutTicks = 300)
+    public static void speculatorHitsWhoGoesOn(GameTestHelper helper) {
+        walkPastSpeculator(helper, false);
+    }
+
+    @GameTest(template = "empty", batch = "enemy_guess_stop", timeoutTicks = 300)
+    public static void speculatorMissesWhoStops(GameTestHelper helper) {
+        walkPastSpeculator(helper, true);
+    }
+
+    /** Straight across in front of it, stopping when the line shows or not. */
+    private static void walkPastSpeculator(GameTestHelper helper, boolean stops) {
+        Stage s = new Stage(helper);
+        SpeculatorEntity speculator = s.add(EnemyEntities.SPECULATOR.get(), 0, 0, 7);
+        double[] x = {-6.5};
+        s.stand(x[0], -4);
+        s.begin();
+        boolean[] seen = {false, false};
+        helper.onEachTick(() -> {
+            EnemyState now = speculator.getEnemyState();
+            if (now == EnemyState.TELEGRAPH) seen[0] = true;
+            if (now == EnemyState.ATTACK) seen[1] = true;
+            if (helper.getTick() > 85 && x[0] < 6.5 && !(stops && seen[0])) x[0] += 0.1;
+            s.stand(x[0], -4);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seen[1] && speculator.getEnemyState() == EnemyState.MOVE && s.shots().isEmpty(), "still at it: " + speculator.getEnemyState());
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            check(helper, stops ? lost == 0 : lost > 2 * SpeculatorEntity.SHOT_DAMAGE - 0.01, "it took " + lost + " from someone who " + (stops ? "stopped" : "went on"));
+            s.done();
+        });
+    }
+
+    /** Whoever hangs on its cable takes half, until it is gone. It never picks more than three. */
+    @GameTest(template = "empty", batch = "enemy_daemon", timeoutTicks = 400)
+    public static void daemonHalvesDamage(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        s.stand(0, -5);
+        DaemonEntity daemon = s.add(EnemyEntities.DAEMON.get(), 0, 2, 7);
+        KcEnemyEntity scraper = s.add(EnemyEntities.SCRAPER.get(), 3, 0, 6);
+        for (int i = 0; i < 3; i++) s.add(EnemyEntities.TOKEN.get(), -2 + i, 0, 5);
+        helper.runAtTickTime(65, () -> daemon.setNoAi(false));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(daemon.friends().size() == DaemonEntity.CABLES, daemon.friends().size() + " cables, it is in " + daemon.getEnemyState());
+            helper.assertTrue(DaemonEntity.guard(scraper) == daemon, "the strongest of them has no cable");
+            strike(s.player, scraper, 10, Vec3.ZERO);
+            check(helper, Math.abs(scraper.getMaxHealth() - 5 - scraper.getHealth()) < 0.01, "10 took " + (scraper.getMaxHealth() - scraper.getHealth()));
+            strike(s.player, daemon, 500, Vec3.ZERO);
+            strike(s.player, scraper, 10, Vec3.ZERO);
+            check(helper, Math.abs(scraper.getMaxHealth() - 15 - scraper.getHealth()) < 0.01, "still guarded by a dead Daemon");
+            s.done();
         });
     }
 

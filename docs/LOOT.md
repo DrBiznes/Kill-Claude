@@ -34,7 +34,7 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 **Your first chest always holds a Rare or Legendary weapon** if it is a small, weapon or large one. A golden one rolls its own and counts as the first, a medical one doesn't.
 From the first playtest (2026-12-27): "I didn't get any cool weapons".
 
-The **big chest** is something else: free, opened by the first wool, and it grants Slam, Wall Kick or Leap.
+The **big chest** is something else: free, opened by the first wool. Slam, Wall Kick and Leap are becoming items (COMBAT §2.5), and what this chest gives instead is being settled there.
 
 ## The shop
 
