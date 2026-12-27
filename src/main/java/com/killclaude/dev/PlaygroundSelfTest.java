@@ -101,6 +101,8 @@ public final class PlaygroundSelfTest {
                 LabScripts.range(buttons);
                 LabScripts.lab(buttons);
             }),
+            // Our building blocks beside the materials of both worlds, and what moves.
+            Map.entry("blocks", BuildingScript::blocks),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
