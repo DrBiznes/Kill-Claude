@@ -81,11 +81,11 @@ lake with the second wool would have made the third branch impossible. No single
 ## 3. Files
 
 - **One writer per file.** A builder's code is in its own classes. It hooks into someone else's level through one line, such as `StargazerArena.build(site, s)`.
-- **Shared lists take additions only:** `Levels`, `Wings`, `en_us.json`. Add your lines as one block. Don't sort or reformat.
+- **Shared lists take additions only:** `Levels`, `Wings`. Add your lines as one block. Don't sort or reformat.
 - **The playground has no shared list.** Write a board class of your own in your own package ([PLAYGROUND.md](PLAYGROUND.md), "Adding a button or a board").
 - To change a file someone else is working in, ask them for the change.
 - `RoomBlocks` is only for blocks every layer uses, `KcIds` only for ids several modules need. A feature's own blocks and ids stay with it.
-- **Tests** go in the feature's own `GameTests` class, not in `SmokeGameTests`. In `en_us.json`, one block of lines per feature.
+- **Tests** go in the feature's own `GameTests` class. `dev/TestKit` has a floor, a player and a Token to test with, `dev/GunRange` a target to shoot at. **Text** goes in the feature's own file under `src/main/lang/en_us/`, in any folder; the build joins them and fails if two files have the same key.
 - **Pages:** `docs/layers/<layer>/README.md` is the director's. Each builder writes its own page beside it (`TERRAIN.md`, `BRANCHES.md`, ...). Shared docs: see
   [../README.md](../README.md), "Keeping the docs clean".
 

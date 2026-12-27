@@ -255,7 +255,7 @@ Reroll Shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)
 
-- `gradlew runGameTestServer`: all 13 pass. New in `dev/ArsenalGameTests`:
+- `gradlew runGameTestServer`: all 13 pass. New in `dev/ArsenalGameTests`, `ChakramGameTests`, `SpellGameTests` and `SummonGameTests`:
   - `gunBuildsBake`: all 30 builds bake, with the right modifiers, rarity, build id and a full magazine;
   - `gunModifierLock`: G (through the real packet handler and the mixin) opens for a plain gun outside
     a zone, and stays shut for a build, and for a plain gun inside a zone;

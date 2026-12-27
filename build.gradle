@@ -267,6 +267,33 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
+// The game's text: every file under src/main/lang/en_us, one per feature, becomes the one en_us.json that Minecraft reads.
+var gameText = tasks.register('gameText') {
+    var parts = fileTree('src/main/lang/en_us') { include '**/*.json' }
+    var old = file('src/main/resources/assets/killclaude/lang/en_us.json')
+    var out = layout.buildDirectory.dir('generated/sources/gameText')
+    inputs.files(parts).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(old)
+    outputs.dir(out)
+    doLast {
+        if (old.exists()) throw new GradleException("${old} is not read any more: move its lines to the feature's own file in src/main/lang/en_us")
+        var text = new TreeMap<String, String>()
+        var from = [:]
+        parts.files.sort().each { part ->
+            new groovy.json.JsonSlurper().parse(part, 'UTF-8').each { key, line ->
+                if (from.containsKey(key)) throw new GradleException("${key} is in ${from[key]} and in ${part}")
+                from[key] = part
+                text[key] = line
+            }
+        }
+        var file = out.get().file('assets/killclaude/lang/en_us.json').asFile
+        file.parentFile.mkdirs()
+        file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(text)), 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir gameText
+neoForge.ideSyncTask gameText
+
 // The room kit's harness (docs/ROOM_KIT.md §11). Bakes every room, or one with -Proom=<id>, or one skin with -Player=<layer>; fails if a check fails.
 tasks.register('roomBake') {
     group = 'kill claude'

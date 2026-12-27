@@ -116,7 +116,7 @@ while you play. The details below are Claude's call.
   built from the same parts as the residents of the hub worlds.
 - **He gets worse layer by layer** (james, 2026-12-27): nearly right on layer 1, full Grok in a bad orange coat on layer 4. The table is in STORY §2.
 - **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
-  Eight or so lines for each, in `en_us.json`, never the same twice in a row.
+  Eight or so lines for each, in `src/main/lang/en_us/director.json`, never the same twice in a row.
 - **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
   their name on the sign, though anyone may still buy it, and up to three lines for him to say. They pass the same check as every line.
 - **Code decides the rest:** which items fit a theme, their tiers, the prices and the odds stay as in LOOT and TIERS. No answer in time, no key, or switched off: the seed picks, and he uses our lines.
