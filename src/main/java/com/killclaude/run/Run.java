@@ -596,7 +596,10 @@ public final class Run {
         if (outcome != null) return;
         outcome = how;
         // While there is one layer, winning it is beating the game.
-        if (how == Outcome.WON) com.killclaude.world.Home.saveClaude(level.getServer());
+        if (how == Outcome.WON) {
+            com.killclaude.world.Home.saveClaude(level.getServer());
+            party().forEach(com.killclaude.world.hub.Hub::won);
+        }
         endAt = ticks + (how == Outcome.QUIT ? 0 : how == Outcome.WON ? ending() : 80);
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : party()) {

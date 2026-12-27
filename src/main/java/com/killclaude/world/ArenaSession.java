@@ -144,7 +144,7 @@ public final class ArenaSession {
      * @return false if the player is in neither
      */
     public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
-        if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level())) return false;
+        if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level()) && !com.killclaude.world.hub.Hub.isHub(player.level())) return false;
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.closeContainer();
         player.getInventory().clearContent();

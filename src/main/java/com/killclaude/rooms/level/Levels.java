@@ -1,6 +1,7 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.onboarding.Campus;
 import com.killclaude.rooms.content.onboarding.Containment;
 import com.killclaude.rooms.content.onboarding.LineOfSight;
@@ -46,6 +47,8 @@ public final class Levels {
         ALL.put("containment", Containment::build);
         ALL.put("load_test", LoadTest::build);
         ALL.put("line_of_sight", LineOfSight::build);
+        ALL.put("hub", HubPlan::build);
+        ALL.put("hub_before", HubPlan::buildBefore);
     }
 
     public static List<String> ids() {
