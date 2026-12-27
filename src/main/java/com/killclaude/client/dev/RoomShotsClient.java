@@ -23,6 +23,7 @@ public final class RoomShotsClient {
     private static final boolean PANORAMA = Boolean.getBoolean("killclaude.dev.panorama");
     /** Ticks spent on each side before a panorama: the game only builds the chunks it has looked at. */
     private static final int SIDE_TICKS = 260;
+    private static boolean mapOpen;
     private static int sideTicks, oldDistance;
     private static int afterTicks;
     private static Boolean pauseOnLostFocus;
@@ -68,6 +69,11 @@ public final class RoomShotsClient {
                     mc.stop();
                 }
                 return;
+            }
+            if (!RoomShots.MAP && RoomShots.bigMap != mapOpen) {
+                mapOpen = RoomShots.bigMap;
+                if (!mapOpen && mc.screen != null) mc.screen.onClose();
+                else if (mapOpen) net.minecraft.client.KeyMapping.click(dev.diorama.DioramaClient.OPEN_MAP.getKey());
             }
             Path path = RoomShots.pendingShot;
             if (path == null) return;

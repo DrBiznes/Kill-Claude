@@ -30,6 +30,8 @@ public class SpeculatorEntity extends KcEnemyEntity {
     private static final double MUZZLE = 1.1;
     private static final double RANGE = 20, FAR = 13, NEAR = 5;
     private static final int REPATH = 10;
+    /** It needs to see someone go for this long before it can guess, or it takes everyone new for standing still. */
+    private static final int WATCH_FIRST = 10;
     /** A dash is not how anyone goes on. */
     private static final double FASTEST = 0.4;
     /** Slower than this is standing. */
@@ -110,6 +112,7 @@ public class SpeculatorEntity extends KcEnemyEntity {
             this.watched = null;
             return;
         }
+        if (player != this.watched) this.readyAt = Math.max(this.readyAt, this.tickCount + WATCH_FIRST);
         Vec3 now = player.position();
         Vec3 step = now.subtract(this.lastSeen).multiply(1, 0, 1);
         if (player != this.watched || step.length() > 2) this.pace = Vec3.ZERO;

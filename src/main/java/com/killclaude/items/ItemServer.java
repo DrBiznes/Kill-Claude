@@ -34,7 +34,11 @@ public final class ItemServer {
         boolean airborne;
         double peakY;
         int healToFullTicks;
-        int patchTicks;
+        /** Backport: HP a second, and for how long. */
+        double mend;
+        int mendTicks;
+        int hotTicks;
+        int sparedUntil = Integer.MIN_VALUE;
         int lastHurt = Integer.MIN_VALUE / 2;
         int heartbeatTicks;
         int hits;
@@ -73,16 +77,6 @@ public final class ItemServer {
         return player.server.getTickCount();
     }
 
-    static void startPatch(ServerPlayer player) {
-        State s = state(player);
-        if (s != null) s.patchTicks += ItemTuning.PATCH_SECONDS * 20;
-    }
-
-    static void stopPatch(ServerPlayer player) {
-        State s = state(player);
-        if (s != null) s.patchTicks = 0;
-    }
-
     /** Heals to the new maximum over the next two ticks, once the zone rules have raised it. */
     static void healToFull(ServerPlayer player) {
         State s = state(player);
@@ -110,14 +104,10 @@ public final class ItemServer {
 
         if (s.healToFullTicks > 0) {
             s.healToFullTicks--;
-            player.setHealth(player.getMaxHealth());
+            Combat.api().heal(player, player.getMaxHealth() - player.getHealth());
         }
-        if (s.patchTicks > 0) {
-            if (s.patchTicks-- % 20 == 0) {
-                Combat.api().heal(player, 1);
-                KitFx.particles(player.serverLevel(), KitFx.TEAL_SMALL, player.position().add(0, 1, 0), 4, 0.3, 0);
-            }
-        }
+        if (!player.isSpectator()) Hotfix.takeIn(player);
+        HotfixPassives.tick(player, s);
         PassiveTriggers.tick(player, s);
         if (!player.isSpectator()) Tokens.collectNear(player);
         ToolServer.tick(player);

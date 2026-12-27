@@ -50,4 +50,20 @@ final class KcRenderTypes {
         buffer.addVertex(pose, x2, y2, z2).setColor(r, g, b, a);
         buffer.addVertex(pose, x3, y3, z3).setColor(r, g, b, a);
     }
+
+    /** A box with a corner at each of the two points, its sides a little darker than its top. */
+    static void box(VertexConsumer buffer, PoseStack.Pose pose, float x0, float y0, float z0, float x1, float y1, float z1, int rgb, int alpha) {
+        side(buffer, pose, rgb, 0.8f, alpha, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
+        side(buffer, pose, rgb, 0.8f, alpha, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1);
+        side(buffer, pose, rgb, 0.62f, alpha, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
+        side(buffer, pose, rgb, 1f, alpha, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        side(buffer, pose, rgb, 0.9f, alpha, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0);
+        side(buffer, pose, rgb, 0.9f, alpha, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
+    }
+
+    private static void side(VertexConsumer buffer, PoseStack.Pose pose, int rgb, float shade, int alpha, float x0, float y0, float z0, float x1, float y1, float z1,
+                             float x2, float y2, float z2, float x3, float y3, float z3) {
+        quad(buffer, pose, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3,
+                (int) ((rgb >> 16 & 0xFF) * shade), (int) ((rgb >> 8 & 0xFF) * shade), (int) ((rgb & 0xFF) * shade), alpha);
+    }
 }

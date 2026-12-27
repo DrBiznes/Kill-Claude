@@ -54,17 +54,32 @@ item("blade", [
     "...ksSStTk......", "...kSSstTk......", ".kkkyskTk.......", ".kyyyykk........",
     "..kkyyk.........", ".kakkyk.........", "kaqk.kk.........", "kkk............."], "minecraft:item/handheld")
 
-# Healing: a patch cable-red syringe and a sticking plaster.
-item("hotfix", [
-    "............kk..", "...........kGgk.", "..........kGgk..", ".......kkkGgk...",
-    "......kwkkgk....", ".....kwRrkk.....", "....kwRrrmkk....", "...kwRrrmkwk....",
-    "...kRrrmkwk.....", "..kwkrmkwk......", "..kgwkkwk.......", ".kgkgwwk........",
-    ".kk.kkk.........", "kGk.............", "kk..............", "................"])
+# Healing: a canister with a window, a sticking plaster, and an arrow up.
+HOTFIX = ["................", ".....kkk", ".....kaA", "....kkkk", "...kwwww", "..kwWWWW", "..kwkkkk", "..kwktTT",
+          "..kwkttw", "..kwktww", "..kwkttw", "..kwkddd", "..kwkkkk", "..kWgggg", "...kgggg", "....kkkk"]
+item("hotfix", HOTFIX)
+item("hotfix_empty", [row.translate(str.maketrans("tTd", "SSS")) if y == 7 or y == 11 else row[:5] + row[5:].translate(str.maketrans("tTdw", "SSSs")) if 7 < y < 11 else row
+                      for y, row in enumerate(HOTFIX)])
+hotfix = ASSETS / "models/item/hotfix.json"
+hotfix.write_text(json.dumps(json.loads(hotfix.read_text()) | {
+    "overrides": [{"predicate": {"killclaude:empty": 1}, "model": "killclaude:item/hotfix_empty"}]}, indent=2) + "\n")
+item("update", [
+    "................", "..kkkkkk", ".kAAAAAA", ".kAaaaaa", ".kAaaaaw", ".kAaaaww", ".kAaawww", ".kAawwww",
+    ".kAaaaww", ".kAaaaww", ".kAaaaww", ".kAaaaaa", ".kAaaaww", ".kqqqqqq", "..kkkkkk", "................"])
 item("patch", [
     "................", "..........kkk...", ".........kAAAk..", "........kAAaAak.",
     ".......kAaAaaak.", "......kwWAaaak..", ".....kwwwWaak...", "....kwwrwwWk....",
     "...kAwrrrwWk....", "..kAaWwrwWk.....", ".kAaAaWwWk......", ".kaAaaaWk.......",
     ".kaaaaak........", "..kaaak.........", "...kkk..........", "................"])
+
+# Grenades: a dark ball with a power sign, and a teal one with a gauge.
+item("hard_reset", [
+    "......kkkk......", ".....kGgsk.kk...", "......kkkkkyyk..", "....kkssSSkkyk..", "...ksGsSSSSSkyk.", "..ksGsSStSSSSkk.",
+    "..ksSStStStSSSk.", ".ksSStSStSStSSk.", ".ksSStSStSStSSk.", ".ksSStSSSSStSSk.", ".kSSStSSSSStSSk.", "..kSSStSSStSSk..",
+    "..kSSSStttSSSk..", "...kkSSSSSSkk...", ".....kkkkkk.....", "................"])
+item("rate_limiter", [
+    "......kk", ".....kGg", "......kk", "....kkdd", "...kddtt", "..kdtTTT", "..kdkkkk", ".kdtkwww", ".kdtkwwr", ".kdtkwrw",
+    ".kdtkkkk", "..kdtttt", "..kddttt", "...kkddd", ".....kkk", "................"])
 
 item("heart_container", [
     "................", "..kkkk..", ".kyyyyk.", "kyYkkkyk", "kyYkrrkk", "kykrRRrk", "kykrRrrr", "kykrrrrr",
@@ -141,6 +156,16 @@ item("skip_connection", [  # an arc that jumps over the block in between
     "................", ".....kkkkkk.....", "...kkTTTTTTkk...", "..kTttkkkkttTk..", ".kTtkk....kktTk.", ".kTk........kTk.",
     ".kTk.......kkTkk", ".kTk......kTTTTk", ".ktk.......kTTk.", "kkkkkk.kkkk.kkkk", "kaaAak.kssk.kaAk", "kaaaak.kssk.kaak",
     "kaaaak.kssk.kaak", "kqqqqk.kSSk.kqqk", "kkkkkk.kkkk.kkkk", "................"])
+# What makes the Hotfix better.
+item("backport", [  # a big heart that hands a small one on
+    "................", "..kkk...kkk.....", ".krrrk.krrrk....", "krRRrrkrrrrrk...", "krRrrrrrrrrrk...", "krrrrrrrrrrrk...", "krrrrrrrrrrmk...",
+    ".krrrrrrrrmk....", "..krrrrrrkkkkkkk", "...krrrrkrRkrrrk", "....krrmkrRrrrrk", ".....kmkkrrrrrmk", "......k..krrrmk.", "..........krmk..", "...........kk...", "................"])
+item("hot_reload", [  # a loading arrow round a white cross
+    "................", ".....kkkkkk.....", "...kkaaaaaakk.k.", "..kaAAkkkkaaakk.", ".kaAkk....kkaak.", ".kak..kkkk.kaaak", "kaAk..kwwk.kkkkk",
+    "kak.kkkwwkkk....", "kak.kwwwwwwk.kak", "kaak.kkwwkk.kaak", ".kak..kwwk..kak.", ".kaakk.kk.kkaak.", "..kqaaaaaaaaqk..", "...kkqqqqqqkk...", ".....kkkkkk.....", "................"])
+item("rollback", [  # a clock that runs backwards
+    "................", ".....kkkkkk.....", ".k.kkGGGGGGkk...", ".kkGGGwwwwGGGk..", ".kVkwwwwwwwwGGk.", ".kVVkwwwkwwwwGk.", ".kVVVkwwkwwwwwGk", ".kkkkkkwkwwwwwGk",
+    ".kGwwwwwkwwwwwGk", ".kGwwwwwkkkkwwGk", ".kGwwwwwwwwwwwGk", "..kGwwwwwwwwwGk.", "..kGGwwwwwwwGGk.", "...kkGGGGGGGkk..", ".....kkkkkkk....", "................"])
 
 item("attention_head", [  # an orb that is all eye, with its beam
     "....kkkkkk......", "..kkssssSSkk....", ".kssGGGGGgSSk...", ".ksGwwwwwGgSk...", "ksGwwkkkwwGgSk..", "ksGwkttdkwGgSk..",

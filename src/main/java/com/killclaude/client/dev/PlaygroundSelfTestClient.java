@@ -41,6 +41,8 @@ public final class PlaygroundSelfTestClient {
         mc.options.keyDown.setDown(keys.contains("s"));
         mc.options.keyRight.setDown(keys.contains("d"));
         mc.options.keyJump.setDown(keys.contains("j"));
+        mc.options.keyUse.setDown(keys.contains("u"));
+        mc.options.keyShift.setDown(keys.contains("c"));
     }
 
     private static void inventory(Minecraft mc) {

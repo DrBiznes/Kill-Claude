@@ -44,7 +44,7 @@ public final class PackGameTests {
     /** A menu slot of the player's own inventory screen: the pack counts the same, the hotbar comes after it. */
     private static final int MENU_HOTBAR = 36, MENU_OFFHAND = 45;
     /** Ours that have no rule on purpose. */
-    private static final Set<String> NO_KIND = Set.of("token_coin");
+    private static final Set<String> NO_KIND = Set.of("token_coin", "letter");
 
     /** An item without a kind can lie anywhere, which is rarely what its maker meant. */
     @PrefixGameTestTemplate(false)

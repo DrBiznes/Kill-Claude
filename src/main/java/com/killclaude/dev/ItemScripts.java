@@ -33,7 +33,7 @@ final class ItemScripts {
         view(30, 25.0, Playground.STAND_Y, -50.0, 180, 0, false);
         press(buttons, "player/clear_inv", 10);
         press(buttons, "items/reset", 5); // Tokens left in the saved world by an earlier run
-        for (String id : new String[] {"passives", "accessories", "many", "healing", "container", "pieces", "tokens"}) {
+        for (String id : new String[] {"passives", "accessories", "many", "healing", "patch", "update", "container", "pieces", "tokens"}) {
             press(buttons, "items/" + id, 10);
         }
         press(buttons, "rolls/chest", 10);
@@ -103,6 +103,10 @@ final class ItemScripts {
         view(40, 0.0, Playground.STAND_Y, -46.0, -90, 5, false);
         view(5, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "locator/clear", 5);
+        view(5, 0.0, Playground.STAND_Y, -46.0, 0, 5, false);
+        press(buttons, "hud/text", 40);
+        press(buttons, "hud/clear", 5);
+        view(5, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "hud/party", 5);
         press(buttons, "hud/boss", 5);
         press(buttons, "hud/wave", 60);

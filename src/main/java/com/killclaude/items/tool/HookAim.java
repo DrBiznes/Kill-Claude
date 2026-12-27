@@ -35,7 +35,7 @@ public final class HookAim {
     private static final double ENEMY_CONE = 5;
     /** Close up, a miss of this many blocks still catches, however wide the angle. */
     private static final double NEAR_MISS = 1.0;
-    /** Rays round the crosshair, for anchors and loose bodies carried by physics, which no block scan finds. */
+    /** Rays round the crosshair, for loose bodies. */
     private static final double[] RINGS = {2.5, 5};
     private static final int RAYS = 8;
     /** An anchor this many degrees further from the crosshair than a crate still wins. */
@@ -78,8 +78,9 @@ public final class HookAim {
         Target best = direct;
         double bestScore = direct == null ? Double.MAX_VALUE : BODY_HANDICAP;
         for (BlockPos pos : anchors) {
-            double angle = angle(eye, look, Vec3.atCenterOf(pos));
-            if (angle >= bestScore || angle > cone(ANCHOR_CONE, eye, Vec3.atCenterOf(pos))) continue;
+            Vec3 centre = centre(level, pos);
+            double angle = angle(eye, look, centre);
+            if (angle >= bestScore || angle > cone(ANCHOR_CONE, eye, centre)) continue;
             Target seen = see(player, eye, pos, HookMotion.RANGE);
             if (seen == null) continue;
             best = seen;
@@ -112,7 +113,12 @@ public final class HookAim {
         return best;
     }
 
-    /** Every anchor block within {@code radius}, skipping chunk sections that hold none. Not those on physics bodies. */
+    /** The middle of a block in the world now, also of one on a physics body. */
+    public static Vec3 centre(Level level, BlockPos pos) {
+        return SableBridge.toWorld(level, Vec3.atCenterOf(pos));
+    }
+
+    /** Every anchor block within {@code radius}, skipping chunk sections that hold none. Those on physics bodies come in plot coordinates. */
     public static List<BlockPos> anchorsNear(Level level, Vec3 centre, double radius) {
         List<BlockPos> found = new ArrayList<>();
         BlockPos min = BlockPos.containing(centre.subtract(radius, radius, radius)), max = BlockPos.containing(centre.add(radius, radius, radius));
@@ -132,18 +138,22 @@ public final class HookAim {
                 }
             }
         }
+        for (BlockPos pos : SableBridge.blocksOfBodies(level, AABB.ofSize(centre, 2 * radius, 2 * radius, 2 * radius), state -> state.is(HookshotItem.ANCHORS))) {
+            if (centre(level, pos).distanceTo(centre) <= radius) found.add(pos);
+        }
         return found;
     }
 
     /** The anchor at {@code pos} if any side of it can be seen from {@code eye} within {@code range}. */
     public static @Nullable Target see(Player player, Vec3 eye, BlockPos pos, double range) {
-        Vec3 centre = Vec3.atCenterOf(pos);
-        if (!player.level().getBlockState(pos).is(HookshotItem.ANCHORS) || centre.distanceTo(eye) > range + 1) return null;
+        Level level = player.level();
+        Vec3 centre = centre(level, pos);
+        if (!level.getBlockState(pos).is(HookshotItem.ANCHORS) || centre.distanceTo(eye) > range + 1) return null;
         BlockHitResult hit = clip(player, eye, centre);
         if (hit.getType() == HitResult.Type.MISS || !hit.getBlockPos().equals(pos)) {
             hit = null;
             for (Direction side : Direction.values()) {
-                Vec3 out = Vec3.atLowerCornerOf(side.getNormal());
+                Vec3 out = SableBridge.toWorldDirection(level, Vec3.atCenterOf(pos), Vec3.atLowerCornerOf(side.getNormal()));
                 Vec3 middle = centre.add(out.scale(0.5));
                 if (eye.subtract(middle).dot(out) <= 0) continue;
                 BlockHitResult through = clip(player, eye, middle.subtract(out.scale(0.05)));
@@ -152,7 +162,7 @@ public final class HookAim {
                 break;
             }
         }
-        return hit == null || hit.getLocation().distanceTo(eye) > range ? null : anchor(pos, hit.getDirection());
+        return hit == null || SableBridge.toWorld(level, hit.getLocation()).distanceTo(eye) > range ? null : anchor(pos, hit.getDirection());
     }
 
     public static double angle(Vec3 eye, Vec3 look, Vec3 at) {
@@ -173,8 +183,8 @@ public final class HookAim {
         }
         if (!solid) return null;
         if (level.getBlockState(hit.getBlockPos()).is(HookshotItem.ANCHORS)) return anchor(hit.getBlockPos(), hit.getDirection());
-        // A block on a physics body sits at far-away plot coordinates; everything on a body can be hooked.
-        return at.distanceToSqr(hit.getLocation()) < 1 ? null : new Target(Kind.BODY, null, hit.getBlockPos(), hit.getDirection(), hit.getLocation());
+        // Only a small loose thing can be caught anywhere on it. A platform, a door or a swing needs an anchor.
+        return !HookLoose.comes(level, SableBridge.bodyAt(level, hit.getBlockPos())) ? null : new Target(Kind.BODY, null, hit.getBlockPos(), hit.getDirection(), hit.getLocation());
     }
 
     /** An anchor's grip is the middle of the side that was hit. */
