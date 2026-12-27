@@ -37,6 +37,7 @@ A new kind goes on this list. A game test checks that every spot has an id of it
 | A door, a water level, anything a fact changes in the level | `site.onSetup.add(live -> ...)` puts it as the facts say. The doors of won fights and finished branches, used chests and shrines, and wools need nothing |
 | A button that starts a fight | Think of leaving between the two: in `onSetup`, let it be pressed again if the fight isn't won (`Greenhouse.refill`) |
 | An item | Nothing, if all it knows is in the stack's components. Otherwise it is state of the player and belongs in their pack |
+| A move a branch lends | Nothing: `site.lend`. It comes from where a player is |
 | An enemy, a boss, a fight | Nothing. Only the win is a fact |
 
 **Rules**

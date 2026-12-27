@@ -32,7 +32,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Monument | Three wool slots. The second wool makes it ready, and the finale starts here (GAME_DESIGN §2.3a) |
 | Finale arena | Where the Guardian is fought. Best when it is a place you already know that changes |
 | Branch entrances | One for each branch the world has. Each says from outside what is inside. The ones not open this run are visibly shut |
-| Big chest | Free, opens with the first wool. What it gives now that moves are items is being settled (COMBAT §2.5) |
+| Big chest | Free, opens with the first wool. Each player chooses one of three: a movement item, a Rare or Legendary weapon or passive (COMBAT §2.5) |
 | Chests you pay for | More spots than a run uses, from plain sight to well hidden. Mostly low-level, a better one now and then ([CHESTS.md](CHESTS.md)) |
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
@@ -108,7 +108,7 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
 - **The second building of a spot** comes on top: on The Terraces two more fights, in The Sandbox whatever that spot doesn't have yet.
 - **Any of them may have a tool,** a combat branch as much as a puzzle one. Tools stay in their branch, so nothing has to be rationed. Aim for
   one or two of a world's four, so that a tool stays a treat. The Hookshot branches come on top.
-- **Some of the ten fights come from themed sets** (§3c), once the first set has proved to be fun. The handcrafted ones are then the special ones.
+- **Some of the ten fights come from themed sets** (§3c). The first set has proved to be fun. The handcrafted ones are then the special ones.
 - **No combat branch is a row of plain fights.** Each handcrafted one has one element nobody else has, in every room and in its boss, and at least one room that isn't a fight. If you
   can't say in one sentence what is new about it, it isn't ready to build. Usually that element is the floor:
 
@@ -201,7 +201,7 @@ How, all **Claude's call**:
 - **Handcrafted combat branches stay beside them,** fighting tied deeply to another mechanic. Puzzle, movement and landmark branches stay fully handmade as well.
 - **A run has one or two handcrafted combat branches,** and generated ones with them.
 - **They feed each other:** a mechanic that was fun in a handcrafted branch can become the next set's twist, in a simple version.
-- **One set first,** in the playground, with a button for a new layout. **More sets only once james finds that one fun.**
+- **One set first,** in the playground, with a button for a new layout. More sets only once james finds that one fun. **They do** (playtest five: "pretty fun"), so it goes into real runs and a second set follows.
 
 How, **Claude's call:**
 
@@ -213,7 +213,7 @@ How, **Claude's call:**
 - **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The save keeps set and layout. The director may choose the set and the boss through the same path as the seed.
 - **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
 - **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms, in the playground.
-- **Open until the first set is fun:** where its door is on The Terraces, whose four fronts all have a branch of their own. In The Sandbox a general entrance takes it as it is.
+- **Open:** where its door is on The Terraces, whose four fronts all have a branch of their own. In The Sandbox a general entrance takes it as it is.
 
 ## 4. Puzzle design rules
 
@@ -243,7 +243,7 @@ A branch *is* this table: its rooms are written in this order and never shuffled
 Rules that make this work with shuffled rooms:
 
 - **Double Jump is everyone's from the start.** Provisional until playtests settle it (ROADMAP §6), but build on it.
-- **Slam, Wall Kick and Leap are items** (**Decided**, COMBAT §2.5). No main path and no branch may need one, on any layer, unless the branch lends it at its door. Shortcuts and secrets are built for them (§2d).
+- **Slam, Wall Kick and Leap are items** (**Decided**, COMBAT §2.5). No main path and no branch may need one, on any layer, unless the branch lends it at its door (`site.lend`). Shortcuts and secrets are built for them (§2d).
 - **And none may break with one.** Anybody can have any move in their first branch. What must not be skipped has a door, a wall to the ceiling or a lid, not a wide gap.
 - **Tools stay in the branch that teaches them** (**Decided**, COMBAT §2.7). Every branch starts from nothing and may be as odd as it likes.
 - **The Glider** is loot and never gates anything.

@@ -333,21 +333,20 @@ They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice
 
 **Later, one at a time and with the same care:** an echo wand whose hits repeat, turrets, decoys, Overclock.
 
-Core movement (jumps, slam, wall kick, leap) is **not** an item: it's input combos (§2.5), so you
-never swap items to dodge. Extra mobility can be an item, though, such as the
-Glider, because that's traversal or a panic button rather than your dodge.
+You never swap items to dodge: jumps, Slam, Wall Kick and Leap are input combos that work whatever is in your hand (§2.5). The Glider is
+something to hold, because that is traversal or a panic button.
 
 ### 2.5 Movement: input combos and movement items
 
 **Decided** (james, 2026-12-27, after playtest four): movement comes from **passive items,** as in Risk of Rain 2, not from one unlock per layer. Everyone always has **Double Jump**. Slam, Wall Kick and Leap are items you
-find, buy and choose like any other. No movement key. **Being built** by "Turn movement unlocks into items"; until it is in, the game still hands out one move per layer.
+find, buy and choose like any other. No movement key. **Built,** awaiting playtest.
 
 | Move | Input | Effect | How you get it |
 |---|---|---|---|
 | **Double Jump** | Space in the air | Second jump that turns you to where the keys point, with a small push | Always |
-| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors. Jump as you land and you shoot off | Item |
-| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Keeps your speed along the wall and gives the double jump back | Item |
-| **Leap** | Jump while sprinting, on the ground | Forward lunge that you can steer; damages on landing. Clears long gaps | Item |
+| **Slam** | Press sneak in the air, at least 2 blocks up | Fast drop; the shockwave scales with fall height. Breaks cracked floors. Jump as you land and you shoot off | **Drop Table** |
+| **Wall Kick** | Space in the air while touching a wall | Kick off away from the wall, brief slow-fall. Keeps your speed along the wall and gives the double jump back | **Bounce Buffer** |
+| **Leap** | Jump while sprinting, on the ground | Forward lunge that you can steer; damages on landing. Clears long gaps | **Skip Connection** |
 | **Glide** | Hold the **Glider** item (main or offhand), hold Space while falling | Slow fall, steerable; you can still fire one-handed weapons | Item (Uncommon loot) |
 
 **What james agreed to:**
@@ -360,7 +359,18 @@ find, buy and choose like any other. No movement key. **Being built** by "Turn m
 - **More copies never reach further.** They make a move stronger, quicker to use again or add something to it. If two Leaps went further than one, no gap in any level would hold.
 - **Anyone may have any move from the first chest on.** So a branch or a puzzle must hold against all of them, on layer 1 too: a door or a ceiling, not a wide gap.
 - Lent and owned are kept apart: a lent move never counts as a copy, and leaving, dying or quitting takes back only the lent one.
-- Tiers, stacking curves and what the big chest gives instead are worked out in the thread that builds it.
+- **All three are Uncommon passives** (TIERS §2: something new happens when you do a certain thing), so chests, the shop and the last fight have them like any other.
+- **The big chest** is a choice of one from three, for each player: a movement item they don't have yet, a Rare or Legendary weapon, or a Rare or Legendary passive. So everyone is offered a move after the first
+  wool, and nobody has to take it. Someone who has all three gets a second Rare passive to choose from.
+
+| Item | What more copies do |
+|---|---|
+| **Drop Table** | The shockwave hits as hard again for each. Its size stays |
+| **Bounce Buffer** | After a kick you hit 15% harder for 3 seconds, and 15% more for each copy. The kick stays |
+| **Skip Connection** | The landing hits as hard again for each, and the next Leap is ready sooner: 1.5 s, then 1.15 s, never under 0.75 s. The distance stays |
+
+**Lending.** `site.lend(Move.LEAP)` in a branch of its own, `site.lend("<branch>", Move.LEAP)` for one built into the main area. Everyone inside has the move, with a title that says so and names its input, and hands it
+back on the way out. It is looked up again every tick from where a player is, so there is no way out that keeps it. **No branch lends one yet:** the first one built round a move will.
 
 **The Glider** is ordinary loot. It's never required, and no secret counts on it. The Scroll of Blink is gone: with a double jump it crossed gaps nobody should cross.
 
@@ -369,8 +379,7 @@ who sneak to a ledge and then jump). Once you have Leap, every sprint jump off c
 during the cooldown a sprint jump is the vanilla one. Playtested 2026-11-30: feels great, and losing
 plain sprint-jumping didn't get in the way. Keep it.
 
-**v0 in code (2026-11-30).** Built so the HUD's mobility strip (HUD_AND_UI §2b) has real moves to
-show. The playground grants them; the big chest comes with the run module. Client-predicted like
+**In code.** Client-predicted like
 Double Jump (`combat/weapon/client/MoveClient`); the server checks ownership and deals the landing
 damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first guesses.
 - **Wall Kick:** a wall within 0.3 blocks of your side. Kicks up and away, with a slow fall for
@@ -384,7 +393,8 @@ damage (`combat/weapon/MoveServer`). Numbers are in `Move.Tuning` and are first 
   speed and bends to the keys; holding back brakes. **1.5 s cooldown**
   (a design call, so Leap can't be chained into flight across the floor). Landing shockwave of 15
   damage in a 2-block radius.
-- Moves are gone when the run ends, as every item is. They survive a death inside it.
+- The first time you hold one of the items, a title names the move and its input.
+- Moves are gone when the run ends, as every item is. They survive a death inside it, and leaving and going on with the run.
 
 **Double Jump, and Tail Call** (**Decided**, james, 2026-12-27: "Split it"). The bhop of playtest two was good but made the other moves pointless. So everyone keeps a double jump
 that turns your speed with a small push, and keeping speed through landings is a Rare passive, **Tail Call**. Numbers in blocks a tick (`combat/Momentum`), awaiting playtest:
@@ -410,6 +420,7 @@ that turns your speed with a small push, and keeping speed through landings is a
 | Leap and a double jump | 20 |
 
 **For levels:** what everyone can do is still two up and a gap of four. A gap nobody should jump is **17 wide or 3 up**, whatever they carry, and only Leap clears it.
+64 Skip Connections go exactly as far as one (robot, to the tenth of a block). And no wool may be reached through open air without going through a door that starts shut: `LevelGameTests.noMoveSkipsAWing` checks every level.
 
 ### 2.6 Interrupt (our "blank", a scroll)
 
@@ -684,7 +695,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
 Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
-Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback, and the three movement items of §2.5. Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 
@@ -701,6 +712,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
 | Uncommon | Chain of Thought | Shock chains to +1 extra enemy |
+| Uncommon | Drop Table, Bounce Buffer, Skip Connection | **Built.** Slam, Wall Kick and Leap (§2.5) |
 | Uncommon | Swap Space | **Built.** Two more pack slots a copy, six in all (§2) |
 | Uncommon | Fine-Tune | Repeated hits on one enemy ramp damage up to +40% |
 | Uncommon | Overfit | +50% damage to the last enemy type you killed, −10% to others |

@@ -26,9 +26,9 @@ record ProgressCheck(UUID id, Worlds.World before) {
         if (player == null) return "somebody is gone whose profile was to be checked";
         Worlds.World now = Profiles.get(player, Worlds.PART).get(run.map());
         int visits = now.visits() - before.visits(), beaten = now.beaten() - before.beaten(), won = run.outcome() == Run.Outcome.WON ? 1 : 0;
-        long late = now.seconds() - before.seconds() - run.ticks() / 20;
+        long late = now.seconds() - before.seconds() - run.played() / 20;
         var finished = Profiles.get(player, Branches.PART).finished();
-        String all = visits + " visits, " + beaten + " wins, " + (now.seconds() - before.seconds()) + " s of a run of " + run.ticks() / 20 + " s, branches " + finished;
+        String all = visits + " visits, " + beaten + " wins, " + (now.seconds() - before.seconds()) + " s of a run of " + run.played() / 20 + " s, branches " + finished;
         KillClaude.LOGGER.info("[runtest] the profile of {} has {}", player.getGameProfile().getName(), all);
         return visits == 1 && beaten == won && late >= -LESS && late <= MORE && finished.containsAll(branches) ? null : "the profile of a run that ended " + run.outcome() + ": " + all;
     }

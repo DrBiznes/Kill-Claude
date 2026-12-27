@@ -34,6 +34,7 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 2. The lid opens, in its own way for each chest. The light in it has the colour of the best thing inside **before** that comes up, so there is a moment to hope.
 3. The items rise one after the other, the best one last, and stop in an arc over the chest, turning slowly. Look at one for the card the game shows everywhere.
 4. **A click on an item takes it. Holding takes everything.** A click on the open chest takes the next one, the best last.
+   **In the big chest you choose one:** a click takes it, the other two go. Holding does nothing there, so nobody loses the choice by accident.
 5. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there.
 
 | Contents | How it shows |
@@ -120,4 +121,4 @@ Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textu
 **Open**
 1. Is opening one too slow? Ask james that first.
 2. No level has a secret yet. Until then the golden chest stands at a hidden spot.
-3. What the big chest gives once moves are passives.
+3. Is choosing one of three from the big chest the right treat for a first wool?

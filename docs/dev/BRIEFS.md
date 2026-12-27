@@ -6,7 +6,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 **To start a thread,** send it this, with the number and the name filled in:
 
-> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `CLAUDE.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
+> You are thread **<n>, <name>**, in the big round of Kill Claude. Your trunk is `<branch>`: start from it, on your own branch. Read `AGENTS.md`, then `docs/GAME_DESIGN.md` §1 and §1a to §1b (the direction, which stays as it is, and physics as a way to play), then `docs/dev/BRIEFS.md`: "For every thread" and your section. Then start.
 
 **The trunk** is `claude/project-thread-d92x34` until PR 16 is in `main`, then `main`.
 
@@ -16,7 +16,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 15 | Build run saving and rejoining | In the trunk (PR 59) |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
 | 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
-| **20** | Build the combat branch generator | Running. First version in PR 57, played by a robot only |
+| **20** | Build the combat branch generator | Running. james finds the Firework Shed "pretty fun". Now into real runs, then a second set |
 | **14** | Add more physics to play with | Running. The toys and Push are in the trunk. The sand yacht is built in the playground (`e79f98c`, not merged yet) and stays **Proposed** until james has ridden it. Its sizes and the calls that place it, which 8 needs, are in ROOM_KIT §4h on that branch. Next: the bellows, one line for a level to place toys and yacht, then a model for the yacht if james likes it. No person has played any of it |
 | H2a | Build the new hub's main places | Done, in the trunk |
 | H4 | Build the hub's mail tubes | The tubes are in the trunk. The paper plane comes later |
@@ -27,20 +27,22 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **3** | Make the new models in Blockbench | Running. Needs james's PC on with Blockbench open |
 | **19** | Record playtest stats and logs | Running. The events it needs are in PR 62 |
 | **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
-| **22** | Rework the hotbar and item slots | Running |
-| **23** | Redo healing and consumables | Running |
-| **24** | Add difficulty levels like Risk of Rain 2 | Running |
+| **22** | Rework the hotbar and item slots | In the trunk. No person has played it |
+| **23** | Redo healing and consumables | In the trunk. No person has played it |
+| **24** | Add difficulty levels like Risk of Rain 2 | In the trunk, names included. No person has played it |
 | **25** | Rework the greenhouse and its boss | Running |
-| **26** | Turn movement unlocks into items | Running |
-| **27** | Build harder Hookshot branches | Running. The bug with moving platforms first |
+| **26** | Turn movement unlocks into items | Built, waits to be merged |
+| **27** | Build harder Hookshot branches | Running. The bug is fixed (PR 71). Now Garbage Collection and Pull Request, in the playground first |
 | 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
-| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The yacht's numbers are there (14); james should ride it before the dunes are shaped around it |
-| **13** | A new thread | **Now.** Sound Physics first, then the track lists, then the jukebox (spot and model are ready) |
+| **8** | Build The Sandbox, layer 2 | Running. james said yes to its shape and to the castle falling for the finale. The dunes wait until they have ridden the yacht, the way in from layer 1 for 0's pull request |
+| **13** | Rework the game's sound and music | Running |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
 | **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
-| **H2c**, **H7**, **H2b** | New threads | **Now,** in this order of use: the old Claudes wait for H2c's houses. H7 has models, plots and the profile. H2b builds the workshop's room, H3 its dials |
-| **H5** | A new thread | **Now,** the page for james only. Code after their yes |
+| **H2c** | Build Old Town in the hub | Running |
+| **H7** | Add miniature worlds to the hub | Running. It has models, plots and the profile |
+| **H2b** | A new thread, if none has it | Now. It builds the workshop's room, H3 its dials |
+| **H5** | Design the hub's Subagent pets | Running, the page for james. Code after their yes |
 | H6 | A new thread | H2b, H2c, H3 and H7 are done |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
@@ -49,7 +51,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 **The goal of the round** (james): two whole layers, The Terraces and The Sandbox, with branches, two buildings for each landmark spot, enemies, bosses and final bosses, played together in multiplayer.
 
 0. **Keep the direction we have** (james: "what we have now is good"). [GAME_DESIGN.md](../GAME_DESIGN.md) §1 to §1b say what it is, what we take from Zelda, Risk of Rain 2, Gungeon, Mario and the others, and which finished parts to match. Read them first, whatever your job is.
-1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
+1. **Read** what your section names, [ORCHESTRATION.md](ORCHESTRATION.md) §2 to §6 and §9, and whatever doc you will write in. Not everything. **Before you change something james has played,** read what they said of it in [PLAYTESTS.md](../PLAYTESTS.md).
 2. **Before you build,** send your numbers to the threads your section names (ORCHESTRATION §2). Then go on without waiting for a yes.
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
@@ -58,8 +60,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
-9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee and gun, from the place you are meant to stand, and **a robot proves it with each.** Both bosses james met had an opening they couldn't hit. A final boss's attacks are its own. A move that carries you goes where the movement keys point. Name the places worth a waypoint in your level's list; the map shows only the zone you are in.
-   **From playtest four:** a boss needs room, never a small platform. What opens him is met earlier in the branch, in safety: james "didnt know how to do this boss at all". When the wool isn't where the boss fell, Claude gives a hint after a while. A fight leaves nothing behind, water included. **Text floats, signs are the exception** (ROOM_KIT §4c). **Movement comes from items** (**Decided**, COMBAT §2.5): no main path and no branch needs Slam, Wall Kick or Leap unless it lends it at the door, and none can be skipped with one, because anybody may have any of them in their first branch. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
+9. **Read ORCHESTRATION §9,** what the rounds taught us: how bosses open, what floats, what may not be needed or skipped, how robots mislead.
 10. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
 
 ## 0. Clean-up
@@ -87,7 +88,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 2. New enemies
 
-- **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants.
+- **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants. **Fifteen is enough** (james): layers share them, and not every enemy is on every layer (ENEMIES, top).
 - **Read:** [ENEMIES.md](../ENEMIES.md), all of it. COMBAT §1 on telegraphs.
 - **First, the rest of E1.** The clean-up made the list of enemies (PR 49), but not what uses it: **fights that ask for tags, a layer's cast, and an empty `Modifier` with its hooks** (ENEMIES §2, §3 and §5). Old fights must play as before. Hand it over by itself: 20's sets wait for the tags.
 - **Do:** jobs E2 to E6, on stand-in models. Order: Ping and Pop-up, then Scraper, because layer 1 needs them. Then the ones from layer 2, for The Sandbox. Modifiers after the first six enemies.
@@ -151,7 +152,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the second world, *"the biggest sandcastle ever"*, somewhere else entirely than The Terraces. Then one run through both.
 - **Read:** STORY §2 to §4, ORCHESTRATION §1, ROOM_KIT §1 to §4f, ROOMS §2 and §3b, `docs/layers/onboarding/TERRAIN.md` §7 for what the first one taught.
 - **Do:**
-  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), beside the two hidden Hookshot branches that 27 designs: take their sentences from it and leave the Hookshot to it, the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
+  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), beside 27's two hidden Hookshot branches. **Garbage Collection:** an anchor crumbles about a second and a half after you grab it and falls as a heavy block, so you keep moving and drop it on things. **Pull Request:** you hook handles to pull drawers out of the walls, which become ledges and bridges and carry you when they slide back. Nobody else takes the Hookshot, crumbling holds or drawers, the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
      pictures of the rough shape before the detail. That is the cheap moment to change it.
   2. **Ground:** dunes and a deep canyon, falling sand as its water. Topography, then biome (`desert`), then plants. A sky of its own, blazing noon.
   3. **The site list, early,** with entrances for four hidden branches, 27's two among them. Each landmark spot's footprint has to fit either of two buildings. **The main path needs only basic movement** (COMBAT §2.5): a world that used to count on a second or third move can't any more. Movement items get shortcuts and faster ways across the dunes and the canyon, and six or more secret spots.
@@ -242,9 +243,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the end of layer 1 feels like an end (james: "make sure in the layer 1 revisions it gets a custom layer 1 final boss"), and a layer can have several.
 - **Read:** BOSSES §1, §1a, §15 and §16, STORY §2 and §5d, `TutorialEntity`, `TutorialArena`, `FinaleArena`.
 - **Do,** in this order:
-  1. **The Tutorial can be beaten.** james couldn't hurt him while he spins, with the sword or the gun. Then more attacks of his own, one unique element, and a look of its own for the attack he shares with a branch boss. **james sees the ideas before they are built.** Keep the bullet hell while he spins: it "was good".
+  1. **The Tutorial, redesigned** (james, playtest four: "a lot again"). He can be hurt and has three attacks of his own; those stay, and so does the bullet hell while he spins, which "was good". **No lesson may count on a tool or a movement item:** what everybody surely has is their weapons, the double jump and what he puts on the floor himself. His Greenhouse lesson follows 25's new Greenhouse. **james sees the plan before it is built,** with their notes from playtest five in it.
   2. **What every final boss shares:** the arena's promise, lessons that belong to their branch, the Keeper, the mountain shrine, how a run picks one. The Tutorial moves onto it and plays the same.
-  3. **The Tutorial again,** held against the questions at the end of BOSSES §1a, after james has beaten it.
+  3. **The Tutorial held against the questions** at the end of BOSSES §1a, after james has beaten it.
   4. **The bosses of 16's two buildings.** A branch can't open without one.
   5. **A second final boss for The Terraces.** The Welcome Party is a suggestion.
 - **Agree with:** 11, before they start: they build on step 2. 16, 3, 2. 20, whose sets have small bosses of their own: the frame is yours, the bosses theirs.
@@ -299,7 +300,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   2. **Three rooms and one boss room, joined.** The button **New layout** on a board of its own in the playground: it builds one and takes you to its door, and shows the seed. Hand this over at once: it shows whether the idea works.
   3. **The whole set:** about eight rooms, two bosses on stand-in models. Buttons for a new layout, the same one again, a layout by its seed, and straight to each boss.
   4. **The checks:** every room alone, hundreds of layouts without a game, a few dozen by a robot.
-  5. **Ask james whether it is fun. Stop there until they say so.** Then the door on The Terraces and the way into the run, with 7, 0 and 15. Then the next set.
+  5. **james finds it fun** (playtest five), so go on. First the door on The Terraces and the way into the run, with 7, 0 and 15. Then the next set.
 - **Watch for:** `Levels` keeps each level it has built for good and by id. Fine for handmade ones, but a new layout each time would fill the memory: give layouts a place of their own that lets go of the last one. Everything that asks for a level by id must get this layout and no other. Building one must not hold up the server. No walkers on moving floors.
 - **The layout you had last** should be plainly different from the next one. If james says "wasn't that the same room?", the set needs rooms, not more shuffling.
 - **For the director:** he may pick set and boss, and each set names two things he may change in a fight.
@@ -328,8 +329,8 @@ james's words are in [PLAYTESTS.md](../PLAYTESTS.md), playtest four. They come f
 |---|---|---|---|
 | **22. Hotbar and item slots** | One kind for every item, and one place that says where a kind may go: weapons, consumables, utility and tools on the hotbar, ammo and passives only in the other slots. Then the ideas: a slot for ammo, a pouch, a passive with two more slots | First thing out, because 23, 1 and 6 build on the kinds. Every way in: pickup, shift-click, number keys, dragging, a full inventory, chests, a saved run, a pack given back after a run. Do passives need a row of their own (ROADMAP §6)? This answers it | A robot tries every way in, with a full and an empty inventory, and nothing is lost |
 | **23. Healing and consumables** | A page first: what exists, what goes, what stays. Few kinds, each with a use of its own. Then grenades and utility the same way | What is removed also leaves chests, shops, the canteen, starting kits, the director's cards, the texts and old saves. 19 measures afterwards whether there is too much | james can say what each one is for without reading its card |
-| **24. Difficulty levels** | Look up how Risk of Rain 2 does it before choosing numbers, and write the sources down. The design already has a name for this, the **temperature** (AI_DIRECTOR §2, HUB §2): use it, don't add a second dial. Levels, picked by the host on the party screen and at the dial in the hub. The curve for 30 to 45 minutes | **Finished branches and layers raise it, and the clock runs only in the main area** (**Decided**, GAME_DESIGN §3). A level changes start and speed. If matching the other game needs more than that, ask james. More hits to kill must not make bosses dull. Telegraphs never get faster | A table shows enemy health and damage by minute for each level, beside theirs, and robots win on every level |
-| **25. The Greenhouse** | One space: a big central platform where the puzzle, the fights and then the boss happen. The wool alone up top, with Claude's hint. Waterlogged blocks go back. Double jump out of and in water | Its water idea and the boss's look stay, james likes both. The footprint is shared with 16. Each of the boss's openings appears earlier as part of the puzzle | Somebody who doesn't know the boss can say after the second round how to open him. Until james has played it, say that nobody has |
+| **24. Difficulty levels** | **The levels get cool names, as theirs have** (james), made of our own world. Look up how Risk of Rain 2 does it before choosing numbers, and write the sources down. The design already has a name for this, the **temperature** (AI_DIRECTOR §2, HUB §2): use it, don't add a second dial. Levels, picked by the host on the party screen and at the dial in the hub. The curve for 30 to 45 minutes | **Finished branches and layers raise it, and the clock runs only in the main area** (**Decided**, GAME_DESIGN §3). A level changes start and speed. If matching the other game needs more than that, ask james. More hits to kill must not make bosses dull. Telegraphs never get faster | A table shows enemy health and damage by minute for each level, beside theirs, and robots win on every level |
+| **25. The Greenhouse** | One space: a big central platform where the puzzle, the fights and then the boss happen. The wool alone up top, with Claude's hint. Waterlogged blocks go back. Double jump out of and in water | **The valves are "super unclear"** (james): each gets a real block model, not just a light, and shows which water it moves and whether it is open. Its water idea and the boss's look stay, james likes both. The footprint is shared with 16. Each of the boss's openings appears earlier as part of the puzzle | Somebody who doesn't know the boss can say after the second round how to open him. Until james has played it, say that nobody has |
 | **26. Movement as items** | COMBAT §2.5: the rules james agreed to. Three passive items with tier, stacking curve and card. Lending at a branch's door, on the way tools are lent. Something worth it in the big chest: a suggestion is a choice of three items for each player | Everything that asks "which move does the party have" now asks a player: the HUD strip, `Run`, the save, the director's page, secrets, the robot. An old save with a party move must load. More copies never reach further | A robot wins runs with no move, with all three, and in a branch that lends one, and nothing is left behind after |
 | **27. Harder Hookshot branches** | The bug first, in a small PR: the Hookshot may only catch the target block on a moving platform, not the whole body. Then two hidden branches for The Sandbox (ROOMS §2c), each with one new idea for the Hookshot, a boss of its own, and harder than Line of Sight. Playable from the playground until the layer stands; 8 places the entrances | Tell 8 the two sentences early, and 20 and 10 the twists. The Hookshot is lent and handed back (COMBAT §2.7). Harder means longer chains and moving targets, not less warning. A fall costs time, not the run. Both must work alone and for four, and hold against every movement item. At most one opens in a run | A robot wins both from door to wool, a missed throw never leaves anyone stuck, and each has a playground button |
 

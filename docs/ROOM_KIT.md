@@ -408,6 +408,7 @@ In a cloud session, start everything but the game tests through the script: `scr
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
 
+`LevelChecks.unguarded` lists a wool that open air leads to without a door that starts shut. It must list none, or somebody with a movement item skips the branch. A branch built round a move calls `site.lend(move)` (COMBAT §2.5).
 `LevelChecks.skips` lists what speed alone reaches that is meant to need a ride or the Hookshot (double jumps chained with a Tail Call, COMBAT §2.5). The game test
 `speedSkipsNoWing` logs it for every level and fails only when it reaches a wool. A gap nobody can jump is 17 wide, or 3 up.
 
