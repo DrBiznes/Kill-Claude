@@ -1,0 +1,10 @@
+{
+  "music.taswell": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/taswell",
+        "stream": true
+      }
+    ]
+  }
+}

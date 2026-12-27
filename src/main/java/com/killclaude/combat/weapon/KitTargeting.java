@@ -22,6 +22,7 @@ public final class KitTargeting {
         if (!(candidate instanceof LivingEntity living)) return false;
         if (candidate == attacker || candidate instanceof Player || candidate instanceof ArmorStand) return false;
         if (candidate instanceof com.killclaude.combat.PlayerAlly) return false;
+        if (candidate instanceof com.killclaude.enemy.KcEnemy enemy && enemy.isSpent()) return false;
         if (!living.isAlive() || living.isRemoved() || living.isSpectator()) return false;
         return attacker == null || attacker.level() == candidate.level();
     }

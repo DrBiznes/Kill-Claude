@@ -1,7 +1,6 @@
 package com.killclaude.combat.gun.client;
 
 import com.killclaude.combat.gun.GunKit;
-import com.killclaude.combat.gun.GunLock;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -18,6 +17,7 @@ public final class GunClient {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(GunClient::onTooltip);
+        GunGlowLayer.init();
     }
 
     private static void onTooltip(ItemTooltipEvent event) {
@@ -29,7 +29,7 @@ public final class GunClient {
                     Component.translatable("item.killclaude.starter_gun").withStyle(ChatFormatting.DARK_AQUA));
         }
         // Locked guns: "N Modifier Slots (Open: [G])" becomes "Built in:" above the baked modifier list.
-        if (event.getEntity() != null && GunKit.isGun(stack) && GunLock.isLocked(event.getEntity(), stack)) {
+        if (event.getEntity() != null && GunKit.isGun(stack)) {
             for (int i = 0; i < lines.size(); i++) {
                 if (lines.get(i).getContents() instanceof TranslatableContents t && SLOTS_LINE_KEY.equals(t.getKey())) {
                     lines.set(i, Component.translatable("killclaude.gun.built_in").withStyle(ChatFormatting.GOLD));

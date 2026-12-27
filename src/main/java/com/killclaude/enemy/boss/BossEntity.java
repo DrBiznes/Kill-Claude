@@ -1,0 +1,299 @@
+package com.killclaude.enemy.boss;
+
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.KcEnemyEntity;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animation.RawAnimation;
+
+/**
+ * A boss beaten in {@value #ROUNDS} rounds (docs/BOSSES.md §1). It takes damage only while down, never more than the
+ * round it is in has left, so no build skips one. At the end it is {@link EnemyState#FREED}, not dead.
+ * Bosses move themselves: they have no gravity, no collision and no knockback.
+ */
+public abstract class BossEntity extends KcEnemyEntity {
+    public static final int ROUNDS = 3;
+    protected static final int BREAK_TICKS = 30;
+    /** Into {@code break}, when the piece bursts off. */
+    private static final int BURST_TICK = 20;
+    private static final int FREED_TICKS = 60;
+
+    private static final EntityDataAccessor<Integer> DATA_LOST = SynchedEntityData.defineId(BossEntity.class, EntityDataSerializers.INT);
+
+    private static final RawAnimation ANIM_STRAIN = RawAnimation.begin().thenLoop("strain");
+    private static final RawAnimation ANIM_YANKED = RawAnimation.begin().thenLoop("yanked");
+    private static final RawAnimation ANIM_STUNNED = RawAnimation.begin().thenLoop("stunned");
+    private static final RawAnimation ANIM_BREAK = RawAnimation.begin().thenPlayAndHold("break");
+    private static final RawAnimation ANIM_FREED = RawAnimation.begin().thenPlay("freed").thenLoop("happy");
+
+    private int round = 1;
+    private int clinkAt;
+    private int sinceOpened;
+    /** Where it goes and stays once it is free. */
+    protected @Nullable Vec3 perch;
+
+    protected BossEntity(EntityType<? extends BossEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
+        setNoGravity(true);
+    }
+
+    // ---------------------------------------------------------------- per-boss hooks
+
+    /** Every tick in a state of its own: not BREAKING or FREED. */
+    protected abstract void tickFight(EnemyState state, int ticks);
+
+    /** Into the first state of a round. */
+    protected abstract void startRound(int round);
+
+    /** Brings it down as if a player had done it right, for the robot and for tests. */
+    public abstract void forceDown();
+
+    // ---------------------------------------------------------------- rounds
+
+    /** The round being fought, from 1. Works on both sides. */
+    public int round() {
+        return level().isClientSide ? Math.min(ROUNDS, piecesLost() + 1) : this.round;
+    }
+
+    /** How many pieces have come off. Synced. */
+    public int piecesLost() {
+        return this.entityData.get(DATA_LOST);
+    }
+
+    public boolean isFreed() {
+        return getEnemyState() == EnemyState.FREED;
+    }
+
+    @Override
+    public boolean isSpent() {
+        return isFreed();
+    }
+
+    public boolean isDown() {
+        return getEnemyState() == EnemyState.STUNNED;
+    }
+
+    /** Ticks since a player last brought it down, for hints. */
+    public int sinceOpened() {
+        return this.sinceOpened;
+    }
+
+    public void setPerch(Vec3 perch) {
+        this.perch = perch;
+    }
+
+    /** Before it is added to the world: scaled for the party, and in a later round if it is being put back. */
+    public void prepare(double healthScale, int round) {
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) health.setBaseValue(health.getBaseValue() * healthScale);
+        this.round = Mth.clamp(round, 1, ROUNDS);
+        this.entityData.set(DATA_LOST, this.round - 1);
+        setHealth(getMaxHealth() * (ROUNDS + 1 - this.round) / ROUNDS);
+    }
+
+    /** Health at which this round is lost. */
+    private float roundFloor() {
+        return this.round >= ROUNDS ? 1 : getMaxHealth() * (ROUNDS - this.round) / ROUNDS;
+    }
+
+    /** All that is left of the fight, 1 to 0. */
+    public float fightLeft() {
+        return isFreed() ? 0 : Mth.clamp((getHealth() - 1) / (getMaxHealth() - 1), 0, 1);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (!isDown()) {
+            if (!isFreed() && source.getEntity() != null && !knockedOpen(source)) clink();
+            return false;
+        }
+        boolean applied = super.hurt(source, Math.min(amount, getHealth() - roundFloor()));
+        if (applied && getHealth() <= roundFloor() + 0.05f) {
+            enter(EnemyState.BREAKING);
+            playEnemySound(SoundEvents.IRON_GOLEM_DAMAGE, 1.6f, 0.6f);
+        }
+        return applied;
+    }
+
+    /** Hit while it is shut. A boss that opens to a blow in the right place says so here. */
+    protected boolean knockedOpen(DamageSource source) {
+        return false;
+    }
+
+    /** Says that it did nothing. */
+    protected void clink() {
+        if (tickCount < this.clinkAt || !(level() instanceof ServerLevel server)) return;
+        this.clinkAt = tickCount + 4;
+        playEnemySound(SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
+        server.sendParticles(ParticleTypes.CRIT, getX(), getY(0.5), getZ(), 5, getBbWidth() * 0.45, getBbHeight() * 0.3, getBbWidth() * 0.45, 0.1);
+    }
+
+    /** Changes state and drops whatever attack animation was running. */
+    protected void enter(EnemyState state) {
+        for (String name : attackNames()) {
+            stopTriggeredAnim(CTRL_ACTION, "telegraph_" + name);
+            stopTriggeredAnim(CTRL_ACTION, "attack_" + name);
+        }
+        if (state == EnemyState.STUNNED) this.sinceOpened = 0;
+        setEnemyState(state);
+    }
+
+    @Override
+    protected final void tickState(EnemyState state, int ticks) {
+        this.sinceOpened++;
+        switch (state) {
+            case BREAKING -> {
+                if (ticks == BURST_TICK) {
+                    burst();
+                    if (this.round >= ROUNDS) shove(1.2); // it is about to lift off
+                }
+                if (ticks < BREAK_TICKS) return;
+                if (this.round >= ROUNDS) {
+                    enter(EnemyState.FREED);
+                    playEnemySound(SoundEvents.BEACON_ACTIVATE, 1.2f, 1.5f);
+                } else {
+                    this.round++;
+                    this.sinceOpened = 0;
+                    startRound(this.round);
+                }
+            }
+            case FREED -> {
+                if (ticks > FREED_TICKS && this.perch != null) glide(this.perch, 0.25);
+                if (this.target != null) turnTo(yawOf(this.target.getX() - getX(), this.target.getZ() - getZ()), 4);
+            }
+            default -> tickFight(state, ticks);
+        }
+    }
+
+    private void burst() {
+        this.entityData.set(DATA_LOST, this.round);
+        if (!(level() instanceof ServerLevel server)) return;
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GRAY_CONCRETE.defaultBlockState()), getX(), getY(0.5), getZ(), 90, 1.1, 1.1, 1.1, 0.3);
+        server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(0.5), getZ(), 2, 0.6, 0.6, 0.6, 0);
+        playEnemySound(SoundEvents.ITEM_BREAK, 1.8f, 0.5f);
+        playEnemySound(SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.3f);
+    }
+
+    // ---------------------------------------------------------------- moving
+
+    /** Down, it is as solid as a crate: you stand on it or beside it, never in it. */
+    @Override
+    public boolean canBeCollidedWith() {
+        return isAlive() && (isDown() || getEnemyState() == EnemyState.BREAKING);
+    }
+
+    /** Pushes players off who are touching it or stand within this much of it. */
+    protected void shove(double margin) {
+        for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(margin), p -> !p.isSpectator())) {
+            Vec3 out = new Vec3(player.getX() - getX(), 0, player.getZ() - getZ());
+            out = out.lengthSqr() < 0.01 ? dirOfYaw(getYRot()) : out.normalize();
+            player.setDeltaMovement(out.x * 0.55, 0.35, out.z * 0.55);
+            player.hurtMarked = true;
+        }
+    }
+
+    /** One tick toward a point. @return true once there */
+    protected boolean glide(Vec3 to, double speed) {
+        Vec3 way = to.subtract(position());
+        double left = way.length();
+        // Slows into its place instead of stopping dead.
+        double step = Math.min(left, Math.min(speed, Math.max(0.04, left * 0.2)));
+        if (left > 1.0e-3) moveBy(way.scale(step / left));
+        return left < 0.3;
+    }
+
+    /** The same at full speed all the way. @return true once there */
+    protected boolean rush(Vec3 to, double speed) {
+        Vec3 way = to.subtract(position());
+        double left = way.length();
+        if (left > 1.0e-3) moveBy(way.scale(Math.min(left, speed) / left));
+        return left <= speed;
+    }
+
+    private void moveBy(Vec3 step) {
+        setPos(getX() + step.x, getY() + step.y, getZ() + step.z);
+    }
+
+    protected void turnTo(float yaw, float degrees) {
+        faceYaw(Mth.approachDegrees(getYRot(), yaw, degrees));
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        setDeltaMovement(Vec3.ZERO);
+        calculateEntityAnimation(false);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void pushEntities() {}
+
+    @Override
+    public void push(Entity entity) {}
+
+    @Override
+    public void knockback(double strength, double x, double z) {}
+
+    // ---------------------------------------------------------------- synced, saved, animated
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_LOST, 0);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("KcRound", this.round);
+        tag.putBoolean("KcFreed", isFreed());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.round = Mth.clamp(tag.getInt("KcRound"), 1, ROUNDS);
+        this.entityData.set(DATA_LOST, tag.getBoolean("KcFreed") ? ROUNDS : this.round - 1);
+        if (tag.getBoolean("KcFreed")) setEnemyState(EnemyState.FREED);
+    }
+
+    @Override
+    protected int spawnDuration() {
+        return 40;
+    }
+
+    @Override
+    protected @Nullable RawAnimation stateAnimation(EnemyState state) {
+        return switch (state) {
+            case OPEN -> ANIM_STRAIN;
+            case YANKED -> ANIM_YANKED;
+            case STUNNED -> ANIM_STUNNED;
+            case BREAKING -> ANIM_BREAK;
+            case FREED -> ANIM_FREED;
+            default -> super.stateAnimation(state);
+        };
+    }
+}

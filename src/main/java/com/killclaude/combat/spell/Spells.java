@@ -9,9 +9,15 @@ import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.SpellFxPayload;
+import com.killclaude.net.SpellFxPayload.School;
+import com.killclaude.net.SpellFxPayload.Shape;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +34,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What every spell does (docs/m1b/arsenal.md §5). Items decide when; this decides what. All hits go
+ * What every spell does (docs/MAGIC.md). Items decide when; this decides what. All hits go
  * through the pipeline. Statuses don't exist yet: Frost is vanilla Slowness, burns and Echo use
  * {@link DelayedHits}. Server thread only.
  */
@@ -47,6 +53,60 @@ public final class Spells {
         DamageEvent e = DamageEvent.of(owner, target, source, kind, amount).direct(direct).knockback(push).hitStop(hitStop);
         if (!canCrit) e.noCrit();
         Combat.api().damage(e);
+    }
+
+    /** One of many hits from the same spell: items that trigger on hits get a smaller share of each. */
+    private static void areaHit(ServerPlayer owner, LivingEntity target, ResourceLocation source, double amount, Vec3 push, int hitStop, double proc) {
+        if (!target.isAlive()) return;
+        Combat.api().damage(DamageEvent.of(owner, target, source, DamageEvent.Kind.AREA, amount).direct(owner).knockback(push)
+                .hitStop(hitStop).proc(proc, 0));
+    }
+
+    /** Sends one effect to every player who could see it. */
+    static void fx(ServerLevel level, Shape shape, School school, Entity caster, Vec3 a, Vec3 b, double size, int ticks) {
+        SpellFxPayload payload = new SpellFxPayload(shape, school, caster == null ? -1 : caster.getId(), a, b, (float) size, ticks);
+        for (ServerPlayer viewer : level.players()) {
+            if (viewer.distanceToSqr(a) < FX_RANGE * FX_RANGE) KcNetwork.sendToPlayer(viewer, payload);
+        }
+    }
+
+    private static final double FX_RANGE = 112;
+
+    private static boolean gone(ServerPlayer p, ServerLevel level) {
+        return !p.isAlive() || p.isRemoved() || p.level() != level;
+    }
+
+    private static boolean heavy(LivingEntity e) {
+        return e.getMaxHealth() >= SpellTuning.HEAVY_HP;
+    }
+
+    private static boolean clear(ServerLevel level, Entity by, Vec3 from, Vec3 to) {
+        return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by)).getType() == HitResult.Type.MISS;
+    }
+
+    /** Where the player is aiming: the enemy under (or right beside) the crosshair, else the block, else the end of the range. */
+    static Vec3 aim(ServerPlayer p, double range) {
+        ServerLevel level = p.serverLevel();
+        Vec3 eye = p.getEyePosition();
+        Vec3 look = p.getLookAngle();
+        BlockHitResult block = level.clip(new ClipContext(eye, eye.add(look.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        Vec3 end = block.getType() == HitResult.Type.MISS ? eye.add(look.scale(range)) : block.getLocation().subtract(look.scale(0.05));
+        return level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1), e -> KitTargeting.isValidTarget(p, e)).stream()
+                .filter(e -> e.getBoundingBox().inflate(0.6).clip(eye, end).isPresent())
+                .min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).map(Spells::center).orElse(end);
+    }
+
+    /** The floor under a point, or the point itself when it hangs over a drop. */
+    private static Vec3 floorUnder(ServerLevel level, Entity by, Vec3 at) {
+        BlockHitResult down = level.clip(new ClipContext(at.add(0, 0.1, 0), at.subtract(0, 12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
+        return down.getType() == HitResult.Type.MISS ? at : down.getLocation();
+    }
+
+    /** As far above a floor as a spell can fall from: {@code height}, or just under the ceiling. */
+    private static Vec3 above(ServerLevel level, Entity by, Vec3 floor, Vec3 offset) {
+        Vec3 from = floor.add(0, 0.5, 0);
+        BlockHitResult up = level.clip(new ClipContext(from, floor.add(offset), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
+        return up.getType() == HitResult.Type.MISS ? floor.add(offset) : up.getLocation();
     }
 
     private static Vec3 center(Entity e) {
@@ -70,15 +130,6 @@ public final class Spells {
         return out;
     }
 
-    private static void line(ServerLevel level, Vec3 a, Vec3 b) {
-        Vec3 d = b.subtract(a);
-        int n = Math.max(2, (int) (d.length() * 3));
-        for (int i = 0; i <= n; i++) {
-            Vec3 p = a.add(d.scale(i / (double) n));
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
-        }
-    }
-
     // --- bolts ----------------------------------------------------------------------------------
 
     static void boltHit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
@@ -86,13 +137,15 @@ public final class Spells {
         Vec3 push = bolt.getDeltaMovement().normalize().scale(0.15).add(0, 0.05, 0);
         switch (bolt.kind()) {
             case SPARK -> {
+                fx(level, Shape.HIT, School.SHOCK, owner, bolt.position(), bolt.getDeltaMovement().normalize(), 0.6, 0);
+                KitFx.sound(level, bolt.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5f, 1.8f);
                 hit(owner, target, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.SPARK_DAMAGE, bolt, push, true, 1);
                 if (owner.getRandom().nextDouble() < SpellTuning.SPARK_CHAIN_CHANCE) {
                     enemiesNear(owner, center(target), SpellTuning.SPARK_CHAIN_RANGE).stream()
                             .filter(e -> e != target)
                             .min(Comparator.comparingDouble(e -> e.distanceToSqr(target)))
                             .ifPresent(next -> {
-                                line(level, center(target), center(next));
+                                fx(level, Shape.ARC, School.SHOCK, null, center(target), center(next), 0.6, 6);
                                 hit(owner, next, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.SPARK_CHAIN_DAMAGE,
                                         bolt, Vec3.ZERO, false, 0);
                             });
@@ -105,8 +158,8 @@ public final class Spells {
             }
             case FROST -> {
                 hit(owner, target, SpellModule.FROST_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.FROST_DAMAGE, bolt, push, true, 1);
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SpellTuning.FROST_SLOW_TICKS, 1, false, true));
-                level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY() + 1, target.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
+                slow(target, SpellTuning.FROST_SLOW_TICKS);
+                fx(level, Shape.HIT, School.FROST, owner, bolt.position(), bolt.getDeltaMovement().normalize(), 0.6, 0);
             }
             case ECHO -> {
                 hit(owner, target, SpellModule.ECHO_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.ECHO_DAMAGE, bolt, push, true, 2);
@@ -126,14 +179,17 @@ public final class Spells {
         switch (bolt.kind()) {
             case EMBER -> emberSplash(owner, bolt, at, null);
             case FORK -> forkBomb(owner, at);
-            default -> owner.serverLevel().sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 3, 0.05, 0.05, 0.05, 0.01);
+            case SPARK -> fx(owner.serverLevel(), Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
+            case FROST -> fx(owner.serverLevel(), Shape.HIT, School.FROST, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
+            case ECHO -> fx(owner.serverLevel(), Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
         }
     }
 
     private static void emberSplash(ServerPlayer owner, Entity bolt, Vec3 at, LivingEntity except) {
         ServerLevel level = owner.serverLevel();
-        level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 14, 0.5, 0.3, 0.5, 0.03);
-        KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.6f, 1.3f);
+        fx(level, Shape.BLAST, School.FIRE, owner, at, Vec3.ZERO, SpellTuning.EMBER_SPLASH_RADIUS, 0);
+        KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.8f, 0.9f);
+        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.35f, 1.7f);
         for (LivingEntity e : enemiesNear(owner, at, SpellTuning.EMBER_SPLASH_RADIUS)) {
             if (e == except) continue;
             hit(owner, e, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.EMBER_SPLASH, bolt, Vec3.ZERO, false, 0);
@@ -153,12 +209,15 @@ public final class Spells {
     // --- wands ----------------------------------------------------------------------------------
 
     static void spark(ServerPlayer p) {
-        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.SPARK, p.getLookAngle(), SpellTuning.BOLT_SPEED, SpellTuning.BOLT_LIFE);
+        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.SPARK, p.getLookAngle(), SpellTuning.WAND_BOLT_SPEED, SpellTuning.WAND_BOLT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.SHOCK, p, HAND, p.getLookAngle(), 0.25, 0);
         KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.8f);
+        KitFx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
     }
 
     static void ember(ServerPlayer p) {
-        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.EMBER, p.getLookAngle(), SpellTuning.BOLT_SPEED * 0.9, SpellTuning.BOLT_LIFE);
+        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.EMBER, p.getLookAngle(), SpellTuning.WAND_BOLT_SPEED * 0.85, SpellTuning.WAND_BOLT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.FIRE, p, HAND, p.getLookAngle(), 0.35, 0);
         KitFx.sound(p, SoundEvents.BLAZE_SHOOT, 0.6f, 1.4f);
     }
 
@@ -168,8 +227,9 @@ public final class Spells {
         for (int i = 0; i < n; i++) {
             double yaw = Math.toRadians(-SpellTuning.FROST_SPREAD_DEGREES / 2 + SpellTuning.FROST_SPREAD_DEGREES * i / (n - 1));
             Vec3 dir = look.yRot((float) yaw);
-            SpellBoltEntity.fire(p, SpellBoltEntity.Kind.FROST, dir, SpellTuning.BOLT_SPEED * 1.2, SpellTuning.FROST_LIFE);
+            SpellBoltEntity.fire(p, SpellBoltEntity.Kind.FROST, dir, SpellTuning.WAND_BOLT_SPEED, SpellTuning.FROST_LIFE);
         }
+        fx(p.serverLevel(), Shape.HIT, School.FROST, p, HAND, look, 0.35, 0);
         KitFx.sound(p, SoundEvents.GLASS_BREAK, 0.6f, 1.8f);
     }
 
@@ -188,15 +248,197 @@ public final class Spells {
                 .filter(e -> level.clip(new ClipContext(eye, center(e), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS)
                 .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(p)))
                 .limit(SpellTuning.STATIC_TARGETS).toList();
-        Vec3 hand = eye.add(look.scale(0.6)).subtract(0, 0.3, 0);
         for (LivingEntity e : targets) {
-            line(level, hand, center(e));
+            fx(level, Shape.ARC, School.SHOCK, p, HAND, center(e), 0.7, 5);
             hit(p, e, SpellModule.STATIC_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.STATIC_DAMAGE, p, Vec3.ZERO, true, 0);
         }
         if (!targets.isEmpty()) KitFx.sound(p, SoundEvents.BEE_LOOP_AGGRESSIVE, 0.25f, 2.0f);
     }
 
+    // --- the wands' big spells -------------------------------------------------------------------
+
+    /** With this as the position, a HIT is drawn at the caster's hand: the flash of a cast. */
+    static final Vec3 HAND = Vec3.ZERO;
+
+    static void slow(LivingEntity target, int ticks) {
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 1, false, true));
+    }
+
+    /** Thunderstrike: a mark under what you aim at, then lightning that jumps on to everything near. */
+    static void thunderstrike(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 floor = floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE));
+        fx(level, Shape.CAST, School.SHOCK, p, p.position(), Vec3.ZERO, 1.1, SpellTuning.STRIKE_DELAY + 5);
+        fx(level, Shape.MARK, School.SHOCK, p, floor, Vec3.ZERO, SpellTuning.STRIKE_RADIUS, SpellTuning.STRIKE_DELAY);
+        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.7f, 1.9f);
+        DelayedHits.later(SpellTuning.STRIKE_DELAY, () -> {
+            if (gone(p, level)) return;
+            fx(level, Shape.STRIKE, School.SHOCK, p, above(level, p, floor, new Vec3(0, 28, 0)), floor, SpellTuning.STRIKE_RADIUS, 12);
+            KitFx.sound(level, floor, SoundEvents.TRIDENT_THUNDER.value(), 2.0f, 1.3f);
+            KitFx.sound(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1.2f);
+            Vec3 middle = floor.add(0, 1, 0);
+            ResourceLocation source = SpellModule.SPARK_WAND.getId();
+            Set<LivingEntity> struck = new HashSet<>();
+            for (LivingEntity e : enemiesNear(p, middle, SpellTuning.STRIKE_RADIUS)) {
+                if (!clear(level, p, middle, center(e))) continue;
+                struck.add(e);
+                areaHit(p, e, source, SpellTuning.STRIKE_DAMAGE, away(floor, e, 0.35, 0.35), 4, 0.6);
+            }
+            // The rest of the charge jumps on, enemy to enemy.
+            Vec3 from = middle;
+            for (int i = 0; i < SpellTuning.STRIKE_CHAINS && !struck.isEmpty(); i++) {
+                Vec3 at = from;
+                LivingEntity next = enemiesNear(p, at, SpellTuning.STRIKE_CHAIN_RANGE).stream().filter(e -> !struck.contains(e))
+                        .filter(e -> clear(level, p, at, center(e))).min(Comparator.comparingDouble(e -> e.distanceToSqr(at))).orElse(null);
+                if (next == null) break;
+                struck.add(next);
+                from = center(next);
+                fx(level, Shape.ARC, School.SHOCK, null, at, from, 1.0, 9);
+                areaHit(p, next, source, SpellTuning.STRIKE_CHAIN_DAMAGE, Vec3.ZERO, 3, 0.4);
+            }
+        });
+    }
+
+    /** Meteor: a burning rock out of the sky, or from just under the ceiling indoors. */
+    static void meteor(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 floor = floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE));
+        Vec3 back = KitTargeting.horizontalLook(p).scale(-SpellTuning.METEOR_HEIGHT * 0.45);
+        Vec3 start = above(level, p, floor, back.add(0, SpellTuning.METEOR_HEIGHT, 0));
+        fx(level, Shape.CAST, School.FIRE, p, p.position(), Vec3.ZERO, 1.2, SpellTuning.METEOR_FALL);
+        fx(level, Shape.MARK, School.FIRE, p, floor, Vec3.ZERO, SpellTuning.METEOR_RADIUS, SpellTuning.METEOR_FALL);
+        fx(level, Shape.METEOR, School.FIRE, p, start, floor, 1.6, SpellTuning.METEOR_FALL);
+        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.7f, 1.2f);
+        KitFx.sound(level, floor, SoundEvents.GHAST_SHOOT, 1.5f, 0.5f);
+        DelayedHits.later(SpellTuning.METEOR_FALL, () -> {
+            if (gone(p, level)) return;
+            Vec3 middle = floor.add(0, 1, 0);
+            fx(level, Shape.BLAST, School.FIRE, p, floor.add(0, 0.6, 0), Vec3.ZERO, SpellTuning.METEOR_RADIUS, 0);
+            KitFx.sound(level, floor, SoundEvents.GENERIC_EXPLODE.value(), 2.0f, 0.7f);
+            KitFx.sound(level, floor, SoundEvents.FIRECHARGE_USE, 1.5f, 0.5f);
+            for (LivingEntity e : enemiesNear(p, middle, SpellTuning.METEOR_RADIUS)) {
+                if (!clear(level, p, middle, center(e))) continue;
+                double share = 1 - 0.5 * Math.min(1, center(e).distanceTo(middle) / SpellTuning.METEOR_RADIUS);
+                areaHit(p, e, SpellModule.EMBER_WAND.getId(), SpellTuning.METEOR_DAMAGE * share, away(floor, e, 0.6, 0.45), 4, 0.6);
+                burn(p, e);
+            }
+        });
+    }
+
+    /** Ice Wave: crystals break out of the floor in a line away from you, and hold what they hit. */
+    static void iceWave(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 dir = KitTargeting.horizontalLook(p);
+        fx(level, Shape.CAST, School.FROST, p, p.position(), Vec3.ZERO, 1.1, 10);
+        KitFx.sound(p, SoundEvents.PLAYER_HURT_FREEZE, 0.9f, 0.7f);
+        Set<LivingEntity> hit = new HashSet<>();
+        // From the floor, so a jump cast still works. at[0] is where the last crystal stood.
+        Vec3[] at = {floorUnder(level, p, p.position().add(0, 0.5, 0)).add(dir.scale(0.8))};
+        DelayedHits.repeat(1, SpellTuning.WAVE_LENGTH, i -> {
+            if (gone(p, level)) return false;
+            Vec3 from = at[0].add(0, 1.2, 0);
+            Vec3 to = from.add(dir);
+            if (!clear(level, p, from, to)) return false; // a wall two blocks high stops it; a step does not
+            BlockHitResult ground = level.clip(new ClipContext(to, to.subtract(0, 4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+            if (ground.getType() == HitResult.Type.MISS) return false;
+            at[0] = ground.getLocation();
+            double grow = 0.55 + 0.45 * i / (SpellTuning.WAVE_LENGTH - 1.0);
+            fx(level, Shape.SPIKES, School.FROST, p, at[0], dir, 2.4 * grow, SpellTuning.WAVE_FREEZE);
+            if (i % 2 == 0) KitFx.sound(level, at[0], SoundEvents.GLASS_BREAK, 0.8f, 0.7f + 0.04f * i);
+            Vec3 middle = at[0].add(0, 1, 0);
+            for (LivingEntity e : enemiesNear(p, middle, SpellTuning.WAVE_HALF_WIDTH)) {
+                if (!hit.add(e)) continue;
+                areaHit(p, e, SpellModule.FROST_WAND.getId(), SpellTuning.WAVE_DAMAGE, new Vec3(0, 0.15, 0), 3, 0.6);
+                slow(e, SpellTuning.WAVE_FREEZE * 2);
+                if (e.isAlive() && !heavy(e)) Combat.api().hitStop(e, SpellTuning.WAVE_FREEZE);
+                fx(level, Shape.HIT, School.FROST, p, center(e), dir, 1.0, 0);
+            }
+            return true;
+        });
+    }
+
+    private static Vec3 away(Vec3 from, Entity e, double out, double up) {
+        Vec3 d = e.position().subtract(from).multiply(1, 0, 1);
+        return (d.lengthSqr() < 1e-4 ? Vec3.ZERO : d.normalize().scale(out)).add(0, up, 0);
+    }
+
     // --- books ----------------------------------------------------------------------------------
+
+    /** Garbage Collection: a black hole that drags in enemies and swallows their shots, then bursts. */
+    static void blackHole(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 aimed = aim(p, SpellTuning.HOLE_RANGE);
+        Vec3 floor = floorUnder(level, p, aimed);
+        Vec3 at = aimed.y - floor.y < 1.8 ? floor.add(0, 1.8, 0) : aimed;
+        ResourceLocation source = SpellModule.BOOK_OF_GARBAGE_COLLECTION.getId();
+        fx(level, Shape.HOLE, School.VOID, p, at, floor, SpellTuning.HOLE_RADIUS, SpellTuning.HOLE_TICKS);
+        KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_CHARGE, 1.5f, 0.7f);
+        DelayedHits.repeat(1, SpellTuning.HOLE_TICKS, i -> {
+            if (gone(p, level)) return false;
+            for (Entity shot : enemyProjectiles(level, at, SpellTuning.HOLE_EATS)) {
+                fx(level, Shape.HIT, School.VOID, p, shot.position(), at.subtract(shot.position()).normalize(), 0.4, 0);
+                shot.discard();
+            }
+            for (LivingEntity e : enemiesNear(p, at, SpellTuning.HOLE_RADIUS)) {
+                if (!clear(level, p, at, center(e))) continue;
+                Vec3 in = at.subtract(center(e));
+                double d = in.length();
+                if (!heavy(e) && d > 0.4) {
+                    double pull = Math.min(d, SpellTuning.HOLE_PULL * (1.6 - 0.6 * d / SpellTuning.HOLE_RADIUS));
+                    e.setDeltaMovement(e.getDeltaMovement().scale(0.4).add(in.scale(pull / d)));
+                    e.hurtMarked = true;
+                }
+                if (i % SpellTuning.HOLE_DAMAGE_EVERY == 0) areaHit(p, e, source, SpellTuning.HOLE_DAMAGE, Vec3.ZERO, 0, 0.3);
+            }
+            if (i % 12 == 0) KitFx.sound(level, at, SoundEvents.PORTAL_AMBIENT, 0.8f, 0.5f);
+            if (i < SpellTuning.HOLE_TICKS - 1) return true;
+            fx(level, Shape.BLAST, School.VOID, p, at, Vec3.ZERO, SpellTuning.HOLE_BURST_RADIUS, 0);
+            KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 0.9f);
+            KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.6f);
+            for (LivingEntity e : enemiesNear(p, at, SpellTuning.HOLE_BURST_RADIUS)) {
+                if (clear(level, p, at, center(e))) areaHit(p, e, source, SpellTuning.HOLE_BURST_DAMAGE, away(at, e, 0.8, 0.5), 4, 0.6);
+            }
+            return false;
+        });
+    }
+
+    /** Full Attention: a beam that follows your look for as long as you hold the book. */
+    static void beam(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        ResourceLocation source = SpellModule.BOOK_OF_FULL_ATTENTION.getId();
+        fx(level, Shape.BEAM, School.LIGHT, p, p.position(), Vec3.ZERO, SpellTuning.BEAM_RANGE, SpellTuning.BEAM_TICKS);
+        KitFx.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.5f);
+        KitFx.sound(p, SoundEvents.BEACON_ACTIVATE, 1.5f, 1.6f);
+        SpellItems.slowCaster(p, SpellTuning.BEAM_MOVE);
+        DelayedHits.repeat(1, SpellTuning.BEAM_TICKS, i -> {
+            if (gone(p, level) || !p.getMainHandItem().is(SpellModule.BOOK_OF_FULL_ATTENTION.get())) {
+                SpellItems.freeCaster(p);
+                return false;
+            }
+            Vec3 eye = p.getEyePosition();
+            Vec3 look = p.getLookAngle();
+            Vec3 far = eye.add(look.scale(SpellTuning.BEAM_RANGE));
+            BlockHitResult wall = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+            Vec3 end = wall.getType() == HitResult.Type.MISS ? far : wall.getLocation();
+            AABB search = new AABB(eye, end).inflate(2);
+            for (Entity shot : level.getEntities((Entity) null, search, e -> e instanceof KcEnemyProjectile && e.isAlive())) {
+                if (shot.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH).clip(eye, end).isPresent()) shot.discard();
+            }
+            if (i % SpellTuning.BEAM_DAMAGE_EVERY == 0) {
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, search, e -> KitTargeting.isValidTarget(p, e))) {
+                    AABB box = e.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH);
+                    if (box.contains(eye) || box.clip(eye, end).isPresent()) {
+                        areaHit(p, e, source, SpellTuning.BEAM_DAMAGE, look.scale(0.08), 1, 0.3);
+                    }
+                }
+            }
+            if (i % 8 == 0) KitFx.sound(p, SoundEvents.BEACON_AMBIENT, 1.5f, 2.0f);
+            if (i < SpellTuning.BEAM_TICKS - 1) return true;
+            SpellItems.freeCaster(p);
+            KitFx.sound(p, SoundEvents.BEACON_DEACTIVATE, 1.0f, 1.8f);
+            return false;
+        });
+    }
 
     static void coldStorage(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
@@ -292,7 +534,7 @@ public final class Spells {
             e.discard();
         }
         push(p, SpellTuning.INTERRUPT_PUSH_RANGE, 0.9);
-        KitFx.particles(level, KitFx.TEAL_BIG, p.position().add(0, 1, 0), 40, 2.0, 0.3);
+        fx(level, Shape.RING, School.LIGHT, p, p.position().add(0, 0.15, 0), Vec3.ZERO, 14, 0);
         KitFx.sound(p, SoundEvents.BEACON_DEACTIVATE, 1.0f, 1.6f);
         return shots.size();
     }
@@ -303,10 +545,7 @@ public final class Spells {
             if (e instanceof KcEnemyProjectile proj && proj.color() == ProjectileColor.ORANGE) e.discard();
         }
         push(p, SpellTuning.PULSE_RANGE, 1.2);
-        for (int i = 0; i < 24; i++) {
-            double a = i / 24.0 * Math.PI * 2;
-            KitFx.particles(level, KitFx.TEAL, p.position().add(Math.cos(a) * 2, 0.3, Math.sin(a) * 2), 1, 0, 0);
-        }
+        fx(level, Shape.RING, School.LIGHT, p, p.position().add(0, 0.15, 0), Vec3.ZERO, SpellTuning.PULSE_RANGE, 0);
         KitFx.sound(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.0f, 1.0f);
     }
 
@@ -333,10 +572,9 @@ public final class Spells {
             AABB body = p.getBoundingBox().move(feet.subtract(p.position()));
             if (level.noCollision(p, body)) {
                 Vec3 from = p.position();
-                KitFx.particles(level, KitFx.TEAL_BIG, from.add(0, 1, 0), 12, 0.3, 0.05);
                 p.teleportTo(feet.x, feet.y, feet.z);
                 p.resetFallDistance();
-                KitFx.particles(level, KitFx.TEAL_BIG, feet.add(0, 1, 0), 12, 0.3, 0.05);
+                fx(level, Shape.STREAK, School.LIGHT, p, from.add(0, 1, 0), feet.add(0, 1, 0), 1, 0);
                 KitFx.sound(level, feet, SoundEvents.ENDERMAN_TELEPORT, 0.7f, 1.6f);
                 return true;
             }

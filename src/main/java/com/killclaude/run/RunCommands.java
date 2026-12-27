@@ -22,9 +22,16 @@ final class RunCommands {
 
     static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start").executes(ctx -> start(ctx, null, null));
-        for (String map : Levels.MAPS) {
+        for (String map : Levels.mainAreas()) {
             start.then(Commands.literal(map).executes(ctx -> start(ctx, map, null))
                     .then(Commands.argument("seed", LongArgumentType.longArg()).executes(ctx -> start(ctx, map, LongArgumentType.getLong(ctx, "seed")))));
+        }
+        LiteralArgumentBuilder<CommandSourceStack> trials = Commands.literal("trial");
+        for (Run.Trial trial : Run.Trial.values()) {
+            if (trial == Run.Trial.NONE) continue;
+            LiteralArgumentBuilder<CommandSourceStack> on = Commands.literal(trial.name().toLowerCase(java.util.Locale.ROOT));
+            for (String map : Levels.mainAreas()) on.then(Commands.literal(map).executes(ctx -> trial(ctx, map, trial)));
+            trials.then(on);
         }
         LiteralArgumentBuilder<CommandSourceStack> sets = Commands.literal("set");
         for (StartingSet s : StartingSet.values()) {
@@ -34,10 +41,14 @@ final class RunCommands {
                 return 1;
             }));
         }
+        LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
+        for (String wing : List.of("line_of_sight", "containment", "moving_parts")) bosses.then(Commands.literal(wing).executes(ctx -> start(ctx, "terraces", null, wing)));
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
+                .then(trials)
                 .then(sets)
-                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed())))
+                .then(bosses)
+                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     for (Move move : Move.values()) MoveServer.grant(player, move);
@@ -50,10 +61,22 @@ final class RunCommands {
                 }))));
     }
 
-    private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {
+    private static int trial(CommandContext<CommandSourceStack> ctx, String map, Run.Trial trial) {
         CommandSourceStack source = ctx.getSource();
         List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        Component problem = RunManager.start(source.getServer(), players, map, seed, null);
+        Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
+        if (problem != null) source.sendFailure(problem);
+        return problem == null ? 1 : 0;
+    }
+
+    private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {
+        return start(ctx, map, seed, null);
+    }
+
+    private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed, @Nullable String boss) {
+        CommandSourceStack source = ctx.getSource();
+        List<ServerPlayer> players = source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
+        Component problem = RunManager.start(source.getServer(), players, map, seed, null, boss);
         if (problem != null) {
             source.sendFailure(problem);
             return 0;

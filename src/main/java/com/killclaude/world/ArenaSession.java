@@ -2,6 +2,7 @@ package com.killclaude.world;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.GunKit;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -143,7 +144,7 @@ public final class ArenaSession {
      * @return false if the player is in neither
      */
     public static boolean rekit(ServerPlayer player, List<ItemStack> kit) {
-        if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level())) return false;
+        if (!holdsRunState(player.level()) && !Playground.isPlayground(player.level()) && !com.killclaude.world.hub.Hub.isHub(player.level())) return false;
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.closeContainer();
         player.getInventory().clearContent();
@@ -234,13 +235,14 @@ public final class ArenaSession {
         player.inventoryMenu.broadcastChanges();
     }
 
-    /** Hotbar items in order from slot 1; overflow goes to the main inventory. Selects slot 1. */
+    /** Hotbar items in order from slot 1; bullets and overflow go to the main inventory. Selects slot 1. */
     public static void giveKit(ServerPlayer player, List<ItemStack> kit) {
         Inventory inv = player.getInventory();
-        int slot = 0;
+        int slot = 0, bag = Inventory.getSelectionSize();
         for (ItemStack stack : kit) {
             if (stack.isEmpty()) continue;
-            if (slot < Inventory.getSelectionSize()) inv.setItem(slot++, stack.copy());
+            if (GunKit.isBullet(stack) && bag < inv.items.size()) inv.setItem(bag++, stack.copy());
+            else if (slot < Inventory.getSelectionSize()) inv.setItem(slot++, stack.copy());
             else inv.placeItemBackInInventory(stack.copy());
         }
         inv.selected = 0;

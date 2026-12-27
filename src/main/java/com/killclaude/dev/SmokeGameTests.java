@@ -49,7 +49,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * Server-side end-to-end smoke test for the M1/M1b combat slice, run by {@code gradlew runGameTestServer}.
  * A fake player enters the arena, gets attacked, fights back with the Blade, sits through a mixed
  * wave, switches to the Gunslinger and shoots a Token with the starter revolver (bullet damage must
- * go through the pipeline, the starter must not use ammo), and leaves; the survival inventory must
+ * go through the pipeline, the starter must use one round), and leaves; the survival inventory must
  * come back. Covers no client code.
  */
 @GameTestHolder(KillClaude.MODID)
@@ -218,8 +218,8 @@ public final class SmokeGameTests {
             KillClaude.LOGGER.info("[smoke] real shot: fired {}, magazine {} -> {}", fired, magazineBefore[0], ArtificeBridge.magazineCount(gun));
             check(helper, fired, "starter revolver did not fire");
             check(helper, shots.get() > 0, "firing did not fire ON_SHOT");
-            check(helper, ArtificeBridge.magazineCount(gun) == magazineBefore[0],
-                    "starter revolver used ammo: " + magazineBefore[0] + " -> " + ArtificeBridge.magazineCount(gun));
+            check(helper, ArtificeBridge.magazineCount(gun) == magazineBefore[0] - 1,
+                    "starter revolver did not use one round: " + magazineBefore[0] + " -> " + ArtificeBridge.magazineCount(gun));
         });
         helper.runAtTickTime(730, () -> {
             KillClaude.LOGGER.info("[smoke] after real shot: ranged hits {}, shots {}", rangedHits.get(), shots.get());
@@ -619,14 +619,21 @@ public final class SmokeGameTests {
         });
 
         double[] startX = {0};
-        helper.runAtTickTime(110, () -> pushed[0] = block(level, min.offset(4, 0, 2), Blocks.OAK_PLANKS, owner));
+        helper.runAtTickTime(110, () -> pushed[0] = block(level, min.offset(4, 0, 2), com.killclaude.rooms.block.RoomBlocks.PUSH_CRATE.get(), owner));
         helper.runAtTickTime(125, () -> startX[0] = SableBridge.position(level, pushed[0]).x);
         // Walk at the crate: 0.12 blocks a tick, a slow walk, until the player's front is where the crate's face was.
         for (int tick = 126; tick <= 146; tick++) helper.runAtTickTime(tick, () -> stand[0] = stand[0].add(0.12, 0.0, 0.0));
+        double[] let = {0, 0};
+        helper.runAtTickTime(147, () -> {
+            let[0] = SableBridge.position(level, pushed[0]).x;
+            let[1] = SableBridge.velocity(level, pushed[0]).x;
+        });
         helper.runAtTickTime(175, () -> {
-            double moved = SableBridge.position(level, pushed[0]).x - startX[0];
-            KillClaude.LOGGER.info("[smoke] player push: the crate slid {} blocks, player at x {}", moved, stand[0].x - min.getX());
+            double moved = SableBridge.position(level, pushed[0]).x - startX[0], slid = SableBridge.position(level, pushed[0]).x - let[0];
+            KillClaude.LOGGER.info("[smoke] player push: the crate went {} blocks, {} of them after the player stopped (then {} blocks/s), mass {}, player at x {}",
+                    moved, slid, let[1], SableBridge.mass(level, pushed[0]), stand[0].x - min.getX());
             check(helper, moved > 0.3, "walking into a crate moved it only " + moved);
+            check(helper, slid < 1.0, "the crate slid on for " + slid + " blocks after the player stopped");
             PhysicsRegistry.remove(level, owner);
             server.getPlayerList().remove(player);
             keepLoaded(level, min, false);

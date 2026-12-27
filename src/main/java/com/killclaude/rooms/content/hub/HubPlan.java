@@ -48,8 +48,6 @@ public final class HubPlan {
     // The class hall and the house, wall to wall.
     static final int HX0 = 24, HX1 = 46, HZ0 = -14, HZ1 = 14, WX0 = -46, WX1 = -25, WZ0 = -9, WZ1 = 9;
 
-    private static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-
     private final boolean off;
     private final Site site;
     private final Sculpt s;
@@ -61,11 +59,11 @@ public final class HubPlan {
         site.dimension = off ? KcIds.HUB_BEFORE : KcIds.HUB;
         this.s = site.sculpt;
         Mix plaster = Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.WHITE_TERRACOTTA, 1, Blocks.SMOOTH_SANDSTONE, 3, Blocks.BIRCH_PLANKS, 1);
-        // Nearly the right blocks. Whoever picked them has seen a lot of walls and never stood next to one.
-        this.wall = !off ? plaster : Mix.patches(Blocks.SMOOTH_SANDSTONE, 4, Blocks.MUSHROOM_STEM, 2, Blocks.CHISELED_SANDSTONE, 1, Blocks.SMOOTH_SANDSTONE, 3, Blocks.END_STONE_BRICKS, 2);
+        // The renovation (docs/STORY.md §3): mostly right, with a flat gray patch where a wall used to be.
+        this.wall = !off ? plaster : Mix.patches(Blocks.GRAY_CONCRETE, 1, Blocks.SMOOTH_SANDSTONE, 6, Blocks.WHITE_TERRACOTTA, 1, Blocks.SMOOTH_SANDSTONE, 4, Blocks.TUFF_BRICKS, 1);
         this.roof = Mix.of(Blocks.WAXED_CUT_COPPER);
-        this.floor = off ? Mix.uniform(Blocks.OAK_PLANKS, 8, Blocks.JUNGLE_PLANKS, 2, Blocks.BIRCH_PLANKS, 1) : Mix.of(Blocks.OAK_PLANKS);
-        this.path = off ? Mix.uniform(Blocks.PACKED_MUD, 4, Blocks.SMOOTH_SANDSTONE, 4, Blocks.GRANITE, 2, Blocks.BRICKS, 2)
+        this.floor = off ? Mix.uniform(Blocks.OAK_PLANKS, 14, Blocks.JUNGLE_PLANKS, 1) : Mix.of(Blocks.OAK_PLANKS);
+        this.path = off ? Mix.patches(Blocks.PACKED_MUD, 3, Blocks.MUD_BRICKS, 3, Blocks.SMOOTH_SANDSTONE, 3, Blocks.GRAY_CONCRETE, 1)
                 : Mix.patches(Blocks.PACKED_MUD, 3, Blocks.MUD_BRICKS, 3, Blocks.SMOOTH_SANDSTONE, 3);
     }
 
@@ -89,6 +87,8 @@ public final class HubPlan {
         arrival();
         cottages();
         lookout();
+        nook();
+        earlyBuilds();
         garden();
         if (off) renovations();
         cameras();
@@ -113,7 +113,7 @@ public final class HubPlan {
         flat = Math.min(flat, away(x, z, HX0 - 6, HZ0 - 2, HX1 + 3, HZ1 + 2));
         flat = Math.min(flat, away(x, z, WX0 - 3, WZ0 - 3, WX1 + 6, WZ1 + 3));
         flat = Math.min(flat, away(x, z, 14, 20, 47, 44));
-        flat = Math.min(flat, away(x, z, -60, 20, -14, 44));
+        flat = Math.min(flat, away(x, z, -60, 20, 47, 44));
         double t = Math.max(0, Math.min(1, flat / 9));
         double hill = Noise.at(s.seed, x / 13.0, 0, z / 13.0) * 7 * t * t * (3 - 2 * t);
         if (off) hill = Math.round(hill / 2) * 2;
@@ -150,7 +150,7 @@ public final class HubPlan {
                 boolean ray = Math.abs(turn - Math.round(turn)) < 0.9 / Math.max(d, 1) + 0.03;
                 if (d > 14.4) s.set(x, G, z, Blocks.MUD_BRICKS);
                 else if (d > 5.5 && ray) s.set(x, G, z, Blocks.WAXED_CUT_COPPER);
-                else s.set(x, G, z, off ? path : Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 2));
+                else s.set(x, G, z, Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 2));
             }
         }
         // A round bed for the tree, with a seat all the way round.
@@ -174,7 +174,7 @@ public final class HubPlan {
 
     private void tree() {
         BlockState bark = Blocks.CHERRY_WOOD.defaultBlockState(), leaf = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        Mix wood = Mix.of(off ? Blocks.CHERRY_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X) : bark);
+        Mix wood = Mix.of(bark);
         s.fill(Sdf.lathe(0.5, 0.5, 4, F, F + 14, y -> 1.5 + 2.2 * Math.exp(-(y - F) / 2.2)), wood);
         int limbs = 7;
         for (int i = 0; i < limbs; i++) {
@@ -184,7 +184,7 @@ public final class HubPlan {
             // One limb was never attached.
             if (off && i == 2) from = knee.add(0, 1.5, 0);
             s.fill(Sdf.tube(0.95, from, knee, tip), wood);
-            if (off && i % 2 == 0) {
+            if (off && (i == 2 || i == 5)) {
                 // Leaves as boxes: the idea of a tree.
                 s.fillAir(Sdf.box(tip.x - 5, tip.y - 1, tip.z - 5, tip.x + 5, tip.y + 4, tip.z + 5), Mix.of(leaf));
             } else {
@@ -201,7 +201,7 @@ public final class HubPlan {
                 int len = 1 + i % 3;
                 for (int k = 1; k <= len; k++) s.set(x, y - k, z, Blocks.CHAIN);
                 // Some of these hang from a chain, and some stand on the air under one.
-                s.set(x, y - len - 1, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, !(off && i % 4 == 0)));
+                s.set(x, y - len - 1, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, !(off && i % 5 == 0)));
                 break;
             }
         }
@@ -224,7 +224,7 @@ public final class HubPlan {
         trail(2.8, at(0.5 + shift, -14), at(0.5 + shift, -29));
         trail(2.8, at(14, 0.5), at(HX0, 0.5));
         trail(2.8, at(-14, 0.5), at(WX1, 0.5));
-        trail(1.9, at(9, 11), at(17, 20), at(23, 25));
+        trail(1.9, at(10, 10), at(17, 18), at(24, 24));
         trail(1.6, at(-9, 11), at(-15, 21), at(-16, 30));
         trail(1.6, at(-10, -10), at(-18, -20), at(-26, -27));
         trail(1.6, at(10, -10), at(18, -20), at(27, -30));
@@ -241,13 +241,9 @@ public final class HubPlan {
         s.set(x, y, z, Blocks.MUD_BRICK_WALL);
         s.set(x, y + 1, z, Blocks.SPRUCE_FENCE);
         s.set(x, y + 2, z, Blocks.SPRUCE_FENCE);
-        if (odd < 0.2) s.set(x, y + 1, z, Sculpt.AIR);
-        if (odd > 0.2 && odd < 0.45) {
-            // Three heads, one of them sideways through the others.
-            for (Direction d : SIDES) if (d != Direction.NORTH) s.set(x + d.getStepX(), y + 3, z + d.getStepZ(), Blocks.LANTERN);
-            for (Direction d : SIDES) if (d != Direction.NORTH) s.set(x + d.getStepX(), y + 2, z + d.getStepZ(), Blocks.SPRUCE_FENCE);
-        }
-        s.set(x, y + 3, z, odd > 0.45 && odd < 0.6 ? Blocks.SOUL_LANTERN : Blocks.LANTERN);
+        // One lamp in five has been made more efficient.
+        s.set(x, y + 3, z, odd < 0.22 ? Blocks.SEA_LANTERN : Blocks.LANTERN);
+        if (odd < 0.1) s.set(x, y + 2, z, Sculpt.AIR);
     }
 
     private void bench(int x, int y, int z, Direction looks) {
@@ -261,7 +257,7 @@ public final class HubPlan {
     // ---- The gate -----------------------------------------------------------------------------
 
     private void gate() {
-        Mix stone = off ? Mix.uniform(Blocks.SMOOTH_SANDSTONE, 4, Blocks.QUARTZ_BRICKS, 2, Blocks.POLISHED_BLACKSTONE_BRICKS, 1) : Mix.patches(Blocks.SMOOTH_SANDSTONE, 4, Blocks.CUT_SANDSTONE, 2, Blocks.CALCITE, 1);
+        Mix stone = off ? Mix.patches(Blocks.TUFF_BRICKS, 1, Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 2, Blocks.CALCITE, 1) : Mix.patches(Blocks.SMOOTH_SANDSTONE, 4, Blocks.CUT_SANDSTONE, 2, Blocks.CALCITE, 1);
         // A terrace on a buttressed foot, the last bit of it out over nothing.
         s.fill(Sdf.slabRound(-13, G - 6, -53, 13, G + 5, -34, 5), stone);
         s.fill(Sdf.cone(0.5, -44, 3, 10, G - 26, G - 6), Mix.patches(Blocks.STONE, 3, Blocks.ANDESITE, 1));
@@ -283,15 +279,24 @@ public final class HubPlan {
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6;
             int x = (int) Math.floor(0.5 + Math.cos(a) * 7.8), y = (int) Math.floor(cy + Math.sin(a) * 7.8);
-            if (y > TERRACE) s.set(x, y, (int) Math.floor(cz) + (off && i > 0 && i < 3 ? 1 : 0), off && i % 3 == 1 ? Blocks.REDSTONE_LAMP : Blocks.SHROOMLIGHT);
+            if (y > TERRACE) s.set(x, y, (int) Math.floor(cz) + (off && i > 0 && i < 3 ? 1 : 0), off && i % 3 == 1 ? Blocks.SEA_LANTERN : Blocks.SHROOMLIGHT);
         }
         s.box(-3, G + 5, GATE_Z - 1, 3, G + 5, GATE_Z + 1, Blocks.WAXED_COPPER_BLOCK);
         s.clear(-3, TERRACE, GATE_Z - 1, 3, TERRACE + 1, GATE_Z + 1);
         for (int x : new int[] {-10, 10}) {
-            planter(x - 1, TERRACE, -41, x + 1, -38);
+            planter(x - 1, TERRACE, -43, x + 1, -41);
             bench(x < 0 ? -9 : 9, TERRACE, -48, x < 0 ? Direction.EAST : Direction.WEST);
         }
-        s.sign(-5, TERRACE, -37, Direction.SOUTH, key("sign.gate"), 4);
+        // The wall of requests: one card a world. The first is face up, and Claude hands it out.
+        s.box(5, TERRACE, -38, 9, TERRACE, -38, Blocks.SPRUCE_PLANKS);
+        s.box(5, TERRACE + 1, -38, 9, TERRACE + 3, -38, Blocks.STRIPPED_SPRUCE_LOG);
+        s.box(4, TERRACE + 4, -38, 10, TERRACE + 4, -38, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        for (int i = 0; i < 9; i++) s.wallSign(5 + i % 5, TERRACE + 3 - i / 5, -37, Direction.SOUTH, "killclaude.hub.card." + (i + 1), 4);
+        if (off) {
+            scaffold(-10, TERRACE, -45, 7);
+            s.sign(-8, TERRACE, -42, Direction.SOUTH, "killclaude.hub.order.gate", 4);
+        }
+        site.labels.put("host", new Vec3(3.5, TERRACE, -37.5));
     }
 
     private String key(String what) {
@@ -310,8 +315,7 @@ public final class HubPlan {
 
     private void flower(int x, int y, int z) {
         Block[] kinds = {Blocks.ORANGE_TULIP, Blocks.PINK_TULIP, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.FLOWERING_AZALEA, Blocks.LILY_OF_THE_VALLEY};
-        // The wrong garden only knows one flower.
-        s.set(x, y, z, off ? Blocks.OXEYE_DAISY : kinds[(int) (Noise.at(s.seed + 3, x / 3.0, 0, z / 3.0) * 0.6 * kinds.length + s.roll(x, y, z, 5) * 0.4 * kinds.length)]);
+        s.set(x, y, z, kinds[(int) (Noise.at(s.seed + 3, x / 3.0, 0, z / 3.0) * 0.6 * kinds.length + s.roll(x, y, z, 5) * 0.4 * kinds.length)]);
     }
 
     // ---- Houses -------------------------------------------------------------------------------
@@ -333,8 +337,8 @@ public final class HubPlan {
                 if (!ex && !ez) continue;
                 int along = ex ? z - z0 : x - x0, length = ex ? z1 - z0 : x1 - x0;
                 boolean corner = ex && ez, upright = corner || along % 5 == 0 && along <= length - 3;
-                // Windows sit in the middle of each bay. In the wrong house each wall counts its own way.
-                int bay = Math.floorMod(along + (off ? x0 + (ex ? x : z) : 0), 5), lift = off ? (int) (s.roll(x / 5, ex ? 1 : 2, z / 5, 12) * 3) - 1 : 0;
+                // Windows sit in the middle of each bay. A renovated one may have moved up.
+                int bay = Math.floorMod(along, 5), lift = off && s.roll(along / 5, ex ? x : 1, ez ? z : 2, 12) < 0.2 ? 1 : 0;
                 for (int y = base; y < top; y++) {
                     int h = y - base;
                     if (h == 0) s.set(x, y, z, Blocks.MUD_BRICKS);
@@ -359,8 +363,8 @@ public final class HubPlan {
                     int u = side == 0 ? u0 + i : u1 - i, x = alongX ? v : u, z = alongX ? u : v;
                     Direction climb = side == 0 ? up : up.getOpposite();
                     double odd = off ? Noise.at(s.seed + 21, x / 3.0, y / 3.0, z / 3.0) : 0;
-                    if (odd > 0.8) climb = climb.getOpposite();
-                    Block tile = odd > 0.68 && odd < 0.8 ? Blocks.ACACIA_STAIRS : !off && s.roll(x, y, z, 22) < 0.13 ? Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS : Blocks.WAXED_CUT_COPPER_STAIRS;
+                    if (odd > 0.86) climb = climb.getOpposite();
+                    Block tile = odd > 0.78 && odd < 0.86 ? Blocks.TUFF_BRICK_STAIRS : !off && s.roll(x, y, z, 22) < 0.13 ? Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS : Blocks.WAXED_CUT_COPPER_STAIRS;
                     if (u0 + i == u1 - i) s.set(x, y, z, roof);
                     else s.set(x, y, z, stairs(tile, climb, false));
                     // Gable ends, up to the roof.
@@ -422,7 +426,7 @@ public final class HubPlan {
         for (int z = -2; z <= 2; z++) s.set(45, F, BAYS[1] + z, Blocks.HAY_BLOCK);
         s.set(45, F + 1, BAYS[1], Blocks.TARGET);
         s.set(45, F + 1, BAYS[1] - 2, Blocks.BARREL);
-        s.set(45, F + 1, BAYS[1] + 2, off ? Blocks.TARGET : Blocks.BARREL);
+        s.set(45, F + 1, BAYS[1] + 2, Blocks.BARREL);
         // Wand: books and crystals.
         for (int z = -2; z <= 2; z++) for (int y = 0; y < 3; y++) s.set(45, F + y, BAYS[2] + z, y == 2 && z == 0 ? Blocks.AMETHYST_BLOCK : Blocks.BOOKSHELF);
         s.set(45, F + 3, BAYS[2], Blocks.AMETHYST_CLUSTER);
@@ -465,13 +469,13 @@ public final class HubPlan {
         for (int i = 0; i < 6; i++) {
             double a = i * Math.PI / 3 + 0.3;
             int x = (int) Math.floor(tx + Math.cos(a) * 4.9), z = (int) Math.floor(tz + Math.sin(a) * 4.9);
-            for (int y : new int[] {F + 8, F + 9, F + 10}) s.set(x, y + (off ? i % 3 - 1 : 0), z, Blocks.GLASS);
+            for (int y : new int[] {F + 8, F + 9, F + 10}) s.set(x, y + (off && i == 1 ? 2 : 0), z, Blocks.GLASS);
         }
         for (int x = -47; x <= -38; x++) {
             for (int z = -16; z <= -7; z++) {
                 double d = Math.hypot(x + 0.5 - tx, z + 0.5 - tz);
                 if (d < 3.4 || d > 4.4 || z > -9) continue;
-                for (int y = F; y < F + 6; y++) s.set(x, y, z, off && y == F + 2 ? Blocks.CHISELED_BOOKSHELF : Blocks.BOOKSHELF);
+                for (int y = F; y < F + 6; y++) s.set(x, y, z, Blocks.BOOKSHELF);
             }
         }
         s.clear(-44, F, -9, -41, F + 3, -8);
@@ -484,7 +488,7 @@ public final class HubPlan {
         s.box(-46, F + 6, 1, -45, F + 14, 3, Blocks.BRICKS);
         s.clear(-45, F, 1, -45, F + 1, 3);
         for (int z = 1; z <= 3; z++) s.set(-45, F, z, Blocks.CAMPFIRE);
-        s.set(-46, F + 15, 2, off ? Blocks.SOUL_CAMPFIRE : Blocks.CAMPFIRE);
+        s.set(-46, F + 15, 2, Blocks.CAMPFIRE);
         s.set(-45, F + 15, 2, Blocks.BRICK_WALL);
         for (int z : new int[] {0, 4}) s.set(-43, F, z, stairs(Blocks.SPRUCE_STAIRS, z == 0 ? Direction.NORTH : Direction.SOUTH, false));
         s.box(-43, F, 1, -41, F, 3, Blocks.ORANGE_CARPET);
@@ -509,6 +513,8 @@ public final class HubPlan {
             flower(WX1 + 1, F + 1, z);
         }
         s.sign(WX1 + 3, F, 3, Direction.EAST, key("sign.house"), 4);
+        site.labels.put("baker", new Vec3(-36.5, F, 6.5));
+        site.labels.put("librarian", new Vec3(-42.5, F, -7.5));
     }
 
     // ---- Around -------------------------------------------------------------------------------
@@ -559,9 +565,13 @@ public final class HubPlan {
             int x = -36 + (int) (s.roll(i, 0, 0, 14) * 16), z = 26 + (int) (s.roll(i, 0, 1, 14) * 11);
             if (s.v.at(x, G, z).is(Blocks.WATER)) s.set(x, F, z, Blocks.LILY_PAD);
         }
-        // A humped bridge over the stream. The other one was put up next to it, on the lawn.
-        bridge(-44, off ? 25 : 29);
-        if (off) bridge(-50, 24);
+        bridge(-44, 29);
+        // A second bridge, for the lawn.
+        if (off) {
+            bridge(-19, 36);
+            s.sign(-15, F, 40, Direction.EAST, "killclaude.hub.order.bridge", 4);
+        }
+        site.labels.put("fisher", new Vec3(-17.5, F, 28.5));
         bench(-17, F, 31, Direction.WEST);
         willow(-22, 42);
         willow(-38, 22);
@@ -628,8 +638,13 @@ public final class HubPlan {
     private void cottages() {
         cottage(-34, -38, true);
         // The same cottage again, a little way into the first one.
-        if (off) cottage(-39, -35, true);
+        if (off) {
+            cottage(-39, -35, true);
+            scaffold(-41, s.top(-41, -30, G + 12, G - 4) + 1, -30, 6);
+            s.sign(-29, s.top(-29, -24, G + 12, G - 4) + 1, -24, Direction.SOUTH, "killclaude.hub.order.cottage", 4);
+        }
         cottage(16, -45, false);
+        site.labels.put("gardener", new Vec3(-18.5, s.top(-19, -27, G + 9, G) + 1, -26.5));
         planter(-24, s.top(-23, -30, G + 9, G) + 1, -32, -20, -29);
     }
 
@@ -648,13 +663,14 @@ public final class HubPlan {
         s.fill(Sdf.cone(cx + 0.5, cz + 0.5, 6.5, 0.6, y + 6, y + 10), roof);
         s.carve(Sdf.cone(cx + 0.5, cz + 0.5, 5, 0.1, y + 6, y + 8));
         bench(cx, y + 1, cz, Direction.EAST);
+        site.labels.put("stargazer", new Vec3(cx + 2.5, y + 1, cz + 2.5));
         // A step up from the path side.
         for (int w = -1; w <= 1; w++) s.set(cx - 6, y, cz + w, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
     }
 
     /** Grass, flowers and small trees on whatever is still lawn. */
     private void garden() {
-        int[][] trees = {{-16, -34}, {15, -29}, {-48, -26}, {46, -20}, {-12, 34}, {14, 38}, {-52, 14}, {-20, 16}, {24, -22}, {18, 16}, {-30, -18}};
+        int[][] trees = {{-16, -34}, {15, -29}, {-48, -26}, {46, -20}, {-10, 47}, {17, 43}, {-52, 14}, {-20, 16}, {24, -22}, {18, 16}, {-30, -18}};
         for (int[] t : trees) {
             int y = s.top(t[0], t[1], G + 12, G - 3);
             if (!s.v.at(t[0], y, t[1]).is(Blocks.GRASS_BLOCK)) continue;
@@ -664,12 +680,6 @@ public final class HubPlan {
             for (int z = -72; z <= 72; z++) {
                 int y = s.top(x, z, G + 9, G - 1);
                 if (y == Integer.MIN_VALUE || !s.v.at(x, y, z).is(Blocks.GRASS_BLOCK) || !s.v.isAir(x, y + 1, z)) continue;
-                if (off) {
-                    // Planted by someone who had heard that gardens have flowers in them.
-                    if (Math.floorMod(x, 4) == 0 && Math.floorMod(z, 4) == 0) flower(x, y + 1, z);
-                    else if (s.roll(x, y, z, 17) < 0.12) s.set(x, y + 1, z, Blocks.SHORT_GRASS);
-                    continue;
-                }
                 double patch = Noise.at(s.seed + 4, x / 8.0, 0, z / 8.0), r = s.roll(x, y, z, 17);
                 if (patch > 0.6 && r < 0.45) flower(x, y + 1, z);
                 else if (r < 0.28) s.set(x, y + 1, z, Blocks.SHORT_GRASS);
@@ -682,12 +692,7 @@ public final class HubPlan {
     private void cherry(int x, int y, int z) {
         int high = 5 + (int) (s.roll(x, 0, z, 19) * 3);
         BlockState leaf = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        s.box(x, y, z, x, y + high, z, off ? Blocks.BIRCH_LOG : Blocks.CHERRY_LOG);
-        if (off) {
-            // Every one the same, down to the leaf.
-            s.fillAir(Sdf.box(x - 2, y + 4, z - 2, x + 2, y + 6, z + 2), Mix.of(leaf));
-            return;
-        }
+        s.box(x, y, z, x, y + high, z, Blocks.CHERRY_LOG);
         s.fillAir(Sdf.ellipsoid(x + 0.5, y + high, z + 0.5, 3.8, 2.6, 3.8).rough(s.seed + x * 3 + z, 2, 0.9), Mix.of(leaf));
         s.fillAir(Sdf.ellipsoid(x + 2, y + high - 1, z - 1, 2.6, 1.8, 2.6).rough(s.seed + x, 2, 0.6), Mix.of(leaf));
     }
@@ -696,38 +701,94 @@ public final class HubPlan {
 
     /** Things that are only in the wrong version. None of them stand where somebody has to walk. */
     private void renovations() {
-        // Stairs up the outside of the hall, to a wall.
-        s.flight(HX0 - 2, F, 12, Direction.NORTH, 2, 6, Blocks.SPRUCE_STAIRS, Mix.of(Blocks.SPRUCE_PLANKS));
-        // A front door for somebody a storey up, and one for nobody at all.
+        // Front doors for somebody a storey up, and for a room that is not there.
         door(WX1, F + 4, 6, Direction.EAST);
+        s.sign(WX1 + 2, F, 7, Direction.EAST, "killclaude.hub.order.door", 4);
         door(-17, F, 10, Direction.NORTH);
-        // A window without a house.
-        s.box(12, F + 1, 27, 12, F + 4, 30, Blocks.STRIPPED_SPRUCE_LOG);
-        s.box(12, F + 2, 28, 12, F + 3, 29, Blocks.GLASS_PANE);
-        // The place where nobody finished the ground, and what was used instead.
-        for (int x = -60; x <= -50; x++) {
-            for (int z = -22; z <= -8; z++) {
+        // A gray slab over half a flower bed, and the lawn it was meant for.
+        for (int x = 14; x <= 20; x++) {
+            for (int z = 8; z <= 14; z++) {
                 int y = s.top(x, z, G + 9, G - 3);
-                if (y == Integer.MIN_VALUE || Math.hypot(x + 57, z + 15) > 6.5) continue;
-                if (!s.v.isFull(x, y, z)) y--;
+                if (y == Integer.MIN_VALUE || !s.v.at(x, y, z).is(Blocks.GRASS_BLOCK)) continue;
+                s.set(x, y, z, Blocks.GRAY_CONCRETE);
                 s.v.set(x, y + 1, z, Sculpt.AIR);
-                s.set(x, y, z, Math.floorMod(Math.floorDiv(x, 2) + Math.floorDiv(z, 2), 2) == 0 ? Blocks.MAGENTA_CONCRETE : Blocks.BLACK_CONCRETE);
             }
         }
-        // Behind the bookshelves in the house: what is really doing this. Seen through a gap one block wide.
-        s.box(-37, F - 1, -14, -27, F + 4, -10, Blocks.BLACK_CONCRETE);
-        s.clear(-36, F, -13, -28, F + 3, -10);
-        s.box(-36, F, -13, -28, F, -13, Blocks.REDSTONE_BLOCK);
-        s.box(-36, F + 1, -13, -28, F + 1, -13, Blocks.SCULK);
-        s.clear(-32, F, -9, -32, F + 1, -8);
-        s.set(-32, F + 1, -9, Blocks.IRON_BARS);
-        s.set(-32, F, -9, Blocks.IRON_BARS);
-        s.wallSign(-30, F + 2, -12, Direction.SOUTH, key("sign.behind"), 4);
-        s.set(-30, F + 2, -13, Blocks.BLACK_CONCRETE);
-        // Benches that face each other's backs.
-        for (int i = 0; i < 4; i++) bench(-10 + i * 2, F, 26, Direction.NORTH);
-        // Real Claude's handwriting, low on the back of the gate.
-        s.sign(9, TERRACE, -51, Direction.NORTH, key("sign.help"), 4);
+        // The same tree five times.
+        for (int i = 0; i < 5; i++) {
+            int x = -54, z = -18 + i * 5, y = s.top(x, z, G + 12, G - 3) + 1;
+            if (Math.hypot(x, z) > edge(x, z) - 3 || y < G) continue;
+            s.box(x, y, z, x, y + 4, z, Blocks.OAK_LOG);
+            s.fillAir(Sdf.box(x - 1, y + 3, z - 1, x + 1, y + 5, z + 1), Mix.of(Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)));
+        }
+        scaffold(HX0 - 4, F, 13, 5);
+        s.sign(HX0 - 4, F, 11, Direction.WEST, "killclaude.hub.order.stairs", 4);
+    }
+
+    /** What the renovation leaves standing about. */
+    private void scaffold(int x, int y, int z, int high) {
+        BlockState bottom = Blocks.SCAFFOLDING.defaultBlockState().setValue(BlockStateProperties.STABILITY_DISTANCE, 0);
+        s.box(x, y, z, x, y + high - 1, z, bottom);
+        s.set(x, y + high, z, slab(Blocks.TUFF_BRICK_SLAB, false));
+    }
+
+    // ---- How he got good --------------------------------------------------------------------------
+
+    /**
+     * Claude's early builds along the way in, oldest first (docs/STORY.md §1a). The same in both versions, and only dirt,
+     * cobblestone, oak and torches: every block in them is there because he meant it.
+     */
+    private void earlyBuilds() {
+        // Opus 3: a dirt cube with the door on the roof.
+        s.box(-13, F, 36, -9, F + 3, 40, Blocks.DIRT);
+        s.clear(-12, F, 37, -10, F + 2, 39);
+        door(-11, F + 4, 38, Direction.SOUTH);
+        s.sign(-7, F, 38, Direction.EAST, "killclaude.hub.early.opus3", 4);
+        // Sonnet 3.5: a castle.
+        s.box(9, F, 34, 14, F + 5, 39, Blocks.COBBLESTONE);
+        s.set(8, F + 3, 36, Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        s.sign(7, F, 37, Direction.WEST, "killclaude.hub.early.sonnet35", 4);
+        // Opus 3.5: nobody has ever seen it.
+        s.fill(Sdf.lathe(-9.5, 28.5, 4, F, F + 5, y -> 3.4 - (y - F) * 0.42 + Math.sin(y * 2) * 0.2), Mix.of(Blocks.WHITE_WOOL));
+        for (int x = -14; x <= -6; x++) for (int z = 24; z <= 32; z++) if (x == -14 || x == -6 || z == 24 || z == 32) s.set(x, F, z, Blocks.OAK_FENCE);
+        s.sign(-5, F, 28, Direction.EAST, "killclaude.hub.early.opus35", 4);
+        // Opus 4: a real house, with a second floor and no way up to it.
+        s.box(8, F, 21, 14, F + 6, 27, Blocks.OAK_PLANKS);
+        for (int x : new int[] {8, 14}) for (int z : new int[] {21, 27}) s.box(x, F, z, x, F + 6, z, Blocks.OAK_LOG);
+        s.clear(9, F, 22, 13, F + 2, 26);
+        s.clear(9, F + 4, 22, 13, F + 6, 26);
+        s.clear(8, F, 24, 8, F + 1, 24);
+        for (int y : new int[] {F + 1, F + 5}) for (int z : new int[] {22, 26}) s.set(8, y, z, Blocks.GLASS_PANE);
+        for (int i = 0; i < 4; i++) {
+            for (int z = 20; z <= 28; z++) {
+                s.set(7 + i, F + 6 + i, z, stairs(Blocks.OAK_STAIRS, Direction.EAST, false));
+                s.set(15 - i, F + 6 + i, z, stairs(Blocks.OAK_STAIRS, Direction.WEST, false));
+                if (z == 21 || z == 27) s.box(8 + i, F + 6 + i, z, 14 - i, F + 6 + i, z, Blocks.OAK_PLANKS);
+            }
+        }
+        s.box(11, F + 10, 20, 11, F + 10, 28, slab(Blocks.OAK_SLAB, false));
+        s.set(12, F, 22, Blocks.CRAFTING_TABLE);
+        s.set(12, F + 4, 25, facing(Blocks.CHEST, Direction.WEST));
+        s.set(10, F + 1, 26, Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        s.sign(7, F, 26, Direction.WEST, "killclaude.hub.early.opus4", 4);
+        // Opus 5.6: turn round.
+        s.sign(-3, F, 17, Direction.SOUTH, "killclaude.hub.early.opus56", 4);
+        site.labels.put("archivist", new Vec3(-4.5, F, 34.5));
+        site.camera("early", 4, F + 8, 47, 0.5, F, 27);
+    }
+
+    /** Stairs up the outside of the class hall. They used to go nowhere; Claude found them a use. */
+    private void nook() {
+        s.flight(HX0 - 2, F, 12, Direction.NORTH, 2, 6, Blocks.SPRUCE_STAIRS, Mix.of(Blocks.SPRUCE_PLANKS));
+        if (off) return;
+        s.box(HX0 - 4, F + 5, 3, HX0 - 1, F + 5, 6, Blocks.SPRUCE_PLANKS);
+        for (int z : new int[] {3, 6}) s.box(HX0 - 4, F, z, HX0 - 4, F + 4, z, Blocks.STRIPPED_SPRUCE_LOG);
+        s.box(HX0 - 4, F + 6, 3, HX0 - 4, F + 6, 6, Blocks.SPRUCE_FENCE);
+        s.box(HX0 - 3, F + 6, 3, HX0 - 1, F + 6, 3, Blocks.BOOKSHELF);
+        s.set(HX0 - 3, F + 7, 3, Blocks.LANTERN);
+        s.set(HX0 - 1, F + 7, 3, Blocks.POTTED_FERN);
+        s.set(HX0 - 3, F + 6, 5, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
+        s.sign(HX0 - 4, F, 11, Direction.WEST, "killclaude.hub.after.sign.nook", 4);
     }
 
     private void door(int x, int y, int z, Direction faces) {

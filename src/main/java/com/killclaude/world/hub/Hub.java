@@ -1,0 +1,457 @@
+package com.killclaude.world.hub;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubPlan;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.RunManager;
+import com.killclaude.run.kits.Loadouts;
+import com.killclaude.run.kits.StartingSet;
+import com.killclaude.world.ArenaSession;
+import com.killclaude.world.Home;
+import com.killclaude.world.Playground;
+import com.mojang.brigadier.context.CommandContext;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Claude's house (docs/HUB.md): which of its two versions you get, who is standing where, picking a class, and
+ * starting a run by asking Claude. Server thread only.
+ */
+public final class Hub {
+    private Hub() {}
+
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, KillClaude.MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ClaudeEntity>> CLAUDE = ENTITIES.register("claude",
+            () -> EntityType.Builder.of(ClaudeEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).fireImmune().noSave()
+                    .clientTrackingRange(8).build("killclaude:claude"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PracticeDummy>> DUMMY = ENTITIES.register("practice_dummy",
+            () -> EntityType.Builder.of(PracticeDummy::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).fireImmune().noSave()
+                    .clientTrackingRange(8).build("killclaude:practice_dummy"));
+
+    /**
+     * Someone who lives here.
+     *
+     * @param roam  how far they walk from their post; 0 stays there
+     * @param lines how many things they have to say, after the last they start again
+     */
+    private record Role(String id, float yaw, int roam, int lines, Supplier<ItemStack> holds) {}
+
+    private static final Role HOST = new Role("host", 0, 0, 0, () -> ItemStack.EMPTY);
+
+    /** Before: a house that should be full of people. Two are home, and say one thing. */
+    private static final List<Role> BEFORE = List.of(HOST,
+            new Role("gardener", 0, 5, 1, () -> new ItemStack(Items.POPPY)),
+            new Role("baker", 180, 4, 1, () -> new ItemStack(Items.BREAD)));
+
+    private static final List<Role> AFTER = List.of(HOST,
+            new Role("gardener", 0, 6, 3, () -> new ItemStack(Items.WATER_BUCKET)),
+            new Role("baker", 180, 4, 3, () -> new ItemStack(Items.CAKE)),
+            new Role("librarian", 180, 2, 3, () -> new ItemStack(Items.WRITABLE_BOOK)),
+            new Role("fisher", 90, 0, 3, () -> new ItemStack(Items.FISHING_ROD)),
+            new Role("stargazer", -90, 0, 3, () -> new ItemStack(Items.SPYGLASS)),
+            new Role("archivist", -90, 3, 5, () -> new ItemStack(Items.OAK_PLANKS)));
+
+    /** Asking takes three clicks within this long of each other: the offer, "are you sure", and the gate. */
+    private static final int PATIENCE = 20 * 30;
+    private static final int GATE_OPEN = 20 * 120;
+
+    private record Asked(int step, int at) {}
+
+    private static final Map<UUID, Asked> ASKED = new HashMap<>();
+    private static final Map<UUID, Map<String, Integer>> SAID = new HashMap<>();
+    /** Looking at one version on purpose, from the playground. */
+    private static final Map<UUID, Boolean> VISITING = new HashMap<>();
+    /** The playground's "first win": moved to the good hub at this tick. */
+    private static final Map<UUID, Integer> WINNING = new HashMap<>();
+    /** Versions compared with their code since the server started. */
+    private static final Set<String> STANDING = new HashSet<>();
+    private static int gateUntil;
+
+    public static void init(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(CLAUDE.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.32).build());
+            event.put(DUMMY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, PracticeDummy.HEALTH).add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                    .add(Attributes.MOVEMENT_SPEED, 0).build());
+        });
+        Home.onArrive(Home.Door.HUB, Hub::enter);
+        IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
+        bus.addListener(Hub::onDeath);
+        bus.addListener(Hub::onUseBlock);
+        bus.addListener(Hub::commands);
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> forget(event.getEntity().getUUID()));
+        bus.addListener((ServerStoppedEvent event) -> {
+            ASKED.clear();
+            SAID.clear();
+            VISITING.clear();
+            WINNING.clear();
+            STANDING.clear();
+            gateUntil = 0;
+        });
+    }
+
+    private static void forget(UUID id) {
+        ASKED.remove(id);
+        SAID.remove(id);
+        VISITING.remove(id);
+        WINNING.remove(id);
+    }
+
+    public static boolean isHub(@Nullable Level level) {
+        return level != null && (level.dimension() == KcIds.HUB || level.dimension() == KcIds.HUB_BEFORE);
+    }
+
+    // ---- Arriving -------------------------------------------------------------------------------
+
+    /** Takes a player to the hub this save has earned, building it first if needed. @return true once they are there */
+    public static boolean enter(ServerPlayer player) {
+        VISITING.remove(player.getUUID());
+        return enter(player, Home.claudeSaved(player.server));
+    }
+
+    /** One version on purpose, whatever the save says. */
+    static boolean visit(ServerPlayer player, boolean after) {
+        VISITING.put(player.getUUID(), after);
+        return enter(player, after);
+    }
+
+    private static boolean enter(ServerPlayer player, boolean after) {
+        ServerLevel level = player.server.getLevel(after ? KcIds.HUB : KcIds.HUB_BEFORE);
+        if (level == null || !player.isAlive()) return false;
+        // A stash holds what they had outside a run: put it back before going anywhere.
+        if (ArenaSession.hasStash(player)) ArenaSession.restore(player);
+        Site site = stand(level, after);
+        place(player, level, site);
+        if (player.level() != level) return false;
+        player.setGameMode(GameType.ADVENTURE);
+        player.removeAllEffects();
+        player.setHealth(player.getMaxHealth());
+        ArenaSession.rekit(player, Loadouts.get(player).startingItems());
+        // So that the first run does not wait for the map to be worked out.
+        Levels.MAPS.forEach(Levels::get);
+        return true;
+    }
+
+    private static Site stand(ServerLevel level, boolean after) {
+        Site site = Levels.get(after ? "hub" : "hub_before").join();
+        if (STANDING.add(site.id)) new SiteStamper(level, site).work(Long.MAX_VALUE);
+        return site;
+    }
+
+    private static void place(ServerPlayer player, ServerLevel level, Site site) {
+        Site.Arrival in = site.arrivals.get("in");
+        // Side by side, so a party does not arrive inside one another.
+        Vec3 at = site.world(in.pos()).add(level.players().size() % 4 - 1.5, 0, 0);
+        player.stopRiding();
+        player.teleportTo(level, at.x, at.y, at.z, Set.of(), in.yaw(), 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        player.clearFire();
+    }
+
+    // ---- Ticking --------------------------------------------------------------------------------
+
+    private static void tick(MinecraftServer server) {
+        int now = server.getTickCount();
+        for (var dimension : List.of(KcIds.HUB, KcIds.HUB_BEFORE)) {
+            ServerLevel level = server.getLevel(dimension);
+            if (level == null || level.players().isEmpty()) continue;
+            boolean after = dimension == KcIds.HUB;
+            for (ServerPlayer player : List.copyOf(level.players())) tick(player, level, after, now);
+            if (level.players().isEmpty() || !STANDING.contains(after ? "hub" : "hub_before")) continue;
+            if (now % 20 == 0) people(level, after);
+            if (now % 2 == 0 && gateOpen(server)) gate(level, now);
+        }
+        if (now % 5 == 0 && gateOpen(server) && !RunManager.busy()) depart(server);
+    }
+
+    private static void tick(ServerPlayer player, ServerLevel level, boolean after, int now) {
+        UUID id = player.getUUID();
+        Integer win = WINNING.get(id);
+        if (win != null && now >= win) {
+            WINNING.remove(id);
+            VISITING.put(id, true);
+        }
+        Boolean wants = VISITING.get(id);
+        boolean should = wants != null ? wants : Home.claudeSaved(player.server);
+        // Somebody won while this player, or their way back, was still in the old one.
+        if (should != after && !(wants == null && Playground.DEV_MODE)) {
+            if (enter(player, should) && should) welcome(player);
+            return;
+        }
+        if (player.getY() < HubPlan.G - 34) {
+            place(player, level, stand(level, after));
+            player.displayClientMessage(Component.translatable("killclaude.hub.fell"), true);
+        }
+        if (now % 20 == 0) {
+            player.getFoodData().setFoodLevel(20);
+            if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+        }
+    }
+
+    private static void welcome(ServerPlayer player) {
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 70, 30));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.hub.welcome.sub")));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("killclaude.hub.welcome")));
+        say(player, Component.translatable("killclaude.hub.after.host.saved"));
+        player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.5f, 1);
+    }
+
+    /** Whoever should be here and is not. Nobody here is saved with the world. */
+    private static void people(ServerLevel level, boolean after) {
+        Site site = Levels.get(after ? "hub" : "hub_before").join();
+        Map<String, ClaudeEntity> here = new HashMap<>();
+        int dummies = 0;
+        List<Entity> extra = new ArrayList<>();
+        for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof ClaudeEntity claude && claude.isAlive() && here.putIfAbsent(claude.role(), claude) != null) extra.add(claude);
+            if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies++;
+        }
+        extra.forEach(Entity::discard);
+        for (Role role : after ? AFTER : BEFORE) {
+            if (here.containsKey(role.id())) continue;
+            // Claude himself is never the one who is wrong.
+            boolean wrong = !after && role != HOST;
+            spawn(level, role.id(), role.id() + (wrong ? "_off" : ""), site.world(site.labels.get(role.id())), role.yaw(), role.roam(), wrong, role.holds().get());
+        }
+        StartingSet[] sets = StartingSet.values();
+        for (int i = 0; i < sets.length; i++) {
+            if (!here.containsKey(sets[i].id())) spawn(level, sets[i].id(), sets[i].id(), site.world(HubPlan.teacher(i)), 90, 0, false, sets[i].startingItems().get(0));
+        }
+        if (dummies > 0) return;
+        for (Vec3 at : HubPlan.DUMMIES) {
+            PracticeDummy dummy = DUMMY.get().create(level);
+            if (dummy == null || !level.isLoaded(net.minecraft.core.BlockPos.containing(at))) return;
+            dummy.moveTo(at.x, at.y, at.z, 180, 0);
+            dummy.setYHeadRot(180);
+            level.addFreshEntity(dummy);
+        }
+    }
+
+    private static void spawn(ServerLevel level, String role, String skin, Vec3 at, float yaw, int roam, boolean wrong, ItemStack holds) {
+        ClaudeEntity claude = CLAUDE.get().create(level);
+        // Into an unloaded chunk they would be gone again at once.
+        if (claude == null || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at))) return;
+        claude.cast(role, skin, at, yaw, roam, wrong);
+        claude.setItemSlot(EquipmentSlot.MAINHAND, holds);
+        claude.setCustomName(Component.translatable("killclaude.hub.name." + skin));
+        claude.setCustomNameVisible(roam == 0);
+        level.addFreshEntity(claude);
+    }
+
+    // ---- Talking --------------------------------------------------------------------------------
+
+    static void talk(ServerPlayer player, ClaudeEntity claude) {
+        String role = claude.role();
+        claude.getLookControl().setLookAt(player);
+        claude.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, claude.skin().endsWith("_off") ? 0.6f : 1.2f);
+        String base = "killclaude.hub." + (player.level().dimension() == KcIds.HUB ? "after." : "before.") + role + ".";
+        StartingSet set = StartingSet.byId(role);
+        if (set != null) {
+            teach(player, claude, set);
+            return;
+        }
+        if (role.equals(HOST.id())) {
+            ask(player, claude, base);
+            return;
+        }
+        Role who = (player.level().dimension() == KcIds.HUB ? AFTER : BEFORE).stream().filter(r -> r.id().equals(role)).findFirst().orElse(null);
+        if (who == null) return;
+        int n = SAID.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).merge(base, 1, Integer::sum);
+        speak(player, claude, Component.translatable(base + ((n - 1) % who.lines() + 1)));
+    }
+
+    private static void speak(ServerPlayer player, ClaudeEntity claude, Component line) {
+        player.sendSystemMessage(Component.translatable("killclaude.hub.says", claude.getDisplayName(), line));
+    }
+
+    private static void say(ServerPlayer player, Component line) {
+        player.sendSystemMessage(Component.translatable("killclaude.claude.says", line));
+    }
+
+    private static void teach(ServerPlayer player, ClaudeEntity claude, StartingSet set) {
+        boolean same = Loadouts.hasChosen(player) && Loadouts.get(player) == set;
+        Loadouts.choose(player, set);
+        claude.swing(InteractionHand.MAIN_HAND, true);
+        speak(player, claude, Component.translatable("killclaude.hub.teach." + set.id() + (same ? ".again" : "")));
+        player.displayClientMessage(Component.translatable("killclaude.hub.class", set.displayName()), true);
+        ((ServerLevel) player.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 12, 0.4, 0.6, 0.4, 0);
+    }
+
+    /** "Would you like to play a game?" "Are you sure?" */
+    private static void ask(ServerPlayer player, ClaudeEntity claude, String base) {
+        int now = player.server.getTickCount();
+        if (RunManager.busy()) {
+            speak(player, claude, Component.translatable("killclaude.hub.busy"));
+            return;
+        }
+        if (gateOpen(player.server)) {
+            speak(player, claude, Component.translatable("killclaude.hub.gate.open"));
+            return;
+        }
+        Asked last = ASKED.get(player.getUUID());
+        int step = last == null || now - last.at() > PATIENCE ? 0 : last.step() + 1;
+        if (step < 2) {
+            ASKED.put(player.getUUID(), new Asked(step, now));
+            speak(player, claude, Component.translatable(base + (step + 1)));
+            if (step == 0 && !Loadouts.hasChosen(player)) speak(player, claude, Component.translatable("killclaude.hub.no_class", Loadouts.get(player).displayName()));
+            return;
+        }
+        ASKED.remove(player.getUUID());
+        gateUntil = now + GATE_OPEN;
+        claude.swing(InteractionHand.MAIN_HAND, true);
+        giveCard(player);
+        for (ServerPlayer p : guests(player.server)) {
+            speak(p, claude, Component.translatable(base + "3"));
+            p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1);
+        }
+    }
+
+    /** The request, off the wall: what somebody asked Claude to build, and where you are going. */
+    private static void giveCard(ServerPlayer player) {
+        ItemStack card = new ItemStack(Items.PAPER);
+        card.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.hub.card.item"));
+        card.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                Component.translatable("killclaude.hub.card.item.lore").withStyle(ChatFormatting.GRAY))));
+        card.set(DataComponents.MAX_STACK_SIZE, 1);
+        takeCard(player);
+        player.getInventory().add(card);
+    }
+
+    private static void takeCard(ServerPlayer player) {
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Items.PAPER)) inv.setItem(i, ItemStack.EMPTY);
+    }
+
+    // ---- The gate -------------------------------------------------------------------------------
+
+    private static boolean gateOpen(MinecraftServer server) {
+        return server.getTickCount() < gateUntil;
+    }
+
+    private static List<ServerPlayer> guests(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().stream().filter(p -> isHub(p.level()) && p.isAlive() && !p.isSpectator()).toList();
+    }
+
+    /** A turning disc of light where the way through is. */
+    private static void gate(ServerLevel level, int now) {
+        Vec3 c = HubPlan.GATE_CENTRE;
+        for (int arm = 0; arm < 5; arm++) {
+            for (int i = 1; i <= 6; i++) {
+                double r = HubPlan.GATE_RADIUS * i / 6, a = now * 0.05 + arm * Math.PI * 2 / 5 + r * 0.35;
+                level.sendParticles(arm % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, c.z, 1, 0.05, 0.05, 0.05, 0);
+            }
+        }
+        if (now % 60 == 0) level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.2f, 1.2f);
+    }
+
+    /** Everybody in the hub goes together, once everybody stands in the gate. */
+    private static void depart(MinecraftServer server) {
+        List<ServerPlayer> all = guests(server), in = all.stream().filter(p -> HubPlan.GATE.contains(p.position().add(0, 0.1, 0))).toList();
+        if (in.isEmpty()) return;
+        if (in.size() < all.size()) {
+            in.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", in.size(), all.size()), true));
+            return;
+        }
+        gateUntil = 0;
+        in.forEach(Hub::takeCard);
+        Component problem = RunManager.start(server, in, null, null, null);
+        if (problem != null) in.forEach(p -> p.sendSystemMessage(problem));
+    }
+
+    // ---- House rules ----------------------------------------------------------------------------
+
+    private static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !isHub(player.level())) return;
+        event.setCanceled(true);
+        player.setHealth(player.getMaxHealth());
+        place(player, player.serverLevel(), stand(player.serverLevel(), player.level().dimension() == KcIds.HUB));
+    }
+
+    /** The furniture is for looking at. What you hold still works. */
+    private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!isHub(event.getLevel()) || event.getEntity().isCreative()) return;
+        if (Playground.DEV_MODE && event.getPos().equals(HubPlan.DEV_RETURN)) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) {
+                forget(player.getUUID());
+                Playground.enter(player);
+            }
+            return;
+        }
+        if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) event.setUseBlock(TriState.FALSE);
+    }
+
+    // ---- The playground's buttons ---------------------------------------------------------------
+
+    private static void commands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("hub")
+                .then(Commands.literal("before").executes(ctx -> command(ctx, false)))
+                .then(Commands.literal("after").executes(ctx -> command(ctx, true)))
+                .then(Commands.literal("win").executes(ctx -> {
+                    int ok = command(ctx, false);
+                    if (ok > 0) WINNING.put(ctx.getSource().getPlayerOrException().getUUID(), ctx.getSource().getServer().getTickCount() + 120);
+                    return ok;
+                }))));
+    }
+
+    private static int command(CommandContext<CommandSourceStack> ctx, boolean after) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return visit(ctx.getSource().getPlayerOrException(), after) ? 1 : 0;
+    }
+}
