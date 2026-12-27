@@ -3,6 +3,7 @@ package com.killclaude.enemy;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.BitBucketEntity;
+import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
 import com.killclaude.enemy.boss.CoreDumperEntity;
@@ -12,10 +13,12 @@ import com.killclaude.enemy.boss.FriendEntity;
 import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
+import com.killclaude.enemy.boss.JackEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
+import com.killclaude.enemy.boss.SkipperAnchorEntity;
 import com.killclaude.enemy.boss.SkipperEntity;
 import com.killclaude.enemy.boss.SproutEntity;
 import com.killclaude.enemy.boss.StackerEntity;
@@ -222,6 +225,12 @@ public final class EnemyEntities {
     public static final Enemy<SkipperEntity> SKIPPER = Enemy.boss("skipper", SkipperEntity::new, SkipperEntity.HP_PER_ROUND)
             .size(2.8f, 3.6f, 2.6f).shadow(1.4f).standIn("hall_monitor").add();
 
+    public static final Enemy<BrainFreezeEntity> BRAIN_FREEZE = Enemy.boss("brain_freeze", BrainFreezeEntity::new, BrainFreezeEntity.HP_PER_ROUND)
+            .size(2.4f, 3.6f, 2.6f).shadow(1.2f).standIn("party_popper").add();
+
+    public static final Enemy<JackEntity> JACK = Enemy.boss("jack", JackEntity::new, JackEntity.HP_PER_ROUND)
+            .size(2.8f, 4.4f, 3.4f).shadow(1.4f).standIn("party_popper").add();
+
     /** The Sandbox's last. */
     public static final Enemy<CastleKingEntity> CASTLE_KING = Enemy.boss("castle_king", CastleKingEntity::new, CastleKingEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).standIn("high_striker").add();
@@ -273,6 +282,11 @@ public final class EnemyEntities {
             () -> EntityType.Builder.<MarkEntity>of(MarkEntity::new, MobCategory.MISC).sized(1.1f, 1.4f)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.ATK_TUTORIAL_MARK.toString()));
 
+    /** The Skipper's anchor while it sticks in the deck. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SkipperAnchorEntity>> SKIPPER_ANCHOR = ENTITY_TYPES.register("skipper_anchor",
+            () -> EntityType.Builder.<SkipperAnchorEntity>of(SkipperAnchorEntity::new, MobCategory.MISC).sized(2.2f, 2f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("skipper_anchor").toString()));
+
     /** A boss that was freed and helps against The Tutorial. */
     public static final DeferredHolder<EntityType<?>, EntityType<FriendEntity>> TUTORIAL_FRIEND = ENTITY_TYPES.register("tutorial_friend",
             () -> EntityType.Builder.<FriendEntity>of(FriendEntity::new, MobCategory.MISC).sized(2.6f, 3.2f)
@@ -299,6 +313,7 @@ public final class EnemyEntities {
     static void registerAttributes(EntityAttributeCreationEvent event) {
         for (Enemy<?> enemy : ALL.values()) event.put(enemy.get(), enemy.attributes());
         event.put(TUTORIAL_MARK.get(), Mob.createMobAttributes().build());
+        event.put(SKIPPER_ANCHOR.get(), Mob.createMobAttributes().build());
         event.put(TUTORIAL_FRIEND.get(), Mob.createMobAttributes().build());
     }
 }

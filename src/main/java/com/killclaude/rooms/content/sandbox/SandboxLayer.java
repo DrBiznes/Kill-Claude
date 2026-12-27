@@ -32,11 +32,11 @@ public final class SandboxLayer {
             new Wing(ToyBoat.ID, null, EnemyEntities.SKIPPER.id(), Blocks.BLUE_WOOL, 0x4F7FE0,
                     "A toy boat as big as a ship. Its decks tip to the heavier side; barrels, enemies and players slide, and whoever goes overboard is out or put back. Boss: the Skipper, open when it slides into the mast."));
 
-    private static final Wing HIGH_NOON = new Wing("high_noon", HighNoon::build, null, Blocks.LIGHT_GRAY_WOOL, 0xC9C2B4,
-            "A yard at noon. Sunlight burns everybody in it, shade is safe. Shutters, a turning parasol and mirrors move the light, so players cook enemies in it.");
+    private static final Wing HIGH_NOON = new Wing("high_noon", HighNoon::build, EnemyEntities.BRAIN_FREEZE.id(), Blocks.LIGHT_GRAY_WOOL, 0xC9C2B4,
+            "A yard at noon. Sunlight burns everybody in it, shade is safe. Shutters, a turning parasol and mirrors move the light, so players cook enemies in it. Boss: Brain Freeze, an ice lolly in a block of ice that sunlight melts.");
 
-    private static final Wing TOY_CHEST = new Wing("toy_chest", ToyChest::build, null, Blocks.GREEN_WOOL, 0x6FA84A,
-            "The inside of a toy box. With Tool Use players grab, carry and throw crates: onto plates, into a bin that lifts them, over their heads as a roof, at enemies.");
+    private static final Wing TOY_CHEST = new Wing("toy_chest", ToyChest::build, EnemyEntities.JACK.id(), Blocks.GREEN_WOOL, 0x6FA84A,
+            "The inside of a toy box. With Tool Use players grab, carry and throw crates: onto plates, into a bin that lifts them, over their heads as a roof, at enemies. Boss: Jack, a jack-in-the-box, knocked over with his own crates.");
 
     public static final Layer LAYER = new Layer("sandbox", List.of(new Spot("tall_spot", List.of(Hourglass.ID)), new Spot("wide_spot", List.of(ToyBoat.ID))), (map, buildings) -> Sandbox.build(),
             Stream.of(LANDMARKS, HOOKS, List.of(HIGH_NOON, TOY_CHEST)).flatMap(List::stream).toList(), List.of(CastleArena.KING), SandboxLayer::mixed);

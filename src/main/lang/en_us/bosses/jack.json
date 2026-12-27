@@ -1,0 +1,13 @@
+{
+  "entity.killclaude.jack": "Jack",
+  "killclaude.boss.jack.sub": "Surprise!",
+  "killclaude.boss.jack.enter": "That's Jack. He lives in that box. He's meant to say boo, not throw the furniture.",
+  "killclaude.boss.jack.hint1": "Pick up a crate and throw it back at him.",
+  "killclaude.boss.jack.hint2": "The lid stops everything. Have a crate ready for when he pops out.",
+  "killclaude.boss.jack.hint3": "Watch where the box goes, and be ready when the lid opens.",
+  "killclaude.boss.jack.round1": "Right on the nose! He's hiding now.",
+  "killclaude.boss.jack.round2": "Nearly! Oh. The box has wheels.",
+  "killclaude.boss.jack.cue.none": "",
+  "killclaude.boss.jack.cue.throw": "Throw it at him!",
+  "killclaude.boss.jack.cue.wait": ""
+}

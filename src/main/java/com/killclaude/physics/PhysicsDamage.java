@@ -43,6 +43,11 @@ public final class PhysicsDamage {
         CREDITS.put(body, new Credit(player.getUUID(), now + PhysicsTuning.CREDIT_TICKS, now + PhysicsTuning.LAUNCHER_SAFE_TICKS));
     }
 
+    /** Whoever threw it has nothing to do with it any more: somebody else has taken it. */
+    public static void forget(UUID body) {
+        CREDITS.remove(body);
+    }
+
     /** Who set this body moving lately and is still here, or null. */
     public static @Nullable ServerPlayer creditor(ServerLevel level, UUID body) {
         Credit credit = CREDITS.get(body);
@@ -93,6 +98,7 @@ public final class PhysicsDamage {
                 // A body swung into someone while held is its holder's hit.
                 UUID by = credit != null ? credit.player : GrabController.holder(body.id());
                 ServerPlayer attacker = by == null ? null : level.getServer().getPlayerList().getPlayer(by);
+                if (target instanceof BodyTarget struck && attacker != null) struck.struckBy(body.id(), attacker);
                 Vec3 push = body.velocity().normalize().scale(PhysicsTuning.DAMAGE_KNOCKBACK);
                 // The cap is the rule that a stray crate never one-shots anyone, so no crit on top of it.
                 Combat.api().damage(DamageEvent.of(attacker, target, SOURCE, DamageEvent.Kind.PHYSICS, amount).noCrit().knockback(push));

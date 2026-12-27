@@ -199,12 +199,14 @@ public final class SunRoom extends Show {
     private final int[] ways;
     private final int[] rest;
     private final boolean[] lit;
+    /** Iced over: no light goes on from it until somebody knocks the ice off. */
+    private final boolean[] frozen;
     private final List<Beam> beams = new ArrayList<>();
     private final Map<Long, Integer> landing = new HashMap<>(), holeOver = new HashMap<>();
     private final Map<Long, BlockState> shown = new HashMap<>();
     private final Map<UUID, Integer> heat = new HashMap<>();
     private final Map<String, Integer> melting = new HashMap<>();
-    private final Map<Integer, Entity> shafts = new LinkedHashMap<>(), rays = new LinkedHashMap<>();
+    private final Map<Integer, Entity> shafts = new LinkedHashMap<>(), rays = new LinkedHashMap<>(), frosts = new LinkedHashMap<>();
     /** The beams as they are drawn now, by mirror. */
     private final Map<Integer, Beam> drawn = new HashMap<>();
     /** The hole that opens when the warning is over, or -1. */
@@ -219,6 +221,7 @@ public final class SunRoom extends Show {
         this.ways = plan.mirrors.stream().mapToInt(Mirror::way).toArray();
         this.rest = new int[ways.length];
         this.lit = new boolean[ways.length];
+        this.frozen = new boolean[ways.length];
         for (int i = 0; i < plan.holes.size(); i++) {
             for (BlockPos cell : plan.holes.get(i).cells()) {
                 holeOver.put(cell.asLong(), i);
@@ -290,6 +293,11 @@ public final class SunRoom extends Show {
         return ways[mirror];
     }
 
+    /** Every mirror as it was authored. */
+    public void reset() {
+        for (int i = 0; i < ways.length; i++) if (ways[i] != plan.mirrors.get(i).way()) point(i, plan.mirrors.get(i).way());
+    }
+
     /** Points a mirror somewhere, for a boss that turns them too. */
     public void point(int mirror, int way) {
         ways[mirror] = Math.floorMod(way, 8);
@@ -297,11 +305,40 @@ public final class SunRoom extends Show {
         site.sound(plan.mirrors.get(mirror).pos(), SoundEvents.COPPER_BULB_TURN_ON, 1.2f, 0.7f);
     }
 
+    /** Ices a mirror over, or takes the ice off again. The first hit on an iced one only does that. */
+    public void freeze(int mirror, boolean ice) {
+        if (frozen[mirror] == ice) return;
+        frozen[mirror] = ice;
+        dirty = true;
+        Vec3 at = Vec3.atCenterOf(plan.mirrors.get(mirror).pos());
+        site.sound(plan.mirrors.get(mirror).pos(), ice ? SoundEvents.POWDER_SNOW_PLACE : SoundEvents.GLASS_BREAK, 1.6f, ice ? 0.6f : 1.2f);
+        particles(ParticleTypes.SNOWFLAKE, at, 20, 0.6, 0.05);
+    }
+
+    public boolean isFrozen(int mirror) {
+        return frozen[mirror];
+    }
+
+    /** Middle of a mirror, in the world. */
+    public Vec3 mirrorAt(int mirror) {
+        return site.site.world(Vec3.atCenterOf(plan.mirrors.get(mirror).pos()));
+    }
+
+    /** Whether sun falls straight on this mirror. */
+    public boolean inSun(int mirror) {
+        BlockPos at = plan.mirrors.get(mirror).pos();
+        return underSky(at.getX(), at.getZ());
+    }
+
     /** One eighth further, clockwise. */
     public void turn(int mirror, ServerPlayer by) {
         if (rest[mirror] > 0) return;
         rest[mirror] = TURN_REST;
         mover = by;
+        if (frozen[mirror]) {
+            freeze(mirror, false);
+            return;
+        }
         point(mirror, ways[mirror] + 1);
     }
 
@@ -393,7 +430,7 @@ public final class SunRoom extends Show {
         List<Integer> todo = new ArrayList<>();
         for (int i = 0; i < ways.length; i++) {
             BlockPos at = plan.mirrors.get(i).pos();
-            if (!underSky(at.getX(), at.getZ())) continue;
+            if (frozen[i] || !underSky(at.getX(), at.getZ())) continue;
             lit[i] = true;
             todo.add(i);
         }
@@ -411,7 +448,7 @@ public final class SunRoom extends Show {
             }
             Vec3 to = hit >= 0 ? Vec3.atCenterOf(plan.mirrors.get(hit).pos()) : from.add(way.scale(far));
             beams.add(new Beam(from, to, i));
-            if (hit >= 0 && !lit[hit]) {
+            if (hit >= 0 && !lit[hit] && !frozen[hit]) {
                 lit[hit] = true;
                 todo.add(hit);
             }
@@ -536,6 +573,11 @@ public final class SunRoom extends Show {
             shafts.put(i, box("shaft_" + i, SunParts.SHAFT.get(), new Vec3(x0 + 0.02, plan.feet + 0.02, z0 + 0.02), new Vec3(x1 - x0 + 0.96, plan.roof - plan.feet, z1 - z0 + 0.96), 0));
         }
         for (int i = 0; i < ways.length; i++) {
+            Entity there = frosts.get(i);
+            if (!frozen[i]) take(frosts, i);
+            else if (there == null || there.isRemoved()) frosts.put(i, box("frost_" + i, Blocks.PACKED_ICE, Vec3.atLowerCornerOf(plan.mirrors.get(i).pos()).subtract(0.25, 0.1, 0.25), new Vec3(1.5, 1.5, 1.5), 0));
+        }
+        for (int i = 0; i < ways.length; i++) {
             int mirror = i;
             Beam beam = beams.stream().filter(b -> b.mirror() == mirror).findFirst().orElse(null);
             Entity there = rays.get(i);
@@ -560,8 +602,10 @@ public final class SunRoom extends Show {
     private void sleep() {
         shafts.values().forEach(Entity::discard);
         rays.values().forEach(Entity::discard);
+        frosts.values().forEach(Entity::discard);
         shafts.clear();
         rays.clear();
+        frosts.clear();
         drawn.clear();
     }
 

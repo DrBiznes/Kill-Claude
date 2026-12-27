@@ -2,7 +2,7 @@
 
 The Sandbox's two other hidden branches (README §4). **Claude's call:** everything below. james has not played either.
 
-**Both are playable from door to wool, and a run can be dealt either.** Both still end in an ordinary fight: their bosses come from the bosses thread (BRIEFS, brief 11).
+**Both are playable from door to wool, and a run can be dealt either.** Both end in a boss of their own.
 **Try them:** the board **NOON AND TOYS** in the playground.
 **Pictures:** [High Noon](pictures/high_noon.jpg), [The Toy Chest](pictures/toy_chest.jpg).
 
@@ -10,7 +10,7 @@ The Sandbox's two other hidden branches (README §4). **Claude's call:** everyth
 
 The sun stands straight overhead, so light falls straight down and anything over your head is shade. It burns you and them alike.
 
-- **The floor says it all:** bright burns now, warm burns in a second. You have a second in the light before it costs a heart, then a heart every 0.7 s. An enemy loses 7 or 9% every half second, whichever is more. A boss takes nothing from it: its own class decides.
+- **The floor says it all:** bright burns now, warm burns in a second. You have a second in the light before it costs a heart, then a heart every 0.7 s. An enemy loses 7 or 9% every half second, whichever is more. A boss takes nothing from it: its own class decides (Brain Freeze melts).
 - **A golden sun** moves the shutters in the roof. **A mirror** sends light on along the floor, and each hit or click turns it an eighth. Swords, bullets, bolts and discs all work (`combat/StruckBlocks`).
 - **Ice** melts after two seconds in a beam.
 
@@ -24,9 +24,9 @@ In code: `rooms/sun/SunRoom`. A level fills in a `SunRoom.Plan` and calls `build
 | **The shutters** | A fight in three waves. One of three strips of roof is open, a golden sun opens the next. The two lanes between are never lit |
 | **The parasol** | No enemies. It turns over the whole room and you walk with its shade, over gaps in the floor. Tokens lie out in the sun |
 | **The mirrors** | A fight in three waves. The door wants two blocks of ice gone: one in a straight line, one round a corner by way of a second mirror |
-| **The last yard** | Four mirrors, two of them lit. For now an ordinary fight with an elite |
+| **The last yard** | Four mirrors, two of them lit. **Its boss is Brain Freeze** ([BOSSES](../../BOSSES.md) §36) |
 
-**For its boss** (*Turn the light on it*): middle (0.5, 1, 222.5), radius 18, 15 free above, fight `yard`, doors `yard_in` and `yard_out`, arrival `boss`, sun room `yard`. One `site.bosses.put` in `HighNoon.lastYard` swaps it in, and `Wings` gets its id.
+**Its boss room:** middle (0.5, 1, 222.5), radius 18, 15 free above, fight `yard`, arrival `boss`, sun room `yard`. `BrainFreezeArena` puts the boss in.
 
 **For a party:** doors and lift as everywhere; the lanes, the awnings and both door roofs hold four; one player can do all of it. No Slam, Wall Kick or Leap skips a door. **Saved** in the run: fights, and `melted` ice.
 
@@ -43,9 +43,9 @@ You borrow Tool Use from a stand. Every room asks for a crate somewhere and neve
 | **The scales** | Every crate in the bin lifts your platform a third of the way to the door. Four crates, three needed (`rooms/toys/Scales`). Once won, the platform rides up and down for ever |
 | **The umbrella** | Marbles pour down. Hold a crate over your head, then put it on the plate (`rooms/toys/Marbles`) |
 | **The playroom** | A fight with ten crates to throw |
-| **The last room** | Six crates, `chest_0` to `chest_5`. An ordinary fight for now |
+| **The last room** | Six crates, `chest_0` to `chest_5`. **Its boss is Jack** ([BOSSES](../../BOSSES.md) §38) |
 
-**For its boss** (*Return to Sender*): middle (0.5, **10**, 256.5), radius 18, 15 free above, fight `chest`, doors `chest_in` and `chest_out`, arrival `boss`.
+**Its boss room:** middle (0.5, **10**, 256.5), radius 18, 15 free above, fight `chest`, arrival `boss`. `JackArena` puts the boss in.
 
 **For a party:** one plate, bin or hole is enough for all. A crate overhead covers only who stands under it, and there are four. **No move skips a room:** every door waits for its crate, and from the ledge of the scales you can always drop back down. A button by each door puts the crates back. **Saved:** `progress/tool`, `cubby/*`, `plate/*`, `progress/scales`, fights.
 

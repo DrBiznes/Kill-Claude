@@ -298,7 +298,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 2. Whatever the hubs need: Claude, and the Keepers who live there.
 3. The chests, second set ([CHESTS.md](CHESTS.md) §5): done.
 4. Enemies, batch A, then B, then C.
-5. The Sandbox: its bosses and final boss, then batch D. Briefs in BOSSES: the King of the Castle (§31, first, because it ends the layer), the Egg Timer (§27), the Skipper (§29), the Sweeper and the Stacker with the hook's handle (§23 and §25). Only once james has played them and likes them.
+5. The Sandbox: its bosses and final boss, then batch D. Briefs in BOSSES: the King of the Castle (§31, first, because it ends the layer), the Egg Timer (§27), the Skipper (§29), Brain Freeze (§37), Jack (§39), the Sweeper and the Stacker with the hook's handle (§23 and §25). Only once james has played them and likes them.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
