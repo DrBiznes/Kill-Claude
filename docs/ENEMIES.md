@@ -200,7 +200,26 @@ Look at it in the game client from the front, the side and 20 blocks away.
 ## 8. The Blockbench queue
 
 **Blockbench is one program on james's PC,** so there is one queue and one thread working through it. It needs that PC on with Blockbench open.
-Today that thread is "Build custom bosses for layer 1", through its own worktree on the PC. **It keeps the queue** when enemies join, or hands it on whole.
+Today that thread is "Make the new models in Blockbench", through its own worktree on the PC. **It keeps the queue,** or hands it on whole.
+
+**How it works:** a script in `art/scripts/` writes the `.bbmodel` and the textures, Blockbench validates and exports geometry and animations. Change the script, not its output.
+
+| Script | Makes |
+|---|---|
+| `crew_models.py` | Token, Cursor, Spinner |
+| `next_crew.py` | Legacy, Linter, Uploader |
+| `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
+| `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
+
+**What code has to know**
+
+- **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
+- **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
+- **Uploader:** the parcel leaves at 0.1 s of `attack_lob` (0.5 s); the model hides its own from 0.15 s.
+- **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
+- **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
+- **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
+- **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
