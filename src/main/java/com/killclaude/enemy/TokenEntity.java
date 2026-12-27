@@ -68,11 +68,6 @@ public class TokenEntity extends KcEnemyEntity {
     }
 
     @Override
-    public boolean isLaunchable() {
-        return true;
-    }
-
-    @Override
     protected void tickState(EnemyState state, int ticks) {
         switch (state) {
             case IDLE -> {

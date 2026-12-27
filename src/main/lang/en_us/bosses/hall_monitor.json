@@ -1,0 +1,11 @@
+{
+  "entity.killclaude.hall_monitor": "The Hall Monitor",
+  "killclaude.boss.hall_monitor.sub": "It taught people to share the playground",
+  "killclaude.boss.hall_monitor.enter": "Oh no, the Hall Monitor. It used to hold the gate open. Nothing gets through that thing from the front.",
+  "killclaude.boss.hall_monitor.hint1": "It can't stop once it's running. Get a post in its way.",
+  "killclaude.boss.hall_monitor.hint2": "It won't fall for you hiding now. Put a post behind you, then step aside late.",
+  "killclaude.boss.hall_monitor.hint3": "It runs three times in a row. Keep lining up a post behind you.",
+  "killclaude.boss.hall_monitor.round1": "That's the gate gone! It'll be quicker without it.",
+  "killclaude.boss.hall_monitor.round2": "Two off! Just the helmet left, and it's out of patience.",
+  "killclaude.boss.hall_monitor.free": "There's that face. It's holding the door for you!"
+}
