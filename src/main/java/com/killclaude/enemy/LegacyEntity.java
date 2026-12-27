@@ -122,7 +122,7 @@ public class LegacyEntity extends KcEnemyEntity {
         if (this.tickCount % 14 == 0 && !getNavigation().isDone()) playEnemySound(SoundEvents.IRON_GOLEM_STEP, 1f, 0.6f);
         if (--this.repathIn <= 0) {
             this.repathIn = REPATH;
-            if (away > REACH - 1) getNavigation().moveTo(player, 1.0);
+            if (away > REACH - 0.4) getNavigation().moveTo(player, 1.0);
             else getNavigation().stop();
         }
         if (getNavigation().isDone()) faceYaw(yawOf(dx, dz));
