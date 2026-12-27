@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.items.ItemModule;
@@ -110,7 +111,7 @@ public final class HudFeed {
         // Iron's Arms starts this one from the gun, so on the player only the modifiers say anything.
         float reload = 1 + BuiltInRegistries.ATTRIBUTE.getHolder(RELOAD).map(player::getAttribute)
                 .map(a -> (float) a.getModifiers().stream().mapToDouble(AttributeModifier::amount).sum()).orElse(0f);
-        return new HudPayload.Stats((float) sheet.get(Stat.DAMAGE), (float) sheet.get(Stat.ATTACK_SPEED), (float) sheet.get(Stat.CRIT_CHANCE), reload,
+        return new HudPayload.Stats((float) sheet.get(Stat.DAMAGE), (float) sheet.get(Stat.ATTACK_SPEED), (float) Luck.chance(sheet.get(Stat.CRIT_CHANCE), sheet.get(Stat.LUCK)), reload,
                 (float) sheet.get(Stat.DAMAGE_REDUCTION), (float) sheet.get(Stat.MOVE_SPEED));
     }
 

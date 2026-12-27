@@ -70,6 +70,27 @@ You use them up, or everybody gets them. Their names are white and they are draw
 layer would run dry. So from 4 carried weapons on, a small chest rolls one 15% of the time instead of 45%, and a large chest gives a
 second passive half the time. That comes to about 6. Weapon chests and golden chests always give one.
 
+## 3a. Luck
+
+**Claude's call**, after james: chests and rewards should scale "with a luck factor that should be a new item too". Code: `combat/Luck`, over the stat `LUCK`.
+
+- **0 is normal, and a first Lucky Seed is worth 1.** More copies add less, and never reach 4 (§5).
+- **Each point is half another try, and the best try counts.** So luck multiplies small chances and hardly touches big ones:
+
+| Points | A 1% chance | 5% | 15% | 40% | Rare or better, small chest | Rare or better, large chest |
+|---|---|---|---|---|---|---|
+| 0 | 1% | 5% | 15% | 40% | 4% | 15% |
+| 1 | 1.5% | 7.4% | 22% | 54% | 5.9% | 22% |
+| 2 | 2% | 9.8% | 28% | 64% | 7.8% | 28% |
+| 3 | 2.5% | 12% | 33% | 72% | 9.7% | 33% |
+
+- **Your own luck** counts for the tier of whatever is rolled for you (chests, drops), for your crits, and for every item that says "chance".
+- **The party's luck,** its average, decides how many chests stand in a layer and how good they are (the chests own that rule: [CHESTS.md](CHESTS.md)).
+- **Never for money.** Prices, Tokens and the shop's shelves don't know about luck, so a lucky player isn't also a rich one.
+- **A seeded roll stays the same roll.** Luck takes no extra number from the random source, and the same seed with more luck never gives a lower tier.
+
+For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`, `Luck.roll(player, chance)` for "does it happen", `Luck.best(random, luck)` for "how good", and `LootOdds.roll(grade, held, luck, random)`.
+
 ## 4. Where each grade is found
 
 | Source | Grade | The promise |
