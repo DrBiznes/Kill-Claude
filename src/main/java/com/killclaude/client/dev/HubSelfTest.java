@@ -60,6 +60,8 @@ public final class HubSelfTest {
 
     private static final int TIMEOUT = 20 * 240;
     private static final double EYE = 1.62;
+    /** Who is counted. Others come and go with the places they belong to. */
+    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "fisher", "stargazer", "blade", "revolver", "wand", "chakram");
 
     private record Step(String name, BooleanSupplier until, int settle, Runnable then) {}
 
@@ -459,7 +461,7 @@ public final class HubSelfTest {
             if (!inWorld() || mc.player.level().dimension() != dimension) return false;
             int[] n = {0};
             mc.getSingleplayerServer().submit(() -> {
-                for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity.getClass() == ClaudeEntity.class) n[0]++;
+                for (var entity : mc.getSingleplayerServer().getLevel(dimension).getAllEntities()) if (entity instanceof ClaudeEntity claude && RESIDENTS.contains(claude.role())) n[0]++;
             }).join();
             return n[0] == expected;
         }, 20, () -> {});
