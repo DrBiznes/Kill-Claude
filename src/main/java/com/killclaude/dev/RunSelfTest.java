@@ -299,7 +299,13 @@ public final class RunSelfTest {
         act(() -> run.teleport(me(), site.site.world(new Vec3(0.5, 9.5, 212.5)), 0));
         until("the way back from the fallen floor", 200, () -> me().position().distanceTo(site.site.world(new Vec3(0.5, 9, 193.5))) < 2);
         act(() -> server.tickRateManager().setTickRate(20));
-        for (Site.Hook hook : site.site.hooks) {
+        // Small landings are crossed twice: hanging to a rest, then letting go at full speed and braking.
+        List<Site.Hook> fast = site.site.hooks.stream().filter(h -> h.id().equals("island") || h.id().equals("mast")).toList();
+        List<Site.Hook> all = new ArrayList<>(site.site.hooks);
+        all.addAll(fast);
+        for (int n = 0; n < all.size(); n++) {
+            Site.Hook hook = all.get(n);
+            boolean early = n >= site.site.hooks.size();
             // From a platform: when it is where the level has it.
             Site.Body under = site.site.bodies.values().stream().filter(b -> carries(b, BlockPos.containing(hook.from()).below())).findFirst().orElse(null);
             if (under != null) {
@@ -336,11 +342,26 @@ public final class RunSelfTest {
                 PlaygroundSelfTest.holdUse = false;
                 waitTicks(first ? 0 : 9);
                 PlaygroundSelfTest.holdUse = true;
+                if (early) {
+                    until("the pull to " + hook.id(), 100, () -> com.killclaude.items.tool.HookMotion.chest(me()).distanceTo(at.get()) < 4);
+                    PlaygroundSelfTest.holdUse = false;
+                    PlaygroundSelfTest.aimAt = null; // or it turns round as it flies past, and back is forward
+                    PlaygroundSelfTest.holdBack = true;
+                    until("landing from " + hook.id(), 100, () -> me().onGround());
+                    PlaygroundSelfTest.holdBack = false;
+                    waitTicks(5);
+                    continue;
+                }
                 waitTicks(on == null ? 34 : 60);
                 act(() -> {
                     double left = com.killclaude.items.tool.HookMotion.chest(me()).distanceTo(at.get());
                     check(left < 2.4, "hook " + hook.id() + ": " + String.format("%.1f", left) + " short of anchor " + anchor.toShortString());
                 });
+                if (on != null) {
+                    // Hanging, so no waiting for the view to settle.
+                    RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", "hook_" + hook.id() + ".png");
+                    waitTicks(8);
+                }
                 first = false;
             }
             PlaygroundSelfTest.holdUse = false;
@@ -351,7 +372,7 @@ public final class RunSelfTest {
                 boolean there = Math.abs(stands.y - hook.land().getY()) < 1.1 && stands.subtract(Vec3.atBottomCenterOf(hook.land())).horizontalDistance() < 5
                         || !site.site.volume.isOpen(hook.land().getX(), hook.land().getY() - 1, hook.land().getZ()) && SableBridge.bodyUnder(me()) != null;
                 check(there, "hook " + hook.id() + " ends at " + stands + ", not at " + hook.land().toShortString());
-                log("  hooked across {}, standing at {}", hook.id(), stands);
+                log("  hooked across {}{}, standing at {}", hook.id(), early ? " letting go early" : "", stands);
             });
         }
         act(() -> server.tickRateManager().setTickRate(TICK_RATE));

@@ -112,9 +112,10 @@ then walk into the yard.
 **Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
 the button and go and fight; throw them out of your inventory to lose the effect. The Token count
 is left of the hotbar. The **Hookshot range** is west of the arena: orange floor, three anchors in a line
-overhead, a tower with a ladder. Hold right mouse on an anchor, let go near it, and catch the next.
-- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the brackets on
-  the crosshair tell you in time that it will catch, do coins feel good to collect.
+overhead, a tower with a ladder. Hold right mouse on an anchor, let go at speed just before it, and catch the next in
+the air. Hold back to brake.
+- What to judge: is the pull too fast or slow, does letting go keep enough speed, do the marks on
+  the anchors tell you what it will catch, does it catch when you expect, do coins feel good to collect.
 
 **The moves course** is behind the Moves console, north of the hub. It's there to try the moves and
 watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
@@ -221,7 +222,8 @@ half a minute: the button hands over the item, then the same input edges a clien
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the Items console, checks the results and rides the
-Hookshot to an anchor with the real client. About 20 seconds.
+Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
+at speed and takes five screenshots a second, for looking at the marks and the model.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the Weapon loot console, a real click on the
 Reroll Shrine, and Token Stream held, firing, reloading and seen from the front. Under a minute.
