@@ -91,6 +91,10 @@ Common code never touches the renderer; it has to run on a dedicated server. The
 
 **Without waiting for models:** build it with plain stand-ins that have the right bones, as the bosses do. The real models then drop in.
 
+**For the director** (dev/ORCHESTRATION §3a). He sees which chests stand where, their kind, price and grade, who opened what and what was left behind. He may choose, for one chest at a time: lean it towards
+something a player lacks, let everyone see what is inside, reroll it, or put a deal on it. The model of a chest he touched shows it, for example a note on the lid. Prices, odds and what is promised by a
+grade stay as they are. Without him, the seed decides.
+
 ## 6. The models
 
 GeckoLib Animated Model, **Block** type, made in Blockbench. They join the queue in [ENEMIES.md](ENEMIES.md) §8, which has one program and one thread. Each delivery is model and texture first, then animations.

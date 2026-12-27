@@ -22,6 +22,7 @@ Every name, number and design below is Claude's call and a first guess.
    uses the crowd.
 6. **COMBAT §1 always holds:** 0.5 s of telegraph or more, slow glowing shots, the colour language, 40 shots per player.
 7. **Recognised by outline** from 20 blocks. No two share a silhouette.
+8. **The director knows it:** one sentence written for him, and which builds find it hard or easy (dev/ORCHESTRATION §3a).
 
 **Who they are.** The renovation sends a crew: machines it copied by the hundred, with nobody inside. That is why you may smash them, while branch bosses
 are helpers you free (STORY §5e). Each world adds a few of its own: bad copies of something that belongs there. All are ours: nothing is taken from another game

@@ -60,6 +60,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
   the boss. The one item a branch hands out is the tool it teaches, and that stays in the branch (COMBAT §2.7).
 - At least one fight and at least one room without enemies in every branch.
 - At least one room where physics matters without a tool.
+- **Something for the live director:** what he sees, two to four things he may change, a place to speak (dev/ORCHESTRATION §3a).
 
 | Build | What it is |
 |---|---|

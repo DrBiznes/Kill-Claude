@@ -94,6 +94,32 @@ lake with the second wool would have made the third branch impossible. No single
 4. **Entities a run spawns** carry `Site.RUN_TAG`, are `noSave`, and survive their chunk unloading.
 5. **Repeating level code** (`live.after` loops) checks `live.playersHere()` first. Reading a block on a map nobody is on loads its chunks.
 
+### 3a. Made for the director
+
+The live AI director is the most important feature of the game (**Decided**, james, 2026-12-27). He can only be interesting in places that give him something to see and to do. So **whoever designs a part
+says what he sees and does there, in the design and not afterwards.** Four answers:
+
+| | Question | Good | Bad |
+|---|---|---|---|
+| **Sees** | What does he know about it, and what does he hear while it is played? | An id, one sentence written for him, tags, usual minutes. Events: entered, stuck, nearly died, finished, something funny | Every hit and every step |
+| **Can change** | Which two to four things may he choose? | A choice from a short list, each option built and tested by us, and you notice the difference | A number nobody feels, or free text that builds something |
+| **Moments** | Where does he have something to react to, or a place to appear? | A window he looks through, a sign he can write, a bet before the boss | A line every ten seconds |
+| **Without him** | What happens with no key, no answer in time, or no money left? | The seed picks from the same list | A hole in the game |
+
+| Part | It must bring |
+|---|---|
+| **Branch** | One sentence of what is new about it, which builds it suits. A choice of twist room or fight variant, a lean for its enemies. Two hint steps per puzzle. One place where he can speak |
+| **Enemy** | Its tags, which builds find it hard or easy, whether he may ask for it by name |
+| **Boss** | What opened it, how close it was. One thing he may offer or bet before the last round |
+| **Item, chest** | Who would want it. Whether he may lean towards it, show it, reroll it or offer it in a deal |
+| **World** | Who asked for it (STORY §4), its mutators, one or two set pieces he can set off, and a stage for him |
+
+- **Every option is fair and can be finished,** in every combination. The checks try them all, so keep the lists short.
+- **He chooses, code does it.** What he chose goes through the same path as the seed's choice, and is undone on every way out of a run.
+- **The best test:** could a friend watching tell that he did it? If not, leave it out.
+
+How it reaches the model, the budget and the safety rules: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
+
 ## 4. Git
 
 - Each thread pushes to its own branch and to no other. Build on another thread's work by merging its branch.
@@ -117,6 +143,7 @@ lake with the second wool would have made the third branch impossible. No single
 |---|---|
 | Any level | Game tests pass; you have looked at pictures of every space; a robot run through it is clean |
 | Anything james should try | It has a playground button ([PLAYGROUND.md](PLAYGROUND.md)) |
+| A branch, enemy, boss, chest or world | The director sees it and can use it (§3a), and it plays well without him |
 | A design decision | It is in the doc that owns it, with how sure it is |
 | A part of a layer | Its page is written and has its "For the detail pass" section |
 | The layer | Someone who built none of it has reviewed it from the pictures and the code, against STORY's look and ROOM_KIT §3b |
@@ -133,6 +160,7 @@ Read first:  STORY §<n>, layers/<layer>/README.md, ROOM_KIT, <code to copy from
 It must:     <three to six things a player will notice>
 Your place:  site id <id>. Size, floor height and facing are in the site list
 You own:     <files>. You hook in through <one line, where>
+Director:    <what he sees, what he can change, his moments, what happens without him (§3a)>
 Not yours:   <what others do, and which thread>
 Agree with:  <threads>, about <what>
 Branch from: <branch>
@@ -145,5 +173,5 @@ Decide:      anything else. Write down why
 - Start from [../ROADMAP.md](../ROADMAP.md) §3, take the first thing nobody is on, and keep to its §4 on what needs asking.
 - **Always leave something playable.** Before starting the next big thing, `main` or the open pull request must run from a button.
 - Work that can't go on without an answer: pick the option that is easiest to undo, note it in ROADMAP §5, go on.
-- Don't build three layers at once on a method that hasn't survived one. The second world starts when playtest two's answers are in.
+- Don't build three layers at once on a method that hasn't survived one. The second world starts when the director can be played on layer 1 (ROADMAP §3).
 - At the end of a stretch, update ROADMAP: what landed, what is next, what waits for james.
