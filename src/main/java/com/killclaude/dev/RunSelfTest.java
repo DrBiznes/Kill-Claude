@@ -803,9 +803,9 @@ public final class RunSelfTest {
         if (run.hub().site.goods.isEmpty()) return;
         check(run.hub().loot().offers().size() == run.hub().site.goods.size(), "the shop has empty stands");
         shopPhoto(run, "shop");
-        // The chests may have filled the pack, and what finds no room lies on the ground.
+        // The chests may have filled the pack, and what finds no room lies on the ground. Slots 27 on may be closed or only for ammo.
         act(() -> party().forEach(p -> {
-            for (int i = 24; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
+            for (int i = 18; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
         }));
         run.hub().loot().offers().forEach((pos, offer) -> {
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
@@ -834,6 +834,8 @@ public final class RunSelfTest {
             }
             log("  bought {} for {}", offer.stack().getHoverName().getString(), offer.price());
         });
+        // The last second helping is still in the air, and a Patch goes into the Hotfix a tick after it is picked up.
+        waitTicks(60);
         shopPhoto(run, "shop_sold");
         run.hub().site.goods.stream().filter(g -> g.meal() == com.killclaude.director.Meal.STEAK).findFirst().ifPresent(g -> {
             act(() -> {
