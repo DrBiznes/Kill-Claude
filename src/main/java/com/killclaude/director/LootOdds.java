@@ -1,5 +1,6 @@
 package com.killclaude.director;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.items.Tier;
 import net.minecraft.util.RandomSource;
 
@@ -41,9 +42,10 @@ public enum LootOdds {
         return rolled.compareTo(least) < 0 ? least : rolled;
     }
 
-    public Tier roll(int grade, int[] held, RandomSource random) {
+    /** @param luck of whoever it is for ({@link Luck#of}), 0 for nobody in particular */
+    public Tier roll(int grade, int[] held, double luck, RandomSource random) {
         double[] odds = odds(grade, held);
-        double at = random.nextDouble() * 100;
+        double at = Luck.best(random, luck) * 100;
         for (Tier tier : Tier.values()) {
             at -= odds[tier.ordinal()];
             if (at < 0) return tier;

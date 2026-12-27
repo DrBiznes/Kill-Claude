@@ -11,7 +11,7 @@ The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wi
 | **Kind** | Fight | Fight with physics |
 | **Boss** | The Egg Timer: stuck in the neck when it stands on the ring as the sand goes | The Skipper: open when it slides into the mast |
 | **Wool** | white | blue |
-| **Code** | `Hourglass` (the building), `HourglassSand` (what happens), the sand in `rooms/sand` (ROOM_KIT §4i) | `ToyBoat`, `BoatDecks`, the decks in `physics/deck` (ROOM_KIT §4j) |
+| **Code** | `Hourglass` (the building), `HourglassSand` (what happens), the sand in `rooms/sand` (ROOM_KIT §4i) | `ToyBoat`, `BoatDecks`, `BoatTrunks`, the decks in `physics/deck` (ROOM_KIT §4j) |
 
 **The bosses are built by their own thread.** Until they are in, three waves fight in their rooms, and the boss's idea is only taught, not needed. Neither branch lends a move: a walk and a jump get through both.
 
@@ -30,12 +30,16 @@ The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wi
 
 | Room | What happens |
 |---|---|
-| **Steerage** | Nothing to fight. The floor rocks by itself, and tips under you as soon as you are on it. Something lashed to the middle sends you round one side |
+| **Steerage** | Nothing to fight. **Three trunks, one rope.** The floor sends all three to the side you stand on, and two belong on gold in the south, one in the north. A wheel over each lane ties its trunk to the floor: tie the odd one in the north, then walk south. All three on gold opens the door |
 | **The hold** | Three waves. Barrels fall out of three hatches on the line the floor turns about, and roll to the low side. Whoever slides into the gutter is out |
-| **The trunk** | Stand on the brass side and a heavy trunk slides against the buffer there. That opens the door. **This is what opens the boss** |
+| **The lashing** | **Three trunks, two ropes, and a floor that rocks by itself.** One belongs in the north, one in the south, and one in the middle, where nothing stops it: turn its wheel as it slides by. A third rope lets go of the first. **This is what opens the boss** |
 | **The bow** | A stair up, and a cabin with a supply and windows on the deck. Safe until you step out |
 | **The main deck** | The last fight: 37 by 21, open edges, one mast. A Token that goes overboard counts as beaten, a player is put back on the deck and loses 3 |
 | **The wool** | On the stern, behind the glass. The deck lies still once it is won. A line takes you down |
+
+**Decided** (james, playtest of 2026-12-27): no room only to teach that the floor tips, harder rooms before the boss, and fewer tips in the chat. The boat says nothing in the chat before its boss now; each room with trunks has one sign.
+
+**The numbers** are in `ToyBoat.STOWAGE` and `LASHING`: which side each trunk belongs on, how many ropes, how far the floor rocks. What the trunks do is `BoatTrunks`. A trunk for the middle counts if its wheel is turned while it is within 1.1 blocks. Any weapon turns a wheel from any distance, and the wheel turns again after a second. A robot needed one try for each; how long people puzzle over them is not known.
 
 **Measured by the robot:** standing five blocks from the middle tips the deck by about 12 degrees in a second and a half, and you slide two blocks in the next second. A walk is faster than that, sneaking holds on. On the cloud machine the server needed 15 to 21 ms a tick with eight bodies about.
 
@@ -48,24 +52,24 @@ The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wi
 
 ## 4. What a run remembers
 
-The fights that are won, and two facts: `progress/hourglass_figure` (the figure sticks, the way out is open, the well is full) and `progress/boat_trunk` (the trunk's door is open). Sand, decks, barrels and the trunk itself stand as they were built. **Not tried yet:** leaving a run in the middle of one and coming back, because no saved run goes to The Sandbox.
+The fights that are won, and three facts: `progress/hourglass_figure` (the figure sticks, the way out is open, the well is full) and `progress/boat_hold_in` and `progress/boat_trunk` (the doors behind the two rooms with trunks are open). Sand, decks, barrels and trunks stand as they were built. **Not tried yet:** leaving a run in the middle of one and coming back, because no saved run goes to The Sandbox.
 
 ## 5. For the director
 
 | | |
 |---|---|
-| **Sees** | One sentence for each in `SandboxLayer`. About five minutes each. **Proposed** events: figure stuck, trunk home, overboard (who, and who shoved) |
+| **Sees** | One sentence for each in `SandboxLayer`. About five minutes each. **Proposed** events: figure stuck, trunks home, overboard (who, and who shoved) |
 | **Can choose** | **Proposed:** in the Hourglass how long the sand stays (`STAYS`), on the boat a swell of a few degrees (`TippingDeck.swell`) |
 | **Never here** | Low gravity on the sand or on a deck. No knockback card on the main deck |
 | **Spots** | The landing at the Hourglass's waist, the boat's cabin |
-| **Moments** | Going down in the well, a teammate overboard. He already says a line when a wheel or the trunk is waiting |
+| **Moments** | Going down in the well, a teammate overboard. He already says a line when a wheel of the Hourglass is waiting |
 | **Without him** | All of it runs as built |
 
 ## 6. For the detail pass
 
 - The Hourglass, the well's walls (-92, 50 to 66, -56): bare rings. Scratched tally marks would suit it. Leave the wheels' plates free.
 - The Hourglass, the foot (radius 23, 67 to 74): plain panels on the sides away from the door.
-- The Toy Boat, the hold's side walls (70 to 85, 74 to 76): empty between the portholes. Nets and ropes, nothing that sticks out: the floor needs the room.
-- The Toy Boat, the cabin (102 to 111, 83, -50): a chart table and a small ship's wheel nobody takes for one of the Hourglass's.
+- The Toy Boat, the hold's side walls (70 to 84, 74 to 76): empty between the portholes. Nets and ropes, nothing that sticks out: the floor needs the room.
+- The Toy Boat, the cabin (102 to 111, 83, -50): a chart table and a small ship's wheel nobody takes for one that can be turned.
 - The Toy Boat, the sand round the hull: a wave pushed up in front of the bow, no higher than 67.
 - **Don't touch:** anything within two blocks of a deck, above or below; the glass; the gutters.
