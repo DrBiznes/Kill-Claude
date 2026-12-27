@@ -14,13 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
-## Playtest three, 2026-12-27, going on
+## Playtest three, 2026-12-27
 
 **Builds:** `3c4267a` first, then `8724249`. On james's PC with Sodium, Atmospherics, Camera Overhaul and Diorama.
 **New to james in it:** both hubs, our own UI, the minimap, the chairlift, stacking and worn items, the canteen, the split double jump, The Tutorial, playground v2.
 **Added in the second build:** redrawn item icons, inviting friends in the hub, coming back after a lost connection, and the live director as a watcher (off until it is switched on at the CLAUDE board).
 
-**First round of feedback,** on `8724249`. james cleared Moving Parts first, then reached the finale and fought The Tutorial, but couldn't beat him. More may be coming.
+**Feedback,** on `8724249`. james cleared Moving Parts first, then reached the finale and fought The Tutorial, but couldn't beat him. "im done with my playtest three": everything is in.
 
 **Liked. Keep it:**
 - **The Stationmaster,** the steam train boss in Moving Parts: "wow that was cool good job".
@@ -51,12 +51,12 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | Emptying the water in the finale's arena leaves four blocks of it in the corners of the monument | | **Open:** "Build the layer 1 finale arena" |
 | **The Tutorial can't be beaten.** While he spins, neither the sword nor the gun seemed to hit him, "idk if thats just broken" | | **Open:** "Build custom bosses for layer 1" |
 | The Tutorial needs "a cool element or something unique to him" and more attacks of his own, "since hes the first big boss". The attack he shares with a branch boss is "a nice homage", but "it should at least get its own texture and look" | | **Open:** the same |
-| **An idea, not decided:** a generator for the basic combat branches, with its own set of rooms and bosses to mix, so that they differ every run. Custom combat branches with puzzles or movement stay handmade. james sees the price too: "not handcrafting each combat and boss fight branch ending together so its less cohesive what do you think?" | Being talked over with james. The plan stays as it is until they decide | **Open:** james |
+| A generator for the basic combat branches, with its own rooms and bosses to mix, "that way each combat branch is different every time". Their worry: "not handcrafting each combat and boss fight branch ending together so its less cohesive". And "some special traditionally hand crafted combat branches too that deeply integrate combat with a different mechanic" | **Decided:** themed sets of handmade rooms, with handcrafted branches beside them (ROOMS §3c). "okay good add that to the big orchestration for the next round of playtesting" | **Open:** thread 20 of the big round |
 | "i hear multiple songs playing" on the main menu. Closed the game over it, and later: "I dont think there was overlapping sounds I might have been playing music" | No overlap was found in normal use. Looking for it turned up two real faults: a new sound device made the menu skip Ward, and a song stopped just as it started could come back over the next one (`cfb473c`) | **Built**, in the second build |
 
 Found on the way, not by james: quitting a world could hang for good at "Saving world" (`9ab6e95`, **built**, in the second build). Atmospherics' lens flare fails to load on their PC; nobody has seen what that looks like.
 
-**No word yet** on the UI, the chairlift, stacking and worn items, the canteen, the split double jump, The Tutorial and playground v2.
+**No word yet** on the UI, the chairlift, stacking and worn items, the canteen, the split double jump and playground v2.
 
 ## Playtest two, 2026-12-27
 

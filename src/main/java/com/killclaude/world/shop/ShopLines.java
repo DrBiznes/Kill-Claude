@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.locale.Language;
 
 /**
- * Where the shopkeepers' lines are: {@code killclaude.shopkeeper.<stage>.<event>.<n>} in en_us.json, n from 1, as many as
+ * Where the shopkeepers' lines are: {@code killclaude.shopkeeper.<stage>.<event>.<n>} in src/main/lang/en_us/shopkeepers.json, n from 1, as many as
  * there are. To add a line, add the key. The cook's own lines have {@code _food} after the event; without any he
  * uses the shop's.
  */
