@@ -14,6 +14,7 @@ import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.enemy.boss.TutorialEntity.Lesson;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
@@ -239,12 +240,12 @@ public final class RunSelfTest {
             }
             if (SHOW) wools();
             for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
-                String map = !MAP.isEmpty() ? MAP : Levels.MAPS.get(i % Levels.MAPS.size());
+                String map = !MAP.isEmpty() ? MAP : Levels.mainAreas().get(i % Levels.mainAreas().size());
                 try {
                     long seed = SEED + i;
                     // The first run has it, and goes there first.
                     List<String> slots = Levels.get(map).join().slots;
-                    while (i == 0 && !WING.isEmpty() && !Wings.deal(slots, seed).containsValue(WING)) seed++;
+                    while (i == 0 && !WING.isEmpty() && !Layers.ofMap(map).deal(slots, seed).containsValue(WING)) seed++;
                     run(map, seed, i);
                 } catch (RuntimeException e) {
                     problem(map + " seed " + (SEED + i) + ": " + e);
@@ -801,9 +802,9 @@ public final class RunSelfTest {
 
     private static void laps() {
         long seed = SEED;
-        while (!Wings.deal(List.of("west", "north", "east"), seed).containsValue("moving_parts")) seed++;
+        while (!Layers.ofMap("terraces").deal(Levels.get("terraces").join().slots, seed).containsValue("moving_parts")) seed++;
         long chosen = seed;
-        on(() -> RunManager.start(server, List.of(me()), "plateau", chosen, StartingSet.BLADE));
+        on(() -> RunManager.start(server, List.of(me()), "terraces", chosen, StartingSet.BLADE));
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
         LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("moving_parts")).findFirst().orElseThrow();
@@ -2204,9 +2205,9 @@ public final class RunSelfTest {
 
     /** In a branch, in a fight, as a ghost, on the ride to the finale and in the finale itself. */
     private static void dropsEverywhere() {
-        String map = Levels.MAPS.get(0);
+        String map = Levels.mainAreas().get(0);
         long seed = SEED;
-        while (!Wings.deal(Levels.get(map).join().slots, seed).containsValue("containment")) seed++;
+        while (!Layers.ofMap(map).deal(Levels.get(map).join().slots, seed).containsValue("containment")) seed++;
         Run run = startParty(seed);
         LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("containment")).findFirst().orElseThrow();
         // The party goes into a branch while the friend is out.
@@ -2345,7 +2346,7 @@ public final class RunSelfTest {
 
     private static Run startParty(long seed) {
         packFriend();
-        Component refused = on(() -> RunManager.start(server, party(), MAP.isEmpty() ? Levels.MAPS.get(0) : MAP, seed, null));
+        Component refused = on(() -> RunManager.start(server, party(), MAP.isEmpty() ? Levels.mainAreas().get(0) : MAP, seed, null));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         waitTicks(20);

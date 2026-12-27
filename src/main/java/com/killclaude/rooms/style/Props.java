@@ -268,7 +268,7 @@ public final class Props {
         }
     }
 
-    // ---- The buildings on the Campus ----------------------------------------------------------------
+    // ---- Buildings ----------------------------------------------------------------
 
     /** A striped awning sloping out from a wall. {@code width} to each side of (x, y, z), {@code out} blocks deep. */
     public static void awning(Sculpt s, int x, int y, int z, Direction faces, int width, int out, Block stripe) {

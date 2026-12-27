@@ -41,14 +41,14 @@ public final class Economy {
     // Branches: the main income, about 100 each with what the enemies in them drop.
     public static final int ROOM_PAY = 5, WOOL_PAY = 45, STASH_PAY = 8;
 
-    // Difficulty: a step for each finished branch, and a clock that runs only in the main area.
-    public static final double STEP_PER_BRANCH = 0.15, PER_MINUTE = 0.025, MAX_DIFFICULTY = 2.5;
+    // Difficulty: a step for each finished branch and each finished layer, and a clock that runs only in the main area.
+    public static final double STEP_PER_BRANCH = 0.15, STEP_PER_LAYER = 0.15, PER_MINUTE = 0.025, MAX_DIFFICULTY = 2.5;
     /** How much of the difficulty also goes into enemy health. */
     public static final double HEALTH_SHARE = 0.5;
 
-    /** @param clock ticks spent in the main area */
-    public static double difficulty(int branches, int clock) {
-        return Math.min(MAX_DIFFICULTY, 1 + branches * STEP_PER_BRANCH + clock / 1200.0 * PER_MINUTE);
+    /** @param clock ticks spent in the main areas. All three count over the whole run */
+    public static double difficulty(int layers, int branches, int clock) {
+        return Math.min(MAX_DIFFICULTY, 1 + layers * STEP_PER_LAYER + branches * STEP_PER_BRANCH + clock / 1200.0 * PER_MINUTE);
     }
 
     public static double health(double difficulty) {

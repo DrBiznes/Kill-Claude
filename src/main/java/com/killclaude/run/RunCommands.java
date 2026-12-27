@@ -2,6 +2,8 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.run.kits.Loadouts;
@@ -11,6 +13,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -45,7 +48,7 @@ final class RunCommands {
         }
         LiteralArgumentBuilder<CommandSourceStack> bosses = Commands.literal("boss");
         for (Wings.Wing wing : Wings.all()) {
-            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, "terraces", null, wing.id())));
+            bosses.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, wing.id())));
         }
         // Each shows two or three of The Tutorial's lessons; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse/moving_parts").entrySet()) {
@@ -56,7 +59,9 @@ final class RunCommands {
                 .then(trials)
                 .then(sets)
                 .then(bosses)
-                .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed(), RunManager.lastBoss())))
+                // While there is only one layer, twice the same: how a run goes on is worth trying before the second is there.
+                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, List.of(Layers.ROUTE.getFirst(), Layers.ROUTE.getLast()), new Random().nextInt(1_000_000))))
+                .then(Commands.literal("again").executes(RunCommands::again))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     for (Move move : Move.values()) MoveServer.grant(player, move);
@@ -82,6 +87,18 @@ final class RunCommands {
                 }))));
     }
 
+    private static int again(CommandContext<CommandSourceStack> ctx) {
+        if (RunManager.lastRoute() != null) return route(ctx, RunManager.lastRoute(), RunManager.lastSeed());
+        return start(ctx, RunManager.lastMap(), RunManager.lastSeed() < 0 ? null : RunManager.lastSeed(), RunManager.lastBoss());
+    }
+
+    private static int route(CommandContext<CommandSourceStack> ctx, List<String> layers, long seed) {
+        CommandSourceStack source = ctx.getSource();
+        Component problem = RunManager.startRoute(source.getServer(), here(source), layers, seed, null);
+        if (problem != null) source.sendFailure(problem);
+        return problem == null ? 1 : 0;
+    }
+
     private static List<ServerPlayer> here(CommandSourceStack source) {
         return source.getLevel().players().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
     }
@@ -92,6 +109,12 @@ final class RunCommands {
         Component problem = RunManager.startTrial(source.getServer(), players, map, null, trial);
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
+    }
+
+    /** The first map that has this branch. */
+    private static String mapWith(Wings.Wing wing) {
+        Layer layer = Layers.ALL.stream().filter(l -> l.branches().contains(wing)).findFirst().orElseThrow();
+        return layer.maps().stream().filter(map -> !wing.building() || layer.buildings(map).contains(wing.id())).findFirst().orElseThrow();
     }
 
     private static int start(CommandContext<CommandSourceStack> ctx, @Nullable String map, @Nullable Long seed) {

@@ -58,9 +58,22 @@ final class Saving {
         if (file == null || !run.quietNow() || RerollShrine.busy()) return false;
         written = run.changes();
         writtenAt = run.ticks();
-        String version = ModList.get().getModContainerById(com.killclaude.KillClaude.MODID).map(m -> m.getModInfo().getVersion().toString()).orElse("");
-        file.write(new RunSave(version, run.layer(), run.map(), run.seed(), run.dealt(), RunSave.collect(parts, registries), run.packs()));
+        file.write(new RunSave(version(), run.choices(), RunSave.collect(parts, registries), run.packs()));
         return true;
+    }
+
+    /** The run as it will be at the start of its next layer. */
+    RunSave next() {
+        return new RunSave(version(), run.choices().next(), RunSave.carry(parts, registries), run.packsForNext());
+    }
+
+    /** From here on whoever comes back is in the next layer. */
+    void writeNext() {
+        if (file != null) file.write(next());
+    }
+
+    private static String version() {
+        return ModList.get().getModContainerById(com.killclaude.KillClaude.MODID).map(m -> m.getModInfo().getVersion().toString()).orElse("");
     }
 
     boolean exists() {

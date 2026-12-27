@@ -4,6 +4,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.tool.Tool;
+import com.killclaude.run.RunChoices;
 import com.killclaude.run.RunPack;
 import com.killclaude.run.save.Facts;
 import com.killclaude.run.save.NotSaved;
@@ -61,7 +62,7 @@ public final class RunSaveGameTests {
         dealt.put("drop_tower", "drop_tower");
         CompoundTag pack = new CompoundTag();
         pack.putInt("Tokens", 37);
-        return new RunSave("test", 1, "terraces", seed, dealt, RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
+        return new RunSave("test", new RunChoices(List.of("terraces"), 1, seed, "terraces", dealt, "tutorial"), RunSave.collect(List.of(parts), registries), Map.of(ANN, pack));
     }
 
     /** A folder of its own, gone afterwards. */

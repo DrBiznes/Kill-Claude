@@ -1,0 +1,32 @@
+package com.killclaude.rooms.content.onboarding;
+
+import com.killclaude.KcIds;
+import com.killclaude.layout.FinalBoss;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layer.Spot;
+import com.killclaude.layout.Wings.Wing;
+import java.util.List;
+import net.minecraft.world.level.block.Blocks;
+
+/** Layer 1, The Terraces (docs/layers/onboarding/README.md). A new branch also needs its front on the map ({@link BranchFronts}) and its text. */
+public final class Onboarding {
+    private Onboarding() {}
+
+    public static final Layer LAYER = new Layer("terraces",
+            List.of(new Spot("tower", List.of("drop_tower")), new Spot("house", List.of("greenhouse"))),
+            (map, buildings) -> Terraces.build(),
+            List.of(
+                    new Wing("moving_parts", MovingParts::build, KcIds.STATIONMASTER, Blocks.LIGHT_BLUE_WOOL, 0x7FC8F0,
+                            "A garden railway. Decks, lifts and a turntable that keep moving over a drop. Boss: the Stationmaster, hit from behind."),
+                    new Wing("containment", Containment::build, KcIds.HALL_MONITOR, Blocks.PINK_WOOL, 0xF29AB8,
+                            "A walled playground. Locked rooms full of enemies, little jumping. Boss: the Hall Monitor, who runs into posts."),
+                    new Wing("load_test", LoadTest::build, KcIds.DOCKHAND, Blocks.YELLOW_WOOL, 0xF7D04A,
+                            "A quay warehouse. Push heavy crates onto plates. Boss: the Dockhand, who throws crates."),
+                    new Wing("line_of_sight", LineOfSight::build, KcIds.STARGAZER, Blocks.PURPLE_WOOL, 0xA66BE0,
+                            "An observatory in a cliff. Swing over gaps with the Hookshot. Boss: the Stargazer, hooked by its handles."),
+                    new Wing("drop_tower", null, KcIds.HIGH_STRIKER, Blocks.CYAN_WOOL, 0x35B5B5,
+                            "A fairground ride. Climb it, then drop on things. Boss: the High Striker, beaten by falling on its pad."),
+                    new Wing("greenhouse", null, KcIds.GARDENER, Blocks.LIME_WOOL, 0x86D43A,
+                            "A dome with a giant flower. Valves raise the water, and you swim up. Boss: the Gardener, hit while it drinks.")),
+            List.of(new FinalBoss(KcIds.TUTORIAL, TutorialArena::fight)));
+}

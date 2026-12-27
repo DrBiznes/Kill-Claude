@@ -155,7 +155,7 @@ final class Greenhouse {
         s.box(x + 13, bottom - 1, z - 4, x + 17, bottom - 1, z, Blocks.PACKED_MUD);
         // A ladder out, from the bottom to the rim.
         for (int y = bottom; y < rim; y++) {
-            s.set(x, y, z + 19, Campus.ladder(Direction.NORTH).setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, y <= water));
+            s.set(x, y, z + 19, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.NORTH).setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, y <= water));
         }
         // Lily pads and reeds would stop the water rising: what grows here grows under it.
         for (int px = x - 19; px <= x + 19; px++) {
@@ -200,7 +200,7 @@ final class Greenhouse {
         }
         Onb.drips(s, x - 24, rim + 6, z - 24, x + 24, rim + 26, z + 24, 0.035);
         List<Site.Spawn> spawns = List.of(air(x - 14, rim + 5, z - 8), air(x + 14, rim + 6, z + 4), air(x - 4, rim + 7, z - 15), air(x - 12, rim + 5, z + 10));
-        site.fights.add(new Site.Fight("greenhouse", Campus.NEVER, List.of(), List.of(), spawns, 9, 2, false, null, null));
+        site.fights.add(new Site.Fight("greenhouse", Site.NEVER, List.of(), List.of(), spawns, 9, 2, false, null, null));
         site.camera("dome", x - 52, floor + 16, z + 36, x, rim + 4, z).camera("dome_in", x - 23, rim + 4, z + 3, x + 6, rim + 4, z - 2).camera("dome_low", x - 12, floor, z + 12, x + 8, floor + 6, z - 8)
                 .camera("dome_crown", x - 9, rim + 20, z + 10, x, rim + 12, z).camera("dome_wool", x + 0.5, rim + 15.2, z + 2, x + 0.5, rim + 15, z + 6).camera("dome_door", x - 56, floor + 6, z + 6, x - 20, rim + 6, z);
     }

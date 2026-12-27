@@ -4,6 +4,7 @@ import com.killclaude.combat.Move;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -20,6 +21,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What the party has done in a run as a whole, and all of it that a run has to remember beyond its levels. What happened at
@@ -31,9 +33,12 @@ final class Progress implements SavePart {
     /** Of this run and no other. It stays the same when the run is left and opened again. */
     @Saved("progress")
     UUID run = UUID.randomUUID();
-    /** What the big chest teaches. */
+    /** What the big chest teaches. Null only until {@link Run} has drawn it. */
     @Saved("progress")
-    Move prize;
+    @Nullable Move prize;
+    /** What the big chests of earlier layers taught. */
+    @Saved("progress")
+    final Set<Move> taught = EnumSet.noneOf(Move.class);
     /** Branches whose wool was taken and not placed yet, in the order they were taken. */
     @Saved("progress")
     final Set<String> held = new LinkedHashSet<>();
@@ -59,6 +64,9 @@ final class Progress implements SavePart {
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
     @Saved("progress")
     int branches, clock;
+    /** Layers that are done, and the wools that were placed in them. */
+    @Saved("progress")
+    int layers, woolsBefore;
     /** How often the last fight was made harder at a mountain shrine. */
     @Saved("progress")
     int mountains;
@@ -93,7 +101,12 @@ final class Progress implements SavePart {
     public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Run", run);
-        tag.putString("Prize", prize.name().toLowerCase(Locale.ROOT));
+        if (prize != null) tag.putString("Prize", prize.name().toLowerCase(Locale.ROOT));
+        ListTag taughtTag = new ListTag();
+        taught.forEach(move -> taughtTag.add(StringTag.valueOf(move.name().toLowerCase(Locale.ROOT))));
+        tag.put("Taught", taughtTag);
+        tag.putInt("Layers", layers);
+        tag.putInt("WoolsBefore", woolsBefore);
         ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
         held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
         placed.forEach((slot, wing) -> {
@@ -121,6 +134,17 @@ final class Progress implements SavePart {
         return tag;
     }
 
+    /** The clock and the branches stay, because the run gets harder all the way. What belongs to one layer begins anew. */
+    @Override
+    public CompoundTag carry(HolderLookup.Provider registries) {
+        CompoundTag tag = save(registries);
+        if (bigChestOpen) tag.getList("Taught", Tag.TAG_STRING).add(StringTag.valueOf(prize.name().toLowerCase(Locale.ROOT)));
+        for (String key : List.of("Prize", "Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
+        tag.putInt("Layers", layers + 1);
+        tag.putInt("WoolsBefore", woolsBefore + placed.size());
+        return tag;
+    }
+
     @Override
     public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
         List<String> heldRead = new ArrayList<>();
@@ -133,7 +157,14 @@ final class Progress implements SavePart {
             if (text != null) findsRead.add(text);
         }
         Set<UUID> hadRead = ids(tag, "HadBigChest"), boughtRead = ids(tag, "Bought");
-        for (Move move : Move.values()) if (move.name().equalsIgnoreCase(tag.getString("Prize"))) prize = move;
+        ListTag taughtRead = tag.getList("Taught", Tag.TAG_STRING);
+        prize = null;
+        for (Move move : Move.values()) {
+            if (move.name().equalsIgnoreCase(tag.getString("Prize"))) prize = move;
+            if (taughtRead.contains(StringTag.valueOf(move.name().toLowerCase(Locale.ROOT)))) taught.add(move);
+        }
+        layers = tag.getInt("Layers");
+        woolsBefore = tag.getInt("WoolsBefore");
         run = tag.getUUID("Run");
         held.addAll(heldRead);
         placed.putAll(placedRead);

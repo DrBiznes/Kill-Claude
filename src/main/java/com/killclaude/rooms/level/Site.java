@@ -355,7 +355,15 @@ public final class Site {
         this.sculpt = new Sculpt(volume, seed);
     }
 
+    /** Maps of one layer that differ in what stands on them share their ground: this is the same for all of them. */
+    public String ground() {
+        return id.split("\\.")[0];
+    }
+
     // ---- Shorthands for authors ----------------------------------------------------------------
+
+    /** The trigger of a fight that only code starts. */
+    public static final AABB NEVER = box(-999, 0, -999, -998, 1, -998);
 
     public static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
         return new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);

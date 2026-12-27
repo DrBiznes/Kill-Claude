@@ -133,7 +133,7 @@ public final class MenuSelfTest {
         });
         step("a run to leave", MenuSelfTest::inWorld, 20, () -> mc.getSingleplayerServer().execute(() -> {
             var server = mc.getSingleplayerServer();
-            check(RunManager.start(server, server.getPlayerList().getPlayers(), "plateau", 2L, StartingSet.BLADE) == null, "the run to leave did not start");
+            check(RunManager.start(server, server.getPlayerList().getPlayers(), "terraces", 2L, StartingSet.BLADE) == null, "the run to leave did not start");
         }));
         step("in it", () -> inWorld() && RunManager.current() != null, 60, () -> mc.getSingleplayerServer().execute(() -> RunManager.current().hub().facts().mark("test", "been")));
         // Not by the sign: out of the pause menu, with the game closing behind it.
@@ -233,7 +233,7 @@ public final class MenuSelfTest {
         Minecraft mc = Minecraft.getInstance();
         step("start a run " + where, MenuSelfTest::inWorld, 40, () -> mc.getSingleplayerServer().execute(() -> {
             var server = mc.getSingleplayerServer();
-            var problem = RunManager.start(server, server.getPlayerList().getPlayers(), "plateau", 1L, StartingSet.BLADE);
+            var problem = RunManager.start(server, server.getPlayerList().getPlayers(), "terraces", 1L, StartingSet.BLADE);
             check(problem == null, "the run did not start: " + problem);
         }));
         step("win it", () -> inWorld() && RunManager.current() != null, 40,

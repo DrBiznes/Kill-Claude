@@ -81,6 +81,11 @@ final class Ground implements SavePart {
         return tag;
     }
 
+    @Override
+    public CompoundTag carry(HolderLookup.Provider registries) {
+        return save(registries);
+    }
+
     private static void add(ListTag list, UUID owner, @Nullable ItemStack stack, HolderLookup.Provider registries) {
         if (stack == null || stack.isEmpty()) return;
         CompoundTag one = new CompoundTag();
