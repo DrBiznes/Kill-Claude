@@ -114,6 +114,8 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.save', project.hasProperty('save').toString()
             // -Ptemperature=cool or hot: how hard the runs are.
             systemProperty 'killclaude.dev.runSelfTest.temperature', (project.findProperty('temperature') ?: 'warm').toString()
+            // -Pplaces: only what stands on The Sandbox's plots (docs/layers/sandbox/PLACES.md). Pictures in build/room-review/runs/.
+            systemProperty 'killclaude.dev.runSelfTest.places', project.hasProperty('places').toString()
             // -Pmoves=none, all or lend: without Slam, Wall Kick and Leap, with all three, or with one lent by each branch.
             systemProperty 'killclaude.dev.runSelfTest.moves', (project.findProperty('moves') ?: 'found').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()

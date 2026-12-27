@@ -143,7 +143,7 @@ power up items that people can unlock. so we rely on those and we can place some
 |---|---|---|
 | **Wall Kick** | A shaft or a gap between two walls, with a ledge at the top | More than 3 up, no steps, no ride |
 | **Leap** | A ledge or an island over a drop | Wider than the fastest double jump: 17 and up |
-| **Slam** | A cracked lid in the floor with a hollow under it | Only a Slam breaks it. It is whole again next run |
+| **Slam** | A cracked lid in the floor with a hollow under it (`site.lid`) | Only a Slam breaks it, for the rest of the run |
 
 - **Moves are items** (**Decided**, james, 2026-12-27; COMBAT §2.5), so nobody knows beforehand which ones a party has. **Every main area has at least two spots for each move,** six or more in all.
 - **Two secrets per layer hold a chest, at spots for two different moves.** One player with the right item is enough for everybody. A party that has neither sees them and goes by: that is a reason to pick such an item. The other spots stay open to

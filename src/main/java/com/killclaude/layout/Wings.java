@@ -43,7 +43,7 @@ public final class Wings {
         }
     }
 
-    /** Hidden branches of The Sandbox. They wait here until that layer is in {@link Layers#ALL} and names them itself: only the playground starts them. */
+    /** Hidden branches of The Sandbox. Its layer deals them, but The Toy Chest, which is only half made. The playground starts each alone. */
     private static final Map<String, Wing> HIDDEN = new LinkedHashMap<>();
 
     static {
@@ -72,6 +72,6 @@ public final class Wings {
 
     public static Wing get(String id) {
         if (HIDDEN.containsKey(id)) return HIDDEN.get(id);
-        return Stream.concat(all().stream(), Layers.UNFINISHED.stream().flatMap(layer -> layer.branches().stream())).filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
+        return Stream.concat(all().stream(), Layers.DRAFTS.stream().flatMap(layer -> layer.branches().stream())).filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

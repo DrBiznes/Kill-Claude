@@ -64,6 +64,8 @@ public final class KillClaude {
         com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
         com.killclaude.rooms.content.sandbox.SandboxWalk.init();
+        com.killclaude.rooms.content.sandbox.BucketShop.init();
+        com.killclaude.rooms.level.Lids.init();
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();

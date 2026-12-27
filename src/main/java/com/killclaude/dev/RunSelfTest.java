@@ -85,6 +85,8 @@ public final class RunSelfTest {
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     /** What the robot starts The Tutorial with. */
     private static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
+    /** Instead of whole runs: the doors, the money, the shops and the lids of The Sandbox. */
+    private static final boolean PLACES = Boolean.getBoolean("killclaude.dev.runSelfTest.places");
     static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
     /** Instead of whole runs: takes one wool and places three with real left clicks, with pictures of every moment. */
     private static final boolean SHOW = Boolean.getBoolean("killclaude.dev.runSelfTest.show");
@@ -257,7 +259,17 @@ public final class RunSelfTest {
                 }
             }
             if (SHOW) wools();
-            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && BOSS.isEmpty() && i < RUNS; i++) {
+            if (PLACES) {
+                try {
+                    places();
+                } catch (RuntimeException e) {
+                    problem("the places: " + e);
+                    KillClaude.LOGGER.error("[runtest]", e);
+                    PlaygroundSelfTest.aimAt = null;
+                    act(RunManager::quit);
+                }
+            }
+            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
                 // No run is dealt a hidden branch: it goes through that one alone.
                 if (Wings.hidden().stream().anyMatch(w -> w.id().equals(WING))) {
                     try {
@@ -637,6 +649,75 @@ public final class RunSelfTest {
         if (number % 2 == 1) act(() -> check(run.raiseMountain(), "the finale could not be made harder"));
         exam(run, number == 0 && !GUEST);
         after(FINALE, run.seed(), marker, before, Run.Outcome.WON, run, 0);
+    }
+
+    /** What stands on The Sandbox's plots does its work: {@code -Pplaces}. The Slam is a real one, by the real client. */
+    private static void places() {
+        Component refused = on(() -> RunManager.startTrial(server, party(), "sandbox", StartingSet.BLADE, Run.Trial.LOOT));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite hub = run.hub();
+        log("the doors: {}", run.dealt());
+        check(run.dealt().size() == 3, "not three open doors");
+        for (Site.Stage stage : hub.site.stages.values()) {
+            boolean shown = on(() -> stage.blocks().entrySet().stream().allMatch(e -> hub.level.getBlockState(hub.site.world(e.getKey())).equals(e.getValue())));
+            String slot = hub.site.slots.stream().filter(stage.id()::startsWith).findFirst().orElseThrow();
+            check(!stage.id().endsWith("_shut") || shown != run.dealt().containsKey(slot), "the planks across " + slot + " are wrong");
+            if (shown) log("  shows {}", stage.id());
+        }
+        for (String slot : hub.site.slots) {
+            Site.Arrival out = hub.site.arrivals.get("gate_" + slot);
+            Vec3 way = Vec3.directionFromRotation(0, out.yaw()), door = hub.site.world(hub.site.labels.get("gate_" + slot));
+            act(() -> run.teleport(me(), hub.site.world(out.pos()).add(way.scale(2)), 0));
+            PlaygroundSelfTest.aimAt = () -> door.add(0, 9, 0);
+            shot("sandbox_" + slot);
+        }
+        PlaygroundSelfTest.aimAt = null;
+        combatShrine(run, true);
+        act(() -> check(run.goals(me()).size() == 3, "the doors are not on the locator bar"));
+
+        for (Site.Lid lid : hub.site.lids) {
+            BlockPos middle = lid.cells().get(lid.cells().size() / 2), chest = hub.site.secrets.stream().filter(s -> s.id().equals(lid.id())).findFirst().orElseThrow().pos();
+            java.util.function.BooleanSupplier open = () -> lid.cells().stream().allMatch(cell -> hub.level.getBlockState(hub.site.world(cell)).isAir());
+            act(() -> {
+                if (!MoveServer.has(me(), Move.SLAM)) me().getInventory().placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.of(Move.SLAM))));
+                run.teleport(me(), hub.site.world(Vec3.atBottomCenterOf(middle.offset(0, 1, 5))), 180);
+            });
+            PlaygroundSelfTest.aimAt = () -> hub.site.world(Vec3.atBottomCenterOf(middle));
+            shot("sandbox_" + lid.id());
+            check(!on(open::getAsBoolean), "the lid " + lid.id() + " is open already");
+            // The robot on the client starts in the air.
+            PlaygroundSelfTest.aimAt = null;
+            PlaygroundSelfTest.jumping = "slam";
+            act(() -> run.teleport(me(), hub.site.world(Vec3.atBottomCenterOf(middle.above(7))), 0));
+            try {
+                until("a Slam on the lid " + lid.id(), 200, open);
+            } finally {
+                PlaygroundSelfTest.jumping = null;
+            }
+            until("the fall into the cellar", 60, () -> me().onGround() && me().getY() < hub.site.world(middle).getY() - 3);
+            log("  the lid {} broke, {} blocks to its chest", lid.id(), on(() -> me().position().distanceTo(Vec3.atBottomCenterOf(hub.site.world(chest)))));
+            PlaygroundSelfTest.aimAt = () -> hub.site.world(Vec3.atBottomCenterOf(chest));
+            shot("sandbox_" + lid.id() + "_in");
+            PlaygroundSelfTest.aimAt = null;
+        }
+
+        java.util.Map.Entry<String, String> first = run.dealt().entrySet().iterator().next();
+        enter(run, first.getKey(), run.sites().stream().filter(s -> s.site.id.equals(first.getValue())).findFirst().orElseThrow());
+        act(RunManager::quit);
+        until("the way home", 400, () -> RunManager.current() == null);
+        waitTicks(20);
+
+        // From the board's own button.
+        act(() -> server.getCommands().performPrefixedCommand(me().createCommandSourceStack().withPermission(4), "killclaude run trial shop sandbox"));
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        shot("sandbox_shop");
+        LiveSite again = RunManager.current().hub();
+        for (Site.Lid lid : again.site.lids) check(on(() -> !again.level.getBlockState(again.site.world(lid.cells().getFirst())).isAir()), "the lid " + lid.id() + " is still open in the next run");
+        act(RunManager::quit);
+        until("the way home", 400, () -> RunManager.current() == null);
+        log("the places are done");
     }
 
     private static void wools() {

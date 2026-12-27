@@ -552,10 +552,14 @@ public final class Run {
     }
 
     /** Playtest shortcuts, from the playground's Loot run console. */
-    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP }
+    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, MOVES }
 
     void trial(Trial trial) {
-        if (trial == Trial.LOOT) {
+        if (trial == Trial.MOVES) {
+            for (ServerPlayer player : party()) for (com.killclaude.combat.Move move : com.killclaude.combat.Move.values()) {
+                player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.of(move))));
+            }
+        } else if (trial == Trial.LOOT) {
             party().forEach(p -> Tokens.add(p, 200));
             hub.site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> {
                 Vec3 at = hub.site.world(shrine.spawns().stream().filter(s -> s.mode() == Site.Mode.GROUND).findFirst().orElseThrow().pos());
@@ -1230,7 +1234,7 @@ public final class Run {
             Vec3 back = nearestWayBack(site, player);
             return back == null ? List.of() : List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), back, Component.translatable("killclaude.goal.back"), 0xFFFFFF));
         }
-        if (!progress.held.isEmpty() && !hub.site.monument.isEmpty()) {
+        if (!progress.held.isEmpty() && hub.site.monument.size() > 1) {
             return List.of(goal(Locator.Kind.MONUMENT, Vec3.atCenterOf(hub.site.monument.get(1)), Component.translatable("killclaude.goal.monument"), 0xFFFFFF));
         }
         List<Locator.Mark> out = new ArrayList<>();

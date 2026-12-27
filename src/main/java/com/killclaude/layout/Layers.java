@@ -12,11 +12,14 @@ public final class Layers {
 
     public static final List<Layer> ALL = List.of(Onboarding.LAYER);
 
-    /** Lacks a monument, doors or a final boss, so nothing deals or lists it. The playground can start it by its map all the same. */
-    static final List<Layer> UNFINISHED = List.of(SandboxLayer.LAYER);
-
     /** Where a run goes, in this order. A layer that isn't ready to be played is only in {@link #ALL}, and the playground starts it. */
     public static final List<String> ROUTE = List.of(Onboarding.LAYER.id());
+
+    /**
+     * Not whole yet, and lent what they lack by another layer, so that their main area can be tried in a run from the playground. Nothing
+     * that goes through the layers sees them. One moves to {@link #ALL} when it has its own monument and final boss.
+     */
+    public static final List<Layer> DRAFTS = List.of(SandboxLayer.LAYER);
 
     public static @Nullable Layer find(String id) {
         return known().filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
@@ -34,7 +37,7 @@ public final class Layers {
     }
 
     private static Stream<Layer> known() {
-        return Stream.concat(ALL.stream(), UNFINISHED.stream());
+        return Stream.concat(ALL.stream(), DRAFTS.stream());
     }
 
     /** The maps of all of them. */

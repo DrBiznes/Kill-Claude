@@ -17,12 +17,9 @@ final class Massing {
     static void build(Sculpt s, Land land) {
         castle(s);
         bridge(s);
-        bucket(s);
         spade(s);
         yacht(s);
         falls(s, land);
-        for (String id : new String[] {"door_south", "door_west", "door_east", "door_north"}) door(s, Sandbox.plot(id));
-        works(s);
     }
 
     /** Four boards round the world, open where the canyon runs out. */
@@ -132,46 +129,6 @@ final class Massing {
         for (int x : new int[] {-4, 4}) for (int z : new int[] {64, 84}) s.box(x, Sandbox.CANYON, z, x, Sandbox.BEACH + 2, z, Blocks.STRIPPED_ACACIA_LOG);
     }
 
-    /** A cone or a pipe along any axis: how far along, how far out. */
-    private static Sdf along(Vec3 from, Vec3 dir, double length, double r0, double r1) {
-        double r = Math.max(r0, r1) + 1;
-        Vec3 to = from.add(dir.scale(length));
-        return Sdf.of(new double[] {Math.min(from.x, to.x) - r, Math.min(from.y, to.y) - r, Math.min(from.z, to.z) - r, Math.max(from.x, to.x) + r, Math.max(from.y, to.y) + r, Math.max(from.z, to.z) + r}, (x, y, z) -> {
-            Vec3 p = new Vec3(x, y, z).subtract(from);
-            double t = p.dot(dir), out = p.subtract(dir.scale(t)).length();
-            return Math.max(out - (r0 + (r1 - r0) * t / length), Math.max(-t, t - length));
-        });
-    }
-
-    /** The bucket, on its side at the rim, pouring into the canyon. */
-    private static void bucket(Sculpt s) {
-        Vec3 dir = new Vec3(0.1, -0.12, 1).normalize(), from = new Vec3(53, Sandbox.BEACH + 16, 14);
-        s.fill(along(from, dir, 27, 9, 13), Mix.of(Blocks.LIGHT_BLUE_CONCRETE));
-        s.fill(along(from.add(dir.scale(24)), dir, 3, 14, 14.4), Mix.of(Blocks.WHITE_CONCRETE));
-        s.carve(along(from.add(dir.scale(1.6)), dir, 28, 7.4, 11.6));
-        Vec3 mouth = from.add(dir.scale(27));
-        // Sand lying in it, running out over the lip and down.
-        s.fillAir(along(from.add(dir.scale(1.6)), dir, 27, 7.4, 11.6).and(Sdf.box(30, 50, 10, 80, Sandbox.BEACH + 8, 46)), Beach.SAND);
-        for (int x = 47; x <= 63; x++) {
-            int z = (int) mouth.z + 1;
-            for (int k = 0; k < 4 - (x - 55) * (x - 55) / 18; k++) {
-                int floor = Sandbox.CANYON + 1, top = Sandbox.BEACH + 7 - k * 2 - Math.abs(x - 55) / 3;
-                for (int y = top; y > floor && (s.v.isAir(x, y, z + k) || k < 2); y--) s.set(x, y, z + k, Blocks.SAND);
-            }
-        }
-        s.fill(Sdf.cone(55, mouth.z + 6, 15, 3, Sandbox.CANYON, Sandbox.CANYON + 9), Beach.SAND);
-        // The handle, fallen to one side.
-        Vec3[] arc = new Vec3[13];
-        for (int i = 0; i <= 12; i++) {
-            double a = Math.PI * i / 12;
-            arc[i] = from.add(dir.scale(24)).add(-Math.cos(a) * 14.5, Math.sin(a) * 9 + 1, -Math.sin(a) * 13);
-        }
-        s.fill(Sdf.tube(0.9, arc), Mix.of(Blocks.WHITE_CONCRETE));
-        // The shop's door, in its west side.
-        s.box(36, Sandbox.BEACH + 5, 24, 46, Sandbox.BEACH + 5, 28, Blocks.ACACIA_PLANKS);
-        s.clear(38, Sandbox.BEACH + 9, 23, 47, Sandbox.BEACH + 13, 27);
-    }
-
     private static void spade(Sculpt s) {
         Vec3 foot = new Vec3(-52, Sandbox.BEACH - 4, 98), up = new Vec3(-0.22, 1, 0.16).normalize(), neck = foot.add(up.scale(24)), top = foot.add(up.scale(52));
         Vec3 wide = new Vec3(1, 0.22, 0).normalize();
@@ -207,27 +164,5 @@ final class Massing {
             int hi = Math.max(Math.max(land.top(x + 1, z), land.top(x - 1, z)), Math.max(land.top(x, z + 1), land.top(x, z - 1)));
             for (int h = Sandbox.CANYON; h <= hi; h++) s.set(x, h, z, Blocks.SAND);
         }
-    }
-
-    /** The front every hidden branch shares: a gate turned out of a small bucket, with a flag. */
-    private static void door(Sculpt s, Plot p) {
-        int y = p.y() + 1;
-        turnedOut(s, p.x() + 0.5, p.z() + 0.5, y, 13, 7.5, 6, 0);
-        flag(s, p.x(), y + 13, p.z(), 9, 6, Blocks.WHITE_WOOL);
-        int dx = p.faces().getStepX(), dz = p.faces().getStepZ();
-        for (int d = 1; d <= 9; d++) for (int w = -2; w <= 2; w++) for (int h = 0; h <= 5 - Math.abs(w) / 2; h++) s.set(p.x() + dx * d + dz * w, y + h, p.z() + dz * d + dx * w, d == 1 ? Blocks.BLACK_CONCRETE.defaultBlockState() : Sculpt.AIR);
-    }
-
-    /** What Claude is still busy with. */
-    private static void works(Sculpt s) {
-        // A second castle, "even bigger", pegged out with string.
-        for (int k = 0; k <= 30; k++) for (int[] at : new int[][] {{60 + k, 120}, {60 + k, 138}, {60, 120 + k * 18 / 30}, {90, 120 + k * 18 / 30}}) {
-            int y = s.top(at[0], at[1], 40, 78);
-            if (s.v.isAir(at[0], y + 1, at[1])) s.set(at[0], y + 1, at[1], k % 10 == 0 ? Blocks.STRIPPED_BIRCH_LOG : Blocks.WHITE_CARPET);
-        }
-        turnedOut(s, 68, 129, s.top(68, 129, 40, 78), 7, 5, 4, 0);
-        // Scaffolding on the tower he is topping up.
-        int y = Sandbox.COURT + 1;
-        s.box(30, y, 18, 32, y + 26, 20, Blocks.SCAFFOLDING);
     }
 }
