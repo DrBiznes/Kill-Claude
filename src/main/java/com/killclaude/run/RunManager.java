@@ -61,6 +61,7 @@ public final class RunManager {
         final String map;
         final long seed;
         final StartingSet set;
+        Run.Trial trial = Run.Trial.NONE;
         final List<UUID> players = new ArrayList<>();
         final Map<String, String> dealt = new LinkedHashMap<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
@@ -152,6 +153,13 @@ public final class RunManager {
         return null;
     }
 
+    /** A run on a map with some of it already done, for playtests. */
+    public static @Nullable Component startTrial(MinecraftServer server, Collection<ServerPlayer> players, String map, StartingSet set, Run.Trial trial) {
+        Component problem = start(server, players, map, null, set);
+        if (problem == null && preparing != null) preparing.trial = trial;
+        return problem;
+    }
+
     public static void quit() {
         if (current != null) current.finish(Run.Outcome.QUIT);
         if (preparing != null) {
@@ -218,6 +226,7 @@ public final class RunManager {
         }
         KillClaude.LOGGER.info("[run] started on {} seed {} with {} players; wings {}", p.map, p.seed, joined, p.dealt);
         if (joined == 0) close(server);
+        else run.trial(p.trial);
     }
 
     private static void fail(MinecraftServer server, Preparing p) {

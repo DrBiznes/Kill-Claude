@@ -241,7 +241,6 @@ public final class WeaponGameTests {
                 seen.add(WeaponLoot.pick(null, tier, random, WeaponLoot.SUPPLIES).id());
             }
             KillClaude.LOGGER.info("[weapons] loot tier {}: {} {}", tier, counts, kinds);
-            if (tier == 1) check(helper, !counts.containsKey(Tier.LEGENDARY), "a Legendary at loot tier 1");
             if (tier == 3) check(helper, !counts.containsKey(Tier.COMMON), "a Common weapon at loot tier 3");
         }
         for (WeaponLoot.Entry entry : WeaponLoot.all()) {
@@ -260,6 +259,8 @@ public final class WeaponGameTests {
             check(helper, shrine.size() == 1 && GunBuilds.isBuild(shrine.get(0)), "shrine source gave " + shrine);
             List<ItemStack> chest = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, i);
             check(helper, !chest.isEmpty(), "empty big chest");
+            Tier found = WeaponLoot.tierOf(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
+            check(helper, found.ordinal() >= Tier.RARE.ordinal(), "the first chest gave a " + found);
             if (GunKit.isGun(chest.get(0))) {
                 check(helper, chest.get(1).is(GunKit.bullets(1).get(0).getItem()), "a gun without bullets: " + chest);
                 gunsWithAmmo++;

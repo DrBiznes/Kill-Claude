@@ -3,10 +3,13 @@ package com.killclaude.items.client;
 import com.killclaude.KcIds;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.TokensPayload;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -20,9 +23,14 @@ public final class ItemsClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> {
-            event.registerAbove(VanillaGuiLayers.CROSSHAIR, KcIds.id("hook_aim"), ItemHud::renderAim);
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR, KcIds.id("hook_aim"), HookReticle::render);
             event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("tokens"), ItemHud::renderTokens);
         });
+        modBus.addListener((ModelEvent.RegisterAdditional event) -> event.register(HookRenderer.HOOK));
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(ItemModule.HOOKSHOT.get(),
+                KcIds.id("fired"), (stack, level, holder, seed) -> HookClient.fired(stack, holder))));
+        NeoForge.EVENT_BUS.addListener(HookReticle::capture);
+        NeoForge.EVENT_BUS.addListener(HookClient::fov);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> HookClient.preTick());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HookClient.updateAim());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {

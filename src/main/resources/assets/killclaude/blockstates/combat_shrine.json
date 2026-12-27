@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,used=false": {
+      "model": "killclaude:block/combat_shrine"
+    },
+    "facing=north,used=true": {
+      "model": "killclaude:block/combat_shrine_used"
+    },
+    "facing=east,used=false": {
+      "model": "killclaude:block/combat_shrine",
+      "y": 90
+    },
+    "facing=east,used=true": {
+      "model": "killclaude:block/combat_shrine_used",
+      "y": 90
+    },
+    "facing=south,used=false": {
+      "model": "killclaude:block/combat_shrine",
+      "y": 180
+    },
+    "facing=south,used=true": {
+      "model": "killclaude:block/combat_shrine_used",
+      "y": 180
+    },
+    "facing=west,used=false": {
+      "model": "killclaude:block/combat_shrine",
+      "y": 270
+    },
+    "facing=west,used=true": {
+      "model": "killclaude:block/combat_shrine_used",
+      "y": 270
+    }
+  }
+}

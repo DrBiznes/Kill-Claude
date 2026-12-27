@@ -40,8 +40,10 @@ public final class Campus {
     /** A place the ground is levelled for: middle, radius, floor block. */
     private record Pad(int x, int z, int r, int y) {}
 
-    private static final Pad[] PADS = {new Pad(0, 0, 31, PLAZA), new Pad(DropTower.X, DropTower.Z, 19, DropTower.FLOOR), new Pad(DropTower.X, DropTower.Z + 22, 11, DropTower.FLOOR),
-            new Pad(Greenhouse.X, Greenhouse.Z, 30, Greenhouse.FLOOR), new Pad(30, 46, 9, Greenhouse.FLOOR), new Pad(8, -93, 9, 36), new Pad(20, -79, 10, 36), new Pad(-92, -42, 9, 32),
+    /** Where the two wings that are buildings stand. */
+    private static final int TOWER_X = 60, TOWER_Z = -52, TOWER_FLOOR = 37, DOME_X = 66, DOME_Z = 46, DOME_FLOOR = 36;
+    private static final Pad[] PADS = {new Pad(0, 0, 31, PLAZA), new Pad(TOWER_X, TOWER_Z, 19, TOWER_FLOOR), new Pad(TOWER_X, TOWER_Z + 22, 11, TOWER_FLOOR),
+            new Pad(DOME_X, DOME_Z, 30, DOME_FLOOR), new Pad(30, 46, 9, DOME_FLOOR), new Pad(8, -93, 9, 36), new Pad(20, -79, 10, 36), new Pad(-92, -42, 9, 32),
             new Pad(34, 98, 12, 40), new Pad(-24, 12, 6, 38), new Pad(-60, 12, 6, 38), new Pad(-60, -76, 10, 37), new Pad(-72, 44, 11, 37), new Pad(0, 74, 10, 37), new Pad(44, -84, 9, 36),
             new Pad(-34, -58, 6, 45), new Pad(94, 4, 6, 37)};
 
@@ -57,13 +59,19 @@ public final class Campus {
         paths(s);
         growth(s);
         tower(site, s);
-        DropTower.build(site, s);
-        Greenhouse.build(site, s);
+        DropTower.build(site, s, TOWER_X, TOWER_Z, TOWER_FLOOR);
+        Greenhouse.build(site, s, DOME_X, DOME_Z, DOME_FLOOR);
         caves(site, s);
         entry(site, s);
         travel(site, s);
         camps(site, s);
         secrets(site, s);
+        Finds.mountain(site, s, "mountain", -20, 17, PLAZA + 1, Direction.SOUTH);
+        Finds.chest(site, s, "gate", 22, 84, 41, Direction.SOUTH, Site.Reach.PLAIN);
+        Finds.chest(site, s, "meadow", 14, 62, 40, Direction.SOUTH, Site.Reach.PLAIN);
+        Finds.chest(site, s, "bank", -12, 62, 40, Direction.SOUTH, Site.Reach.PLAIN);
+        Finds.chest(site, s, "plaza", 21, 18, PLAZA + 1, Direction.SOUTH, Site.Reach.PLAIN);
+        Finds.chest(site, s, "plaza_north", -10, -25, PLAZA + 1, Direction.NORTH, Site.Reach.PLAIN);
         heights = null;
         site.pits.add(box(-140, -64, -140, 140, 19, 140));
         site.camera("hero", 20, 78, 112, 2, 72, 0).camera("entry", 35, 42.6, 101, 0, 74, 0).camera("plaza", 2, 42, 34, 0, 50, 0).camera("atrium", 2, 42, 14, 0, 41, -8)
@@ -139,7 +147,7 @@ public final class Campus {
         }
     }
 
-    private static final double[][][] PATHS = {{{34, 98}, {26, 74}, {8, 52}, {0, 28}}, {{26, 12}, {30, 34}, {28, 46}}, {{24, -16}, {40, -36}, {DropTower.X - 14, DropTower.Z}}, {{4, -28}, {10, -60}, {8, -92}},
+    private static final double[][][] PATHS = {{{34, 98}, {26, 74}, {8, 52}, {0, 28}}, {{26, 12}, {30, 34}, {28, 46}}, {{24, -16}, {40, -36}, {TOWER_X - 14, TOWER_Z}}, {{4, -28}, {10, -60}, {8, -92}},
                 {{-28, 6}, {-32, 12}}, {{-60, 12}, {-74, -12}, {-86, -36}}, {{40, -36}, {24, -70}, {20, -78}}, {{-28, -10}, {-34, -34}, {-58, -70}}, {{-60, 14}, {-70, 40}}, {{26, 74}, {4, 74}}};
 
     private static List<Sdf> tubes() {
@@ -416,8 +424,8 @@ public final class Campus {
         // A gust from the pad by the entry to the foot of the plaza.
         gust(site, s, 24, feet(24, 86), 86, new Vec3(6.5, PLAZA + 1, 27.5), 14);
         // Two lines down from the balcony.
-        zip(site, s, new BlockPos(14, MIDDLE + 1, 14), new Vec3(30.5, Greenhouse.FLOOR + 1, 38.5));
-        zip(site, s, new BlockPos(14, MIDDLE + 1, -13), new Vec3(DropTower.X - 16.5, DropTower.FLOOR + 1, DropTower.Z + 4.5));
+        zip(site, s, new BlockPos(14, MIDDLE + 1, 14), new Vec3(30.5, DOME_FLOOR + 1, 38.5));
+        zip(site, s, new BlockPos(14, MIDDLE + 1, -13), new Vec3(TOWER_X - 16.5, TOWER_FLOOR + 1, TOWER_Z + 4.5));
         // The ferry over the riverbed.
         for (int[] dock : new int[][] {{-30, -26}, {-59, -54}}) {
             s.box(dock[0], 38, 9, dock[1], 38, 15, Onb.FLOOR);
@@ -453,34 +461,6 @@ public final class Campus {
 
     // ---- Camps and finds -----------------------------------------------------------------------
 
-    private static void poiFight(Site site, String id, int x, int z, int feet, List<Site.Spawn> spawns, int budget, int waves, boolean elite) {
-        site.fights.add(new Site.Fight(id, box(x - 9, feet - 2, z - 9, x + 9, feet + 5, z + 9), List.of(), List.of(), spawns, budget, waves, elite, id, null));
-    }
-
-    private static void camp(Site site, Sculpt s, String id, int x, int z, int feet, int budget, int waves, boolean elite) {
-        site.pois.add(id);
-        List<Site.Spawn> spawns = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            double a = i / 6.0 * Math.PI * 2 + 0.3;
-            int sx = (int) Math.round(x + Math.cos(a) * 7), sz = (int) Math.round(z + Math.sin(a) * 7), top = s.top(sx, sz, feet + 4, feet - 8);
-            if (top == HOLE) continue;
-            if (i % 3 == 2) {
-                int y = top + 5;
-                while (!s.v.isOpen(sx, y, sz) || !s.v.isOpen(sx, y + 1, sz)) y++;
-                spawns.add(air(sx, y, sz));
-            }
-            else {
-                s.clear(sx, top + 1, sz, sx, top + 3, sz);
-                spawns.add(ground(sx, top + 1, sz));
-            }
-        }
-        spawns.add(turret(x + 3, feet, z + 3));
-        s.clear(x + 3, feet, z + 3, x + 3, feet + 2, z + 3);
-        poiFight(site, id, x, z, feet, spawns, budget, waves, elite);
-        s.clear(x, feet, z, x, feet + 1, z);
-        site.chests.add(new Site.Chest(id, new BlockPos(x, feet, z), Direction.SOUTH, Source.CHEST, elite ? 2 : 1, id, id));
-    }
-
     private static void camps(Site site, Sculpt s) {
         // A field lab that lost to the grove.
         int f = 38;
@@ -489,7 +469,7 @@ public final class Campus {
         Halls.tank(s, -61, -83, f, 6, 2);
         Halls.tank(s, -54, -80, f, 6, 1);
         Onb.desk(s, -57, f, -70, Direction.NORTH);
-        camp(site, s, "camp_grove", -60, -76, f, 9, 2, false);
+        Finds.chest(site, s, "grove", -60, -76, f, Direction.SOUTH, Site.Reach.DETOUR);
 
         // Ruins: the first lab, before they got the money.
         s.fill(Sdf.cylinder(-71.5, 44.5, 8, 37, 37), Onb.PATH);
@@ -501,30 +481,29 @@ public final class Campus {
             s.box(x, f + tall, z, x + 1, f + tall, z, Onb.MOSS);
         }
         Onb.rubble(s, -72, 44, 12, 44, 34, 0.35);
-        camp(site, s, "camp_ruins", -72, 44, f, 12, 2, true);
+        Finds.chest(site, s, "ruins", -72, 44, f, Direction.SOUTH, Site.Reach.DETOUR);
 
         // Containers waiting for a crane that moves one of them.
         container(s, 40, 37, -92, true);
         container(s, 48, 37, -88, false);
         container(s, 40, 37, -78, true);
         container(s, 41, 40, -91, true);
-        camp(site, s, "camp_yard", 44, -84, 37, 10, 2, false);
+        Finds.chest(site, s, "yard", 44, -84, 37, Direction.SOUTH, Site.Reach.DETOUR);
 
         // A picnic, abandoned on the way in.
         for (int[] t : new int[][] {{-5, 70}, {4, 78}, {-4, 79}}) {
             s.box(t[0], f, t[1], t[0] + 2, f, t[1], Sculpt.slab(Blocks.SMOOTH_QUARTZ_SLAB, true));
             s.box(t[0], f, t[1] - 1, t[0] + 2, f, t[1] - 1, Sculpt.stairs(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.SOUTH, false));
         }
-        camp(site, s, "camp_picnic", 0, 74, f, 7, 1, false);
+        Finds.combat(site, s, "first", 0, 74, f, 8, Direction.SOUTH);
 
         // In the riverbed, where the drain washed things out.
         int bx = -39, bz = 34, bed = feet(bx, bz);
         Halls.pipe(s, new Vec3(-46, bed + 0.5, 28), new Vec3(-34, bed + 0.5, 26), 1.5);
         Onb.rubble(s, bx, bz, 10, bed + 3, bed - 3, 0.4);
-        camp(site, s, "camp_river", bx, bz, bed, 9, 2, false);
+        Finds.chest(site, s, "river", bx, bz, bed, Direction.SOUTH, Site.Reach.DETOUR);
 
         // The mast on the hill: no fight, just a climb.
-        site.pois.add("mast");
         s.box(-36, 45, -60, -33, 45, -57, Onb.FLOOR);
         for (int y = 46; y < 66; y++) for (int[] c : new int[][] {{-36, -60}, {-33, -60}, {-36, -57}, {-33, -57}}) s.set(c[0], y, c[1], y % 5 == 0 ? Blocks.QUARTZ_BRICKS : Blocks.IRON_BARS);
         int[][] steps = {{-38, -58, 47}, {-35, -62, 49}, {-31, -59, 51}, {-34, -55, 53}, {-38, -58, 55}};
@@ -532,7 +511,7 @@ public final class Campus {
         s.box(-36, 57, -60, -33, 57, -57, Onb.FLOOR);
         for (int y = 66; y < 74; y++) s.set(-35, y, -59, y == 73 ? Blocks.LIGHTNING_ROD : Blocks.IRON_BARS);
         s.box(-36, 65, -60, -33, 65, -57, Onb.PANEL);
-        site.chests.add(new Site.Chest("mast", new BlockPos(-34, 58, -59), Direction.SOUTH, Source.CHEST, 1, null, "mast"));
+        site.lootChest("mast", -34, 58, -59, Direction.SOUTH, Site.Reach.DETOUR);
 
         crane(site, s);
     }
@@ -572,7 +551,6 @@ public final class Campus {
         s.box(mx - 2, top + 1, mz - 2, mx + 3, top + 5, mz + 3, Onb.WALL);
         s.box(mx - 2, top + 3, mz - 2, mx + 3, top + 3, mz + 3, Blocks.TINTED_GLASS);
 
-        site.pois.add("crane");
         s.clear(15, 37, -99, 25, 62, -72);
         container(s, 18, 37, -83, false);
         s.box(18, 39, -83, 20, 39, -77, Onb.DECK);
@@ -584,26 +562,24 @@ public final class Campus {
         s.box(14, 57, -103, 24, 57, -99, Onb.FLOOR);
         s.clear(15, 58, -104, 23, 62, -93);
         site.link(19, 40, -80, 19, 58, -94);
-        site.chests.add(new Site.Chest("crane", new BlockPos(19, 58, -107), Direction.SOUTH, Source.CHEST, 2, null, "crane"));
+        site.lootChest("crane", 19, 58, -107, Direction.SOUTH, Site.Reach.HIDDEN);
     }
 
     private static void secrets(Site site, Sculpt s) {
         // Behind the vines in the east cliff.
-        site.pois.add("vines");
         Halls.hall(s, Sdf.ellipsoid(109, 38, 4.5, 7, 6, 7).cut(Sdf.box(90, 20, -20, 130, 37, 30)), Onb.ROCK, Onb.MOSS, Onb.ROCK);
         Halls.hall(s, Sdf.box(97, 38, 3, 105, 41, 6), Onb.ROCK, Onb.MOSS, Onb.ROCK);
         s.box(97, 37, 3, 105, 37, 6, Onb.MOSS);
         s.clear(93, 38, 3, 96, 40, 6);
         s.set(109, 42, 4, Onb.LIGHT);
-        site.chests.add(new Site.Chest("vines", new BlockPos(112, 38, 4), Direction.WEST, Source.HIDDEN_CHEST, 2, null, "vines"));
+        site.lootChest("vines", 112, 38, 4, Direction.WEST, Site.Reach.HIDDEN);
         Onb.drips(s, 97, 38, 3, 114, 46, 9, 0.35);
         // On the plaza side of the riverbank, inside the old culvert.
-        site.pois.add("culvert");
         int f = feet(-42, -14);
         Halls.hall(s, Sdf.box(-31, f, -16, -24, f + 3, -12), Onb.STEEL, Onb.STEEL, Onb.STEEL);
         s.clear(-38, f, -15, -30, f + 2, -13);
         s.set(-25, f + 3, -14, Onb.LIGHT);
-        site.chests.add(new Site.Chest("culvert", new BlockPos(-24, f, -14), Direction.WEST, Source.HIDDEN_CHEST, 1, null, "culvert"));
+        site.lootChest("culvert", -24, f, -14, Direction.WEST, Site.Reach.HIDDEN);
     }
 
     static net.minecraft.world.level.block.state.BlockState ladder(Direction faces) {

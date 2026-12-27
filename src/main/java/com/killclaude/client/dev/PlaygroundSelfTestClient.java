@@ -43,10 +43,11 @@ public final class PlaygroundSelfTestClient {
                 return;
             }
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
+            mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack);
             if (PlaygroundSelfTest.frontCamera() != (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT)) {
                 mc.options.setCameraType(PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
             }
-            if (shots >= MAX_SHOTS || ++ticks % EVERY_TICKS != 0) return;
+            if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});
         });
