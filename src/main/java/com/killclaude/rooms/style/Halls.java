@@ -246,6 +246,8 @@ public final class Halls {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 boolean rim = x == x0 || x == x1 || z == z0 || z == z1;
+                // It takes the place of a floor that may be one block thick, and then leaves.
+                if (s.v.isFull(x, feet - 1, z) && s.v.isAir(x, feet - 2, z)) s.set(x, feet - 2, z, s.look.dark);
                 s.set(x, feet - 1, z, rim ? s.look.deckRim.at(x, feet - 1, z, s.seed, s.depth) : s.look.deck.at(x, feet - 1, z, s.seed, s.depth));
             }
         }

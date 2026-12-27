@@ -17,6 +17,18 @@ import org.jetbrains.annotations.Nullable;
 public final class KitTargeting {
     private KitTargeting() {}
 
+    /** Something with one place to hit that sticks out of its box, or hides behind what it hangs on. */
+    public interface WeakSpot {
+        /** The middle of the place in the world, or null if hitting it does nothing for this attacker now. */
+        @Nullable Vec3 weakSpot(LivingEntity attacker);
+
+        /** How far from there still counts, so that a swing doesn't have to be exact. */
+        double weakSpotRadius();
+    }
+
+    /** How far the middle of something may be from its weak spot. */
+    private static final double SPOT_FROM_MIDDLE = 4;
+
     /** Any living non-player thing in the attacker's level that isn't on the players' side. No PvP. */
     public static boolean isValidTarget(@Nullable Entity attacker, Entity candidate) {
         if (!(candidate instanceof LivingEntity living)) return false;
@@ -54,7 +66,26 @@ public final class KitTargeting {
             }
             if (hasLineOfSight(attacker, target)) hits.add(target);
         }
+        spots(attacker, range, down, up, forward, halfArc, hits);
         return hits;
+    }
+
+    /** Adds whoever's weak spot is in reach, though the rest of them is not. */
+    private static void spots(LivingEntity attacker, double range, double down, double up, Vec3 forward, double halfArc, List<LivingEntity> hits) {
+        for (LivingEntity target : attacker.level().getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(range + SPOT_FROM_MIDDLE),
+                e -> e instanceof WeakSpot && isValidTarget(attacker, e) && !hits.contains(e))) {
+            Vec3 spot = ((WeakSpot) target).weakSpot(attacker);
+            if (spot == null) continue;
+            double radius = ((WeakSpot) target).weakSpotRadius();
+            Vec3 to = spot.subtract(attacker.position());
+            double dist = Math.hypot(to.x, to.z);
+            if (dist - radius > range || to.y + radius < -down || to.y - radius > up) continue;
+            if (dist > radius) {
+                double angle = Math.toDegrees(Math.acos(Mth.clamp((to.x * forward.x + to.z * forward.z) / dist, -1.0, 1.0)));
+                if (angle > halfArc + Math.toDegrees(Math.asin(radius / dist))) continue;
+            }
+            if (clear(attacker, attacker.getEyePosition(), spot)) hits.add(target);
+        }
     }
 
     /** Upright cylinder around the player. */
@@ -66,6 +97,7 @@ public final class KitTargeting {
             if (Math.sqrt(dx * dx + dz * dz) - target.getBbWidth() / 2.0 > radius) continue;
             if (hasLineOfSight(attacker, target)) hits.add(target);
         }
+        spots(attacker, radius, down, up, horizontalLook(attacker), 180, hits);
         return hits;
     }
 

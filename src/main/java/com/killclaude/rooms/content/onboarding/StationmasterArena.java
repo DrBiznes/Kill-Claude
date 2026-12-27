@@ -1,7 +1,7 @@
 package com.killclaude.rooms.content.onboarding;
 
+import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
-import static com.killclaude.rooms.level.Site.ground;
 
 import com.killclaude.KcIds;
 import com.killclaude.enemy.boss.BossEntity;
@@ -43,9 +43,10 @@ final class StationmasterArena {
             }
         }
         site.arrival("boss", cx + 19.5, feet, cz + 0.5, 90);
+        // Its helpers fly: Tokens got stuck under the turntable and the decks.
         // Anywhere past the door, the pit under the turntable and the ledges included.
         site.fights.add(new Site.Fight("shed", box(cx - 14, feet - 1, cz - 14, cx + 14, feet + 22, cz + 14), List.of("shed_in"), List.of("shed_out"),
-                List.of(ground(cx - 13, feet, cz + 4), ground(cx - 13, feet, cz - 4)), 0, BossEntity.ROUNDS, false, null,
+                List.of(air(cx - 10, feet + 5, cz + 6), air(cx + 10, feet + 11, cz - 6), air(cx - 6, feet + 16, cz - 10)), 0, BossEntity.ROUNDS, false, null,
                 live -> live.run.say(Component.translatable("killclaude.boss.stationmaster.free"))));
         site.bosses.put("shed", new Site.Boss(KcIds.STATIONMASTER, new Vec3(cx + 0.5, feet + 1 + STOPS[0], cz + 0.5 - StationmasterEntity.POLE),
                 (live, boss) -> enter(live, boss, new Vec3(cx + 0.5, feet + 1, cz + 0.5)),
@@ -100,6 +101,12 @@ final class StationmasterArena {
             public double[] stops() {
                 // The foot is on the turntable, one step up from the floor the ledges are measured from.
                 return new double[] {STOPS[0] - 1, STOPS[1] - 1};
+            }
+
+            @Override
+            public boolean onDeck(Vec3 at) {
+                double out = Math.hypot(at.x - pole.x, at.z - pole.z);
+                return Math.abs(out - ORBIT) < DECK + 1;
             }
 
             @Override

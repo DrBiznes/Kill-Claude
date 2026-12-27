@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.lift.LiftChecks;
 import java.util.ArrayList;
@@ -50,6 +51,8 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        // Over the hub's void the hub itself catches people.
+        if (site.dimension == KcIds.RUN) holes(out, site, reach);
         for (Plot plot : site.plots) plot(out, site, reach, plot);
         for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());
         for (Site.Hook hook : site.hooks) hook(out, site, reach, hook);
@@ -59,6 +62,30 @@ public final class LevelChecks {
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
         return out;
+    }
+
+    /** One step from anywhere, there is a floor under you or a pit that catches you. What moves away is no floor. */
+    private static void holes(List<String> out, Site site, Reachable reach) {
+        Set<BlockPos> moving = new HashSet<>();
+        for (Site.Body b : site.bodies.values()) if (b.path() != null) for (BlockPos p : BlockPos.betweenClosed(b.from(), b.to())) moving.add(p.immutable());
+        int bottom = site.volume.bounds()[1], bad = 0;
+        Set<Long> done = new HashSet<>();
+        BlockPos first = null;
+        for (BlockPos spot : reach.all()) {
+            for (int[] d : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                BlockPos from = spot.offset(d[0], 0, d[1]);
+                if (!site.volume.isOpen(from.getX(), from.getY(), from.getZ()) || !done.add(from.asLong())) continue;
+                BlockPos at = from.below();
+                while (at.getY() >= bottom && !caught(site, moving, at)) at = at.below();
+                if (at.getY() < bottom && bad++ == 0) first = from;
+            }
+        }
+        if (first != null) out.add("the void is open in " + bad + " places, such as under " + first.toShortString());
+    }
+
+    private static boolean caught(Site site, Set<BlockPos> moving, BlockPos at) {
+        if (!site.volume.isAir(at.getX(), at.getY(), at.getZ()) && !moving.contains(at)) return true;
+        return site.pits.stream().anyMatch(pit -> pit.contains(Vec3.atCenterOf(at)));
     }
 
     /** Nobody may be pulled through rock: a head inside a solid block gets hurt. The two ends are the posts' own business. */

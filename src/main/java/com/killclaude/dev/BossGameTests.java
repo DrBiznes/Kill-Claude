@@ -11,6 +11,8 @@ import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
+import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import com.killclaude.enemy.boss.TutorialEntity.Lesson;
@@ -206,12 +208,18 @@ public final class BossGameTests {
             }
 
             @Override
+            public boolean onDeck(Vec3 at) {
+                return Math.hypot(at.x - foot.x, at.z - foot.z) < 9;
+            }
+
+            @Override
             public void ride(double speed) {}
         });
         boss.moveTo(foot.x, foot.y + 5, foot.z + StationmasterEntity.POLE, 0, 0);
         boss.prepare(1, 1);
         s.level.addFreshEntity(boss);
         boolean[] seen = new boolean[4];
+        int[] behind = new int[1];
         helper.onEachTick(() -> {
             s.player.setHealth(s.player.getMaxHealth());
             EnemyState state = boss.getEnemyState();
@@ -229,11 +237,25 @@ public final class BossGameTests {
                 s.check(boss.getEnemyState() != EnemyState.YANKED, "it came loose to a hit from " + wrong.subtract(foot));
             }
             s.check(boss.getHealth() == before, "hurt while shut");
-            if (state != EnemyState.RECOVER) return;
-            Vec3 at = new Vec3(foot.x, boss.getY(), foot.z).add(front.scale(-5));
-            s.player.teleportTo(at.x, at.y, at.z);
-            s.hit(boss, 1);
-            s.check(boss.getEnemyState() == EnemyState.YANKED, "it held on to a hit from behind");
+            Vec3 floor = foot.add(front.scale(-5)), deck = new Vec3(foot.x, boss.getY(), foot.z).add(front.scale(-6));
+            behind[0] = state == EnemyState.RECOVER ? behind[0] + 1 : 0;
+            s.player.teleportTo(deck.x, deck.y, deck.z);
+            s.player.setYRot(boss.getYRot());
+            if (behind[0] > 11) {
+                // From the middle of a deck, with the pole in between.
+                s.check(KitTargeting.cone(s.player, KitTuning.BLADE_LIGHT_RANGE, KitTuning.BLADE_LIGHT_ARC).contains(boss), "a sword does not reach the coupling");
+                s.hit(boss, 1);
+                s.check(boss.getEnemyState() == EnemyState.YANKED, "it held on to a hit from behind");
+            } else if (behind[0] == 11) {
+                s.player.setOnGround(true);
+            } else {
+                // As if it had jumped up there from below.
+                s.check(!KitTargeting.cone(s.player, KitTuning.BLADE_LIGHT_RANGE, KitTuning.BLADE_LIGHT_ARC).contains(boss), "a sword reaches it in a jump from below");
+                s.hit(boss, 50);
+                s.check(boss.getEnemyState() != EnemyState.YANKED, "it came loose to a jump from below");
+                s.player.teleportTo(floor.x, floor.y, floor.z);
+                s.player.setOnGround(true);
+            }
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(foot));
