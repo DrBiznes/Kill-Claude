@@ -91,6 +91,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
   its own animations and movement abilities. Animation triggers go out from the server (`triggerAnim`).
 - **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`
   constructor via the mod event bus. No static-init side effects.
+- **A new feature gets its own package** and one line in `KillClaude`. The rules for wiring features and level parts: `docs/dev/ORCHESTRATION.md` §3.
 - **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers so a
   later port touches few files.
 - **AI calls** never run on the server tick thread; every call has a hard timeout and a rule-based

@@ -81,8 +81,18 @@ lake with the second wool would have made the third branch impossible. No single
 - **Shared lists take additions only:** `Levels`, `Wings`, `en_us.json`, the consoles in `PlaygroundBuilder`. Add your lines as one block. Don't sort or reformat.
 - `BUILD_VERSION` in `PlaygroundBuilder` goes up whenever the playground's layout changes. On a merge conflict take the higher number plus one.
 - To change a file someone else is working in, ask them for the change.
+- `RoomBlocks` is only for blocks every layer uses, `KcIds` only for ids several modules need. A feature's own blocks and ids stay with it.
+- **Tests** go in the feature's own `GameTests` class, not in `SmokeGameTests`. In `en_us.json`, one block of lines per feature.
 - **Pages:** `docs/layers/<layer>/README.md` is the director's. Each builder writes its own page beside it (`TERRAIN.md`, `BRANCHES.md`, ...). Shared docs: see
   [../README.md](../README.md), "Keeping the docs clean".
+
+**How a new feature is wired,** so that many can be added side by side (from the code review, 2026-12-27):
+
+1. **Its own package,** with its own `DeferredRegister` and an `XxxModule.init` that `KillClaude` calls in one line. Renderers go in its `client` subpackage, wired from `KillClaudeClient`.
+2. **Something levels can place** adds one record and a shorthand to `Site`, one-line calls in `LiveSite` and one line in `LevelChecks`. Its logic lives in its own package.
+3. **A `Site` is shared by every run.** Nothing that changes during a run goes on it. Block changes go through `LiveSite.set`, which puts them back.
+4. **Entities a run spawns** carry `Site.RUN_TAG`, are `noSave`, and survive their chunk unloading.
+5. **Repeating level code** (`live.after` loops) checks `live.playersHere()` first. Reading a block on a map nobody is on loads its chunks.
 
 ## 4. Git
 
