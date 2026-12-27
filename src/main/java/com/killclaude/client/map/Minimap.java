@@ -151,6 +151,8 @@ public final class Minimap {
             if (teammate && entry.profile() != null && mc.level.getPlayerByUUID(entry.profile()) instanceof Player p) target = p.getPosition(partialTick);
             double dx = (Projection.u(target.x, target.z) - Projection.u(centre.x, centre.z)) * zoom;
             double dy = (Projection.v(target.x, target.y, target.z) - Projection.v(centre.x, centre.y, centre.z)) * zoom;
+            // You are there: it would only hide your own arrow.
+            if (!teammate && Math.hypot(dx, dy) < PIN) continue;
             // Off the map: held at its edge, in the right direction.
             double reach = size / 2.0 - PIN, over = Math.max(Math.abs(dx), Math.abs(dy)) / reach;
             if (over > 1) {
