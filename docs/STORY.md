@@ -224,7 +224,7 @@ kind thing, and hands you the wool. You never kill one. What the branch taught i
 
 ## 6. The two hubs
 
-Being built (ROADMAP §2). It is one place in two states, so each room is designed once.
+Not in the game yet (ROADMAP §2). It is one place in two states, so each room is designed once.
 
 - **What it is.** Claude's house, where requests arrive. They hang as cards on a wall, and each world you
   have visited has its card turned round to show a picture.
