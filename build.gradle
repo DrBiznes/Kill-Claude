@@ -146,6 +146,20 @@ neoForge {
             programArguments.addAll '--username', 'Guest'
         }
 
+        // What a guest earns at a friend's is theirs at home (docs/dev/PROFILE.md): start both, in any order.
+        profileHost {
+            client()
+            gameDirectory = project.file('build/selftest/profile-host')
+            systemProperty 'killclaude.dev.profileSelfTest', 'host'
+            programArguments.addAll '--username', 'Host'
+        }
+        profileGuest {
+            client()
+            gameDirectory = project.file('build/selftest/profile-guest')
+            systemProperty 'killclaude.dev.profileSelfTest', 'guest'
+            programArguments.addAll '--username', 'Guest'
+        }
+
         // Presses the main menu's buttons in a fresh game folder and takes screenshots: gradlew runMenuSelfTest (client/dev/MenuSelfTest)
         menuSelfTest {
             client()
