@@ -235,6 +235,7 @@ does is in GAME_DESIGN §2.1.
 - **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
   as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
+- **Continue** stands beside Play when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
   statistics or Open to LAN.
 - Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from

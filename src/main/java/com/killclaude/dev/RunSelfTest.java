@@ -2413,6 +2413,8 @@ public final class RunSelfTest {
                     new SiteStamper(site.level, site.site).differences().forEach((pos, state) -> {
                         // A machine is built out of its blocks when somebody comes near.
                         if (state.isAir() && site.site.bodies.values().stream().anyMatch(b -> net.minecraft.world.phys.AABB.encapsulatingFullBlocks(b.from(), b.to()).contains(Vec3.atCenterOf(pos)))) return;
+                        // What the Gardener's roots left on its valves.
+                        if (state.is(net.minecraft.world.level.block.Blocks.MUDDY_MANGROVE_ROOTS)) return;
                         // The tower's eyes look at whoever is nearest.
                         if (state.is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT) || state.is(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)) return;
                         world.put(site.site.id + " block " + pos.toShortString(), state + " for " + site.site.authored(pos));
@@ -2465,6 +2467,8 @@ public final class RunSelfTest {
     private static void compare(String when, Snapshot was, Snapshot is) {
         List<String> out = new ArrayList<>();
         differ("save", was.save(), is.save(), out);
+        // The robot drags its friend along.
+        if (GUEST) out.removeIf(line -> line.matches("save/Players/" + friend + "/[XYZ]:.*"));
         // A passive off the ground can bring a heart.
         out.removeIf(line -> line.matches("save/Players/[^/]+/Health:.*") && when.startsWith("after shopping"));
         java.util.Set<String> keys = new java.util.TreeSet<>(was.world().keySet());
@@ -2545,9 +2549,15 @@ public final class RunSelfTest {
         run = again(run, "after shopping");
 
         List<String> slots = new ArrayList<>(run.dealt().keySet());
+        java.util.Map<String, String> dealt = run.dealt();
+        slots.sort(java.util.Comparator.comparing(slot -> !WING.equals(dealt.get(slot))));
         wing(run, slots.get(0));
         // Taking it from its stand is a small show.
         until("the wool in hand", 600, () -> me().getInventory().contains(net.minecraft.tags.ItemTags.WOOL));
+        // On top of the greenhouse there is only a flower to stand on, and coming back leads to firm ground instead.
+        Run out = run;
+        act(() -> out.teleport(me(), out.hub().site.world(out.hub().site.arrivals.get("in").pos()), 0));
+        waitTicks(20);
         run = again(run, "with a wool in hand");
         placeWool(run, 0);
         fights(run, run.hub(), f -> f.id().equals("ambush"));
