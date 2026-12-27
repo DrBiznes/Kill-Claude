@@ -90,6 +90,32 @@ public final class Site {
      */
     public record Hook(String id, Vec3 from, BlockPos land, List<BlockPos> anchors) {}
 
+    /**
+     * What stands round a wool, by {@code style/WoolStand}.
+     *
+     * @param front  the side players come from; the wool comes out here when it is taken
+     * @param petals floor that takes the wool's colour, nearest first
+     */
+    public record Stand(BlockPos wool, Direction front, List<BlockPos> petals) {}
+
+    /** One of the monument's sockets: {@code cells} fill with wool, then {@code bed} (soil) blooms and {@code band} (paving) takes the colour, both nearest first. */
+    public record Socket(List<BlockPos> cells, List<BlockPos> bed, List<BlockPos> band) {
+        /** The middle of the wool that goes in. */
+        public Vec3 middle() {
+            Vec3 sum = Vec3.ZERO;
+            for (BlockPos cell : cells) sum = sum.add(Vec3.atCenterOf(cell));
+            return sum.scale(1.0 / cells.size());
+        }
+    }
+
+    /**
+     * What the monument does besides taking wool, by {@code style/Monument}.
+     *
+     * @param marks the twelve hours: a third of them light up with every wool
+     * @param sun   what the sundial turns into with the second wool, in the order it happens
+     */
+    public record Dial(Vec3 centre, List<Socket> sockets, List<BlockPos> marks, Map<BlockPos, BlockState> sun) {}
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -117,8 +143,11 @@ public final class Site {
     public final List<Hook> hooks = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
-    /** The monument's three sockets. */
+    /** The stand each wool is on, by wing id. */
+    public final Map<String, Stand> stands = new LinkedHashMap<>();
+    /** One cell of each of the monument's three sockets. */
     public final List<BlockPos> monument = new ArrayList<>();
+    public @Nullable Dial dial;
     public @Nullable BlockPos bigChest;
     /** The Reroll Shrine, a block that does its own work; named here so it can be checked and pointed at. */
     public @Nullable BlockPos shrine;

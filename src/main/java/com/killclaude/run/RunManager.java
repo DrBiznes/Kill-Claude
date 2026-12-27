@@ -55,6 +55,8 @@ public final class RunManager {
     private static final Set<String> STANDING = new HashSet<>();
     private static @Nullable String lastMap;
     private static long lastSeed;
+    /** The next run starts at a wool ({@link Run#skipToWool}). */
+    private static boolean toWool;
 
     /** Waiting for levels to be sculpted and stamped. */
     private static final class Preparing {
@@ -88,6 +90,7 @@ public final class RunManager {
         // Before anything that treats a cancelled death as survival.
         bus.addListener(EventPriority.HIGH, RunManager::onDeath);
         bus.addListener(RunManager::onUse);
+        com.killclaude.net.KcNetwork.onClick = RunManager::onClick;
         bus.addListener(RunManager::onJoinLevel);
         // Before the stash restore, which moves the player out.
         bus.addListener(EventPriority.HIGH, (PlayerEvent.PlayerLoggedOutEvent event) -> {
@@ -150,6 +153,18 @@ public final class RunManager {
         lastMap = useMap;
         lastSeed = useSeed;
         return null;
+    }
+
+    /** The next run to start begins in front of a wool. */
+    static void startAtWool() {
+        toWool = true;
+    }
+
+    /** A click on a {@link com.killclaude.rooms.block.ClickBlock}. */
+    private static void onClick(com.killclaude.net.ClickPayload payload, ServerPlayer player) {
+        if (current == null || player.level().dimension() != KcIds.RUN || player.isSpectator() || !player.canInteractWithBlock(payload.pos(), 1)) return;
+        LiveSite site = current.siteOf(player);
+        if (site != null) site.use(player, payload.pos());
     }
 
     public static void quit() {
@@ -218,6 +233,8 @@ public final class RunManager {
         }
         KillClaude.LOGGER.info("[run] started on {} seed {} with {} players; wings {}", p.map, p.seed, joined, p.dealt);
         if (joined == 0) close(server);
+        else if (toWool) run.skipToWool();
+        toWool = false;
     }
 
     private static void fail(MinecraftServer server, Preparing p) {

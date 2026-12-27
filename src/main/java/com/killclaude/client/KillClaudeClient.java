@@ -32,6 +32,7 @@ public final class KillClaudeClient {
         EnemyClient.init(modBus);
         HudClient.init(modBus);
         RunSky.init(modBus);
+        ClickClient.init();
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.RoomShotsClient.init();

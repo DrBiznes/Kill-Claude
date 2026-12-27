@@ -267,6 +267,15 @@ public class Sculpt {
         v.blockEntity(x, y, z, signText(key, lines));
     }
 
+    /** A sign on chains under the block above it, the same on both sides. Its lines hold about ten letters. */
+    public void hangingSign(int x, int y, int z, Direction faces, String key, int lines) {
+        set(x, y, z, Blocks.BIRCH_HANGING_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.CeilingHangingSignBlock.ROTATION,
+                net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));
+        CompoundTag tag = signText(key, lines);
+        tag.put("back_text", tag.getCompound("front_text").copy());
+        v.blockEntity(x, y, z, tag);
+    }
+
     private static CompoundTag signText(String key, int lines) {
         CompoundTag tag = new CompoundTag();
         for (String side : new String[] {"front_text", "back_text"}) {

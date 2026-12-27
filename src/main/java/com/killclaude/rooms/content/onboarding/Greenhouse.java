@@ -98,9 +98,9 @@ final class Greenhouse {
             s.clear(X + p[0] - 1, RIM + p[2] + 1, Z + p[1] - 1, X + p[0] + 1, RIM + p[2] + 5, Z + p[1] + 1);
             s.box(X + p[0] - 1, RIM + p[2], Z + p[1] - 1, X + p[0] + 1, RIM + p[2], Z + p[1] + 1, Onb.DECK);
         }
-        s.set(X + 2, RIM + 9, Z + 4, Onb.LIGHT);
-        s.set(X + 2, RIM + 10, Z + 4, Blocks.QUARTZ_PILLAR);
-        site.wools.put("greenhouse", new BlockPos(X + 2, RIM + 11, Z + 4));
+        s.clear(X - 1, RIM + 10, Z + 2, X + 5, RIM + 14, Z + 9);
+        s.box(X, RIM + 9, Z + 2, X + 4, RIM + 9, Z + 9, Onb.DECK);
+        com.killclaude.rooms.style.WoolStand.build(site, s, "greenhouse", X + 2, RIM + 10, Z + 4, Direction.SOUTH);
         site.chest("greenhouse", X - 3, RIM, Z - 2, Direction.SOUTH, Source.CHEST, 2, null);
         site.chest("greenhouse_low", X + 14, BOTTOM, Z - 2, Direction.WEST, Source.HIDDEN_CHEST, 1, null);
         s.box(X + 13, BOTTOM - 1, Z - 4, X + 17, BOTTOM - 1, Z, Onb.STEEL);

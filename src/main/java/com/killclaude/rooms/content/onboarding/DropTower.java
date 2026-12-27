@@ -90,9 +90,7 @@ final class DropTower {
         });
         s.box(X - 1, TOP - 1, Z + 10, X + 1, TOP - 1, Z + 16, Onb.DECK);
         s.set(X, TOP - 1, Z + 16, Onb.LIGHT);
-        s.set(X + 6, TOP, Z, Blocks.QUARTZ_PILLAR);
-        s.set(X + 6, TOP - 1, Z, Onb.LIGHT);
-        site.wools.put("drop_tower", new BlockPos(X + 6, TOP + 1, Z));
+        com.killclaude.rooms.style.WoolStand.build(site, s, "drop_tower", X + 6, TOP, Z, Direction.WEST);
         site.chest("drop_top", X - 6, TOP, Z, Direction.EAST, Source.CHEST, 2, null);
         s.sign(X + 3, TOP, Z + 8, Direction.NORTH, "killclaude.sign.dive", 3);
 

@@ -52,4 +52,49 @@ public final class LevelGameTests {
         }
         helper.succeed();
     }
+
+    /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void woolsAndMonumentsAreWhole(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            site.wools.forEach((wing, wool) -> {
+                Site.Stand stand = site.stands.get(wing);
+                check(problems, stand != null && stand.wool().equals(wool), id + ": the wool of " + wing + " has no stand");
+                if (stand == null) return;
+                check(problems, site.authored(wool).isAir(), id + ": something stands where the wool of " + wing + " goes");
+                check(problems, site.authored(wool.above(2)).is(net.minecraft.world.level.block.Blocks.BIRCH_HANGING_SIGN), id + ": no sign over the wool of " + wing);
+                for (int out = 2; out <= 4; out++) {
+                    net.minecraft.core.BlockPos front = wool.relative(stand.front(), out);
+                    check(problems, site.volume.isOpen(front.getX(), front.getY(), front.getZ()), id + ": the wool of " + wing + " can't come out, " + front.toShortString() + " is in the way");
+                }
+            });
+            if (!Levels.MAPS.contains(id)) continue;
+            check(problems, site.dial != null && site.dial.sockets().size() == 3 && site.dial.marks().size() == 12, id + ": the monument is not whole");
+            if (site.dial == null) continue;
+            Set<net.minecraft.core.BlockPos> beds = new HashSet<>();
+            int soil = 0;
+            for (Site.Socket socket : site.dial.sockets()) {
+                check(problems, socket.cells().size() == 8 && socket.bed().size() > 10, id + ": a socket is missing cells or flowers");
+                for (var cell : socket.cells()) {
+                    check(problems, site.authored(cell).is(com.killclaude.rooms.block.RoomBlocks.WOOL_SOCKET.get()), id + ": something covers the socket at " + cell.toShortString());
+                }
+                soil += socket.bed().size();
+                beds.addAll(socket.bed());
+            }
+            check(problems, beds.size() == soil, id + ": two sockets share a bed");
+            for (long trap : site.traps) {
+                var at = net.minecraft.core.BlockPos.of(trap).getCenter().subtract(site.dial.centre());
+                check(problems, at.horizontalDistance() > com.killclaude.rooms.style.Monument.RADIUS || Math.abs(at.y) > 6, id + ": stuck on the monument at " + net.minecraft.core.BlockPos.of(trap).toShortString());
+            }
+        }
+        problems.forEach(p -> KillClaude.LOGGER.error("[levels] {}", p));
+        helper.assertTrue(problems.isEmpty(), problems.size() + " problems, first: " + (problems.isEmpty() ? "" : problems.get(0)));
+        helper.succeed();
+    }
+
+    private static void check(List<String> problems, boolean fine, String otherwise) {
+        if (!fine) problems.add(otherwise);
+    }
 }

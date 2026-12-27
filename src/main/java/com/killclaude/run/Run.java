@@ -8,6 +8,8 @@ import com.killclaude.director.Pacer;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.level.show.PlaceShow;
+import com.killclaude.rooms.level.show.TakeShow;
 import com.killclaude.world.ArenaSession;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -238,12 +240,49 @@ public final class Run {
         if (held.contains(wing) || placed.containsValue(wing) || !dealt.containsValue(wing) || player.isSpectator()) return true;
         held.add(wing);
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
+        Site.Stand stand = site.site.stands.get(wing);
+        if (stand != null) {
+            site.play(new TakeShow(site, wing, stand, player, () -> handOver(wing, player)));
+        } else {
+            woolTitle(Wings.get(wing));
+            handOver(wing, player);
+        }
+        return true;
+    }
+
+    public void woolTitle(Wings.Wing wing) {
+        party().forEach(p -> title(p, Component.translatable("killclaude.wool", wing.title()), Component.translatable("killclaude.wool.sub")));
+    }
+
+    /** The wool itself, to whoever took it or, if they have left, to someone who hasn't. Not once it is on the monument. */
+    private void handOver(String wing, ServerPlayer taker) {
+        if (!held.contains(wing)) return;
+        ServerPlayer to = has(taker) && !taker.hasDisconnected() ? taker : party().stream().findFirst().orElse(null);
+        if (to == null) return;
         ItemStack stack = new ItemStack(Wings.get(wing).wool());
         stack.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.wool", Wings.get(wing).title()));
-        player.getInventory().add(stack);
-        party().forEach(p -> title(p, Component.translatable("killclaude.wool", Wings.get(wing).title()), Component.translatable("killclaude.wool.sub")));
-        site.sound(site.site.wools.get(wing), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
-        return true;
+        to.getInventory().add(stack);
+        level.playSound(null, to.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
+        level.playSound(null, to.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
+    }
+
+    /** For looking at the wools without playing for them: to the first sealed wing's stand, with the other wools in hand. */
+    void skipToWool() {
+        LiveSite site = sites.values().stream().filter(s -> s != hub && !s.site.stands.isEmpty()).findFirst().orElse(null);
+        if (site == null) return;
+        ServerPlayer first = party().get(0);
+        for (String wing : dealt.values()) {
+            if (wing.equals(site.site.id)) continue;
+            held.add(wing);
+            handOver(wing, first);
+        }
+        Site.Stand stand = site.site.stands.get(site.site.id);
+        Vec3 at = site.site.world(Vec3.atBottomCenterOf(stand.wool().below().relative(stand.front(), 4)));
+        for (ServerPlayer player : party()) {
+            where.put(player.getUUID(), site);
+            site.forgetGround(player, at);
+            teleport(player, at, stand.front().getOpposite().toYRot());
+        }
     }
 
     /** What counts is that the party took it, not who carries the item: a lost wool can never end a run. */
@@ -259,12 +298,8 @@ public final class Run {
         held.remove(wing);
         placed.put(slot, wing);
         for (ServerPlayer p : party()) removeWool(p.getInventory(), wing);
-        BlockPos at = site.site.monument.get(slot);
-        site.set(at, woolBlock(wing));
-        Vec3 fx = site.site.world(Vec3.atCenterOf(at));
-        level.sendParticles(ParticleTypes.END_ROD, fx.x, fx.y, fx.z, 40, 0.3, 0.5, 0.3, 0.08);
-        site.sound(at, SoundEvents.BEACON_ACTIVATE, 1f, 1f);
         int count = placed.size();
+        site.play(new PlaceShow(site, wing, site.site.dial, slot, count, player));
         say(Component.translatable("killclaude.run.wool" + Math.min(3, count)));
         if (site.site.onWool != null) site.site.onWool.accept(site, count);
         return true;

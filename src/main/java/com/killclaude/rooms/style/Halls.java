@@ -177,11 +177,7 @@ public final class Halls {
         car(s, bx, bz, feet - 1, out);
         backPortal(site, "end_back", bx, bz, feet);
         int px = cx + out.getStepX() * 3, pz = cz + out.getStepZ() * 3;
-        s.fill(Sdf.cylinder(px + 0.5, pz + 0.5, 1.8, feet - 1, feet - 1), Onb.PANEL);
-        s.set(px, feet - 1, pz, Onb.LIGHT);
-        s.set(px, feet, pz, Blocks.QUARTZ_PILLAR);
-        s.set(px, feet + 1, pz, Sculpt.AIR);
-        site.wools.put(wing, new BlockPos(px, feet + 1, pz));
+        WoolStand.build(site, s, wing, px, feet, pz, out);
         Direction side = out.getClockWise();
         site.chest("wool", cx + side.getStepX() * 7, feet, cz + side.getStepZ() * 7, side.getOpposite(), Source.CHEST, 2, null);
         Onb.planter(s, cx - side.getStepX() * 7 - 1, feet, cz - side.getStepZ() * 7 - 1, cx - side.getStepX() * 7 + 1, cz - side.getStepZ() * 7 + 1);

@@ -39,6 +39,11 @@ final class RunCommands {
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(sets)
+                .then(Commands.literal("wool").executes(ctx -> {
+                    int started = start(ctx, null, null);
+                    if (started > 0) RunManager.startAtWool();
+                    return started;
+                }))
                 .then(Commands.literal("again").executes(ctx -> start(ctx, RunManager.lastMap(), RunManager.lastMap() == null ? null : RunManager.lastSeed())))
                 .then(Commands.literal("moves").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();

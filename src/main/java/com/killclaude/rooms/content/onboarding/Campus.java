@@ -284,7 +284,7 @@ public final class Campus {
             Onb.planter(s, x - 1, f, z - 1, x + 1, z + 1);
         }
         s.fill(Sdf.torus(0.5, f + 11, 0.5, 9, 0.9), Mix.of(Onb.LIGHT));
-        Plateau.monument(site, s, 0, f, 4);
+        com.killclaude.rooms.style.Monument.build(site, s, 0, f, 4);
         Halls.car(s, 0, -9, PLAZA, Direction.SOUTH);
         Halls.carDoor(site, s, "tower_lift", 0, -9, PLAZA, Direction.SOUTH);
         site.portals.add(new Site.Portal("tower_up", box(-2, f, -11, 2, f + 2, -7), false, "middle"));
