@@ -25,7 +25,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | 5 | Make new building blocks for layers | Done, handed to the trunk keeper. james hasn't looked yet |
 | 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
 | **19** | A new thread | 15 is connected. **Waits only for 0,** which has `Run` in hand for the layers |
-| **6** | A new thread | **Now:** `SiteLoot` and `SiteChests` are free again |
+| **6** | The chests thread | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
 | 7 | A new thread | 0 is done |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
 | 13 | A new thread | A place is free |
@@ -127,7 +127,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
   1. The normal biome, with the switches for spawning, weather and freezing that every later level needs. Compare pictures: it must look as good as now.
   2. What playtest three showed and is still open (PLAYTESTS). The bosses' rooms, the arena's water and the map have threads of their own.
   3. Tools stay in their branch.
-  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves.
+  4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves. The call, from 6: `site.secret(id, x, y, z, facing, move)`, move being `Move.WALL_KICK`, `LEAP` or `SLAM`, the position the empty block the chest stands in, with floor under it. List every spot, two or more for each move. The seed fills two the party can open, one golden and one large chest. With fewer than two spots for the party's move, a `HIDDEN` chest spot holds the golden chest, as today.
   5. The director's twists for the six branches, with 4.
   6. Something to push, tip or ride in two places of the main area (GAME_DESIGN §1b), once 14 has the pieces. In the open, not in the hidden branches.
 - **Watch for:** no more decoration in the hidden branches (james). Works in progress and scaffolding stay.
@@ -183,7 +183,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Read:** 8's brief, ROOMS §2a, §2d and §3b, ROOM_KIT §3c, STORY §3 and §3a, ENEMIES §4 "A world's own".
 - **Do:** the general entrances of the hidden branches with a sign for what is behind them today, the landmark, shop and food with a place behind each counter, shrines, Claude's works in progress, the renovation's marks, six or more secret spots, easter eggs. Then Kite,
   Digger and Bucket.
-- **Agree with:** 6 and 7, `secret(...)` and the checks. 2 and 3, the enemies. "Add Claude shopkeepers", the counter.
+- **Agree with:** 6 and 7, `site.secret(...)` (how: brief 7, step 4) and the checks. 2 and 3, the enemies. "Add Claude shopkeepers", the counter.
 - **Done when:** the level checks know every secret, and from the entry you can tell where to go without a sign.
 
 ## 13. Sound and music
