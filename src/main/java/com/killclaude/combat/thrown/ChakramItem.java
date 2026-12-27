@@ -1,5 +1,8 @@
 package com.killclaude.combat.thrown;
 
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.CombatApi.TriggerContext;
+import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,6 +51,7 @@ public class ChakramItem extends ActionItem {
     private void launch(ServerPlayer player) {
         ChakramEntity.throwFrom(player, this);
         player.swing(InteractionHand.MAIN_HAND, true);
+        Combat.api().fireTrigger(new TriggerContext(TriggerType.ON_SWING, player, null, null, 1.0, 0));
         KitFx.sound(player, SoundEvents.TRIDENT_THROW.value(), 0.8f, 1.5f);
     }
 

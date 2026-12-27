@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What carried items do when something happens. Damage goes through the pipeline one proc step deeper. */
@@ -46,10 +47,11 @@ final class PassiveTriggers {
         api.registerTrigger(TriggerType.ON_HIT, PassiveTriggers::onHit);
         api.registerTrigger(TriggerType.ON_KILL, PassiveTriggers::onKill);
         api.registerTrigger(TriggerType.ON_DAMAGE_TAKEN, PassiveTriggers::onDamageTaken);
+        for (TriggerType attack : new TriggerType[] {TriggerType.ON_SHOT, TriggerType.ON_CAST, TriggerType.ON_SWING}) api.registerTrigger(attack, Ensemble::attacked);
     }
 
     /** Tells the player's HUD that this item just did something. */
-    private static void show(ServerPlayer player, Passive passive) {
+    static void show(ServerPlayer player, Passive passive) {
         KcNetwork.sendToPlayer(player, new ProcPayload(passive.ordinal()));
     }
 
@@ -92,11 +94,39 @@ final class PassiveTriggers {
             if (s.fineHits == (int) Math.ceil(cap / ItemTuning.FINE_TUNE_PER_HIT)) show(player, Passive.FINE_TUNE);
         }
 
+        if (s.stored > 0) backprop(player, target, s);
+
         int autocomplete = s.counts[Passive.AUTOCOMPLETE.ordinal()];
         if (autocomplete > 0 && ++s.hits >= ItemTuning.AUTOCOMPLETE_EVERY) {
             s.hits = 0;
             DelayedHits.later(2, () -> autocompleteBolt(player, autocomplete));
         }
+    }
+
+    /** Backprop: everything stored goes off round the enemy that was hit, and a little later, so it reads as its own thing. */
+    private static void backprop(ServerPlayer player, LivingEntity target, State s) {
+        double damage = s.stored;
+        s.stored = 0;
+        show(player, Passive.BACKPROP);
+        Vec3 at = target.getBoundingBox().getCenter();
+        ServerLevel level = player.serverLevel();
+        DelayedHits.later(2, () -> {
+            if (!player.isAlive() || player.level() != level) return;
+            double full = Math.min(1, damage / ItemTuning.BACKPROP_MAX);
+            for (int i = 0; i < 24; i++) {
+                double a = i * Math.PI / 12;
+                level.sendParticles(KitFx.TEAL_BIG, at.x, at.y, at.z, 0, Math.cos(a), 0.1, Math.sin(a), 0.3 + 0.4 * full);
+            }
+            KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1 + (int) (3 * full), 0.6 * full, 0);
+            KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * (float) full, 1.5f - 0.5f * (float) full);
+            for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(ItemTuning.BACKPROP_RADIUS),
+                    e -> KitTargeting.isValidTarget(player, e))) {
+                Vec3 away = near.getBoundingBox().getCenter().subtract(at);
+                if (away.length() - near.getBbWidth() / 2 > ItemTuning.BACKPROP_RADIUS) continue;
+                Combat.api().damage(DamageEvent.of(player, near, Passive.BACKPROP.source, DamageEvent.Kind.AREA, damage)
+                        .knockback(near == target ? Vec3.ZERO : KitTargeting.away(target, near).scale(0.5).add(0, 0.2, 0)).proc(0.5, 1));
+            }
+        });
     }
 
     private static void autocompleteBolt(ServerPlayer player, int copies) {
@@ -190,6 +220,13 @@ final class PassiveTriggers {
             if (excess > 0) show(player, Passive.RATE_LIMIT_BRACELET);
             s.recentHurt.addLast(new Hurt(now, hit.amount));
         }
+        int backprop = s.counts[Passive.BACKPROP.ordinal()];
+        if (backprop > 0) {
+            double n = Passive.BACKPROP.strength(backprop), max = n * ItemTuning.BACKPROP_MAX;
+            boolean full = s.stored >= max;
+            s.stored = Math.min(max, s.stored + Math.max(0, hit.amount) * n * ItemTuning.BACKPROP_FACTOR);
+            if (!full && s.stored >= max) KitFx.sound(player, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6f, 1.6f);
+        }
         s.lastHurt = now;
         s.heartbeatTicks = 0;
     }
@@ -197,6 +234,14 @@ final class PassiveTriggers {
     // ---- Every tick --------------------------------------------------------------------------
 
     static void tick(ServerPlayer player, State s) {
+        AttentionHead.tick(player, s, s.counts[Passive.ATTENTION_HEAD.ordinal()]);
+        Ensemble.tick(player, s.counts[Passive.ENSEMBLE.ordinal()]);
+        if (s.counts[Passive.BACKPROP.ordinal()] == 0) s.stored = 0;
+        // What is stored shows round the hands: a trickle, or a lot of it.
+        else if (s.stored > 0 && ItemServer.now(player) % 4 == 0) {
+            KitFx.particles(player.serverLevel(), KitFx.TEAL_SMALL, player.position().add(0, 0.9, 0), 1 + (int) (4 * s.stored / ItemTuning.BACKPROP_MAX), 0.35, 0);
+        }
+
         int pendants = s.counts[Passive.HEARTBEAT_PENDANT.ordinal()];
         if (pendants > 0 && player.getHealth() < player.getMaxHealth() && ItemServer.now(player) - s.lastHurt >= ItemTuning.HEARTBEAT_DELAY) {
             if (++s.heartbeatTicks >= ItemTuning.HEARTBEAT_INTERVAL / Passive.HEARTBEAT_PENDANT.strength(pendants)) {

@@ -241,6 +241,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving, rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
+| **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
 | **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
@@ -664,14 +665,14 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Ricochet Policy | Your projectiles (and Chakram) bounce once more off walls |
 | Rare | Recursion | Spell casts have a 15% chance to trigger again (Echo) |
 | Rare | Last Token | The last shot in a magazine deals triple damage |
-| Rare | Attention Head | An orb that fires at whatever you are looking at |
+| Rare | Attention Head | **Built.** An orb that fires at whatever you are looking at, harder the longer you keep looking |
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
 | Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
-| Rare | Backprop | Stores 30% of damage taken, releases it on your next spell |
+| Rare | Backprop | **Built.** Stores the damage you take ten times over. Your next hit, with anything, blasts it back |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
-| Legendary | Ensemble | When you fire a gun, every other gun in your hotbar fires one free shot at 25% damage |
+| Legendary | Ensemble | **Built.** When you attack with anything, the other guns and wands on your hotbar float behind you and fire along at 25% damage |
 | Cursed | Rate Limit | +80% damage, but all cooldowns are shared |
 | Cursed | Hallucination | Double chest loot, but some chests are mimics |
 | Cursed | Temperature 2.0 | Every hit rolls 0–300% damage |

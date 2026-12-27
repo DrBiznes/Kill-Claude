@@ -52,6 +52,26 @@ public final class ItemTuning {
     /** Crit damage added to a Zero-Shot by each copy's worth after the first. */
     public static final double ZERO_SHOT_PER_COPY = 0.5;
 
+    // Attention Head: a shot this often, from the first damage to the full one over so many shots at the same enemy.
+    public static final int ATTENTION_INTERVAL = 10;
+    public static final double ATTENTION_DAMAGE = 3;
+    public static final double ATTENTION_DAMAGE_FULL = 8;
+    public static final int ATTENTION_FULL_SHOTS = 6;
+    public static final double ATTENTION_RANGE = 24;
+    /** Degrees beside the crosshair that still count. */
+    public static final double ATTENTION_ANGLE = 7;
+    /** Looking away for less than this keeps the focus. */
+    public static final int ATTENTION_MEMORY_TICKS = 20;
+    public static final int ATTENTION_LOOK_EVERY = 3;
+    // Backprop: enemies hit for 1.6 to 4, so what comes back is many times what went in.
+    public static final double BACKPROP_FACTOR = 10;
+    /** The most one copy stores: three or four hits taken. */
+    public static final double BACKPROP_MAX = 60;
+    public static final double BACKPROP_RADIUS = 3.5;
+    // Ensemble
+    public static final double ENSEMBLE_SHARE = 0.25;
+    public static final double ENSEMBLE_RANGE = 48;
+
     // Accessories
     public static final double CHECKSUM_REDUCTION = 0.06;
     public static final int RATE_LIMIT_WINDOW = 20;
