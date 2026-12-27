@@ -62,7 +62,7 @@ public final class EnemyEntities {
     public static final Enemy<PopUpEntity> POP_UP = Enemy.of("pop_up", PopUpEntity::new)
             .size(0.9f, 0.8f, 0.4f).health(PopUpEntity.MAX_HP)
             .tags(Tag.FLYING, Tag.FODDER, Tag.BURSTER, Tag.LAUNCHABLE, Tag.NO_MODIFIER).cost(1).perWave(5).layers(1, 3, 4)
-            .says("A window that drifts at you and bursts. Shot early, it takes its friends with it and one sets off the next.").add();
+            .says("A window that swims at you like a jellyfish, swells up and bursts wide. Shot early, it takes its friends with it and one sets off the next.").add();
 
     public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEntity::new)
             .size(1.2f, 1.1f, 0.7f).shadow(0.7f).health(ScraperEntity.MAX_HP).speed(ScraperEntity.MOVE_SPEED)
