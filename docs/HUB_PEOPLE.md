@@ -29,8 +29,9 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
 | Start of the lane, jetty | The archivist, the fisher | After the win only, as in the old hub. One shows people round the Old Town, one would rather nothing bit |
 | Workshop | The tinkerer | Says what the dials do (§5) |
-| Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken, and every case is still under its cloth. The keeper writes everything down. When bestiary and logs are real, a few of their lines change |
-| Storage, trophies, ranch | The storekeeper and the others | Lines are written when their places are, so that they fit what is there |
+| Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |
+| Storage hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
+| Trophies, ranch | Nobody yet | Lines are written when their places are, so that they fit what is there |
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
 
@@ -92,13 +93,10 @@ Package `world/hub/people`, with its own `client` part.
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
 - **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
-- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
+- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
 - **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
 
 ## 7. Still to come
 
-**Paused on 2026-12-27** (james: cheaper work first). Pick it up here:
-
-1. **Bring in the tinkerer, the curator and the lighthouse keeper.** They are written, with skins and lines, on `claude/project-thread-0tla29`, which contains the rooms they stand in (`claude/project-thread-w0wglb`). The robot `people` met them in both hubs. Still to do: look at its pictures, run the game tests, and open a pull request after the rooms' own.
-2. A person's try: a real invitation at the post office with a friend, a guest at the temperature dial, the fullscreen lever.
-3. The storekeeper and the others, when their places stand. New lines for curator and keeper when bestiary and logs are real.
+1. A person's try: a real invitation at the post office with a friend, a guest at the temperature dial, the fullscreen lever.
+2. Somebody for the trophy house and the ranch, when those have something to show.

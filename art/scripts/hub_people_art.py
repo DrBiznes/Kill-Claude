@@ -12,10 +12,11 @@ def scorekeeper(n): return Skin(n).base((206, 176, 120), (84, 72, 60), cuff=5).b
 
 def tinkerer(n): return Skin(n).base((228, 214, 184), (76, 88, 110), cuff=4).apron((120, 82, 54)).belt(BROWN, (212, 164, 82)).glasses((212, 164, 82))
 def curator(n): return Skin(n).base((236, 230, 218), (72, 62, 78), cuff=11).coat((104, 72, 96), (214, 180, 120)).glasses((58, 44, 40))
+def storekeeper(n): return Skin(n).base((196, 206, 178), (92, 74, 58), cuff=4).apron((72, 104, 88)).belt(BROWN, (212, 164, 82))
 def lighthouse_keeper(n): return Skin(n).base((236, 232, 222), (44, 54, 76), cuff=11).coat((232, 186, 64), (196, 148, 44)).hat((44, 54, 76), (232, 186, 64), 2)
 
 
-for make in (fable, sonnet45, haiku45, postmaster, greeter, scorekeeper, tinkerer, curator, lighthouse_keeper):
+for make in (fable, sonnet45, haiku45, postmaster, greeter, scorekeeper, tinkerer, curator, storekeeper, lighthouse_keeper):
     make(make.__name__).save()
     make(make.__name__ + "_off").off().save()
 
