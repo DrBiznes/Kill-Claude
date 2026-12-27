@@ -4,6 +4,8 @@ How it should look and what exists. Code notes for the first version: [m1/hud.md
 
 ## 1. Direction
 
+The games james named for it: GAME_DESIGN §1a. What we made of them, and what new screens match, is below.
+
 **Decided** (user, 2026-12-26): our own UI, still pixel art at Minecraft's size, still clearly Minecraft underneath. It replaces
 the rule from the first playtest that everything must look vanilla.
 
