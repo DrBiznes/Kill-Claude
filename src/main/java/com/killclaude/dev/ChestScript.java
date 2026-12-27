@@ -42,19 +42,19 @@ final class ChestScript {
         before(ChestKind.LARGE);
         opened(ChestKind.LARGE, 60);
         // The one in the middle, then the outermost.
-        point(ChestKind.LARGE, 0, 1.95);
+        point(ChestKind.LARGE, 0, 2.27);
         took("one of four", 10);
-        point(ChestKind.LARGE, 0.58, 1.35);
+        point(ChestKind.LARGE, 0.58, 1.52);
         took("another", 10);
         go(buttons, "stack", 5);
         before(ChestKind.SUPPLY);
         opened(ChestKind.SUPPLY, 50);
-        point(ChestKind.SUPPLY, 0.29, 1.15);
+        point(ChestKind.SUPPLY, 0.29, 1.36);
         // Somebody else holds the button here (docs/dev/CLOUD.md): everything at once.
         go(buttons, "four", 5);
         before(ChestKind.LARGE);
         opened(ChestKind.LARGE, 50);
-        point(ChestKind.LARGE, 0, 1.95);
+        point(ChestKind.LARGE, 0, 2.27);
         then(60, player -> KillClaude.LOGGER.info("[selftest] chests: hold the button"));
         then(10, player -> KillClaude.LOGGER.info("[selftest] chests: after holding {}", player.getInventory().items.stream().filter(i -> !i.isEmpty()).toList()));
         go(buttons, "note", 5);
@@ -80,7 +80,7 @@ final class ChestScript {
     private static void before(ChestKind kind) {
         then(24, player -> {
             Vec3 at = Vec3.atBottomCenterOf(ChestStation.where(kind));
-            player.teleportTo(player.serverLevel(), at.x, at.y, at.z - (kind == ChestKind.BIG ? 4 : 2.6), Set.of(), 0, 0);
+            player.teleportTo(player.serverLevel(), at.x, at.y, at.z - (kind == ChestKind.BIG ? 4 : kind.top() > 1.2 ? 3.4 : 2.8), Set.of(), 0, 0);
             look(player, at.add(0, kind == ChestKind.BIG ? 1.2 : 0.4, 0));
         });
     }
@@ -93,12 +93,12 @@ final class ChestScript {
         });
         then(1, player -> PlaygroundSelfTest.holdUse = false);
         then(12, player -> {});
-        then(stay, player -> look(player, Vec3.atBottomCenterOf(ChestStation.where(kind)).add(0, kind == ChestKind.BIG ? 1.6 : kind.top() + 0.3, 0)));
+        then(stay, player -> look(player, Vec3.atBottomCenterOf(ChestStation.where(kind)).add(0, kind.top() > 1.2 ? 1.6 : kind.top() + 0.3, 0)));
         then(1, player -> PlaygroundSelfTest.closeUp = false);
     }
 
     private static void point(ChestKind kind, double side, double up) {
-        then(24, player -> look(player, Vec3.atBottomCenterOf(ChestStation.where(kind)).add(side, up, -0.12)));
+        then(24, player -> look(player, Vec3.atBottomCenterOf(ChestStation.where(kind)).add(side, up, kind == ChestKind.LARGE ? -1.14 : -0.12)));
     }
 
     /** Clicks on what it points at. */

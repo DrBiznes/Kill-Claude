@@ -503,7 +503,10 @@ public final class RunSelfTest {
             Site.ChestSpot spot = chest.getKey();
             String size = chest.getValue().name().toLowerCase(java.util.Locale.ROOT);
             boolean fresh = photos && seen.add(chest.getValue());
-            if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size);
+            if (fresh) {
+                far(run, spot.pos(), spot.facing(), "chest_" + size + "_far");
+                photo(run, spot.pos(), spot.facing(), "chest_" + size);
+            }
             if (buy(run, spot, price(run, chest.getValue()))) bought++;
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size + "_open");
         }
@@ -929,6 +932,17 @@ public final class RunSelfTest {
     }
 
     /** What someone sees who walks up to it from the front. */
+    /** From the air, because on foot there is always something in the way of one of them. */
+    private static void far(Run run, BlockPos local, net.minecraft.core.Direction facing, String name) {
+        act(() -> {
+            me().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            me().setXRot(20);
+            run.teleport(me(), run.hub().site.world(Vec3.atBottomCenterOf(local.relative(facing, 24).above(9))), facing.getOpposite().toYRot());
+        });
+        shot(name);
+        act(() -> me().setGameMode(net.minecraft.world.level.GameType.ADVENTURE));
+    }
+
     private static void photo(Run run, BlockPos local, net.minecraft.core.Direction facing, String name) {
         act(() -> {
             me().setXRot(22);

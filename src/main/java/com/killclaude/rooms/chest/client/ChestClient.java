@@ -22,6 +22,7 @@ public final class ChestClient {
         ChestPayload.onReceive = ChestViews::hear;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ChestModule.ENTITY.get(), ChestRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CROSSHAIR, KcIds.id("chest_card"), ChestHand::card));
+        NeoForge.EVENT_BUS.addListener(ChestLight::shafts);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (InputEvent.InteractionKeyMappingTriggered event) -> ChestHand.onClick(event));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             ChestViews.tick();
