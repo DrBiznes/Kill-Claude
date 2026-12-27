@@ -445,8 +445,9 @@ public final class Run {
         for (ServerPlayer p : party()) {
             MoveServer.grant(p, prize);
             List<ItemStack> loot = LootRolls.roll(p, LootRolls.Source.BIG_CHEST, 1, seed ^ p.getUUID().getLeastSignificantBits());
-            loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
+            // First, because what goes into the inventory is taken out of the stack.
             countChest(loot);
+            loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
         }
         return true;
     }
