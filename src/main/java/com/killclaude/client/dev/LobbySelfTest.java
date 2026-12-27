@@ -42,7 +42,7 @@ public final class LobbySelfTest {
     private static List<LobbyPayload.Member> members = List.of();
     private static String temperature = "";
     private static boolean entered;
-    private static int menuTicks, ticks, step, stepTicks;
+    private static int menuTicks, ticks, step, stepTicks, earlyStarts;
 
     public static void init() {
         if (ROLE.isEmpty()) return;
@@ -106,8 +106,8 @@ public final class LobbySelfTest {
             }
             case 1 -> {
                 if (HOST) {
-                    // A start while the guest is still choosing must be refused.
-                    if (members.size() == 2 && !guestReady()) send(new LobbyActionPayload(Action.START));
+                    // A start while the guest is still choosing must be refused. Only at first: a late one could arrive just after they are ready.
+                    if (members.size() == 2 && !guestReady() && earlyStarts++ < 5) send(new LobbyActionPayload(Action.START));
                     if (members.size() == 2 && !temperature.equals("hot") && stepTicks % 20 == 0) send(new LobbyActionPayload(Action.TEMPERATURE, "hot"));
                     if (members.size() == 2 && guestReady() && stepTicks > 60) next(mc, "ready");
                 } else if (members.size() == 2 && stepTicks > 60) {

@@ -31,7 +31,6 @@ final class CombatHud {
 
     static void reset() {
         wasActive = false;
-        MobilityHud.reset();
     }
 
     static boolean active(Minecraft mc) {
@@ -76,7 +75,7 @@ final class CombatHud {
         long now = Util.getMillis();
 
         if (mc.options.getCameraType().isFirstPerson()) renderCrosshairWidgets(g, player, w, h, now);
-        MobilityHud.render(g, player, w, h, now);
+        MobilityHud.render(g, player, w, h);
         ProcHud.render(g, mc);
     }
 

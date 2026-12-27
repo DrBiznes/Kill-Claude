@@ -101,9 +101,11 @@ Kept from before (james, 2026-12-27): the clock runs only in the main area, so c
 
 | Temperature | How fast it gets harder | An enemy's hit |
 |---|---|---|
-| **0.2, Easy** | Half | x0.65 |
-| **0.7, Normal** | x1 | x1 |
-| **1.0, Hard** | One and a half | x1.25 |
+| **0.2, Chilled** (easy) | Half | x0.65 |
+| **0.7, Toasty** (normal) | x1 | x1 |
+| **1.0, Meltdown** (hard) | One and a half | x1.25 |
+
+james asked for "cool names like ror2" (2026-12-27); these are **Claude's call**. The hint on each button also says easy, normal or hard.
 
 The world remembers the choice for the next run. Set on the class and party screen, in the chat when the host asks Claude for a run in the hub, and with
 **Temperature** on the playground's PLAY A RUN board. The dial in the workshop, when it is built, calls `Temperature.choose` too.
@@ -119,7 +121,7 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 
 **A run of 40 minutes,** worked out, not played: ten minutes a layer, four of them in the main area, two branches in each. Health and hits are what one enemy's are multiplied by.
 
-| At the end of | Easy: number, health, hits | Normal | Hard |
+| At the end of | Chilled: number, health, hits | Toasty | Meltdown |
 |---|---|---|---|
 | The start | 1.00, 1.00, 0.65 | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.25 |
 | Layer 1, 10 min | 1.13, 1.10, 0.68 | 1.26, 1.21, 1.10 | 1.39, 1.31, 1.45 |
@@ -138,7 +140,7 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 | 60 | 7.5, 5.3 | 13.0, 9.0 | 18.6, 12.7 |
 
 - **The same:** the form of the formula, the 1.15 for each layer, the paces of the three levels (half, one, one and a half), and that they all start alike.
-- **Faster:** of the way to the top, Rainstorm has gone 14%, 33% and 56% after a quarter, half and three quarters of its hour. Our Normal has gone 17%, 50% and 90% of its forty minutes.
+- **Faster:** of the way to the top, Rainstorm has gone 14%, 33% and 56% after a quarter, half and three quarters of its hour. Our Toasty has gone 17%, 50% and 90% of its forty minutes.
 - **Much flatter at the top, on purpose:** their players gain levels too, with more health and damage each time, and pile up far more items. Ours have 20 health and no levels.
 - **Different:** Drizzle also heals faster and takes 38% less damage, Monsoon heals 40% slower. Ours changes only how hard enemies hit, because healing is being redone.
 - **Sources:** the wikis' pages on difficulty ([Fextralife](https://riskofrain2.wiki.fextralife.com/Difficulty), [Fandom](https://riskofrain2.fandom.com/wiki/Difficulty), [wiki.gg](https://riskofrain2.wiki.gg/wiki/Difficulty)) and

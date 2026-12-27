@@ -63,7 +63,7 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 
 | Thing | Sets | Whose |
 |---|---|---|
-| **The temperature,** the biggest dial | Difficulty: 0.2 easy, 0.7 normal, 1.0 hard | **The host's.** Guests see it and can't turn it |
+| **The temperature,** the biggest dial | Difficulty: 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown | **The host's.** Guests see it and can't turn it |
 | Dials | Volume, music, field of view, mouse sensitivity, render distance | Each player's own, on their own screen only |
 | Levers | View bobbing, subtitles, fullscreen | The same |
 
