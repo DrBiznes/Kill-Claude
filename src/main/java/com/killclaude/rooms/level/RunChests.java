@@ -7,7 +7,6 @@ import com.killclaude.items.Tokens;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.Chests;
 import com.killclaude.run.RunEvent;
-import it.unimi.dsi.fastutil.HashCommon;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
@@ -72,7 +71,7 @@ record RunChests(LiveSite live) implements Chests.Host {
         long seed = live.run.seed() ^ (live.site.id + name(spot)).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits();
         if (spot.kind() == ChestKind.SUPPLY) {
             boolean gun = player.getInventory().items.stream().anyMatch(GunKit::isGun);
-            return List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, Math.floorMod(HashCommon.mix(seed), 100) < 60 ? LootRolls.Kind.HEALING : LootRolls.Kind.CONSUMABLE, 1, seed));
+            return List.of(LootRolls.one(player, gun ? LootRolls.Kind.AMMO : LootRolls.Kind.FOOD, 1, seed), LootRolls.one(player, LootRolls.Kind.HEALING, 1, seed));
         }
         return LootRolls.roll(player, spot.kind().source, 1, seed, keepsPromise(spot) && !live.run.hadFirstChest(player), lean);
     }

@@ -33,9 +33,11 @@ final class ItemLoot {
         armour(Tier.COMMON, "chainmail", Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
         armour(Tier.UNCOMMON, "iron", Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
 
-        LootRolls.register("item/hotfix", Kind.HEALING, 1, 3, 4, () -> new ItemStack(ItemModule.HOTFIX.get(), 2));
-        LootRolls.register("item/patch", Kind.HEALING, 1, 3, 3, () -> new ItemStack(ItemModule.PATCH.get()));
-        LootRolls.register("item/golden_apple", Kind.HEALING, 2, 3, 0.7, () -> new ItemStack(Items.GOLDEN_APPLE));
+        // Chests can make the Hotfix better for good. Enemies, supply crates and deliveries only fill it up.
+        EnumSet<Source> chests = EnumSet.of(Source.HIDDEN_CHEST, Source.BIG_CHEST, Source.SMALL_CHEST, Source.LARGE_CHEST, Source.GOLDEN_CHEST);
+        healing("item/update", 4, chests, () -> new ItemStack(ItemModule.UPDATE.get()), player -> Hotfix.version(player) < ItemTuning.HOTFIX_VERSIONS);
+        healing("item/patches", 6, chests, () -> new ItemStack(ItemModule.PATCH.get(), 3), player -> true);
+        healing("item/patch", 1, EnumSet.complementOf(chests), () -> new ItemStack(ItemModule.PATCH.get(), 2), player -> true);
 
         // Exploring finds pieces; only the exam, which stands in for the Guardian, gives a whole container.
         heart("item/heart_piece", EnumSet.complementOf(EnumSet.of(Source.EXAM)), ItemModule.HEART_PIECE::get);
@@ -52,6 +54,10 @@ final class ItemLoot {
     private static void tiered(String id, Kind kind, Tier tier, double weight, Supplier<Item> item, Predicate<ServerPlayer> useful, Set<BuildTag> tags) {
         LootRolls.register(new Entry("item/" + id, kind, 1, 3, weight, EnumSet.allOf(Source.class),
                 (player, random) -> new ItemStack(item.get()), false, tier, useful, tags));
+    }
+
+    private static void healing(String id, double weight, EnumSet<Source> sources, Supplier<ItemStack> make, Predicate<ServerPlayer> useful) {
+        LootRolls.register(new Entry(id, Kind.HEALING, 1, 3, weight, sources, (player, random) -> make.get(), false, null, useful, Set.of()));
     }
 
     private static void heart(String id, EnumSet<Source> sources, Supplier<? extends Item> item) {

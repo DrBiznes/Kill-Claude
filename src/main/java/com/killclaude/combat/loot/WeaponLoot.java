@@ -144,12 +144,9 @@ public final class WeaponLoot {
             entry("weapons", grade, chests, WEAPONS, Tier.COMMON);
             entry("good_weapons", grade, good, WEAPONS, Tier.UNCOMMON);
             entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN), Tier.COMMON);
-            supply("scroll_of_pulse", grade, 30, SpellModule.SCROLL_OF_PULSE, 2 + grade);
-            supply("scroll_of_interrupt", grade, 21, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
-            supply("scroll_of_blink", grade, 21, SpellModule.SCROLL_OF_BLINK, 2 + grade);
-            int count = 3 + grade;
-            LootRolls.register(new LootRolls.Entry("supply/hard_reset" + grade, LootRolls.Kind.CONSUMABLE, grade, grade, 28,
-                    EnumSet.allOf(LootRolls.Source.class), (player, random) -> new ItemStack(ThrownModule.HARD_RESET.get(), count), false));
+            supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
+            supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
+            supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
                 EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));

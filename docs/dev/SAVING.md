@@ -67,4 +67,4 @@ replaces the old one, so a crash leaves a whole save. No backup is kept, because
 ## How it is tested
 
 `runRunSelfTest -Psave` plays a run, leaves it at five moments and compares everything before and after: every part of the save, every item, every changed block of the levels.
-It needs no change when you add something. `-Pwing=<branch>` goes through that branch first, `-Pguest` does it with two players. A new branch passes it before it is done.
+It needs no change when you add something. `-Pwing=<branch>` goes through that branch first, `-Ptemperature=hot` or `cool` plays at that difficulty, `-Pguest` does it with two players. A new branch passes it before it is done.

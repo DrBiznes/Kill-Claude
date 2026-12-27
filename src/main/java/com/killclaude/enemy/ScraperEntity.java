@@ -3,6 +3,7 @@ package com.killclaude.enemy;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.physics.Push;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -33,6 +34,8 @@ public class ScraperEntity extends KcEnemyEntity {
     public static final int DAZED_TICKS = 40;
 
     private static final double RAM_SPEED = 0.7;
+    /** Crates and barrels in its way fly ahead of it. */
+    private static final double SHOVE = 7, SHOVE_REACH = 1.8;
     private static final double HALF_WIDTH = 0.8;
     private static final double RANGE = 11, SHORTEST = 3;
     private static final double MAX_DY = 1.5;
@@ -176,6 +179,7 @@ public class ScraperEntity extends KcEnemyEntity {
         faceYaw(aimYaw());
         double gone = position().subtract(this.from).horizontalDistance();
         strike(dir);
+        if (level() instanceof ServerLevel server) Push.cone(server, position().add(0, 0.5, 0), dir, SHOVE_REACH, 60, SHOVE, null);
         boolean stopped = ticks > 2 && this.horizontalCollision;
         if (stopped && gone > 0.5) {
             crash();

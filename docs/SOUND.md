@@ -26,6 +26,7 @@ Before anything else, so that everything after it is chosen and mixed with it on
 | Moment | What plays |
 |---|---|
 | Menu, lobby, loading | As built: *Ward* before the first win, *Wait* after it, then *Taswell* |
+| Playground | As built: *Aria Math*, then a minute or two of quiet. Claude's pick |
 | The hub | A track now and then, long quiet between |
 | Main area, exploring | **As in Minecraft: one calm track, then minutes of nothing but the place itself.** Each world has three to five tracks of its own |
 | Going into a branch | Whatever plays fades out. Quiet at first, so that the branch has a sound of its own |

@@ -829,7 +829,8 @@ public final class HubPlan {
 
     /** The same ids as the plots of the new land (docs/HUB.md §2), where there is one. */
     private void places() {
-        site.place("gate", 0.5, TERRACE, GATE_Z + 0.5, Items.ENDER_EYE);
+        // Not into the gate itself: it might be open.
+        site.place("gate", new Vec3(0.5, TERRACE, GATE_Z + 0.5), Items.ENDER_EYE, new Vec3(0.5, TERRACE, GATE_Z + 7.5));
         site.place("class_hall", 35.5, F, 0.5, Items.IRON_SWORD);
         site.place("range", 35.5, F, 26.5, Items.TARGET);
         site.place("claude_house", -35.5, F, 0.5, Items.RED_BED);

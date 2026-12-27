@@ -3,6 +3,7 @@ package com.killclaude.lobby;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyPayload;
+import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
@@ -43,6 +44,7 @@ public final class Lobby {
 
     public static void init() {
         Home.onArrive(Home.Door.LOBBY, Lobby::arrive);
+        Home.onArrive(Home.Door.SOLO, Lobby::arrive);
         KcNetwork.onLobbyAction = Lobby::act;
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.HIGHEST, Lobby::onLoggedIn);
@@ -86,6 +88,10 @@ public final class Lobby {
                 if (set == null) return;
                 Loadouts.choose(player, set);
                 showSet(player);
+            }
+            case TEMPERATURE -> {
+                if (!isHost(player)) return;
+                Temperature.choose(player.server, Temperature.byId(payload.set()));
             }
             case READY -> READY.add(player.getUUID());
             case NOT_READY -> READY.remove(player.getUUID());
@@ -174,7 +180,7 @@ public final class Lobby {
             members.add(new LobbyPayload.Member(player.getUUID(), player.getGameProfile().getName(), Loadouts.get(player).id(),
                     isHost(player), READY.contains(player.getUUID())));
         }
-        LobbyPayload payload = new LobbyPayload(members);
+        LobbyPayload payload = new LobbyPayload(members, Temperature.next(server).id());
         for (ServerPlayer player : players) KcNetwork.sendToPlayer(player, payload);
     }
 }

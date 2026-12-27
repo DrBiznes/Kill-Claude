@@ -20,10 +20,10 @@ The rest is Claude's call: change it for a good reason and say why.
 |---|---|---|---|
 | **Small** | 10 | 2: a weapon or a passive, and something small. Grade 1 | |
 | **Weapon** | 20 | 2: a weapon and an accessory. Grade 2 | A Common weapon |
-| **Medical** | 10 | 2 or 3: what heals, a double stack of the free kind, now and then (30%) a Heart Piece | Anything with a tier |
+| **Medical** | 10 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
 | **Large** | 25 | 3: a weapon, a passive, and an accessory or something to use up. Grade 2 | Anything Common |
 | **Golden** | 60 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
-| **Supply** | Free | 2: ammo if you carry a gun, or food, and healing or something to use up | Anything with a tier |
+| **Supply** | Free | 2: ammo if you carry a gun, or food, and two Patches | Anything with a tier |
 | **Big chest** | Free | A move for the whole party, and three things for each player | |
 
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).

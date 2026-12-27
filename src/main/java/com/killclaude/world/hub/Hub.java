@@ -3,16 +3,19 @@ package com.killclaude.world.hub;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.net.KcNetwork;
 import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.people.Resident;
 import com.killclaude.world.hub.study.Study;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -28,7 +31,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -141,6 +146,7 @@ public final class Hub {
                     .add(Attributes.MOVEMENT_SPEED, 0).build());
         });
         Home.onArrive(Home.Door.HUB, Hub::enter);
+        KcNetwork.onTravel = (payload, player) -> travel(player, payload.place());
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         LandWalk.init(bus);
@@ -250,6 +256,25 @@ public final class Hub {
         player.clearFire();
     }
 
+    /** To one of the places on the map ({@link Site#places}). @return true once they are there */
+    public static boolean travel(ServerPlayer player, int index) {
+        if (!isHub(player.level()) || !player.isAlive()) return false;
+        Site site = Levels.at(player.level().dimension(), player.position());
+        if (site == null || index < 0 || index >= site.places.size()) return false;
+        Site.Place place = site.places.get(index);
+        BlockPos feet = site.standNear(place.way());
+        if (feet == null) return false;
+        Vec3 at = site.world(Vec3.atBottomCenterOf(feet)), look = site.world(place.pos()).subtract(at);
+        float yaw = look.horizontalDistance() < 1 ? player.getYRot() : (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        player.stopRiding();
+        player.teleportTo(player.serverLevel(), at.x, at.y, at.z, Set.of(), yaw, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.4f, 1.3f);
+        return true;
+    }
+
     // ---- Ticking --------------------------------------------------------------------------------
 
     private static void tick(MinecraftServer server) {
@@ -317,6 +342,8 @@ public final class Hub {
         extra.forEach(Entity::discard);
         for (Role role : after ? AFTER : BEFORE) {
             if (here.containsKey(role.id()) || !site.labels.containsKey(role.id())) continue;
+            // On the new land these talk in bubbles.
+            if (layout == HubLayout.LAND && Resident.is(role.id())) continue;
             // Claude himself is never the one who is wrong.
             boolean wrong = !after && role != HOST;
             spawn(level, role.id(), role.id() + (wrong ? "_off" : ""), site.world(site.labels.get(role.id())), layout.yaws().getOrDefault(role.id(), role.yaw()), role.roam(), wrong, role.holds().get());
@@ -411,6 +438,7 @@ public final class Hub {
         if (step < 2) {
             ASKED.put(player.getUUID(), new Asked(step, now));
             speak(player, claude, Component.translatable(base + (step + 1)));
+            if (step == 0 && ownsTheGame(player)) askHowHard(player);
             if (step == 0 && !Loadouts.hasChosen(player)) speak(player, claude, Component.translatable("killclaude.hub.no_class", Loadouts.get(player).displayName()));
             return;
         }
@@ -444,7 +472,7 @@ public final class Hub {
             }
             return true;
         }
-        if (!server.isDedicatedServer() && !server.isSingleplayerOwner(player.getGameProfile())) {
+        if (!ownsTheGame(player)) {
             speak(player, claude, Component.translatable("killclaude.hub.left.host"));
             return true;
         }
@@ -457,6 +485,21 @@ public final class Hub {
         gateUntil = 0;
         for (ServerPlayer p : guests(server)) speak(p, claude, Component.translatable("killclaude.hub.left.gone"));
         return false;
+    }
+
+    private static boolean ownsTheGame(ServerPlayer player) {
+        return player.server.isDedicatedServer() || player.server.isSingleplayerOwner(player.getGameProfile());
+    }
+
+    /** The temperatures as things to click in the chat, until the dial in the workshop stands (docs/HUB.md §2). */
+    private static void askHowHard(ServerPlayer player) {
+        Temperature now = Temperature.next(player.server);
+        Object[] choices = java.util.Arrays.stream(Temperature.values()).map(t -> Component.literal("[")
+                .append(Component.translatable("killclaude.temperature.button", t.degrees, t.displayName())).append("]")
+                .withStyle(style -> style.withColor(t.colour() & 0xFFFFFF).withBold(t == now)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/killclaude run temperature " + t.id()))
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, t.describe())))).toArray();
+        player.sendSystemMessage(Component.translatable("killclaude.temperature.ask", choices));
     }
 
     /** The request, off the wall: what somebody asked Claude to build, and where you are going. */

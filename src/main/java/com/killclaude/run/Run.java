@@ -185,6 +185,8 @@ public final class Run {
         java.util.Collections.shuffle(pois, random);
         livePois.addAll(pois.subList(0, (int) Math.ceil(pois.size() * 0.6)));
         this.progress = new Progress(Move.values()[random.nextInt(Move.values().length)]);
+        // One that goes on from a save gets its own back.
+        progress.temperature = Temperature.next(level.getServer());
         this.facts = new Facts();
         this.ground = new Ground(level);
         com.killclaude.combat.loot.RerollShrine.newLayer(1, seed);
@@ -426,9 +428,19 @@ public final class Run {
         return progress.isDone(wing);
     }
 
-    /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one (GAME_DESIGN §3). */
+    /** Picked before the run. */
+    public Temperature temperature() {
+        return progress.temperature;
+    }
+
+    /** What an enemy's hit on a player is multiplied by now. */
+    public double hits() {
+        return progress.temperature.hits * Economy.hits(difficulty());
+    }
+
+    /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one, times the layers (GAME_DESIGN §3). */
     public double difficulty() {
-        return Economy.difficulty(progress.branches, progress.clock);
+        return Economy.difficulty(progress.temperature.pace, layer(), progress.branches, progress.clock);
     }
 
     /** How often the layer's final fight was made harder at a mountain shrine. */
@@ -1004,7 +1016,7 @@ public final class Run {
         if (outcome != null) return;
         int living = (int) party().stream().filter(p -> !p.isSpectator()).count();
         Site.Fight fight = new Site.Fight(EXAM, hub.site.examTrigger, List.of(), List.of(), hub.site.examSpawns, 0, BossEntity.ROUNDS, false, null, null);
-        hub.fight(fight, TutorialArena.fight(hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, seed ^ 0xE8A3), Component.translatable("entity.killclaude.tutorial"));
+        hub.fight(fight, TutorialArena.fight(hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), Component.translatable("entity.killclaude.tutorial"));
     }
 
     public void examWon(LiveSite site) {
@@ -1123,10 +1135,8 @@ public final class Run {
         if (site == null || examStarted || outcome != null) return List.of();
         if (site != hub) {
             if (!progress.isDone(site.site.id)) return List.of();
-            return site.site.portals.stream().filter(p -> p.to().equals("back")).map(p -> site.site.world(p.volume().getCenter()))
-                    .min(java.util.Comparator.comparingDouble(player::distanceToSqr))
-                    .map(at -> List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), at, Component.translatable("killclaude.goal.back"), 0xFFFFFF)))
-                    .orElse(List.of());
+            Vec3 back = nearestWayBack(site, player);
+            return back == null ? List.of() : List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), back, Component.translatable("killclaude.goal.back"), 0xFFFFFF));
         }
         if (!progress.held.isEmpty()) {
             return List.of(goal(Locator.Kind.MONUMENT, Vec3.atCenterOf(hub.site.monument.get(1)), Component.translatable("killclaude.goal.monument"), 0xFFFFFF));
@@ -1145,6 +1155,26 @@ public final class Run {
             if (at != null && !progress.placed.containsValue(id)) out.add(goal(Locator.Kind.BRANCH, at, Wings.get(id).title(), Wings.get(id).color()));
         });
         return out;
+    }
+
+    /** The door to a teammate in another part of the layer: their branch's gate, or from inside a branch the nearest way out. Null when one of them is nowhere. */
+    @Nullable Vec3 wayTo(ServerPlayer viewer, ServerPlayer other) {
+        LiveSite here = siteOf(viewer), there = siteOf(other);
+        if (here == null || there == null) return null;
+        if (here != hub) return nearestWayBack(here, viewer);
+        return dealt.entrySet().stream().filter(e -> e.getValue().equals(there.site.id)).map(e -> hub.site.labels.get("gate_" + e.getKey()))
+                .filter(java.util.Objects::nonNull).map(hub.site::world).findFirst().orElse(null);
+    }
+
+    /** What the part of the layer they are in is called. */
+    Component whereabouts(ServerPlayer player) {
+        LiveSite site = siteOf(player);
+        return site == null || site == hub ? Component.translatable("killclaude.map." + hub.site.id) : Wings.get(site.site.id).title();
+    }
+
+    private static @Nullable Vec3 nearestWayBack(LiveSite site, ServerPlayer player) {
+        return site.site.portals.stream().filter(p -> p.to().equals("back")).map(p -> site.site.world(p.volume().getCenter()))
+                .min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
     }
 
     private Locator.Mark goal(Locator.Kind kind, Vec3 local, Component label, int colour) {
