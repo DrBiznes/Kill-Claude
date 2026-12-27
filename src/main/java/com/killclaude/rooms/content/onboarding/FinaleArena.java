@@ -456,12 +456,13 @@ final class FinaleArena {
         site.stage("lake_drained", o -> {
             for (int y = BED + 1; y <= WATER; y++) drain(s, o, y);
         });
-        // With whatever stands on it: the monument and its blooms, which only exist during a run.
+        // With whatever stands on it: the monument and its blooms, which only exist during a run. Four of its hour marks
+        // lie in the floor just past the island's edge, and would stay behind when it sinks.
         site.stage("island_bare", o -> ring(-1, ISLAND + 0.6, (x, z, r) -> {
-            for (int y = SHORE + 1; y <= SHORE + 9; y++) o.set(x, y, z, Sculpt.AIR);
+            for (int y = r <= ISLAND ? SHORE + 1 : SHORE; y <= SHORE + 9; y++) o.set(x, y, z, Sculpt.AIR);
         }));
         site.stage("island_gone", o -> ring(-1, ISLAND + 0.6, (x, z, r) -> {
-            for (int y = r <= ISLAND ? BED + 1 : SHORE + 1; y <= SHORE + 9; y++) o.set(x, y, z, Sculpt.AIR);
+            for (int y = r <= ISLAND ? BED + 1 : SHORE; y <= SHORE + 9; y++) o.set(x, y, z, Sculpt.AIR);
         }));
         site.stage("walks_gone", o -> {
             walks(s, o);

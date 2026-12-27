@@ -192,6 +192,17 @@ public final class RunSaveGameTests {
         helper.succeed();
     }
 
+    /** Whoever adds a field to one of these has to say whether a run still needs it after leaving and coming back. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void runStateIsDecidedAbout(GameTestHelper helper) throws ClassNotFoundException {
+        for (String name : List.of("run.Run", "run.Progress", "run.Ground", "rooms.level.SiteLoot", "rooms.level.SiteChests")) {
+            List<String> problems = SaveCoverage.problems(Class.forName("com.killclaude." + name), Set.of(Facts.ID, "progress", "ground", "shop", "chests"));
+            helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        }
+        helper.succeed();
+    }
+
     /** Only a real change asks for a new save. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH)

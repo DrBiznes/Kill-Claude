@@ -238,7 +238,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 
 | Weapon | Kind | Notes |
 |---|---|---|
-| **Blade** | Melee | M1 Blade: 3-hit combo, cleave, rising slash. Blade set |
+| **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving, rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Hard Reset / Rate Limiter** | Grenades | Stackable throwables: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4) |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |

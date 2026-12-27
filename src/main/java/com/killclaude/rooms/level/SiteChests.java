@@ -2,7 +2,9 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.director.LootRolls;
 import com.killclaude.run.Run;
+import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -28,12 +30,17 @@ import net.minecraft.world.phys.Vec3;
  * Loot that is rolled for a run instead is in {@link SiteLoot}. Server thread only.
  */
 final class SiteChests implements SavePart {
+    @NotSaved("made again from the seed")
     private final LiveSite live;
+    @NotSaved("made again from the seed")
     private final Site site;
+    @NotSaved("made again from the seed")
     private final Run run;
     /** The ones that stand here now, by where they stand. */
+    @NotSaved("put back from the facts")
     private final Map<BlockPos, Site.Chest> placed = new HashMap<>();
     /** What was still lying in each filled one when its chunk was last awake, by the chest's id. */
+    @Saved("chests")
     private final Map<String, List<ItemStack>> left = new HashMap<>();
 
     SiteChests(LiveSite live) {

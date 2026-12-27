@@ -18,7 +18,7 @@ public final class RunStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.command("start", "Start", "a whole run", "killclaude run start"),
-                StationButton.command("continue", "Go on", "the run you left", "killclaude run continue"),
+                StationButton.command("continue", "Go on", "where you left", "killclaude run continue"),
                 StationButton.command("terraces", "The Terraces", "the new map", "killclaude run start terraces"),
                 StationButton.command("plateau", "The Plateau", "old map", "killclaude run start plateau"),
                 StationButton.command("campus", "The Campus", "old map", "killclaude run start campus"),

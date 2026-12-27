@@ -1,21 +1,42 @@
 package com.killclaude.layout;
 
+import com.killclaude.KcIds;
+import com.killclaude.rooms.content.onboarding.Containment;
+import com.killclaude.rooms.content.onboarding.LineOfSight;
+import com.killclaude.rooms.content.onboarding.LoadTest;
+import com.killclaude.rooms.content.onboarding.MovingParts;
+import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import org.jetbrains.annotations.Nullable;
 
-/** Onboarding's wing pool and which of them a run gets (docs/FIRST_PLAYABLE.md §3). */
+/**
+ * Every branch of The Terraces, one entry each, and which of them a run gets (docs/FIRST_PLAYABLE.md §3). A new one is its
+ * level or building, its entry here, its front on the map (BranchFronts) and its text.
+ */
 public final class Wings {
     private Wings() {}
 
-    /** @param building stands on the Campus itself; otherwise a sealed site of its own, reached by lift */
-    public record Wing(String id, boolean building, Block wool, int color) {
+    /**
+     * @param level the sealed level it is, reached through its front; null for one that stands in the main area
+     * @param boss  who waits at its end
+     * @param says  one sentence or two for the live director
+     */
+    public record Wing(String id, @Nullable Supplier<Site> level, ResourceLocation boss, Block wool, int color, String says) {
+        /** Stands in the main area itself. */
+        public boolean building() {
+            return level == null;
+        }
+
         public Component title() {
             return Component.translatable("killclaude.wing." + id);
         }
@@ -23,17 +44,27 @@ public final class Wings {
 
     private static final Map<String, Wing> ALL = new LinkedHashMap<>();
 
-    private static void wing(String id, boolean building, Block wool, int color) {
-        ALL.put(id, new Wing(id, building, wool, color));
+    private static void wing(String id, @Nullable Supplier<Site> level, ResourceLocation boss, Block wool, int color, String says) {
+        ALL.put(id, new Wing(id, level, boss, wool, color, says));
     }
 
     static {
-        wing("moving_parts", false, Blocks.LIGHT_BLUE_WOOL, 0x7FC8F0);
-        wing("containment", false, Blocks.PINK_WOOL, 0xF29AB8);
-        wing("load_test", false, Blocks.YELLOW_WOOL, 0xF7D04A);
-        wing("line_of_sight", false, Blocks.PURPLE_WOOL, 0xA66BE0);
-        wing("drop_tower", true, Blocks.CYAN_WOOL, 0x35B5B5);
-        wing("greenhouse", true, Blocks.LIME_WOOL, 0x86D43A);
+        wing("moving_parts", MovingParts::build, KcIds.STATIONMASTER, Blocks.LIGHT_BLUE_WOOL, 0x7FC8F0,
+                "A garden railway. Decks, lifts and a turntable that keep moving over a drop. Boss: the Stationmaster, hit from behind.");
+        wing("containment", Containment::build, KcIds.HALL_MONITOR, Blocks.PINK_WOOL, 0xF29AB8,
+                "A walled playground. Locked rooms full of enemies, little jumping. Boss: the Hall Monitor, who runs into posts.");
+        wing("load_test", LoadTest::build, KcIds.DOCKHAND, Blocks.YELLOW_WOOL, 0xF7D04A,
+                "A quay warehouse. Push heavy crates onto plates. Boss: the Dockhand, who throws crates.");
+        wing("line_of_sight", LineOfSight::build, KcIds.STARGAZER, Blocks.PURPLE_WOOL, 0xA66BE0,
+                "An observatory in a cliff. Swing over gaps with the Hookshot. Boss: the Stargazer, hooked by its handles.");
+        wing("drop_tower", null, KcIds.HIGH_STRIKER, Blocks.CYAN_WOOL, 0x35B5B5,
+                "A fairground ride. Climb it, then drop on things. Boss: the High Striker, beaten by falling on its pad.");
+        wing("greenhouse", null, KcIds.GARDENER, Blocks.LIME_WOOL, 0x86D43A,
+                "A dome with a giant flower. Valves raise the water, and you swim up. Boss: the Gardener, hit while it drinks.");
+    }
+
+    public static List<Wing> all() {
+        return List.copyOf(ALL.values());
     }
 
     /** Whether this build still has it: a saved run may be older. */

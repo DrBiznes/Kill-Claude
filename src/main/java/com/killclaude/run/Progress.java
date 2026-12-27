@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Move;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,29 +29,43 @@ import net.minecraft.network.chat.Component;
  */
 final class Progress implements SavePart {
     /** Of this run and no other. It stays the same when the run is left and opened again. */
+    @Saved("progress")
     UUID run = UUID.randomUUID();
     /** What the big chest teaches. */
+    @Saved("progress")
     Move prize;
     /** Branches whose wool was taken and not placed yet, in the order they were taken. */
+    @Saved("progress")
     final Set<String> held = new LinkedHashSet<>();
     /** Monument slot to branch, in the order they were placed. */
+    @Saved("progress")
     final Map<Integer, String> placed = new LinkedHashMap<>();
+    @Saved("progress")
     boolean bigChestOpen;
+    @Saved("progress")
     final Set<UUID> hadBigChest = new HashSet<>();
     /** Who has paid for a chest. */
+    @Saved("progress")
     final Set<UUID> bought = new HashSet<>();
     /** How long the run has lasted. */
+    @Saved("progress")
     int ticks;
     /** Past choosing a starting set: somebody has been in a branch. */
+    @Saved("progress")
     boolean wingsEntered;
     /** Second chances left. Only somebody who plays alone has one. */
+    @Saved("progress")
     int drafts;
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
+    @Saved("progress")
     int branches, clock;
     /** How often the last fight was made harder at a mountain shrine. */
+    @Saved("progress")
     int mountains;
     // For the results.
+    @Saved("progress")
     int kills, chests, rooms;
+    @Saved("progress")
     final List<Component> finds = new ArrayList<>();
 
     Progress(Move prize) {

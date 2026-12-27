@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.layout.Wings;
 import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.level.show.IdleWool;
 import com.killclaude.rooms.level.show.TakeShow;
@@ -35,7 +36,7 @@ final class SiteSetup {
             Site.Stand stand = site.stands.get(wool.getKey());
             if (run.isDone(wool.getKey())) {
                 live.set(wool.getValue(), Blocks.AIR.defaultBlockState());
-                if (stand != null) TakeShow.bloomed(live, stand, wool.getKey());
+                if (stand != null) TakeShow.bloomed(live, stand, Wings.get(wool.getKey()));
                 continue;
             }
             live.set(wool.getValue(), stand == null ? run.woolBlock(wool.getKey()) : RoomBlocks.WOOL_SPOT.get().defaultBlockState());

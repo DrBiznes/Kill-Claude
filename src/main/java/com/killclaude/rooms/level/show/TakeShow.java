@@ -114,7 +114,7 @@ public final class TakeShow extends Show {
     }
 
     /** How a stand looks once its wool is gone. */
-    public static void bloomed(LiveSite site, Site.Stand stand, String wing) {
+    public static void bloomed(LiveSite site, Site.Stand stand, Wings.Wing wing) {
         for (BlockPos petal : stand.petals()) site.set(petal, Dyed.block(wing, "concrete"));
     }
 

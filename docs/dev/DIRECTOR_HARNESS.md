@@ -189,9 +189,9 @@ Kept in code beside the thing itself, so his catalogue fills itself and can't go
 
 | # | Job | Needs | Done when |
 |---|---|---|---|
-| **D1** | Watcher, catalogue, situation, referee, stand-in, chaos, log, playground station. **Built:** six cards can be dealt and picked, but playing one only says his line and shows what it would do. He is off unless the playground board CLAUDE or `-Pdirector=` turns him on | Nothing | Robot runs with `-Pdirector=chaos` leave nothing behind |
+| **D1** | Watcher, catalogue, situation, referee, stand-in, chaos, log, playground station. **Built** | Nothing | Robot runs with `-Pdirector=chaos` leave nothing behind |
 | **D2** | `ModelBrain`, `ClaudeApi`, key, the page "Claude" in the options, money, the fake server. He talks, and has lines for events. **D2b:** `OpenAiStyleApi`. **Built,** but no real model has been asked yet: that takes james's key. The bench comes after that | D1 | james can talk to him in the playground with their own key |
-| **D3** | Dare, delivery, swap. Notes in the world, faces, the score | D1, the UI thread for the look | They work with the stand-in and with Claude, on layer 1 |
+| **D3** | Dare, delivery, swap, notes in the world, the score. **Built** (`Table`, `Trade`, `CrateShow`). `-PdirectorCard=dare`, `swap` or `delivery` makes a robot run about that one card; the playground has a button for each. Still open: the faces and the look, with the UI thread | D1 | They work with the stand-in and with the pretend Claude. No person has played them, and no real model has dealt them |
 | **D4** | Choice of branches, the shop's theme, put-aside shelf and lines (AI_DIRECTOR §4, "The shopkeeper"; the shop's half is `ShopPlan.director` from the shopkeeper thread), twists for the six branches, note on a chest, rival, house rules, last bet | Clean-up parts 3 to 5 | Every option tested in every place that allows it |
 | **D5** | Memory, the page where players read and delete it, the letter | D2 | He brings up last run, correctly |
 | **D6** | james plays with him. What isn't fun goes | D3, better D4 | Then The Sandbox's branches are designed in detail |

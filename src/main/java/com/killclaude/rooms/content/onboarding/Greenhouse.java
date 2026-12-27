@@ -269,6 +269,12 @@ final class Greenhouse {
 
     /** The water as high as it was when the run was left. */
     private void refill(LiveSite live) {
-        for (int y = water + 1; y <= live.facts().count("progress", "water"); y++) flood(live, y);
+        int level = live.facts().count("progress", "water");
+        if (level == floor + 9) {
+            // The last valve also calls the fight. Left before that was won: it can be turned again.
+            if (live.isCleared("greenhouse")) live.openDoor("crown");
+            else live.facts().set("progress", "water", level = floor + 6);
+        }
+        for (int y = water + 1; y <= level; y++) flood(live, y);
     }
 }

@@ -1,0 +1,11 @@
+{
+  "entity.killclaude.stationmaster": "The Stationmaster",
+  "killclaude.boss.stationmaster.sub": "It taught people to get around",
+  "killclaude.boss.stationmaster.enter": "The Stationmaster! It ran everything that moves in here. Somebody clamped it to a pole.",
+  "killclaude.boss.stationmaster.hint1": "There's a coupling on its back. Take a lift, get on a deck that goes round, and hit it from behind.",
+  "killclaude.boss.stationmaster.hint2": "It's on the second ledge now. It can't turn while it blows steam, so ride round behind it.",
+  "killclaude.boss.stationmaster.hint3": "It changes floors when it whistles, and the decks change direction. Wait for it on the one it's coming to.",
+  "killclaude.boss.stationmaster.round1": "One off! It's climbing. Take the second lift too.",
+  "killclaude.boss.stationmaster.round2": "Just the clamp left! It's going up and down now.",
+  "killclaude.boss.stationmaster.free": "It's off the pole! Listen to it. That's a happy whistle."
+}

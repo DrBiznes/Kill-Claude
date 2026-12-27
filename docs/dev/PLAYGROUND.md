@@ -45,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds ([HUB.md](../HUB.md)) |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, and to the bare land of the new, bigger one ([HUB.md](../HUB.md) §9) |
 
 ### Testing weapons
 
@@ -306,6 +306,9 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
 at speed and takes five screenshots a second, for looking at the marks and the model.
+
+**Blade only.** `KC_SELFTEST_ONLY='blade'` has a robot swing the Blade with the real keys and checks that the third swing leaps where the
+movement keys point. Under a minute.
 
 **Jumps only.** `KC_SELFTEST_ONLY='jumps'` has a robot press the real movement keys: single, double and chained jumps down the lane with 0, 1, 3 and 64
 Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and without a Tail Call. It logs how far and how fast each one went. About two minutes.

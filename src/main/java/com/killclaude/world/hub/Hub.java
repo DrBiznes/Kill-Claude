@@ -139,6 +139,7 @@ public final class Hub {
         Home.onArrive(Home.Door.HUB, Hub::enter);
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
+        LandWalk.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
         // The hubs have real biomes, and real biomes come with sheep.
@@ -496,16 +497,18 @@ public final class Hub {
         place(player, player.serverLevel(), stand(player.serverLevel(), player.level().dimension() == KcIds.HUB));
     }
 
+    static void toPlayground(ServerPlayer player) {
+        forget(player.getUUID());
+        Playground.enter(player);
+    }
+
     /** The furniture is for looking at. What you hold still works. */
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!isHub(event.getLevel()) || event.getEntity().isCreative()) return;
         if (event.getLevel().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON) && event.getPos().equals(HubPlan.DEV_RETURN)) {
             event.setCanceled(true);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-            if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) {
-                forget(player.getUUID());
-                Playground.enter(player);
-            }
+            if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) toPlayground(player);
             return;
         }
         if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) event.setUseBlock(TriState.FALSE);

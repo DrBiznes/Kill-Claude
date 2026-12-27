@@ -2,7 +2,7 @@
 
 Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what waits for what, who owns which files. If a brief and a design doc disagree, the doc is right.
 
-**Not before the round is open** ([BIG_ROUND.md](BIG_ROUND.md), "When it starts"): james's playtest three feedback comes first, and will change some of these briefs. Only 0, 15, the hub's land and what already runs go on until then. The hub's briefs (BIG_ROUND §2a) are written once its plan is there.
+**The round is open** (2026-12-27). Who starts in which wave, and why, is in [BIG_ROUND.md](BIG_ROUND.md) §1. **Until the clean-up (0) is done and run saving (15) is connected, write new files only.** Need a change in shared code? Ask 0, "Review the mod's code structure", for it.
 
 **To start a thread,** send it this, with the number and the name filled in:
 
@@ -12,18 +12,25 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 | # | Send it to | Can start when |
 |---|---|---|
-| 0 | Review the mod's code structure | Playtest three is out, and multiplayer, total conversion and the director's first part are merged |
+| 0 | Review the mod's code structure | Running |
 | 15 | Build run saving and rejoining | Running. Goes into the run together with 0 |
-| 14 | A new thread | The round is open |
-| 1, 2, 5, 13 | New threads | 0 has done parts 1 to 3 (13's first job: as soon as the round is open) |
-| 3 | Build custom bosses for layer 1. It has the queue and the worktree on the PC | The PC is on with Blockbench open |
 | 4 | Design the live AI director | Running. Its job D4 waits for 0, parts 3 to 5 |
-| 6 | A new thread | 0, part 4 |
-| 7 | A new thread | 0 |
-| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5, and 14's yacht has been tried |
+| 17 | Build custom bosses for layer 1 | Running, with The Tutorial. The rest: 0, part 3 |
+| **20** | Build the combat branch generator | Running |
+| **14** | Add more physics to play with | Running, with the pieces and the plot. The push from weapons once 17 has handed over `KitTargeting` and 1 has started |
+| **H2a** | Build the new hub's main places | Running |
+| **H4** | Build the hub's mail tubes | Running |
+| **1, 2, 5** | New threads | PR 49 is in the trunk: the lists of enemies, bosses and branches, and the split tests and texts |
+| 3 | A new thread. It takes over the queue and the worktree on the PC from 17 | james's PC is on, with Blockbench open, and they aren't playing |
+| **19** | A new thread | **0 is done and 15 is connected to the run** |
+| 6 | A new thread | The same, because it changes the files 15 is working in |
+| 7 | A new thread | The same |
+| 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The dunes wait for 14's yacht |
+| 13 | A new thread | A place is free |
 | 16 | A new thread | 0, part 5; 7 has changed the biome |
-| 17 | A new thread | 0, part 3 |
 | 9, 10, 11, 12 | New threads | 8 has pushed its site list |
+| **21** | A new thread | **Now,** when a place is free. Before H5, H7 and the jukebox |
+| H2b, H2c, H3, H5, H6, H7 | New threads | See BIG_ROUND §2a |
 | 18 | The thread that did 9 | A robot crosses both layers, and james has played them |
 
 ## For every thread
@@ -36,14 +43,16 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 3. **Write only in what is yours.** The table in BIG_ROUND §2 says what that is, §4 what happens where two meet.
 4. **Make it for a party,** one to four players, and for one who dies or drops out ([PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)).
 5. **Say what a run must remember** of it ([SAVING.md](SAVING.md)), and **what the live director sees and can do** with it (ORCHESTRATION §3a). In the design, not afterwards.
+   **If it gives or takes** ammo, health, food or Tokens, announce that as a run event, so the playtest stats (19) count it.
 6. **Small slices.** Everything james should try gets a playground button in the same slice. Hand each slice to the trunk keeper, "Shape the layer 1 main terrain". The threads of The Sandbox hand to 8.
 7. **Test what you changed** (ORCHESTRATION §5a). Say what no person has tried.
 8. **Decide the rest yourself** and write down why. What needs james is in ROADMAP §4. Only james lets anything into `main`.
-9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee too, from the place you are meant to stand. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
+9. **From playtest three:** an opening on a boss can be hit with **every** starting weapon, melee and gun, from the place you are meant to stand, and **a robot proves it with each.** Both bosses james met had an opening they couldn't hit. A final boss's attacks are its own. A move that carries you goes where the movement keys point. Name the places worth a waypoint in your level's list; the map shows only the zone you are in. Walkers don't belong in a room with a big moving floor: use flyers. Look under every lift and platform for holes into the void.
 10. **Your doc is part of the work.** Rewrite the passage, don't stack notes. Status goes to "Clean up agent and plan docs", which keeps ROADMAP and this page.
 
 ## 0. Clean-up
 
+- **Still to do** (2026-12-27): a layer as one definition, and a run that crosses two, once 15 has given back `Run` and `RunManager`; the robot that plays runs, once 17 is done with The Tutorial; Plateau and Campus go, once 15 has moved their ambush.
 - **Goal:** many threads can work side by side without touching the same files. The game plays exactly as before.
 - **Read:** ROADMAP §3 step 1, ORCHESTRATION §3, DIRECTOR_HARNESS §6, SAVING, ROOMS §3b, BOSSES §1a.
 - **Do,** with the facts of a run first, because 15 needs them: parts 1 to 5 of ROADMAP §3. Hand over after each part, and tell the threads that waited for it.
@@ -55,6 +64,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** james has something new to balance all the time while the layers are built.
 - **Read:** TIERS §2, §5, §6, §6a and §9, COMBAT §2 and §3, MAGIC, `docs/m1b/arsenal.md`.
+- **Starts in wave 2.** Until 0 is done, new things go into new classes.
 - **Do:** lots of three to five things, the biggest gaps first: Rare passives, the first Legendary passive, a Rare melee weapon. Then guns, wands and books. For each: a tier, tags, a stacking curve (`items/Stacking`) and what more copies do on its card, a
   sentence for the director, a button, a place on the weapon range.
 - **First lot:** two Rare passives, one Legendary passive, one Rare melee weapon.
@@ -66,9 +76,10 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** fights that differ, from about fifteen enemies that each have their own idea. No variants.
 - **Read:** [ENEMIES.md](../ENEMIES.md), all of it. COMBAT §1 on telegraphs.
+- **First, the rest of E1.** The clean-up made the list of enemies (PR 49), but not what uses it: **fights that ask for tags, a layer's cast, and an empty `Modifier` with its hooks** (ENEMIES §2, §3 and §5). Old fights must play as before. Hand it over by itself: 20's sets wait for the tags.
 - **Do:** jobs E2 to E6, on stand-in models. Order: Ping and Pop-up, then Scraper, because layer 1 needs them. Then the ones from layer 2, for The Sandbox. Modifiers after the first six enemies.
 - **First lot:** Ping, Pop-up and Scraper in the enemy lab, one, three, six and a crowd.
-- **Agree with:** 3, the queue. 1, as above. 12, The Sandbox's own three: you give the frame, they are built there. 17 and 11, base classes.
+- **Agree with:** 3, the queue. 1, as above. 12, The Sandbox's own three: you give the frame, they are built there. 20, whose sets ask for enemies by tag: a new enemy with the right tags turns up there by itself, so tell 20 which one is ready. 17 and 11, base classes.
 - **Physics:** each enemy's page says what it does with loose things, and at least two of the first nine use them, by throwing or by hiding behind them (GAME_DESIGN §1b).
 - **Done when:** a robot fights every cast on both layers, and somebody who built none of it has looked at the mix.
 
@@ -85,7 +96,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the most important feature of the game. A friend watching can tell that he did it, and it is funny.
 - **Read:** your own [AI_DIRECTOR.md](../AI_DIRECTOR.md) and [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md). STORY §2 for how he is hacked, layer by layer.
 - **Do:** D2 and D3 now, D4 after the clean-up, D5, then D6 with james on layer 1.
-- **New in this round:** three more things he may pick when a run is made, through the same path as the seed: the building at each landmark spot, the final boss, the shop's theme.
+- **New in this round:** four more things he may pick when a run is made, through the same path as the seed: the building at each landmark spot, the final boss, the shop's theme, and the set and boss of a generated combat branch (20).
 - **Agree with:** every design thread. They send you their "For the director" part before they build. Answer quickly, or they go on without you.
 - **Done when:** james has played whole runs with him on both layers, and with him switched off nothing is missing.
 
@@ -111,7 +122,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Read:** `docs/layers/onboarding/`, ROOM_KIT §2f and §3c, ROOMS §2a, §2d and §3a, COMBAT §2.7. **All of [PLAYTESTS.md](../PLAYTESTS.md).**
 - **Do,** in this order:
   1. The normal biome, with the switches for spawning, weather and freezing that every later level needs. Compare pictures: it must look as good as now.
-  2. What playtest three showed (PLAYTESTS).
+  2. What playtest three showed and is still open (PLAYTESTS). The bosses' rooms, the arena's water and the map have threads of their own.
   3. Tools stay in their branch.
   4. Secrets for Wall Kick, Leap and Slam, and checks that know the moves.
   5. The director's twists for the six branches, with 4.
@@ -147,9 +158,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** one fight and one puzzle that are good because of what you do in them.
 - **Read:** as 9, and ROOMS §4 and §5 for the puzzle.
-- **Do:** the fight with its own floor idea. **The puzzle is the Tool Use branch** (Claude's call): grab, stack, carry, throw. The tool is built and its rooms are designed (ROOMS §5a, COMBAT §2.7a). The tool stays there. Accept every answer that works.
+- **Do:** the fight is a **handcrafted** one (ROOMS §3c): one mechanic tied deeply into the fighting, taught, built on and tested in order. A plain row of fights is 20's work, not yours. **The puzzle is the Tool Use branch** (Claude's call): grab, stack, carry, throw. The tool is built and its rooms are designed (ROOMS §5a, COMBAT §2.7a). The tool stays there. Accept every answer that works.
 - **Watch for:** **plain on purpose** (james): good walls, posts, a ceiling and light, then stop. What you must read is never plain.
-- **Agree with:** 9, so that no two floor ideas are alike. 11, 4, 5 as above. 12 builds the entrances.
+- **Agree with:** 9 and 20, so that no two floor ideas or twists are alike. 11, 4, 5 as above. 12 builds the entrances.
 - **Done when:** as 9. The puzzle can't be broken, and one player can do all of it.
 
 ## 11. The Sandbox: bosses and the final boss
@@ -159,6 +170,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Do:** one page for each in BOSSES: idea, three rounds, attacks, model brief. Then the fights on stand-in models. The final boss uses only the arena's middle, radius and piers, so that a second one can follow without new ground.
 - **Physics:** the boss of the Tool Use branch is opened by throwing its own debris back (*Return to Sender*, ROOMS §5a). For the others, ask first whether the room can open them (GAME_DESIGN §1b).
 - **Watch for:** it must fight differently from The Tutorial and from whatever 17 designs.
+- **Attacks:** none that another boss already has, unless it is a homage with its own look (BOSSES §1a).
 - **Agree with:** 17, the shared shape of a final boss: use it, don't write another. 9 and 10, what each branch teaches. 3, order of models. 8, the arena.
 - **Done when:** a robot beats each, each has a button on the boss board, and nobody can get stuck without an opening.
 
@@ -175,9 +187,9 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 - **Goal:** one direction for everything you hear, and Minecraft's own music that answers what happens.
 - **Read:** [SOUND.md](../SOUND.md), all of it.
-- **Do:** its jobs in order. Sound Physics Remastered first, that needs nobody.
+- **Do:** its jobs in order. Sound Physics Remastered first, that needs nobody. **New from james: a jukebox in the hub** whose tracks you unlock by playing each world (SOUND §3 and job S7). So keep each world's tracks as one list that it can read.
 - **Watch for:** nothing can be heard in a cloud session. Bring james short lots to listen to, with buttons.
-- **Agree with:** everybody names their own sounds; you make them good.
+- **Agree with:** everybody names their own sounds; you make them good. For the jukebox: H2a, its spot in Claude's house, and 21, what is unlocked.
 - **Done when:** both layers have their music, and each lot of weapons, enemies and chests has had its pass.
 
 ## 14. Physics and world features
@@ -196,7 +208,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** a party can leave and come back, and stays a party.
 - **Read:** your own SAVING and PLAYING_TOGETHER.
 - **Do:** the rules into the game before 0 splits the run's files, then the save's hooks after it.
-- **New in this round:** the save keeps which building stands at each landmark spot, which final boss it is, and which layer the party is on.
+- **New in this round:** the save keeps which building stands at each landmark spot, which final boss it is, which set and layout a generated combat branch has (20), and which layer the party is on.
 - **Done when:** two real clients leave and return on both layers, in the main area, in a branch, and in a final fight, with nothing lost or doubled.
 
 ## 16. Second buildings on The Terraces
@@ -214,11 +226,12 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the end of layer 1 feels like an end (james: "make sure in the layer 1 revisions it gets a custom layer 1 final boss"), and a layer can have several.
 - **Read:** BOSSES §1, §1a, §15 and §16, STORY §2 and §5d, `TutorialEntity`, `TutorialArena`, `FinaleArena`.
 - **Do,** in this order:
-  1. **What every final boss shares:** the arena's promise, lessons that belong to their branch, the Keeper, the mountain shrine, how a run picks one. The Tutorial moves onto it and plays the same.
-  2. **The Tutorial,** with what james says after fighting it, held against the questions at the end of BOSSES §1a.
-  3. **The bosses of 16's two buildings.** A branch can't open without one.
-  4. **A second final boss for The Terraces.** The Welcome Party is a suggestion.
-- **Agree with:** 11, before they start: they build on step 1. 16, 3, 2.
+  1. **The Tutorial can be beaten.** james couldn't hurt him while he spins, with the sword or the gun. Then more attacks of his own, one unique element, and a look of its own for the attack he shares with a branch boss. **james sees the ideas before they are built.** Keep the bullet hell while he spins: it "was good".
+  2. **What every final boss shares:** the arena's promise, lessons that belong to their branch, the Keeper, the mountain shrine, how a run picks one. The Tutorial moves onto it and plays the same.
+  3. **The Tutorial again,** held against the questions at the end of BOSSES §1a, after james has beaten it.
+  4. **The bosses of 16's two buildings.** A branch can't open without one.
+  5. **A second final boss for The Terraces.** The Welcome Party is a suggestion.
+- **Agree with:** 11, before they start: they build on step 2. 16, 3, 2. 20, whose sets have small bosses of their own: the frame is yours, the bosses theirs.
 - **Done when:** each final boss can be won with any two finished branches, in the arenas of both layers, and has its buttons on the boss board.
 
 ## 18. The Sandbox's second buildings
@@ -228,3 +241,83 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Do:** one more building for each spot, whatever play that spot doesn't have yet.
 - **Starts late on purpose.** A run through both layers that is fun comes first.
 - **Done when:** as 16.
+
+## 19. Playtest stats
+
+**Starts before the round:** as soon as 0 is done and 15 is connected to the run (**Decided**, james, 2026-12-27). Until The Sandbox exists, a run is The Terraces alone; layers are a list in the file from the start.
+
+- **Goal** (**Decided,** james): "after completeing the two layer run and being taken back to the hub it saves the stats and info for analysis [...] to see if we had too much ammo or health", then to adjust spawn rates, what the live director is told, buffs and nerfs. The rest of this section is **Claude's call**.
+- **Read:** DIRECTOR_HARNESS §2 and §6, AI_DIRECTOR §2 (the Pacer's telemetry), SAVING, LOOT, TIERS §3 and §4. `ai/Watcher`, `ai/DirectorLog` and `Run.end` as they are now.
+- **Do,** in this order:
+  1. **The record.** One file per run in `logs/runs/` in the game's folder, written by the host's side, so a party's run is one file. **Runs that end in death, by quitting or in a crash count too,** or we only learn from the runs that went well: write as the run goes, and close the file when it ends.
+     - **The run:** build, seed, map and building of each spot, party size, difficulty, starting kits, how it ended, whether the director was live, a stand-in or off, and the name of his log.
+     - **Per player, layer and site:** time, damage dealt by weapon, damage taken by enemy or cause, downs, deaths and revives, healing by source, food eaten, kills by kind.
+     - **Too much or too little:** ammo, health, food and Tokens as found, used, wasted (picked up when full, left lying) and held, sampled every few seconds and on entering and leaving each fight.
+     - **Choices:** chests opened and left shut, bought and not bought, items and weapons picked up, dropped and never used.
+  2. **The report.** `./gradlew playtestReport` reads the files, needs no game, and writes one page: what was plentiful and what ran out, where and when; which weapons did the work; what killed people; how long each place took; how this build compares with the one before. Every conclusion names its number of runs, because three runs prove nothing.
+  3. **A short summary for the players** once they are back in the hub, in place of today's lines in chat.
+  4. **A playground button** that writes a made-up run, and one that shows the last real one.
+- **Watch for:** it changes nothing in the game and never slows a tick: written off the server thread, and a failed write is one line in the log. Files stay on the host's machine, nothing is sent anywhere, and players appear as P1 to P4, without names, ids or chat. Robot, playground and practice runs are marked, and left out of the report unless asked for.
+- **What it is not:** it doesn't change any number by itself. It shows, james and the owner of the number decide: 1 for weapons, 6 for loot and prices, 2 for enemies, 4 for what the director is told.
+- **With run saving** (15's answer; check it in the code, it wasn't pushed yet on 2026-12-27):
+  - The running totals are one `SavePart`, registered with `run.keep(part)` when the run starts. Per player by UUID, and nothing in it that points at a player, an entity or a level. The UUIDs stay in the save; the stats file says P1 to P4.
+  - `run.id()` stays the same after leaving and coming back. It goes into the file and its name, so a continued run is one record.
+  - Close the file when `run.outcome()` is `WON`, `WIPED` or `QUIT`. `LEFT` means that the run goes on later: no report yet.
+  - Quitting inside a branch, a boss or the finale goes back to before it, and the totals with it. Note such an attempt in the file as abandoned, apart from the totals, because where people give up is worth knowing.
+- **With the live director** (4's answer):
+  - Kills by kind and in the air, downs, chests, bets, fights, wools, the bell and the finale are counted in `ai/Watcher` today. Count them here from the run's events, and the Watcher reads them from here. Damage taken, healing, ammo and food over time are new, and are counted only here.
+  - "Short of" health, food or bullets means the same for both: one set of thresholds in one place, taken from the Watcher.
+  - What 4 needs from past runs, most useful first: **each fight** with its id, how long it took, damage taken, and everyone's health and rounds before and after; **the share of time** each player was short of something; **Tokens** earned and spent, by source. His cards are in his own log, so the run's id in both files is enough. His 45 second bet and his 35 Tokens a layer are guesses until then.
+- **Agree with:** 4 and 15, on the points above. 1, 2 and 6, what they need to see to balance.
+- **Done when:** a robot's won run (through both layers once there are two), one that wipes, one that is quit and one that is left and continued each leave one correct file, checked against what the robot did, and the report of ten robot runs answers james's question about ammo and health.
+
+## 20. Combat branch sets
+
+- **Goal** (**Decided,** james): basic combat branches that are different every run and still feel designed.
+- **Read:** ROOMS §3c, all of it: the rules james agreed to, and how. Then ROOMS §2b, §2c and §6, ROOM_KIT §3b, §3c and §7, BOSSES §1, PLAYING_TOGETHER (what it means for a branch), ENEMIES §2. `Containment` as the example of a plain fight branch.
+- **Do,** in this order:
+  1. **One set.** Pick a theme that fits The Terraces, since that is where james plays, and one twist that works in any order. Tell james both in one line each, and go on.
+  2. **Three rooms and one boss room, joined.** The button **New layout** on a board of its own in the playground: it builds one and takes you to its door, and shows the seed. Hand this over at once: it shows whether the idea works.
+  3. **The whole set:** about eight rooms, two bosses on stand-in models. Buttons for a new layout, the same one again, a layout by its seed, and straight to each boss.
+  4. **The checks:** every room alone, hundreds of layouts without a game, a few dozen by a robot.
+  5. **Ask james whether it is fun. Stop there until they say so.** Then the door on The Terraces and the way into the run, with 7, 0 and 15. Then the next set.
+- **Watch for:** `Levels` keeps each level it has built for good and by id. Fine for handmade ones, but a new layout each time would fill the memory: give layouts a place of their own that lets go of the last one. Everything that asks for a level by id must get this layout and no other. Building one must not hold up the server. No walkers on moving floors.
+- **The layout you had last** should be plainly different from the next one. If james says "wasn't that the same room?", the set needs rooms, not more shuffling.
+- **For the director:** he may pick set and boss, and each set names two things he may change in a fight.
+- **Agree with:** 0, before anything goes into `Levels` or the list of branches. 17, the frame of a boss. 2, tags and new enemies. 14, pushing barrels. 10 and 16, so that nobody has the same twist. 15, what is saved.
+- **Done when:** james has played several layouts and finds them fun, no robot got stuck in any, and the same seed gives the same branch on every player's screen.
+
+## 21. Progress between runs
+
+- **Goal:** one place for everything a player keeps between runs, so that the jukebox, the miniature worlds, the subagents and later the unlocks don't each build their own.
+- **Read:** TECH_ARCHITECTURE §8 to §8b, SAVING, GAME_DESIGN on what carries over (never raw power), HUB §2 and §4. `run/kits/Loadouts` and `world/Home` as what is there today.
+- **Do,** in this order:
+  1. **The profile** in `meta`: a version, and one part for each feature with an id. A feature adds its part in one line, and an unknown part from a newer build is kept, not dropped. The file is written on the player's own machine, whole or not at all, with the last good one beside it.
+  2. **In a party:** each player's profile goes to the host on joining, the host decides changes, and every change goes back at once, so that a lost connection loses nothing. The host treats what a guest sends as data to check: sizes, ids, ranges.
+  3. **The first part, worlds:** visited, beaten, time played, last played, for each world. In the tutorial world as anywhere else.
+  4. **A playground board:** visit a world, beat it, add an hour, clear everything. On a copy, so that nobody's real progress is touched.
+  5. **From real runs,** once 15 is connected: a listener on the run's events.
+- **Watch for:** the hub is one place with four players in it. What differs between them, such as a covered miniature, is drawn on each player's own screen. A run that is quit or lost still counts its time and visits.
+- **Agree with:** 15, before you listen to a run, and that a continued run counts its time once. 19, one clock for time played. H5, H7 and 13, what their part looks like. `Loadouts` may move in later, with whoever owns it.
+- **Done when:** two real clients play in one hub, the guest leaves, opens their own game and has what they earned. A broken file costs nothing but the last change.
+
+## The hub: H2a to H7
+
+**For all of them.** james: "at least as complex as the tutorial layer and just as cool". The idea that holds it together: this is Claude's own survival base.
+
+- **Read:** [HUB.md](../HUB.md), all of it: the places, your plots in §7 and the rules for builders under it. STORY §6. ROOM_KIT §3b. [PLAYTESTS.md](../PLAYTESTS.md), playtest three, on the hub.
+- **Both versions at once,** nearly alike, with one small thing that is off in the first. Never in ruins.
+- **The humor stays fond.** james: "you dont have to be mean to yourself".
+- **Hand to H1,** "Rebuild the hub world bigger", who takes it in and hands it to the trunk keeper.
+- **Waypoints** (**Decided,** james): the hub has the minimap and the locator bar, and places show in the bar, never as big markers in the world. Name your place and its icon for that. The map itself is "Add the Diorama minimap".
+
+| # | Do | Watch for | Done when |
+|---|---|---|---|
+| **H2a** | The landing, the gate and the class hall first, since a run needs them. **Then the training ground** (plot `range`; **Decided,** james): you walk to it, borrow weapons and try them on dummies. Then post office, Claude's house, campfire, monument, beacon. All nine plots are yours, not only the first three. The playground stays separate, on its own menu button | What `Hub` and the lobby need from a plan (HUB §8). Keep the view between the party's row and its camera clear. Dummies stay put when hit | Four players arrive, pick a class, try a weapon and start a run in the new hub, and H1 can switch the game over |
+| **H2b** | Six shells with their inside and an empty state that looks meant: storage hall, trophy house, museum, workshop, lighthouse, Keepers' corner | What they show comes later, with the unlocks. Leave one clear place in code where it goes in. Don't invent the unlocks | Each place reads from the door as what it is, while it is still empty |
+| **H2c** | The seven houses of the early Claudes, Claudius's stall, the red bridge, the lost Claude in the mine, the jetty | The old houses are bad on purpose, each in its own way (HUB §6). They are the same in both versions | Somebody who doesn't know the plan can tell the houses apart and wants to look into each |
+| **H3** | Everybody in HUB §2 and §6 with their lines, gossip that changes after the win, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | Set lines, not live. Nobody explains the plot. The word Grok appears nowhere before the win. Sonnet 3.5's theories are harmless, never about real people or politics. The host decides difficulty, each player their own options | Everything the menus do can be done by hand in the hub, and still in the menus |
+| **H4** | The mail tubes: a short course in the playground, then all stations. The paper plane later | Four riders at once, getting out halfway, losing the connection inside. Nothing may depend on them | james has ridden it in the playground, then a robot rides every line |
+| **H5** | **Decided** (james): at home they stay at the ranch on the main island and run around there. **First one page for james:** how you find one, what each kind does, how rare, what is saved. Code after their yes | They help a little and are no raw power. They are kept between runs, so they are the player's and not the run's | One can be earned in a run, comes home, comes along again, and survives a lost connection |
+| **H7** | **From james:** small custom models of each world on worktables along the path to the gate, unlocked by visiting it, each with a sign like Minecraft's world list: icon, the name Claude gave it, time played. Covered before the first visit, unfinished after it, finished and moving once the world is beaten. Models by a script in `art/`, as the chairlift's | A sign tells nothing about a world you haven't seen, and the row doesn't give away how many there are. The names are jokes that fit STORY. Each player sees their own progress | From the path you can tell which world each one is without its sign, and two players with different progress each see theirs |
+| **H6** | **james wants "more fun flourishes around the hub", "cool cute eastereggs":** start from the list in HUB. What is left between the plots, then a review of the whole by somebody who built none of it | Paths, views and the tubes' course stay clear | The review's list is worked off |

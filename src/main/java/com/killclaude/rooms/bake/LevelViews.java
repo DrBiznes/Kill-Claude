@@ -49,6 +49,8 @@ public final class LevelViews implements DataProvider {
     private char[] cells;
     private int x0, y0, z0, sx, sy, sz;
     private java.util.zip.ZipFile vanilla;
+    /** Where everything is lost in haze. Cameras called map* look from high up, and need to see through it. */
+    private double far;
     private final List<Paint> paints = new ArrayList<>();
     private final Map<String, int[]> textures = new HashMap<>();
 
@@ -75,6 +77,7 @@ public final class LevelViews implements DataProvider {
             flatten(site.volume);
             for (Site.Camera camera : site.cameras) {
                 if (!ONLY.isEmpty() && List.of(ONLY.split(",")).stream().noneMatch(want -> want.endsWith("*") ? camera.name().startsWith(want.substring(0, want.length() - 1)) : want.equals(camera.name()))) continue;
+                far = camera.name().startsWith("map") ? 4000 : 520;
                 BufferedImage image = render(camera.eye(), camera.look());
                 try {
                     Path file = OUT.resolve(LEVEL).resolve(camera.name() + ".png");
@@ -135,8 +138,8 @@ public final class LevelViews implements DataProvider {
             java.util.Arrays.fill(side, flat);
         }
         int tint = name.equals("birch_leaves") ? 0x80A755 : name.equals("grass_block") || name.endsWith("short_grass") || name.equals("tall_grass") || name.contains("fern") || name.equals("oak_leaves") ? 0x8FC75A
-                : name.equals("lily_pad") ? 0x208030 : -1;
-        if (name.equals("grass_block")) side = find(space, "dirt");
+                : name.equals("spruce_leaves") ? 0x619961 : name.equals("dark_oak_leaves") || name.equals("vine") ? 0x7FB354 : name.equals("lily_pad") ? 0x208030 : -1;
+        if (name.equals("grass_block")) side = find(space, "grass_block_side");
         boolean cube = !water && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) || state.getBlock() instanceof LeavesBlock;
         return new Paint(cube || water || shape.isEmpty() ? null : shape, top, side, tint, state.getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) > 9, water);
     }
@@ -212,7 +215,7 @@ public final class LevelViews implements DataProvider {
                                 if (sun > 0 && alpha > 0.5 && dark(hit.add(SUN.scale(0.03)).add(face == 0 ? toward * 0.02 : 0, face == 1 ? toward * 0.02 : 0, face == 2 ? toward * 0.02 : 0))) sun = 0;
                                 lit = (face == 1 ? toward > 0 ? 0.56 : 0.36 : face == 0 ? 0.46 : 0.5) + sun * 0.75;
                             }
-                            double fog = Math.min(1, t / 520), take = left * alpha;
+                            double fog = Math.min(1, t / far), take = left * alpha;
                             for (int k = 0; k < 3; k++) {
                                 int shift = 16 - 8 * k;
                                 double own = Math.min(255, (argb >> shift & 255) * lit);

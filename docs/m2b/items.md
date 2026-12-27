@@ -156,7 +156,7 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
 
 ## Checked, and not checked
 
-- **GameTests** (`dev/ItemGameTests`, 14): hook on an anchor, on stone, on a Token and on a physics
+- **GameTests** (`dev/ItemGameTests` and `dev/HookshotGameTests`): hook on an anchor, on stone, on a Token and on a physics
   body; tool comes back; every passive and accessory (the gun ones only as far as the attribute: no gun was
   fired);
   Tokens; healing; hearts; loot.

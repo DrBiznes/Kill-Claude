@@ -18,7 +18,8 @@ import net.minecraft.nbt.Tag;
  * A whole run at one moment: which run it is, what each {@link SavePart} gave, and what each player had. The party is saved
  * together, so an item handed over is in one pack or the other and never in both.
  *
- * @param dealt   entrance to branch, as dealt: the save keeps them, so new branches in the pool don't change an old run
+ * @param layer   from 1 up
+ * @param dealt   entrance to branch id, as dealt: the seed builds the branch again, and new branches in the pool don't change an old run
  * @param players each player's pack, also of those who are away
  */
 public record RunSave(String modVersion, int layer, String map, long seed, Map<String, String> dealt, Map<String, Part> parts, Map<UUID, CompoundTag> players) {

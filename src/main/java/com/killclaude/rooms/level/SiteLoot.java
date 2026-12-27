@@ -10,7 +10,9 @@ import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import com.killclaude.world.shop.ShopkeeperEntity;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
@@ -70,20 +72,30 @@ public final class SiteLoot implements SavePart {
     /** Something in the shop and its price. The same for everyone; each player can buy it once, or a meal as often as they like. */
     public record Offer(Site.Goods goods, ItemStack stack, int price) {}
 
+    @NotSaved("made again from the seed")
     private final LiveSite live;
+    @NotSaved("made again from the seed")
     private final Map<BlockPos, Site.ChestSpot> chests = new HashMap<>();
+    @NotSaved("made again from the seed")
     private final Map<BlockPos, Site.Shrine> shrines = new HashMap<>();
+    @NotSaved("made again from the seed")
     private final Map<BlockPos, Site.Supply> supplies = new HashMap<>();
+    @NotSaved("made again from the seed")
     private Map<Site.ChestSpot, Size> dealt = Map.of();
+    @NotSaved("made again from the seed")
     private Map<BlockPos, Offer> offers = Map.of();
+    @NotSaved("made again from the seed")
     private final ShopStaff staff;
     /** Null until setup, or from the save. */
+    @Saved("shop")
     private ShopPlan plan;
     /** Who something was put aside for, once the party is here. */
+    @Saved("shop")
     private UUID asideFor;
     // Kinds of facts here: who has opened a chest spot, bought at a shelf or emptied a supply spot, and the shrines used up.
     private static final String CHEST = "loot_chest", GOODS = "goods", SUPPLY = "supply", SHRINE = "shrine";
     /** When each player last clicked on a meal. */
+    @NotSaved("a second long")
     private final Map<UUID, Integer> ordered = new HashMap<>();
 
     SiteLoot(LiveSite live) {

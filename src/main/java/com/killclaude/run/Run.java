@@ -16,10 +16,12 @@ import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.level.show.PlaceShow;
 import com.killclaude.rooms.level.show.TakeShow;
 import com.killclaude.run.save.Facts;
+import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.PackTag;
 import com.killclaude.run.save.RunSave;
 import com.killclaude.run.save.SaveFile;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import com.killclaude.run.together.Countdowns;
 import com.killclaude.run.together.Gather;
 import com.killclaude.world.ArenaSession;
@@ -80,49 +82,78 @@ public final class Run {
     /** Left is not over: the save stays, and the party can come back. */
     public enum Outcome { WON, WIPED, QUIT, LEFT }
 
+    @NotSaved("the world")
     private final ServerLevel level;
+    @NotSaved("in the head of the save")
     private final String map;
+    @NotSaved("in the head of the save")
     private final long seed;
+    @NotSaved("only holds what a fight under way needs")
     private final Pacer pacer;
+    @NotSaved("made again from the seed")
     private final LiveSite hub;
+    @NotSaved("made again from the seed")
     private final Map<String, LiveSite> sites = new LinkedHashMap<>();
     /** Hub slot to wing id. */
+    @NotSaved("in the head of the save")
     private final Map<String, String> dealt;
     /** What has happened at the spots of its levels, and what the party has done as a whole. The rest is only the moment. */
+    @Saved("facts")
     private final Facts facts;
+    @Saved("progress")
     private final Progress progress;
+    @NotSaved("writes the save")
     private final Saving saving;
     /** What lies on the ground and is somebody's. */
+    @Saved("ground")
     private final Ground ground;
+    @NotSaved("made again from the seed")
     private final Set<String> livePois = new HashSet<>();
+    @NotSaved("whoever is here")
     private final Set<UUID> party = new LinkedHashSet<>();
+    @NotSaved("everyone is in the main area")
     private final Map<UUID, LiveSite> where = new HashMap<>();
     /** Players whose connection dropped, and what they had. They can come back until the run ends. */
+    @NotSaved("their packs are in the save")
     private final Map<UUID, Away> away = new HashMap<>();
     /** Downed and not brought back yet. Not the same as being a spectator, which anyone testing can switch to. */
+    @NotSaved("in the packs")
     private final Set<UUID> ghosts = new HashSet<>();
+    @NotSaved("they start over")
     private final Countdowns countdowns = new Countdowns();
     /** The branch on the main area's own map that the party is in, or null. */
+    @NotSaved("nothing is saved while this is going on")
     private @Nullable String building;
     /** Ghosts who went down in the main area. They stand up again once it is quiet there; the others wait for a boss or a finished branch. */
+    @NotSaved("they are up again in the save")
     private final Set<UUID> fellInMain = new HashSet<>();
     /** Came back in the middle of the fight they had dropped out of: ghosts until it is over, and not until the boss. */
+    @NotSaved("nothing is saved while this is going on")
     private final Map<UUID, Benched> benched = new HashMap<>();
 
     private record Benched(LiveSite site, Set<String> fights, float health) {}
 
     /** How often the dead have come back. */
+    @NotSaved("only compared within one sitting")
     private int revivals;
+    @NotSaved("starts over")
     private int quietSince;
     /** The bell was rung and the last fight is on its way. */
+    @NotSaved("nothing is saved while this is going on")
     private boolean rung;
+    @NotSaved("nothing is saved while this is going on")
     private boolean examStarted;
+    @NotSaved("nothing is saved while this is going on")
     private int rungAt;
+    @NotSaved("a finished run has no save")
     private @Nullable Outcome outcome;
+    @NotSaved("a finished run has no save")
     private int endAt;
     /** The last one standing lost the connection, and only ghosts are here. */
+    @NotSaved("about who is connected")
     private boolean onlyGhosts;
     /** Over for now, but it starts again at once from the save. */
+    @NotSaved("about who is connected")
     private boolean goingBack;
 
     /** @param since the tick they dropped out in, or {@link #NOT_HERE_YET} */

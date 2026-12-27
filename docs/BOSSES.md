@@ -36,11 +36,13 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 - **A lesson is a part of its branch, not of the boss.** The branch says what appears on the floor and when it has worked; the boss says what it does then: it falls over, it stops, it opens. Otherwise eight branches and three bosses are 24 pieces
   of work instead of eleven.
 - **They must differ in how you fight them,** not only in looks: one big thing, several small ones, one that moves the floor.
+- **Its attacks are its own.** james, on The Tutorial sharing one with a branch boss: "a nice homage", but "it should at least get its own texture and look". So most of a final boss's attacks appear nowhere else, and one that is borrowed looks and sounds like this boss.
+- **Each has one thing that is unique to it,** "a cool element" (james).
 - **You know which one it is** before you ring: a poster at the bell and one line from Claude.
 
 | Layer | First | Second | Later |
 |---|---|---|---|
-| **The Terraces** | **The Tutorial** (§15). Built. james hasn't fought it yet. It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
+| **The Terraces** | **The Tutorial** (§15). Built. **james fought it in playtest three and couldn't hurt it,** and wants more attacks of its own (PLAYTESTS). It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
@@ -264,8 +266,10 @@ missed every jump when it was five and a half.
 | **Luggage** | 0.9 s, white rings on the floor | Three trunks drop where people stand | Keep moving |
 | **Whistle** (from round 2) | 0.9 s | The decks go half as fast again for 6 s | Watch your step |
 
-**Opening it:** hit the coupling, with anything, while you are level with it and behind it: on a deck or a ledge, no more than
-three blocks above or below. It can't turn from the start of an attack until it has its breath back, about 3½ seconds. From the floor it clinks, so a gun is no way round the lifts. It slides down the pole, crashes on
+**Opening it:** hit the coupling, with anything, from a deck at its height, or in a jump off one, while you are behind it. A ledge by the wall
+or a jump from below doesn't count, so nothing is a way round the decks. A sword reaches it from the middle of a deck and closer: the
+coupling is a weak spot of its own (`KitTargeting.WeakSpot`), with 2.6 blocks of reach around it, because the engine itself hangs on the far side of
+the pole. It can't turn from the start of an attack until it has its breath back, about 4¼ seconds. It slides down the pole, crashes on
 the turntable and lies there for 7 seconds.
 
 | Round | Where it hangs | What you ride |
@@ -273,6 +277,9 @@ the turntable and lies there for 7 seconds.
 | 1 | 8 up | The decks go round slowly |
 | 2 | 14 up | Faster |
 | 3 | Changes between 8 and 14 with every whistle | Faster still, and the other way after every whistle |
+
+Its helpers are Cursors, which blink to wherever you stand, level with you. Tokens got stuck under the turntable. A room without ground spots for
+helpers gets Cursors by itself.
 
 A fall costs nothing here: you land on the turntable. **Free:** it rolls once round the turntable, whistling, and calls a lift
 down for you.

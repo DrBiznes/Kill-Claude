@@ -1,7 +1,9 @@
 package com.killclaude.run;
 
 import com.killclaude.rooms.level.Site;
+import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -26,9 +28,12 @@ import org.jetbrains.annotations.Nullable;
 final class Ground implements SavePart {
     private record Lying(UUID owner, ItemStack stack) {}
 
+    @NotSaved("the world")
     private final ServerLevel level;
+    @Saved("ground")
     private final Map<UUID, Lying> lying = new LinkedHashMap<>();
     /** Of players who are not back yet. */
+    @Saved("ground")
     private final Map<UUID, List<ItemStack>> waiting = new HashMap<>();
 
     Ground(ServerLevel level) {

@@ -64,9 +64,9 @@ spent in the main area (GAME_DESIGN §3). Temperature, party size and layer scal
 
 **Profiles.** `host` on layers 1 to 3 (fair, a little generous), `hijacked` on layer 4 (stingy, at the floors), `ally` in the last boss phase (generous). They belong to the act and are set by code, not by Claude.
 
-**Telemetry.** Time per room, branch and layer, the intensity curve, every drop and every card. That log is how we tune difficulty and the floors.
+**Telemetry.** Time per room, branch and layer, the intensity curve, every drop and every card. That log is how we tune difficulty and the floors. It is part of the playtest stats (dev/BRIEFS §19).
 
-**Still to build:** elites by intensity, profiles, the log.
+**Still to build:** elites by intensity, profiles.
 
 ## 3. What it plays like
 
@@ -98,6 +98,9 @@ At the start of a layer code deals him **four** from those that work in this lay
 | **The twist** | A branch or its boss in another version | One of the two or three its builder made | Settled before anyone goes in |
 | **Last bet** | At the bell or before a boss's last round: more risk, better pay | The offer | Never during the round. As the mountain shrine does today |
 
+**Built: dare, swap and delivery.** Until the others are (harness §8, D4) only these three are dealt, so his hand has no risky card yet. The first bets: win the next fight unhurt (10 Tokens), within 45 seconds (5), or with wands alone (15, only for
+someone who carries a wand and another weapon). A bet waits up to five minutes for a fight, skips bosses, and is called off without a loser if the fight is. No trade for a Cursed item yet.
+
 Later worlds add one card of their own each.
 
 **Rules for all of them**
@@ -105,7 +108,7 @@ Later worlds add one card of their own each.
 - **What is risky pays.** No card is only bad for you.
 - **One at a time,** at least 2.5 minutes apart. Never in the middle of a jump, a puzzle or a boss round.
 - **The hand is mixed:** at least one kind card and one risky one in every four.
-- **Yes and no** are given in the world: use the floating note, or walk away. It goes after 30 seconds. No screen, no key.
+- **Yes and no** are given in the world: use the floating note, or walk away. It goes after 30 seconds, and for the first 8 of them nobody has walked away yet. No screen, no key.
 - **Whatever a card changes is put back** when it ends, and on every way out of the run.
 
 ### The shopkeeper
@@ -116,7 +119,7 @@ while you play. The details below are Claude's call.
   built from the same parts as the residents of the hub worlds.
 - **He gets worse layer by layer** (james, 2026-12-27): nearly right on layer 1, full Grok in a bad orange coat on layer 4. The table is in STORY §2.
 - **What he does, all in code:** waves when somebody comes in, watches what you look at and names it, is delighted when you buy, says how much is missing when you can't, says goodbye, and is upset when hit. He can't be hurt or pushed.
-  Eight or so lines for each, in `en_us.json`, never the same twice in a row.
+  Eight or so lines for each, in `src/main/lang/en_us/director.json`, never the same twice in a row.
 - **What is settled while the layer loads,** with the director's first plan: one of three **themes** for the shelves (such as *for the gun users*, *for staying alive*, *a bit of everything*), one shelf **put aside** for one player, with
   their name on the sign, though anyone may still buy it, and up to three lines for him to say. They pass the same check as every line.
 - **Code decides the rest:** which items fit a theme, their tiers, the prices and the odds stay as in LOOT and TIERS. No answer in time, no key, or switched off: the seed picks, and he uses our lines.
@@ -156,7 +159,7 @@ while you play. The details below are Claude's call.
 - **It is only an act.** Cards, limits, fairness floors and the check on every answer are the same on all layers. A glitch never touches an offer, gives a false hint or hides a telegraph.
 - **Claude never lies,** and he knows no more than the player does. He doesn't know what is wrong with him. The copy may be rude about the play, never about the person, and doesn't lie about the game either.
 - **The name "Grok" never comes up before the mask cracks,** also when a player asks. The instructions say so, and code drops any line that has it, however it is spelled. When the mask cracks is up to the fight.
-- **Faces** (with the UI thread, job D3): the wrong face for a moment on layer 1, now and then on 2, for whole seconds on 3, always on 4. Never while something is telegraphed.
+- **Faces** (with the UI thread): the wrong face for a moment on layer 1, now and then on 2, for whole seconds on 3, always on 4. Never while something is telegraphed.
 - **The stolen item** (james, 2026-12-27: "Keep it, no scene"): as the last world starts each player loses one thing their build leans on but can do without. The boss uses it against them, and Claude gives it back in the last
   phase. Code lists up to three that qualify for each player, he picks one with his first plan there, and without an answer the seed does. Not built (D4).
 - After a loss he is himself again, and a little sheepish.
@@ -199,7 +202,7 @@ Nothing he does crosses the floors in §2, the caps on a fight, or the tier odds
 
 | Part | What it does |
 |---|---|
-| Live Claude | On: a real model plays him. Off: the stand-in will, once his cards do something (harness §8, D3); until then nobody |
+| Live Claude | On: a real model plays him. Off: the stand-in does, for free |
 | Provider | Anthropic, or another one with an address (OpenAI style) |
 | Key | Typed once, hidden as it is typed, shown as its last four characters, can be forgotten |
 | Model | Anthropic: Cheap, Normal, Better plans, each with its estimated price. Another one: a model name for plans and one for talking |

@@ -5,19 +5,24 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
+import com.killclaude.enemy.Enemy;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.enemy.Tag;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.Mode;
 import com.killclaude.rooms.level.Site.Spawn;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -44,19 +49,11 @@ public final class Battle implements Encounter {
     /** Chunks this near a player should be awake. */
     private static final double SHOULD_BE_AWAKE = 64;
 
-    private enum Kind {
-        TOKEN(KcIds.TOKEN, 1), CURSOR(KcIds.CURSOR, 3), SPINNER(KcIds.SPINNER, 5);
+    /** The layer whose enemies come. There is only the one so far. */
+    private static final int LAYER = 1;
+    private static final int MOST_PER_WAVE = 14;
 
-        final ResourceLocation id;
-        final int cost;
-
-        Kind(ResourceLocation id, int cost) {
-            this.id = id;
-            this.cost = cost;
-        }
-    }
-
-    private record Order(Kind kind, boolean elite) {}
+    private record Order(Enemy<?> enemy, boolean elite) {}
 
     private record Pending(Order order, Vec3 at, int due) {}
 
@@ -116,27 +113,55 @@ public final class Battle implements Encounter {
         return spawns.stream().anyMatch(s -> s.mode() == mode);
     }
 
+    /** Whether the room has a marker of this place. */
+    private boolean has(Tag place) {
+        return has(marker(place));
+    }
+
+    private static Mode marker(Tag place) {
+        return place == Tag.FLYING ? Mode.AIR : place == Tag.FIXED ? Mode.TURRET : Mode.GROUND;
+    }
+
+    private static Mode marker(Enemy<?> enemy) {
+        return marker(enemy.has(Tag.FLYING) ? Tag.FLYING : enemy.has(Tag.FIXED) ? Tag.FIXED : Tag.GROUND);
+    }
+
     private Order elite() {
-        return new Order(has(Mode.GROUND) && (random.nextBoolean() || !has(Mode.AIR)) ? Kind.TOKEN : has(Mode.AIR) ? Kind.CURSOR : Kind.SPINNER, true);
+        Tag place = has(Tag.GROUND) && (random.nextBoolean() || !has(Tag.FLYING)) ? Tag.GROUND : has(Tag.FLYING) ? Tag.FLYING : Tag.FIXED;
+        return new Order(one(EnemyEntities.forSale().stream().filter(e -> e.fromLayer() <= LAYER && e.has(place)).toList()), true);
     }
 
     private List<Order> buy(double budget) {
         List<Order> out = new ArrayList<>();
-        int spinners = 0, cursors = 0;
+        Map<Enemy<?>, Integer> bought = new HashMap<>();
         double left = Math.max(1, budget);
-        while (left >= 0.5 && out.size() < 14) {
-            Kind kind = Kind.TOKEN;
+        while (left >= 0.5 && out.size() < MOST_PER_WAVE) {
             double roll = random.nextDouble();
-            // Turrets are walls you fight around: one at a time. Shooters stay fewer than walkers.
-            if (has(Mode.TURRET) && spinners == 0 && left >= Kind.SPINNER.cost && roll < 0.3) kind = Kind.SPINNER;
-            else if (has(Mode.AIR) && cursors < 3 && left >= Kind.CURSOR.cost && roll < 0.65) kind = Kind.CURSOR;
-            else if (!has(Mode.GROUND)) kind = has(Mode.AIR) ? Kind.CURSOR : Kind.SPINNER;
-            if (kind == Kind.SPINNER) spinners++;
-            if (kind == Kind.CURSOR) cursors++;
-            out.add(new Order(kind, false));
-            left -= kind.cost;
+            double most = left;
+            List<Enemy<?>> fits = EnemyEntities.forSale().stream().filter(e -> e.fromLayer() <= LAYER && has(marker(e))).toList();
+            List<Enemy<?>> strong = fits.stream().filter(e -> !e.has(Tag.FODDER) && e.cost() <= most && bought.getOrDefault(e, 0) < e.perWave()).toList();
+            // Those that stand still are walls you fight around. Strong ones stay fewer than fodder.
+            List<Enemy<?>> choice = roll < 0.3 ? strong.stream().filter(e -> e.has(Tag.FIXED)).toList() : List.of();
+            if (choice.isEmpty() && roll < 0.65) choice = strong.stream().filter(e -> !e.has(Tag.FIXED)).toList();
+            if (choice.isEmpty()) choice = fits.stream().filter(e -> e.has(Tag.FODDER)).toList();
+            // A room without a marker for fodder takes the cheapest that has one, whatever is left to spend.
+            if (choice.isEmpty()) choice = fits.stream().min(Comparator.comparingInt(Enemy::cost)).<List<Enemy<?>>>map(List::of).orElse(List.of(EnemyEntities.SPINNER));
+            Enemy<?> enemy = one(choice);
+            bought.merge(enemy, 1, Integer::sum);
+            out.add(new Order(enemy, false));
+            left -= enemy.cost();
         }
         return out;
+    }
+
+    /** Any one of them. Asks the dice only when there is a choice. */
+    private Enemy<?> one(List<Enemy<?>> from) {
+        return from.get(from.size() == 1 ? 0 : random.nextInt(from.size()));
+    }
+
+    /** What each wave brings, in order: for tests. */
+    public List<List<String>> plan() {
+        return waves.stream().map(wave -> wave.stream().map(o -> o.enemy().id().getPath() + (o.elite() ? "*" : "")).toList()).toList();
     }
 
     @Override
@@ -220,7 +245,8 @@ public final class Battle implements Encounter {
         List<Spawn> ground = pick(Mode.GROUND, fighters), air = pick(Mode.AIR, fighters), turret = pick(Mode.TURRET, fighters);
         int[] next = new int[3];
         for (Order order : orders) {
-            List<Spawn> from = order.kind() == Kind.CURSOR && !air.isEmpty() ? air : order.kind() == Kind.SPINNER && !turret.isEmpty() ? turret : ground;
+            Mode mode = marker(order.enemy());
+            List<Spawn> from = mode == Mode.AIR && !air.isEmpty() ? air : mode == Mode.TURRET && !turret.isEmpty() ? turret : ground;
             if (from.isEmpty()) from = air.isEmpty() ? turret : air;
             int slot = from == air ? 1 : from == turret ? 2 : 0;
             Spawn spawn = from.get(next[slot] % from.size());
@@ -258,7 +284,7 @@ public final class Battle implements Encounter {
     }
 
     private void spawn(Pending p) {
-        Entity entity = BuiltInRegistries.ENTITY_TYPE.get(p.order().kind().id).create(level);
+        Entity entity = p.order().enemy().get().create(level);
         if (!(entity instanceof LivingEntity living)) return;
         entity.addTag(Site.RUN_TAG);
         entity.moveTo(p.at().x, p.at().y, p.at().z, random.nextFloat() * 360, 0);

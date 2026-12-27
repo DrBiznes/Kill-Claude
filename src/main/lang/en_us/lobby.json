@@ -1,0 +1,21 @@
+{
+  "killclaude.lobby.title": "Lobby",
+  "killclaude.lobby.full": "This party is full: a run takes up to %s players.",
+  "killclaude.lobby.pick": "Pick your starting items",
+  "killclaude.lobby.host": "Host",
+  "killclaude.lobby.ready": "Ready",
+  "killclaude.lobby.not_ready": "Choosing...",
+  "killclaude.lobby.button.ready": "Ready up",
+  "killclaude.lobby.button.not_ready": "Not ready",
+  "killclaude.lobby.button.start": "Start",
+  "killclaude.lobby.button.start_waiting": "Waiting for %s",
+  "killclaude.lobby.invite.how": "Send that address to your friends. They choose Join a friend on the main menu and paste it.",
+  "killclaude.lobby.invite.opening": "Getting an address for your friends...",
+  "killclaude.lobby.invite.failed": "No address yet: the invite service is not answering.",
+  "killclaude.lobby.invite.closed": "Friends can't join right now.",
+  "killclaude.lobby.invite.address": "%s",
+  "killclaude.lobby.invite.copy": "Copy address",
+  "killclaude.lobby.invite.copied": "Copied!",
+  "killclaude.lobby.invite.retry": "Try again",
+  "killclaude.lobby.invite.open": "Invite friends"
+}
