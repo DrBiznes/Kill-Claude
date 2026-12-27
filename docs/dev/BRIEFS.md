@@ -32,7 +32,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **24** | Add difficulty levels like Risk of Rain 2 | Running |
 | **25** | Rework the greenhouse and its boss | Running |
 | **26** | Turn movement unlocks into items | Running |
-| **27** | Build harder Hookshot branches | Running. The bug with moving platforms first |
+| **27** | Build harder Hookshot branches | Running. The bug is fixed (PR 71). Now Garbage Collection and Pull Request, in the playground first |
 | 7 | A new thread | 0's pull request that lets a run cross layers is in. The Greenhouse stays with 25 |
 | 8 | A new thread. It stays until The Sandbox is whole | 0, part 5. Its brief for james needs no code and can come sooner. The yacht's numbers are there (14); james should ride it before the dunes are shaped around it |
 | **13** | A new thread | **Now.** Sound Physics first, then the track lists, then the jukebox (spot and model are ready) |
@@ -151,7 +151,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Goal:** the second world, *"the biggest sandcastle ever"*, somewhere else entirely than The Terraces. Then one run through both.
 - **Read:** STORY §2 to §4, ORCHESTRATION §1, ROOM_KIT §1 to §4f, ROOMS §2 and §3b, `docs/layers/onboarding/TERRAIN.md` §7 for what the first one taught.
 - **Do:**
-  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), beside the two hidden Hookshot branches that 27 designs: take their sentences from it and leave the Hookshot to it, the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
+  1. **The brief,** `docs/layers/sandbox/README.md`: look, outline, landmark, two landmark spots, four branches in one sentence each (three fights, one puzzle), beside 27's two hidden Hookshot branches. **Garbage Collection:** an anchor crumbles about a second and a half after you grab it and falls as a heavy block, so you keep moving and drop it on things. **Pull Request:** you hook handles to pull drawers out of the walls, which become ledges and bridges and carry you when they slide back. Nobody else takes the Hookshot, crumbling holds or drawers, the arena, the yacht's rut, two or three places with something to push, tip or ride (GAME_DESIGN §1b), three or more works in progress, the shopkeeper's place. Show james a page with
      pictures of the rough shape before the detail. That is the cheap moment to change it.
   2. **Ground:** dunes and a deep canyon, falling sand as its water. Topography, then biome (`desert`), then plants. A sky of its own, blazing noon.
   3. **The site list, early,** with entrances for four hidden branches, 27's two among them. Each landmark spot's footprint has to fit either of two buildings. **The main path needs only basic movement** (COMBAT §2.5): a world that used to count on a second or third move can't any more. Movement items get shortcuts and faster ways across the dunes and the canyon, and six or more secret spots.
