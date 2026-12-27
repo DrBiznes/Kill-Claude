@@ -24,6 +24,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
         event.registerEntityRenderer(EnemyEntities.KEEPER.get(), ctx -> new KeeperRenderer(ctx, KcIds.KEEPER));
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.PARCEL.get(), ParcelRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

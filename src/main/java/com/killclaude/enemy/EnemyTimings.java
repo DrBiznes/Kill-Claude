@@ -11,6 +11,9 @@ package com.killclaude.enemy;
  *   ping:    telegraph_shot,   attack_shot
  *   pop_up:  telegraph_burst,  attack_burst
  *   scraper: telegraph_ram,    attack_ram (looping while it runs), and dazed (looping)
+ *   linter:  telegraph_wave,   attack_wave
+ *   uploader: telegraph_lob,   attack_lob
+ *   legacy:  telegraph_slam,   attack_slam (its fists stay stuck for most of it)
  */
 public final class EnemyTimings {
     private EnemyTimings() {}
@@ -21,6 +24,9 @@ public final class EnemyTimings {
     public static final int PING_SHOT_TELEGRAPH = 10;       // 0.5 s
     public static final int POP_UP_BURST_TELEGRAPH = 16;    // 0.8 s
     public static final int SCRAPER_RAM_TELEGRAPH = 20;     // 1.0 s
+    public static final int LINTER_WAVE_TELEGRAPH = 16;     // 0.8 s
+    public static final int UPLOADER_LOB_TELEGRAPH = 16;    // 0.8 s
+    public static final int LEGACY_SLAM_TELEGRAPH = 24;     // 1.2 s
     public static final int SPAWN_ANIMATION = 16;           // 0.8 s, enemy is harmless and untargetable-by-AI while spawning
     public static final int DEATH_ANIMATION = 12;           // 0.6 s
 

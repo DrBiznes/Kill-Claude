@@ -10,10 +10,14 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.LegacyEntity;
+import com.killclaude.enemy.LinterEntity;
+import com.killclaude.enemy.ParcelEntity;
 import com.killclaude.enemy.PingEntity;
 import com.killclaude.enemy.PopUpEntity;
 import com.killclaude.enemy.ScraperEntity;
 import com.killclaude.enemy.TokenEntity;
+import com.killclaude.enemy.UploaderEntity;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
 import java.util.ArrayList;
@@ -228,6 +232,97 @@ public final class SmallEnemyGameTests {
             s.player.setHealth(s.player.getMaxHealth());
             check(helper, scraper.getY() > s.base.getY() + 0.5, "it fell off the floor at " + scraper.position().subtract(s.at(0, 0, 0)));
             if (runs[0] >= 2) s.done();
+        });
+    }
+
+    /** Nothing gets through the shield from the front. Behind it, over it and round it with a blast does. And its wave has to be jumped. */
+    @GameTest(template = "empty", batch = "enemy_linter", timeoutTicks = 400)
+    public static void linterIsHitFromBehind(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        LinterEntity linter = s.add(EnemyEntities.LINTER.get(), 0, 0, 5);
+        s.begin();
+        helper.onEachTick(() -> {
+            float full = linter.getMaxHealth();
+            if (linter.getEnemyState() != EnemyState.TELEGRAPH || linter.getHealth() < full) return;
+            Vec3 front = KcEnemyEntity.dirOfYaw(linter.getYRot()), back = linter.position();
+            swing(s, linter, back.add(front.scale(2)));
+            check(helper, linter.getHealth() == full, "hurt through its shield");
+            swing(s, linter, back.add(front.scale(1.5)).add(0, 1.2, 0));
+            check(helper, linter.getHealth() == full - 1, "not hurt from above");
+            swing(s, linter, back.add(front.scale(-2)));
+            check(helper, linter.getHealth() == full - 2, "not hurt from behind");
+            s.player.teleportTo(back.x + front.x * 5, back.y, back.z + front.z * 5);
+            strike(s.player, linter, 1, Vec3.ZERO);
+            check(helper, linter.getHealth() == full - 3, "a blast does not go round the shield");
+        });
+        helper.succeedWhen(() -> {
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            helper.assertTrue(Math.abs(lost - LinterEntity.WAVE_DAMAGE) < 0.01, "one wave took " + lost + ", it is in " + linter.getEnemyState());
+            s.done();
+        });
+    }
+
+    private static void swing(Stage s, LivingEntity target, Vec3 from) {
+        s.player.teleportTo(from.x, from.y, from.z);
+        Combat.api().damage(DamageEvent.of(s.player, target, KcIds.id("test"), DamageEvent.Kind.MELEE, 1).noCrit().hitStop(0));
+    }
+
+    /** It backs off from you, and its parcel comes down where you stood: only the one who stays is hit. */
+    @GameTest(template = "empty", batch = "enemy_uploader", timeoutTicks = 500)
+    public static void uploaderHitsWhoStandsStill(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        UploaderEntity uploader = s.add(EnemyEntities.UPLOADER.get(), 0, 0, 5);
+        s.stand(0, 0);
+        s.begin();
+        int[] thrown = {0};
+        ParcelEntity[] seen = {null};
+        helper.onEachTick(() -> {
+            List<ParcelEntity> flying = s.world.getEntitiesOfClass(ParcelEntity.class, new AABB(s.base).inflate(24));
+            if (flying.isEmpty() || flying.get(0) == seen[0]) return;
+            seen[0] = flying.get(0);
+            check(helper, seen[0].landing().distanceTo(s.player.position()) < 0.1, "it aims at " + seen[0].landing() + ", not at " + s.player.position());
+            // The first one is walked away from, the second is not.
+            if (++thrown[0] == 1) s.stand(3, 0);
+            else check(helper, s.player.getHealth() == s.player.getMaxHealth(), "hit by the one that was walked away from");
+        });
+        helper.succeedWhen(() -> {
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            helper.assertTrue(thrown[0] == 2 && Math.abs(lost - ParcelEntity.DAMAGE) < 0.01, thrown[0] + " parcels took " + lost);
+            double away = uploader.position().subtract(s.player.position()).horizontalDistance();
+            helper.assertTrue(away > 6.5, "it stayed " + away + " away");
+            s.done();
+        });
+    }
+
+    /** The slam gets whoever stands by it, its own friends most of all. A jump is over the slam and over its wave. */
+    @GameTest(template = "empty", batch = "enemy_legacy", timeoutTicks = 500)
+    public static void legacySlamsTheFloor(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        LegacyEntity legacy = s.add(EnemyEntities.LEGACY.get(), 0, 0, 4);
+        TokenEntity token = s.add(EnemyEntities.TOKEN.get(), 3, 0, 4);
+        helper.runAtTickTime(65, () -> legacy.setNoAi(false));
+        int[] slams = {0};
+        EnemyState[] last = {EnemyState.SPAWNING};
+        int[] into = {0};
+        helper.onEachTick(() -> {
+            EnemyState now = legacy.getEnemyState();
+            if (now == EnemyState.ATTACK && last[0] != EnemyState.ATTACK) {
+                slams[0]++;
+                into[0] = 0;
+            }
+            last[0] = now;
+            if (slams[0] == 0) return;
+            into[0]++;
+            // As high as a jump is, for as long as it is that high.
+            if (slams[0] == 1 && into[0] <= 9) s.player.teleportTo(s.player.getX(), s.base.getY() + 1.9, s.player.getZ());
+            if (slams[0] == 1 && into[0] == 10) s.stand(0, 0);
+            if (slams[0] == 1) check(helper, s.player.getHealth() == s.player.getMaxHealth(), "hurt in the air " + into[0] + " ticks in");
+        });
+        helper.succeedWhen(() -> {
+            float lost = s.player.getMaxHealth() - s.player.getHealth();
+            helper.assertTrue(slams[0] == 2 && lost >= LegacyEntity.SLAM_DAMAGE - 0.01, "slam " + slams[0] + " took " + lost);
+            helper.assertTrue(!token.isAlive(), "the Token beside it has " + token.getHealth());
+            s.done();
         });
     }
 

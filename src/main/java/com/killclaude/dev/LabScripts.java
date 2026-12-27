@@ -111,7 +111,7 @@ final class LabScripts {
         view(50, 0.5, floor, -20.5, 0, 16, false);
         view(45, 0.5, floor, -14.0, 180, 22, false);
         press(buttons, "fight/clear", 5);
-        for (String kind : new String[] {"token", "cursor", "spinner", "ping", "pop_up", "scraper"}) {
+        for (String kind : new String[] {"token", "cursor", "spinner", "ping", "pop_up", "scraper", "linter", "uploader", "legacy"}) {
             KcEnemy[] one = {null};
             then(5, player -> {
                 player.setGameMode(GameType.ADVENTURE);
