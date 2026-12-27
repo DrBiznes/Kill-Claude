@@ -166,6 +166,15 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 | **Digger** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A toy spade that swims under the sand as a moving bump. Circle under you for 0.8 s, up it comes. 3 | Keep moving, or stand on stone | *Blockbench* |
 | **Bucket** | `GROUND` `NORMAL` `LOBBER` `SHIELDED` | 4 | 45 | A crab under an upturned sand bucket. Shut, nothing hurts it. It lifts the bucket to throw a ball of wet sand | Hit it while it throws, or launch the bucket off | *Blockbench* |
 
+**Layer 2's other two worlds** (james picked them on 2026-12-27; nobody builds them before The Sandbox is played). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither:
+
+| World | From the shared list | Its own (**Proposed**) |
+|---|---|---|
+| **Cold Storage** | Token, Ping, Cursor, Uploader, Scraper, Fork, Daemon, Legacy | **Drift** slides along a line and bounces once. **Cold Start** stands frozen until you come near or hit it |
+| **The Cache** | Token, Pop-up, Speculator, Spinner, Crawler, Linter, Daemon, Legacy | **Evictor** picks up the nearest loose thing, carries it and throws it at you. It is that world's `LOBBER`, which the shared list leaves out there |
+
+They share three, so the two feel different, and each has what a cast needs (§3). **To build:** an enemy says its worlds beside its layers, and `Cast.draw` asks for both.
+
 ## 5. Modifiers
 
 A modifier goes on **any** enemy that isn't tagged `NO_MODIFIER`, with no new code or model for that enemy.
