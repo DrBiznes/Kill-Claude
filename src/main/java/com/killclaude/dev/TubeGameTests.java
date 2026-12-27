@@ -1,14 +1,32 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubTubes;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
 import com.killclaude.world.tube.TubeNet;
 import com.killclaude.world.tube.TubePath;
+import com.killclaude.world.tube.TubeModule;
+import com.killclaude.world.tube.TubeNets;
 import com.killclaude.world.tube.TubePlot;
+import com.killclaude.world.tube.TubeRideEntity;
+import com.killclaude.world.tube.Tubes;
+import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.IntStream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -21,7 +39,7 @@ public final class TubeGameTests {
     private static final String BATCH = "levels";
 
     private static List<TubeNet> nets() {
-        return List.of(TubePlot.LOCAL);
+        return List.of(TubePlot.LOCAL, HubTubes.net(false), HubTubes.net(true));
     }
 
     /** Every stop leads to every other, without a jump, from one pad to the next, in a time nobody gets bored in. */
@@ -65,5 +83,70 @@ public final class TubeGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /** On the hub's land no pipe, and nobody in one, goes through a hill, a tree or a roof. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void hubTubesAreClear(GameTestHelper helper) {
+        for (boolean before : new boolean[] {true, false}) {
+            Site site = Levels.get(before ? "homestead_before" : "homestead").join();
+            TubeNet net = HubTubes.net(before);
+            for (int from = 0; from < net.stops().size(); from++) for (int to : net.addresses(from)) {
+                TubePath path = TubePath.ride(net, net.route(from, to));
+                for (double at = 0; at < path.length; at += 0.5) {
+                    // At its ends it is a pad and a board; in between it is a pipe.
+                    double r = Math.min(at, path.length - at) < 3 ? 0.4 : TubeNet.RADIUS;
+                    for (double[] off : new double[][] {{r, 0, 0}, {-r, 0, 0}, {0, r, 0}, {0, -r, 0}, {0, 0, r}, {0, 0, -r}}) {
+                        BlockPos p = BlockPos.containing(path.at(at).add(off[0], off[1], off[2]));
+                        helper.assertTrue(site.volume.isAir(p.getX(), p.getY(), p.getZ()),
+                                site.id + ", " + net.stops().get(from).id() + " to " + net.stops().get(to).id() + ": " + site.volume.at(p.getX(), p.getY(), p.getZ()) + " in the pipe at " + p.toShortString());
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Four at once each get a carrier; one sneaks out halfway, one loses the connection, two ride to the end. */
+    @GameTest(template = "empty", batch = "tubes", timeoutTicks = 400)
+    public static void aPartyRides(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TubeNet net = TubePlot.LOCAL.moved(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO).above(60)));
+        TubeNets.onTrial = net;
+        // They ride out of the test's own ground. Nobody is there to keep that awake.
+        ChunkPos at = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        ChunkPos.rangeClosed(at, 5).forEach(c -> level.setChunkForced(c.x, c.z, true));
+        // Not in the level: Sable can't greet a player without a client. A carrier takes them all the same.
+        List<ServerPlayer> party = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            GameProfile name = new GameProfile(UUID.randomUUID(), "tube" + i);
+            // A FakePlayer never rides anything, but its connection to nobody is what we need.
+            ServerPlayer player = new ServerPlayer(level.getServer(), level, name, ClientInformation.createDefault());
+            player.connection = new FakePlayer(level, name).connection;
+            player.setPos(net.stops().get(0).out());
+            party.add(player);
+        }
+        helper.runAfterDelay(40, () -> {
+            for (ServerPlayer player : party) helper.assertTrue(Tubes.send(player, net, 0, 2), "a rider was left behind");
+            helper.assertTrue(party.stream().map(ServerPlayer::getVehicle).distinct().count() == 4, "two riders share a carrier");
+        });
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(party.stream().allMatch(p -> p.getVehicle() instanceof TubeRideEntity), "somebody fell out");
+            party.get(0).setShiftKeyDown(true);
+            ServerPlayer gone = party.get(1);
+            // What the game calls before it saves them.
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(gone));
+            helper.assertTrue(gone.position().distanceTo(net.stops().get(2).out()) < 0.1, "whoever drops out wakes up at " + gone.position());
+        });
+        helper.runAfterDelay(300, () -> {
+            for (int i : new int[] {0, 2, 3}) {
+                double off = party.get(i).position().distanceTo(net.stops().get(i == 0 ? 1 : 2).feet());
+                helper.assertTrue(!party.get(i).isPassenger() && off < 3, "rider " + i + " ends " + off + " blocks from the stop");
+            }
+            helper.assertTrue(level.getEntities(TubeModule.RIDE.get(), e -> true).isEmpty(), "a carrier is left over");
+            ChunkPos.rangeClosed(at, 5).forEach(c -> level.setChunkForced(c.x, c.z, false));
+            TubeNets.onTrial = null;
+            helper.succeed();
+        });
     }
 }

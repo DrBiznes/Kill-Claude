@@ -32,7 +32,7 @@ public final class TubePlot extends BasicStation {
             new TubeNet.Stop("middle", new Vec3(32.5, 0, 28.5), 12, Direction.WEST),
             new TubeNet.Stop("hill", new Vec3(8.5, HILL, 52.5), HILL + 11, Direction.NORTH)),
             List.of(new TubeNet.Line(0, 1, List.of(new Vec3(22.5, 17, 7.5), new Vec3(34, 13, 14))),
-                    new TubeNet.Line(1, 2, List.of(new Vec3(32.5, 16, 46), new Vec3(22, 24, 55)))), 2, false);
+                    new TubeNet.Line(1, 2, List.of(new Vec3(32.5, 16, 46), new Vec3(22, 24, 55)))), List.of(), 2, false);
 
     private static @Nullable TubeNet net;
 
