@@ -22,7 +22,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
-| The chest rework after playtest two: kinds, models, opening | [CHESTS.md](CHESTS.md) |
+| The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
 | A themed set of combat rooms: its rooms, how it is laid out and checked | `sets/`, now [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
@@ -43,6 +43,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | What a player keeps between runs: how to add to it | [dev/PROFILE.md](dev/PROFILE.md) |
+| What a played run records for balancing, and the report | [dev/PLAYTEST_STATS.md](dev/PLAYTEST_STATS.md) |
 | The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
 | Sending a build to a friend | [dev/PLAYTEST_PACK.md](dev/PLAYTEST_PACK.md) |
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |

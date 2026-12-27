@@ -9,6 +9,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.net.HitFeedbackPayload;
+import com.killclaude.stats.Stats;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.Holder;
@@ -91,7 +92,10 @@ public final class CombatCore implements CombatApi {
 
         // 5. Apply to vanilla health. No i-frames: every pipeline hit lands.
         target.invulnerableTime = 0;
-        if (!target.hurt(source(target, attacker, event.direct), dealt)) return DamageResult.NONE;
+        Stats.Strike strike = Stats.strike(event, dealt);
+        boolean landed = target.hurt(source(target, attacker, event.direct), dealt);
+        strike.done(landed);
+        if (!landed) return DamageResult.NONE;
         boolean killed = target.isDeadOrDying();
 
         // 6. Knockback.
@@ -114,10 +118,15 @@ public final class CombatCore implements CombatApi {
     }
 
     @Override
-    public void heal(LivingEntity target, double amount) {
+    public void heal(LivingEntity target, double amount, String source) {
         if (target == null || target.level().isClientSide || !(amount > 0.0) || !target.isAlive()) return;
         // LivingEntity.heal -> setHealth clamps to max health.
-        target.heal((float) amount);
+        String before = Stats.healing(source);
+        try {
+            target.heal((float) amount);
+        } finally {
+            Stats.healing(before);
+        }
     }
 
     @Override

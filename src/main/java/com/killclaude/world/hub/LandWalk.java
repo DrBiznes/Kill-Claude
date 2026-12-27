@@ -6,6 +6,8 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.RunManager;
+import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -35,12 +38,14 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Walking the hub's new land from the playground until the game moves over (docs/HUB.md §8). It has two
- * dimensions of its own. When the hub moves over, this goes and its rules move into {@link Hub}.
+ * The hub's land in the world (docs/HUB.md §8): when each version is put down, the speed on it, and fetching back
+ * whoever got out. The life on it is in {@link Hub}.
  */
 final class LandWalk {
     private LandWalk() {}
@@ -49,12 +54,26 @@ final class LandWalk {
     private static final int LOST = Homestead.SEA - 24;
     private static final double GONE = Homestead.CURRENT + 10;
     private static final long SLICE = 40_000_000;
+    /** Ticks between two chunks of the version nobody stands in yet: while somebody is in the hub, and during a run. */
+    private static final int IDLE_PACE = 3, RUN_PACE = 10;
 
     private static final Map<UUID, Boolean> WAITING = new HashMap<>();
     /** What is being written into the world, or null for a version that stands. */
     private static final Map<Boolean, SiteStamper> WORK = new HashMap<>();
 
+    /** The version to put down in the background, or null. */
+    private static @Nullable Boolean next;
+
     static void init(IEventBus bus) {
+        // After Home, which marks a new save. The world's loading screen is still up here, so that is where the first wait belongs.
+        bus.addListener(EventPriority.LOWEST, (ServerStartedEvent event) -> {
+            MinecraftServer server = event.getServer();
+            if (HubLayout.GAME != HubLayout.LAND || !Home.isHome(server)) return;
+            boolean after = Home.claudeSaved(server);
+            finish(server.getLevel(HubLayout.LAND.dimension(after)), after);
+            // The first win leads straight to the other one.
+            if (!after) prepare(true);
+        });
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         bus.addListener(EventPriority.HIGH, LandWalk::onUseBlock);
         // The fields in the hub are for looking at, and people jump.
@@ -64,6 +83,7 @@ final class LandWalk {
         bus.addListener((ServerStoppedEvent event) -> {
             WAITING.clear();
             WORK.clear();
+            next = null;
         });
     }
 
@@ -73,6 +93,33 @@ final class LandWalk {
         player.displayClientMessage(Component.translatable("killclaude.hub.land.wait"), true);
     }
 
+    /** Puts that version down a chunk at a time while other things go on, so that nobody waits for it later. */
+    static void prepare(boolean after) {
+        Levels.get(id(after));
+        next = after;
+    }
+
+    private static void prepareMore(MinecraftServer server) {
+        if (stands(next)) {
+            next = null;
+            return;
+        }
+        // A run that is being put down needs every tick for itself.
+        if (RunManager.busy() && RunManager.current() == null) return;
+        if (server.getPlayerCount() == 0 || server.getTickCount() % (RunManager.busy() ? RUN_PACE : IDLE_PACE) != 0) return;
+        ServerLevel level = server.getLevel(HubLayout.LAND.dimension(next));
+        if (level != null && Levels.get(id(next)).isDone()) work(level, next, SiteStamper::workQuietly);
+    }
+
+    /** @return true when that version stands */
+    private static boolean work(ServerLevel level, boolean after, Predicate<SiteStamper> piece) {
+        if (stands(after)) return true;
+        if (!piece.test(WORK.computeIfAbsent(after, k -> new SiteStamper(level, Levels.get(id(after)).join())))) return false;
+        WORK.put(after, null);
+        if (Playground.owns(level.getServer())) wayBack(level);
+        return true;
+    }
+
     /** Whether that version stands. */
     static boolean stands(boolean after) {
         return WORK.containsKey(after) && WORK.get(after) == null;
@@ -80,13 +127,8 @@ final class LandWalk {
 
     /** For the game's own way in, which can't wait: whatever is still missing, at once. */
     static Site finish(ServerLevel level, boolean after) {
-        Site site = Levels.get(id(after)).join();
-        if (!stands(after)) {
-            WORK.computeIfAbsent(after, k -> new SiteStamper(level, site)).work(Long.MAX_VALUE);
-            WORK.put(after, null);
-            if (Playground.owns(level.getServer())) wayBack(level);
-        }
-        return site;
+        work(level, after, stamper -> stamper.work(Long.MAX_VALUE));
+        return Levels.get(id(after)).join();
     }
 
     private static String id(boolean after) {
@@ -103,6 +145,7 @@ final class LandWalk {
 
     private static void tick(MinecraftServer server) {
         if (!WAITING.isEmpty()) build(server);
+        if (next != null) prepareMore(server);
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
             if (!onLand(player)) continue;
             if (player.getY() < LOST || Homestead.out(player.getX(), player.getZ()) > GONE) {
@@ -121,13 +164,7 @@ final class LandWalk {
             CompletableFuture<Site> plan = Levels.get(id(after));
             ServerLevel level = server.getLevel(HubLayout.LAND.dimension(after));
             if (level == null || !plan.isDone()) continue;
-            if (!WORK.containsKey(after)) WORK.put(after, new SiteStamper(level, plan.join()));
-            SiteStamper stamper = WORK.get(after);
-            if (stamper != null) {
-                if (!stamper.work(SLICE)) continue;
-                WORK.put(after, null);
-                if (Playground.owns(server)) wayBack(level);
-            }
+            if (!work(level, after, stamper -> stamper.work(SLICE))) continue;
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                 if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, HubLayout.LAND, after);
             }

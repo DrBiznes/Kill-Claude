@@ -4,7 +4,6 @@ import com.killclaude.combat.loot.WeaponLoot;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -46,7 +45,6 @@ public enum BuildTag {
     public static Set<BuildTag> of(ItemStack stack) {
         if (stack.isEmpty()) return Set.of();
         if (stack.getItem() instanceof PassiveItem item) return item.passive().tags;
-        if (stack.getItem() instanceof ArmorItem) return of(TANKY);
         return WeaponLoot.tags(stack);
     }
 }
