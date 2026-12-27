@@ -150,7 +150,8 @@ public final class RunSelfTest {
             if (LAPS > 0) laps();
             if (!BOSS.isEmpty()) {
                 try {
-                    stargazer();
+                    if (BOSS.equals("containment")) hallMonitor();
+                    else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -548,6 +549,93 @@ public final class RunSelfTest {
         hooks(run, site, h -> h.id().equals("exam"));
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** Stands so that a post is behind it, steps aside when the charge comes, and hits it while it is down. */
+    private static void hallMonitor() {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "plateau", SEED, StartingSet.BLADE, BOSS));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        Run run = RunManager.current();
+        LiveSite site = run.sites().stream().filter(x -> x.site.id.equals(BOSS)).findFirst().orElseThrow();
+        waitTicks(40);
+        quick("0_door");
+        Vec3 centre = on(() -> site.site.world(new Vec3(10.5, 13, -21.5)));
+        act(() -> run.teleport(me(), centre.add(10, 0, 0), 90));
+        Supplier<com.killclaude.enemy.boss.HallMonitorEntity> find = () -> enemies(site.level).stream().filter(e -> e instanceof com.killclaude.enemy.boss.HallMonitorEntity)
+                .map(e -> (com.killclaude.enemy.boss.HallMonitorEntity) e).findFirst().orElse(null);
+        until("the Hall Monitor", 200, () -> find.get() != null);
+        var boss = on(find);
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        waitTicks(50);
+        quick("1_enters");
+        int began = ticks;
+        var last = com.killclaude.enemy.EnemyState.IDLE;
+        int round = 0, telegraphs = 0;
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        while (!on(boss::isFreed)) {
+            if (ticks - began > 6000) throw new Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", posts " + boss.standingPosts()));
+            if (on(boss::round) != round) {
+                if (round > 0) log("  round {} won after {} telegraphs, at {} s", round, telegraphs, (ticks - began) / 20);
+                round = on(boss::round);
+                telegraphs = 0;
+            }
+            var state = on(boss::getEnemyState);
+            boolean fresh = state != last;
+            last = state;
+            String shot = "r" + round + "_" + state.name().toLowerCase(java.util.Locale.ROOT) + (on(boss::isCharging) ? "_charge" : "");
+            switch (state) {
+                case MOVE -> {
+                    act(() -> behindMe(run, boss));
+                    waitTicks(4);
+                }
+                case TELEGRAPH -> {
+                    if (fresh) telegraphs++;
+                    waitTicks(7);
+                    if (shots.add(shot)) quick(shot);
+                }
+                case ATTACK -> {
+                    if (fresh && on(boss::isCharging)) act(() -> {
+                        Vec3 aside = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.aimYaw() + 90).scale(3.2);
+                        run.teleport(me(), me().position().add(aside), 0);
+                    });
+                    waitTicks(3);
+                    if (shots.add(shot)) quick(shot);
+                }
+                case STUNNED -> {
+                    act(() -> {
+                        Vec3 out = centre.subtract(boss.position()).multiply(1, 0, 1).normalize().scale(5);
+                        run.teleport(me(), boss.position().add(out), 0);
+                    });
+                    waitTicks(12);
+                    if (shots.add(shot)) quick(shot);
+                    act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 14).noCrit().hitStop(0)));
+                }
+                default -> {
+                    waitTicks(4);
+                    if (shots.add(shot)) quick(shot);
+                }
+            }
+        }
+        log("  fought in {} s", (ticks - began) / 20);
+        until("the room to be cleared", 100, () -> site.isCleared("chamber"));
+        waitTicks(30);
+        quick("4_freed");
+        waitTicks(120);
+        quick("5_door");
+        PlaygroundSelfTest.aimAt = null;
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    /** In front of the post that is best placed: the line from it through me ends in the post. */
+    private static void behindMe(Run run, com.killclaude.enemy.boss.HallMonitorEntity boss) {
+        Vec3 from = boss.position();
+        boss.standingPosts().stream().filter(p -> p.distanceTo(from) > 7).min(java.util.Comparator.comparingDouble(p -> p.distanceTo(from))).ifPresent(post -> {
+            Vec3 way = post.subtract(from).multiply(1, 0, 1);
+            run.teleport(me(), post.subtract(way.normalize().scale(2.6)), 0);
+        });
     }
 
     /** Rounds 1 and 2: from the floor, at the moment it can't turn. */
