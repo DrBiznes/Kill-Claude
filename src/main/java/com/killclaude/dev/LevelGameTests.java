@@ -7,6 +7,7 @@ import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
+import com.killclaude.run.Temperature;
 import com.killclaude.run.save.Facts;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -222,12 +223,25 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** At the end of this layer, after the usual run. */
+    private static double whole(Temperature temperature, int layer) {
+        return Economy.difficulty(temperature.pace, layer, 2 * layer, 4 * 1200 * layer);
+    }
+
     /** Time in a branch is free; finished branches and time in the main area are not. */
     @GameTest(template = "empty", batch = BATCH)
     public static void difficultySteps(GameTestHelper helper) {
-        helper.assertTrue(Economy.difficulty(0, 0) == 1, "a run does not start at 1");
-        helper.assertTrue(Math.abs(Economy.difficulty(2, 8 * 1200) - 1.5) < 1e-9, "two branches and 8 minutes give " + Economy.difficulty(2, 8 * 1200));
-        helper.assertTrue(Economy.difficulty(6, 1_000_000) == Economy.MAX_DIFFICULTY, "no cap");
+        for (Temperature t : Temperature.values()) {
+            helper.assertTrue(Economy.difficulty(t.pace, 1, 0, 0) == 1, t + " does not start at 1");
+            helper.assertTrue(Economy.difficulty(t.pace, 6, 12, 1_000_000) == Economy.MAX_DIFFICULTY, t + " has no cap");
+        }
+        double normal = Economy.difficulty(1, 1, 2, 8 * 1200);
+        helper.assertTrue(Math.abs(normal - 1.36) < 1e-9, "two branches and 8 minutes give " + normal);
+        helper.assertTrue(Math.abs(Economy.difficulty(1, 2, 2, 8 * 1200) - 1.36 * 1.15) < 1e-9, "a layer does not multiply");
+        // Forty minutes: four layers with two branches and four minutes outside in each. Normal is at the top by the end, hard sooner, easy never.
+        helper.assertTrue(whole(Temperature.WARM, 4) == Economy.MAX_DIFFICULTY && whole(Temperature.WARM, 3) < Economy.MAX_DIFFICULTY, "normal is at the top at the wrong time");
+        helper.assertTrue(whole(Temperature.HOT, 3) == Economy.MAX_DIFFICULTY, "hard is not at the top after three layers: " + whole(Temperature.HOT, 3));
+        helper.assertTrue(whole(Temperature.COOL, 4) < Economy.MAX_DIFFICULTY, "easy gets to the top");
         helper.succeed();
     }
 

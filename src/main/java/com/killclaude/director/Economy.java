@@ -41,17 +41,34 @@ public final class Economy {
     // Branches: the main income, about 100 each with what the enemies in them drop.
     public static final int ROOM_PAY = 5, WOOL_PAY = 45, STASH_PAY = 8;
 
-    // Difficulty: a step for each finished branch, and a clock that runs only in the main area.
-    public static final double STEP_PER_BRANCH = 0.15, PER_MINUTE = 0.025, MAX_DIFFICULTY = 2.5;
-    /** How much of the difficulty also goes into enemy health. */
-    public static final double HEALTH_SHARE = 0.5;
+    // Difficulty, in the shape Risk of Rain 2 has it: what a run has done so far adds up, and every layer behind it multiplies the
+    // sum. Where they count minutes, we count finished branches and the minutes in the main area. docs/LOOT.md compares the two.
+    public static final double STEP_PER_BRANCH = 0.08, PER_MINUTE = 0.025, PER_LAYER = 1.15, MAX_DIFFICULTY = 2.5;
+    /** How much of the difficulty also goes into enemy health, a boss's health, and how hard they all hit. */
+    public static final double HEALTH_SHARE = 0.8, BOSS_HEALTH_SHARE = 0.4, HIT_SHARE = 0.4;
 
-    /** @param clock ticks spent in the main area */
-    public static double difficulty(int branches, int clock) {
-        return Math.min(MAX_DIFFICULTY, 1 + branches * STEP_PER_BRANCH + clock / 1200.0 * PER_MINUTE);
+    /**
+     * @param pace     how fast it rises, from the run's temperature
+     * @param layer    the one the party is in, from 1
+     * @param branches finished in the whole run
+     * @param clock    ticks spent in the main areas of the whole run
+     */
+    public static double difficulty(double pace, int layer, int branches, int clock) {
+        double soFar = 1 + pace * (branches * STEP_PER_BRANCH + clock / 1200.0 * PER_MINUTE);
+        return Math.min(MAX_DIFFICULTY, soFar * Math.pow(PER_LAYER, layer - 1));
     }
 
     public static double health(double difficulty) {
         return 1 + (difficulty - 1) * HEALTH_SHARE;
+    }
+
+    /** Less than for the others: a boss should not take twice as long, only stay worth fighting. */
+    public static double bossHealth(double difficulty) {
+        return 1 + (difficulty - 1) * BOSS_HEALTH_SHARE;
+    }
+
+    /** What an enemy's hit on a player is multiplied by, before the temperature's own share. */
+    public static double hits(double difficulty) {
+        return 1 + (difficulty - 1) * HIT_SHARE;
     }
 }
