@@ -82,7 +82,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 **Match these:** Load Test and its Dockhand, who throws crates (james played the branch twice and liked it both times). Moving Parts and its lifts. The chairlift, for a machine you can read, though it is not a Sable body.
 
-**How far it is:** explosions, feet, the Hookshot, Tool Use and bosses move loose bodies, all by one rule (`physics/Push`, ROOM_KIT §4g). Guns, spells, blades and enemies' shots don't yet: the weapons thread adds the calls. The first toys, a rolling barrel, a stone to tip and a swing, are in the playground.
+**How far it is:** explosions, feet, the Hookshot, Tool Use, bosses, guns, spells and blades move loose bodies, all by one rule (`physics/Push`, ROOM_KIT §4g). Enemies' shots and thrown kegs don't yet. The first toys, a rolling barrel, a stone to tip and a swing, are in the playground.
 
 **What it means for each kind of work**
 

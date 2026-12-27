@@ -533,7 +533,7 @@ public final class SpellFx {
             Vec3 eye = caster.getEyePosition(partial);
             Vec3 far = eye.add(caster.getViewVector(partial).scale(p.size()));
             HitResult hit = caster.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-            return hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
+            return hit.getType() == HitResult.Type.MISS ? far : com.killclaude.physics.SableBridge.toWorld(caster.level(), hit.getLocation());
         }
 
         @Override

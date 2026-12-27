@@ -124,7 +124,7 @@ final class KitInputClient {
             comboTicksLeft = KitTuning.comboResetTicks(payload.totalTicks()) + 1;
             if (step == 3) {
                 Vec3 wish = HookMotion.wish(player.getYRot(), player.input.leftImpulse, player.input.forwardImpulse);
-                player.setDeltaMovement(player.getDeltaMovement().add(KitTargeting.cleaveStep(wish, KitTargeting.horizontalLook(player))));
+                player.setDeltaMovement(player.getDeltaMovement().add(KitTargeting.cleaveStep(wish)));
             }
         } else if (payload.slot() == ActionSlot.SECONDARY) {
             AirJumpClient.refill();
