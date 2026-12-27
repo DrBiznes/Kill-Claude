@@ -75,6 +75,7 @@ public final class HubSelfTest {
         server("the class is mine", player -> {
             check(Loadouts.hasChosen(player) && Loadouts.get(player) == pick, "the teacher did not give me " + pick.id());
             check(player.getInventory().contains(pick.startingItems().get(0)), "my hands are empty after picking " + pick.id());
+            check(player.getFoodData().getFoodLevel() == 20 && player.getFoodData().getExhaustionLevel() == 0, "sprinting through the hub makes hungry");
         });
         step("picked", HubSelfTest::inWorld, 10, () -> shot("walk_class"));
         walk(new Vec3(22, 0, 0.5));
@@ -87,6 +88,7 @@ public final class HubSelfTest {
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
+            check(player.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == StartingSet.BREAD, "no bread for the run");
             check(!Home.claudeSaved(player.server), "Claude was saved before the win");
             // The way home after losing: the first hub again.
             RunManager.quit();
@@ -192,6 +194,7 @@ public final class HubSelfTest {
             player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
             player.setXRot(0);
             mc.options.keyUp.setDown(true);
+            mc.options.keySprint.setDown(true);
             mc.options.keyJump.setDown(player.horizontalCollision);
             stuck = player.position().distanceToSqr(last) < 1e-4 ? stuck + 1 : 0;
             last = player.position();
@@ -199,6 +202,7 @@ public final class HubSelfTest {
             return false;
         }, 1, () -> {
             mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
             mc.options.keyJump.setDown(false);
             stuck = 0;
         });
