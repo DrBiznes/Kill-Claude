@@ -24,6 +24,7 @@ import com.killclaude.world.PlaygroundBuilder.PlacedButton;
 import com.killclaude.world.PlaygroundBuilder;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -115,6 +116,11 @@ public final class PlaygroundSelfTest {
                 .collect(Collectors.toMap(b -> b.console() + "/" + b.id(), b -> b));
 
         then(40, p -> PlaygroundBuilder.rebuild(p.serverLevel()));
+        // KC_SELFTEST_ONLY=hookshot: the Hookshot range, with the marks, the model and a full crossing.
+        if ("hookshot".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
+            hookshot(buttons);
+            return;
+        }
         // KC_SELFTEST_ONLY=items: just the items console and a Hookshot ride.
         if ("items".equals(System.getProperty("killclaude.dev.selfTestOnly"))) {
             items(buttons);
@@ -244,6 +250,95 @@ public final class PlaygroundSelfTest {
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
     }
 
+    /** Swings the whole Hookshot range with the real client, letting go at speed, and looks at the marks and the model. */
+    private static void hookshot(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "items/items_hookshot", 10);
+        List<BlockPos> anchors = PlaygroundBuilder.HOOK_ANCHORS;
+        BlockPos start = PlaygroundBuilder.HOOK_START;
+        Consumer<ServerPlayer> toStart = player -> {
+            holdUse = false;
+            player.setGameMode(GameType.ADVENTURE);
+            player.teleportTo(player.serverLevel(), start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0f, 0f);
+        };
+        then(40, toStart);
+        then(1, player -> closeUp = true);
+        // Seven degrees off: the mark sits on the anchor and the hook goes there all the same.
+        Vec3 first = Vec3.atCenterOf(anchors.get(0));
+        then(10, player -> look(player, first.add(1.4, 0, 0)));
+        then(12, player -> frontCamera = true);
+        then(12, player -> frontCamera = false);
+        then(24, player -> holdUse = true);
+        then(1, player -> check("hookshot: a near miss still holds", com.killclaude.items.tool.HookMotion.chest(player).distanceTo(first) < 2, ""));
+        // Hanging still, then letting go: straight down.
+        then(25, player -> holdUse = false);
+        then(1, player -> check("hookshot: a rested hang drops straight", Math.abs(player.getZ() - first.z) < 3, "z " + player.getZ()));
+
+        // One pull, let go at full speed.
+        then(20, toStart);
+        then(6, player -> look(player, first));
+        swing(List.of(first), 45);
+        then(1, player -> check("hookshot: letting go at speed throws you past the anchor", player.getZ() > first.z + 4, "z " + player.getZ() + ", anchor " + first.z));
+
+        // The same, braking.
+        then(20, toStart);
+        then(6, player -> look(player, first));
+        swing(List.of(first), 14);
+        then(1, player -> holdBack = true);
+        then(25, player -> {});
+        then(1, player -> check("hookshot: holding back after letting go brakes", player.getZ() > first.z && player.getZ() < first.z + 7, "z " + player.getZ() + ", anchor " + first.z));
+        then(1, player -> holdBack = false);
+
+        // The whole range without touching the ground.
+        then(20, toStart);
+        swing(anchors.stream().map(Vec3::atCenterOf).toList(), 110);
+        then(1, player -> check("hookshot: three anchors in a row, over the gap", player.getZ() > 17,
+                player.position().toString()));
+        // An enemy that comes to you: the other mark.
+        press(buttons, "enemies/clear", 5);
+        view(10, 0.5, Playground.STAND_Y, -20.5, 0, 0, false);
+        press(buttons, "enemies/tokens", 5);
+        then(12, player -> player.serverLevel().getEntitiesOfClass(com.killclaude.enemy.TokenEntity.class, player.getBoundingBox().inflate(40)).stream()
+                .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player))).ifPresent(e -> look(player, e.getBoundingBox().getCenter())));
+        press(buttons, "enemies/clear", 5);
+        // Too far.
+        then(20, player -> {
+            player.teleportTo(player.serverLevel(), start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0f, 0f);
+            look(player, Vec3.atCenterOf(anchors.get(2)));
+        });
+        then(5, player -> closeUp = false);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** Flies from anchor to anchor the way a player does: let go a little before each, turn, fire at the next. */
+    private static void swing(List<Vec3> anchors, int ticks) {
+        int[] at = {0}, wait = {0};
+        for (int i = 0; i < ticks; i++) {
+            then(1, player -> {
+                if (at[0] >= anchors.size()) return;
+                var hook = com.killclaude.items.tool.HookEntity.live(player);
+                boolean pulling = hook != null && hook.mode() == com.killclaude.items.tool.HookEntity.Mode.REEL_PLAYER;
+                // At speed it can sail past one and catch the next.
+                for (int n = at[0] + 1; pulling && n < anchors.size(); n++) if (hook.position().distanceTo(anchors.get(n)) < 1) at[0] = n;
+                Vec3 anchor = anchors.get(at[0]);
+                if (pulling && holdUse && hook.position().distanceTo(anchor) < 1 && com.killclaude.items.tool.HookMotion.chest(player).distanceTo(anchor) < 4) {
+                    holdUse = false;
+                    wait[0] = 1;
+                    at[0]++;
+                    if (at[0] < anchors.size()) look(player, anchors.get(at[0]));
+                } else if (!holdUse && --wait[0] <= 0) {
+                    look(player, anchor);
+                    holdUse = true;
+                }
+            });
+        }
+        then(1, player -> holdUse = false);
+    }
+
+    private static void look(ServerPlayer player, Vec3 at) {
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+    }
+
     /** Items console, then a real ride along the Hookshot range: the client holds RMB and moves itself. */
     private static void items(Map<String, PlacedButton> buttons) {
         view(30, 8.0, Playground.STAND_Y, -29.0, 0, 30, false);
@@ -284,6 +379,10 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
+    /** The walk-backwards key. */
+    public static volatile boolean holdBack;
+    /** Screenshots five times a second instead of one. */
+    public static volatile boolean closeUp;
 
     /** Where the self-test client keeps its crosshair while this is set, in the world. */
     public static volatile java.util.function.Supplier<Vec3> aimAt;

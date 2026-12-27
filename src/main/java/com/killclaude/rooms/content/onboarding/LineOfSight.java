@@ -117,7 +117,7 @@ public final class LineOfSight {
         Halls.pool(s, hall, -24);
         Halls.platform(s, hall, Sdf.box(-20, 0, 66, 20, 0, 77), 1);
         Halls.platform(s, hall, Sdf.box(-20, 8, 106, 20, 8, 120), 9);
-        Halls.platform(s, hall, Sdf.slabRound(-20, 4, 92, -7, 4, 99, 2), 5);
+        Halls.platform(s, hall, Sdf.slabRound(-20, 4, 92, -7, 4, 102, 2), 5);
         Halls.anchor(s, -4, 11, 87);
         Halls.anchor(s, 7, 14, 97);
         Halls.anchor(s, 0, 16, 109);

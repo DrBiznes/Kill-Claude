@@ -1,0 +1,186 @@
+package com.killclaude.items.tool;
+
+import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.enemy.KcEnemy;
+import com.killclaude.physics.SableBridge;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What the Hookshot would take hold of from where a player looks. What the crosshair is on wins;
+ * otherwise the closest thing to it inside a small cone. The client draws its mark from this and the
+ * server fires at it, so the mark never lies.
+ */
+public final class HookAim {
+    private HookAim() {}
+
+    /** Degrees off the crosshair an anchor is still caught. */
+    private static final double ANCHOR_CONE = 9;
+    private static final double ENEMY_CONE = 5;
+    /** Close up, a miss of this many blocks still catches, however wide the angle. */
+    private static final double NEAR_MISS = 1.0;
+    /** Rays round the crosshair, for anchors and loose bodies carried by physics, which no block scan finds. */
+    private static final double[] RINGS = {2.5, 5};
+    private static final int RAYS = 8;
+    /** An anchor this many degrees further from the crosshair than a crate still wins. */
+    private static final double BODY_HANDICAP = 4;
+
+    public enum Kind { ANCHOR, BODY, HEAVY_ENEMY, LIGHT_ENEMY }
+
+    /**
+     * @param grip where the hook bites, in raw block coordinates (on a physics body, its plot)
+     * @param pos  the block it bites; meaningless for an enemy
+     */
+    public record Target(Kind kind, @Nullable LivingEntity entity, BlockPos pos, Direction face, Vec3 grip) {
+        /** Where that is in the world now. */
+        public Vec3 point(Level level) {
+            return entity != null ? entity.getBoundingBox().getCenter() : SableBridge.toWorld(level, grip);
+        }
+    }
+
+    public static boolean isLight(LivingEntity entity) {
+        return entity instanceof KcEnemy enemy && enemy.isLaunchable();
+    }
+
+    /** @param anchors from {@link #anchorsNear}; the client keeps the list between ticks */
+    public static @Nullable Target find(Player player, List<BlockPos> anchors) {
+        Level level = player.level();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Target direct = cast(player, eye, look, true);
+        if (direct != null && direct.kind != Kind.BODY) return direct;
+
+        Target best = direct;
+        double bestScore = direct == null ? Double.MAX_VALUE : BODY_HANDICAP;
+        for (BlockPos pos : anchors) {
+            double angle = angle(eye, look, Vec3.atCenterOf(pos));
+            if (angle >= bestScore || angle > cone(ANCHOR_CONE, eye, Vec3.atCenterOf(pos))) continue;
+            Target seen = see(player, eye, pos, HookMotion.RANGE);
+            if (seen == null) continue;
+            best = seen;
+            bestScore = angle;
+        }
+        for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HookMotion.RANGE),
+                e -> KitTargeting.isValidTarget(player, e))) {
+            Vec3 centre = enemy.getBoundingBox().getCenter();
+            double angle = angle(eye, look, centre);
+            if (angle >= bestScore || angle > cone(ENEMY_CONE, eye, centre) || centre.distanceTo(eye) > HookMotion.RANGE) continue;
+            if (clip(player, eye, centre).getType() != HitResult.Type.MISS) continue;
+            best = enemy(enemy);
+            bestScore = angle;
+        }
+        Vec3 side = look.cross(Math.abs(look.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+        Vec3 up = side.cross(look);
+        for (double ring : RINGS) {
+            if (ring >= bestScore) break;
+            double spread = Math.tan(Math.toRadians(ring));
+            for (int i = 0; i < RAYS; i++) {
+                double turn = i * 2 * Math.PI / RAYS;
+                Target seen = cast(player, eye, look.add(side.scale(Math.cos(turn) * spread)).add(up.scale(Math.sin(turn) * spread)).normalize(), false);
+                if (seen == null) continue;
+                double score = ring + (seen.kind == Kind.BODY ? BODY_HANDICAP : 0);
+                if (score >= bestScore) continue;
+                best = seen;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+
+    /** Every anchor block within {@code radius}, skipping chunk sections that hold none. Not those on physics bodies. */
+    public static List<BlockPos> anchorsNear(Level level, Vec3 centre, double radius) {
+        List<BlockPos> found = new ArrayList<>();
+        BlockPos min = BlockPos.containing(centre.subtract(radius, radius, radius)), max = BlockPos.containing(centre.add(radius, radius, radius));
+        for (int cx = min.getX() >> 4; cx <= max.getX() >> 4; cx++) {
+            for (int cz = min.getZ() >> 4; cz <= max.getZ() >> 4; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                for (int cy = Math.max(min.getY() >> 4, chunk.getMinSection()); cy <= Math.min(max.getY() >> 4, chunk.getMaxSection() - 1); cy++) {
+                    LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(cy));
+                    if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(HookshotItem.ANCHORS))) continue;
+                    for (int i = 0; i < 4096; i++) {
+                        int x = i & 15, y = i >> 8, z = i >> 4 & 15;
+                        if (!section.getBlockState(x, y, z).is(HookshotItem.ANCHORS)) continue;
+                        BlockPos pos = new BlockPos((cx << 4) + x, (cy << 4) + y, (cz << 4) + z);
+                        if (Vec3.atCenterOf(pos).distanceTo(centre) <= radius) found.add(pos);
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    /** The anchor at {@code pos} if any side of it can be seen from {@code eye} within {@code range}. */
+    public static @Nullable Target see(Player player, Vec3 eye, BlockPos pos, double range) {
+        Vec3 centre = Vec3.atCenterOf(pos);
+        if (!player.level().getBlockState(pos).is(HookshotItem.ANCHORS) || centre.distanceTo(eye) > range + 1) return null;
+        BlockHitResult hit = clip(player, eye, centre);
+        if (hit.getType() == HitResult.Type.MISS || !hit.getBlockPos().equals(pos)) {
+            hit = null;
+            for (Direction side : Direction.values()) {
+                Vec3 out = Vec3.atLowerCornerOf(side.getNormal());
+                Vec3 middle = centre.add(out.scale(0.5));
+                if (eye.subtract(middle).dot(out) <= 0) continue;
+                BlockHitResult through = clip(player, eye, middle.subtract(out.scale(0.05)));
+                if (through.getType() == HitResult.Type.MISS || !through.getBlockPos().equals(pos)) continue;
+                hit = through;
+                break;
+            }
+        }
+        return hit == null || hit.getLocation().distanceTo(eye) > range ? null : anchor(pos, hit.getDirection());
+    }
+
+    public static double angle(Vec3 eye, Vec3 look, Vec3 at) {
+        return Math.toDegrees(Math.acos(Math.clamp(at.subtract(eye).normalize().dot(look), -1, 1)));
+    }
+
+    /** One ray. Plain blocks stop it and count as nothing. */
+    private static @Nullable Target cast(Player player, Vec3 eye, Vec3 direction, boolean enemies) {
+        Level level = player.level();
+        Vec3 end = eye.add(direction.scale(HookMotion.RANGE));
+        BlockHitResult hit = clip(player, eye, end);
+        boolean solid = hit.getType() != HitResult.Type.MISS;
+        Vec3 at = solid ? SableBridge.toWorld(level, hit.getLocation()) : end;
+        if (enemies) {
+            EntityHitResult entity = ProjectileUtil.getEntityHitResult(level, player, eye, at,
+                    new AABB(eye, at).inflate(1), e -> KitTargeting.isValidTarget(player, e), 0.3f);
+            if (entity != null && entity.getEntity() instanceof LivingEntity target) return enemy(target);
+        }
+        if (!solid) return null;
+        if (level.getBlockState(hit.getBlockPos()).is(HookshotItem.ANCHORS)) return anchor(hit.getBlockPos(), hit.getDirection());
+        // A block on a physics body sits at far-away plot coordinates; everything on a body can be hooked.
+        return at.distanceToSqr(hit.getLocation()) < 1 ? null : new Target(Kind.BODY, null, hit.getBlockPos(), hit.getDirection(), hit.getLocation());
+    }
+
+    /** An anchor's grip is the middle of the side that was hit. */
+    private static Target anchor(BlockPos pos, Direction face) {
+        return new Target(Kind.ANCHOR, null, pos, face, Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)));
+    }
+
+    private static Target enemy(LivingEntity entity) {
+        return new Target(isLight(entity) ? Kind.LIGHT_ENEMY : Kind.HEAVY_ENEMY, entity, entity.blockPosition(), Direction.UP, Vec3.ZERO);
+    }
+
+    private static double cone(double degrees, Vec3 eye, Vec3 at) {
+        return Math.max(degrees, Math.toDegrees(Math.atan2(NEAR_MISS, at.distanceTo(eye))));
+    }
+
+    private static BlockHitResult clip(Player player, Vec3 from, Vec3 to) {
+        return player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+    }
+}
