@@ -2931,8 +2931,13 @@ public final class RunSelfTest {
         var spot = chests.spot(id);
         check(!chests.left(spot, who.getUUID()).isEmpty(), site.site.id + ": " + id + " has nothing for " + who.getScoreboardName());
         // Of the big one's three things they take the first, and the others go.
-        chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
-        check(noRoom(who, chests.left(spot, who.getUUID())), site.site.id + ": " + id + " keeps " + chests.left(spot, who.getUUID()));
+        ItemStack first = chests.left(spot, who.getUUID()).getFirst();
+        boolean one = spot.kind().chooseOne(), fits = PackRules.hasRoom(who.getInventory(), first);
+        chests.take(who, spot, one ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        List<ItemStack> left = chests.left(spot, who.getUUID());
+        // With no room for the one they want, all three stay to choose from.
+        if (one && !fits) log("  {}: no room for {}, and it keeps {}", id, first, left);
+        check(one ? left.isEmpty() == fits : noRoom(who, left), site.site.id + ": " + id + " keeps " + left);
     }
 
     private static void die(Run run) {
