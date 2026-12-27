@@ -9,6 +9,7 @@ import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -78,6 +79,11 @@ public final class LootRolls {
         public Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
                 BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback) {
             this(id, kind, minGrade, maxGrade, weight, sources, make, fallback, null, player -> true);
+        }
+
+        /** What it gives, as the unlocks know it. An entry for many weapons is none of theirs: {@link WeaponLoot} looks itself. */
+        String item() {
+            return id.substring(id.lastIndexOf('/') + 1);
         }
     }
 
@@ -221,7 +227,7 @@ public final class LootRolls {
         return pool;
     }
 
-    /** How many items of a kind each tier has, by its ordinal. */
+    /** How many items of a kind each tier has, by its ordinal. Also what is locked, so that unlocking never changes the odds of a tier. */
     public static int[] held(Kind kind) {
         int[] held = new int[Tier.values().length];
         for (Entry entry : ENTRIES.values()) if (entry.kind() == kind && entry.tier() != null) held[entry.tier().ordinal()]++;
@@ -232,7 +238,7 @@ public final class LootRolls {
         List<Entry> pool = new ArrayList<>();
         for (Entry entry : ENTRIES.values()) {
             if (entry.kind() == kind && entry.fallback() == fallback && entry.sources().contains(source)
-                    && grade >= entry.minGrade() && grade <= entry.maxGrade() && !used.contains(entry.id())) {
+                    && grade >= entry.minGrade() && grade <= entry.maxGrade() && !used.contains(entry.id()) && ItemPool.allows(entry.item())) {
                 pool.add(entry);
             }
         }

@@ -4,6 +4,7 @@ import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.run.save.SavePart;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.HashMap;
@@ -138,7 +139,7 @@ public final class RerollShrine {
         level.addFreshEntity(shown);
         KitFx.sound(level, at, SoundEvents.ENCHANTMENT_TABLE_USE, 1.0f, 0.8f);
 
-        List<GunBuild> all = GunBuilds.pool();
+        List<GunBuild> all = GunBuilds.pool().stream().filter(build -> ItemPool.allows(build.id())).toList();
         int steps = LootTuning.REROLL_TICKS / LootTuning.REROLL_CYCLE_TICKS;
         DelayedHits.repeat(LootTuning.REROLL_CYCLE_TICKS, steps, i -> {
             if (i < steps - 1) {

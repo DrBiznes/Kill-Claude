@@ -144,6 +144,7 @@ public final class Hub {
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         LandWalk.init(bus);
+        StorageHall.init(bus);
         HubShows.init(modBus);
         TrainingGround.init(bus);
         Study.init(bus);

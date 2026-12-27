@@ -3,6 +3,7 @@ package com.killclaude.world.hub;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRange;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -70,13 +73,12 @@ public final class TrainingGround {
         bus.addListener((ServerStoppedEvent event) -> TALLIES.clear());
     }
 
-    /**
-     * What hangs here. Everything, until there are unlocks: this is the one place that decides it.
-     */
-    public static List<Supplier<ItemStack>> weapons() {
+    /** What hangs here: the weapons the host has unlocked. */
+    public static List<Supplier<ItemStack>> weapons(MinecraftServer server) {
+        Set<String> locked = ItemPool.lockedFor(server);
         List<Supplier<ItemStack>> out = new ArrayList<>();
         out.add(() -> GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
-        for (WeaponLoot.Entry entry : WeaponLoot.all()) out.add(entry.stack());
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) if (!locked.contains(entry.id())) out.add(entry.stack());
         return out.size() > HubRange.RACKS.size() ? out.subList(0, HubRange.RACKS.size()) : out;
     }
 
@@ -92,7 +94,7 @@ public final class TrainingGround {
     static void stock(ServerLevel level) {
         Vec3 wall = HubLayout.LAND.world(Vec3.atCenterOf(HubRange.RACKS.getFirst()));
         if (HubRange.RACKS.stream().anyMatch(p -> !level.isPositionEntityTicking(HubLayout.LAND.world(p)))) return;
-        List<Supplier<ItemStack>> weapons = weapons();
+        List<Supplier<ItemStack>> weapons = weapons(level.getServer());
         var hanging = level.getEntities(EntityTypeTest.forClass(Display.ItemDisplay.class), AABB.ofSize(wall, 8, 8, 60), e -> e.getType() == HubShows.RACKED.get());
         if (hanging.size() == weapons.size()) return;
         hanging.forEach(net.minecraft.world.entity.Entity::discard);
@@ -116,7 +118,7 @@ public final class TrainingGround {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (HubLayout.of(event.getLevel()) != HubLayout.LAND) return;
         int rack = HubRange.RACKS.indexOf(event.getPos().subtract(HubLayout.LAND.origin()));
-        if (rack < 0 || rack >= weapons().size()) return;
+        if (event.getLevel().getServer() == null || rack < 0 || rack >= weapons(event.getLevel().getServer()).size()) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) use(player, rack);
@@ -124,7 +126,7 @@ public final class TrainingGround {
 
     /** Takes what hangs there, or puts it back. */
     public static void use(ServerPlayer player, int rack) {
-        ItemStack weapon = weapons().get(rack).get();
+        ItemStack weapon = weapons(player.server).get(rack).get();
         Component name = weapon.getHoverName();
         if (remove(player, rack)) {
             if (!holds(player, true)) remove(player, AMMO);

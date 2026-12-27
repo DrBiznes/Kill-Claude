@@ -12,6 +12,7 @@ import com.killclaude.items.PassiveItem;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
 import java.util.ArrayList;
@@ -160,7 +161,7 @@ final class Moves {
         List<WeaponLoot.Entry> give = weapons.stream().filter(e -> cheap(e.tier())).toList();
         if (!give.isEmpty() && WeaponLoot.carried(player) > 1) {
             WeaponLoot.Entry from = give.get(random.nextInt(give.size()));
-            List<WeaponLoot.Entry> to = WeaponLoot.all().stream().filter(e -> e.tier() == from.tier() && weapons.stream().noneMatch(w -> w.id().equals(e.id()))).toList();
+            List<WeaponLoot.Entry> to = WeaponLoot.all().stream().filter(e -> ItemPool.allows(e.id()) && e.tier() == from.tier() && weapons.stream().noneMatch(w -> w.id().equals(e.id()))).toList();
             if (!to.isEmpty()) {
                 WeaponLoot.Entry get = to.get(random.nextInt(to.size()));
                 out.add(new Legal(Card.SWAP, new Trade(List.of(from.id()), get.id()).option(), who, true, 0, "Their " + from.stack().get().getHoverName().getString() + " for "
@@ -197,7 +198,7 @@ final class Moves {
     /** Something of this tier they don't have yet, and that suits their weapons if there is any. */
     private static @org.jetbrains.annotations.Nullable Passive better(Tier tier, Set<Passive> has, Set<BuildTag> likes, Random random) {
         List<Passive> fits = new ArrayList<>(List.of(Passive.values()));
-        fits.removeIf(p -> p.tier != tier || has.contains(p));
+        fits.removeIf(p -> p.tier != tier || has.contains(p) || !ItemPool.allows(p.id));
         List<Passive> suits = fits.stream().filter(p -> !Collections.disjoint(p.tags, likes)).toList();
         List<Passive> from = suits.isEmpty() ? fits : suits;
         return from.isEmpty() ? null : from.get(random.nextInt(from.size()));

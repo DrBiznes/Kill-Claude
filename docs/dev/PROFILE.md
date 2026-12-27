@@ -2,7 +2,7 @@
 
 For whoever adds something that outlives a run: unlocked music, subagents, unlocks, achievements, the bestiary, records. The code is `meta`. Why it is one profile, and not one store for each feature: [TECH_ARCHITECTURE](../TECH_ARCHITECTURE.md) §8b.
 
-**Status:** built, with two parts: worlds, and finished branches. Real runs count.
+**Status:** built, with three parts: worlds, finished branches, and unlocked items ([UNLOCKS.md](../UNLOCKS.md)). Real runs count.
 
 ## Add your part
 

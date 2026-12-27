@@ -92,7 +92,7 @@ public final class HubGameTests {
         inv.clearContent();
         var bread = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 4);
         inv.setItem(8, bread);
-        int racks = TrainingGround.weapons().size();
+        int racks = TrainingGround.weapons(player.server).size();
         if (racks <= WeaponLoot.all().size()) helper.fail("a weapon has no place on the racks");
         for (int i = 0; i < racks; i++) {
             TrainingGround.use(player, i);

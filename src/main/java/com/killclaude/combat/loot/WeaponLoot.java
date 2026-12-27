@@ -13,6 +13,7 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -121,7 +122,7 @@ public final class WeaponLoot {
         return weapons;
     }
 
-    /** How many weapons each tier has, by its ordinal. */
+    /** How many weapons each tier has, by its ordinal. Also what is locked, so that unlocking never changes the odds of a tier. */
     static int[] held() {
         int[] held = new int[Tier.values().length];
         for (Entry entry : all()) held[entry.tier().ordinal()]++;
@@ -202,7 +203,7 @@ public final class WeaponLoot {
         Map<Kind, List<Entry>> byKind = new EnumMap<>(Kind.class);
         double total = 0;
         for (Entry e : all()) {
-            if (!fits.test(e)) continue;
+            if (!ItemPool.allows(e.id()) || !fits.test(e)) continue;
             if (!byKind.containsKey(e.kind())) total += e.kind().weight;
             byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
         }
@@ -217,7 +218,7 @@ public final class WeaponLoot {
     }
 
     /** A gun's build id, otherwise the item's id. */
-    private static String idOf(ItemStack stack) {
+    public static String idOf(ItemStack stack) {
         String build = GunBuilds.buildId(stack);
         return build != null ? build : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
@@ -242,7 +243,7 @@ public final class WeaponLoot {
         // The only gun of its tier goes one up instead.
         for (int t = tier.ordinal(); t < tiers.length && pool.isEmpty(); t++) {
             for (GunBuild build : GunBuilds.pool()) {
-                if (build.tier() == tiers[t] && !build.id().equals(old)) pool.add(build);
+                if (build.tier() == tiers[t] && !build.id().equals(old) && ItemPool.allows(build.id())) pool.add(build);
             }
         }
         if (pool.isEmpty()) pool.addAll(GunBuilds.pool());

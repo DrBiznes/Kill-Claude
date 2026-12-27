@@ -37,6 +37,7 @@ public final class KillClaude {
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
+        com.killclaude.meta.unlock.UnlockModule.init(modBus);
         com.killclaude.world.hub.Hub.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
         com.killclaude.lobby.Lobby.init();
