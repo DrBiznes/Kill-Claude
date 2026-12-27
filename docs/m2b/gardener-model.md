@@ -46,8 +46,8 @@ The pot swings round and the right leaf stretches to 3.6 times its length. The s
 
 ## Size
 
-About 101 px (6.3 blocks) to the top petal in the rest pose. The pot is 38 px wide, 42 at the rim and 33 high; 48 px with the collar. The leaves spread to about 2.8 blocks to
-the left and 3.8 to the right with the shears.
+100 px (6.2 blocks) to the top petal in the rest pose. The pot is 38 px wide, 42 at the rim and 33 high; 48 px with the collar. The leaves spread to 3.2 blocks to
+the left and 3.9 to the right with the shears.
 
 ## Bones
 
