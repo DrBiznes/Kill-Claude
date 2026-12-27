@@ -5,6 +5,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
+import com.killclaude.enemy.boss.CoreDumperEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.EggTimerEntity;
 import com.killclaude.enemy.boss.FriendEntity;
@@ -121,22 +122,39 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(2).perWave(2).layers(2)
             .says("Climbs a wall and throws webs that slow you down. Harmless alone, and one hit brings it off the wall.").add();
 
-    // ---- The Sandbox's own. Layer 2 has no other world yet; with the second one they need to name theirs
+    // ---- The Sandbox's own.
 
     public static final Enemy<KiteEntity> KITE = Enemy.of("kite", KiteEntity::new)
             .size(1.2f, 0.5f, 0.25f).shadow(0.5f).health(KiteEntity.MAX_HP)
-            .tags(Tag.FLYING, Tag.FODDER, Tag.CHARGER, Tag.LAUNCHABLE).cost(2).perWave(4).layers(2).own()
+            .tags(Tag.FLYING, Tag.FODDER, Tag.CHARGER, Tag.LAUNCHABLE).cost(2).perWave(4).layers(2).own("sandbox")
             .says("Circles high and dives at where you stand, one after another. Its nose is stuck in the ground for a while after.").add();
 
     public static final Enemy<DiggerEntity> DIGGER = Enemy.of("digger", DiggerEntity::new)
             .size(0.8f, 1.4f, 0.6f).shadow(0.4f).health(DiggerEntity.MAX_HP).speed(DiggerEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).layers(2).own()
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).layers(2).own("sandbox")
             .says("Swims under the sand and comes up under whoever stands still. On hard ground it has to climb out.").add();
 
     public static final Enemy<BucketEntity> BUCKET = Enemy.of("bucket", BucketEntity::new)
             .size(1.1f, 1.0f, 0.4f).shadow(0.6f).health(BucketEntity.MAX_HP).speed(BucketEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own()
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own("sandbox")
             .says("A crab under a bucket. Nothing hurts it until it lifts that to throw wet sand, or a blast knocks it off.").add();
+
+    // ---- Cold Storage's own, and The Cache's. On other enemies' models until they have their own
+
+    public static final Enemy<DriftEntity> DRIFT = Enemy.of("drift", DriftEntity::new)
+            .size(0.7f, 0.9f, 0.6f).shadow(0.4f).health(DriftEntity.MAX_HP).speed(DriftEntity.MOVE_SPEED).standIn("token")
+            .tags(Tag.GROUND, Tag.FODDER, Tag.CHARGER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cold_storage")
+            .says("Drops on its belly and slides along a line, off a wall once. Hit on its way, it slides into its friends.").add();
+
+    public static final Enemy<ColdStartEntity> COLD_START = Enemy.of("cold_start", ColdStartEntity::new)
+            .size(0.9f, 1.7f, 1.4f).shadow(0.6f).health(ColdStartEntity.MAX_HP).speed(ColdStartEntity.MOVE_SPEED).standIn("fork_half")
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).own("cold_storage")
+            .says("Stands frozen in a block of ice until somebody comes near or hits it, then jumps at them. Pushed, the block bowls over the others.").add();
+
+    public static final Enemy<EvictorEntity> EVICTOR = Enemy.of("evictor", EvictorEntity::new)
+            .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED).standIn("bucket")
+            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")
+            .says("Picks up what lies about, crates and lost Tokens, and throws it at whoever comes near. Hit, it drops it.").add();
 
     // ---- Met on layer 3 first
 
@@ -190,6 +208,10 @@ public final class EnemyEntities {
 
     public static final Enemy<CatherineWheelEntity> CATHERINE_WHEEL = Enemy.boss("catherine_wheel", CatherineWheelEntity::new, CatherineWheelEntity.HP_PER_ROUND)
             .size(2.4f, 3.0f, 1.5f).shadow(1.1f).add();
+
+    /** On the Hall Monitor's model until it has its own. */
+    public static final Enemy<CoreDumperEntity> CORE_DUMPER = Enemy.boss("core_dumper", CoreDumperEntity::new, CoreDumperEntity.HP_PER_ROUND)
+            .size(2.8f, 3.0f, 2.4f).shadow(1.4f).standIn("hall_monitor").add();
 
     // The Sandbox's. Both on other bosses' models until they have their own.
     public static final Enemy<EggTimerEntity> EGG_TIMER = Enemy.boss("egg_timer", EggTimerEntity::new, EggTimerEntity.HP_PER_ROUND)

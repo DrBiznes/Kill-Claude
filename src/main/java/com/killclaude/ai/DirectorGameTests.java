@@ -159,7 +159,7 @@ public final class DirectorGameTests {
         com.google.gson.Gson gson = new com.google.gson.Gson();
         purse = new Purse(gson.fromJson(gson.toJson(purse.saved(false)), Purse.State.class));
         helper.assertTrue(purse.left() == 0 && purse.hand.equals(Card.deal(5)), "a saved run dealt him new cards");
-        helper.assertTrue(purse.affords("P1", 7) && !purse.affords("P1", 8) && purse.affords("P2", 35) && !purse.affords("P2", 36), "the Token limit");
+        helper.assertTrue(purse.affords("P1", Purse.TOKENS - 28, 1) && !purse.affords("P1", Purse.TOKENS - 27, 1) && purse.affords("P2", Purse.TOKENS, 1) && !purse.affords("P2", Purse.TOKENS + 1, 1), "the Token limit");
         helper.succeed();
     }
 
@@ -187,7 +187,7 @@ public final class DirectorGameTests {
         purse.play(dare, 1000);
         helper.assertTrue(new Purse(purse.saved(true)).ready(1000) && purse.saved(true).plays() == fresh.plays(), "an open note was counted");
         Purse taken = new Purse(purse.saved(false));
-        helper.assertTrue(!taken.ready(1_000_000) && taken.left() == Card.PLAYS - 1 && !taken.affords("P1", 26), "a bet that is on was forgotten");
+        helper.assertTrue(!taken.ready(1_000_000) && taken.left() == Card.PLAYS - 1 && !taken.affords("P1", Purse.TOKENS - 9, 1), "a bet that is on was forgotten");
         helper.succeed();
     }
 

@@ -34,21 +34,25 @@ public final class FloatingBox {
         return alpha < 0.05f ? 0 : alpha;
     }
 
-    /**
-     * Draws the box round the point the pose is at, in font pixels: x to the right from its middle, y down from {@code top}.
-     *
-     * @param paper  somebody wrote it; otherwise the game says it
-     * @param inside draws what is in it, with y down from the box's own upper edge
-     */
-    public static void draw(PoseStack pose, MultiBufferSource buffers, double far, int halfWide, float top, int high, boolean paper, float alpha, Consumer<Matrix4f> inside) {
-        pose.pushPose();
+    /** Turns the pose to whoever looks, in font pixels, {@code top} of them down from the point it is at. */
+    static Matrix4f face(PoseStack pose, double far, float top) {
         pose.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
         float scale = PIXEL * Mth.clamp((float) (far / GROW_FROM), 1, GROWN);
         pose.scale(scale, -scale, scale);
         pose.translate(0, top, 0);
-        Matrix4f at = pose.last().pose();
+        return pose.last().pose();
+    }
+
+    /**
+     * Draws the box round the point the pose is at, in font pixels: x to the right from its middle, y down from {@code top}.
+     *
+     * @param inside draws what is in it, with y down from the box's own upper edge
+     */
+    public static void draw(PoseStack pose, MultiBufferSource buffers, double far, int halfWide, float top, int high, float alpha, Consumer<Matrix4f> inside) {
+        pose.pushPose();
+        Matrix4f at = face(pose, far, top);
         VertexConsumer box = buffers.getBuffer(RenderType.textBackground());
-        int edge = fade(paper ? Ui.OAT_DARK : Ui.EDGE, alpha), fill = fade(paper ? Ui.IVORY : Ui.SLATE, alpha * 0.92f);
+        int edge = fade(Ui.EDGE, alpha), fill = fade(Ui.SLATE, alpha * 0.92f);
         fill(box, at, -halfWide, 0, halfWide, high, fill);
         fill(box, at, -halfWide - 1, -1, halfWide + 1, 0, edge);
         fill(box, at, -halfWide - 1, high, halfWide + 1, high + 1, edge);
@@ -67,7 +71,7 @@ public final class FloatingBox {
         return Math.round((argb >>> 24) * alpha) << 24 | argb & 0xFFFFFF;
     }
 
-    private static void fill(VertexConsumer box, Matrix4f at, float x0, float y0, float x1, float y1, int argb) {
+    static void fill(VertexConsumer box, Matrix4f at, float x0, float y0, float x1, float y1, int argb) {
         box.addVertex(at, x0, y0, 0).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
         box.addVertex(at, x0, y1, 0).setColor(argb).setLight(LightTexture.FULL_BRIGHT);
         box.addVertex(at, x1, y1, 0).setColor(argb).setLight(LightTexture.FULL_BRIGHT);

@@ -331,8 +331,7 @@ final class HostTower {
         s.set(dx, f + 1, dz, Blocks.LANTERN);
         s.set(dx + 1, f + 1, dz, Blocks.FLOWER_POT);
         s.set(dx + 3, f + 1, dz, Blocks.POTTED_DEAD_BUSH);
-        s.set(dx + 2, f + 1, dz, Blocks.WHITE_CARPET);
-        s.note(dx + 2, f + 1, dz, "killclaude.sign.desk", 4);
+        s.sign(dx + 2, f + 1, dz, Direction.SOUTH, "killclaude.sign.desk", 4);
         // Pushed back in a hurry.
         s.set(dx + 1, f, dz - 2, Sculpt.stairs(Blocks.BIRCH_STAIRS, Direction.WEST, false));
         for (int i = 0; i < 4; i++) {
@@ -362,7 +361,7 @@ final class HostTower {
         // The face from behind: its lamps shine through on this side too.
         for (int side = -1; side <= 1; side += 2) s.box(X + side * 6 - 1, SCREEN_LOW + 9, SCREEN - 1, X + side * 6 + 1, SCREEN_LOW + 13, SCREEN - 1, Cottage.GLOW);
         s.box(X - 4, SCREEN_LOW + 4, SCREEN - 1, X + 4, SCREEN_LOW + 4, SCREEN - 1, Cottage.GLOW);
-        s.note(X, f, SCREEN - 3, "killclaude.sign.behind", 4);
+        s.chat(X, f, SCREEN - 3, "killclaude.sign.behind");
         for (int x : new int[] {X - 10, X - 9, X + 8, X + 9, X + 10}) for (int h = 0; h < 3; h++) s.set(x, f + h, SCREEN - 3, h == 1 && x == X + 9 ? Sculpt.facing(Blocks.BARREL, Direction.NORTH) : Blocks.BOOKSHELF.defaultBlockState());
         // Where it draws up new worlds, on a round rug.
         s.fill(Sdf.cylinder(X + 8.5, Z + 3.5, 3.4, f, f), (x, y, z, seed, depth) -> (Math.hypot(x + 0.5 - X - 8.5, z + 0.5 - Z - 3.5) > 2.4 ? Blocks.BROWN_CARPET : Blocks.WHITE_CARPET).defaultBlockState());
@@ -376,7 +375,7 @@ final class HostTower {
         // Upstairs: a chair, a pot, and a very large window.
         s.set(X, LOFT + 1, Z - 7, Sculpt.stairs(Blocks.BIRCH_STAIRS, Direction.SOUTH, false));
         s.set(X + 2, LOFT + 1, Z - 8, Blocks.POTTED_WHITE_TULIP);
-        s.note(X - 7, LOFT + 1, Z - DEEP + 3, "killclaude.sign.context", 4);
+        s.chat(X - 7, LOFT + 1, Z - DEEP + 3, "killclaude.sign.context");
         s.fill(Sdf.cylinder(CX, Z - 7, 2.4, LOFT + 1, LOFT + 1).cut(Sdf.box(X - 1, LOFT + 1, Z - 8, X + 2, LOFT + 1, Z - 7)), Mix.of(Blocks.WHITE_CARPET));
         // Beams, and lanterns on them, some low and some high.
         for (int dz : new int[] {-7, 0, 7}) {

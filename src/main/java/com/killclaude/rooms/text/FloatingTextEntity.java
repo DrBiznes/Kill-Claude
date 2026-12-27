@@ -2,6 +2,8 @@ package com.killclaude.rooms.text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.locale.Language;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -10,33 +12,61 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** What one floating text says: {@code count} translated lines, from {@code key.1} on. */
+/** What one floating text says: a few lines the game explains something with, or a request to Claude and his answer. */
 public final class FloatingTextEntity extends BlockEntity {
     private String key = "";
     private int count;
-    private boolean paper;
+    private boolean chat, forged;
 
     public FloatingTextEntity(BlockPos pos, BlockState state) {
         super(TextModule.ENTITY.get(), pos, state);
     }
 
-    /** The data a level authors for it. @param paper somebody wrote it; otherwise the game says it */
-    public static CompoundTag data(String key, int lines, boolean paper) {
+    /** The data a level authors for a text. @param lines how many, from {@code key.1} on, or 0 for one key with its line breaks in it */
+    public static CompoundTag text(String key, int lines) {
         CompoundTag tag = new CompoundTag();
         tag.putString("key", key);
         tag.putInt("lines", lines);
-        tag.putBoolean("paper", paper);
         return tag;
+    }
+
+    /** The data for a chat: {@code key.ask} and {@code key.reply}. @param forged Claude never wrote the answer */
+    public static CompoundTag chat(String key, boolean forged) {
+        CompoundTag tag = text(key, 0);
+        tag.putBoolean("chat", true);
+        tag.putBoolean("forged", forged);
+        return tag;
+    }
+
+    /** Every key that text made with this data needs. */
+    public static List<String> keys(CompoundTag tag) {
+        String key = tag.getString("key");
+        if (tag.getBoolean("chat")) return List.of(key + ".ask", key + ".reply");
+        int count = tag.getInt("lines");
+        return count == 0 ? List.of(key) : IntStream.rangeClosed(1, count).mapToObj(i -> key + "." + i).toList();
     }
 
     public List<Component> lines() {
         List<Component> lines = new ArrayList<>();
+        if (count == 0) for (String line : Language.getInstance().getOrDefault(key).split("\n")) lines.add(Component.literal(line));
         for (int i = 1; i <= count; i++) lines.add(Component.translatable(key + "." + i));
         return lines;
     }
 
-    public boolean paper() {
-        return paper;
+    public boolean chat() {
+        return chat;
+    }
+
+    public boolean forged() {
+        return forged;
+    }
+
+    public Component ask() {
+        return Component.translatable(key + ".ask");
+    }
+
+    public Component reply() {
+        return Component.translatable(key + ".reply");
     }
 
     @Override
@@ -44,13 +74,14 @@ public final class FloatingTextEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         key = tag.getString("key");
         count = tag.getInt("lines");
-        paper = tag.getBoolean("paper");
+        chat = tag.getBoolean("chat");
+        forged = tag.getBoolean("forged");
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.merge(data(key, count, paper));
+        tag.merge(chat ? chat(key, forged) : text(key, count));
     }
 
     @Override

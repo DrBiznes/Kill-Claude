@@ -181,8 +181,13 @@ public final class ChestStation extends BasicStation {
         }
 
         @Override
+        public int price(Chests.Spot spot) {
+            return spot.kind().price;
+        }
+
+        @Override
         public @Nullable Component pay(ServerPlayer player, Chests.Spot spot) {
-            int price = spot.kind().price;
+            int price = price(spot);
             return !prices || Tokens.spend(player, price) ? null : Component.translatable("killclaude.loot.poor", price, Tokens.balance(player));
         }
 

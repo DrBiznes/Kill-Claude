@@ -83,9 +83,9 @@ public final class HubLanding {
         s.set(CX - 7, G + 1, CZ - 5, Blocks.SPRUCE_FENCE);
         s.set(CX - 7, G + 2, CZ - 5, facing(Blocks.BARREL, Direction.SOUTH));
         String key = "killclaude.hub." + (before ? "before" : "after") + ".sign.";
-        // Far enough up the path that it does not hang over the party in the lobby's picture.
-        int z = CZ - 13, x = CX - 3;
-        s.note(x, s.top(x, z, G + 6, G - 2) + 1, z, key + "welcome", 4);
+        // Far enough up the path that it does not stand behind the party in the lobby's picture.
+        int z = CZ - 13, x = CX + 5;
+        s.sign(x, s.top(x, z, G + 6, G - 2) + 1, z, Direction.SOUTH, key + "welcome", 4);
     }
 
     /** Two masts from ships that did not make it, and the yard of a third. */
@@ -188,6 +188,6 @@ public final class HubLanding {
             s.set(x, deck, z, plank);
             s.clear(x, deck + 1, z, x, deck + 2, z);
         }
-        s.note(CX - 3, G + 1, mz + 2, "killclaude.hub.sign.ship", 4);
+        s.sign(CX - 3, G + 1, mz + 2, Direction.EAST, "killclaude.hub.sign.ship", 4);
     }
 }

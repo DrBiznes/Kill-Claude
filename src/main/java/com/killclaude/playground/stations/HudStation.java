@@ -81,20 +81,20 @@ public final class HudStation extends BasicStation {
                     for (Passive passive : List.of(Passive.AUTOCOMPLETE, Passive.GRADIENT_DESCENT, Passive.ZERO_SHOT)) proc(player, passive);
                     proc(player, Passive.AUTOCOMPLETE);
                 }),
-                StationButton.action("text", "Text in the air", "both kinds", HudStation::text),
+                StationButton.action("text", "Text in the air", "and two chats", HudStation::text),
                 StationButton.action("clear", "Clear", "all of it", player -> clear()));
     }
 
-    /** One of each kind a few steps ahead: what the game explains, and what somebody wrote. */
+    /** One of each kind a few steps ahead: an answer Claude never wrote, what the game explains, and one of his own. */
     private static void text(ServerPlayer player) {
         clearTexts();
         Direction ahead = player.getDirection(), right = ahead.getClockWise();
-        for (int side = -1; side <= 1; side += 2) {
-            BlockPos at = player.blockPosition().relative(ahead, 5).relative(right, side * 2).above();
+        for (int side = -1; side <= 1; side++) {
+            BlockPos at = player.blockPosition().relative(ahead, 5).relative(right, side * 3).above();
             if (!player.serverLevel().getBlockState(at).isAir()) continue;
             player.serverLevel().setBlockAndUpdate(at, TextModule.BLOCK.get().defaultBlockState());
             if (player.serverLevel().getBlockEntity(at) instanceof FloatingTextEntity entity) {
-                entity.loadWithComponents(FloatingTextEntity.data(side < 0 ? "killclaude.sign.plate" : "killclaude.sign.plateau", 4, side > 0), player.registryAccess());
+                entity.loadWithComponents(side == 0 ? FloatingTextEntity.text("killclaude.sign.plate", 4) : side < 0 ? FloatingTextEntity.chat("killclaude.sign.order.flowers", true) : FloatingTextEntity.chat("killclaude.sign.request", false), player.registryAccess());
                 entity.setChanged();
                 player.serverLevel().sendBlockUpdated(at, entity.getBlockState(), entity.getBlockState(), 3);
             }

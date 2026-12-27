@@ -62,7 +62,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 - **ENEMIES** has one button for every enemy the mod registers, bosses aside. A new enemy shows up by itself.
 - **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Modifier** (goes round the five of [../ENEMIES.md](../ENEMIES.md) §5; never together with Elite), **Freeze** (they stand
   still, to look at them) and **Can't be hurt**. Also Wave 1 to 4 and Clear.
-- **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big, **Its enemies** from layer 1 to layer 2. Clear ends it.
+- **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big, **Its enemies** goes round the worlds: The Terraces, The Sandbox, Cold Storage, The Cache. Clear ends it.
 - When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.
 - **LINE-UP** (New things) shows all enemies and bosses side by side, from 4 or from 20 blocks away.
 
@@ -87,6 +87,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **ITEM UNLOCKS** (New things) | The way to the storage hall, unlock one item or all, start over, and whether runs here give every item or only yours ([../UNLOCKS.md](../UNLOCKS.md)). On a copy |
 | **HUB PEOPLE** (New things) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
 | **SUBAGENTS** (New things) | Calls any of the eight, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
+| **THE RANCH** (New things) | The ranch in the hub, on a copy of your progress that every button starts anew: **Nobody yet**, **Three**, **Twenty** with all paints earned, and twenty in the hub before Claude is saved |
 | **MUSIC** (New things) | A button for each place and each boss. The first press plays what the game has now, each further one the next choice, and its name comes up in the chat. *Next song* goes through a place's songs, *Next round* is a boss's next round, *Small fight* gets harder with each press. The jukebox stands beside it; *All records* unlocks them. What you heard last also counts in the runs you start from here |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **MOVES** | Wall Kick, Slam, Leap (each cycles through 0, 1 and 3 copies of its item), Lent (all three as a branch lends them, on/off), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
@@ -98,7 +99,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **PLAYTEST STATS** | What runs leave behind ([PLAYTEST_STATS.md](PLAYTEST_STATS.md)): **Last run** says the last real one in the chat, **Made-up run** writes one to try it with, and the two **Report page** buttons make the page and give its link, the first from your own runs, the second with made-up ones too |
-| **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Text in the air (both kinds, five blocks ahead), Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
+| **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Text in the air (a renovation's chat, a text and one of Claude's own chats, five blocks ahead), Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
 **The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A button stamps a baked room north of
@@ -326,6 +327,8 @@ the button that leads to The Terraces.
 **Weapons on crates only.** `KC_SELFTEST_ONLY='pushes'` has a real client use a blade, Force Push, a gun and two wands on the crates of the physics toys. About 40 seconds.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
+
+**The ranch only.** `KC_SELFTEST_ONLY='ranch'` looks at everything there, takes one along with a real click, paints it and brings it home. About two minutes.
 
 **Subagents only.** `KC_SELFTEST_ONLY='subagents'` has each do its work beside a real client, sit on the shoulder, be knocked out and get up, and Carry take a blade by right click. About a minute.
 

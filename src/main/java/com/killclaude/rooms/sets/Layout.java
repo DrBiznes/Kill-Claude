@@ -48,8 +48,17 @@ public final class Layout {
     /** In the branch's own coordinates. */
     final List<Piece.KegSpot> kegs = new ArrayList<>();
     final List<Piece.Plug> plugs = new ArrayList<>();
+    /** By room. */
+    final Map<String, List<BlockPos>> belts = new java.util.HashMap<>();
+    final List<Piece.SwitchSpot> switches = new ArrayList<>();
+    final List<Piece.Press> presses = new ArrayList<>();
     /** Where the playground's two signs stand, in the lobby and at the end. */
     final List<Post> posts = new ArrayList<>();
+
+    /** The middles of what is under its presses, for the robot. In the branch's own coordinates. */
+    public List<net.minecraft.world.phys.Vec3> pressed() {
+        return presses.stream().map(p -> p.under().getCenter()).toList();
+    }
 
     record Post(BlockPos left, BlockPos right, Direction faces) {}
 
@@ -102,6 +111,8 @@ public final class Layout {
         posts.add(new Post(placed.getFirst().at(new BlockPos(-5, 1, -5)), placed.getFirst().at(new BlockPos(-4, 1, -7)), placed.getFirst().turn.at(Direction.SOUTH)));
         posts.add(new Post(end.at(new BlockPos(-4, 1, -8)), end.at(new BlockPos(4, 1, -8)), end.turn.at(Direction.SOUTH)));
         site.onSetup.add(live -> {
+            live.memory().put("layout", this);
+            BeltRack.start(live, this);
             KegRack.start(live, this);
             SetPlay.signs(live, this);
         });
@@ -284,6 +295,9 @@ public final class Layout {
             throw new IllegalStateException(piece.id + " holds something Layout.merge can't turn yet");
         }
         for (Piece.KegSpot k : piece.kegs) kegs.add(new Piece.KegSpot(t.at(k.at()), k.fight()));
+        if (!piece.belts.isEmpty()) belts.put(piece.id, piece.belts.stream().map(t::at).toList());
+        for (Piece.SwitchSpot w : piece.switches) switches.add(new Piece.SwitchSpot(t.at(w.at()), w.room()));
+        for (Piece.Press p : piece.presses) presses.add(new Piece.Press(t.at(p.under()), p.head().stream().map(t::at).toList(), p.offset(), p.waits()));
         for (Piece.Plug p : piece.plugs) plugs.add(new Piece.Plug(p.door(), t.at(p.at())));
     }
 }

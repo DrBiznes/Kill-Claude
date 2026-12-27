@@ -259,24 +259,34 @@ public class Sculpt {
 
     /** Text in the air at eye level, over the spot you would stand on: the game explains something. {@code lines} translated lines from {@code key.1} on. */
     public void text(int x, int feet, int z, String key, int lines) {
-        text(x, feet, z, key, lines, false);
+        hang(x, feet, z, com.killclaude.rooms.text.FloatingTextEntity.text(key, lines));
     }
 
-    /** The same on ivory paper: somebody who lives here wrote it. */
-    public void note(int x, int feet, int z, String key, int lines) {
-        text(x, feet, z, key, lines, true);
+    /** The same from one key, with its line breaks in it. */
+    public void text(int x, int feet, int z, String key) {
+        text(x, feet, z, key, 0);
     }
 
-    private void text(int x, int feet, int z, String key, int lines, boolean paper) {
+    /** Somebody asked Claude for this, and he built it: two chat bubbles, {@code key.ask} and {@code key.reply}. */
+    public void chat(int x, int feet, int z, String key) {
+        hang(x, feet, z, com.killclaude.rooms.text.FloatingTextEntity.chat(key, false));
+    }
+
+    /** The same at a renovation (STORY §3). Claude never wrote that answer, and the star beside it is gray. */
+    public void workOrder(int x, int feet, int z, String key) {
+        hang(x, feet, z, com.killclaude.rooms.text.FloatingTextEntity.chat(key, true));
+    }
+
+    private void hang(int x, int feet, int z, CompoundTag text) {
         set(x, feet + 1, z, com.killclaude.rooms.text.TextModule.BLOCK.get().defaultBlockState());
-        v.blockEntity(x, feet + 1, z, com.killclaude.rooms.text.FloatingTextEntity.data(key, lines, paper));
+        v.blockEntity(x, feet + 1, z, text);
     }
 
-    /** A real sign, only where the sign itself is the thing (ROOM_KIT §4c). On a post; {@code lines} translated lines from {@code key.1} on. */
+    /** A real sign, where a real place would have one (ROOM_KIT §4c). On a post, the same on both sides; {@code lines} translated lines from {@code key.1} on. */
     public void sign(int x, int y, int z, Direction faces, String key, int lines) {
         set(x, y, z, Blocks.BIRCH_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION,
                 net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));
-        v.blockEntity(x, y, z, signText(key, lines));
+        v.blockEntity(x, y, z, bothSides(key, lines));
     }
 
     /** A sign on the wall behind it. */
@@ -289,9 +299,13 @@ public class Sculpt {
     public void hangingSign(int x, int y, int z, Direction faces, String key, int lines) {
         set(x, y, z, Blocks.BIRCH_HANGING_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.CeilingHangingSignBlock.ROTATION,
                 net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(faces)));
+        v.blockEntity(x, y, z, bothSides(key, lines));
+    }
+
+    private static CompoundTag bothSides(String key, int lines) {
         CompoundTag tag = signText(key, lines);
         tag.put("back_text", tag.getCompound("front_text").copy());
-        v.blockEntity(x, y, z, tag);
+        return tag;
     }
 
     private static CompoundTag signText(String key, int lines) {

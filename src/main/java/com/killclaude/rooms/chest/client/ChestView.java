@@ -34,6 +34,7 @@ final class ChestView {
     int tier = -1;
     List<ChestPayload.Item> items = List.of();
     @Nullable Component note;
+    int price;
     double openedAt = LONG_AGO, friendAt = LONG_AGO;
     int friendTier = -1;
     /** Counts the times it stayed shut, so that it rattles for each. */
@@ -74,6 +75,7 @@ final class ChestView {
         tier = news.tier();
         items = news.items();
         note = news.note();
+        price = news.price();
     }
 
     boolean friendOpens(double now) {

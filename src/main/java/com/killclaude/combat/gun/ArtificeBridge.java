@@ -305,9 +305,13 @@ public final class ArtificeBridge {
         return io.redspace.irons_artifice.item.GunplayManager.tryFire(shooter, direction) == io.redspace.irons_artifice.item.FireOutcome.FIRED;
     }
 
-    /** Forgets the wait after an earlier shot. It only runs out while a gun is held, and a gun made for a test shares it with the last one. */
+    /**
+     * Forgets the wait after an earlier shot: it only runs out while a gun is held, and a gun made for a test shares it with the
+     * last one. And makes the shooter stand still: a teleport in this tick counts as running, which sends the shot up to 20 degrees wide.
+     */
     public static void readyForTest(ServerPlayer shooter) {
         io.redspace.irons_artifice.item.FireDelayState.clear(shooter);
+        shooter.setOldPosAndRot();
     }
 
     /** Starts a reload as if the player pressed the key. */

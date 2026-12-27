@@ -1,13 +1,13 @@
 # The Firework Shed
 
-The first themed set of combat rooms (ROOMS §3c). A branch from it is laid out anew from a seed. **In every run on The Terraces.** james: "pretty fun" (2026-12-27).
+The first themed set of combat rooms (ROOMS §3c). A branch from it is laid out anew from a seed. **On The Terraces it takes turns with the six handmade branches.** james: "pretty fun" (2026-12-27).
 Everything here is **Claude's call**. What every set has to follow: [README.md](README.md).
 
 ## 1. What it is
 
 The workshop where Claude made fireworks for a birthday and never stopped: bamboo, cream floors, paper windows. It belongs to The Terraces' garden, and it is sealed and plain inside (ROOM_KIT §3c).
 
-**The twist: powder kegs.** Hit one and it goes off a second later, hurts what is near and sets off the next keg. A blade also bats it away, so you can send it where you want it. Every starting weapon can
+**The twist: powder kegs.** Hit one and it goes off a second later, hurts what is near and sets off the next keg. A blow up close also bats it away, about eight blocks, so you can send it where you want it. Hit roughly toward a paper wall within seventeen blocks, it flies right there. Every starting weapon can
 do it. Between fights the kegs come back, and a keg beside a paper wall tears it open. Numbers: `combat/keg/KegTuning`.
 
 | Role | Rooms today | What is special |
@@ -39,7 +39,7 @@ another joint where two would touch. A fight's strength comes from its place in 
 **In a run** the layout follows from the run's seed alone (`Layouts.ofRun`), so a save needs nothing more, unless a room was added to the set since. A new run without a seed of its own takes one whose layout starts and ends with other fights and
 has another boss than the last (`Layouts.seedForRun`). Kegs are not saved: they are set up again. Torn paper walls are a fact and stay open.
 
-**Its door** is on the doorstep, on the edge of the clouds to the right of where you arrive (`ShedFront`): a paper-windowed shed with one oversized rocket through its roof, and the lift under the rocket. It is always open, with two of the handmade branches.
+**Its door** is on the doorstep, on the edge of the clouds to the right of where you arrive (`ShedFront`): a paper-windowed shed with one oversized rocket through its roof, and the lift under the rocket. A run opens three of the seven doors there. When this one is shut, the shed stands there all the same.
 
 **In the finale** neither of its bosses comes to help yet (BOSSES §15): the friend from the other branch comes twice.
 

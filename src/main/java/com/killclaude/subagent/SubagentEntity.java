@@ -85,7 +85,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
                 .add(Attributes.STEP_HEIGHT, 1.0).add(Attributes.FOLLOW_RANGE, 32);
     }
 
-    void look(SubagentKind kind, SubagentSkin skin) {
+    protected void look(SubagentKind kind, SubagentSkin skin) {
         entityData.set(KIND, (byte) kind.ordinal());
         entityData.set(SKIN, (byte) skin.ordinal());
     }
@@ -121,6 +121,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     public Mode mode() {
         return Mode.values()[entityData.get(MODE)];
+    }
+
+    /** For one that no server knows: how it holds itself. */
+    protected void pose(Mode mode) {
+        entityData.set(MODE, (byte) mode.ordinal());
     }
 
     /** What a Carry has in its box. */
@@ -376,14 +381,15 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (kind() != SubagentKind.CARRY || player != owner() || mode() != Mode.WALK) return InteractionResult.PASS;
+        if (kind() != SubagentKind.CARRY || player != owner() || mode() != Mode.WALK || Ranch.at(this)) return InteractionResult.PASS;
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer owner && pet != null) Subagents.swap(owner, pet);
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    /** Only a Carry can be pointed at. For all others the crosshair goes through. */
+    /** Only a Carry can be pointed at, and at the ranch everyone. For all others the crosshair goes through. */
     @Override
     public boolean isPickable() {
+        if (mode() == Mode.WALK && owner() != null && Ranch.at(this)) return true;
         if (kind() != SubagentKind.CARRY || mode() != Mode.WALK) return false;
         Player owner = owner();
         return owner != null && (!entityData.get(FIGHT) || owner.isShiftKeyDown());

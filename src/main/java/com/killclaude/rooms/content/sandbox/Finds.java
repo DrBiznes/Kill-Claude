@@ -29,6 +29,10 @@ public final class Finds {
 
     private record Spot(String id, int x, int z, Direction facing, Site.Reach reach) {}
 
+    private record Den(String id, int x, int face, int in) {}
+
+    private static final List<Den> DENS = List.of(new Den("den_south", 17, 88, 1), new Den("den_castle", -36, 53, -1));
+
     /** On open ground. Nothing grows near them. */
     private static final List<Spot> SPOTS = List.of(
             new Spot("shrine", 50, 122, Direction.WEST, Site.Reach.PLAIN),
@@ -52,12 +56,16 @@ public final class Finds {
                 || SECRETS.stream().anyMatch(s -> Math.abs(s.pos().getX() - x) <= 5 && Math.abs(s.pos().getZ() - z) <= 5);
     }
 
+    /** Whether the canyon's wall must stay as it is here: how far it is to a secret is measured to the block, and a cave needs its roof. */
+    static boolean guards(int x, int z) {
+        return SECRETS.stream().anyMatch(s -> Math.hypot(s.pos().getX() - x, s.pos().getZ() - z) <= (s.move() == Move.LEAP ? 25 : 13)) || DENS.stream().anyMatch(d -> Math.hypot(d.x - x, d.face + 5 * d.in - z) <= 13);
+    }
+
     static void build(Site site, Land land) {
         Sculpt s = site.sculpt;
         for (Spot spot : SPOTS) site.lootChest(spot.id, spot.x, land.top(spot.x, spot.z) + 1, spot.z, spot.facing, spot.reach);
         // Two caves at the foot of the canyon's walls, each beside a curtain of falling sand.
-        den(site, "den_south", 17, 88, 1);
-        den(site, "den_castle", -36, 53, -1);
+        for (Den den : DENS) den(site, den.id, den.x, den.face, den.in);
 
         needle(s, 29, 74, 59);
         needle(s, -120, -13, 59);

@@ -701,7 +701,7 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 
 ## 17. The Party Popper
 
-A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it: "good", but kegs were too hard to get to it and its hits too weak (2026-12-27). Both are changed since, and not played yet. Claude built it for one birthday and it never knew
+A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it twice. The second time, with kegs that fly to it and harder hits: "perfect" (2026-12-27). Tokens come with each round, four, then four and a Cursor, then three and two Cursors: a couple more than james fought. Claude built it for one birthday and it never knew
 when the party was over.
 
 **Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.

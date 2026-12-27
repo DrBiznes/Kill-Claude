@@ -34,11 +34,11 @@ import net.minecraft.world.phys.Vec3;
  * Traces of whoever lived here (docs/STORY.md §5d, docs/layers/onboarding/SITES.md §4): a lunch table for one, a fishing spot
  * over the clouds, the source, the first house Claude ever built, and five smiles that you find by looking at them.
  */
-final class Traces {
+public final class Traces {
     private Traces() {}
 
     /** Tokens for everyone: for one smile, for the fifth on top of that, and for the best catch. */
-    static final int SMILE_PAY = 2, ALL_SMILES_PAY = 20, CATCH_PAY = 5;
+    public static final int SMILE_PAY = 3, ALL_SMILES_PAY = 30, CATCH_PAY = 8;
     private static final int CATCHES = 7;
 
     /** On the far side of the playground, where no path goes. */
@@ -93,7 +93,7 @@ final class Traces {
         for (int y = tip - 1; y > 26; y--) if (s.v.isAir(edge - 2, y, z)) s.set(edge - 2, y, z, Blocks.CHAIN);
         BlockPos bucket = new BlockPos(x, f, z + 2);
         s.set(x, f, z + 2, Blocks.CAULDRON);
-        s.note(x + 1, f, z - 2, "killclaude.sign.fishing", 3);
+        s.sign(x + 1, f, z - 2, Direction.EAST, "killclaude.sign.fishing", 3);
         site.interacts.add(new Site.Interact("fishing", bucket, (live, player) -> {
             int now = live.run.ticks();
             Object last = live.memory().get("fishing_at");
@@ -119,7 +119,7 @@ final class Traces {
         for (double[] at : stones) s.fill(Sdf.capsule(new Vec3(x + at[0], f - 1, z + at[1]), new Vec3(x + at[0] * 0.92, f + at[2] - 1, z + at[1] * 0.92), 0.95), Mix.patches(Blocks.CALCITE, 3, Blocks.MOSS_BLOCK, 1));
         s.fill(Sdf.cylinder(x + 0.5, z + 0.5, 2.5, p.y() - 1, p.y()), Mix.of(Blocks.CUT_SANDSTONE));
         s.fill(Sdf.cylinder(x + 0.5, z + 0.5, 1.6, p.y(), p.y()), Mix.of(Blocks.WATER));
-        s.note(x + 3, f, z + 3, "killclaude.sign.source", 2);
+        s.chat(x + 3, f, z + 3, "killclaude.sign.source");
         s.set(x - 3, f, z + 3, Blocks.LANTERN);
         Cottage.lawn(s, x, z, p.radius(), p.y(), Blocks.LILY_OF_THE_VALLEY);
     }

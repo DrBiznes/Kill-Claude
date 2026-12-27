@@ -2,6 +2,7 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.chest.ChestKind;
@@ -56,9 +57,14 @@ record RunChests(LiveSite live) implements Chests.Host {
     }
 
     @Override
+    public int price(Chests.Spot spot) {
+        return Economy.chestPrice(spot.kind(), live.run.layer());
+    }
+
+    @Override
     public @Nullable Component pay(ServerPlayer player, Chests.Spot spot) {
         if (spot.kind() == ChestKind.BIG) return live.run.woolsPlaced() == 0 ? Component.translatable("killclaude.big_chest.locked") : null;
-        int price = spot.kind().price;
+        int price = price(spot);
         return Tokens.spend(player, price) ? null : Component.translatable("killclaude.loot.poor", price, Tokens.balance(player));
     }
 
@@ -92,7 +98,7 @@ record RunChests(LiveSite live) implements Chests.Host {
         // A golden one counts as the first too, a medical one doesn't.
         if (keepsPromise(spot) || spot.kind() == ChestKind.GOLDEN) live.run.firstChest(player);
         if (spot.kind() != ChestKind.SUPPLY) live.run.countChest(loot);
-        live.run.tellGot(player, told(spot.kind()), name(spot), spot.kind().price, loot);
+        live.run.tellGot(player, told(spot.kind()), name(spot), price(spot), loot);
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.sets.firework;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
+import com.killclaude.KcIds;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
@@ -40,7 +41,9 @@ final class ProvingGround {
         p.site.fights.add(new Site.Fight(p.id, box(-18, 1, -43, 18, 8, -9), List.of(p.id + "_in"), List.of(p.id + "_out"), List.of(ground(-15, 1, -26), ground(15, 1, -26), ground(0, 1, -41), ground(-10, 1, -36), ground(10, 1, -36)),
                 0, BossEntity.ROUNDS, false, null, live -> live.run.say(Component.translatable("killclaude.boss.party_popper.free"))));
         p.site.bosses.put(p.id, new Site.Boss(EnemyEntities.PARTY_POPPER.id(), new Vec3(0.5, 1, -31.5), (live, boss) -> enter(p, live, boss),
-                (live, round) -> live.run.say(Component.translatable("killclaude.boss.party_popper.round" + round)), player -> {}));
+                (live, round) -> live.run.say(Component.translatable("killclaude.boss.party_popper.round" + round)), player -> {},
+                // Something to do between the kegs, a little more each round.
+                List.of(List.of(KcIds.TOKEN, KcIds.TOKEN, KcIds.TOKEN, KcIds.TOKEN), List.of(KcIds.TOKEN, KcIds.TOKEN, KcIds.TOKEN, KcIds.TOKEN, KcIds.CURSOR), List.of(KcIds.TOKEN, KcIds.TOKEN, KcIds.TOKEN, KcIds.CURSOR, KcIds.CURSOR))));
         p.site.camera("", 11, 8, -13, -3, 2, -30);
     }
 

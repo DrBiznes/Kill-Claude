@@ -497,7 +497,7 @@ public final class RunSelfTest {
         check(on(() -> com.killclaude.items.Tokens.balance(me())) >= 2 * com.killclaude.director.Economy.WOOL_PAY, "two branches paid too little");
         log("difficulty {} after two branches, hits times {}", on(run::difficulty), on(run::hits));
         check(on(run::difficulty) > 1 + 0.15 * run.temperature().pace, "two branches did not raise the difficulty: " + run.difficulty());
-        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
+        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 2000)));
         int bought = 0;
         java.util.Set<com.killclaude.rooms.chest.ChestKind> seen = new java.util.HashSet<>();
         for (var chest : run.hub().loot().dealt().entrySet()) {
@@ -505,7 +505,7 @@ public final class RunSelfTest {
             String size = chest.getValue().name().toLowerCase(java.util.Locale.ROOT);
             boolean fresh = photos && seen.add(chest.getValue());
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size);
-            if (buy(run, spot, chest.getValue().price)) bought++;
+            if (buy(run, spot, price(run, chest.getValue()))) bought++;
             if (fresh) photo(run, spot.pos(), spot.facing(), "chest_" + size + "_open");
         }
         log("  opened {} of {} chests", bought, run.hub().loot().dealt().size());
@@ -840,7 +840,7 @@ public final class RunSelfTest {
             check(!hub.fighting(), "the combat shrine worked twice");
         });
         hub.loot().dealt().entrySet().stream().filter(e -> e.getValue() == com.killclaude.rooms.chest.ChestKind.SMALL).findFirst()
-                .ifPresent(e -> check(buy(run, e.getKey(), e.getValue().price), "the first chest did not open"));
+                .ifPresent(e -> check(buy(run, e.getKey(), price(run, e.getValue())), "the first chest did not open"));
     }
 
     /** The extras of a main area: both ways on every ride, the lunch, a day of fishing, and every smile looked at from where it is meant to be seen. */
@@ -873,7 +873,7 @@ public final class RunSelfTest {
                 if (lunch) check(on(() -> me().getHealth() >= me().getMaxHealth() - 3), "lunch did not heal");
                 else waitTicks(45);
             }
-            if (!lunch) check(on(() -> com.killclaude.items.Tokens.balance(me())) == coins + 5, "seven catches paid the wrong sum");
+            if (!lunch) check(on(() -> com.killclaude.items.Tokens.balance(me())) == coins + com.killclaude.rooms.content.onboarding.Traces.CATCH_PAY, "seven catches paid the wrong sum");
         }
         for (Site.Zip zip : hub.site.zips) {
             act(() -> {
@@ -940,6 +940,10 @@ public final class RunSelfTest {
     }
 
     /** @return false if it was opened before */
+    private static int price(Run run, com.killclaude.rooms.chest.ChestKind kind) {
+        return com.killclaude.director.Economy.chestPrice(kind, run.layer());
+    }
+
     private static boolean buy(Run run, Site.ChestSpot chest, int price) {
         act(() -> stand(run.hub(), chest.pos().above()));
         waitTicks(6);
@@ -3488,9 +3492,9 @@ public final class RunSelfTest {
         combatShrine(run, false);
         chests(run, run.hub());
         Run first = run;
-        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 500)));
+        act(() -> party().forEach(p -> com.killclaude.items.Tokens.add(p, 2000)));
         int bought = 0;
-        for (var chest : first.hub().loot().dealt().entrySet()) if (bought < 2 && buy(first, chest.getKey(), chest.getValue().price)) bought++;
+        for (var chest : first.hub().loot().dealt().entrySet()) if (bought < 2 && buy(first, chest.getKey(), price(first, chest.getValue()))) bought++;
         shop(run);
         act(() -> {
             com.killclaude.items.Hearts.addContainer(me());

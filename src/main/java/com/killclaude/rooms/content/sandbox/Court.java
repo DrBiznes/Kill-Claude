@@ -11,10 +11,7 @@ import com.killclaude.rooms.style.Beach;
 import com.killclaude.rooms.style.Monument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -34,8 +31,8 @@ final class Court {
     /** Everything inside this goes when the castle falls: a block past the court's edge, so nothing is left hanging. */
     static final double GONE = Sandbox.ARENA + 1;
     private static final int BELL_Z = 21, GATE = 29;
-    /** The fall: so many rows at once, so often. Then a moment to look round. */
-    private static final int ROWS = 4, STEP = 3, LOOK_ROUND = 40;
+    /** A moment to look round once the castle is down. */
+    private static final int LOOK_ROUND = 40;
 
     static void build(Site site) {
         Sculpt s = site.sculpt;
@@ -62,7 +59,7 @@ final class Court {
             site.interacts.add(new Site.Interact("finale_bell_" + (x + 1), new BlockPos(x, FEET + 2, BELL_Z), (live, player) -> live.run.ringBell(player)));
         }
         site.examBell = new BlockPos(0, FEET + 2, BELL_Z);
-        s.note(5, FEET, BELL_Z + 1, "killclaude.sign.castle_bell", 4);
+        s.sign(5, FEET, BELL_Z + 1, Direction.SOUTH, "killclaude.sign.castle_bell", 4);
     }
 
     // ---- The fight -------------------------------------------------------------------------------
@@ -77,58 +74,32 @@ final class Court {
         site.examTrigger = box(-r, FEET, -r, r - 1, FEET + 8, r - 1);
         site.examFloor = new Site.ExamFloor(new Vec3(0, FEET, 0), Sandbox.ARENA, 0, new Vec3(0.5, FEET, -35.5));
 
-        int top = site.volume.bounds()[4], parts = (top - FEET) / ROWS + 1;
-        for (int part = 0; part < parts; part++) {
-            int high = top - part * ROWS;
-            site.stage("fall_" + part, o -> inside((x, z) -> {
-                for (int y = Math.max(FEET, high - ROWS + 1); y <= high; y++) {
-                    // Near the floor all of it: the monument may have bloomed by then.
-                    if (y < FEET + Monument.HEIGHT || !site.volume.isAir(x, y, z)) o.set(x, y, z, Sculpt.AIR);
-                }
-            }));
-        }
+        CastleFall fall = new CastleFall(site);
         site.stage("gates_shut", o -> {
             for (int w = -4; w <= 4; w++) for (int y = FEET; y <= FEET + 8; y++) {
                 for (int[] at : new int[][] {{w, GATE}, {w, -GATE}, {GATE, w}, {-GATE, w}}) if (site.volume.isAir(at[0], y, at[1])) o.set(at[0], y, at[1], Blocks.STRIPPED_BIRCH_LOG);
             }
         });
-        site.examDelay = parts * STEP + LOOK_ROUND;
-        site.onExamStart = live -> start(live, parts, top);
+        site.examDelay = fall.length() + LOOK_ROUND;
+        site.onExamStart = live -> start(live, fall);
         site.onExamWon = live -> live.unstage("gates_shut");
     }
 
-    private interface Column {
+    interface Column {
         void at(int x, int z);
     }
 
-    private static void inside(Column work) {
+    static void inside(Column work) {
         int r = (int) Math.ceil(GONE);
         for (int x = -r; x < r; x++) for (int z = -r; z < r; z++) if (Math.hypot(x + 0.5, z + 0.5) <= GONE) work.at(x, z);
     }
 
-    private static void start(LiveSite live, int parts, int top) {
+    private static void start(LiveSite live, CastleFall fall) {
         live.clearMonument();
         live.stage("gates_shut");
         hold(live);
-        for (int i = 0; i < parts; i++) {
-            int part = i;
-            live.after(1 + i * STEP, () -> fall(live, part, top - part * ROWS));
-        }
+        fall.start(live);
         live.after(live.site.examDelay + 20, () -> keepIn(live));
-    }
-
-    private static void fall(LiveSite live, int part, int y) {
-        live.stage("fall_" + part);
-        var sand = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
-        // Wider further down, as the castle is.
-        double wide = Math.min(20, 5 + (Sandbox.COURT + 64 - y) * 0.25);
-        for (int i = 0; i < 16; i++) {
-            double a = i * Math.PI / 8 + part;
-            Vec3 at = live.site.world(new Vec3(Math.cos(a) * wide, y, Math.sin(a) * wide));
-            live.level.sendParticles(sand, at.x, at.y, at.z, 10, 2, 2, 2, 0);
-        }
-        if (part % 2 == 0) live.sound(new BlockPos(0, y, 0), SoundEvents.SAND_BREAK, 4f, 0.5f);
-        if (part % 5 == 0) live.sound(new BlockPos(0, y, 0), SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
     }
 
     /** Nobody fights from outside the wall, or stands in a gate that has just shut. */

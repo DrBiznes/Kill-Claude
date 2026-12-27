@@ -51,7 +51,7 @@ final class WorldLabel {
         float left = -half + PAD + PICTURE + GAP, first = (high - lines.size() * LINE) / 2f + 1.5f;
         pose.pushPose();
         pose.translate(0.5, BOTTOM, 0.5);
-        FloatingBox.draw(pose, buffers, far, half, -high, high, false, alpha, at -> {
+        FloatingBox.draw(pose, buffers, far, half, -high, high, alpha, at -> {
             picture(played == null ? NO_PICTURE : world.icon(), at, -half + PAD, PAD, alpha, buffers);
             for (int i = 0; i < lines.size(); i++) FloatingBox.write(font, lines.get(i), left, first + i * LINE, FloatingBox.fade(i == 0 ? Ui.IVORY : Ui.OAT_DARK, alpha), at, buffers);
         });

@@ -312,6 +312,8 @@ public final class IceSliding {
 
     /** Starts or refreshes a slide on an enemy across clear ice. */
     public static void startEnemySlide(ServerLevel level, LivingEntity entity, @Nullable UUID attackerId, Vec3 dir, double speed, int passes, Set<UUID> crashed) {
+        // A Drift on its belly or a Cold Start in its block has rules of its own (enemy/Slide).
+        if (entity instanceof KcEnemy enemy && enemy.slidesByItself()) return;
         Vec3 flat = new Vec3(dir.x, 0.0, dir.z);
         if (flat.lengthSqr() < 1e-6) return;
         Vec3 unit = flat.normalize();

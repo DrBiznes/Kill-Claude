@@ -123,20 +123,47 @@ public final class LevelGameTests {
             for (long seed = 0; seed < 2000; seed++) {
                 Map<String, String> dealt = layer.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
-                long made = dealt.values().stream().filter(w -> Wings.get(w).made()).count();
-                helper.assertTrue(made == (hub.slots.stream().anyMatch(Layouts::has) ? 1 : 0), map + " seed " + seed + " deals " + made + " branches made from sets");
                 seen.addAll(dealt.values());
             }
             for (String wing : seen) {
                 Site home = Wings.get(wing).building() ? hub : Levels.get(wing).join();
                 helper.assertTrue(home.wools.containsKey(wing), wing + " has no wool");
             }
+            helper.assertTrue(seen.containsAll(hub.slots.stream().filter(Layouts::has).toList()), map + " never deals its set: " + seen);
             helper.assertTrue(seen.containsAll(layer.sealed()), map + " never deals some sealed wing: " + seen);
         }
         helper.succeed();
     }
 
     /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    /** Letters of Minecraft's font that are not six pixels wide with their gap. The server has no font to ask. */
+    private static int wide(String line) {
+        int wide = 0;
+        for (char c : line.toCharArray()) wide += "i!,.:;|'".indexOf(c) >= 0 ? 2 : c == 'l' || c == '`' ? 3 : " It[]".indexOf(c) >= 0 ? 4 : "fk<>(){}\"*".indexOf(c) >= 0 ? 5 : c == '@' || c == '~' || c == '▼' ? 7 : 6;
+        return wide;
+    }
+
+    /** A sign shows only what fits on the line, and drops the words after it without a trace. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void signsShowEveryWord(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+                net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
+                var block = site.authored(at).getBlock();
+                if (!(block instanceof net.minecraft.world.level.block.SignBlock)) continue;
+                int room = block instanceof net.minecraft.world.level.block.CeilingHangingSignBlock || block instanceof net.minecraft.world.level.block.WallHangingSignBlock ? 60 : 90;
+                for (var message : entry.getValue().getCompound("front_text").getList("messages", net.minecraft.nbt.Tag.TAG_STRING)) {
+                    var line = net.minecraft.network.chat.Component.Serializer.fromJson(message.getAsString(), helper.getLevel().registryAccess());
+                    if (line != null) check(problems, wide(line.getString()) <= room, id + ": the sign at " + at.toShortString() + " has no room for \"" + line.getString() + "\"");
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
     /** Text in the air says something on every line it promises (rooms/text). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void floatingTextIsWritten(GameTestHelper helper) {
@@ -148,9 +175,8 @@ public final class LevelGameTests {
                 net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
                 if (!site.authored(at).is(com.killclaude.rooms.text.TextModule.BLOCK.get())) continue;
                 texts++;
-                String key = entry.getValue().getString("key");
-                for (int i = 1; i <= entry.getValue().getInt("lines"); i++) {
-                    check(problems, net.minecraft.locale.Language.getInstance().has(key + "." + i), id + ": the text at " + at.toShortString() + " has no line " + key + "." + i);
+                for (String key : com.killclaude.rooms.text.FloatingTextEntity.keys(entry.getValue())) {
+                    check(problems, net.minecraft.locale.Language.getInstance().has(key), id + ": the text at " + at.toShortString() + " has no " + key);
                 }
             }
         }
@@ -299,10 +325,10 @@ public final class LevelGameTests {
             if (site.goods.stream().allMatch(g -> g.meal() != null)) continue;
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 200; seed++) {
-                var stock = SiteLoot.stock(site, seed);
+                var stock = SiteLoot.stock(site, seed, 1);
                 helper.assertTrue(stock.size() == site.goods.size(), map + " seed " + seed + " leaves a stand empty");
                 String names = stock.values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString();
-                helper.assertTrue(names.equals(SiteLoot.stock(site, seed).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
+                helper.assertTrue(names.equals(SiteLoot.stock(site, seed, 1).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
                         map + " seed " + seed + " stocks two ways");
                 seen.add(names);
             }

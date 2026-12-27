@@ -3,6 +3,7 @@ package com.killclaude.rooms.level;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.belt.BeltBlock;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.run.Run;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -65,7 +67,9 @@ final class LiveGround {
                 for (int dz = -1; dz <= 1 && solid; dz++) {
                     BlockPos p = local.offset(dx, 0, dz);
                     // Only ground that is there in the authored level and right now.
-                    solid = !site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && !level.getBlockState(site.world(p)).isAir();
+                    // A belt would only carry them off again.
+                    BlockState under = level.getBlockState(site.world(p));
+                    solid = !site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && !under.isAir() && !(under.getBlock() instanceof BeltBlock);
                 }
             }
             boolean trap = site.traps.contains(feet.subtract(site.origin).asLong());
