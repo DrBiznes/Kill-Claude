@@ -209,6 +209,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `crew_models.py` | Token, Cursor, Spinner |
 | `next_crew.py` | Legacy, Linter, Uploader |
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
+| `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 
@@ -220,6 +221,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
 - **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
 - **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
+- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). Its fourth, purple ring has no look of its own on the model.
+- **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
+  Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
+- **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:

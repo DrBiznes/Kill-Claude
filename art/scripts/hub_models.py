@@ -173,7 +173,7 @@ def terraces():
     return [Bone('root',None,Z),
       Bone('land','root',Z,[Cube((-12,0,-11),(24,4,23),'stone',{**ground(GRASS,BARE),'north':ROCK}),Cube((-12,4,-3),(24,3,15),'stone',{**ground(GRASS,BARE),'north':ROCK}),Cube((-12,7,3),(24,3,9),'stone',ground(GRASS,ROCK)),
         # The stream comes down all three and over the front edge.
-        Cube((-9,10.05,3),(3,0,9),'water',None,['up']),Cube((-9,7,2),(3,3,1),'water'),Cube((-9,7.05,-3),(3,0,5),'water',None,['up']),Cube((-9,4,-4),(3,3,1),'water'),Cube((-9,4.05,-11),(3,0,7),'water',None,['up']),Cube((-9,0,-11.9),(3,4,1),'water'),
+        Cube((-9,10.05,3),(3,0,9),'water',None,['up']),Cube((-9,7,2),(3,3,1),'water'),Cube((-9,7.05,-3),(3,0,5),'water',None,['up']),Cube((-9,4,-4),(3,3,1),'water'),Cube((-9,4.05,-11.9),(3,0,8),'water',None,['up']),Cube((-9,0,-11.9),(3,4,1),'water'),
         *tree(-3,7,0,'pink'),*tree(9,10,9,'leaf'),
         Cube((6,7,-2),(5,3,4),'stone'),Cube((5.5,10,-2.5),(6,1,5),'roof'),Cube((6.5,11,-1.5),(4,1,3),'roof')]),
       Bone('tower','root',(3,10,7),[Cube((0,10,4),(6,1,6),'stone'),Cube((1,11,5),(4,4,4),'stone'),Cube((0,15,4),(6,5,6),'stone'),Cube((-1,20,3),(8,1,8),'roof'),Cube((0,21,4),(6,1,6),'roof'),Cube((1,22,5),(4,1,4),'roof'),Cube((2.5,23,6.5),(1,1,1),'copper')]),
@@ -184,7 +184,7 @@ def terraces():
       *[Bone(f'foam_{i}','root',(-7.5,y,z),[Cube((-9,y,z-.06),(3,1,0),'foam',None,['north'])]) for i,(y,z) in enumerate(((9,2),(6,-4),(3,-11.9)),1)],
       # Unfinished: bare boards where the garden comes, and scaffolding on the tower.
       Bone('planks','root',(0,4,-7),[Cube((-5,4,-11),(17,1,7),'wood',{'up':planks}),Cube((-12,4,-11),(2,1,7),'wood',{'up':planks}),Cube((2,5,-9),(5,1,2),'wood'),Cube((3,6,-9),(3,1,2),'wood')]),
-      Bone('scaffold','root',(3,10,7),[Cube((x,10,z),(1,11,1),'brass') for x in(-2,7) for z in(2,11)]+[Cube((-2,14,1.5),(10,1,2),'wood'),Cube((-2.5,17.5,2.5),(2,1,9),'wood'),Cube((7,12.5,2.5),(2,1,9),'wood')])]
+      Bone('scaffold','root',(3,10,7),[Cube((x,10,z),(1,11,1),'brass') for x in(-2,7) for z in(2,11)]+[Cube((-2.5,14,1.5),(11,1,2),'wood'),Cube((-2.5,17.5,2.5),(2,1,9),'wood'),Cube((7.2,12.5,2.5),(2,1,4),'wood')])]
 def variants(done,todo):
     def f(finished,l=4): return {n:{'scale':hold(ON if (n in done)==finished else OFF,0,l)} for n in(*done,*todo)}
     return f
@@ -228,7 +228,7 @@ def sandbox():
       Bone('castle','root',(6,4,-7),[Cube((4,4,-9),(3,4,5),'sand',B),Cube((3,4,-10.5),(3,6,3),'sand',B),Cube((3,4,-5.5),(3,6,3),'sand',B),Cube((4,10,-9.5),(1,6,1),'beam')]),
       Bone('flag','castle',(5,14,-9),[Cube((5,13,-9),(4,3,0),'clay',{'north':cloth},['north'])]),
       Bone('castle_rest','root',(9,4,-7),[Cube((7,4,-9),(3,4,5),'sand',B),Cube((9,4,-10.5),(3,6,3),'sand',B),Cube((9,4,-5.5),(3,6,3),'sand',B),Cube((6,8,-8),(3,3,3),'sand',B)]),
-      Bone('blueprint','root',(9,4,-7),[Cube((7,4,-8),(5,7,1),'paper',{'north':lambda im:drawn_into(im,drawn),'south':lambda im:drawn_into(im,drawn)}),Cube((7,4,-11.5),(5,0,3),'paper',{'up':plan},['up'])])]
+      Bone('blueprint','root',(9,4,-7),[Cube((7,4,-8),(5,7,1),'paper',{'north':lambda im:drawn_into(im,drawn),'south':lambda im:drawn_into(im,drawn)}),Cube((7,4.05,-11.5),(5,0,3),'paper',{'up':plan},['up'])])]
 def drawn_into(im,draw):
     big=Image.new('RGBA',(6,7)); draw(big); im.paste(big.crop((0,0,*im.size)),(0,0))
 def sandbox_anims():
