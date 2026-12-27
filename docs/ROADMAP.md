@@ -69,7 +69,8 @@ james wants larger orchestration and independent development from here. The orde
    | **Hub worlds:** one place in two states (STORY §6) | Draft on `claude/project-thread-t4zze3`, no PR yet |
 
    They belong together: the menu opens the hub, and a lobby party lands in it. Finished means a person has tried each, two people for the lobby.
-2. **A second world, and a run that crosses two layers.** Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
+2. **The second world, The Sandbox (desert), and a run that crosses two layers.** The world is **Decided** (james, 2026-12-27); its look is in STORY §4.
+   Everything so far is one layer. Leaving a layer, arriving in the next, carrying a
    build and a rising difficulty are untested and matter more than a third world. Built with the method in [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md).
 3. **Two more worlds,** then the fake-out, the hijacked layer and the boss layer. That is the first complete run.
 4. **Claude's voice** (AI_DIRECTOR §3–§5), unlocks and the logbook, more items and weapons. These touch few level files, so they can run
@@ -95,7 +96,6 @@ When a choice is cheap to undo, make it and go on. Bring james a short list of r
 | Question | Until then we assume |
 |---|---|
 | Is the **story** right: every world is a request Claude granted, Grok "renovates" it and signs Claude's name? | Yes. All of layer 1 is being built on it |
-| Which world comes second? | **The Sandbox** (desert). It is the furthest from layer 1 in look and terrain, so it tests the method best |
 | Do later runs keep the same story once Claude has been saved? | STORY §2, "Later runs" |
 
 ## 6. Open, for a playtest to answer
