@@ -67,7 +67,7 @@ public class HandleEntity extends LivingEntity implements HookTarget, PlayerAlly
         entityData.set(READY, ready);
     }
 
-    /** From 0 to 1 while somebody pulls. Server only. */
+    /** Whether somebody pulls it. Server only. */
     public boolean isHeld() {
         return holder != null;
     }
