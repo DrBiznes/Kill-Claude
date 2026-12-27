@@ -94,7 +94,8 @@ lake with the second wool would have made the third branch impossible. No single
 ## 5. Machines
 
 - Cloud sessions build, test and take pictures ([CLOUD.md](CLOUD.md)). They can't judge feel, sound or frame rate.
-- **Blockbench is on james's PC,** one program for everyone, so one thread uses it at a time and leaves projects it didn't open alone.
+- **Blockbench is on james's PC,** one program for everyone, so one thread uses it at a time and leaves projects it didn't open alone. What it makes next is
+  the queue in [../ENEMIES.md](../ENEMIES.md) §8.
 - `C:\hackerman\Kill-Claude` is **where james plays.** Never switch its branch, pull, build or stop a program there unless james asks. Use a separate
   worktree under `.claude/worktrees/`.
 

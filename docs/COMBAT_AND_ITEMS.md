@@ -637,26 +637,12 @@ Cursed items only come from Claude's deals. Target for v1: ~60 items, 20 in the 
 
 ## 4. Enemies
 
-All are constructs with custom animated models (GeckoLib). Each teaches one idea.
+The whole plan, with spawn tags, first layers, modifiers and the full list: [ENEMIES.md](ENEMIES.md). Built today: the **Token** (small walkers that bite), the
+**Cursor** (blinks and shoots along a line) and the **Spinner** (stands and turns out a spiral), and a plain elite.
 
-**Art style:** blocky and vanilla-like, in the spirit of Minecraft Dungeons: cuboid parts, 16px-per-block
-texture density, a limited palette per layer, emissive accents in the projectile colour language.
+**Art style:** blocky and vanilla-like, in the spirit of Minecraft Dungeons: cuboid parts, 16 px a block,
+a limited palette, emissive accents in the projectile colour language.
 They should look like they belong next to vanilla mobs.
-
-| Enemy | Behaviour | Teaches |
-|---|---|---|
-| **Token** | Small swarmers, weak melee | Area damage |
-| **Cursor** | Blinks; paints a line telegraph, then fires along it | Sidestep |
-| **Autocomplete** | Fires where you are *going* to be | Change direction |
-| **Linter** | Front shield, slow advance, blue ground wave | Flank, jump |
-| **Crawler** | Wall-climbing, leaves slowing web | Verticality |
-| **Spinner** | Stationary, rotating spiral of orange shots | Find the gap |
-| **Daemon** | Buffs nearby enemies until killed | Target priority |
-| **Captcha** | Invulnerable until its three lit panels are hit in order | Aim under pressure |
-| **Hallucination** (Act 2) | Fake copies of real enemies, die in one hit, real damage | Phase Lens, attention |
-| **Guardrail** (Act 2) | Raises walls that cut the room | Repositioning |
-
-Elites get one affix: Ignited, Shocking, Frozen, Echoing (attacks twice), Verbose (extra projectiles).
 
 ### Branch bosses
 
