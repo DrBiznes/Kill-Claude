@@ -79,8 +79,8 @@ One package of shared parts per layer makes separate builders' work read as one 
 
 ### 2d. The sky
 
-`client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
-work here first.
+`client/RunSky` draws an early morning over a sea of clouds for the whole run dimension. A world with its own time of day is one line in `client/WorldTimes` (where it stands, how high the sun is, what its sky is tinted with): sun, haze and light
+follow. The Sandbox has noon that way.
 
 ### 2e. Blocks of our own
 
@@ -476,4 +476,4 @@ it doesn't know either.
 | `run/Run` | One run: who is where, wool, the big chest, the finale, dying and coming back |
 | `director/Battle`, `Pacer`, `LootRolls` | Waves, drops, what is in a chest |
 
-**Still built for one layer,** and first in line when a second world starts: `RunSky` and the plots in §1.
+**Still built for one layer,** and first in line when a second world starts: the plots in §1.

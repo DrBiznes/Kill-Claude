@@ -1,6 +1,6 @@
 # Layer 2: The Cache
 
-**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in [NEW_WORLD](../NEW_WORLD.md) §3 and here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**Build steps 1 and 2 of §12 from it, then stop.** james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. More may come (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"sunken treasure but i can breathe."* Claude built the bottom of the sea with the treasure on it, and then had to put the sea somewhere. It comes and goes.
@@ -144,7 +144,7 @@ Loose cannons slide across and hurt who is in their way: 20 for enemies, 4 for p
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The captain's cabin** | Everything is nailed down, and the door is in the ceiling. One winch. Roll it, and walk out. Safe |
+| 1 | **The captain's cabin** | Safe. Everything is nailed down except a sea chest, and the door is in the ceiling, locked. One winch. On one side you can walk to the door, on the other the chest slides down and bursts open on its key. Work out the order |
 | 2 | **Gun deck** | First fight, with a winch at each end. Cannons slide |
 | 3 | **The galley** | Breather, supplies. On its side: you walk on cupboards |
 | 4 | **The long hold** | Two waves, and the way out is only reachable on the right side. Shooters behind crates lose their cover when it rolls |
@@ -166,7 +166,7 @@ Loose cannons slide across and hurt who is in their way: 20 for enemies, 4 for p
 |---|---|
 | 1 | Keel down |
 | 2 | On its side. The mast lies across the room as a bar to jump and hide behind |
-| 3 | On the other side. After every roll it holds on for a second and then slides: roll twice |
+| 3 | On the other side. After a roll it grabs the mast, and you see it hang there by one hand: roll again, or hit the hand |
 
 Freed, it climbs back to the bow and points forward, and the wool hangs from its hand.
 
@@ -179,7 +179,7 @@ On the way things come through the portholes. The raft is a moving platform on a
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The boiler cellar** | A small raft in a small shaft and a handle. Pump yourself up. Safe |
+| 1 | **The boiler cellar** | A small raft in a small shaft. The handle is on the wall, not on the raft, and a valve lets the water out again. Push a barrel against the valve, pump, and jump on before it is too high. Safe |
 | 2 | **First floor** | A fight across the gap between raft and gallery. Barrels float in the gap and can be shoved into walkers' shins |
 | 3 | **Rising** | Half a minute on the raft. Pings through the portholes, and one valve that lets water out until somebody hits it shut |
 | 4 | **The keeper's room** | Breather on the gallery, supplies, a bed, a very wet book |
@@ -214,7 +214,7 @@ Other enemies fight you as always, so it is always a choice: him or the thief. T
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The counter** | One plinth, one thief, slow, no other enemy. You see what it wants |
+| 1 | **The counter** | One plinth, two holes on opposite sides, a thief from each, and a few Tokens in between. A first real choice, with little to lose |
 | 2 | **Shelves A to F** | Two holes. Corridors between shelves, and shelves that can be pushed over to shut one |
 | 3 | **The cloakroom** | Breather, supplies. A window into the vault |
 | 4 | **The turntable** | The plinth stands on a turning floor, four holes, two waves |
@@ -236,7 +236,7 @@ Other enemies fight you as always, so it is always a choice: him or the thief. T
 |---|---|
 | 1 | Enough gold everywhere |
 | 2 | Thieves come as well, and take the gold away from both of you |
-| 3 | Three pieces are left, and it knows. It only lands where nobody stands within 8 |
+| 3 | Three pieces are left. It circles above one, with a white ring of 8 on the floor below it, and lands when nobody stands in the ring |
 
 Freed, it brings back what it took from you: the wool, and one of your own buttons.
 
@@ -248,7 +248,7 @@ A station for listening to the sea. **It is dark in here on purpose:** the one p
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The first bell** | One bell, one room, one door you couldn't see. Safe |
+| 1 | **The first bell** | Safe. The door is on the far side of a room full of shelves, and one ring isn't enough to get there. There is a second bell on the way. Find it before the picture fades |
 | 2 | **Stepping stones** | A way over a shallow basin. Ring, remember, walk. Falling in costs only the time |
 | 3 | **Echo** | Two bells, high and low. The high one shows ways, the low one shows what is wrong with them |
 | 4 | **Listening** | A small fight: Crawlers click on the walls. The bell also dazes them for 1.5 s |

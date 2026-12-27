@@ -13,7 +13,7 @@ import java.util.Locale;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-/** Every passive and accessory by itself. Fills itself: a new {@link Passive} is here without a line of code. */
+/** Every passive by itself; the accessories are next to them ({@link AccessoriesStation}). Fills itself: a new {@link Passive} is here without a line of code. */
 @PlaygroundStation
 public final class PassivesStation extends BasicStation {
     public PassivesStation() {
@@ -22,10 +22,15 @@ public final class PassivesStation extends BasicStation {
 
     @Override
     public List<StationButton> buttons() {
+        return oneEach(false);
+    }
+
+    static List<StationButton> oneEach(boolean accessories) {
         List<StationButton> out = new ArrayList<>();
         for (Passive passive : Passive.values()) {
+            if (passive.accessory != accessories) continue;
             ItemStack item = new ItemStack(ItemModule.item(passive));
-            out.add(StationButton.action(passive.name().toLowerCase(Locale.ROOT), item.getHoverName().getString(), passive.accessory ? "accessory" : "",
+            out.add(StationButton.action(passive.name().toLowerCase(Locale.ROOT), item.getHoverName().getString(), "",
                     player -> Hands.giveAll(player, List.of(new ItemStack(ItemModule.item(passive))))));
         }
         return out;

@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/bug_report",
+  "places": [
+    {"bone": "head", "at": [0, 3.6, 4.3], "turn": [0, 180, 0]}
+  ]
+}

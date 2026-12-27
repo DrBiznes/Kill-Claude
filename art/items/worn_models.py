@@ -192,6 +192,13 @@ MODELS = {
         box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", 45, (0, 0, 0))), box(-0.25, 0, -0.35, 0.25, 4.6, 0, "g", ("z", -45, (0, 0, 0))),
         box(-0.5, -0.5, -0.5, 0.5, 0.4, 0, "y")]
         + pixels([".rr.rr.", "rRrrrrr", "rRrrrrr", ".rrrrr.", "..rrr..", "...r..."], 0.62, -1, 0, y=-2.1),
+    # A warning sign that floats beside the head, across from the Attention Head.
+    "cascading_failure": pixels([".....y.....", "....yYy....", "....yky....", "...yYkYy...", "...yYkYy...", "..yYYkYYy..", "..yYYYYYy..", ".yYYYkYYYy.", "yyyyyyyyyyy"], 0.55, -0.4, 0.4)
+        + [box(-0.35, 3.2, -0.35, 0.35, 3.9, 0.35, "r"), box(-3, -3.6, -0.3, -2.4, -3, 0.3, "a"), box(2, -3.9, -0.3, 2.6, -3.3, 0.3, "a")],
+    # An earring.
+    "rounding_ring": pixels([".g.", "yyy", "y.y", "y.y", "yyy"], 0.55, -0.6, 0) + [box(-0.3, -2, -0.5, 0.3, -1.4, -0.1, "t")],
+    # An umbrella pinned to the chest.
+    "grace_period": pixels(["..ttt..", ".ttttt.", "ttttttt", "t..G..t", "...G...", ".b.G...", ".bbb..."], 0.42, -0.6, 0),
     # A brick band with a flame that stands on it.
     "firewall_bracelet": band(2.3, 2.3, -0.9, 0.9, 0.45, "o") + band(2.3, 2.3, -0.15, 0.15, 0.55, "W")
         + pixels(["..a..", ".aa.a", ".aAaa", "aAYAa", "aYYYa", ".aYa."], 0.5, -3.3, -2.8, y=0.6),
@@ -206,6 +213,38 @@ MODELS = {
     "failover_necklace": band(2.7, 1.9, -0.3, 0.3, 0.35, "y", z=2.2) + [
         box(0.1, -1.7, -0.6, 1.7, -0.3, 0, "s"), box(0.4, -1.4, -0.75, 1.4, -0.6, -0.6, "k"),
         box(-1.7, -1.9, -0.7, -0.1, -0.3, 0, "y"), box(-1.45, -1.65, -0.95, -0.35, -0.55, -0.7, "t")],
+    # A four-leafed clover behind the right ear.
+    "lucky_seed": [box(-0.25, -1.6, -0.25, 0.25, 2, 0.25, "e"), box(-0.6, -2.2, -0.6, 0.6, -1.2, 0.6, "y")]
+        + pixels(["ll.ll", "lLlLl", ".lel.", "lLlLl", "ll.ll"], 0.75, -0.3, 0.3, y=3),
+    # A memory chip strapped to the thigh, leaking.
+    "memory_leak": band(2.15, 2.15, -0.3, 0.3, 0.25, "k", z=2.3) + [
+        box(-1.8, -1.1, -0.7, 1.8, 1.3, 0, "k"), box(-1.4, -0.7, -0.95, 1.4, 0.9, -0.7, "s"), box(-0.9, -0.1, -1.05, 0.9, 0.3, -0.95, "r"),
+        box(-0.35, -2.4, -0.8, 0.35, -0.7, -0.3, "r"), box(-0.55, -3.2, -0.95, 0.55, -2.2, -0.15, "r")]
+        + [box(x - 0.2, 1.3, -0.5, x + 0.2, 1.7, -0.1, "g") for x in (-1.2, -0.4, 0.4, 1.2)],
+    # A gauge pinned to the chest, its needle near the top.
+    "high_confidence": [box(-1.7, -1, -0.5, 1.7, 1, 0, "w"), box(-1.2, 1, -0.5, 1.2, 1.5, 0, "w"), box(-1.9, -1.4, -0.6, 1.9, -0.9, 0, "s"),
+        box(-1.75, -0.4, -0.6, -1.3, 0.7, -0.5, "r"), box(-1.1, 1, -0.6, 0.1, 1.4, -0.5, "y"), box(0.5, 0.9, -0.6, 1.1, 1.35, -0.5, "l"),
+        box(-0.15, -0.8, -0.75, 0.15, 1, -0.5, "t", ("z", -45, (0, -0.8, 0)))],
+    # A plus between two arrows that chase each other, on the shin.
+    "positive_feedback": pixels([".ttttt.", ".t...tt", "...w..t", "a.www.t", "a..w...", "aa...a.", ".aaaaa."], 0.5, -0.5, 0),
+    # Two exhausts on the lower back. Out behind is +z.
+    "burn_rate": [box(-0.8, -0.8, 0, 0.8, 0.8, 1.8, "s"), box(-0.95, -0.95, 1.2, 0.95, 0.95, 1.6, "k"), box(-0.6, -0.6, 1.8, 0.6, 0.6, 2.8, "a"),
+        box(-0.4, -0.2, 2.8, 0.4, 0.8, 3.8, "A"), box(-0.2, 0.3, 3.8, 0.2, 0.9, 4.6, "Y")],
+    # Three thoughts behind the head, each bigger than the one before.
+    "chain_of_thought": [box(-0.6, 0, -0.6, 0.6, 1.1, 0.6, "w"), box(0.4, 2, 0.4, 2.2, 3.6, 2.2, "w"), box(1.4, 4.7, 1, 5, 7.2, 3.6, "w"), box(2, 4.3, 1.3, 4.4, 7.6, 3.3, "w"),
+        box(0.1, 1, 0, 0.6, 2.1, 0.5, "t"), box(1.7, 3.5, 1.4, 2.2, 4.8, 1.9, "t"), box(2.4, 5.7, 0.8, 2.8, 6.1, 1, "t"), box(3.1, 5.7, 0.8, 3.5, 6.1, 1, "t"), box(3.8, 5.7, 0.8, 4.2, 6.1, 1, "t")],
+    # A hook on the back of the thigh, hung from a bit of web.
+    "webhook": pixels(["G.G.G", ".GGG.", "..t..", "..t..", "..t.t", "t.t..", "ttt.."], 0.6, -0.7, -0.1),
+    # The bug itself, on the back of the head.
+    "bug_report": [box(-1.1, -1.6, -0.9, 1.1, 1.2, 0, "r"), box(-0.1, -1.6, -1, 0.1, 1.2, -0.9, "k"), box(-0.7, 1.2, -0.7, 0.7, 2, 0, "k"),
+        box(-0.8, -0.6, -1, -0.4, 0, -0.9, "k"), box(0.4, 0.3, -1, 0.8, 0.8, -0.9, "k")]
+        + [box(min(s * 1.1, s * 1.9), y, -0.4, max(s * 1.1, s * 1.9), y + 0.25, -0.1, "k") for s in (-1, 1) for y in (-1.1, -0.2, 0.7)]
+        + [box(s * 0.5 - 0.1, 2, -0.5, s * 0.5 + 0.1, 2.8, -0.3, "k") for s in (-1, 1)],
+    # A cracked core on the shin.
+    "segfault": [box(-1.6, -1.6, -0.6, 1.6, 1.6, 0, "k"), box(-1.2, -1.2, -0.85, 1.2, 1.2, -0.6, "s")]
+        + pixels(["..R.", ".rR.", ".Rr.", "..r.", ".r..", ".r.."], 0.55, -1, -0.8, y=-0.2),
+    # Three bolts that wait behind the back.
+    "orphan_process": [box(x - w, y - h, z - w, x + w, y + h, z + w, m) for x, y, z in ((-6.5, 1, 0), (6.5, 1, 0), (0, -5, 1.5)) for w, h, m in ((0.4, 1.7, "t"), (0.65, 0.8, "Y"))],
 }
 
 

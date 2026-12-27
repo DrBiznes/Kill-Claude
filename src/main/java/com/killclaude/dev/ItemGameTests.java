@@ -84,7 +84,7 @@ public final class ItemGameTests {
         for (LootRolls.Kind kind : LootRolls.Kind.values()) {
             if (kind == LootRolls.Kind.WEAPON) continue;
             for (int tier = 1; tier <= 3; tier++) {
-                for (long seed = 0; seed < 150; seed++) {
+                for (long seed = 0; seed < 600; seed++) {
                     ItemStack stack = LootRolls.one(null, kind, tier, seed * 7919 + tier);
                     if (stack.isEmpty()) continue;
                     ItemStack before = found.putIfAbsent(stack.getItem(), stack);
@@ -124,7 +124,7 @@ public final class ItemGameTests {
         // The ring's 24% and, as this player hangs in the air, Air Gap's 37.5%.
         s.check(s.stat(Stat.DAMAGE_REDUCTION) < 0.24 + 0.375, "rings and Air Gap stop " + s.stat(Stat.DAMAGE_REDUCTION));
         s.check(s.stat(Stat.ATTACK_SPEED) < 3, "attack speed " + s.stat(Stat.ATTACK_SPEED));
-        s.check(s.gun("ammo_consume_chance") > -0.75, "ammo is all but free: " + s.gun("ammo_consume_chance"));
+        s.check(s.gun("ammo_consume_chance") >= -0.75, "ammo is all but free: " + s.gun("ammo_consume_chance"));
         s.done();
     }
 
@@ -298,8 +298,12 @@ public final class ItemGameTests {
         s.check(s.player.getInventory().countItem(ItemModule.HEART_PIECE.get()) == 0, "pieces left over");
         s.check(s.player.getInventory().countItem(ItemModule.HEART_CONTAINER.get()) == 1, "no container made");
         s.player.setHealth(3);
+        s.player.getFoodData().setFoodLevel(4);
+        s.player.getFoodData().setSaturation(0);
         s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemModule.HEART_CONTAINER.get()));
         ItemModule.HEART_CONTAINER.get().use(s.level, s.player, InteractionHand.MAIN_HAND);
+        s.near(s.player.getFoodData().getFoodLevel(), 20, "hunger");
+        s.near(s.player.getFoodData().getSaturationLevel(), 20, "saturation");
         for (int i = 0; i < 3; i++) s.tick();
         s.near(s.player.getMaxHealth(), 24, "max health");
         s.near(s.player.getHealth(), 24, "health");

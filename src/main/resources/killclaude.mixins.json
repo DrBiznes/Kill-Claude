@@ -21,6 +21,7 @@
     "client.SoundEngineAccess",
     "client.StoppedSongMixin",
     "client.WindowTitleMixin",
+    "client.WorldTimeMixin",
     "client.map.DioramaClientMixin",
     "client.map.MapSessionMixin",
     "client.map.MinimapHudMixin",

@@ -1,7 +1,6 @@
 package com.killclaude.layout;
 
 import com.killclaude.enemy.EnemyEntities;
-import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.content.sets.sand.SandWorks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -53,7 +52,6 @@ public final class Wings {
     }
 
     public static Wing get(String id) {
-        if (id.equals(SandboxLayer.TOY_CHEST.id())) return SandboxLayer.TOY_CHEST;
         if (id.equals(SAND_WORKS.id())) return SAND_WORKS;
         return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }

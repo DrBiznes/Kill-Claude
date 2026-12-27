@@ -19,7 +19,6 @@ final class Massing {
         bridge(s);
         spade(s);
         yacht(s);
-        falls(s, land);
     }
 
     /** Four boards round the world, open where the canyon runs out. */
@@ -155,18 +154,5 @@ final class Massing {
         s.box(0, y + 1, -87, 0, y + 9, -87, Blocks.STRIPPED_BIRCH_LOG);
         for (int h = 2; h <= 9; h++) for (int k = 1; k <= 5 - h / 2; k++) s.set(k, y + h, -87, Blocks.WHITE_WOOL);
         s.box(-9, y, -82, 9, y, -78, Blocks.STRIPPED_BIRCH_WOOD);
-    }
-
-    /** Sand running off the rim, here and there. */
-    private static void falls(Sculpt s, Land land) {
-        int[][] at = {{-104, 48, 4}, {-30, 47, 3}, {26, 92, 4}, {118, 6, 4}, {-134, -10, 5}, {-60, 82, 3}};
-        for (int[] f : at) for (int x = f[0] - 14; x <= f[0] + 14; x++) for (int z = f[1] - 14; z <= f[1] + 14; z++) {
-            double gx = land.top(x + 3, z) - land.top(x - 3, z), gz = land.top(x, z + 3) - land.top(x, z - 3), g = Math.hypot(gx, gz);
-            if (g < 14 || land.kept(x, z) > 0) continue;
-            double side = Math.abs((x - f[0]) * gz - (z - f[1]) * gx) / g;
-            if (side > f[2]) continue;
-            int hi = Math.max(Math.max(land.top(x + 1, z), land.top(x - 1, z)), Math.max(land.top(x, z + 1), land.top(x, z - 1)));
-            for (int h = Sandbox.CANYON; h <= hi; h++) s.set(x, h, z, Blocks.SAND);
-        }
     }
 }

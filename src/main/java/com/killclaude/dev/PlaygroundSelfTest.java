@@ -129,6 +129,7 @@ public final class PlaygroundSelfTest {
             Map.entry("music", MusicScript::music),
             // Who lives in the Old Town, the stall, the bridge, the mine and on the jetty.
             Map.entry("old_town", HubPeopleScript::oldTown),
+            Map.entry("indoors", HubPeopleScript::indoors),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
             // The hub's workbench: every dial a step and back, by hand.
@@ -141,6 +142,7 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The accessories that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
+            Map.entry("builds", FirstLotScript::builds),
             // Every spell in the pool, cast at living targets, close-up shots.
             Map.entry("spells", SpellScript::spells),
             // A robot chains double jumps down the lane and round the jump course (client/dev/JumpRobot).

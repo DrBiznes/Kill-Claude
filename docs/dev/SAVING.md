@@ -2,7 +2,7 @@
 
 A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a). This page is for whoever adds something to a run. The code is `run/save`.
 
-**When it is written** (`run/Saving`): in a quiet main area, within a second of anything that happened and every ten seconds for the packs, and right before a door, a fight or the finale. `Run.quietNow` decides. Quitting in any other moment leaves the last save as it is.
+**When it is written** (`run/Saving`): in a quiet main area: as soon as a new run stands, within a second of anything that happened, every ten seconds for the packs, and right before a door, a fight or the finale. `Run.quietNow` decides. A fight the whole party has walked away from (80 blocks) doesn't hold it up, and starts over for whoever comes back. Quitting in any other moment leaves the last save as it is.
 **When it is gone:** when the run is won or lost, when it is given up, and when a new one starts. Practice and the playground's shortcuts are never saved (`run.counts()`).
 **The way back** (`RunManager.resume`): the hub's gate, Continue on the main menu, or "Go on" on the playground's PLAY A RUN board. A run that was put aside ends as `Outcome.LEFT`, which is neither won nor lost, and `run.id()` stays the same.
 

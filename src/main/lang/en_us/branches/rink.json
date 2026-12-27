@@ -1,0 +1,13 @@
+{
+  "killclaude.rink.wait": "Freezing the rink. One moment.",
+  "killclaude.rink.busy": "Not while there is a run.",
+  "killclaude.rink.reset": "Rink reset: stones and pins back on the ice.",
+  "killclaude.rink.stone_reset": "Fresh curling stones on the ice.",
+  "killclaude.rink.pins_reset": "Ten Token pins lined up on Practice ice.",
+  "killclaude.rink.gate_open": "Right on the plate! The gate to Practice ice is open.",
+  "killclaude.rink.pins_cleared": "Strike! Practice ice cleared — press New pins to bowl again.",
+  "killclaude.sign.rink.hire.1": "Push or hit the curling stone down the ice",
+  "killclaude.sign.rink.hire.2": "onto the round plate to open the gate.",
+  "killclaude.sign.rink.practice.1": "Snow has grip. Pale ice slides everything you hit:",
+  "killclaude.sign.rink.practice.2": "boards deal 8, collisions deal 8 and pass speed on."
+}
