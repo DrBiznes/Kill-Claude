@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.google.common.collect.Iterables;
 import com.killclaude.KillClaude;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.hub.Homestead;
@@ -7,6 +8,7 @@ import com.killclaude.rooms.content.hub.HubPlan;
 import com.killclaude.rooms.content.onboarding.Campus;
 import com.killclaude.rooms.content.onboarding.Plateau;
 import com.killclaude.rooms.content.onboarding.Terraces;
+import com.killclaude.rooms.sets.Layouts;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +62,7 @@ public final class Levels {
 
     /** The level somebody stands in, run or not, or null. Only levels that have been needed already. */
     public static @Nullable Site at(ResourceKey<Level> dimension, Vec3 pos) {
-        for (CompletableFuture<Site> built : BUILT.values()) {
+        for (CompletableFuture<Site> built : Iterables.concat(BUILT.values(), Layouts.sites())) {
             Site site = built.isCompletedExceptionally() ? null : built.getNow(null);
             if (site == null || site.dimension != dimension) continue;
             // Above and below it still counts: falling, or flying over it.
@@ -70,10 +72,16 @@ public final class Levels {
         return null;
     }
 
+    /** A branch made from a set is the one {@link Layouts} holds now, so only that one is kept. */
     public static CompletableFuture<Site> get(String id) {
-        return BUILT.computeIfAbsent(id, key -> CompletableFuture.supplyAsync(() -> {
+        return Layouts.has(id) ? Layouts.get(id) : BUILT.computeIfAbsent(id, key -> sculpt(key, ALL.get(key)));
+    }
+
+    /** Builds a level off the server thread and works out what every level needs. */
+    public static CompletableFuture<Site> sculpt(String key, Supplier<Site> level) {
+        return CompletableFuture.supplyAsync(() -> {
             long start = System.nanoTime();
-            Site site = ALL.get(key).get();
+            Site site = level.get();
             site.sculpt.connect();
             long built = System.nanoTime();
             Site.Arrival in = site.arrivals.get("in");
@@ -82,6 +90,6 @@ public final class Levels {
             KillClaude.LOGGER.info("[levels] sculpted {}: {} sections in {} ms; {} spots to stand, {} without a way out, {} ms", key, site.volume.sectionCount(), (built - start) / 1_000_000,
                     reach.count(), site.traps.size(), (System.nanoTime() - built) / 1_000_000);
             return site;
-        }, Util.backgroundExecutor()));
+        }, Util.backgroundExecutor());
     }
 }

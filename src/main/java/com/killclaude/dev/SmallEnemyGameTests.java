@@ -67,9 +67,9 @@ public final class SmallEnemyGameTests {
             this.world = TestKit.arena(helper);
             // Flyers go higher and wider than a floor is cleared, and other tests leave blocks about.
             for (BlockPos at : BlockPos.betweenClosed(base.offset(-10, 1, -9), base.offset(10, 12, 21))) world.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
-            // Each of these runs alone. What a failed test before it left standing would join in.
-            for (ServerPlayer left : List.copyOf(world.players())) TestKit.leave(left);
-            for (Entity left : world.getEntities((Entity) null, new AABB(base).inflate(100), e -> e instanceof KcEnemyEntity || e instanceof KcEnemyProjectile)) left.discard();
+            // A test that failed leaves its player and its enemies behind, and they would join in here. Each of these runs alone.
+            List.copyOf(world.getServer().getPlayerList().getPlayers()).forEach(TestKit::leave);
+            world.getEntities((Entity) null, new AABB(base).inflate(120), e -> e instanceof KcEnemyEntity || e instanceof KcEnemyProjectile).forEach(Entity::discard);
             this.player = TestKit.fakePlayer(world);
             player.setGameMode(GameType.ADVENTURE);
             stand(0, 0);

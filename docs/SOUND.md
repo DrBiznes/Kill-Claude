@@ -97,7 +97,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 | S3 | Music system, tracks for layer 1, its bosses and finale | S1, and the run's events (clean-up, part 4) | james has picked the tracks |
 | S4 | Passes: telegraphs and enemies first, then weapons and spells, loot and chests, UI | S2; each when that thread's lot is in | james has heard each lot in the playground |
 | S5 | The director's moments | S2, harness D3 | §5, each told apart |
-| S7 | The jukebox: a model two blocks tall, built by a script, in Claude's house, with a small screen of tracks. Its spot comes from H2a | S3's lists, and the player's profile (dev/BRIEFS §21). Until then with the menu's songs | A track is unlocked by visiting a world, everyone hears the same one, it stops the hub's music, and a run starts with its own music |
+| S7 | The jukebox: a model two blocks tall, built by a script, in Claude's house, with a small screen of tracks. Its spot is `HubClaudeHouse.JUKEBOX`: one wide, two high, front to the south | S3's lists, and the player's profile (dev/BRIEFS §21). Until then with the menu's songs | A track is unlocked by visiting a world, everyone hears the same one, it stops the hub's music, and a run starts with its own music |
 | S6 | The Sandbox's tracks and places | The layer stands together | |
 
 **Playground:** a sound board with a button for every name by family, one for every piece of music, "a fight's worth at once", and before and after for each pass.

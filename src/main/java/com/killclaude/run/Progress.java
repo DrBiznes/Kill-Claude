@@ -1,14 +1,24 @@
 package com.killclaude.run;
 
 import com.killclaude.combat.Move;
+import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -17,27 +27,45 @@ import net.minecraft.network.chat.Component;
  *
  * <p>Plain fields, because the clock changes every tick. Nothing here may point at a player, an entity or a level.
  */
-final class Progress {
+final class Progress implements SavePart {
+    /** Of this run and no other. It stays the same when the run is left and opened again. */
+    @Saved("progress")
+    UUID run = UUID.randomUUID();
     /** What the big chest teaches. */
-    final Move prize;
+    @Saved("progress")
+    Move prize;
     /** Branches whose wool was taken and not placed yet, in the order they were taken. */
+    @Saved("progress")
     final Set<String> held = new LinkedHashSet<>();
     /** Monument slot to branch, in the order they were placed. */
+    @Saved("progress")
     final Map<Integer, String> placed = new LinkedHashMap<>();
+    @Saved("progress")
     boolean bigChestOpen;
+    @Saved("progress")
     final Set<UUID> hadBigChest = new HashSet<>();
     /** Who has paid for a chest. */
+    @Saved("progress")
     final Set<UUID> bought = new HashSet<>();
+    /** How long the run has lasted. */
+    @Saved("progress")
+    int ticks;
     /** Past choosing a starting set: somebody has been in a branch. */
+    @Saved("progress")
     boolean wingsEntered;
     /** Second chances left. Only somebody who plays alone has one. */
+    @Saved("progress")
     int drafts;
     /** Branches whose wool was taken, and ticks spent in the main area: what makes a layer harder. */
+    @Saved("progress")
     int branches, clock;
     /** How often the last fight was made harder at a mountain shrine. */
+    @Saved("progress")
     int mountains;
     // For the results.
+    @Saved("progress")
     int kills, chests, rooms;
+    @Saved("progress")
     final List<Component> finds = new ArrayList<>();
 
     Progress(Move prize) {
@@ -47,5 +75,92 @@ final class Progress {
     /** Whether this branch is done: its wool is in somebody's hands or on the monument. */
     boolean isDone(String wing) {
         return held.contains(wing) || placed.containsValue(wing);
+    }
+
+    // ---- Saving ----------------------------------------------------------------------------------
+
+    /** Another number whenever something happened. The clock doesn't count. */
+    int changes() {
+        return Objects.hash(held, placed, bigChestOpen, hadBigChest, bought, wingsEntered, drafts, branches, mountains, kills, chests, rooms);
+    }
+
+    @Override
+    public String id() {
+        return "progress";
+    }
+
+    @Override
+    public CompoundTag save(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID("Run", run);
+        tag.putString("Prize", prize.name().toLowerCase(Locale.ROOT));
+        ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
+        held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
+        placed.forEach((slot, wing) -> {
+            CompoundTag one = new CompoundTag();
+            one.putInt("Slot", slot);
+            one.putString("Branch", wing);
+            placedTag.add(one);
+        });
+        finds.forEach(name -> findsTag.add(StringTag.valueOf(Component.Serializer.toJson(name, registries))));
+        tag.put("Held", heldTag);
+        tag.put("Placed", placedTag);
+        tag.put("Finds", findsTag);
+        tag.putBoolean("BigChest", bigChestOpen);
+        tag.put("HadBigChest", ids(hadBigChest));
+        tag.put("Bought", ids(bought));
+        tag.putBoolean("Entered", wingsEntered);
+        tag.putInt("Drafts", drafts);
+        tag.putInt("Branches", branches);
+        tag.putInt("Clock", clock);
+        tag.putInt("Mountains", mountains);
+        tag.putInt("Kills", kills);
+        tag.putInt("Chests", chests);
+        tag.putInt("Rooms", rooms);
+        tag.putInt("Ticks", ticks);
+        return tag;
+    }
+
+    @Override
+    public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
+        List<String> heldRead = new ArrayList<>();
+        for (Tag wing : tag.getList("Held", Tag.TAG_STRING)) heldRead.add(wing.getAsString());
+        Map<Integer, String> placedRead = new LinkedHashMap<>();
+        for (Tag one : tag.getList("Placed", Tag.TAG_COMPOUND)) placedRead.put(((CompoundTag) one).getInt("Slot"), ((CompoundTag) one).getString("Branch"));
+        List<Component> findsRead = new ArrayList<>();
+        for (Tag name : tag.getList("Finds", Tag.TAG_STRING)) {
+            Component text = Component.Serializer.fromJson(name.getAsString(), registries);
+            if (text != null) findsRead.add(text);
+        }
+        Set<UUID> hadRead = ids(tag, "HadBigChest"), boughtRead = ids(tag, "Bought");
+        for (Move move : Move.values()) if (move.name().equalsIgnoreCase(tag.getString("Prize"))) prize = move;
+        run = tag.getUUID("Run");
+        held.addAll(heldRead);
+        placed.putAll(placedRead);
+        finds.addAll(findsRead);
+        hadBigChest.addAll(hadRead);
+        bought.addAll(boughtRead);
+        bigChestOpen = tag.getBoolean("BigChest");
+        wingsEntered = tag.getBoolean("Entered");
+        drafts = tag.getInt("Drafts");
+        branches = tag.getInt("Branches");
+        clock = tag.getInt("Clock");
+        mountains = tag.getInt("Mountains");
+        kills = tag.getInt("Kills");
+        chests = tag.getInt("Chests");
+        rooms = tag.getInt("Rooms");
+        ticks = tag.getInt("Ticks");
+    }
+
+    private static ListTag ids(Set<UUID> players) {
+        ListTag list = new ListTag();
+        players.forEach(id -> list.add(NbtUtils.createUUID(id)));
+        return list;
+    }
+
+    private static Set<UUID> ids(CompoundTag tag, String key) {
+        Set<UUID> out = new HashSet<>();
+        for (Tag id : tag.getList(key, Tag.TAG_INT_ARRAY)) out.add(NbtUtils.loadUUID(id));
+        return out;
     }
 }

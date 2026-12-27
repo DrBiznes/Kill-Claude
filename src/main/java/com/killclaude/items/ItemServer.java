@@ -41,6 +41,15 @@ public final class ItemServer {
         int fineTarget = -1;
         int fineHits;
         int fineTick;
+        // Attention Head: whom it has been looking at, how many shots in a row, when last, and ticks until it looks again.
+        int gazeTarget = -1;
+        int gazeShots;
+        int gazeTick;
+        int gazeWait;
+        /** Backprop: what the next hit gives back. */
+        double stored;
+        /** Ensemble: when the weapon in each hotbar slot may play again. */
+        final double[] alongReadyAt = new double[Inventory.getSelectionSize()];
         final ArrayDeque<Hurt> recentHurt = new ArrayDeque<>();
     }
 
@@ -147,6 +156,7 @@ public final class ItemServer {
         if (STATES.remove(player.getUUID()) == null) return;
         for (Passive passive : Passive.values()) passive.apply(player, 0);
         Worn.clear(player);
+        Ensemble.clear(player);
     }
 
     static void clear() {

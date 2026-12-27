@@ -153,8 +153,7 @@ public final class LoadTest {
     }
 
     private static void press(LiveSite live) {
-        int down = live.facts().add("progress", "plates", 1);
-        if (down == 3) live.openDoor("exam_out");
+        if (List.of("plate_floor", "plate_low", "plate_high").stream().allMatch(id -> live.facts().has("plate", id))) live.openDoor("exam_out");
     }
 
     private static void exam(Site site, Sculpt s) {

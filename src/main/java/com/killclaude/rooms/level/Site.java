@@ -314,12 +314,15 @@ public final class Site {
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
-    /** Called when a wool is placed, with how many are in now. */
+    /** What changes for good when a wool is placed, with how many are in now. Called again for each when a run is opened that was left. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
     public @Nullable Consumer<LiveSite> onExamStart, onExamWon;
-    /** Called once when the site is set up for a run. */
-    public @Nullable Consumer<LiveSite> onSetup;
+    /**
+     * Called once when the site is set up for a run, also for one that was left. Whatever a fact changes for good is put back here
+     * from {@link LiveSite#facts}. Nobody has arrived yet and nothing makes a sound.
+     */
+    public final List<Consumer<LiveSite>> onSetup = new ArrayList<>();
 
     /**
      * How the minimap looks at the level (docs/HUD_AND_UI.md §3): {@code true} cuts it off just above the player's head and shows only

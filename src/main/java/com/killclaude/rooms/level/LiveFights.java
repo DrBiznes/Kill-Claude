@@ -73,6 +73,7 @@ final class LiveFights {
     }
 
     void begin(Site.Fight fight, List<ServerPlayer> here) {
+        run.beforeFight(live);
         Site.Boss boss = site.bosses.get(fight.id());
         if (boss != null) {
             run.reviveAll();

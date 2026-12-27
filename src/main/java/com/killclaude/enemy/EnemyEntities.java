@@ -7,6 +7,7 @@ import com.killclaude.enemy.boss.GardenerEntity;
 import com.killclaude.enemy.boss.HallMonitorEntity;
 import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
+import com.killclaude.enemy.boss.PartyPopperEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
@@ -113,6 +114,10 @@ public final class EnemyEntities {
 
     public static final Enemy<TutorialEntity> TUTORIAL = Enemy.boss("tutorial", TutorialEntity::new, TutorialEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.6f).add();
+
+    /** On the Hall Monitor's model until it has its own. */
+    public static final Enemy<PartyPopperEntity> PARTY_POPPER = Enemy.boss("party_popper", PartyPopperEntity::new, PartyPopperEntity.HP_PER_ROUND)
+            .size(2.2f, 3.6f, 2.8f).shadow(1.1f).standIn("hall_monitor").add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

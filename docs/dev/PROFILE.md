@@ -2,7 +2,7 @@
 
 For whoever adds something that outlives a run: unlocked music, subagents, unlocks, achievements, the bestiary, records. The code is `meta`. Why it is one profile, and not one store for each feature: [TECH_ARCHITECTURE](../TECH_ARCHITECTURE.md) §8b.
 
-**Status:** built, with the first part, worlds. **Real runs don't count yet:** that waits for run saving to be connected (see the end).
+**Status:** built, with two parts: worlds, and finished branches. **Real runs don't count yet:** that waits for run saving to be connected (see the end).
 
 ## Add your part
 
@@ -51,7 +51,15 @@ For each map id: visits, times beaten, seconds played, when last played, and the
 - **A visit** is a new run. Going on with a saved one is none.
 - **Beaten** goes to everyone in the party at the win, and to those whose connection had dropped.
 
-**Still to do: real runs.** Agreed with run saving (2026-12-27): a class in `meta` looks at `RunManager.current()` once a second and reads `run.id()`, `map()`, `party()`, `away()`, `outcome()` and `counts()`, which is false for practice. Outcome `LEFT` is neither won nor lost.
+## Branches
+
+The ids of the branches a player has ever finished, for the hub's monument. `Branches.finish` adds one, and a second time changes nothing. The monument asks on each player's own screen: `MyProfile.get(Branches.PART).has(id)`.
+
+- **Finished** means that its wool was taken, for everyone in the party then and those whose connection had dropped. It stays finished when the run is lost.
+
+## Still to do: real runs
+
+Agreed with run saving (2026-12-27): a class in `meta` looks at `RunManager.current()` once a second and reads `run.id()`, `map()`, `party()`, `away()`, `outcome()` and `counts()`, which is false for practice. Outcome `LEFT` is neither won nor lost. A branch counts once `run.isDone(id)` says so.
 
 ## Trying it
 

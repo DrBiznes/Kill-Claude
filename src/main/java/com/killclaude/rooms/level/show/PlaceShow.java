@@ -65,6 +65,7 @@ public final class PlaceShow extends Show {
         for (BlockPos p : socket.band()) site.set(p, Dyed.block(w, "concrete"));
         for (int hour = (count - 1) * 4; hour < count * 4; hour++) site.set(dial.marks().get(hour), Blocks.OCHRE_FROGLIGHT.defaultBlockState());
         if (count == Run.WOOLS_NEEDED) dial.sun().forEach(site::set);
+        site.label("wool_" + slot, w.title(), 0xFFFFFF, socket.middle().add(0, 0.4, 1.5));
     }
 
     @Override

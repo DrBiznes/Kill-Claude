@@ -17,6 +17,8 @@ public final class TubeStation {
 
     /** Addresses side by side on a board, and how far behind the pad's middle its signs hang. */
     private static final int COLUMNS = 3, BACK = 2;
+    /** The address with a letter too many, in the version of the hub where things are slightly off. Every board has the Old Town or the ranch there. */
+    private static final int MISSPELLED = 3;
     /** Blocks of pipe between two posts, and the least from a post to a station's ball. */
     private static final double POSTS = 18, FREE = 7;
 
@@ -60,7 +62,7 @@ public final class TubeStation {
         List<Integer> addresses = net.addresses(index);
         for (int n = 0; n < addresses.size(); n++) {
             BlockPos at = address(stop, n);
-            s.wallSign(at.getX(), at.getY(), at.getZ(), stop.faces(), "killclaude.tube.to." + net.stops().get(addresses.get(n)).id(), 2);
+            s.wallSign(at.getX(), at.getY(), at.getZ(), stop.faces(), "killclaude.tube.to." + net.stops().get(addresses.get(n)).id() + (net.wrong() && n == MISSPELLED ? "_off" : ""), 2);
         }
     }
 

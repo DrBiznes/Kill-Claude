@@ -31,6 +31,7 @@ public final class KillClaudeClient {
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         EnemyClient.init(modBus);
+        com.killclaude.combat.keg.client.KegClient.init(modBus);
         HudClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);

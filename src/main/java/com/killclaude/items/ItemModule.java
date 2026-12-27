@@ -83,6 +83,7 @@ public final class ItemModule {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         Worn.register(ATTACHMENTS);
+        Ensemble.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
         modBus.addListener(ItemModule::addToCreativeTab);
