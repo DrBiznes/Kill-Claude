@@ -143,7 +143,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 
 ## 6. After the round: layer 2 gets three worlds
 
-**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". Gemini, in Antigravity, builds the two others; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
+**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". They picked **Cold Storage** and **The Cache.** Gemini, in Antigravity, builds these two; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
 
 | | What | Who |
 |---|---|---|
@@ -151,6 +151,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | 2 | **One big playtest with The Sandbox finished** | james |
 | 3 | What james says about it, worked in | This round's threads |
 | 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
+| | **Combat branches as jobs of their own,** handmade ones and room sets for the generator (james: "i think we could also have gemini work on combat branches unique and procedural system too"). The jobs are listed in `docs/layers/BRANCH_JOBS.md`, which arrives with the design | The same. "Build the combat branch generator" keeps the generator itself |
 | 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini builds, the trunk keeper merges |
 
 - **The documents can be written before step 2, but not frozen:** The Sandbox shows how a second layer plugs in, and james's words about it change what the next two should be.

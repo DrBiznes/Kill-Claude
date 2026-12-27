@@ -2,18 +2,23 @@
 
 For Gemini in Antigravity first, and for anyone after it. You can't see the chats in which this game was planned. **You don't need them:** what counts is in the repo. Something is missing or two pages disagree? Write it under "Questions" in your pull request, pick the reading that is easiest to undo, and go on.
 
-**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** whole alternate worlds for layer 2, with their land and their branches. You start after james has played The Sandbox whole, so that you have a finished second layer to copy.
+**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** whole alternate worlds for layer 2, Cold Storage and The Cache, with their land and their branches. And **combat branches** as jobs of their own, handmade ones and room sets. You start after james has played The Sandbox whole, so that you have a finished second layer to copy.
 
 ## 1. Your job, and what to read
 
-Your world's brief is `docs/layers/<world>/README.md`. It names the world, the look, the branches, the enemies you get and the order of work. Read in this order, and no more than your step needs:
+There are two kinds of job. Your prompt says which one is yours:
+
+- **A world.** Its brief is `docs/layers/<world>/README.md`: the look, the branches, the enemies you get, the order of work.
+- **A combat branch or a room set,** without a world. Its brief is one entry in `docs/layers/BRANCH_JOBS.md`. It is finished when it can be played from the playground; its place in a run comes after james likes it. Also read [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §3c, and for a set [FIREWORK_SHED.md](../sets/FIREWORK_SHED.md) as the example. The generator in `rooms/sets` is shared code: use it, don't change it.
+
+Read in this order, and no more than your step needs:
 
 1. [AGENTS.md](../../AGENTS.md), then this page.
 2. [GAME_DESIGN.md](../GAME_DESIGN.md) §1 to §1b: the direction. It stays as it is.
-3. Your world's brief.
+3. Your brief.
 4. [ORCHESTRATION.md](ORCHESTRATION.md): §1 the steps of a layer, §3 how code is wired, §3a what the live director needs, §5a what to test, §6 when something is done, **§9 the lessons.** Most mistakes you could make are in there.
 5. [ROOM_KIT.md](../ROOM_KIT.md) for how a level is written, [ROOMS_AND_PUZZLES.md](../ROOMS_AND_PUZZLES.md) §2 and §3 for what a layer and a branch contain, [PLAYTESTS.md](../PLAYTESTS.md) for what james liked and didn't.
-6. **The Sandbox's code and page** as your example: `rooms/content/sandbox`, `docs/layers/sandbox/`. Do it the way it does it.
+6. For a world: **The Sandbox's code and page** as your example: `rooms/content/sandbox`, `docs/layers/sandbox/`. Do it the way it does it.
 
 Four words say how sure a decision is: **Decided** (james said so, only they change it), **Claude's call** (change it for a good reason, and say why), **Proposed** (wait, or build so that it is cheap to redo), **Open** (pick a default). [docs/README.md](../README.md) has the rest, and says which page wins.
 
@@ -24,6 +29,8 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 | `rooms/content/<world>`: land, main area, branches, entrances, puzzles, fights as lists of enemies | `run`, `rooms/level`, `layout`, `combat`, `items`, `enemy`, `physics`, `director`, `ai`, `stats`, `meta`, `client`: shared by every world |
 | `rooms/style/<World>`: its palette | Other worlds and the hub |
 | `docs/layers/<world>/` except the brief itself | The brief, `docs/ROADMAP.md`, and every page in capitals. Say in your pull request what should change |
+| For a branch or a set without a world: `rooms/content/branches/<branch>` or `rooms/content/sets/<set>`, and a page of its own beside its brief | The generator `rooms/sets`, and every other set |
+| The fight of a boss in a branch you build, in that branch's package, from the design in your brief and on a stand-in model | `enemy/boss`, final bosses, and what all bosses share |
 | Its text: a file of its own in `src/main/lang/en_us/` | Models, textures and animations: `art/`, `geo/`, `animations/`, `textures/` |
 | Its boards in the playground, in your own package | `build.gradle`, `gradle.properties`, `.github/`, new mods or libraries |
 
@@ -34,7 +41,7 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 ## 3. Branches and pull requests
 
 - **Start from the trunk:** `main`, unless your prompt names another branch. Take the trunk in again before every handover.
-- **Your branches are called `gemini/<world>-<part>`.** Push to no other. Never force-push, rewrite or delete somebody else's work.
+- **Your branches are called `gemini/<world or branch>-<part>`.** Push to no other. Never force-push, rewrite or delete somebody else's work.
 - **One part, one pull request,** into the trunk, in the order of ORCHESTRATION §1: land and site list, then each branch, then the whole together. Small enough to look at. Open it as a draft until §5 has passed.
 - **You don't merge.** Claude's trunk keeper merges into the trunk, james alone lets anything into `main`.
 - **A pull request says:** what a player will notice, which button to press, what you ran and its result, pictures of every new space, what nobody has checked, questions, requests.
