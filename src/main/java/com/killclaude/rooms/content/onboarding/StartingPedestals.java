@@ -2,8 +2,8 @@ package com.killclaude.rooms.content.onboarding;
 
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
-import com.killclaude.world.ArenaSession;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -29,7 +29,7 @@ final class StartingPedestals {
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.run.set.late"), true);
                     return;
                 }
-                ArenaSession.rekit(player, set.startingItems());
+                Loadouts.choose(player, set);
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.run.set", set.displayName()), true);
             }));
         }
