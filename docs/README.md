@@ -22,12 +22,13 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
-| The chest rework after playtest two: kinds, models, opening | [CHESTS.md](CHESTS.md) |
+| The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
 | A themed set of combat rooms: its rooms, how it is laid out and checked | `sets/`, now [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
-| Who builds what when several agents make one layer | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+| Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
+| How an agent who isn't Claude works here, and asks for what it needs | [dev/OTHER_AGENTS.md](dev/OTHER_AGENTS.md) |
 | The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
 | The brief of each thread in that round, ready to send | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
@@ -70,7 +71,7 @@ robots have tried it.
 ## Keeping the docs clean
 
 1. **One writer per doc at a time.** The thread doing the work owns its own doc. Shared docs (everything in capitals at the top
-   level, and CLAUDE.md) take small, targeted edits; a rewrite is one thread's job.
+   level, and AGENTS.md) take small, targeted edits; a rewrite is one thread's job.
 2. **Change the text, don't stack notes on it.** When a plan changes, rewrite the passage as if it had always been so. No "v0.4 changes"
    lists, no crossed-out plans. Git remembers.
 3. **Status lives in ROADMAP** and nowhere else. A design doc says what a thing is, not whether it is finished.

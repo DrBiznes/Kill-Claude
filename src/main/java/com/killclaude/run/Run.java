@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.director.Economy;
+import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
@@ -74,6 +75,8 @@ public final class Run {
     private static final float NEARLY_DEAD = 1 / 3f;
     /** Before the branches to practise the finale with, separated by slashes. */
     static final String FINALE = "finale/";
+    /** Before a branch: from its way in, not at its boss. */
+    static final String BRANCH = "branch/";
     /** Of somebody who has not come back since the run was opened again. Nobody waits for them. */
     private static final int NOT_HERE_YET = -1;
     /** How long a party of ghosts waits for someone whose connection dropped. */
@@ -102,6 +105,8 @@ public final class Run {
     private final Facts facts;
     @Saved("progress")
     private final Progress progress;
+    @NotSaved("whoever set it does so again")
+    private @Nullable NextFight nextFight;
     @NotSaved("writes the save")
     private final Saving saving;
     /** What lies on the ground and is somebody's. */
@@ -223,6 +228,27 @@ public final class Run {
     /** Goes into the save as it is now, if this is a moment to come back to. Called right before the party goes where nothing is saved. */
     public boolean saveNow() {
         return saving.now();
+    }
+
+    /** Told which fight got the rules. */
+    public interface Begun {
+        void begun(LiveSite site, String fight);
+    }
+
+    private record NextFight(FightRules rules, Begun begun) {}
+
+    /** The next ordinary fight goes by these rules, wherever it is. Null takes them back. */
+    public void nextFight(@Nullable FightRules rules, @Nullable Begun begun) {
+        nextFight = rules == null || begun == null ? null : new NextFight(rules, begun);
+    }
+
+    /** For a fight that begins now: each set of rules is for one fight. */
+    public FightRules takeRules(LiveSite site, String fight) {
+        NextFight next = nextFight;
+        nextFight = null;
+        if (next == null) return FightRules.NONE;
+        next.begun().begun(site, fight);
+        return next.rules();
     }
 
     /** A fight is about to begin: whoever quits in the middle of it comes back to this moment. */
@@ -457,6 +483,10 @@ public final class Run {
         return true;
     }
 
+    public boolean hadFirstChest(ServerPlayer player) {
+        return progress.bought.contains(player.getUUID());
+    }
+
     /** @return true the first time a player opens a chest they paid for */
     public boolean firstChest(ServerPlayer player) {
         return progress.bought.add(player.getUUID());
@@ -609,13 +639,16 @@ public final class Run {
             practiseFinale(List.of(wing.substring(FINALE.length()).split("/")));
             return;
         }
+        boolean whole = wing.startsWith(BRANCH);
+        if (whole) wing = wing.substring(BRANCH.length());
         LiveSite site = sites.getOrDefault(wing, hub);
         // The buildings share the hub, so each has a spot of its own there.
-        Site.Arrival at = site.site.arrivals.get(site == hub ? "boss_" + wing : "boss");
+        Site.Arrival at = site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
         if (at == null) return;
         progress.wingsEntered = true;
+        if (!whole) site.memory().put("practise", wing);
         for (ServerPlayer player : party()) {
-            site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
+            if (!whole) site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
             Vec3 spot = site.site.world(at.pos());
             puts(player, site);
             site.forgetGround(player, spot);
@@ -807,16 +840,10 @@ public final class Run {
         }
     }
 
-    public boolean openBigChest(LiveSite site, ServerPlayer player) {
-        if (player.isSpectator() || progress.bigChestOpen) return true;
-        if (progress.placed.isEmpty()) {
-            player.displayClientMessage(Component.translatable("killclaude.big_chest.locked"), true);
-            return true;
-        }
+    /** Opens it for everyone in the party, each with loot of their own in it, and they all learn its move. @return false if it already is */
+    public boolean openBigChest() {
+        if (progress.bigChestOpen) return false;
         progress.bigChestOpen = true;
-        Vec3 at = site.site.world(Vec3.atCenterOf(site.site.bigChest));
-        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, at.x, at.y + 1, at.z, 80, 0.4, 0.6, 0.4, 0.4);
-        site.sound(site.site.bigChest, SoundEvents.TOTEM_USE, 0.6f, 1.2f);
         party().forEach(this::bigChestFor);
         return true;
     }
@@ -824,11 +851,7 @@ public final class Run {
     private void bigChestFor(ServerPlayer player) {
         if (!progress.hadBigChest.add(player.getUUID())) return;
         MoveServer.grant(player, progress.prize);
-        List<ItemStack> loot = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits());
-        // First, because what goes into the inventory is taken out of the stack.
-        countChest(loot);
-        tellGot(player, RunEvent.Source.BIG_CHEST, "", 0, loot);
-        loot.forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
+        hub.loot().big(player, LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, seed ^ player.getUUID().getLeastSignificantBits()));
     }
 
     /** Past choosing a starting set: a wing was entered or something was found. */

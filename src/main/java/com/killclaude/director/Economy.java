@@ -11,11 +11,13 @@ public final class Economy {
     private Economy() {}
 
     // Chests: the price each player pays for their own loot.
-    public static final int SMALL_PRICE = 10, LARGE_PRICE = 25, GOLDEN_PRICE = 60;
+    public static final int SMALL_PRICE = 10, WEAPON_PRICE = 20, MEDICAL_PRICE = 10, LARGE_PRICE = 25, GOLDEN_PRICE = 60;
     /** How much of a layer's chest spots hold a chest in one run. */
     public static final double SPOTS_FILLED = 0.7;
-    /** Of the chests in play. */
-    public static final double LARGE_SHARE = 0.25;
+    /** Of the chests in the open. What is left is small, and that is about half. */
+    public static final double LARGE_SHARE = 1 / 6.0, WEAPON_SHARE = 0.2, MEDICAL_SHARE = 0.12;
+    /** How often one of the large ones is golden, on a map whose secrets hold the golden chest. */
+    public static final double GOLDEN_IN_THE_OPEN = 0.1;
     /** This many small chests always stand at the open spots nearest the combat shrine. */
     public static final int STARTERS = 3;
 

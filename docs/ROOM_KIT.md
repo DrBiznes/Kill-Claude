@@ -252,6 +252,7 @@ live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during
 
 - **Where:** `x, feet, z` is the spot you would stand on. The text hangs there at eye level, turns to whoever looks, and shows from 20 blocks. It is hidden behind walls, so keep it two blocks in front of one.
 - **It is a block** (`rooms/text`) that nobody sees, touches or bumps into. It fills the cell above `feet`: leave that one free. A level stamps it and puts it back like any other, in the hubs too.
+- **Text that differs between players,** or has a picture in it, is drawn by its own renderer in the same box: `rooms/text/client/FloatingBox`. The miniature worlds do (HUB §4a).
 - **One at a time.** If two can be read from one spot, one of them is too many. Names of places are the tracker's and the map's.
 - `s.sign`, `wallSign` and `hangingSign` are for signs that are things: a work order at a renovation, an early Claude's house, the sign over a wool.
 

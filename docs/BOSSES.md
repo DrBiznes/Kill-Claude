@@ -42,7 +42,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 
 | Layer | First | Second | Later |
 |---|---|---|---|
-| **The Terraces** | **The Tutorial** (§15). Built. **james fought it in playtest three and couldn't hurt it,** and wants more attacks of its own (PLAYTESTS). It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
+| **The Terraces** | **The Tutorial** (§15). Built, now with three attacks of its own. **It gets redesigned once more** (**Decided**, james, playtest four): nobody brings a branch's tool to it any more, and its Greenhouse lesson follows the new Greenhouse. It has to feel like the end of a layer, not like a seventh branch boss | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
@@ -57,7 +57,7 @@ last as long as it deserves?
 | **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
-| **The Greenhouse**, "looking after something" | **The Gardener**, in the crown of the giant flower | Water level | Fill the flower's crown with water and swim up to its bloom | It takes more valves, and roots hold them shut |
+| **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | What you learned | Three rounds. Each of the first two finished branches gives one round its way in; the last always opens with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
@@ -487,29 +487,43 @@ Hitbox 3.0 × 4.0. The board and bell may go up to 104 px. The pad is 48 px acro
 
 A flowerpot that looked after everything under the glass. It taught people to look after something. Now it only prunes.
 
-**The room:** the crown of the giant flower, a bowl 18 across with petals for walls. The flower stays shut until
-the last water comes, opens for you, and closes again behind you. Three valves stand by the wall. The bowl fills four deep and drains again by
-itself. The wool is in a bud by the wall.
+**The room** (**Decided**, james, playtest four: one space for puzzle, fights and boss, and only the wool up top; the shape is Claude's call): a round garden 28 across, in a pond, on the floor of the dome.
+Three valves stand round it. It floods four deep and drains by itself. What the place is and how it was built: layers/onboarding/BRANCHES.md §5a.
+
+**You learn it first.** Three thirsty flowers in pots stand between the valves, and one after another asks for water. Each opens exactly as the Gardener does in the round of the same number, because both run on the same class
+(`Waterworks`). A flower never attacks, so there is time to find out how. A bush grows in the middle after each flower: the third time it is the Gardener.
+
+| | What you learn | Then |
+|---|---|---|
+| Flower 1 | Turn a valve, swim up, hit the bloom while it drinks | A fight in the garden |
+| Flower 2 | One valve fills half, so turn a second before the water runs out | A bigger fight |
+| Flower 3 | Roots hold all valves but one. A click pulls them off, the next turns the wheel | The Gardener, from the middle |
 
 **Shut:** it is rooted in the middle and turns to face you. Its bloom is five blocks up on a stalk, out of reach from the floor.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Lash** | 0.9 s, white fan, 70 degrees, to the wall | Whips a leaf across the floor | Get out of the fan, or swim over it |
+| **Lash** | 0.9 s, white fan, 70 degrees, 9 blocks | Whips a leaf across the floor | Get out of the fan, or swim over it |
 | **Seeds** | 0.9 s, bloom swells | A ring of slow seeds at the height you are at, two rings from round 2 | Between them |
 | **Roots** | 1.0 s, white rings at your feet | Roots come up there. In round 3 they also hold a valve shut | Step off. Pull the roots off the valve with a click |
 
-**Opening it:** turn valves until the bowl is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
+**Opening it:** turn valves until the garden is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
 over, the water runs out, and it lies there for 7 seconds.
 
-| Round | Water | Also |
-|---|---|---|
-| 1 | One valve fills it | |
-| 2 | A valve fills half, and it starts to drain after 8 seconds | You need two |
-| 3 | The same | Roots hold valves shut |
+| Round | Water | It stands for | Also |
+|---|---|---|---|
+| 1 | One valve fills it | 16 s after the last turn | |
+| 2 | A valve fills half | 13 s | You need two |
+| 3 | The same | 12 s | Roots hold valves shut |
 
-A valve rests for 6 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks. **Free:** it waters
-the flower, and the bud with the wool opens.
+A valve rests for 10 seconds after a turn. In round 3 one valve is always free of roots. A shot or a hit from the floor clinks.
+
+**A valve shows its state by its shape** (`RoomBlocks.VALVE`), not by a light: a big red wheel with yellow marks can be turned, a gray one with its gauge at empty is resting, and one with roots across it is held. Water shoots from its pipe
+when it turns. It takes either mouse button, with a weapon in hand too.
+
+**Free:** the bud round the wool opens, the leaves up the giant flower light up, and Claude says where to go. If nobody has gone up, he says it again after 35 seconds and then every 50 (PLAYTESTS, playtest four).
+
+**Afterwards everything is dry.** Water that spreads by itself soaks fences and stairs and leaves them so. `GardenLessons.water` sets every block of a layer and puts each back as it was built.
 
 ## 14. Model brief: the Gardener
 
@@ -554,6 +568,8 @@ Hitbox 2.6 × 5.6. The pot is about 40 px across and 34 px high; the heart of th
 | `freed` | 3.0 s | once | Straightens, sniffs, waters itself with the can |
 | `happy` | 4.0 s | loop | Sways, waters left and right |
 | `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+**The thirsty flowers** (`sprout`) are its small sisters: the same skeleton, animations and texture without the face, the hat, the can and the renovation. The model is made from the Gardener's by `art/scripts/sprout.py`; don't edit it by hand.
 
 ## 15. The Tutorial
 
@@ -691,7 +707,7 @@ when the party was over.
 
 ## 18. The Catherine Wheel
 
-The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built on a stand-in of plain boxes.** Robots beat it, no person has. Claude let it off once and it is still going.
+The second boss of [The Firework Shed](sets/FIREWORK_SHED.md) (`CatherineWheelEntity`, its room `RoundYard`). **Built.** james has fought it and likes the fight as it is (2026-12-27). Its model is §20. Claude let it off once and it is still going.
 
 **It never stops rolling round its track, so the question is when, not where.** Eight kegs stand just inside the track. Light one about a second before the wheel comes by and it goes off beside it. A test beats all three
 rounds that way, and never by touching the wheel. It is meant to feel unlike the Party Popper, who walks at you and is opened by bringing kegs to it.
@@ -759,10 +775,10 @@ Until then the code plays the Hall Monitor's `sweep`, `whistle` and `charge` for
 
 ## 20. Model brief: the Catherine Wheel
 
-GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **The stand-in has exactly these bones, sizes and lengths** (`art/scripts/catherine_wheel.py`), so the model can take its place without a change in code. The script goes then.
+GeckoLib Animated Model, object id `catherine_wheel`, the rest as in §19. **Made** by `art/scripts/catherine_wheel.py`, exported from Blockbench. The fight's timing is in the lengths below: don't change them.
 
 **Look.**
-- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round hub with the same face on both sides, because it never knows which side you are on. The face stays upright while the wheel turns.
+- *The helper:* a wooden firework wheel taller than a player, rolling on its rim. An eight-sided rim in orange and slate, four bamboo spokes, a round paper lantern for a hub, with the same face on both sides, because it never knows which side you are on. Paper sails between the spokes show how fast it turns. The face stays upright while the wheel turns.
 - *The renovation:* four gray rockets strapped to the rim that keep it going, and a gray clamp round the hub. What it needed was somebody to stop it.
 
 Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It rolls toward −Z: the top of the wheel moves forward.
@@ -775,7 +791,9 @@ Hitbox 2.4 × 3.0. The rim is 48 px across, the whole no wider than 16 px. It ro
 | `box_1a`, `box_1b` | `wheel` | 0,24,0 | two rockets, opposite each other. Gone after round 1 |
 | `box_2a`, `box_2b` | `wheel` | 0,24,0 | the other two. Gone after round 2 |
 | `hub` | `tilt` | 0,24,0 | the hub, does not turn |
-| `face`, `face_glad` | `hub` | 0,24,0 | the face on both sides, dizzy and glad. The animations scale one of them to nothing |
+| `face`, `face_dizzy`, `face_glad` | `hub` | 0,24,0 | the face on both sides: alarmed while it rolls, dizzy when it's down, glad once free. The animations scale two of them to nothing |
+| `pupils` | `face` | 0,25.5,0 | look where it is going |
+| `flame_1a` to `flame_2b` | their `box_*` | at the nozzles | the rockets' fire. It grows before an attack, coughs while it's down, and goes with its rocket |
 | `box_3` | `hub` | 0,24,0 | the clamp round the hub. Gone at the end |
 
 Code hides the `box_*` bones and nothing else. The faces and the rockets' burning ends glow.
@@ -787,10 +805,11 @@ Code hides the `box_*` bones and nothing else. The faces and the rockets' burnin
 | `spawn` | 2.0 s | once | Spins up from nothing |
 | `telegraph_sparks` | 0.6 s | hold | Rolls on, leans away |
 | `attack_sparks` | 0.5 s | once | Leans in, contact at 0.1 s |
-| `telegraph_turn` | 0.8 s | hold | Brakes, slides, rocks back |
+| `telegraph_turn` | 0.8 s | hold | Locks and slides, nose down, fires out; tips back and winds up the other way |
 | `attack_turn` | 0.4 s | once | Off the other way |
 | `telegraph_dash` | 1.2 s | hold | Stands still and spins faster and faster |
-| `attack_dash` | 0.4 s | loop | One full turn, upright |
+| `attack_dash` | 0.4 s | loop | One full turn, tipped forward |
+| `strain`, `yanked` | 1.0 s, 0.5 s | loop | Every boss has them; this fight doesn't use them |
 | `stunned` | 2.0 s | loop | Leans over at about 28°, wobbling, barely turning |
 | `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, upright at the end |
 | `hurt` | 0.25 s | once | `root` only |

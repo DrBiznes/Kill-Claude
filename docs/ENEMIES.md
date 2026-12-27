@@ -5,6 +5,8 @@ The plan for a reusable enemy system and for the enemies it will hold. james ask
 - **Every enemy is its own design,** with its own attack, as in Risk of Rain 2. Simple attacks that are fun to fight in large groups.
 - **Traits are tags for spawning,** not parts to build enemies from. Enemies whose attacks play alike share a tag, so a fight can ask for "a flying shooter" and get any
   of them. The more enemies we have, the more every old fight varies.
+- **A modest cast, shared between layers** (**Decided**, james, 2026-12-27): "we also dont need too too many enemy variations like ror2 does it shares enemies between layers but not all enemies can be on all layers".
+  So §4's list is about the size of it. After it, a new enemy has to earn its place: a fight needs an answer that no enemy asks for yet.
 - Enemies have a **first layer**, and **elemental modifiers** can go on any of them.
 
 Every name, number and design below is Claude's call and a first guess.
@@ -25,7 +27,7 @@ Every name, number and design below is Claude's call and a first guess.
 8. **The director knows it:** one sentence written for him, and which builds find it hard or easy (dev/ORCHESTRATION §3a).
 
 **Who they are.** The renovation sends a crew: machines it copied by the hundred, with nobody inside. That is why you may smash them, while branch bosses
-are helpers you free (STORY §5e). Each world adds a few of its own: bad copies of something that belongs there. All are ours: nothing is taken from another game
+are helpers you free (STORY §5e). A world may add one or two of its own (§4): bad copies of something that belongs there. All are ours: nothing is taken from another game
 but the lesson that simple attacks add up.
 
 ## 2. Tags
@@ -77,6 +79,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 | Rule | Value |
 |---|---|
 | `fromLayer` | Never seen before that layer |
+| **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Today only the first layer is in code; the list of worlds comes with the second world of layer 2 (**Claude's call**) |
 | **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
 | **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
 | Per wave | At most three kinds, two of them fodder, plus modifiers. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
@@ -136,7 +139,7 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 
 ### A world's own
 
-Each new world brings **three**: one fodder, one that makes you move, one odd one. Tagged like the others, so they mix into any fight of that world. They are designed with that world's brief. The first set:
+**Every world draws most of its cast from the shared list, and brings one or two of its own at most** (**Claude's call**, from james's rule above). They are tagged like the others, so they mix into any fight of that world, and are designed with its brief. The Sandbox has three, because their models were drawn before the rule; the next worlds don't:
 
 | The Sandbox | Tags | Cost | Health | What it does | Your answer | Model |
 |---|---|---|---|---|---|---|
@@ -222,8 +225,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `next_crew.py` | Legacy, Linter, Uploader |
 | `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
 | `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
+| `catherine_wheel.py` | The Catherine Wheel (BOSSES §20) |
 | `sandbox_crew.py` | Kite, Digger, Bucket |
-| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §6) |
+| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 
@@ -248,11 +252,11 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
 2. Whatever the hubs need: Claude, and the Keepers who live there.
-3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §6. Before the enemies, because every run opens a dozen of them.
+3. The chests: seven models, in the order of [CHESTS.md](CHESTS.md) §5. Before the enemies, because every run opens a dozen of them.
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
-7. The first branch set's two bosses, the Party Popper and the Catherine Wheel (briefs: BOSSES §19 and §20). Only once james has played the set and likes it: the fights may still change.
+7. The first branch set's other boss, the Party Popper (brief: BOSSES §19). Only once james likes the fight: it may still change.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

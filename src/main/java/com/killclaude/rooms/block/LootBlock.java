@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A chest, supply crate or shrine of a run. It only looks and answers the click, so that the item in hand is not
+ * A shrine, Token stash or shop stand of a run. It only looks and answers the click, so that the item in hand is not
  * used on it; what the click does belongs to the run ({@link com.killclaude.rooms.level.SiteLoot}).
  */
 public class LootBlock extends Block {
