@@ -1,0 +1,139 @@
+// gradlew playtestPack: a modpack of the dev setup to send to a friend (docs/dev/PLAYTEST_PACK.md).
+// Our jar goes into the file. Every other mod is a Modrinth download, found by the hash of the jar the dev client loads.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+import java.security.MessageDigest
+import java.util.jar.JarFile
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+abstract class PlaytestPack extends DefaultTask {
+    /** Our own mod, built just now. */
+    @InputFile
+    abstract RegularFileProperty getModJar()
+
+    /** What the dev client gets from Gradle. Libraries that are not mods are left out. */
+    @InputFiles
+    abstract ConfigurableFileCollection getGradleJars()
+
+    /** What was dropped into run/mods by hand. */
+    @InputFiles
+    abstract ConfigurableFileCollection getExtraJars()
+
+    @Input
+    abstract Property<String> getPackName()
+
+    @Input
+    abstract Property<String> getPackVersion()
+
+    @Input
+    abstract Property<String> getMinecraftVersion()
+
+    @Input
+    abstract Property<String> getNeoForgeVersion()
+
+    @OutputFile
+    abstract RegularFileProperty getPack()
+
+    @TaskAction
+    void build() {
+        List<File> jars = (gradleJars.files.findAll { isMod(it) } + extraJars.files) as List<File>
+        Map<String, File> byHash = jars.collectEntries { [(sha512(it)): it] }
+        Map<String, Object> versions = askModrinth(byHash.keySet())
+
+        def missing = byHash.findAll { !versions.containsKey(it.key) }.values()*.name
+        if (missing) {
+            throw new GradleException("Not on Modrinth, so a friend's launcher can't download it: ${missing.join(', ')}. " +
+                    'Take it out of run/mods, or use the file from its Modrinth page.')
+        }
+
+        def files = byHash.collect { hash, jar ->
+            def file = versions[hash].files.find { it.hashes.sha512 == hash }
+            [
+                    path     : "mods/${file.filename}".toString(),
+                    hashes   : [sha1: file.hashes.sha1, sha512: hash],
+                    downloads: [file.url],
+                    fileSize : file.size,
+            ]
+        }.sort { it.path.toLowerCase(Locale.ROOT) }
+
+        def index = [
+                formatVersion: 1,
+                game         : 'minecraft',
+                versionId    : packVersion.get(),
+                name         : packName.get(),
+                files        : files,
+                dependencies : [minecraft: minecraftVersion.get(), neoforge: neoForgeVersion.get()],
+        ]
+
+        File out = pack.get().asFile
+        // Only the newest pack stays, so nobody sends an old one by mistake.
+        out.parentFile.listFiles()?.findAll { it.name.endsWith('.mrpack') }?.each { it.delete() }
+        new ZipOutputStream(out.newOutputStream()).withCloseable { zip ->
+            zip.putNextEntry(new ZipEntry('modrinth.index.json'))
+            zip.write(JsonOutput.prettyPrint(JsonOutput.toJson(index)).getBytes('UTF-8'))
+            zip.putNextEntry(new ZipEntry("overrides/mods/${modJar.get().asFile.name}"))
+            modJar.get().asFile.withInputStream { zip << it }
+            // A new install sees 12 chunks far, and the layer 1 peak fades out below 18 (docs/layers/onboarding/TERRAIN.md).
+            // 3955 is Minecraft 1.21.1's data version. The game fills in every other setting.
+            zip.putNextEntry(new ZipEntry('overrides/options.txt'))
+            zip.write('version:3955\nrenderDistance:18\n'.getBytes('UTF-8'))
+        }
+
+        logger.lifecycle("In the pack: ${modJar.get().asFile.name}, just built, and ${files.size()} downloads:")
+        files.each { logger.lifecycle("  ${it.path - 'mods/'}") }
+        if (extraJars.empty) {
+            logger.lifecycle('run/mods has no mods in it, so these are only the ones the game needs.')
+        }
+        logger.lifecycle("Send this file: ${out}")
+    }
+
+    protected static boolean isMod(File file) {
+        file.name.endsWith('.jar') && new JarFile(file).withCloseable { it.getEntry('META-INF/neoforge.mods.toml') != null }
+    }
+
+    protected static String sha512(File file) {
+        MessageDigest.getInstance('SHA-512').digest(file.bytes).encodeHex().toString()
+    }
+
+    protected static Map<String, Object> askModrinth(Collection<String> hashes) {
+        // Not java.net.http: it needs the loopback socket that fails in some sessions (CLAUDE.md).
+        def connection = (HttpURLConnection) new URI('https://api.modrinth.com/v2/version_files').toURL().openConnection()
+        connection.requestMethod = 'POST'
+        connection.doOutput = true
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 30_000
+        connection.setRequestProperty('Content-Type', 'application/json')
+        connection.outputStream.withCloseable {
+            it.write(JsonOutput.toJson([hashes: hashes, algorithm: 'sha512']).getBytes('UTF-8'))
+        }
+        if (connection.responseCode != 200) {
+            throw new GradleException("Modrinth answered ${connection.responseCode}. Try again in a minute.")
+        }
+        return connection.inputStream.withCloseable { new JsonSlurper().parse(it, 'UTF-8') } as Map<String, Object>
+    }
+}
+
+// The commit is in the name, so two people can see whether they have the same build. "-edited": it has uncommitted changes.
+def commit = providers.exec {
+    commandLine 'git', 'describe', '--always', '--dirty=-edited', '--exclude=*'
+}.standardOutput.asText
+String modId = mod_id
+String modVersion = mod_version
+
+tasks.register('playtestPack', PlaytestPack) {
+    def version = commit.map { "${modVersion}-${it.trim()}".toString() }
+    group = 'kill claude'
+    description = 'Builds the mod and packs it with the mods of the dev setup into an .mrpack to send to a friend -> build/playtest/.'
+    modJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    gradleJars.from(configurations.runtimeClasspath.incoming.artifactView {
+        componentFilter { it instanceof ModuleComponentIdentifier && it.group != 'net.neoforged' }
+    }.files)
+    extraJars.from(fileTree('run/mods') { include '*.jar' })
+    packName = "${mod_name} playtest".toString()
+    packVersion = version
+    minecraftVersion = minecraft_version
+    neoForgeVersion = neo_version
+    pack = layout.buildDirectory.file(version.map { "playtest/${modId}-playtest-${it}.mrpack".toString() })
+}

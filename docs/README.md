@@ -35,6 +35,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
 | Saving a run: what a builder must do | [dev/SAVING.md](dev/SAVING.md) |
 | The test world and its buttons, self-tests | [dev/PLAYGROUND.md](dev/PLAYGROUND.md) |
+| Sending a build to a friend | [dev/PLAYTEST_PACK.md](dev/PLAYTEST_PACK.md) |
 | Working in a cloud session | [dev/CLOUD.md](dev/CLOUD.md) |
 
 **Code notes** say how finished code works and what was tested: [m1/](m1/CONTRACT.md) (combat core, HUD, enemies, models),

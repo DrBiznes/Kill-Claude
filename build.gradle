@@ -276,6 +276,8 @@ tasks.register('roomSim') {
     dependsOn 'runGameTestServer'
 }
 
+apply from: 'gradle/playtest-pack.gradle'  // gradlew playtestPack
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
