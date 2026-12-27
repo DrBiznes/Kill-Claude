@@ -251,7 +251,7 @@ def paint(bones,size=64):
     return tex,glow
 def png(im):
     o=io.BytesIO(); im.save(o,'PNG'); return o.getvalue()
-def bbmodel(name,bones,anims,box,tex):
+def bbmodel(name,bones,anims,box,tex,size=(64,64),texture=None):
     uid=lambda *k: str(uuid.uuid5(uuid.NAMESPACE_URL,'killclaude/'+'/'.join(map(str,(name,)+k))))
     els,groups,node=[],[],{}
     for b in bones:
@@ -283,12 +283,12 @@ def bbmodel(name,bones,anims,box,tex):
             animators[uid('bone',bone)]={'name':bone,'type':'bone','keyframes':keys}
         out.append({'uuid':uid('anim',an),'name':an,'loop':loop,'override':False,'length':length,'snapping':20,'selected':False,'saved':True,'path':'','scope':0,
             'anim_time_update':'','blend_weight':'','start_delay':'','loop_delay':'','animators':animators})
-    textures=[{'name':n,'path':'','folder':'','namespace':'','id':str(i),'group':'','scope':0,'width':64,'height':64,'uv_width':64,'uv_height':64,'particle':False,
+    textures=[{'name':n,'path':'','folder':'','namespace':'','id':str(i),'group':'','scope':0,'width':size[0],'height':size[1],'uv_width':size[0],'uv_height':size[1],'particle':False,
         'use_as_default':False,'layers_enabled':False,'sync_to_project':'','file_format':'png','render_mode':'default','render_sides':'auto','wrap_mode':'limited','pbr_channel':'color',
-        'visible':True,'internal':True,'saved':False,'uuid':uid('texture',n),'source':'data:image/png;base64,'+base64.b64encode(png(im)).decode()} for i,(n,im) in enumerate(zip((f'{name}.png',f'{name}_glowmask.png'),tex))]
+        'visible':True,'internal':True,'saved':False,'uuid':uid('texture',n),'source':'data:image/png;base64,'+base64.b64encode(png(im)).decode()} for i,(n,im) in enumerate(zip((f'{texture or name}.png',f'{texture or name}_glowmask.png'),tex))]
     return {'meta':{'format_version':'5.0','model_format':'geckolib_model','box_uv':True},'name':name,'model_identifier':name,'visible_box':box,'variable_placeholders':'',
         'multi_file_ruleset':'','variable_placeholder_buttons':[],'timeline_setups':[],'unhandled_root_fields':{},'geckolib_modid':'killclaude','geckolib_filepath_cache':{},
-        'ai_used':True,'ai_agents':'claude-code','resolution':{'width':64,'height':64},'elements':els,'groups':groups,'outliner':[node['root']],'textures':textures,'animations':out,
+        'ai_used':True,'ai_agents':'claude-code','resolution':{'width':size[0],'height':size[1]},'elements':els,'groups':groups,'outliner':[node['root']],'textures':textures,'animations':out,
         'geckolib_model_type':'Entity'}
 MODELS={'token':(token,token_anims,[3,2.5,.75]),'cursor':(cursor,cursor_anims,[2,3.5,1.25]),'spinner':(spinner,spinner_anims,[3,2.5,.75])}
 def main():
