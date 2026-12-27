@@ -28,7 +28,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **19** | Record playtest stats and logs | Running. The events it needs are in PR 62 |
 | **6** | Build the new run chests | Running. The call for secrets is pushed (`9a0e0d7`), into the trunk with its first pull request |
 | **22** | Rework the hotbar and item slots | Running |
-| **23** | Redo healing and consumables | Running |
+| **23** | Redo healing and consumables | Built, PR 73, not in the trunk yet. No person has played it |
 | **24** | Add difficulty levels like Risk of Rain 2 | Running |
 | **25** | Rework the greenhouse and its boss | Running |
 | **26** | Turn movement unlocks into items | Running |
