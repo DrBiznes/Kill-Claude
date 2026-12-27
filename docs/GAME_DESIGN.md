@@ -230,9 +230,10 @@ real legal check comes before any public release. Until then:
 
 Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
 
+- **Difficulty is chosen before a run** (**Decided**, james, playtest four): Claude's temperature, 0.2 easy, 0.7 normal or 1.0 hard. It sets how fast a run gets harder and how hard enemies hit.
 - **Difficulty rises in steps** (**Decided**, james, 2026-12-27). Each finished branch and each finished layer makes enemies tougher. On top of that a slow clock
-  runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come
-  and how much health they have. Reviving costs nothing.
+  runs **only while you are in the main area**. Looting has a price; being careful in a puzzle doesn't. Both raise how many enemies come,
+  how much health they have and how hard they hit. Reviving costs nothing.
 - **Items come from the main area** (**Decided**). Chests there cost **Tokens** and give weapons, spells and items; dearer ones give more
   and better. Branches hold no item or weapon chests, only ammo and health.
 - **Money comes from branches** (**Decided**): every cleared room and the wool pay the whole party. Side routes hold a little more, and

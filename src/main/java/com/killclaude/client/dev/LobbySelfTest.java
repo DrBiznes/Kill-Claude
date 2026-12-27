@@ -108,7 +108,7 @@ public final class LobbySelfTest {
                 if (HOST) {
                     // A start while the guest is still choosing must be refused.
                     if (members.size() == 2 && !guestReady()) send(new LobbyActionPayload(Action.START));
-                    if (members.size() == 2 && stepTicks == 40) send(new LobbyActionPayload(Action.TEMPERATURE, "hot"));
+                    if (members.size() == 2 && !temperature.equals("hot") && stepTicks % 20 == 0) send(new LobbyActionPayload(Action.TEMPERATURE, "hot"));
                     if (members.size() == 2 && guestReady() && stepTicks > 60) next(mc, "ready");
                 } else if (members.size() == 2 && stepTicks > 60) {
                     send(new LobbyActionPayload(Action.CHOOSE, "wand"));

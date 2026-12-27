@@ -11,7 +11,7 @@ gives it an address the internet can reach.
 2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
-4. Everyone picks one of four starting items. It shows in their hand. Friends press **Ready up**.
+4. Everyone picks one of four starting items. It shows in their hand. The host also picks the temperature, how hard the run gets ([LOOT.md](LOOT.md)), and friends see it. Friends press **Ready up**.
 5. The host's button reads "Waiting for 2" until all friends are ready, then **Start**. Alone, the
    host can start at once.
 6. **Start changes nothing but the view:** the party turns round to the hub, the camera flies into each player's own
