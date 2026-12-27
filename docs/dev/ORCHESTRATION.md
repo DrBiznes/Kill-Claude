@@ -90,6 +90,8 @@ lake with the second wool would have made the third branch impossible. No single
 - Push early: unpushed work can't be built on, and a cloud machine can disappear.
 - Pull requests to `main` say which others they contain or must come after. **james approves what goes into `main`.**
 - Never force-push over someone else's work.
+- **When parts are combined on one branch, that branch is the trunk** until it is merged, and it goes into `main` as one merge commit. Never squash it: the branches inside it would no longer
+  be recognised and would all clash.
 
 ## 5. Machines
 
