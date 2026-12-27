@@ -90,6 +90,17 @@ public final class TubePath {
         return new TubePath(corners, cuts, List.of(), false);
     }
 
+    /** The pipe of a chute, from the ball to its open end. */
+    public static TubePath chute(TubeNet net, TubeNet.Chute chute) {
+        List<Vec3> corners = new ArrayList<>(List.of(net.stops().get(chute.from()).junction()));
+        corners.addAll(chute.bends());
+        corners.add(chute.end());
+        List<Double> cuts = new ArrayList<>(List.of(0.0));
+        for (int i = 1; i + 1 < corners.size(); i++) cuts.add(0.45 * Math.min(corners.get(i).distanceTo(corners.get(i - 1)), corners.get(i).distanceTo(corners.get(i + 1))));
+        cuts.add(0.0);
+        return new TubePath(corners, cuts, List.of(), false);
+    }
+
     private static void bends(List<Vec3> corners, List<Double> cuts, TubeNet net, int from, int to) {
         List<Vec3> bends = net.bends(from, to);
         for (int i = 0; i < bends.size(); i++) {

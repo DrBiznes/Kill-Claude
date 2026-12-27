@@ -9,7 +9,7 @@ import com.killclaude.playground.lab.PlayerSwitches;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
-/** How the enemy buttons spawn, and the four preset waves. */
+/** How the enemy buttons spawn, a mixed fight, and the four preset waves. */
 @PlaygroundStation
 public final class FightStation extends BasicStation {
     public FightStation() {
@@ -23,7 +23,10 @@ public final class FightStation extends BasicStation {
                 StationButton.toggle("elite", "Elite", () -> EnemyLab.isElite() ? "on" : "off", EnemyLab::toggleElite),
                 StationButton.toggle("freeze", "Freeze", () -> EnemyLab.isFrozen() ? "on" : "off", EnemyLab::toggleFrozen),
                 StationButton.toggle("safe", "Can't be hurt", () -> PlayerSwitches.isSafe() ? "on" : "off", PlayerSwitches::toggleSafe),
-                StationButton.command("clear", "Clear", "all enemies", "killclaude arena clear"),
+                StationButton.action("clear", "Clear", "all enemies", EnemyLab::clear),
+                StationButton.action("mixed", "Mixed fight", "as in a level", EnemyLab::mixed),
+                StationButton.toggle("size", "Its size", EnemyLab::sizeLabel, EnemyLab::nextSize),
+                StationButton.toggle("layer", "Its enemies", EnemyLab::layerLabel, EnemyLab::nextLayer),
                 StationButton.action("wave1", "Wave 1", "6 Tokens", player -> EnemyLab.wave(player, 1)),
                 StationButton.action("wave2", "Wave 2", "Cursors+Tokens", player -> EnemyLab.wave(player, 2)),
                 StationButton.action("wave3", "Wave 3", "Spinner+Tokens", player -> EnemyLab.wave(player, 3)),

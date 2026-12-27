@@ -5,18 +5,19 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
-**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan ([PLAYTESTS.md](PLAYTESTS.md)). The clean-up and run saving are still running, so the round starts in waves:
+**The big round is open** (2026-12-27). Playtest three is done and its feedback is in the plan. **The build for playtest four is ready** (`5594acc`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, the clean-up is still running, so the round starts in waves:
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Running:** threads that need only new files. The first set of the combat branch generator, physics, the hub's first places and its mail tubes. Beside them what still runs (§2) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Running:** weapons and items, enemies. The building blocks are done and on their way into the trunk; james hasn't looked at them yet | Small lots in the playground, to balance |
-| 3 | **When the clean-up is done and run saving is connected:** playtest stats first, then layer 1 revisions, The Sandbox, chests | Layer 1 with what is new, recorded |
+| 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first combat branch set, has a first version (PR 57) | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 2 | **Running:** weapons and items (first lot in the trunk: Force Push, Attention Head, Backprop, the Ensemble), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
+| 2b | **Running, from playtest four:** the Greenhouse and its boss, the hotbar and item slots, healing and consumables, difficulty levels | Each in the playground |
+| 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). Its land and plan are built, bare, and can be walked from the playground; no person has yet. The game still uses the old hub.
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a). The island in its open sea and the nine places a game needs stand, and can be walked from the playground; no person has yet. **Claude's study** under his house holds his settings and usage (HUB §10). The game still uses the old hub. Next: moving the game over (HUB §8).
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
@@ -49,9 +50,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | **Multiplayer:** the invite lobby, finished, and coming back after a lost connection | Explore multiplayer invites with e4mc |
 | **The clean-up** (§3, step 1) | Review the mod's code structure |
-| **The Tutorial can't be hurt,** then new attacks for him. The train boss's room is fixed and handed over | Build custom bosses for layer 1 |
-| **Waypoints, the map in the hub and a world map** | Add the Diorama minimap |
-| **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). The rules are in the game, played by robots only. The save file has tests; it goes into the run in step with the clean-up | Build run saving and rejoining |
+| **The Tutorial's new attacks:** the ideas are with james. The fix that lets you hurt him is in the build for playtest four | Build custom bosses for layer 1 |
+| **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). All of it is in the game: a run can be left and continued at the hub's gate or from the main menu. Robots left and compared runs through all six branches alone, and through two of them as a pair. No person has tried it. The director goes on where he was, tested with a pretend Claude only | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first three cards, a bet, a trade and a crate (D3). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |
 
@@ -87,7 +87,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | 4 | `LiveSite` split up. With it, for the director: one place where a run announces what happens, one path for everything the seed picks, rules that are handed to a fight, a list of what to undo for each site | Chests, the director's deeds, layer 1 revisions |
    | 5 | A layer is one definition, its landmark spots and final bosses included, and a run crosses two of them (ROOMS §3b, BOSSES §1a) | The Sandbox, second buildings |
 
-2. **Playtest stats,** as soon as the clean-up is done and run saving is connected to the run. It comes before anything else that waits for those two (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
+2. **Playtest stats,** as soon as the clean-up is done. Run saving, which it waited for too, is in. It comes before anything else that waits for those two (**Decided**, james, 2026-12-27): every run leaves a local file, and a report shows whether there was too much ammo or health. Brief: [dev/BRIEFS.md](dev/BRIEFS.md) §19.
 
 3. **The round itself,** side by side.
 
@@ -137,6 +137,9 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
 | **The third world:** The Workshop? (**Proposed**, dev/BIG_ROUND §2) | Yes, after this round. The goal now is two whole layers |
+| **The combat branch generator:** is a layout of The Firework Shed fun, and does the next one feel different? (Playground, board FIREWORK SHED, once PR 57 is in the build) | It goes on to a full set, seven rooms to about eight and a second boss. No second set and no place in a run until the answer |
+| **The Tutorial's own attacks:** the ideas "Build custom bosses for layer 1" sent | Nothing of them is built |
+| **Movement from passive items** instead of one move per layer from the big chest? (PLAYTESTS, playtest four) It would change COMBAT §2.5, the secrets (ROOMS §2d) and the big chest | The moves stay as they are. **Build nothing new that only works with one move per layer,** and no way forward needs more than basic movement |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

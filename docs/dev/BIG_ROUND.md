@@ -10,7 +10,7 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 **The round is open** (2026-12-27). james's condition, "wait to start big orchestration until my playtest three feedback is in too", is met: "im done with my playtest three". It is logged in [PLAYTESTS.md](../PLAYTESTS.md) and worked into the briefs.
 
-**The clean-up (0) and run saving (15) aren't done yet.** Until they are, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
+**The clean-up (0) isn't done yet;** run saving (15) is in the trunk. Until it is, new threads work in **new files of their own** and leave shared code alone. §1 is ordered by that.
 
 **The direction stays as it is** (**Decided**, james, 2026-12-27): [GAME_DESIGN.md](../GAME_DESIGN.md) §1a. This round makes more of the same game, not another one.
 
@@ -20,10 +20,10 @@ the local computer thread for blockbench." The cut into threads is Claude's call
 
 | When | Threads | james plays |
 |---|---|---|
-| **Running** | 0. Clean-up · 15. Saving · 4. Live AI director · 17. The Tutorial can be beaten, then his new attacks · maps and waypoints | The Tutorial again, the map in the hub |
+| **Running** | 0. Clean-up · 4. Live AI director · 17. The Tutorial's new attacks | **Playtest four:** The Tutorial again, the map in the hub |
 | **Wave 1, running:** new files only | **20. Combat branch sets,** the first one · **14. Physics,** first on a playground plot · **H2a** and **H4** of the hub | New layouts at a button, things to throw, the mail tubes, the first places in the new hub |
-| **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
-| **Wave 3, when 0 is done and 15 is connected** | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain · 6. Chests | Layer 1 with what is new in it, recorded |
+| **Wave 2, running** | **1. Weapons and items** · **2. New enemies** · **21. Progress between runs,** which later hub pieces need · 6. Chests, now that 15 is in · 3. Blockbench, when james's PC is free | Lots of three to five things in the playground |
+| **Wave 3, when 0 is done.** 15 is in | **19. Playtest stats, at once** · 7. Layer 1 revisions · 8. The Sandbox, terrain | Layer 1 with what is new in it, recorded |
 | **As places come free** | 16. Second buildings on The Terraces · 13. Sound and music · the rest of the hub (§2a) | |
 | **When The Sandbox has its site list** | 9. Its first two buildings · 10. Its hidden branches · 11. Its bosses · 12. Its places and secrets | |
 | **When a robot can cross both layers** | 8 puts it together. Fixes before anything new | **First multiplayer playtest of both layers,** recorded by 19 |
@@ -59,6 +59,10 @@ Packages are under `src/main/java/com/killclaude/`.
 | 19 | **Playtest stats** | Every run leaves a local file with what happened in it, and one command turns those files into a report for balancing (**Decided,** james, playtest three; how is in BRIEFS §19). Short, and before the round | 0 finished, and 15 connected to the run. **Not** the round being open | A package of its own, `stats/`, and its report script |
 | 20 | **Combat branch sets** | The generator for combat branches, from handmade rooms (**Decided**, ROOMS §3c). First one set in the playground with a button for a new layout. Into the run, and more sets, only once james finds it fun | Nothing, for the first set. Into the run: 0, part 5, and 15 | Packages of its own: `rooms/sets` for the picking and joining, `rooms/content/sets/<set>` for rooms, its boss classes in there too. Doc: ROOMS §3c |
 | 21 | **Progress between runs** | One profile for each player that everything kept between runs goes into (TECH_ARCHITECTURE §8b). The jukebox, the miniature worlds, the subagents and later the unlocks all read it, so it is built once, small, and before them | Nothing, for the profile. Real numbers from runs: 15 connected | `meta/`. Doc: TECH_ARCHITECTURE §8b |
+| 22 | **Hotbar and item slots** | Only weapons, consumables, utility and tools on the hotbar; ammo and passives elsewhere (**Decided**, playtest four) | Running | Where things land in the inventory, and its rules. Docs: COMBAT §2.9, HUD_AND_UI |
+| 23 | **Healing and consumables** | Few, good kinds of healing, and grenades and utility with them, done again (**Decided**, playtest four; how is Claude's call) | Running | Consumables in `items/` and `combat/`. Docs: COMBAT, TIERS for their rows |
+| 24 | **Difficulty levels** | Levels to choose from, and a curve like Risk of Rain 2's but a little faster, for runs of 30 to 45 minutes (**Decided**, playtest four) | Running | The difficulty numbers in `run/` and `director/`. Docs: GAME_DESIGN §3, LOOT |
+| 25 | **The Greenhouse** | One big space for its puzzle, fights and boss (**Decided** that it is reworked; the shape is james's idea) | Running | `Greenhouse` and its boss. Docs: BOSSES §13 and §14, `layers/onboarding/BRANCHES.md` |
 
 **The docs and this plan** stay with the thread "Clean up agent and plan docs".
 
@@ -82,9 +86,9 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | # | Thread | Starts | With whom outside the hub |
 |---|---|---|---|
 | H1 | **The land,** then integrator ("Rebuild the hub world bigger") | Land done. Then it takes in every piece and moves the game over | The trunk keeper |
-| H2a | **The places a game needs** | **First,** in wave 1. The game can move over once these stand | |
+| H2a | **The places a game needs** | **Built,** PR 51. The game can move over once these stand | |
 | H4 | **The mail tubes,** the paper plane later | Wave 1, in the playground first. Best before H2a builds the post office | 14: how one places something of our own making |
-| H3 | **People and physical menus** | When H2a has its rooms | "Explore multiplayer invites with e4mc" for the invitation |
+| H3 | **People and physical menus** | When PR 51 is in | "Explore multiplayer invites with e4mc" for the invitation |
 | H5 | **The subagents** | Its page goes to james first. Code only after their yes | 1, 2 and 15: how much they help, their code, what is saved. 3 for the models |
 | H2b | **The places for what you keep** | As places come free. Shells first, since the unlocks come after the round | 19 for the lighthouse's stats |
 | H2c | **The Old Town and the easter eggs** | Any time a place is free | |
@@ -110,6 +114,12 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | A push on loose bodies | 14, 1, 20 | One call, owned by 14. Until it is there, 20's barrels move by feet and by its own rooms |
 | Waypoints and maps | "Add the Diorama minimap", and every level | A level names its places in its own list, the map draws them |
 | `TutorialEntity`, `TutorialArena`, `KitTargeting` | 17 until The Tutorial is handed over, then 14 and 1 | Leave them alone until then |
+| What lands in a player's inventory | 22, 23, 1, 6 | 22 sets the kinds (weapon, consumable, utility, tool, ammo, passive) and where each may go. Everybody else gives their thing a kind and writes no slot rule |
+| Healing | 23, 6, 24, 4, 19 | 23 decides what heals and how much. 6 puts it into the medical chest, 4 offers it on his delivery card, 19 measures it. The canteen's food belongs to 23 too |
+| Grenades | 23, 1 | 23 from now on. 1 makes weapons and passives |
+| Difficulty | 24, 4, 6, H3, 19 | 24 owns level, curve and clock. 4's cap is on the product, 6's prices follow it, the dial in the hub and the party screen only show and set it, 19 writes the level into each file |
+| The Greenhouse | 25, and 7, 17, 16 | 25 alone until it is done. It stays inside its footprint, because 16's Playhouse shares the spot. The Tutorial's Greenhouse lesson follows it, with 17 |
+| Starting kits and drops | 6, 1 | 6 favours the kit's kind of weapon. 1 gives each weapon its kind |
 | A landmark spot | 16, and 7, 8, 9, 18 | The footprint is fixed in the site list. Who builds on it stays inside, and nothing outside leans on which building it is |
 | Blockbench | 2, 6, 11, 17, hubs | Only through a brief in the queue. 3 keeps the order, bosses before enemies |
 | The playground | All | Each its own board class |

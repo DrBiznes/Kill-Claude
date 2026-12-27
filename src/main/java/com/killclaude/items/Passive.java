@@ -34,6 +34,9 @@ public enum Passive {
     ZERO_SHOT("zero_shot", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEAVY)),
     /** Works on the player's own client: {@code combat/Momentum}. */
     TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2), BuildTag.of(BuildTag.SPEED, BuildTag.AIR)),
+    ATTENTION_HEAD("attention_head", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.TANKY, BuildTag.SPEED)),
+    BACKPROP("backprop", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
+    ENSEMBLE("ensemble", Tier.LEGENDARY, false, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.WAND)),
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
@@ -62,6 +65,7 @@ public enum Passive {
         return switch (this) {
             case LAZY_LOADING, RETRY -> player.getInventory().contains(GunKit::isGun);
             case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
+            case ENSEMBLE -> Ensemble.useful(player);
             default -> true;
         };
     }

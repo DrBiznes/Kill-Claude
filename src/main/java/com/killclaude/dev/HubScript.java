@@ -4,6 +4,8 @@ import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.view;
 
+import com.killclaude.rooms.content.hub.Homestead;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.playground.BoardLayout.PlacedButton;
@@ -35,12 +37,31 @@ final class HubScript {
                     player.level().dimension().location()));
         }
         // The land it moves to, in both versions: there, and home by its own button.
-        for (String key : new String[] {"land_before", "land_after"}) {
+        for (String key : new String[] {"land_before", "land_after", "study", "study_example"}) {
             press(buttons, "hub/" + key, 600);
-            inHub(key.equals("land_before") ? KcIds.HUB_BEFORE : KcIds.HUB, key);
+            if (key.startsWith("study")) {
+                then(20, player -> {
+                    double off = player.position().distanceTo(HubLayout.LAND.world(com.killclaude.rooms.content.hub.HubStudy.ARRIVE));
+                    KillClaude.LOGGER.info("[selftest] {} {} leads to {} blocks from the foot of its stairs", off < 1 ? "ok" : "FAIL", key, Math.round(off));
+                    Playground.enter(player);
+                });
+                then(60, player -> KillClaude.LOGGER.info("[selftest] {} back from the study", Playground.isPlayground(player.level()) ? "ok" : "FAIL"));
+                continue;
+            }
+            inHub(HubLayout.LAND.dimension(key.equals("land_after")), key);
             then(60, player -> {
-                KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", player.getX() > 700 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
-                BlockPos back = com.killclaude.rooms.content.hub.Homestead.ORIGIN.offset(4, com.killclaude.rooms.content.hub.Homestead.LANDING + 2, 86);
+                KillClaude.LOGGER.info("[selftest] {} on the new land at {}, speed {}", Math.abs(player.getZ() - 84.5) < 3 ? "ok" : "FAIL", player.blockPosition().toShortString(), player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED));
+                player.teleportTo(150, Homestead.SEA + 1, 195);
+            });
+            then(100, player -> {
+                long out = Math.round(Homestead.out(player.getX(), player.getZ()));
+                KillClaude.LOGGER.info("[selftest] {} the current took a swimmer from 20 to {} blocks past the line, at {}", out < 5 ? "ok" : "FAIL", out, player.blockPosition().toShortString());
+                // The button only answers a hand that reaches it.
+                net.minecraft.world.phys.Vec3 back = HubLayout.LAND.world(HubLayout.LAND.back()).getBottomCenter();
+                player.teleportTo(back.x - 1.5, back.y, back.z);
+            });
+            then(10, player -> {
+                BlockPos back = HubLayout.LAND.world(HubLayout.LAND.back());
                 player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
                         new net.minecraft.world.phys.BlockHitResult(back.getCenter(), net.minecraft.core.Direction.UP, back, false));
             });

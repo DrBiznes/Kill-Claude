@@ -81,20 +81,24 @@ final class TubeRenderer {
             for (int k = 0; k < n; k++) {
                 // Not all the same distance apart: it is mail, not a conveyor.
                 double at = Mth.positiveModulo(time * CARD_SPEED + pipe.length * (k + 0.35 * Math.sin(k * 5.1 + i)) / n, pipe.length);
-                card(event, level, pipe, forward ? at : pipe.length - at, k + i * 7, pose, out, camera, time);
+                card(event, level, pipe, forward ? at : pipe.length - at, k + i * 7, 1, pose, out, camera, time);
             }
             double lost = Mth.positiveModulo(time + i * 130, LOST_EVERY) * CARD_SPEED * 0.6;
-            if (net.wrong() && lost < pipe.length) card(event, level, pipe, forward ? pipe.length - lost : lost, 99 + i, pose, out, camera, time);
+            if (net.wrong() && lost < pipe.length) card(event, level, pipe, forward ? pipe.length - lost : lost, 99 + i, 1, pose, out, camera, time);
+        }
+        for (TubePath chute : mesh.chutes) {
+            int n = Math.max(1, (int) Math.round(chute.length / 5));
+            for (int k = 0; k < n; k++) card(event, level, chute, Mth.positiveModulo(time * CARD_SPEED * 0.5 + chute.length * k / n, chute.length), k, 0.6, pose, out, camera, time);
         }
     }
 
-    private static void card(RenderLevelStageEvent event, ClientLevel level, TubePath pipe, double s, int which, PoseStack.Pose pose, VertexConsumer out, Vec3 camera, double time) {
+    private static void card(RenderLevelStageEvent event, ClientLevel level, TubePath pipe, double s, int which, double size, PoseStack.Pose pose, VertexConsumer out, Vec3 camera, double time) {
         Vec3 way = pipe.direction(s), side = way.cross(new Vec3(0, 1, 0)).normalize(), up = side.cross(way);
         double drift = time * 0.11 + which * 2.3, turn = time * (0.16 + which % 3 * 0.05) + which;
-        Vec3 at = pipe.at(s).add(side.scale(Math.sin(drift) * 0.4)).add(up.scale(Math.cos(drift * 1.3) * 0.4));
+        Vec3 at = pipe.at(s).add(side.scale(Math.sin(drift) * (size - 0.6))).add(up.scale(Math.cos(drift * 1.3) * (size - 0.6)));
         if (at.distanceToSqr(camera) > CARD_SEEN * CARD_SEEN || !event.getFrustum().isVisible(new AABB(at, at).inflate(0.6))) return;
         // It flies long side first and rolls over. Lit from above whichever way it turns: paper should stand out.
-        Vec3 along = way.scale(0.55), across = side.scale(Math.cos(turn) * 0.4).add(up.scale(Math.sin(turn) * 0.4));
+        Vec3 along = way.scale(0.55 * size), across = side.scale(Math.cos(turn) * 0.4 * size).add(up.scale(Math.sin(turn) * 0.4 * size));
         Vec3[] corners = {at.subtract(along).subtract(across), at.add(along).subtract(across), at.add(along).add(across), at.subtract(along).add(across)};
         TubeMesh.Tile tile = TubeMesh.Tile.CARD;
         draw(pose, out, List.of(new TubeMesh.Face(corners, new Vec3(0, 1, 0), tile.u, tile.v, tile.u + 0.25f, tile.v + 0.25f)), camera.reverse(), light(level, at));

@@ -3,7 +3,9 @@ package com.killclaude.rooms.level;
 import com.killclaude.director.Battle;
 import com.killclaude.director.BossBattle;
 import com.killclaude.director.Encounter;
+import com.killclaude.enemy.Cast;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
 import com.killclaude.run.together.Gather;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -63,6 +66,22 @@ final class LiveFights {
                 battle.title() == null ? BossEvent.BossBarOverlay.PROGRESS : BossEvent.BossBarOverlay.NOTCHED_6);
         bars.put(fight.id(), bar);
         for (String lock : fight.locks()) live.shutDoor(lock);
+        run.tell(new RunEvent.FightBegan(place(battle), fight.id(), boss(battle),
+                live.playersHere().stream().filter(p -> !p.isSpectator()).map(ServerPlayer::getUUID).collect(Collectors.toSet())));
+    }
+
+    /** The branch it is in, also one that stands on the map. */
+    private String place(Encounter battle) {
+        return site.buildings.values().stream().filter(b -> b.inside().stream().anyMatch(box -> site.world(box).contains(battle.centre())))
+                .map(Site.Building::id).findFirst().orElse(site.id);
+    }
+
+    private static boolean boss(Encounter battle) {
+        return battle.title() != null;
+    }
+
+    private void tellOver(Site.Fight fight, Encounter battle, boolean won) {
+        run.tell(new RunEvent.FightOver(place(battle), fight.id(), boss(battle), won));
     }
 
     /** Starts an authored fight without anyone walking into it: an ambush. */
@@ -72,6 +91,7 @@ final class LiveFights {
     }
 
     void begin(Site.Fight fight, List<ServerPlayer> here) {
+        run.beforeFight(live);
         Site.Boss boss = site.bosses.get(fight.id());
         if (boss != null) {
             run.reviveAll();
@@ -80,7 +100,7 @@ final class LiveFights {
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), run.seed() ^ fight.id().hashCode()),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode()),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
 
@@ -96,7 +116,10 @@ final class LiveFights {
         for (Site.Fight fight : List.copyOf(running.values())) {
             Encounter battle = battles.remove(fight.id());
             running.remove(fight.id());
-            if (battle != null) battle.end();
+            if (battle != null) {
+                battle.end();
+                tellOver(fight, battle, false);
+            }
             ServerBossEvent bar = bars.remove(fight.id());
             if (bar != null) bar.removeAllPlayers();
             for (String lock : fight.locks()) live.openDoor(lock);
@@ -116,7 +139,7 @@ final class LiveFights {
         Encounter exam = battles.get(Run.EXAM);
         if (exam != null && tickBattle(Run.EXAM, exam, here.stream().filter(p -> !p.isSpectator()).toList(), here)) {
             battles.remove(Run.EXAM);
-            running.remove(Run.EXAM);
+            tellOver(running.remove(Run.EXAM), exam, true);
             bars.remove(Run.EXAM).removeAllPlayers();
             run.examWon(live);
         }
@@ -171,11 +194,12 @@ final class LiveFights {
     }
 
     private void finish(Site.Fight fight, List<ServerPlayer> here) {
-        battles.remove(fight.id());
+        Encounter battle = battles.remove(fight.id());
         running.remove(fight.id());
         ServerBossEvent bar = bars.remove(fight.id());
         if (bar != null) bar.removeAllPlayers();
         live.facts().mark("fight", fight.id());
+        tellOver(fight, battle, true);
         for (String lock : fight.locks()) live.openDoor(lock);
         for (String door : fight.opens()) live.openDoor(door);
         live.chests().appearAfter(fight.id());

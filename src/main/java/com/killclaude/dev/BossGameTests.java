@@ -23,6 +23,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -39,6 +40,8 @@ public final class BossGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stargazerIsHookedDownThreeTimes(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-20, 78, -10));
+        // The last hook is fired from higher than a stage is cleared, and depending on the order other tests have left stone and barriers there.
+        for (BlockPos at : BlockPos.betweenClosed(s.base.offset(-9, 1, -6), s.base.offset(9, 13, 18))) s.level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
         StargazerEntity boss = EnemyEntities.STARGAZER.get().create(s.level);
         Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
         boss.setArena(new StargazerEntity.Arena() {

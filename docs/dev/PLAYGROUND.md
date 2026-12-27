@@ -45,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, and to the bare land of the new, bigger one ([HUB.md](../HUB.md) §9) |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10) |
 
 ### Testing weapons
 
@@ -62,6 +62,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 - **ENEMIES** has one button for every enemy the mod registers, bosses aside. A new enemy shows up by itself.
 - **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Freeze** (they stand
   still, to look at them) and **Can't be hurt**. Also Wave 1 to 4 and Clear.
+- **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big, **Its enemies** from layer 1 to layer 2. Clear ends it.
 - When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.
 - **LINE-UP** (New things) shows all enemies and bosses side by side, from 4 or from 20 blocks away.
 
@@ -71,6 +72,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 |---|---|
 | **SHOPKEEPERS** | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
 | **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
+| **FIREWORK SHED** (New things) | Combat branches laid out anew each time ([../sets/FIREWORK_SHED.md](../sets/FIREWORK_SHED.md)). **New layout** builds one and puts you at its door; its number and rooms are in the chat. **Same again**, **Boss 1** and **Boss 2** (The Party Popper and The Catherine Wheel: the room before each). **Digit 1 to 4**, then **Play number**, for one by its number. In the branch, signs at the door and beside the wool do **New layout** and **Playground**. The first press builds The Terraces too, so it takes longest |
 | **PLAY A RUN** | **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **The Plateau** and **The Campus** (the old maps, to compare), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with other lessons in it (hook and charge; coupling and crate; fall, water and coupling) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
@@ -279,7 +281,7 @@ how far they slipped), counts the cargo crates still on the shuttle, stands on t
 three Tokens and logs where they are and the player's health, and logs where the float-test bodies
 came to rest. That says whether riding works at all. It does not say how riding feels.
 
-**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the Token, Cursor and Spinner side by side, then lets each attack and die, with close-up shots.
+**Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the small enemies side by side, then lets each attack and die, with close-up shots. `KC_SELFTEST_ENEMIES='linter,legacy'` looks at those only, and for longer: one run stops at 240 pictures.
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 This is the one to run after adding a board. About two minutes.
@@ -302,6 +304,8 @@ shop of a real run, visits the food stand and checks that nobody is left behind.
 
 **Building blocks only.** `KC_SELFTEST_ONLY='blocks'` takes pictures of the BLOCKS plot from near and far. About a minute.
 
+**Room sets only.** `KC_SELFTEST_ONLY='sets'` plays layouts of The Firework Shed from door to wool, each a new one, and beats the boss with kegs. `KC_LAYOUTS` says how many (3). Six minutes for eight.
+
 **Chairlift only.** `KC_SELFTEST_ONLY='chairlift'` rides the lift of the CHAIRLIFT plot up and down, checks that there is only one lift, and presses
 the button that leads to The Terraces.
 
@@ -312,6 +316,8 @@ the button that leads to The Terraces.
 **Tool Use only.** `$env:KC_SELFTEST_ONLY='physics'` instead runs just the Tool Use part, about
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
+
+**First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head, the Ensemble and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range

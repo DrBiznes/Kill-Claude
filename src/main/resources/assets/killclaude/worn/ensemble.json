@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/ensemble",
+  "places": [
+    {"bone": "head", "at": [0, 4, 6.2]}
+  ]
+}

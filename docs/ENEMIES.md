@@ -9,7 +9,7 @@ The plan for a reusable enemy system and for the enemies it will hold. james ask
 
 Every name, number and design below is Claude's call and a first guess.
 
-**It is work for the round after playtest two** (ROADMAP §3). Only the Token, the Cursor and the Spinner exist today. Branch bosses are in `BOSSES.md`.
+**Built** (2026-12-27): the frame (§2, §3, the hooks of §5), and the Ping, the Pop-up and the Scraper beside the Token, the Cursor and the Spinner. Robots have tried them, no person has. Branch bosses are in `BOSSES.md`.
 
 ## 1. Rules
 
@@ -34,7 +34,7 @@ An enemy carries one tag from each of the first three rows, and any that fit fro
 
 | Kind | Tags | Used for |
 |---|---|---|
-| **Place** | `GROUND`, `FLYING`, `WALL`, `FIXED` | Which spawn markers fit it |
+| **Place** | `GROUND`, `FLYING`, `FIXED`, and `WALL` once the Crawler comes | Which spawn markers fit it |
 | **Weight** | `FODDER`, `NORMAL`, `HEAVY` | How many, and how much of the budget |
 | **Play** | `SWARMER`, `SHOOTER`, `CHARGER`, `LOBBER`, `BURSTER`, `BULLET_HELL`, `AMBUSHER`, `BLOCKER`, `SUPPORT`, `PUZZLE` | What the player has to do about it. **The one that makes enemies interchangeable** |
 | **Extra** | `TELEPORTS`, `SHIELDED`, `LAUNCHABLE`, `SPLITS`, `NO_MODIFIER` | Rooms that want or can't take it; hooks, launches, modifiers |
@@ -42,46 +42,49 @@ An enemy carries one tag from each of the first three rows, and any that fit fro
 **A fight asks for tags, not for names.** Its waves are a list of slots, and the Pacer fills each with any enemy that matches, is allowed on this layer and fits the budget:
 
 ```java
-fight.wave(many(FODDER, GROUND), one(SHOOTER, FLYING))   // Tokens and a Cursor today, other pairs later
-fight.wave(two(FLYING, TELEPORTS))                       // james's pair beside the gap
-fight.without(FLYING)                                    // a low ceiling
-fight.only("cursor")                                     // a room that teaches one enemy
+new Site.Fight(...).wave(many(FODDER, GROUND), one(SHOOTER, FLYING))   // the first wave. Tokens and a Cursor or a Ping today, other pairs later
+                   .wave(two(FLYING, TELEPORTS))                        // the second. With fewer than the fight has, the last one repeats
+                   .without(FLYING)                                     // a low ceiling
+                   .only("cursor")                                      // a room that teaches one enemy
 ```
 
 - A fight that names nothing gets a mix by §3. Most should.
-- **If nothing matches,** drop the Extra tags, then the Play tag, never the Place. A slot is never left empty and never stops a room from opening.
+- **`one`, `two`, `some(n)`** are for one player at the start of a run. They grow as the budget does, up to the enemy's `perWave`. **`many`** takes what they leave of the budget, at least one.
+- **All of a slot are one kind,** so that a wave can be read.
+- **If nothing matches,** the Extra tags are dropped, then Play, then Weight, the Place last. A slot is never left empty and never stops a room from opening.
 - Adding an enemy means giving it the right tags. No level changes.
+- **A room with a big moving floor has only flying enemies** (james, playtest three): give it `air` markers and no others.
 
 **In code**
 
-- **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. Take that class **from PR 14's version**, which can already have several
-  attacks per enemy, a fan telegraph, and a telegraph that moves with its owner (`telegraphOrigin`).
+- **One class per enemy,** extending `KcEnemyEntity` with its own state machine, as the Token, Cursor and Spinner have. It can have several
+  attacks, a fan telegraph (all the way round it is a disc), and a telegraph that moves with its owner (`telegraphOrigin`). Small flyers extend `FlyerEntity`, which glides round walls and lets a throw show.
 - **One entry per enemy** in `enemy/EnemyEntities` (**built**): size, health, tags, cost, first layer, limit per wave, a stand-in model, and the sentence for the director. Types, health and renderers
   are registered from it, and fights, the playground's board and `/killclaude arena spawn` find it by themselves. Bosses are entries too.
 
 ```java
 public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEntity::new).size(1.2f, 1.1f, 0.6f).health(45).speed(0.3)
-        .tags(GROUND, NORMAL, CHARGER).cost(4).perWave(2).standIn("spinner").says("Ploughs along a line it locked.").add();
+        .tags(GROUND, NORMAL, CHARGER).cost(4).perWave(2).says("A plough that runs you down in a straight line. ...").add();
 ```
 
 - Small helpers may be shared where they are plumbing: walking to a spot in a fanned-out crowd, blinking to a clear place, telegraph shapes, `EnemyProjectiles`. **Don't build an attack kit** that
   enemies are put together from; that is how they all end up feeling the same.
-- `Battle` buys from the list (**built**): fodder by default, now and then something strong, one that stands still if the room has a marker for it. **Not built yet:** a fight that asks for tags, the layer's cast, new faces (§3) and modifiers (§5). `Site.Mode` (`GROUND`, `AIR`, `TURRET`) stays for markers, matches the Place tags, and gains `WALL`.
-- **The Token, Cursor and Spinner keep their classes** and must play exactly as before. james likes the fights as they are.
+- `director/Battle` does the shopping (**built**), `enemy/Asks` is what a fight wants, `enemy/Cast` who is about on the layer. `Site.Mode` (`GROUND`, `AIR`, `TURRET`) are the markers and match the Place tags.
+- **The Token, Cursor and Spinner keep their classes** and must play exactly as before. james likes the fights as they are. A test holds what each seed brought when there were only those three.
 
 ## 3. When an enemy appears
 
 | Rule | Value |
 |---|---|
 | `fromLayer` | Never seen before that layer |
-| **The layer's cast** | Slots are filled from it. Each run draws about six from those allowed, with at least two fodder (one flying), one `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy. So a layer has its own feel, and two runs differ |
-| **A new face** | An enemy's first appearance in a run is in a small group and never beside another newcomer |
-| Per wave | At most three kinds, plus modifiers. At least half the budget goes to fodder |
-| `perWave` | A limit for each kind, for one player. One more for every two players added |
-| Alive at once | 20, and 4 more per extra player. The rest wait. To be measured |
+| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
+| **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
+| Per wave | At most three kinds, two of them fodder, plus modifiers. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
+| `perWave` | A limit for each kind. It doesn't grow with the party yet: to be judged in the multiplayer test |
+| Alive at once | 14 in a wave, and at most a quarter of the last one beside them. To be measured |
 | Later layers | More of them and more health, through the difficulty steps (GAME_DESIGN §3), never faster telegraphs |
 
-Everything today is layer 1. To try the rest before a second layer exists, the playground gets a **Pretend layer 2 / 3 / 4** button for the next run.
+Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: layer 1 or layer 2, with everyone that layer allows instead of a drawn six.
 
 ## 4. The list
 
@@ -93,23 +96,26 @@ Costs compare with the Token (1), Cursor (3) and Spinner (5) that exist. Health 
 | Enemy | Tags | Cost | Health | What it does | Your answer | In a crowd | Model |
 |---|---|---|---|---|---|---|---|
 | **Token** | `GROUND` `FODDER` `SWARMER` `LAUNCHABLE` | 1 | 12 | Walks up and bites | Anything with area | The classic pile | *built* |
-| **Ping** | `FLYING` `FODDER` `SHOOTER` `LAUNCHABLE` | 1 | 8 | Hovers 4 up in a loose flock. They take turns: one single orange shot every 1.5 s for the whole flock. 1.6 | Look up, sweep through them | Six is a light rain, never a wall | *script* |
-| **Pop-up** | `FLYING` `FODDER` `BURSTER` `LAUNCHABLE` | 1 | 10 | A floating window that drifts at you, slowly. Within 2 blocks it blinks for 0.8 s and bursts, 2.5 wide. 3 | Shoot it early or step back | **The burst hurts its friends.** One shot into a cluster sets off the rest | *script* |
+| **Ping** | `FLYING` `FODDER` `SHOOTER` `LAUNCHABLE` | 1 | 8 | Hovers 3 up in a loose flock. They take turns: one single orange shot every 1.5 s for the whole flock and each player. 1.6. **The one that fired sinks down to you, tired, for 1.8 s** | Step off the line, then hit the one that comes down. Or look up and sweep | Six is a light rain, never a wall | *built, script* |
+| **Pop-up** | `FLYING` `FODDER` `BURSTER` `LAUNCHABLE` `NO_MODIFIER` | 1 | 10 | A floating window that drifts at you, half as fast as you walk. Within 2 blocks it blinks for 0.8 s and bursts, 2.5 round it. 3, and 10 to its friends | Shoot it early or step back. **Closed by a hit it never hurts a player** | Closed by a hit it still bursts among its friends: **one shot into a cluster sets off the rest** | *built, script* |
 | **Cursor** | `FLYING` `NORMAL` `SHOOTER` `TELEPORTS` | 3 | 40 | Blinks, aims, three shots along a line | Sidestep | Two or three from different sides | *built* |
 | **Spinner** | `FIXED` `NORMAL` `BULLET_HELL` | 5 | 80 | Stands and turns out a spiral | Walk through the gap | One at a time: it is a wall you fight round | *built* |
-| **Scraper** | `GROUND` `NORMAL` `CHARGER` | 4 | 45 | A low, wide plough. Locks a line for 1.0 s, runs 14 blocks. Hitting a wall leaves it dazed for 2 s. 4 | Step off late | **Knocks its friends flying** and hurts them. Hall Monitor's lesson, small | *Blockbench* |
+| **Scraper** | `GROUND` `NORMAL` `CHARGER` | 4 | 45 | A low, wide plough. Locks a line for 1.0 s, runs up to 14 blocks. A wall at the end leaves it dazed for 2 s; at an edge it stops in time. 4 | Step off late, with a wall behind you | **Knocks its friends flying** and hurts them, 8. Hall Monitor's lesson, small | *built on a stand-in; Blockbench* |
+
+**With loose things** (GAME_DESIGN §1b). A **Ping** and a **Pop-up** are light: anything thrown sweeps them away, and they can be thrown themselves. A **Scraper** is heavy and stands. Still to come, once thread 14's `Push` is in the trunk:
+a Pop-up's burst moves crates and barrels, and a Scraper shoves what is on its line. It is dazed by whatever stops it, so a crate too heavy for it is as good as a wall.
 
 ### From layer 2
 
 | Enemy | Tags | Cost | Health | What it does | Your answer | In a crowd | Model |
 |---|---|---|---|---|---|---|---|
-| **Linter** | `GROUND` `NORMAL` `BLOCKER` `SHIELDED` | 4 | 50 | Slow, with a shield in front that stops everything. Every 4 s a blue wave. 2.4 | Get behind it, or jump and hit from above | Friends shelter behind it | *Blockbench* |
-| **Uploader** | `GROUND` `NORMAL` `LOBBER` | 3 | 30 | Keeps far away and lobs a parcel onto a circle under you, 1.2 s. 3 | Keep moving, then hunt it down | Three make cover a bad place | *Blockbench* |
-| **Speculator** | `GROUND` `NORMAL` `SHOOTER` | 3 | 35 | Shoots at where you will be if you go on like this. 2.4 | Stop, or turn | Punishes running in circles | *Blockbench* |
+| **Linter** | `GROUND` `NORMAL` `BLOCKER` `SHIELDED` | 4 | 50 | Slow to walk and to turn, with a shield over its front that stops hits, shots and thrown things. Every 4 s it stabs the floor, 0.8 s, and a straight blue wave runs out, 4 wide. 2.4 | Run round it (it does not turn while it stabs), hit it from above, or use a blast: **an explosion goes round the shield**, and what burns goes on burning | Friends shelter behind it | *built* |
+| **Uploader** | `GROUND` `NORMAL` `LOBBER` | 3 | 30 | Keeps 8 to 16 away and lobs a parcel over cover. The circle appears where you stand when it leaves, and it lands 1.2 s later, 1.7 round. 3 | Keep moving, then hunt it down: up close it only backs off | Three make cover a bad place | *built* |
+| **Speculator** | `GROUND` `NORMAL` `SHOOTER` | 3 | 35 | Shows a line for 0.7 s to where you will be if you go on like this, then three quick shots along your way. The guess is not corrected after the line shows. 2.4 each | Stop, or turn | Punishes running in circles | *built* |
 | **Crawler** | `WALL` `NORMAL` `AMBUSHER` | 2 | 20 | Walks on walls, drops a web that slows you by 40% for 2 s. No damage by itself | Look up, or leave the web | A web makes everyone else dangerous | *Blockbench* |
 | **Fork** | `GROUND` `NORMAL` `SWARMER` `SPLITS` | 3 | 36 | Hops up to you and snaps twice, left jaw then right, 0.6 s before the first. 2.4. Dying, it becomes two of 14 health, and those become nothing | Step back past both, keep some area for later | Killing one makes the crowd bigger for a moment | *script* |
-| **Daemon** | `FLYING` `NORMAL` `SUPPORT` | 4 | 30 | Hides at the back and ties a line to up to three friends: they take half damage | Follow the line, kill it first | The best target in the room | *Blockbench* |
-| **Legacy** | `GROUND` `HEAVY` `BLOCKER` | 10 | 170 | A huge old machine nobody dares to switch off. Raises both arms for 1.2 s, slams a 4-wide ring, and a blue wave runs out. 5 | Jump, then hit while it pulls its fists out, 1.5 s | One alone, in a sea of Tokens. Its slam flattens them too | *Blockbench* |
+| **Daemon** | `FLYING` `NORMAL` `SUPPORT` | 4 | 30 | Hides behind the others and plugs a cable into up to three friends within 11 blocks, the strong ones first: they take half damage. A new cable every 3 s. Nothing it does hurts you | Follow a cable, kill it first | The best target in the room | *built* |
+| **Legacy** | `GROUND` `HEAVY` `BLOCKER` | 10 | 170 | A huge old machine nobody dares to switch off. Raises both arms for 1.2 s, slams the floor 4 round it, 5, and a blue wave runs out, 2.4 | One jump clears both. Then hit while its fists are stuck, 1.5 s | One alone, in a sea of Tokens. Its slam flattens them too | *built* |
 
 ### From layer 3
 
@@ -146,7 +152,7 @@ A modifier goes on **any** enemy that isn't tagged `NO_MODIFIER`, with no new co
 **a crown**: a small glowing shape floating over its head. One crown per modifier, shared by all enemies, told apart **by shape**, since the colours belong to attacks.
 Cost: twice the enemy's own, plus 3. A Token is 5, a Cursor 9, a Legacy 23.
 
-Today's plain elite (`Battle.makeElite`) stays as the only kind on layer 1.
+Today's plain elite (`Modifiers.makeElite`) stays as the only kind on layer 1.
 
 | Modifier | From | Crown | What it adds | Your answer |
 |---|---|---|---|---|
@@ -161,7 +167,8 @@ Today's plain elite (`Battle.makeElite`) stays as the only kind on layer 1.
 
 - **How many per wave:** one on layer 2, two on layer 3, three on layer 4. The Pacer sends them when a party is coasting (AI_DIRECTOR §2). One enemy has one modifier.
 - The first four use the four **status families** the player's items and spells belong to (COMBAT §3), so both sides speak one language: burning looks the same on you and on them.
-- **In code** a `Modifier` has hooks and nothing else: `onSpawn`, `onTick`, `onAttack`, `onHitPlayer`, `onHurt`, `onDeath`. If one needs to know which enemy it sits on, it is designed wrong.
+- **In code** (**built,** with no modifier in the list yet) a `Modifier` has hooks and nothing else: `onSpawn`, `onTick`, `onAttack`, `onHitPlayer`, `onHurt`, `onDeath`. If one needs to know which enemy it sits on, it is designed wrong. `Modifiers.add` puts one on the list, its name is
+  `killclaude.modifier.<id>`, and from its layer on fights buy it, paid for with fodder that stays away.
 - Pools and rings respect the shot limit and the telegraph minimums like everything else.
 
 ## 6. Who does what
@@ -170,17 +177,17 @@ One agent lays the ground, then four work side by side. The method is [dev/ORCHE
 
 | Job | What | Owns | After | Done when |
 |---|---|---|---|---|
-| **E1. The frame** | §2 in code: the list, tags, fights that ask for tags. `Battle` buys from the list, with §3's layers, cast and limits. Stand-in models. An empty `Modifier` with its hooks | `enemy/`, `director/Battle` | It is part 3 of the clean-up (ROADMAP §3) | The old fights play the same. A new enemy is one class and one entry, and turns up in old fights by its tags |
+| **E1. The frame** | §2 in code: the list, tags, fights that ask for tags. `Battle` buys from the list, with §3's layers, cast and limits. Stand-in models. An empty `Modifier` with its hooks | `enemy/`, `director/Battle` | **Done** | The old fights play the same. A new enemy is one class and one entry, and turns up in old fights by its tags |
 | **E2. Modifiers and statuses** | §5. Burn, shock, slow and echo in the damage pipeline for players **and** enemies. Crowns, by script | `enemy/mod`, `combat/status` | E1 | Every modifier on every enemy in a game test, without errors |
-| **E3. The simple ones** | Ping, Pop-up, Fork, Hallucination, with scripted models (§7) | Their classes, entries and art scripts | E1 | Rule 3 in §1 tried for each |
-| **E4. The strong ones** | Behaviour of Scraper, Linter, Uploader, Speculator, Legacy, on stand-ins | Their classes and entries | E1 | The same |
-| **E5. The odd ones** | Behaviour of Crawler, Daemon, Race Condition, Broadcaster, Captcha, Guardrail, on stand-ins | The same | E1 | The same |
+| **E3. The simple ones** | Ping and Pop-up (**built**), Fork, Hallucination, with scripted models (§7) | Their classes, entries and art scripts | E1 | Rule 3 in §1 tried for each |
+| **E4. The strong ones** | Scraper, Linter, Uploader, Speculator, Legacy (all **built**) | Their classes and entries | E1 | The same |
+| **E5. The odd ones** | Daemon (**built**), Crawler, Race Condition, Broadcaster, Captcha, Guardrail. Their models are ready | The same | E1 | The same |
 | **M. The models** | §8, in order, one after another | Blockbench, `art/models` | Can start any time | Each model is in the game and looked at |
 | **E6. The mix** | Casts, new faces, modifiers by intensity, budgets. A robot fights every cast on every layer and we read what killed it | `director/` | E2 to E5 | Someone who built none of it has reviewed it |
 
 - **Nobody waits for a model.** A stand-in is an existing model at another size and the floor telegraph, which is code. The model comes in later by its id and the stand-in line goes.
 - **`EnemyEntities` takes additions only.** Everything else about an enemy is in its own files, so E3 to E5 don't meet.
-- **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Still to add there: a **Modifier** button that goes round, and **Pretend layer**.
+- **Playground:** the enemy lab has a button for every enemy by itself, and sends one, three, six or a crowd, and **Mixed fight** sends what a level would ([dev/PLAYGROUND.md](dev/PLAYGROUND.md)). Still to add there: a **Modifier** button that goes round, and **Pretend layer**.
 - The Sandbox's three belong to whoever builds that world.
 
 ## 7. Models without Blockbench
@@ -189,10 +196,13 @@ For shapes of up to about ten boxes. A Python script in `art/scripts/` writes th
 the script; edit it, not its output. Technical rules, palette and fixed animation names are as in [m1/models.md](m1/models.md) and [§8](#8-the-blockbench-queue).
 Look at it in the game client from the front, the side and 20 blocks away.
 
+`round_two_models.py` has the Ping, the Pop-up and the Scraper's stand-in. **It writes what Blockbench would export:** `--check` compares it with the Token, Cursor and Spinner that did come from there. So a model of boxes needs no
+Blockbench, only somebody who looks at it. It writes the `.bbmodel` as well.
+
 | Model | Boxes | Shape | Size of its box | Attack |
 |---|---|---|---|---|
-| **Ping** | 5 | A round-cornered bead with one bright dot in front, a small ring round it that spins, a stub antenna | 0.6 × 0.6 | `shot`: telegraph 0.5 s, the ring stops and the dot swells |
-| **Pop-up** | 6 | A thin upright window, taller at the top edge where a dark title bar sits, a big square cross in the corner that glows, a blank smile drawn on it | 0.9 × 0.8 | `burst`: telegraph 0.8 s, it shakes, swells by 25% and the cross blinks |
+| **Ping** (**built**) | 9 | A round-cornered bead with one orange eye in front, a flat ring round it that spins, a crooked antenna | 0.6 × 0.6 | `shot`: telegraph 0.5 s, the ring tips up round the eye like a sight and closes, the eye swells |
+| **Pop-up** (**built**) | 6 | A thin upright window, a dark title bar on top, a big orange cross in the corner, a blank smile, and two buttons that both say OK | 0.9 × 0.8 | `burst`: telegraph 0.8 s, it shakes, swells by 25% and the cross blinks. Closing, it folds to a line and then a dot |
 | **Fork** | 9 | Two Token-like halves joined by a glowing seam, two jaws side by side. The small one is one half | 1.0 × 0.9, half 0.6 × 0.6 | `snap`: telegraph 0.6 s, both jaws open. `death`: splits along the seam |
 | **Crowns** | 2 to 5 each | §5 | 0.4 wide | Turn slowly |
 | **Hallucination** | none | Draws the copied enemy at 70%, tinted cold, no shadow, a flicker every few seconds | As the original | As the original |
@@ -200,7 +210,37 @@ Look at it in the game client from the front, the side and 20 blocks away.
 ## 8. The Blockbench queue
 
 **Blockbench is one program on james's PC,** so there is one queue and one thread working through it. It needs that PC on with Blockbench open.
-Today that thread is "Build custom bosses for layer 1", through its own worktree on the PC. **It keeps the queue** when enemies join, or hands it on whole.
+Today that thread is "Make the new models in Blockbench", through its own worktree on the PC. **It keeps the queue,** or hands it on whole.
+
+**How it works:** a script in `art/scripts/` writes the `.bbmodel` and the textures, Blockbench validates and exports geometry and animations. Change the script, not its output.
+
+| Script | Makes |
+|---|---|
+| `crew_models.py` | Token, Cursor, Spinner |
+| `next_crew.py` | Legacy, Linter, Uploader |
+| `next_crew_b.py` | Crawler, Daemon, Speculator, Race Condition |
+| `next_crew_c.py` | Broadcaster, Captcha, Guardrail |
+| `sandbox_crew.py` | Kite, Digger, Bucket |
+| `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §6) |
+| `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
+| `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
+
+**What code has to know**
+
+- **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
+- **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
+- **Uploader:** the parcel leaves at 0.1 s of `attack_lob` (0.5 s); the model hides its own from 0.15 s.
+- **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
+- **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
+- **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
+- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). Its fourth, purple ring has no look of its own on the model.
+- **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
+  Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
+- **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).
+- **Kite:** `attack_dive` is a loop of 0.4 s for as long as it dives, nose slightly down; code turns the whole model along the line. `stuck` (2.0 s, loop) puts its nose 3 px into the floor.
+- **Digger:** `move` and `telegraph_rise` show only the grip and a bump of sand (bone `bump`, part of the model), `idle` stands on the sand. It breaks through at 0.1 s of `attack_rise` (0.6 s) and lands at 0.35 s.
+- **Bucket:** open from 0.3 s of `telegraph_throw` until 0.35 s of `attack_throw` (0.5 s); the ball leaves the claw at 0.1 s and the model hides its own from 0.15 s. Launched off: code hides the bone `bucket`, there is a whole crab under it.
+- **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
@@ -210,6 +250,7 @@ Today that thread is "Build custom bosses for layer 1", through its own worktree
 4. Enemies, batch A, then B, then C.
 5. The Sandbox: its bosses and final boss, then batch D.
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
+7. The first branch set's two bosses, the Party Popper and the Catherine Wheel (briefs: BOSSES §19 and §20). Only once james has played the set and likes it: the fights may still change.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
@@ -227,7 +268,7 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
   number given, and it ends in the pose the attack starts from.
 - No real logos, no likeness to another game's monsters.
 
-**Batch A: the first four, most different from what we have**
+**Batch A: the first four, most different from what we have.** The Scraper's behaviour is built and it has a stand-in that can be fought, so it is no longer urgent. `art/models/scraper.bbmodel` can be opened and built on. Code needs its bones only by the animations' names, among them `dazed`.
 
 | # | Model | Box (blocks) | Silhouette | Parts that move | Telegraph → attack |
 |---|---|---|---|---|---|
@@ -265,6 +306,6 @@ Fourteen models. The three we had took a page of notes each; the briefs above ar
 
 ## 9. Open
 
-- Does a flock of Pings read as fun or as nagging? Try them first: they are cheap.
+- Does a flock of Pings read as fun or as nagging? They can be tried now.
 - Are 20 alive at once too few for "large groups", or too many for four players' machines?
 - Do modifiers belong on fodder at all, or only from cost 3 up?

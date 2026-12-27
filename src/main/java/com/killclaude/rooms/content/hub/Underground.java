@@ -19,12 +19,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-/** Under the hub: Claude's first mine, which comes out of the side of the world, and what the cut faces show (docs/HUB.md §3). */
+/** Under the hub: Claude's first mine, which comes out of the north cliff over the sea (docs/HUB.md §2). */
 final class Underground {
     private Underground() {}
 
-    /** The mine's way, floor height at each bend: in at the mine yard, down past the cave, out over the clouds. */
-    private static final Vec3[] WAY = {new Vec3(34.5, 139, -108), new Vec3(34.5, 138, -114), new Vec3(35.5, 128, -132), new Vec3(40, 124, -140), new Vec3(43, 118, -151), new Vec3(43, 118, -164)};
+    /** The mine's way, floor height at each bend: in at the mine yard, down past the cave, out over the sea. */
+    private static final Vec3[] WAY = {new Vec3(34.5, 139, -108), new Vec3(34.5, 138, -114), new Vec3(35.5, 128, -132), new Vec3(40, 124, -140), new Vec3(43, 118, -151), new Vec3(43, 118, -174)};
     /** A dead end somebody has been walking round in for a while. */
     private static final int LOST_X = 9, LOST_Y = 124, LOST_Z = -132;
 
@@ -38,11 +38,11 @@ final class Underground {
         Sdf cave = Sdf.ellipsoid(30, 132, -133, 12, 8, 9).rough(1001, 5, 1.8);
         Sdf lost = Sdf.tube(2.3, new Vec3(24, 129.6, -134), new Vec3(16, 128, -138), new Vec3(LOST_X + 0.5, LOST_Y + 3, LOST_Z + 0.5)).union(Sdf.ellipsoid(LOST_X + 0.5, LOST_Y + 3.4, LOST_Z + 0.5, 5.5, 3.6, 5.5)).rough(1002, 3, 0.5);
         // It ends in a window as wide as a room.
-        Sdf window = Sdf.ellipsoid(43, 120.5, -161, 6.5, 4.5, 9);
+        Sdf window = Sdf.ellipsoid(43, 120.5, -172, 6.5, 4.5, 9);
         Sdf open = way.union(cave).union(lost).union(window);
         // The land is hollow under its skin, so the walls have to be put there first.
-        s.fillAir(open.grow(4).and(Sdf.box(-20, 100, -164, 80, 170, -112)), Wilds.ROCK);
-        s.carve(open.and(Sdf.box(-20, 100, -164, 80, 170, -106)));
+        s.fillAir(open.grow(4).and(Sdf.box(-20, 100, -172, 80, 170, -112)), Wilds.ROCK);
+        s.carve(open.and(Sdf.box(-20, 100, -190, 80, 170, -106)));
         // A floor you can walk: never steeper than a step at a time.
         for (int i = 0; i + 1 < WAY.length; i++) {
             Vec3 a = WAY[i], b = WAY[i + 1];
@@ -58,6 +58,7 @@ final class Underground {
                 }
             }
         }
+        geode(s);
         // The cave has a pool, moss and something growing from the roof.
         for (int x = 14; x <= 46; x++) {
             for (int z = -146; z <= -120; z++) {
@@ -100,73 +101,18 @@ final class Underground {
         s.box(32, 138, -112, 36, 138, -109, Wilds.PATH);
     }
 
-    // ---- The cut -----------------------------------------------------------------------------------
-
-    /** Things the cut went through. Each is a hollow in the face with something in it. */
-    static void faces(Sculpt s) {
-        // Seen from the strait, the light and the ranch's fence, then from the samples' side.
-        geode(s);
-        for (int i = 0; i < 40; i++) {
-            int x = (int) (s.roll(i, 0, 0, 1010) * 320) - 160, z = (int) (s.roll(i, 0, 0, 1011) * 320) - 160, y = 78 + (int) (s.roll(i, 0, 0, 1012) * 24);
-            // On a face: loaded here, and not a few steps further out.
-            Direction out = null;
-            for (Direction d : Direction.Plane.HORIZONTAL) if (ChunkEdge.in(x, z) && !ChunkEdge.in(x + d.getStepX() * 4, z + d.getStepZ() * 4)) out = d;
-            if (out == null) continue;
-            hollow(s, x, y, z, out, i % 4);
-        }
-    }
-
-    private static void hollow(Sculpt s, int x, int y, int z, Direction out, int kind) {
-        Vec3 c = new Vec3(x + 0.5, y + 0.5, z + 0.5);
-        double along = 6 + s.roll(x, y, z, 1013) * 5;
-        Direction side = out.getClockWise();
-        Sdf cave = Sdf.capsule(c.add(side.getStepX() * -along, 0, side.getStepZ() * -along), c.add(side.getStepX() * along, 1.5, side.getStepZ() * along), 3).rough(1014 + x, 4, 1.3);
-        Mix wall = Mix.of(kind == 1 ? Blocks.MOSS_BLOCK : Blocks.DEEPSLATE);
-        double[] b = cave.bounds();
-        for (int px = (int) b[0] - 2; px <= b[3] + 2; px++) {
-            for (int py = (int) b[1] - 2; py <= b[4] + 2; py++) {
-                for (int pz = (int) b[2] - 2; pz <= b[5] + 2; pz++) {
-                    // Never touch the ground people walk on, nor the sea.
-                    if (!ChunkEdge.in(px, pz) || py > 106 || s.v.at(px, py, pz).getFluidState().isSource()) continue;
-                    double d = cave.at(px + 0.5, py + 0.5, pz + 0.5);
-                    if (d <= 0) s.set(px, py, pz, Sculpt.AIR);
-                    else if (d < 1.6) s.set(px, py, pz, wall);
-                }
-            }
-        }
-        Block light = kind == 0 ? Blocks.LAVA : kind == 1 ? Blocks.SHROOMLIGHT : kind == 2 ? Blocks.GLOW_LICHEN : Blocks.LANTERN;
-        for (int i = (int) -along + 1; i < along; i++) {
-            int px = x + side.getStepX() * i, pz = z + side.getStepZ() * i;
-            if (!ChunkEdge.in(px, pz)) continue;
-            int floor = s.top(px, pz, y + 1, y - 6);
-            if (floor == Integer.MIN_VALUE || floor + 1 > 104) continue;
-            if (kind == 0) s.set(px, floor, pz, i % 3 == 0 ? Blocks.MAGMA_BLOCK : light);
-            else if (kind == 1 && i % 4 == 0) s.set(px, floor, pz, light);
-            else if (kind == 3) {
-                s.set(px, floor, pz, Blocks.OAK_PLANKS);
-                s.set(px, floor + 1, pz, Math.floorMod(i, 6) == 0 ? light : Blocks.RAIL);
-                if (light == Blocks.LANTERN && Math.floorMod(i, 6) != 0) s.set(px, floor + 1, pz, Blocks.RAIL.defaultBlockState().setValue(BlockStateProperties.RAIL_SHAPE,
-                        side.getAxis() == Direction.Axis.X ? net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST : net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH));
-            }
-        }
-    }
-
-    /** A geode, halved like the ones in a shop. It is in the island's side, across the strait. */
+    /** A geode the mine broke into. It sits in the wall of the way out, open on the side of the path. */
     private static void geode(Sculpt s) {
-        int x = 112, z = 100;
-        while (ChunkEdge.in(x, z)) x++;
-        x--;
-        Vec3 c = new Vec3(x + 0.5, 92.5, z + 4.5);
+        Vec3 c = new Vec3(50.5, 121, -146.5);
         BlockState[] rings = {Sculpt.AIR, Blocks.AMETHYST_BLOCK.defaultBlockState(), Blocks.CALCITE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState()};
         double[] out = {5.5, 7, 8.2, 9.4};
-        for (int px = x - 10; px <= x; px++) {
-            for (int py = 82; py <= 103; py++) {
-                for (int pz = z - 6; pz <= z + 15; pz++) {
-                    if (!ChunkEdge.in(px, pz) || s.v.at(px, py, pz).getFluidState().isSource()) continue;
-                    double d = new Vec3(px + 0.5, py + 0.5, pz + 0.5).distanceTo(c);
+        for (int x = 45; x <= 60; x++) {
+            for (int y = 111; y <= 131; y++) {
+                for (int z = -156; z <= -137; z++) {
+                    double d = new Vec3(x + 0.5, y + 0.5, z + 0.5).distanceTo(c);
                     for (int i = 0; i < 4; i++) {
                         if (d > out[i]) continue;
-                        s.set(px, py, pz, i == 1 && s.roll(px, py, pz, 1020) < 0.12 ? Blocks.SEA_LANTERN.defaultBlockState() : rings[i]);
+                        s.set(x, y, z, i == 1 && s.roll(x, y, z, 1020) < 0.12 ? Blocks.SEA_LANTERN.defaultBlockState() : rings[i]);
                         break;
                     }
                 }

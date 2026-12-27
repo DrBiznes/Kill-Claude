@@ -10,10 +10,10 @@ import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Cottage;
 import com.killclaude.rooms.style.Garden;
+import com.killclaude.run.RunEvent;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -51,11 +51,7 @@ final class Traces {
         firstHouse(s);
         smiles(site, s);
         site.camera("first_house", -123, 72.5, -19, -132, 70, -27).camera("smile_cliff", 0.5, 58.6, 38, 60, 74, -72).camera("smile_peak", -52.7, 41.1, 124.5, -147, 32, 164).camera("fishing", -140, 73, 21, -152, 66, 12);
-        Consumer<LiveSite> before = site.onSetup;
-        site.onSetup = live -> {
-            if (before != null) before.accept(live);
-            watch(live, new HashSet<>());
-        };
+        site.onSetup.add(live -> watch(live, new HashSet<>()));
     }
 
     // ---- Places --------------------------------------------------------------------------------
@@ -109,7 +105,9 @@ final class Traces {
             live.memory().put("fishing_at", now);
             live.sound(bucket, SoundEvents.FISHING_BOBBER_RETRIEVE, 1, 0.9f);
             player.displayClientMessage(Component.translatable("killclaude.trace.fishing." + (n % CATCHES + 1)), true);
-            if (n == CATCHES - 1) live.run.party().forEach(each -> Tokens.add(each, CATCH_PAY));
+            if (n != CATCHES - 1) return;
+            live.run.tell(new RunEvent.Paid(RunEvent.Pay.FISHING, CATCH_PAY));
+            live.run.party().forEach(each -> Tokens.add(each, CATCH_PAY));
         }));
     }
 
@@ -296,7 +294,9 @@ final class Traces {
         int found = smilesFound(live);
         boolean last = found == all;
         live.run.say(Component.translatable(last ? "killclaude.trace.smile.last" : "killclaude.trace.smile", player.getDisplayName(), found, all));
-        live.run.party().forEach(each -> Tokens.add(each, SMILE_PAY + (last ? ALL_SMILES_PAY : 0)));
+        int pay = SMILE_PAY + (last ? ALL_SMILES_PAY : 0);
+        live.run.tell(new RunEvent.Paid(RunEvent.Pay.SMILE, pay));
+        live.run.party().forEach(each -> Tokens.add(each, pay));
         live.level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.9f + found * 0.15f);
     }
 

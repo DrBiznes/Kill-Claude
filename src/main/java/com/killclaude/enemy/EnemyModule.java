@@ -9,5 +9,8 @@ public final class EnemyModule {
     public static void init(IEventBus modBus) {
         EnemyEntities.ENTITY_TYPES.register(modBus);
         modBus.addListener(EnemyEntities::registerAttributes);
+        com.killclaude.enemy.mod.Modifiers.init();
+        LinterEntity.init();
+        DaemonEntity.init();
     }
 }
