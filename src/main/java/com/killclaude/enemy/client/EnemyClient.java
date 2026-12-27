@@ -3,6 +3,7 @@ package com.killclaude.enemy.client;
 import com.killclaude.KcIds;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -15,6 +16,7 @@ public final class EnemyClient {
         modBus.addListener(EnemyClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(TelegraphRenderer::onRenderStage);
         NeoForge.EVENT_BUS.addListener(CableRenderer::onRenderStage);
+        NeoForge.EVENT_BUS.addListener(CrownRenderer::onRenderStage);
     }
 
     /** Everything on the list is drawn from its entry. Only what needs more than its model has a renderer of its own here. */
@@ -28,6 +30,9 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.TUTORIAL_MARK.get(), MarkRenderer::new);
         event.registerEntityRenderer(EnemyEntities.ENEMY_PROJECTILE.get(), EnemyProjectileRenderer::new);
         event.registerEntityRenderer(EnemyEntities.PARCEL.get(), ParcelRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.CRAWLER.get(), ctx -> new CrawlerRenderer(ctx, EnemyEntities.CRAWLER.model(), EnemyEntities.CRAWLER.shadow()));
+        // Drawn with the telegraphs.
+        event.registerEntityRenderer(EnemyEntities.PATCH.get(), NoopRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
