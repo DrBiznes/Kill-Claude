@@ -110,7 +110,7 @@ YOUR NOTE Pay Sam some attention.
 - **The key:** `ANTHROPIC_API_KEY`, for Anthropic only, else `.kill-claude/keys.json` in the user's home folder, one key for each address, readable only by them. Only the connection reads it, and its `toString` hides it. Robots and tests get a home folder of their own (`killclaude.dev.home`, set in `build.gradle`), so they can never spend the host's money.
 - **What nobody counted costs its worst case:** no usage in the answer, or an answer that came too late. Errors cost nothing.
 
-**What the estimate assumes** (AI_DIRECTOR §8). Plan: 6,500 tokens fixed, 2,500 fresh, 1,600 out including thinking, 8 a layer. Talk: 3,000 fixed, 1,200 fresh, 120 out on Haiku and 350 on Sonnet, 60 a layer. One cache write an hour.
+**What it costs:** AI_DIRECTOR §8. A run's log ends with `tokens` lines, one for each kind of call, so every run measures itself.
 
 ### Two connections
 

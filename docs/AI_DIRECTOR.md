@@ -263,14 +263,13 @@ After a run the host reads what it cost, and how many answers the stand-in had t
 ### Money
 Prices of 2026-12-27, per million tokens in and out: Haiku 5.5 $0.10 and $0.50, Sonnet 5.6 $2 and $10, Opus 5.6 $4 and $20 ([source](https://platform.claude.com/docs/en/about-claude/pricing)).
 
-| | Plans | Talking | One layer, estimated | Five layers, estimated |
-|---|---|---|---|---|
-| Everything on Haiku | Haiku | Haiku | $0.02 | $0.11 |
-| **Default** | **Sonnet** | **Haiku** | **$0.21** | **$0.96** |
-| Better plans | Opus | Haiku | $0.41 | $1.86 |
-| Better talk | Sonnet | Sonnet | $0.58 | $2.79 |
+| For about an hour of play | Lines he said | Tokens | Cost |
+|---|---|---|---|
+| **Before**, measured in six of james's runs on 2026-12-27 (62 minutes) | 21 | about 79,000 | $0.17 |
+| **Now**, estimated | about 90 | about 80,000 | about $0.07 |
 
-Eight plans and sixty replies a layer, with sizes we guessed (harness §4). **Not measured.** The party's size hardly matters. Default cap: **$1 a run**, set by the host.
+The estimate takes a remark (about 700 tokens, $0.0001) and a plan (about 1,200 read) as counted by our pretend server at four letters a token, and as much written for a plan as the real Claude wrote before. **Not measured with the real one yet.**
+Almost all of the money is plans, almost all of the words are Haiku's. So more talk is nearly free, and more plans are not. The party's size hardly matters. Default cap: **$1 a run**, set by the host.
 The game counts from the usage each answer reports, and stops asking before the cap.
 **A model without a known price** is counted at $10 and $50 until the host types in its price, so the cap still holds and errs on the safe side. A model on the host's own machine is free.
 
@@ -296,4 +295,4 @@ At most one such room in a run, always beside the way and never on it.
 | Hidden knobs on the Pacer | Cards, face up | A knob nobody can see isn't cool, and it feels unfair when noticed |
 | Favour points and seven tools | A hand of cards | One thing to learn, build, test and limit. Every run gets a different hand |
 | Ten messages of everyone's chat | Only what is said to him | Privacy, and fewer ways to trick him |
-| $0.50 cap, $0.15 target | $1 cap, about $0.21 a layer estimated | Today's prices and richer plans |
+| $0.50 cap, $0.15 target | $1 cap, about $0.07 an hour estimated | Short pages, and Haiku does the talking |
