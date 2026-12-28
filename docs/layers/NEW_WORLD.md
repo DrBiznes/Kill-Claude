@@ -57,7 +57,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 | Claude's side does | When | Until then |
 |---|---|---|
-| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | A world joins once its id is in the third list of `Layers.ROUTE` | Your world is started by itself |
+| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | A world joins once its id is in the third list of `Layers.ROUTE`. From then on `aLayerPaysForMostOfIt` checks that it pays for 70 to 110% of what it sells. Tried on The Sandbox's map with your enemies: 93 to 108% | Your world is started by itself |
 | **Enemies per world: built,** and so are Drift, Cold Start and the Evictor, on borrowed models (ENEMIES §4). The cast goes by the world's id, so **your `Layer` must be called exactly `cold_storage` or `cache`.** Then a fight there gets the right enemies by itself | In the trunk soon after 2026-12-27. No `DriftEntity` in your checkout? Take the trunk in again | The stand-ins your page names |
 | A sky of its own for each world. **Both are built:** Cold Storage's night (`client/NightSky`: stars, aurora, moonlight) and The Cache's green light (`client/SeaLight`) | Done | `levelViews` always shows daylight: look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |
