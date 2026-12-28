@@ -125,6 +125,7 @@ def courses(c,step=5,run=9):
                 r,k=divmod(y,step); a=(x+(run//2 if r%2 else 0)); g=hash_(x//2,y,r)%9; b=hash_(a//run,r,W)%3-1
                 im.putpixel((x,y),c[0] if (k==step-1 and H>step) or a%run==run-1 else c[4] if y==0 and g<5 else c[3] if k==0 or a%run==0 else tone(c,2+(g==0)-(g in(1,2))+(b if g in(3,4,5) else 0)))
     return f
+def thin(c): c.grow=-.1; return c   # narrower than the arm it hangs in
 def gong():
     R=11.6
     def disc(y0,x0):   # the picture of the whole disc, cut into bars
@@ -156,7 +157,7 @@ def gong():
         +[red((x,6,-2),(4,33,4)) for x in(-20,16)]+[q for x in(-21,15) for q in band(x)]+[bar((x,6,-3.5),(7,1,7),GOLD) for x in(-21.5,14.5)]),
      Bone('roof','body',(0,39,0),[bar((-1,40,2.4),(2,2,8),GOLD),red((-21,39,-2),(42,3,4)),red((-24,42,-3.5),(48,3,7)),bar((-20,45,-2.5),(40,1,5),GOLD),*[bar((x,43,-4),(4,4,8),GOLD) for x in(-26,22)],*[bar((x,47,-2),(3,3,4),GOLD) for x in(-27,24)],Cube((-4.5,38,-4.5),(9,9,1),'gold2',{**M(GOLD),'north':plate(GOLD,STAR7,'red')})]),
      Bone('gong','body',(0,40,0),g+[boss]+[Cube((x,34.5,-.5),(1,5,1),'steel2') for x in(-5.8,4.8)]),
-     Bone('mallet','body',(0,40,9),[bar((-1,23,8),(2,17,2),GOLD),bar((-3,20,5),(6,6,7),RED),bar((-3.5,21,6),(7,4,2),GOLD)]),
+     Bone('mallet','body',(0,40,9),[thin(bar((-1,23,8),(2,17,2),GOLD)),bar((-3,20,5),(6,6,7),RED),bar((-3.5,21,6),(7,4,2),GOLD)]),
      bowl('bowl_1',-19,-10),bowl('bowl_2',19,-10),fire('fire_1',-19,-10),fire('fire_2',19,-10)]
 def gong_anims():
     B={'gong':Z,'mallet':Z,'roof':(None,None,ON)}
@@ -168,7 +169,7 @@ def gong_anims():
     sw+=[(2.6,Z,S),(3,Z)]
     fire=lambda ph: [(0,ON),(.5,(.7,.6,.7)),(.6,(1.5,3,1.5),Q),(.8,(1.3,2.2,1.3)),(1,(1.5,2.7,1.5)),(1.2,(1.25,2.1,1.25)),(1.4,(1.4,2.5,1.4)),(1.6,(1.2,2,1.2)),(1.8,(1.35,2.3,1.35)),(2.1,(1.1,1.7,1.1)),(2.4,(1,1.3,1)),(2.8,(.6,.4,.6),S),(2.85,OFF),(3,OFF)]
     return {'idle':r.anim(4,'loop','shut','shut',{'gong':{'rotation':[(0,Z),(1,(1.5,0,0),S),(3,(-1.5,0,0),S),(4,Z,S)]},'fire_1':{'scale':fl(4,1,0)},'fire_2':{'scale':fl(4,1,2)}}),
-     'ring':r.anim(3,'once','shut','out',{'mallet':{'rotation':[(0,Z),(.35,(-62,0,0),Q),(.4,(-62,0,0)),(T,(9,0,0),IN),(.9,(-34,0,0),Q),(1.3,(-4,0,0),S),(1.7,(-12,0,0),S),(2.1,Z,S),(3,Z)]},'gong':{'rotation':sw},'fire_1':{'scale':fire(0)},'fire_2':{'scale':fire(1)},
+     'ring':r.anim(3,'once','shut','out',{'mallet':{'rotation':[(0,Z),(.35,(-62,0,0),Q),(.4,(-62,0,0)),(T,(13,0,0),IN),(.9,(-34,0,0),Q),(1.3,(-4,0,0),S),(1.7,(-12,0,0),S),(2.1,Z,S),(3,Z)]},'gong':{'rotation':sw},'fire_1':{'scale':fire(0)},'fire_2':{'scale':fire(1)},
         'roof':{'scale':[(0,ON),(T,ON),(.6,(1.03,.9,1.03)),(.75,ON,S),(3,ON)]},'root':{'position':[(0,Z),(T,Z),(.6,(0,0,-1)),(.65,(0,0,1)),(.75,(0,0,-.6)),(.9,Z),(3,Z)]}}),
      'used':r.anim(4,'loop','out','out')}
 
@@ -204,7 +205,7 @@ def mountain():
     flag=[Cube((-2.5,38,.5),(1,7,1),'walnut'),Cube((-1.5,41,.9),(5,3,0),'red2',None,['north','south'])]
     return [Bone('root',None,Z),Bone('body','root',Z,base+B+steps+tree(-14,9,-11)+tree(-10,9,-13)+tree(12,10,-12)+tree(17,5,-15)+tree(-19,5,8)+[star_plate(-4.5,-.5,-20,9,9,GOLD,STAR7,'blue')]),
      Bone('flag','body',(-2,38,1),flag),
-     Bone('peak','body',(-1,20,2),[R_((-6.4,20,-3.4),(10,20,10),11),R_((-5.4,40,-2.4),(8,7,8),12,True),R_((-3.9,47,-.9),(5,5,5),13,True)]),
+     Bone('peak','body',(-1,20,2),[R_((-6.4,20,-3.4),(10,20,10),11),R_((-5.4,40,-2.4),(8,7,8),12,True),R_((-4.1,47,-1.1),(5,5,5),13,True)]),
      Bone('star','peak',(-1,59,2),[Cube((-1.5,54.5,1.5),(1,9,1),'beam'),Cube((-5.5,58.5,1.5),(4,1,1),'beam'),Cube((-.5,58.5,1.5),(4,1,1),'beam'),Cube((-2.5,57.5,.5),(3,3,3),'beam')]),
      Bone('clouds','root',(0,30,1)),Bone('cloud_1','clouds',(0,30,-16),puff(0,29,-16)),Bone('cloud_2','clouds',(-15,24,9),puff(-15,23,9)),Bone('cloud_3','clouds',(16,26,9),puff(16,25,9))]
 MAT['beam']=(GLOWS['blue'],WHITE,GLOWS['blue'],WHITE,GLOWS['blue'])

@@ -214,7 +214,7 @@ def golden():
      Bone('star','lock',(0,y,-12),[Cube((-4.5,y-4.5,-12.1),(9,9,0),'dark',{'north':both(fill(CLEAR),star(STAR9,'white'))},['north'])]),
      note('body',(5.5,8,-10.06),'north')]
 def golden_anims():
-    a=(3,0,0); o=(104,0,0); n=range(1,10); at={i:(0,0,(i-5)*-15.5) for i in n}; UP=(1,1,1); NO=(1,0,1)
+    a=(3,0,0); o=(104,0,0); n=range(1,10); at={i:(0,0,(i-5)*-13.5) for i in n}; UP=(1,1,1); NO=(1,0,1)
     shutR={**{f'ray_{i}':(Z,None,OFF) for i in n},'sun':(None,Z,OFF)}; openR={**{f'ray_{i}':(at[i],None,UP) for i in n},'sun':(None,Z,ON)}
     C=lambda s:{'clasp_1':(Z,Z,s),'clasp_2':(Z,Z,s)}
     base=dict(body=(Z,Z),halo=Z)
