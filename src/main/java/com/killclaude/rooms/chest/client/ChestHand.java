@@ -2,6 +2,7 @@ package com.killclaude.rooms.chest.client;
 
 import com.killclaude.client.hud.ItemLine;
 import com.killclaude.client.hud.Ui;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.chest.ChestBlock;
 import com.killclaude.rooms.chest.ChestPartBlock;
@@ -58,7 +59,7 @@ final class ChestHand {
         double now = ChestViews.now(), best = REACH;
         Vec3 to = eye.add(mc.player.getViewVector(1).scale(REACH));
         // Not through a wall. The chest itself is no wall: its lid may stand in front of them.
-        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && chest(hit) == null) best = hit.getLocation().distanceTo(eye);
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && chest(hit) == null) best = SableBridge.toWorld(mc.level, hit.getLocation()).distanceTo(eye);
         Pointed out = null;
         for (ChestView view : ChestViews.all()) {
             if (!view.open || view.items.isEmpty() || !view.pos.closerToCenterThan(eye, REACH + 3)) continue;
