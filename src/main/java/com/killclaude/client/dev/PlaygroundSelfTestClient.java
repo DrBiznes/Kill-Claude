@@ -36,6 +36,7 @@ public final class PlaygroundSelfTestClient {
     private static boolean clicked;
     private static int paused;
     private static String walking = "";
+    private static boolean rightHeld;
     /** What the script last asked for. In between, F5 may be tried. */
     private static CameraType wanted;
 
@@ -119,6 +120,16 @@ public final class PlaygroundSelfTestClient {
     public static void init() {
         if (PlaygroundSelfTest.ENABLED || Integer.getInteger("killclaude.dev.runSelfTest", 0) > 0) MusicCheck.init();
         if (!PlaygroundSelfTest.ENABLED) return;
+        // As the mouse does it: down once, before the game looks at its keys. Whoever takes the click may let the key go, and it stays up.
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> {
+            boolean wants = PlaygroundSelfTest.walk.contains("r");
+            if (wants && !rightHeld) {
+                Minecraft mc = Minecraft.getInstance();
+                net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+                mc.options.keyUse.setDown(true);
+            }
+            rightHeld = wants;
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || !Playground.isPlayground(mc.player.level()) && !com.killclaude.world.hub.Hub.isHub(mc.player.level()) && mc.player.level().dimension() != com.killclaude.KcIds.RUN) return;
@@ -138,11 +149,13 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
             swap(mc);
+            boolean rightDown = rightHeld && mc.options.keyUse.isDown();
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             mc.options.keyShift.setDown(PlaygroundSelfTest.holdSneak);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);
+            if (rightDown) mc.options.keyUse.setDown(true);
             com.killclaude.playground.menu.client.MenuRobot.tick(mc);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;

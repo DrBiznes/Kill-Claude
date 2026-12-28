@@ -31,10 +31,12 @@ import com.killclaude.world.shop.Vendor;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
@@ -324,6 +326,13 @@ public final class SiteLoot implements SavePart {
 
     private static String signId(BlockPos pos) {
         return "loot_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
+    }
+
+    /** Goods and stashes. Chests and shrines are blocks of ours that see to their clicks themselves. */
+    Set<BlockPos> clickable() {
+        Set<BlockPos> out = new HashSet<>(stashes.keySet());
+        out.addAll(offers.keySet());
+        return out;
     }
 
     /** @return true if the click was on something of ours */
