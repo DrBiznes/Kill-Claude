@@ -364,8 +364,16 @@ One leaf of the land itself, 40 by 30, hinged on the fold north of the castle. O
 - **Used more than once:** a shoved thing of §7 has to go over with it, a run's modifier fight may take place on it, and each wool turns it once by itself.
 - **Nothing depends on it.** A path goes round both sides.
 
-**How it is built.** The leaf is a moved deck like the yacht (`physics/yacht`, `KinematicMover`). Its path has turning and pitch, but no roll, so a leaf that turns about a north-south line needs its own yaw of 90° in the path. That is an idea and **hasn't been tried**. Nobody rides past about 35°: from there the server throws them along an arc to their mirrored place, and the leaf goes over empty. If the deck can't do it, it is a model that swings while the blocks change in stages underneath, and nobody will see the difference.
-**To try in the playground first,** before The Page Turner is built on the same thing.
+**How it is built.** `physics/page`, one leaf 12 wide and 16 long, stands in the playground as TURNING PAGE and works. A robot rode it, no person has.
+
+![One leaf going over](pictures/turning_page.jpg)
+
+- **It is a real throw.** The leaf is one Sable body on a hinge. Everybody and everything on it goes up about 20 blocks, the leaf passes under them, and they come down on its back, mirrored. Crates land within 0.05 of a block, people within a third of one if they touch no key, and they can steer.
+- **What lies on the leaf turns as one,** so a tower of three comes down upside down with its lowest crate on top.
+- **A crate where the leaf comes down is pressed** and is there again when the page is turned back. Whoever stands there is thrown up and set on top.
+- **What stands on a page folds before it turns** and stands up again after, so one leaf shows four scenes.
+- **In the air you touch no loose thing,** only the page (`Passing`). Without that, a beam beside you bats you away.
+- **It only works for a short leaf.** What flies has to be further from the hinge than the leaf's edge. 40 wide, as this section wants it, would need a throw of about 60 blocks. So the Loose Leaf has to become 12 to 16 wide, or several leaves in a row along the fold, and the boss room (20 a page) needs a higher throw or a narrower book. Neither is redrawn yet.
 
 ## 6. The locals: Dog-Ears, and The Footnote
 

@@ -177,6 +177,12 @@ public final class SableBridge {
         return Math.atan2(forward.x, forward.z);
     }
 
+    /** Which way a body is turned, as a copy, or null if it is gone. */
+    public static @Nullable Quaterniond turned(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        return body == null ? null : new Quaterniond(body.logicalPose().orientation());
+    }
+
     /** Angle between a body's own up axis and the world up axis, in radians: 0 while it is level. */
     public static double tilt(ServerLevel level, UUID id) {
         ServerSubLevel body = body(level, id);
@@ -322,12 +328,16 @@ public final class SableBridge {
      */
     public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, double targetYaw, double targetPitch, double targetRoll, double seconds,
             double maxSpeed, double maxSpin) {
+        return drive(level, id, own, target, new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch).rotateZ(targetRoll), seconds, maxSpeed, maxSpin);
+    }
+
+    /** The same with the body turned any way at all. */
+    public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, Quaterniond goal, double seconds, double maxSpeed, double maxSpin) {
         ServerSubLevel body = body(level, id);
         RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
         if (handle == null || !handle.isValid()) return false;
         var pose = body.logicalPose();
 
-        Quaterniond goal = new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch).rotateZ(targetRoll);
         Vector3d linear = new Vector3d(target.x, target.y, target.z);
         if (own != null) linear.add(goal.transform(new Vector3d(pose.rotationPoint()).sub(own.x, own.y, own.z)));
         linear.sub(pose.position()).div(seconds);
