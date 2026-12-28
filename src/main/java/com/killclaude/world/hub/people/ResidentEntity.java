@@ -1,5 +1,8 @@
 package com.killclaude.world.hub.people;
 
+import com.killclaude.layout.Layers;
+import com.killclaude.meta.Profiles;
+import com.killclaude.meta.Worlds;
 import com.killclaude.world.hub.TalkingClaude;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -36,6 +39,8 @@ public class ResidentEntity extends TalkingClaude {
     private final Map<String, String> last = new HashMap<>();
     /** Gossip is everybody's: what one of them has told, the next doesn't tell again. By version of the hub. */
     private static final Map<String, Deque<String>> TOLD = new HashMap<>();
+    /** How much of what they have to say about the freed Keepers each player has heard. */
+    private final Map<UUID, Integer> toldFreed = new HashMap<>();
 
     public ResidentEntity(EntityType<? extends ResidentEntity> type, Level level) {
         super(type, level);
@@ -70,7 +75,7 @@ public class ResidentEntity extends TalkingClaude {
                 near.put(id, tickCount);
                 // Several of them round a fire don't all say hello.
                 if (tickCount - left.getOrDefault(id, -AWAY) >= AWAY && !talking() && !People.somebodyTalks(this, 8)) {
-                    say("greet");
+                    if (!introduce(player)) say("greet");
                     face(player.getEyePosition(), 60);
                 }
             }
@@ -85,12 +90,40 @@ public class ResidentEntity extends TalkingClaude {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && who != null && tickCount > quietAt - 50) {
             Campfire.interrupt(this);
             face(player.getEyePosition(), 80);
-            if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) chat();
+            if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) {
+                if (!introduce(server)) chat(server);
+            }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    private void chat() {
+    /**
+     * The first thing this player ever hears from them: who they are and what they want. After the win only whoever wasn't home
+     * before still does, because the others have what they wanted.
+     *
+     * @return false when they know each other
+     */
+    private boolean introduce(ServerPlayer player) {
+        if (after && who.before() || !Profiles.ready(player) || Profiles.get(player, Known.PART).people().contains(who.id())) return false;
+        List<String> lines = Lines.first(who.id());
+        if (lines.isEmpty()) return false;
+        String id = who.id();
+        Profiles.change(player, Known.PART, known -> known.with(id));
+        speak(Component.translatable(lines.get(getRandom().nextInt(lines.size()))));
+        return true;
+    }
+
+    private void chat(ServerPlayer player) {
+        // A freed Keeper is news: it comes before everything else, once.
+        if (!after && Layers.ALL.stream().anyMatch(layer -> Profiles.get(player, Worlds.PART).hasBeaten(layer.id()))) {
+            List<String> news = Lines.freed(who.id(), "chat");
+            int told = toldFreed.getOrDefault(player.getUUID(), 0);
+            if (told < news.size()) {
+                toldFreed.put(player.getUUID(), told + 1);
+                speak(Component.translatable(news.get(told)));
+                return;
+            }
+        }
         if (!who.gossips() || getRandom().nextInt(5) < 3) {
             say("chat");
             return;

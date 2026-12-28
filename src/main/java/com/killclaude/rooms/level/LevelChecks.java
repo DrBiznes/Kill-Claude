@@ -56,6 +56,12 @@ public final class LevelChecks {
             loot(out, site, reach, "letterbox of " + c.id(), c.letterbox());
             for (BlockPos p : c.round()) loot(out, site, reach, "flower of " + c.id(), p);
         }
+        for (Site.Local c : site.locals) {
+            // Whoever keeps the shop stands behind a counter, where nobody else gets to.
+            if (c.keeper()) stands(out, site, "the locals' shopkeeper", c.pos());
+            else stand(out, reach, "local " + c.id(), c.pos());
+            if (c.to() != null) stand(out, reach, "the walk of local " + c.id(), c.to());
+        }
         site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
         for (BlockPos p : site.monument) touch(out, reach, "monument", p);
         if (site.bigChest != null) touch(out, reach, "big chest", site.bigChest);

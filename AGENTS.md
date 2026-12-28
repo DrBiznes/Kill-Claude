@@ -23,6 +23,7 @@ base package `com.killclaude`.
 | The end of the game: the way home, the last fight | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| The locals of a layer and their shop | `docs/LOCALS.md` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | Item unlocks, what a run can give | `docs/UNLOCKS.md` |

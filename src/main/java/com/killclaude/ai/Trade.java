@@ -33,9 +33,9 @@ record Trade(List<String> give, String get) {
         return ("_" + id + "_").contains(FOR) || ("_" + id + "_").contains(AND);
     }
 
-    /** What a stack is called in a trade, or null if it can't be in one. */
+    /** What a stack is called in a trade, or null if it can't be in one. What only a local's shop sells stays with whoever bought it. */
     static @Nullable String id(ItemStack stack) {
-        if (stack.getItem() instanceof PassiveItem item) return item.passive().id;
+        if (stack.getItem() instanceof PassiveItem item) return item.passive().shopOnly() ? null : item.passive().id;
         if (!WeaponLoot.isWeapon(stack) || GunKit.isStarter(stack)) return null;
         String build = com.killclaude.combat.gun.GunBuilds.buildId(stack);
         return build != null ? build : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();

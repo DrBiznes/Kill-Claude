@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.IEventBus;
@@ -85,6 +86,19 @@ public final class HubClient {
             return false;
         }
 
+        /** How far what they wear reaches over the head, in blocks: name and bubble stay clear of it. */
+        protected double hat(T entity) {
+            return 0;
+        }
+
+        @Override
+        protected void renderNameTag(T entity, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+            pose.pushPose();
+            pose.translate(0, hat(entity), 0);
+            super.renderNameTag(entity, name, pose, buffers, light, partialTick);
+            pose.popPose();
+        }
+
         @Override
         protected boolean shouldShowName(T entity) {
             return entity.says().getString().isEmpty() && (alwaysNamed(entity) || super.shouldShowName(entity)) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
@@ -93,7 +107,7 @@ public final class HubClient {
         @Override
         public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             super.render(entity, yaw, partialTick, pose, buffers, light);
-            double top = entity.getBbHeight() - (entity.sits() ? SEAT : 0);
+            double top = entity.getBbHeight() + hat(entity) - (entity.sits() ? SEAT : 0);
             // A haiku comes in three rows.
             SpeechBubble.draw(entity, top, entity.says().getString().replace(" / ", "\n"), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }

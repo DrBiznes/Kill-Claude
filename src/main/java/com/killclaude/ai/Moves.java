@@ -216,7 +216,7 @@ final class Moves {
     /** Something of this tier they don't have yet, and that suits their weapons if there is any. */
     private static @org.jetbrains.annotations.Nullable Passive better(Tier tier, Set<Passive> has, Set<BuildTag> likes, Random random) {
         List<Passive> fits = new ArrayList<>(List.of(Passive.values()));
-        fits.removeIf(p -> p.tier != tier || has.contains(p) || !ItemPool.allows(p.id));
+        fits.removeIf(p -> p.tier != tier || p.shopOnly() || has.contains(p) || !ItemPool.allows(p.id));
         List<Passive> suits = fits.stream().filter(p -> !Collections.disjoint(p.tags, likes)).toList();
         List<Passive> from = suits.isEmpty() ? fits : suits;
         return from.isEmpty() ? null : from.get(random.nextInt(from.size()));
