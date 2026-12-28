@@ -13,7 +13,7 @@ tones('gilt','D9A63A','F6D47C','A0741C','E6B84E','A0741C')
 tones('cream','F0E5CA','FCF6E4','C9BB9A','F5ECD6','C9BB9A')
 tones('hollow','2A1710','3A221A','1A0D08','2A1710','1A0D08')
 tones('steelhand','2B2730','4A4552','1B1820','37323E','1B1820')
-K={'c':MAT['cream'][0],'l':MAT['cream'][1],'e':MAT['cream'][2],'g':MAT['gilt'][0],'G':MAT['gilt'][2],'#':h('2B1C16'),'w':h('FFFFFF'),'r':h('D9834F'),'t':h('6B4A3C')}
+LIT=h('FFF0C2'); K={'c':MAT['cream'][0],'l':MAT['cream'][1],'e':MAT['cream'][2],'g':MAT['gilt'][0],'G':MAT['gilt'][2],'#':h('2B1C16'),'w':h('FFFFFF'),'r':h('D9834F'),'t':h('6B4A3C')}
 def dial():
     """The dial, 20 across, with twelve marks."""
     rows=[]
@@ -66,12 +66,14 @@ def clock():
         Cube((-14,62,-10),(28,3,20),'walnut',w(8)),Cube((-13,61,-9.6),(26,1,19),'gilt'),Cube((-9,65,-8),(18,3,15),'walnut',w(9)),Cube((-6,68,-7),(12,5,13),'walnut',w(10)),Cube((-4,73,-6),(8,2,11),'walnut',w(11)),*[Cube((X(s,11,3),65,-8.6),(3,3,3),'gilt') for s in(-1,1)],*[Cube((X(s,11.5,2),68,-8.1),(2,3,2),'gilt') for s in(-1,1)],Cube((-1,75,-2),(2,3,2),'gilt'),Cube((-4,67.6,-7.2),(8,6,1),'hollow',pl('hollow',4))]),
      Bone('hatch_left','hood',(-4,70,-7.4),[Cube((-4,67.7,-8.2),(4,6,1),'panel',{'north':inlay}),Cube((-1.4,70,-8.8),(1,1,1),'gilt')]),Bone('hatch_right','hood',(4,70,-7.4),[Cube((0,67.7,-8.2),(4,6,1),'panel',{'north':inlay}),Cube((.4,70,-8.8),(1,1,1),'gilt')]),
      Bone('dial','hood',(0,51,-9),[Cube((-10,41,-9.2),(20,20,0),'cream',{'north':lambda im:(im.paste(CLEAR,(0,0,*im.size)),grid(im,0,0,dial(),K))},['north'])]),
+     # the middle of the dial with a light behind it, once he is free
+     Bone('shine','hood',(0,51,-9),[Cube((-10,41,-9.25),(20,20,0),'cream',{'north':lambda im:(im.paste(CLEAR,(0,0,*im.size)),grid(im,0,0,[''.join('L' if q in 'cl' else '.' for q in l) for l in dial()],{'L':LIT}))},['north'])]),
      *[Bone(n,'hood',(0,51,-9),[Cube((-10,41,round(-9.3-.04*i,2)),(20,20,0),'cream',{'north':(lambda im,r=r:(im.paste(CLEAR,(0,0,*im.size)),grid(im,0,0,r,K)))},['north'])]) for i,(n,r) in enumerate(MOODS.items())],
      # the moustache: two hands, thick in the middle, curled at the ends
      *[Bone(f'hand_{n}','hood',(0,50.5,-10),[Cube((X(s,.2,5),49.6,-10.6),(5,2,1),'steelhand'),Cube((X(s,4.6,3),49.2,-10.5),(3,2,1),'steelhand'),Cube((X(s,7,2),49.8,-10.4),(2,2,1),'steelhand')]) for n,s in(('left',-1),('right',1))],
      Bone('nose','hood',(0,51,-10),[Cube((-1.5,50,-12),(3,3,3),'gilt',pl('gilt',9))]),
      Bone('box_3','hood',(0,51,-11),[*[Cube((X(s,10.4,4),40.5,-13),(4,21,5),'plate',P) for s in(-1,1)],Cube((-10.4,59.5,-12.6),(21,2,4),'steel'),Cube((-10.4,40.6,-12.6),(21,2,4),'steel'),*[Cube((X(s,11,3),y,-14),(3,3,2),'steel') for s in(-1,1) for y in(43,56)]]),
-     Bone('box_1','hood',(0,60,-12),[Cube((-10,57.6,-13.2),(20,3,2),'plate',P),Cube((-10.2,56.8,-13.6),(20,1,3),'steel'),Cube((-4,58,-14),(8,2,1),'plate',{**P,'north':lambda im:lamp(im,4,0)})]),
+     Bone('box_1','hood',(0,60,-12),[Cube((-10,57.6,-13.2),(20,3,2),'plate',P),Cube((-10.2,56.8,-13.6),(20,1,3),'steel'),Cube((-4,58,-14),(8,2,1),'plate',{**P,'north':lambda im:lamp(im,4,1)})]),
      Bone('box_2','hood',(0,42,-12.5),[Cube((-10,41.6,-13.8),(20,10,2),'plate',PANEL),Cube((-10.2,51.2,-14.2),(20,1,3),'steel'),Cube((-9,44,-14.4),(18,1,1),'steel'),Cube((-9,47.4,-14.4),(18,1,1),'steel')])]
 
 # ---- Animations ---------------------------------------------------------------------------------------------------------
@@ -93,7 +95,8 @@ def swing(z=0,x=0,y=0,far=0,out=0):
     if not(far or out): z,x=max(-13,min(13,z)),max(-12,min(7,x))   # as long as it hangs in its case it has to fit in there
     return {'pendulum':((x,y,z),(0,0,-out)),'rod':(None,None,(1,round(1+far/11,3),1)),'bob':(None,(0,-far,0))}
 def shut(a=0,b=0,j=0): return {'box_1':((a,0,j),(0,a*.05,0)),'box_2':((-b,0,-j),),'box_3':((0,0,j*.4),)}
-REST=tash(-10)
+REST={**tash(-10),'shine':(None,None,(.01,)*3)}
+GLOW={'shine':(None,None,ON)}
 def moves():
     M=Moves(tuple(MOODS),REST); A=M.add
     # Tick, and tock.
@@ -132,9 +135,9 @@ def moves():
         (1.05,up(root((58,0,0),(0,12,4)),body((-6,0,0),Z,(.96,1.06,.96)),hood(-10),shut(0,0),door(95),hatch(130),swing(0,56,0,4,6),feet((30,0),(30,0),(10,0),(10,0)),tash(56))),(1.3,up(root((-5,0,0)),body((-4,0,0),(0,-2,0),(1.05,.94,1.05)),hood(-8),swing(0,20),tash(-30)),IN),(1.5,i(-1),S)],[('face_dizzy',0),('face_wide',.95),('face_mad',1.3)])
     # All the hours it has missed go by at once. Then it strikes, and it is on time.
     turn=lambda a,s=0:up(body((2,0,s)),hood(3),{'hand_left':((0,0,10-a),),'hand_right':((0,0,-10-a*1.5),)},swing(20*s))
-    j=lambda s,k:up(root(Z,(0,1.5*k,0)),body((0,0,6*s)),hood(-3*k,0,-8*s),feet((0,max(0,2*s)),(0,max(0,-2*s)),(0,max(0,2*s)),(0,max(0,-2*s))),swing(-30*s),tash(16+14*k))
-    A('freed',4,'once',[(0,i(-1)),(.3,up(body((-3,0,0)),hood(-8,-14,0),tash(-14)),S),(.6,up(body((-3,0,0)),hood(-8,14,0),tash(-14)),S),(.9,turn(0),S),(1.2,turn(240,1),IN),(1.5,turn(960,-1)),(1.8,turn(1800,1)),(2.1,turn(2160,-1),OUT),(2.25,up(turn(2160),body((-5,0,0),(0,-2,0),(1.06,.92,1.06)),swing(0)),S),(2.4,up(turn(2160),root(Z,(0,7,0)),body((4,0,0),Z,(.95,1.08,.95)),hatch(140),feet((-12,0),(-12,0),(12,0),(12,0)),hood(-6)),Q),(2.6,up(turn(2160),body((-3,0,0),(0,-1.5,0),(1.05,.94,1.05)),hatch(130)),IN),(2.8,up(turn(2160),root(Z,(0,5,0)),body((2,0,0),Z,(.97,1.05,.97)),hatch(140),hood(-6)),Q),(3,up(turn(2160),body((-3,0,0),(0,-1.5,0),(1.04,.95,1.04)),hatch(120)),IN),
-        (3.3,up(turn(2160),body((-20,0,0)),hood(-14),hatch(20)),S),(3.6,up(turn(2160),body((-20,0,0)),hood(-14))),(4,up(j(0,0),{'hand_left':((0,0,-16-2160),),'hand_right':((0,0,16-3240),)}),S)],[('face_wide',0),('face',.75),('face_dizzy',1.2),('face_glad',2.2)])
+    j=lambda s,k:up(root(Z,(0,1.5*k,0)),body((0,0,6*s)),hood(-3*k,0,-8*s),feet((0,max(0,2*s)),(0,max(0,-2*s)),(0,max(0,2*s)),(0,max(0,-2*s))),swing(-30*s),tash(16+14*k),GLOW)
+    A('freed',4,'once',[(t,up(p,GLOW) if t>=2.4 else p,*e) for t,p,*e in [(0,i(-1)),(.3,up(body((-3,0,0)),hood(-8,-14,0),tash(-14)),S),(.6,up(body((-3,0,0)),hood(-8,14,0),tash(-14)),S),(.9,turn(0),S),(1.2,turn(240,1),IN),(1.5,turn(960,-1)),(1.8,turn(1800,1)),(2.1,turn(2160,-1),OUT),(2.25,up(turn(2160),body((-5,0,0),(0,-2,0),(1.06,.92,1.06)),swing(0)),S),(2.4,up(turn(2160),root(Z,(0,7,0)),body((4,0,0),Z,(.95,1.08,.95)),hatch(140),feet((-12,0),(-12,0),(12,0),(12,0)),hood(-6)),Q),(2.6,up(turn(2160),body((-3,0,0),(0,-1.5,0),(1.05,.94,1.05)),hatch(130)),IN),(2.8,up(turn(2160),root(Z,(0,5,0)),body((2,0,0),Z,(.97,1.05,.97)),hatch(140),hood(-6)),Q),(3,up(turn(2160),body((-3,0,0),(0,-1.5,0),(1.04,.95,1.04)),hatch(120)),IN),
+        (3.3,up(turn(2160),body((-20,0,0)),hood(-14),hatch(20)),S),(3.6,up(turn(2160),body((-20,0,0)),hood(-14))),(4,up(j(0,0),{'hand_left':((0,0,-16-2160),),'hand_right':((0,0,16-3240),)}),S)]],[('face_wide',0),('face',.75),('face_dizzy',1.2),('face_glad',2.2)])
     A('happy',2,'loop',[(0,j(0,0)),(.25,j(.8,1),S),(.5,j(1,0),S),(.75,j(.7,1),S),(1,j(0,0),S),(1.25,j(-.8,1),S),(1.5,j(-1,0),S),(1.75,j(-.7,1),S),(2,j(0,0),S)],[('face_glad',0)])
     ends(M,root); return M.out
-if __name__=='__main__': b=whole(clock()); deliver_big('grandfather',b,plant(b,moves(),skip=('pendulum','rod','bob')),[2.6,5,1.9],(512,512))
+if __name__=='__main__': b=whole(clock()); deliver_big('grandfather',b,plant(b,moves(),skip=('pendulum','rod','bob')),[2.6,5,1.9],(512,512),lit=(LIT,))
