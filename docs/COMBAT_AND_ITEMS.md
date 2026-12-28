@@ -63,25 +63,28 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 **Carrying (vanilla rules).**
 - In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and offhand. No armour slots (§2.9). It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
-- **What an item is decides where it goes** (**Decided**, james, 2026-12-27). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
+- **What an item is decides where it goes** (**Decided**, james, 2026-12-27 and 28: what you use sits in the hotbar only, "and then the inventory is for the ror2 style items and ammo"). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
   the only place with slot rules:
 
   | Kind | What | Hotbar and offhand | Pack |
   |---|---|---|---|
-  | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes, first | yes |
-  | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes, first | yes |
-  | Utility | Stays, with charges or a long recharge: spellbooks | yes, first | yes |
-  | Tool | Opens the way: Hookshot, Tool Use | yes, first | yes |
+  | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes | **no** |
+  | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes | **no** |
+  | Utility | Stays, with charges or a long recharge: spellbooks | yes | **no** |
+  | Tool | Opens the way: Hookshot, Tool Use | yes | **no** |
   | Ammo | Bullets | **no** | yes |
   | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
   | Other | Wool, the hub's cards | yes | yes |
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
-  ground. A pack saved before the rule is put right by itself, and nothing is dropped for it.
-- **The pack's 27 slots:** **24 for anything**, **3 only for ammo** (192 rounds, more goes into the others). **Decided**, james, 2026-12-28: passives
+  ground, and a line says which part is full. A branch's tool waits until there is a slot, and says so too. A pack saved before the rule is put right by itself, and nothing is dropped for it.
+- **The pack's 27 slots:** **24 for passives and ammo**, **3 only for ammo** (192 rounds, more goes into the others). **Decided**, james, 2026-12-28: passives
   stay in the pack, and no slot starts closed any more.
   By a count from the loot tables, someone who opens nearly everything carries about 21 different ones after two layers, besides their supplies, so from the third layer on you choose.
   **That is wanted** (**Decided**, james, 2026-12-28: "It's also fine if the inventory fills up"): balance items and loot around a pack that fills.
+- **No limit on weapons but the hotbar** (**Decided**, james, 2026-12-28): "they will want to hold consumables and food and utilities and other stuff in there too so they will
+  probably have to decide between the weapons vs other stuff anyways". Nine slots and the offhand for all of it, and no spare weapons in the pack. **Claude's call:** bullets stay in the pack, because
+  only gun players would lose a slot to them. **Watch in playtests:** whether nine is too tight once somebody carries every kind of supply.
 - **Swap Space adds a row** of 9 under the hotbar (**Claude's call**, 2026-12-28, after james asked for "a rare or legendary tier item that adds another row to your pack"). It is a Rare, works once, and isn't offered to someone who has it.
   **It also gives +2% damage for every different item you carry,** itself among them (**Decided**, james, same day), because a row alone does nothing until the pack is full. It is the opposite of Overfitting: one of everything. About +40% by the end of the second layer; the 2% is a first guess.
   The row takes only what works by being carried, and new passives go there first, so everything that looks for weapons, ammo or supplies need not know of it. Without Swap Space it closes: what is in it comes back to the pack as far as there is room,
@@ -147,17 +150,14 @@ We ship none of its files. Players install it, and we only reference its registr
   - nobody should be in a GUI during a run;
   - deep slots tie your power to one gun, which fights gun-collecting;
   - pre-built guns let us control tiers exactly.
-- **Tier is the build.** Common 0–1 baked modifiers, Uncommon 2, Rare 3, Legendary 4 or more. One of
-  our own modifiers counts as two (2026-12-25).
+- **The tier is chosen by hand,** from how much the gun changes a fight (TIERS §2). A Legendary needs a trick no other gun has.
 - **How (decided 2026-11-30):** a mixin cancels Iron's Arms' open-menu packet for every gun in a
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**The playtest pool (user call, 2026-12-27): few weapons, each worked on.** Six guns drop, one per frame, and
-each has a trick no other gun has ([m1b/arsenal.md](m1b/arsenal.md) §2): Token Stream (Common), Hot Path
-(Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Beside them: Blade,
-Reply All, the magic pool and the Hard Reset grenade. The other 35 builds are benched, not deleted. A gun joins
-the pool only with a trick of its own.
+**The pool: all 41 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
+(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). The other 35 are a frame with one to five locked modifiers:
+the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Reply All, the magic pool and the Hard Reset grenade.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -172,7 +172,7 @@ first guess, tune in playtest):
 | Arquebus | Rare | 4 shots; the most modifier slots, so the frame for our biggest builds |
 | Clockwork Rifle | Rare | The only AUTO gun, 10 rounds |
 
-**Example builds** (Breaking Change is in the pool with a new set, the rest are benched; names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
+**Example builds** (Breaking Change has a new set by now; names and sets are placeholders; modifier names as in [m1b/guns.md](m1b/guns.md)):
 
 | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|
