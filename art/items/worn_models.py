@@ -246,6 +246,9 @@ MODELS = {
     "overfitting": [box(-1.2, -1.6, -2.4, 1.2, 0.8, 0, "c"), box(-1.5, 0.8, -2.7, 1.5, 1.3, 0.3, "n"), box(-1, 1.3, -2.2, 1, 2.1, -0.2, "y"), box(-0.5, 2.1, -1.7, 0.5, 2.7, -0.7, "Y")],
     # A dumbbell across the small of the back. Out behind is +z.
     "frozen_weights": [box(-2.6, -0.3, 0.7, 2.6, 0.3, 1.3, "g"), box(-3.4, -1.3, 0, -1.8, 1.3, 2, "C"), box(1.8, -1.3, 0, 3.4, 1.3, 2, "C")],
+    # A folded sheet tucked in at the hip, four colours ticked on it.
+    "regularization": [box(-1.5, -1.8, -0.4, 1.5, 1.8, 0, "w"), box(0.7, 1, -0.6, 1.5, 1.8, -0.4, "W")]
+        + [box(-1.1, y, -0.5, -0.5, y + 0.5, -0.4, m) for y, m in ((1, "r"), (0.1, "c"), (-0.8, "l"), (-1.7, "y"))],
     # A jar of coins on the hip.
     "token_limit": [box(-1.1, -1.6, -2.2, 1.1, 0.6, 0, "y"), box(-1.2, 0.6, -2.3, 1.2, 0.8, 0.1, "r"), box(-1.1, 0.8, -2.2, 1.1, 1.4, 0, "C"), box(-0.8, 1.4, -1.9, 0.8, 2, -0.3, "b")],
     # Three bolts that wait behind the back.

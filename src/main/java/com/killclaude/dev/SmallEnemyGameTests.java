@@ -14,6 +14,8 @@ import com.killclaude.enemy.ColdStartEntity;
 import com.killclaude.enemy.CrawlerEntity;
 import com.killclaude.enemy.DaemonEntity;
 import com.killclaude.enemy.DiggerEntity;
+import com.killclaude.enemy.EnemyTimings;
+import com.killclaude.enemy.OutlinerEntity;
 import com.killclaude.enemy.DriftEntity;
 import com.killclaude.enemy.EvictorEntity;
 import com.killclaude.enemy.Enemy;
@@ -1105,5 +1107,75 @@ public final class SmallEnemyGameTests {
                 });
             }
         });
+    }
+
+    /** Its circle closes after two and a half seconds and lifts what is inside, its friend too. A hit spoils the line, and so does stepping out. */
+    @GameTest(template = "empty", batch = "enemy_outliner", timeoutTicks = 1200)
+    public static void outlinerDrawsItsCircle(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        OutlinerEntity outliner = s.add(EnemyEntities.OUTLINER.get(), 0, 0, 6);
+        // Stays where it is put: it is only there to be in the picture.
+        KcEnemyEntity friend = s.add(EnemyEntities.TOKEN.get(), 1.5, 0, 1);
+        s.enemies.remove(friend);
+        s.begin();
+        int[] step = {0}, since = {0};
+        float[] health = {0};
+        helper.onEachTick(() -> {
+            since[0]++;
+            EnemyState state = outliner.getEnemyState();
+            switch (step[0]) {
+                case 0 -> {
+                    if (state != EnemyState.TELEGRAPH) return;
+                    check(helper, outliner.centre().distanceTo(s.player.position()) < 1.5, "the circle is not round the player: " + outliner.centre());
+                    next(step, since);
+                }
+                case 1 -> {
+                    if (state == EnemyState.TELEGRAPH) {
+                        check(helper, s.player.getHealth() == s.player.getMaxHealth(), "it hurts before the line is closed");
+                        double away = Math.hypot(outliner.getX() - outliner.centre().x, outliner.getZ() - outliner.centre().z);
+                        check(helper, since[0] < 15 || Math.abs(away - OutlinerEntity.RADIUS) < 1.2, "it is " + away + " from the middle of its circle");
+                        return;
+                    }
+                    check(helper, since[0] >= EnemyTimings.OUTLINER_DRAW_TELEGRAPH - 1, "the line closed after " + since[0] + " ticks");
+                    check(helper, Math.abs(s.player.getMaxHealth() - OutlinerEntity.POP_DAMAGE - s.player.getHealth()) < 0.01, "the player has " + s.player.getHealth());
+                    check(helper, Math.abs(friend.getMaxHealth() - OutlinerEntity.FRIEND_DAMAGE - friend.getHealth()) < 0.01, "its friend has " + friend.getHealth());
+                    check(helper, outliner.getHealth() == outliner.getMaxHealth(), "it popped itself");
+                    next(step, since);
+                }
+                case 2 -> {
+                    if (state == EnemyState.RECOVER || state == EnemyState.ATTACK) return;
+                    check(helper, since[0] >= OutlinerEntity.SHARPEN_TICKS, "it sharpened for " + since[0] + " ticks only");
+                    next(step, since);
+                }
+                case 3 -> {
+                    if (state != EnemyState.TELEGRAPH || since[0] < 10) return;
+                    health[0] = s.player.getHealth();
+                    cut(s, outliner);
+                    check(helper, outliner.getEnemyState() != EnemyState.TELEGRAPH, "a hit doesn't spoil the line");
+                    next(step, since);
+                }
+                case 4 -> {
+                    if (state != EnemyState.TELEGRAPH) return;
+                    check(helper, since[0] >= 40, "it draws again " + since[0] + " ticks after its line was spoiled");
+                    check(helper, s.player.getHealth() == health[0], "a spoiled line still popped");
+                    // Out of the circle. It stays where it was drawn.
+                    s.stand(-6, -5);
+                    next(step, since);
+                }
+                case 5 -> {
+                    if (state == EnemyState.TELEGRAPH) return;
+                    check(helper, s.player.getHealth() == health[0], "it reached somebody who had stepped over the line");
+                    friend.discard();
+                    step[0] = 6;
+                    s.done();
+                }
+                default -> {}
+            }
+        });
+    }
+
+    private static void next(int[] step, int[] since) {
+        step[0]++;
+        since[0] = 0;
     }
 }

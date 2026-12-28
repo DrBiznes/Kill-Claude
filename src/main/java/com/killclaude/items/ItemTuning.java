@@ -66,6 +66,8 @@ public final class ItemTuning {
     public static final int LIMIT_TOKENS = 10;
     /** In all, however many copies. */
     public static final double LIMIT_MOST = 0.40;
+    /** Regularization: for every different passive or accessory carried, and the most all copies give together. */
+    public static final double REGULARIZATION_DAMAGE = 0.03, REGULARIZATION_MOST = 0.45;
 
     // Attention Head: a shot this often, from the first damage to the full one over so many shots at the same enemy.
     public static final int ATTENTION_INTERVAL = 10;

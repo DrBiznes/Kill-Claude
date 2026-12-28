@@ -16,5 +16,6 @@ public final class EnemyModule {
         DriftEntity.init();
         ColdStartEntity.init();
         DaemonEntity.init();
+        OutlinerEntity.init();
     }
 }

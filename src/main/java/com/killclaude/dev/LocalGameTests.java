@@ -2,6 +2,8 @@ package com.killclaude.dev;
 
 import com.killclaude.layout.Layer;
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.fine_print.DogEars;
+import com.killclaude.rooms.content.fine_print.FinePrintStation;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.level.Levels;
@@ -84,6 +86,35 @@ public final class LocalGameTests {
             helper.assertTrue(bundles.size() == shop.commons.size() && pairs.size() == shop.uncommons.size(), shop + " only ever sells " + bundles + " and " + pairs);
         }
         helper.succeed();
+    }
+
+    /** The Dog-Ears, while their land is not among the maps: names, lines, the three papers, and a move for everything one of them does. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void theDogEarsAreReady(GameTestHelper helper) {
+        for (String id : DogEars.IDS) {
+            String who = FinePrintStation.WORLD + "." + id;
+            helper.assertTrue(Language.getInstance().has(LocalLines.name(who)), who + " has no name");
+            lines(helper, who, LocalLines.WORRIED, 3);
+            lines(helper, who, LocalLines.GLAD, 2);
+            if (id.equals("keeper")) for (String event : List.of(LocalLines.BUY, LocalLines.POOR, LocalLines.HAD)) lines(helper, who, event, 2);
+        }
+        for (int i = 1; i <= 4; i++) helper.assertTrue(Language.getInstance().has("killclaude.sign.local." + LocalShop.FOOTNOTE.id() + "." + i), "The Footnote's sign is empty");
+        String model = Folk.DOG_EAR.id();
+        for (int paint = 1; paint <= Folk.PAINTS; paint++) helper.assertTrue(has("textures/entity/" + model + "_" + paint + ".png"), "no paper " + paint);
+        helper.assertTrue(has("geo/entity/" + model + ".geo.json"), "the Dog-Ear has no shape");
+        try (java.io.InputStream in = LocalGameTests.class.getResourceAsStream("/assets/killclaude/animations/entity/" + model + ".animation.json")) {
+            helper.assertTrue(in != null, "the Dog-Ear has no moves");
+            String moves = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            for (String move : List.of("move", "talk", "wave", "cheer", "hide")) helper.assertTrue(moves.contains("\"" + move + "\""), "the Dog-Ear can't " + move);
+            for (Act act : Act.values()) helper.assertTrue(moves.contains("\"" + act.animation() + "\""), "the Dog-Ear can't " + act.animation());
+        } catch (java.io.IOException e) {
+            helper.fail(e.toString());
+        }
+        helper.succeed();
+    }
+
+    private static boolean has(String asset) {
+        return LocalGameTests.class.getResource("/assets/killclaude/" + asset) != null;
     }
 
     /** Nothing hurts them, nobody bumps into them or shoots them, and they hide and come out again. */

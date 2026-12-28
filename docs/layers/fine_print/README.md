@@ -385,15 +385,30 @@ One leaf of the land itself, 40 by 30, hinged on the fold north of the castle. O
 
 ## 6. The locals: Dog-Ears, and The Footnote
 
+**Built, for the playground:** the model in its three papers, all nine with names and lines, The Footnote's shelves and Regularization. They stand on the board **LOCALS**; `DogEars.build` puts them into the land when that calls it. A robot met them there, no person has.
+
 Small sheets of paper that walk upright, one corner folded over like an ear. Three papers: ruled, squared, letter paper with a faint border. **The Keeper's idea:** he couldn't bear it when people folded corners, so he gave the corners somebody to belong to. When a fight is near they lie down flat.
 
-Eight, each with one loop: one reads itself, one looks for its other half, one irons, one stands at the torn edge and looks. Their lines follow LOCALS §3. First drafts, `worried`: *"Opus used to do the voices."* · *"It ends the same way every night now."* · *"He forgot who the dragon was."* `Glad`: *"He did the dragon voice!"* · *"There's a new one tonight. I'm in it."*
+Eight, each with one loop, and a ninth keeps the shop:
+
+| Who | Where | Does |
+|---|---|---|
+| **Preface** | By the entry | Greets |
+| **Crumb** | Tea and a biscuit | Sits, keeping his place warm |
+| **Margin** | By the library desk | Reads itself (`read`) |
+| **Rubber** | The chess board | Sweeps up what he rubbed out |
+| **Verso** | The fold south of the court | Walks to and fro, looking for Recto, its other half |
+| **Crease** | In sight of the inkwell | Irons itself flat (`iron`) |
+| **Blot** | The first stack in the north | Waters card trees, because he said to |
+| **Flyleaf** | The torn edge | Looks, and changes the subject |
+| **Asterisk** | The Footnote | Keeps the shop. Everything it says has a footnote |
+ Their lines follow LOCALS §3. First drafts, `worried`: *"Opus used to do the voices."* · *"It ends the same way every night now."* · *"He forgot who the dragon was."* `Glad`: *"He did the dragon voice!"* · *"There's a new one tonight. I'm in it."*
 
 **The Footnote.** Things that suit somebody who has a bit of everything.
 
 | Shelf | What |
 |---|---|
-| **The special: Regularization** (Rare, shop only) | +3% damage for every **different** passive or accessory you carry, 45% at most. The mirror image of Overfitting, which pays for one big stack |
+| **The special: Regularization** (Rare, shop only) | +3% damage for every **different** passive or accessory you carry, itself among them, 45% at most from all copies together. The mirror image of Overfitting, which pays for one big stack |
 | **The bundle,** one of | 5 of Headroom, High Confidence, Stack Trace |
 | **The pair,** one of | Fine-Tune, Gradient Descent, Heartbeat Pendant |
 
@@ -425,7 +440,10 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
-| **Outliner** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
+| **Outliner** (**built**, on a stand-in) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
+
+- **As built:** it starts when you are within 7 blocks, and the circle stays where you stood. The whole circle shows faintly from the start, so nobody has to guess its size. A wall holds up the pencil, never the line. Bosses and whatever flies or is bolted down are hurt but not lifted. A hit while it draws costs it 2 s before it tries again. Two in a wave at most.
+- **Tried:** a game test plays all three answers, and a robot stood in a circle in the enemy lab. No person has, and 2.5 s may be generous.
 
 ## 9. Models Claude makes
 
@@ -434,7 +452,7 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 | The Paper Dragon's head, Tall Tale, The Stapler, The Bookworm | Branch bosses | The boss frame's stand-in |
 | The Ghostwriter, with its letters | Final boss, with `drive_*` and seat | A stand-in. Any world's finished final boss can be fought in this arena before |
 | Outliner | §8 | A Cursor in another colour |
-| Dog-Ear, three papers | §6 | Cottagers |
+| Dog-Ear, three papers | §6 | **Made,** by `art/scripts/townsfolk.py` as the other peoples are |
 | The tab | Leaf, rooms, doors. 2 high, shows when it is ready | A lever |
 | A hole's rim | 4d | Particles |
 

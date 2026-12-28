@@ -6,7 +6,9 @@ import java.util.Locale;
 public enum Act {
     IDLE(""), SIT(""), SWEEP("hold_broom"), WATER("hold_can"), DIG("hold_spade"), LOOK("hold_glass"),
     /** To and fro between two spots. */
-    WALK("");
+    WALK(""),
+    /** The Dog-Ears' own, and only their model has them: one reads itself, one irons itself flat. */
+    READ(""), IRON("hold_iron");
 
     /** The bone with what is in their hand, or empty. */
     public final String holds;

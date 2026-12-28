@@ -45,7 +45,8 @@ public final class Cast {
     /** Worlds that pick from everybody, whatever layer they are at home on (docs/ENEMIES.md §4). Their own come on top. */
     private static final Map<String, Set<String>> LISTS = Map.of(
             "cold_storage", Set.of("token", "ping", "cursor", "scraper", "race_condition", "guardrail", "daemon", "legacy"),
-            "cache", Set.of("token", "pop_up", "speculator", "broadcaster", "crawler", "captcha", "daemon", "legacy"));
+            "cache", Set.of("token", "pop_up", "speculator", "broadcaster", "crawler", "captcha", "daemon", "legacy"),
+            "fine_print", Set.of("token", "pop_up", "cursor", "linter", "daemon", "legacy", "broadcaster", "captcha"));
 
     /** A run's cast is needed by fights in several levels. It isn't saved: after a break, meeting an enemy gently once more does no harm. */
     private static final Map<Object, Cast> OF_RUN = new WeakHashMap<>();
