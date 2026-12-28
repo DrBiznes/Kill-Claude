@@ -47,22 +47,21 @@ final class LanternRobot {
 
         // 1: the hill. The first push is a real click on the handle.
         Shadows.Stage hill = MagicLantern.HILL;
-        stand(live, hill, 12, 0);
-        look(live, new Vec3(13, 6, 0), "1_hill");
+        house(live, hill, "1_hill");
         stand(live, hill, 14, 0);
         act(() -> live.use(me(), live.site.world(new BlockPos(hill.x0() + 14, hill.floor(), hill.deep() + 1))));
-        waitTicks(12);
-        quick("lantern_1_hill_warned");
+        house(live, hill, "1_hill_warned");
         waitTicks(Shadows.WARNING);
         check(on(() -> Shadows.stop(live, hill, "a")) == 1, "a click on the hill's handle did not make its shadow smaller");
         solve(live, hill, 8, new Move("a", -1, 14, 0), new Move("a", 1, 8, 2), new Move("a", 1, 14, 3));
-        look(live, new Vec3(hill.x0() + 22, hill.floor() + 8, 2), "1_hill_up");
+        house(live, hill, "1_hill_up");
 
         // 2: shadow boxing. Making the big shadow small drops the crates that stood on it.
         Shadows.Stage boxing = MagicLantern.BOXING;
         stand(live, boxing, 3, 0);
         until("shadow boxing", 300, () -> live.fighting("boxing"));
-        look(live, new Vec3(boxing.x0() + 12, boxing.floor() + 4, 2), "2_boxing");
+        waitTicks(40);
+        house(live, boxing, "2_boxing");
         act(() -> Shadows.push(live, boxing, "a", -1));
         waitTicks(Shadows.WARNING + 30);
         double crate = on(() -> {
@@ -71,16 +70,15 @@ final class LanternRobot {
             return at == null ? 99 : at.y - live.site.origin.getY() - boxing.floor();
         });
         check(crate < 6, "the crate did not fall when its shadow went, it is " + crate + " over the floor");
-        quick("lantern_2_boxing_dropped");
+        house(live, boxing, "2_boxing_dropped");
         slay("shadow boxing", run, live, () -> live.isCleared("boxing"));
 
         // 3: wall and tower.
         Shadows.Stage tower = MagicLantern.TOWER;
-        stand(live, tower, 4, 0);
-        look(live, new Vec3(tower.x0() + 14, tower.floor() + 6, 0), "3_tower");
+        house(live, tower, "3_tower");
         solve(live, tower, 6, new Move("a", -1, 7, 0), new Move("a", -1, 7, 0), new Move("b", -1, 6, 0), new Move("b", -1, 6, 0), new Move("a", 1, 10, 3), new Move("a", 1, 10, 3),
                 new Move("b", 1, 10, 3));
-        quick("lantern_3_tower_up");
+        house(live, tower, "3_tower_up");
 
         Shadows.Stage box = MagicLantern.BOX;
         stand(live, box, 3, 0);
@@ -88,17 +86,21 @@ final class LanternRobot {
 
         // 5: the house and the chimney.
         Shadows.Stage chimney = MagicLantern.CHIMNEY;
-        stand(live, chimney, 4, 0);
-        look(live, new Vec3(chimney.x0() + 14, chimney.floor() + 6, 0), "5_chimney");
+        house(live, chimney, "5_chimney");
         solve(live, chimney, 12, new Move("a", -1, 0, 0), new Move("b", 1, 19, 0), new Move("b", 1, 19, 0), new Move("a", -1, 0, 0), new Move("b", -1, 19, 0), new Move("b", -1, 19, 0),
                 new Move("a", 1, 12, 3), new Move("a", 1, 14, 6));
-        quick("lantern_5_chimney_up");
+        house(live, chimney, "5_chimney_up");
 
         // 6: Tall Tale. Wait until it stands at the lit lamp, then light the other one.
         Shadows.Stage big = MagicLantern.BIG;
         stand(live, big, 22, 0);
         until("Tall Tale", 300, () -> live.fighting("boss"));
-        TallTaleEntity wolf = on(() -> RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof TallTaleEntity).map(e -> (TallTaleEntity) e).findFirst().orElse(null));
+        TallTaleEntity[] found = {null};
+        for (int i = 0; i < 100 && found[0] == null; i++) {
+            found[0] = on(() -> RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof TallTaleEntity).map(e -> (TallTaleEntity) e).findFirst().orElse(null));
+            waitTicks(4);
+        }
+        TallTaleEntity wolf = found[0];
         check(wolf != null, "no Tall Tale on its stage");
         if (wolf != null) {
             PlaygroundSelfTest.aimAt = () -> wolf.position().add(0, 2, 0);
@@ -110,12 +112,13 @@ final class LanternRobot {
             }
             check(on(wolf::atLamp), "Tall Tale never got to the lit lamp");
             waitTicks(20);
-            quick("lantern_6_tall");
+            house(live, big, "6_tall");
+            quick("lantern_6_tall_near");
             check(!on(wolf::isDown), "Tall Tale is down before anybody touched a switch");
             act(() -> TallStage.light(live, big, 1, true));
             waitTicks(25);
             check(on(wolf::isDown), "the other lamp was lit while it stood at this one, and it is not a puppy");
-            quick("lantern_6_puppy");
+            house(live, big, "6_puppy");
         }
         slay("Tall Tale", run, live, () -> live.isCleared("boss"));
         stand(live, big, 40, 0);
@@ -140,6 +143,22 @@ final class LanternRobot {
         double at = on(() -> me().getY() - live.site.origin.getY() - st.floor());
         check(Math.abs(at - ends) < 0.6, st.id() + ": the last move should leave the robot " + ends + " up, it is " + at);
         log("  {}: {} moves, as the solver has them", st.id(), moves.length);
+    }
+
+    /** A picture of the stage from where its lamp is, as nobody in a run sees it. The robot is put back where it stood. */
+    private static void house(LiveSite live, Shadows.Stage st, String name) {
+        Vec3 was = on(() -> me().position());
+        Vec3 from = new Vec3(st.x0() + st.width() / 2.0, st.floor() + 5, st.deep() + 13), to = new Vec3(st.x0() + st.width() / 2.0, st.floor() + 6, 0);
+        act(() -> live.run.teleport(me(), live.site.world(from), 180));
+        PlaygroundSelfTest.aimAt = () -> live.site.world(to);
+        act(() -> me().getAbilities().flying = true);
+        act(() -> me().onUpdateAbilities());
+        waitTicks(14);
+        quick("lantern_" + name);
+        act(() -> me().getAbilities().flying = false);
+        act(() -> me().onUpdateAbilities());
+        act(() -> live.run.teleport(me(), was, -90));
+        waitTicks(4);
     }
 
     private static void stand(LiveSite live, Shadows.Stage st, int x, int y) {

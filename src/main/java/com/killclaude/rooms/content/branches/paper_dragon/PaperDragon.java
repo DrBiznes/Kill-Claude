@@ -386,7 +386,6 @@ public final class PaperDragon {
         return ramp(u, 1, 8) * (1 - ramp(u, 32, 39));
     }
 
-    /** The court inside the coil, the page the dragon lies on, and the stacks of loose sheets in the corners. */
     /**
      * The end of its tail: it lies round the way in, so that the lobby is inside it, and tapers away to a tuft. Solid but for what the
      * lobby and the corridor already made.
@@ -408,6 +407,7 @@ public final class PaperDragon {
         }
     }
 
+    /** The court inside the coil, the page the dragon lies on, and the stacks of loose sheets in the corners. */
     private static void ground(Sculpt s, Coil coil) {
         BlockState card = PaperBlocks.CARD.get().defaultBlockState(), page = PaperBlocks.PAGE.get().defaultBlockState(), print = PaperBlocks.PRINT.get().defaultBlockState(),
                 pale = PaperBlocks.CARD_PALE.get().defaultBlockState();

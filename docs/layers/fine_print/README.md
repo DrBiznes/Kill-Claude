@@ -174,6 +174,8 @@ Freed, it shakes itself, long, and lets everybody ride on its back once round th
 
 ### 4b. The Magic Lantern
 
+**Built, in the playground:** [MAGIC_LANTERN.md](MAGIC_LANTERN.md) says how it stands and where it left this design. In short: the house is a row of stages that climbs, a handle is two plates, and the card moves after 1.5 s.
+
 A tall house of black card with one lamp in it. Each room is a stage: a lamp at the front, a white screen at the back, and cards on rails between them. You walk **on the screen**, on a strip 3 deep, and what looks like a shadow there is a ledge.
 
 **How shadows work.**
