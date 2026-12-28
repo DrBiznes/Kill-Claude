@@ -2,6 +2,7 @@ package com.killclaude.camera.client;
 
 import com.killclaude.enemy.boss.BossEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -27,6 +28,8 @@ final class Stage {
     final double size;
     /** The way from it to the player, flat, in radians. */
     final double line;
+    /** How far off the player stood. */
+    private final double far;
     /** 1 or -1: every shot is mirrored when a wall is in the way on its own side. */
     double hand = 1;
 
@@ -40,8 +43,8 @@ final class Stage {
         this.high = drawn[1];
         this.wide = drawn[2];
         this.size = Math.max(4.5, high * 1.45 + wide * 0.6);
-        com.killclaude.KillClaude.LOGGER.info("[film] {} is drawn {} high from {} and {} wide, in a box of {} by {}", boss.getType().toShortString(), high, base, wide, boss.getBbHeight(), boss.getBbWidth());
         Vec3 to = player.position().subtract(spot);
+        this.far = Math.sqrt(to.horizontalDistanceSqr());
         this.line = to.horizontalDistanceSqr() < 0.01 ? 0 : Math.atan2(to.z, to.x);
     }
 
@@ -58,6 +61,8 @@ final class Stage {
         }
         // Never inside it, unless the camera is above it.
         double a = line + Math.toRadians(key.side() * hand), away = key.up() > 1.2 ? size * key.away() : Math.max(size * key.away(), wide * 0.5 + 2.2);
+        // Between it and the player, the camera stays in front of the player.
+        if (Math.abs(key.side()) < 50) away = Math.min(away, Math.max(wide * 0.5 + 2.2, far - 1.5));
         return spot.add(Math.cos(a) * away, Math.max(LOW, base + high * key.up()), Math.sin(a) * away);
     }
 
@@ -78,7 +83,8 @@ final class Stage {
             for (GeoBone bone : model.getBakedModel(model.getModelResource((GeoAnimatable) boss)).topLevelBones()) measure(bone, ends);
             double high = ends[1] - Math.max(0, ends[0]);
             if (high < 0.3 || high > 48 || ends[2] > 24) return box;
-            return new double[] {Math.max(0, ends[0]), Math.max(high, box[1] - Math.max(0, ends[0])), Math.max(ends[2] * 2, box[2])};
+            // A model may carry things that reach far out, such as a tower or wings: those don't make it a bigger boss.
+            return new double[] {Math.max(0, ends[0]), Mth.clamp(high, box[1] - Math.max(0, ends[0]), box[1] * 1.4), Mth.clamp(ends[2] * 2, box[2], box[2] * 1.7)};
         } catch (RuntimeException e) {
             return box;
         }

@@ -115,6 +115,5 @@ final class BossFilm extends Film {
         if (mc.getConnection() == null) return;
         PacketDistributor.sendToServer(new FilmSeenPayload(id));
         if (!named) BossCard.plain(id);
-        com.killclaude.KillClaude.LOGGER.info("[film] over at {} fps, the boss came at {}", mc.getFps(), lead);
     }
 }

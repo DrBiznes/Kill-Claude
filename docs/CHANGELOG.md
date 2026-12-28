@@ -20,6 +20,9 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Ropes and chains hang and swing, and slanted chains no longer look broken.
 - Every world shows a bar with its name while it loads.
 
+**Bosses**
+- Every boss comes in with a film of its own: the room first, then the boss in a few shots, then its name. About four seconds. Jump skips it, and when everybody has skipped the boss doesn't wait. Nothing can hurt you meanwhile.
+
 **Moving**
 - You can sprint however hungry you are. **(fix)**
 
