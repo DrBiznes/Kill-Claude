@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What is in the chests of one place, for each player on their own (docs/CHESTS.md §3). Opening rolls and pays once, and is written
+ * What is in the chests of one place, for each player on their own (docs/CHESTS.md §3), or with Greed for the first who pays (docs/MODIFIERS.md §3). Opening rolls and pays once, and is written
  * down before anything is shown; what a player doesn't take stays in there for them until the place is gone. Nothing of it is ever
  * an entity, so nothing can be left behind, seen or taken by somebody else. Server thread only.
  */
@@ -69,6 +69,19 @@ public final class Chests implements SavePart {
 
         /** @param lean a sort of weapon that is likelier than usual, or null */
         List<ItemStack> roll(ServerPlayer player, Spot spot, WeaponLoot.@Nullable Kind lean);
+
+        /**
+         * Whether this one opens once, for whoever pays first, and is empty for everybody else from then on: the Greed modifier
+         * (docs/MODIFIERS.md §3). Otherwise each player has their own in it.
+         */
+        default boolean forOne(Spot spot) {
+            return false;
+        }
+
+        /** Who opened it before anybody else, or null if nobody has. Only asked about one that is {@link #forOne}. */
+        default @Nullable UUID first(Spot spot) {
+            return null;
+        }
 
         /** One that opens for everybody at once: opens it, with {@link Chests#give}. @return false if this is no such chest */
         default boolean openForAll(ServerPlayer player, Spot spot) {
@@ -123,6 +136,8 @@ public final class Chests implements SavePart {
     /** Further away than this nobody takes anything: a bit more than an arm's length, for lag. */
     private static final double REACH = 9;
     private static final int LOOK = 10;
+    /** Ticks after the first item may come that a chest somebody else took stays lit for the rest. Less than the glow a friend's chest has (ChestView.FRIEND_STAYS), so it goes out and doesn't shut. */
+    private static final int TAKEN_SHOWN = 50;
 
     private static final List<Chests> ALL = new ArrayList<>();
 
@@ -206,6 +221,23 @@ public final class Chests implements SavePart {
         return boxes.computeIfAbsent(spot.id(), k -> new HashMap<>()).computeIfAbsent(player, k -> new Box());
     }
 
+    /** Whoever has emptied this one for everybody else, or null: nobody has, or it was this player, or everyone has their own in it. */
+    private @Nullable UUID takenBy(Spot spot, UUID player) {
+        if (!host.forOne(spot)) return null;
+        UUID first = host.first(spot);
+        return first == null || first.equals(player) ? null : first;
+    }
+
+    /** Whether somebody else got to this one first, and so it is empty for this player. */
+    public boolean gone(Spot spot, UUID player) {
+        return takenBy(spot, player) != null;
+    }
+
+    private Component goneLine(UUID taker) {
+        for (ServerPlayer friend : host.party()) if (friend.getUUID().equals(taker)) return Component.translatable("killclaude.greed.gone", friend.getDisplayName());
+        return Component.translatable("killclaude.greed.gone.somebody");
+    }
+
     private static int tier(ItemStack stack) {
         Tier tier = ItemTiers.of(stack);
         return tier == null ? -1 : tier.ordinal();
@@ -237,6 +269,12 @@ public final class Chests implements SavePart {
             if (box == null || box.entries.isEmpty()) refuse(player, spot, Component.translatable("killclaude.loot.opened"));
             return;
         }
+        // Before they pay. The server takes one click after the other, so of two who reach for it the first has it.
+        UUID taker = takenBy(spot, player.getUUID());
+        if (taker != null) {
+            refuse(player, spot, goneLine(taker));
+            return;
+        }
         Component why = host.pay(player, spot);
         if (why != null) {
             refuse(player, spot, why);
@@ -250,7 +288,7 @@ public final class Chests implements SavePart {
 
     /** Opens a chest for this player with this in it, paid or not. Written down here, shown afterwards. */
     public void give(ServerPlayer player, Spot spot, List<ItemStack> loot) {
-        if (host.had(spot, player.getUUID())) return;
+        if (host.had(spot, player.getUUID()) || gone(spot, player.getUUID())) return;
         Box box = boxOrNew(spot, player.getUUID());
         box.fill(loot);
         host.setHad(spot, player);
@@ -259,11 +297,24 @@ public final class Chests implements SavePart {
         int best = best(box);
         // The big one opens for everybody at once.
         if (spot.kind() != ChestKind.BIG) showFriends(player, spot, best);
+        if (host.forOne(spot)) takenFromTheRest(player, spot);
         // What is only there to choose from is nobody's find yet.
         if (best < Tier.LEGENDARY.ordinal() || spot.kind().chooseOne()) return;
         ItemStack find = box.entries.get(box.entries.size() - 1).one.copy();
         // Not before they have seen it themselves.
         later.add(new Later(ticks + spot.kind().reveal + 38, () -> legendary(player, find)));
+    }
+
+    /** Greed: nobody else has anything in it now, a note on its lid least of all. They are told, and once its glow has faded it is empty for them. */
+    private void takenFromTheRest(ServerPlayer opener, Spot spot) {
+        UUID who = opener.getUUID();
+        Map<UUID, Box> here = boxes.get(spot.id());
+        if (here != null) here.keySet().removeIf(id -> !id.equals(who));
+        Component news = Component.translatable("killclaude.greed.took", opener.getDisplayName(), ChestModule.block(spot.kind()).getName()).withStyle(ChatFormatting.GRAY);
+        for (ServerPlayer friend : host.party()) if (!friend.getUUID().equals(who)) friend.sendSystemMessage(news);
+        later.add(new Later(ticks + spot.kind().reveal + TAKEN_SHOWN, () -> {
+            for (ServerPlayer friend : host.party()) if (!friend.getUUID().equals(who) && host.here(friend)) tell(friend, spot, ChestPayload.What.IS);
+        }));
     }
 
     private void legendary(ServerPlayer player, ItemStack find) {
@@ -346,11 +397,11 @@ public final class Chests implements SavePart {
      * @param text what it says
      * @param lean a sort of weapon that is likelier than usual if the chest holds one, or null
      * @param show they see what is in it before they pay. It is rolled now, and that is what they get
-     * @return false if there is no such chest, or they have opened it already
+     * @return false if there is no such chest, or they have opened it already, or somebody else took it
      */
     public boolean note(String chest, ServerPlayer player, Component text, WeaponLoot.@Nullable Kind lean, boolean show) {
         Spot spot = spot(chest);
-        if (spot == null || host.had(spot, player.getUUID())) return false;
+        if (spot == null || host.had(spot, player.getUUID()) || gone(spot, player.getUUID())) return false;
         Box box = boxOrNew(spot, player.getUUID());
         box.note = text;
         box.lean = lean;
@@ -364,9 +415,11 @@ public final class Chests implements SavePart {
     // ---- Telling --------------------------------------------------------------------------------
 
     private void tell(ServerPlayer player, Spot spot, ChestPayload.What what) {
-        Box box = box(spot, player.getUUID());
+        // One that somebody else took is open and empty: that is how a chest looks that has nothing left for you.
+        boolean gone = gone(spot, player.getUUID());
+        Box box = gone ? null : box(spot, player.getUUID());
         List<ChestPayload.Item> items = box == null ? List.of() : box.entries.stream().map(e -> new ChestPayload.Item(e.id, e.one, e.count)).toList();
-        KcNetwork.sendToPlayer(player, new ChestPayload(spot.pos(), what, host.had(spot, player.getUUID()), box == null ? -1 : best(box), items, box == null ? null : box.note, host.price(spot), spot.shines()));
+        KcNetwork.sendToPlayer(player, new ChestPayload(spot.pos(), what, gone || host.had(spot, player.getUUID()), box == null ? -1 : best(box), items, box == null ? null : box.note, host.price(spot), spot.shines()));
     }
 
     /** As if this player had never touched any of them. The host has to forget it too. */

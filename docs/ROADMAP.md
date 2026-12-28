@@ -168,6 +168,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 ## 6. Open, for a playtest to answer
 
 - Is each item's stacking curve right? (TIERS §5)
+- Greed, the first run modifier: is it fun that one fast player can empty the starter chests, and does a party of four find enough? ([MODIFIERS.md](MODIFIERS.md) §3) Needs two people.
 - How long does a layer take? The targets are guesses.
 - Are the countdowns at doors right (10 seconds, 3 if everyone is there), and is waiting as a ghost until the boss too long? ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)) Needs two people.
 - Is Double Jump right as something everyone has from the start? Everything so far assumes it.

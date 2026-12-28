@@ -216,6 +216,7 @@ public final class Run {
         this.progress = new Progress();
         // One that goes on from a save gets its own back.
         progress.temperature = Temperature.next(level.getServer());
+        progress.modifiers.addAll(RunModifier.next(level.getServer()));
         this.facts = new Facts();
         this.ground = new Ground(level);
         com.killclaude.combat.loot.WeaponShrine.newLayer(layer(), seed);
@@ -551,6 +552,16 @@ public final class Run {
     /** Picked before the run. */
     public Temperature temperature() {
         return progress.temperature;
+    }
+
+    /** Whether this rule is on in this run (docs/MODIFIERS.md). */
+    public boolean has(RunModifier modifier) {
+        return progress.modifiers.contains(modifier);
+    }
+
+    /** The rules that are on, in the order of their list. */
+    public Set<RunModifier> modifiers() {
+        return java.util.Collections.unmodifiableSet(progress.modifiers);
     }
 
     /** What an enemy's hit on a player is multiplied by now. */
@@ -1346,6 +1357,8 @@ public final class Run {
     /** @return true when the run is over and should be put away */
     boolean tick() {
         progress.ticks++;
+        // Two or more who share the chests have Tokens to spare (docs/MODIFIERS.md §3). Alone Greed changes nothing.
+        com.killclaude.combat.loot.WeaponShrine.setStep(has(RunModifier.GREED) && party().size() + away.size() > 1 ? Economy.REROLL_STEP_GREED : Economy.REROLL_STEP);
         List<ServerPlayer> party = party();
         if (party.isEmpty()) return true;
         pacer.tick(party);
@@ -1439,7 +1452,7 @@ public final class Run {
                     : player.getInventory().contains(stack -> stack.is(Wings.get(id).wool().asItem())) ? RunStatusPayload.Wool.YOURS : RunStatusPayload.Wool.TAKEN;
             branches.add(new RunStatusPayload.Branch(Wings.get(id).title(), wool));
         }
-        return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), progress.ticks, branches, Optional.ofNullable(next(player)).map(Component::translatable));
+        return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), RunModifier.ids(progress.modifiers), progress.ticks, branches, Optional.ofNullable(next(player)).map(Component::translatable));
     }
 
     /** What {@link #goals} says, in words, and one thing only. */

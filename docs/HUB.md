@@ -292,7 +292,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 **Decided** (james, 2026-12-28): one screen at the gate for everything about the next run, the difficulty no longer in the party screen, a ready-up, the world built behind the portal, and no seam. The rest is **Claude's call**.
 
-1. **The host clicks Claude at the gate.** The start screen opens (`GateScreen`): *"Hi! Would you like to play a game?"*, everybody's kit, a last change of your own, the difficulty, and places for a Subagent and three modifiers. Nothing makes modifiers yet, so their sockets are empty. Friends who click him see the same screen, and can only change their own kit.
+1. **The host clicks Claude at the gate.** The start screen opens (`GateScreen`): *"Hi! Would you like to play a game?"*, everybody's kit, a last change of your own, the difficulty, a place for a Subagent, and three sockets for modifiers that the host clicks on and off ([MODIFIERS.md](MODIFIERS.md)). The first holds Greed, the others are empty. Friends who click him see the same screen, and can only change their own kit.
 2. **Start, "Are you sure?", Yes.** He hands the host the first card.
 3. **The run is built while everybody is still in the hub.** The gate's light is the progress: a spark that grows until it fills the frame, then a burst. A panel at the top of everybody's screen says how far it is and who is ready.
 4. **Friends ready up from wherever they are:** with **Y** (it can be changed in the controls), a click in chat, or on the start screen. Only the host has to go to the gate, so nobody is fetched from the range or the ranch.

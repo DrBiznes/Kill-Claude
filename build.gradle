@@ -137,7 +137,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
-            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection. =last: only its end, where a run hangs on one player.
+            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection. =greed: the two share a run's chests with the Greed modifier. =last: only its end, where a run hangs on one player.
             systemProperty 'killclaude.dev.runSelfTest.guest', (project.hasProperty('guest') ? project.property('guest') ?: 'all' : '').toString()
             systemProperty 'killclaude.dev.noOpening', 'true'
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()

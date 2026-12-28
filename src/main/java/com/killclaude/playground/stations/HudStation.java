@@ -147,7 +147,7 @@ public final class HudStation extends BasicStation {
         List<Wings.Wing> wings = Layers.get("terraces").branches();
         List<RunStatusPayload.Branch> branches = new ArrayList<>();
         for (int i = 0; i < wools.length; i++) branches.add(new RunStatusPayload.Branch(wings.get(i).title(), wools[i]));
-        return new RunStatusPayload(Layers.get("terraces").title(), 1, Temperature.WARM.brief(), 14 * 60 * 20, branches, Optional.of(Component.translatable("killclaude.pause.next.monument")));
+        return new RunStatusPayload(Layers.get("terraces").title(), 1, Temperature.WARM.brief(), List.of(com.killclaude.run.RunModifier.GREED.id()), 14 * 60 * 20, branches, Optional.of(Component.translatable("killclaude.pause.next.monument")));
     }
 
     private static void drop(@Nullable ServerBossEvent bar) {

@@ -63,6 +63,9 @@ final class Progress implements SavePart {
     /** How hard the run is. Picked before it starts and never changed in it. */
     @Saved("progress")
     Temperature temperature = Temperature.WARM;
+    /** The rules that are switched on (docs/MODIFIERS.md). Picked before it starts and never changed in it. */
+    @Saved("progress")
+    final Set<RunModifier> modifiers = java.util.EnumSet.noneOf(RunModifier.class);
     /** How often the last fight was made harder at a mountain shrine. */
     @Saved("progress")
     int mountains;
@@ -117,6 +120,7 @@ final class Progress implements SavePart {
         tag.putInt("Clock", clock);
         tag.putInt("Mountains", mountains);
         tag.putString("Temperature", temperature.id());
+        tag.put("Modifiers", RunModifier.write(modifiers));
         tag.putInt("Kills", kills);
         tag.putInt("Chests", chests);
         tag.putInt("Rooms", rooms);
@@ -162,6 +166,9 @@ final class Progress implements SavePart {
         clock = tag.getInt("Clock");
         mountains = tag.getInt("Mountains");
         temperature = Temperature.byId(tag.getString("Temperature"));
+        // A save from before there were any has none, whatever the world has chosen since.
+        modifiers.clear();
+        modifiers.addAll(RunModifier.read(tag, "Modifiers"));
         kills = tag.getInt("Kills");
         chests = tag.getInt("Chests");
         rooms = tag.getInt("Rooms");

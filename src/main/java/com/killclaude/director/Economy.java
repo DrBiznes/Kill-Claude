@@ -70,6 +70,11 @@ public final class Economy {
 
     // The weapon shrine: the first gamble on a layer, what each further one adds, and an update for each version it brings.
     public static final int REROLL_PRICE = 15, REROLL_STEP = 10, UPDATE_PRICE = 20;
+    /**
+     * What each further gamble adds in a party that plays with Greed (docs/MODIFIERS.md §3): there are fewer chests for each of them and
+     * the same pay, and the spare Tokens would otherwise buy five or six gambles a layer instead of three or four.
+     */
+    public static final int REROLL_STEP_GREED = 20;
 
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;

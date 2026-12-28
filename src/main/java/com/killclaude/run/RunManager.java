@@ -536,7 +536,13 @@ public final class RunManager {
         if (p.from != null) joined = run.reopen(p.from, p.crossing, players, kit);
         else for (ServerPlayer player : players) if (run.join(player, kit.apply(player))) joined++;
         KillClaude.LOGGER.info("[run] {} on {} seed {} with {} players; {}", p.crossing ? "crossed" : p.from != null ? "goes on" : "started", p.choices.map(), p.choices.runSeed(), joined, p.choices);
-        if (!p.crossing) run.party().forEach(player -> player.sendSystemMessage(run.temperature().line()));
+        if (!p.crossing) run.party().forEach(player -> {
+            player.sendSystemMessage(run.temperature().line());
+            for (RunModifier modifier : run.modifiers()) {
+                player.sendSystemMessage(modifier.line());
+                player.sendSystemMessage(modifier.describe().copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
         // Those who had something in the run already are in Run.away.
         if (!p.crossing) EXPECTED.clear();
         for (UUID id : p.players) if (server.getPlayerList().getPlayer(id) == null && !run.away().contains(id)) EXPECTED.add(id);

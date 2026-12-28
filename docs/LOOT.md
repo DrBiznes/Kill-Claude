@@ -73,7 +73,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 |---|---|
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 20 Tokens, about 60 with what the enemies drop. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
-| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a) |
+| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a); 20 more in a party that plays with Greed ([MODIFIERS.md](MODIFIERS.md) §3) |
 | **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.

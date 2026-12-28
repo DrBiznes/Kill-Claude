@@ -3,6 +3,10 @@
 One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
 a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
 
+## After 0.2.0, being made
+
+- **Modifiers:** rules for a whole run that the host switches on at the gate, in the sockets of the start screen. The first is **Greed:** each chest opens once, for whoever pays first, and is empty for everyone else. Supply chests and the big chest still open for all. What is on shows in the chat, beside Claude's face and on the pause screen.
+
 ## 0.2.0, being made
 
 **The worlds**
