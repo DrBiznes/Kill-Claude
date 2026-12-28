@@ -124,7 +124,7 @@ def stat():
      *faces('body',(0,34,-10),(-18,14,-10.15),MOODS),
      limb('arm_left',-1),limb('arm_right',1),
      Bone('coil','body',(0,MID,11),ring(19,3)+ring(12,2)+[Cube((-4,MID-4,10),(8,8,5),'gilt'),Cube((-1.5,MID+3,10.8),(3,7,2),'gilt'),Cube((9,MID-1.5,10.9),(8,3,2),'gilt'),Cube((-10,MID-2,14.5),(20,4,2),'mitt'),Cube((-12,MID-3.5,14.2),(6,7,3),'mitt'),Cube((6,MID-3.5,14.2),(6,7,3),'mitt')]),
-     Bone('scarf','body',(0,12,0),[Cube((-21,8.5,-12.6),(42,6,25),'knit',same(knitted)),Cube((-16,6.8,-11),(32,3,22),'knit',same(knitted)),Cube((14,1.5,-14.2),(7,12,3),'knit',same(knitted)),Cube((13,9.6,-15),(9,6,4),'knit',same(knitted))]),
+     Bone('scarf','body',(0,12,0),[Cube((-21,8.5,-12.6),(42,6,25),'knit',same(knitted)),Cube((-16,6.8,-11),(32,3,22),'knit',same(knitted)),Cube((14,1.5,-14.2),(7,12,3),'knit',same(knitted)),Cube((13.4,9.6,-15.2),(9,6,4),'knit',same(knitted))]),
      clamp('box_1a',-1,'ski_left'),clamp('box_1b',1,'ski_right'),
      Bone('box_2','body',(0,33,-18),[Cube((x,22,-21.5),(2,22,2),'plate',P) for x in(-9,-4,1.5,7)]+[Cube((-12,41.5,-22.1),(24,3,3),'plate',P),Cube((-12,20.5,-22.1),(24,3,3),'plate',P),Cube((-3,28,-22.7),(7,9,1),'plate',{**P,'north':order}),
         *[Cube((x,y,-20.5),(3,4,11),'steel') for x in(-14,11) for y in(20,41)]]),
@@ -179,9 +179,9 @@ def moves():
     reel=lambda z,a:up(body((15,0,z),(0,0,2)),arms(a,40),scarf(-z),{'coil':((0,0,z*10),)},skis(((0,0,0),(0,max(0,z*.3),0)),((0,0,0),(0,max(0,-z*.3),0))),keeper((0,1,0),Z,(170,0,0),(170,0,0)))
     A('yanked',.5,'loop',[(0,reel(-9,130)),(.25,reel(9,150),S),(.5,reel(-9,130),S)],[('face_dizzy',0)])
     # On its back edge, skis in the air.
-    lie=lambda z,k,w:up(root((68,0,z),(0,8,-22)),skis(((14*k,0,0),(0,9,-22)),((-14*k,0,0),(0,9,-22))),arms(20,74),scarf(z,-8),keeper(Z,Z,Z,WAVE(w)))
+    lie=lambda z,k,w:up(root((68,0,z),(0,10,-22)),skis(((10*k,0,0),(-3,-3,-18)),((-10*k,0,0),(3,-3,-18))),arms(20,74),scarf(z,-8),keeper(Z,Z,Z,WAVE(w)))
     A('stunned',2,'loop',[(0,lie(-4,-1,130)),(.25,lie(-2,0,165),S),(.5,lie(0,1,130),S),(.75,lie(2,0,165),S),(1,lie(4,-1,130),S),(1.25,lie(2,0,165),S),(1.5,lie(0,1,130),S),(1.75,lie(-2,0,165),S),(2,lie(-4,-1,130),S)],[('face_dizzy',0)])
-    q=lambda s,k:up(root((68,0,s*(2+5*k)),(0,8,-22)),skis(((14*s,0,0),(0,9,-22)),((-14*s,0,0),(0,9,-22))),arms(20+60*k,74-20*k),body(Z,Z,(1+.04*k,1,1+.1*k)))
+    q=lambda s,k:up(root((68,0,s*(2+5*k)),(0,10,-22)),skis(((10*s,0,0),(-3,-3,-18)),((-10*s,0,0),(3,-3,-18))),arms(20+60*k,74-20*k),body(Z,Z,(1+.04*k,1,1+.1*k)))
     A('break',1.5,'once',[(0,lie(-4,-1,130)),*[(round(.05*i,2),q((-1)**i,i/16)) for i in range(1,17)],(1.05,up(root((20,0,0),(0,16,-6)),body(Z,Z,(.94,1.08,.94)),arms(130,40)),Q),(1.2,up(root(),body((-10,0,0),(0,-2,0),(1.12,.86,1.12)),arms(20,60)),IN),(1.35,up(body((6,0,0),(0,1,0),(.98,1.03,.98)),arms(0,30)),S),(1.5,body((2,0,0)),S)],[('face_dizzy',0),('face_shout',.9),('face_mad',1.3)])
     M.out['hurt']=HURT
     # It opens the window itself, and bows while the Keeper climbs down.

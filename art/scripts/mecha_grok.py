@@ -98,6 +98,14 @@ def body_():
         *roof(-40,40,162,-34,30,6,5,inset=6),Cube((-34,160,-33),(68,4,62),'beam')]
     lamp_=[Cube((-17,126,-31),(34,34,4),'steel',{**PLATE}),Cube((-16,127,-34.06),(32,32,0),'steel',{'north':disc(15.6,4)},['north'])]+[Cube((x,y,-34),(4,4,4),'plate',PLATE) for x in(-17,13) for y in(126,156)]
     pupil=lambda im:(im.paste(CLEAR,(0,0,*im.size)),[im.putpixel((x,y),h('2B4A63') if math.hypot(x-3.5,y-3.5)>2.4 else S1) for x in range(8) for y in range(8) if math.hypot(x-3.5,y-3.5)<4.2])
+    def mat_(im):
+        W,H=im.size
+        for x in range(W):
+            for y in range(H): im.putpixel((x,y),h(('17181B','24262B','101114','33363D')[noise(x,y//3,6)%4]) if y<H-1 or noise(x,2,3)%2 else CLEAR)
+    def tape(im):
+        W,H=im.size; im.paste(h('E4D9B4'),(0,0,W,H))
+        for x in range(0,W,4): im.paste(h('D2C598'),(x,0,x+1,H))
+        for y in range(0,H,2): im.putpixel((0,y),h('BFB083')); im.putpixel((W-1,y),h('BFB083'))
     lid=lambda y,k:Cube((-18,y,-35.5),(36,k,2),'plate',PANEL)
     teeth=lambda y,up_:[Cube((x,y-(noise(i,3,4)%2 if up_ else 0),-31),(5,6+(noise(i,3,4)%2),2),'marble' if i!=4 else 'gold') for i,x in enumerate(range(-24,24,7))]
     jaw=[Cube((-28,108,-30),(56,8,40),'concrete',SL),Cube((-31,107,-26),(5,16,34),'steel',PLATE),Cube((26,107,-26),(5,16,34),'steel',PLATE),Cube((-22,104,-26),(44,5,26),'copper',CO)]+[Cube((x,115,-29.5),(5,5+noise(i,5,2)%3,2),'marble') for i,x in enumerate(range(-26,24,7))]
@@ -112,6 +120,8 @@ def body_():
         Bone('eye','head',EYE,lamp_),Bone('pupil','eye',(0,143,-34.2),[Cube((-4,139,-34.12),(8,8,0),'dark',{'north':pupil},['north'])]),
         Bone('lid_top','head',(0,160,-34),[lid(151,10)]),Bone('lid_low','head',(0,126,-34),[lid(125,8)]),
         Bone('brow','head',(0,161,-34),[Cube((-26,157,-39),(52,7,6),'beam',same(boards('beam',True,3)))]),
+        # A doormat, cut square and taped on. Hidden by code until the last round; only `mustache_on` keys it.
+        Bone('mustache','head',(0,124,-35),[Cube((-7,115,-38),(7,11,5),'ink',same(mat_)),Cube((0,114.4,-37.8),(7,11,5),'ink',same(mat_)),*both_(lambda s:[Cube((X(s,3,19),119.5+s,-38.6),(19,4,1),'cream',same(tape)),Cube((X(s,21,1),119.5+s,-38.4),(1,4,7),'cream',same(tape))])]),
         Bone('jaw','head',(0,118,4),jaw),Bone('item','jaw',(0,122,-34)),
         Bone('horn_left','head',(-27,170,2),[Cube((-34,166,-5),(13,34,13),'stone',same(bricks('stone',6,3,4))),Cube((-36,196,-7),(17,5,17),'stone',ST),Cube((-32,200,-3),(4,7,4),'copper',CO),Cube((-27,200,2),(4,5,4),'copper',CO)]),Bone('horn_right','head',(27,170,2),light)]
 
@@ -150,6 +160,9 @@ def moves():
         look=lambda a,b,s=s:up(bd(-2,0,0),hd(-6+a,-34*s+b,0,10),eye(-6*s,-6,-3,0,8*s,2))
         A(f'stuck_{n}',2,'loop',[(0,look(0,0)),(.5,look(-3,5*s),S),(1,look(0,0),S),(1.5,look(-3,-5*s),S),(2,look(0,0),S)])
     A('hurt',.25,'once',[(0,{}),(.25,{})]); M.out['hurt']=(.25,'once',{'root':{'position':[(0,Z),(.05,(0,-2,2)),(.15,(0,1,-1)),(.25,Z)]}})
+    # It pops out, wobbles, and stays on crooked. Nothing but this bone, so that it can run over anything else.
+    M.out['mustache_on']=(.6,'hold',{'mustache':{'scale':[(0,OFF),(.1,(1.35,1.35,1.2),Q),(.2,(.9,.9,1),S),(.3,(1.06,1.06,1),S),(.4,ON,S),(.6,ON)],
+        'rotation':[(0,(0,0,-30)),(.1,(0,0,22),Q),(.2,(0,0,-6),S),(.3,(0,0,15),S),(.4,(0,0,5),S),(.5,(0,0,10),S),(.6,(0,0,8),S)],'position':[(0,(0,0,4)),(.1,(0,1,-5),Q),(.2,Z,S),(.6,Z)]}})
     # One house after the other goes home. The bone is gone at 0.9 s, and stays so once code hides it.
     howl=lambda s,j=44:up(bd(3,0,4*s),hd(20,-20*s,-12*s,j),eye(-5*s,2,k=.6,b=5))
     def off(b,s,end):

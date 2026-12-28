@@ -113,7 +113,7 @@ def moves():
     # It heaves itself up to see what is wrong.
     A('yanked',.7,'hold',[(0,rest(0,0,0)),(.15,up(body(Z,(0,-3,0),(1.14,.84,1.14)),legs(40,20)),S),(.45,up(body(Z,(0,5,0),(.93,1.12,.93)),head((10,0,0)),legs(-22,-16,(0,6,0))),Q),(.7,up(body((2,0,0),(0,0,0)),head((6,0,0)),legs(4)),S)],[('face_wide',0)])
     def palms(t):
-        a=lambda n,p:leg(n,58+10*math.sin(2*math.pi*(t+p)),26,round(26*math.sin(2*math.pi*(t+p)),2),(0,10,-4),1.35)
+        a=lambda n,p:leg(n,30+8*math.sin(2*math.pi*(t+p)),34,(1 if n==2 else -1)*(34+round(12*math.sin(2*math.pi*(t+p)),2)),(-9 if n==2 else 9,6,-9),1.35)
         return up(legs(3,which=(1,4,5,6,7,8)),a(2,0),a(3,.5))
     def slump(t):
         s=math.sin(2*math.pi*t); return up(body((-9,0,round(2*s,2)),(0,-1,0),(1.04,.95,1.04)),head((-9,round(16*s,2),round(5*s,2))),palms(t),keeper(l=(0,0,-130),r=(0,0,130 if int(t*8+.01)%2 else 165)))
