@@ -277,6 +277,15 @@ public final class Hub {
         level.addFreshEntity(claude);
     }
 
+    /** A Claude in another world, who only stands there. Whoever asks for them takes them away again. */
+    public static @Nullable ClaudeEntity guest(ServerLevel level, String skin, Vec3 at, float yaw) {
+        ClaudeEntity claude = CLAUDE.get().create(level);
+        if (claude == null) return null;
+        claude.cast("guest", skin, at, yaw, 0, false);
+        level.addFreshEntity(claude);
+        return claude;
+    }
+
     // ---- Talking --------------------------------------------------------------------------------
 
     static void talk(ServerPlayer player, ClaudeEntity claude) {

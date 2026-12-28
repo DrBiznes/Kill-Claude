@@ -44,8 +44,10 @@ public final class Facts {
     }
 
     private static @org.jetbrains.annotations.Nullable String card(String id) {
-        String key = "item.killclaude." + id + ".desc";
-        return Language.getInstance().has(key) ? Component.translatable(key).getString() : null;
+        String key = "item.killclaude." + id;
+        if (!Language.getInstance().has(key + ".desc")) return null;
+        String brief = Component.translatable(key + ".desc").getString();
+        return Language.getInstance().has(key + ".more") ? brief + " " + Component.translatable(key + ".more").getString() : brief;
     }
 
     /** Everything that has no sentence, for the test. */

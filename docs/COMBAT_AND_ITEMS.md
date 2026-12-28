@@ -799,6 +799,24 @@ together, and four are a way to play. So every new item has to answer "what does
 **What luck and bleed are worth.** With a gun that hits for 4, one Memory Leak adds 1.2 damage a hit (30%), a Webhook 1.2 (30%), Chain of Thought 0.5 for each of up to three others. A Lucky Seed lifts each of these by nearly half.
 Fixed bleeds favour fast weapons, shares favour heavy ones; that is on purpose.
 
+### 3b. What an item says
+
+james, 2026-12-28: show what an item does while you look at it in a chest, and make numbers and what matters bold. Risk of Rain 2 keeps the numbers out of its pickup text; ours keeps the
+one or two that decide whether you take it (**Claude's call**, awaiting playtest).
+
+| Key (`item.killclaude.<id>`) | What it holds | Where it shows |
+|---|---|---|
+| `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
+| `.more` | The details: how long, how far, limits, cooldowns. Optional | The card |
+| `.big` | A wand's RMB spell | The card |
+| `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
+
+A gun's short line is `killclaude.gun.<build>.desc`.
+
+- **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
+  healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
+- **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
+
 ## 4. Enemies
 
 The whole plan, with spawn tags, first layers, modifiers and the full list: [ENEMIES.md](ENEMIES.md). Built today: the **Token** (small walkers that bite), the

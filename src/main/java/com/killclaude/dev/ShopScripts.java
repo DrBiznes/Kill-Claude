@@ -100,6 +100,9 @@ final class ShopScripts {
             });
             then(110, player -> KillClaude.LOGGER.info("[selftest] {} shopkeeper at {} looks at shelf {}: \"{}\"", keeper(player).says().getString().isEmpty() ? "FAIL" : "ok",
                     keeper(player).position(), shelf, keeper(player).says().getString()));
+            // For the pictures: the line of what is on the shelf, and then the whole card.
+            then(24, player -> PlaygroundSelfTest.holdSneak = true);
+            then(24, player -> PlaygroundSelfTest.holdSneak = false);
             then(8, player -> {
                 BlockPos pos = run.loot().offers().entrySet().stream().filter(e -> e.getValue().goods().meal() == null).toList().get(shelf).getKey();
                 com.killclaude.run.RunManager.current().hub().use(player, com.killclaude.run.RunManager.current().hub().site.world(pos));

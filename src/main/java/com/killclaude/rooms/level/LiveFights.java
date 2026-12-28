@@ -162,10 +162,9 @@ final class LiveFights {
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
             near.forEach(bar::addPlayer);
         }
-        if (battle.wave() != before && battle.title() == null) {
-            if (bar != null) {
-                bar.setName(Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
-            }
+        // A boss can turn out to be somebody else.
+        if (battle.wave() != before && bar != null) {
+            bar.setName(battle.title() != null ? battle.title() : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
         }
         return done;
     }
