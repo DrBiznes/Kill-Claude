@@ -164,6 +164,7 @@ final class LiveFights {
                     battle.wave(), battle.waveCount(), battle.left(), battle.waveSize()));
             Set<ServerPlayer> near = new HashSet<>();
             for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < RANGE * RANGE) near.add(p);
+            for (ServerPlayer p : com.killclaude.watch.Watchers.of(level.getServer())) if (p.position().distanceToSqr(battle.centre()) < RANGE * RANGE) near.add(p);
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
             near.forEach(bar::addPlayer);
         }

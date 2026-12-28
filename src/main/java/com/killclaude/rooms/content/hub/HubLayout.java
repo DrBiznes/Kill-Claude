@@ -65,6 +65,10 @@ public record HubLayout(String before, String after, BlockPos origin, List<Spot>
         return box.move(origin);
     }
 
+    public net.minecraft.world.level.levelgen.structure.BoundingBox world(net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        return box.moved(origin.getX(), origin.getY(), origin.getZ());
+    }
+
     public BlockPos world(BlockPos at) {
         return at.offset(origin);
     }

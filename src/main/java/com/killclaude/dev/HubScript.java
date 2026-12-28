@@ -1,6 +1,5 @@
 package com.killclaude.dev;
 
-import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.rooms.content.hub.Homestead;
@@ -20,7 +19,7 @@ final class HubScript {
     static void hub(Map<String, PlacedButton> buttons) {
         // The game's own hub, in both versions: there, and home by its own button.
         for (String key : new String[] {"land_before", "land_after", "study", "study_example"}) {
-            press(buttons, "hub/" + key, 600);
+            go(buttons, "hub/" + key, 600);
             if (key.startsWith("study")) {
                 then(20, player -> {
                     double off = player.position().distanceTo(HubLayout.LAND.world(com.killclaude.rooms.content.hub.HubStudy.ARRIVE));
@@ -46,12 +45,28 @@ final class HubScript {
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the new land to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
                     player.level().dimension().location()));
         }
+        // The letter lies over everything until it is answered, so only the walk is looked at. runHubSelfTest -Pland=opening does it all.
+        go(buttons, "hub/opening", 60);
+        inHub(HubLayout.LAND.dimension(false), "opening");
+        then(240, player -> {});
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} Claude comes to the landing", com.killclaude.world.hub.opening.Opening.running(player) ? "ok" : "FAIL"));
+        then(5, Playground::enter);
         // The swap, as after a first win. Both stand by now.
-        press(buttons, "hub/win", 60);
+        go(buttons, "hub/win", 60);
         inHub(HubLayout.LAND.dimension(false), "win");
         then(100, player -> {});
         inHub(HubLayout.LAND.dimension(true), "win");
         then(20, Playground::enter);
+    }
+
+    /** The board stands so far from the plaza that its command blocks may be asleep there. */
+    private static void go(Map<String, PlacedButton> buttons, String key, int delayAfter) {
+        then(5, player -> {
+            BlockPos at = buttons.get(key).buttonPos();
+            player.teleportTo(at.getX() + 0.5, Playground.STAND_Y, at.getZ() - 1.5);
+        });
+        then(30, player -> {});
+        PlaygroundSelfTest.press(buttons, key, delayAfter);
     }
 
     private static void pressBack(net.minecraft.server.level.ServerPlayer player, HubLayout hub) {

@@ -9,6 +9,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
+import com.killclaude.watch.Watchers;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
@@ -172,7 +173,14 @@ public final class Conductor {
         Map<UUID, MusicPayload> out = new HashMap<>();
         Run run = RunManager.current();
         if (run == null) score = null;
-        else tick(of(run), run.party(), out);
+        else {
+            tick(of(run), run.party(), out);
+            // Watching, you hear what whoever you are with hears.
+            for (ServerPlayer watcher : Watchers.of(server)) {
+                ServerPlayer guide = Watchers.guide(run, watcher);
+                if (guide != null && out.containsKey(guide.getUUID())) out.put(watcher.getUUID(), out.get(guide.getUUID()));
+            }
+        }
         for (var level : server.getAllLevels()) {
             Quiet quiet = place(level);
             if (quiet == null) continue;

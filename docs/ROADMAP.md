@@ -59,6 +59,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **In playtest three** james played the hub, the minimap, Moving Parts with its boss, and The Tutorial. **No word yet on** the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI and playground v2.
 
+**Watching runs, and only the same build gets in** (james, 2026-12-28, for the playtest of 0.1.0 with friends): built. Robots watched whole runs and were turned away; no person has tried it ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a).
+
 **What still runs** and ends in PR 16. The round's first wave starts beside it, because it touches none of these files.
 
 | Work | Thread |

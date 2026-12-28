@@ -284,7 +284,7 @@ public final class Director implements SavePart {
         // In the ending he is gone, so nothing is sent.
         if (run.stage() || !(brain instanceof ModelBrain model)) return;
         Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
-        run.party().forEach(p -> p.sendSystemMessage(text));
+        run.audience().forEach(p -> p.sendSystemMessage(text));
     }
 
     /** Only whoever opened the world hears about keys and money. */
