@@ -262,6 +262,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
                     else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
+                    else if (BOSS.equals("branch/rink")) RinkRobot.branch(server);
                     else if (BOSS.equals("branch/sonar")) SonarRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
