@@ -89,14 +89,17 @@ def pack(bones,size):
         c.uv=(x,y); sky[x:x+w]=[y+k]*w
     return max(sky)
 FACES={'west':(0,0),'east':(0,1),'down':(1,0),'up':(1,1),'north':(2,0),'south':(2,1)}
-def unflicker(bones,step=.04):
-    """Two faces in one plane flicker in the game. The smaller box of each such pair grows by a hair until no two share a plane."""
+def unflicker(bones,step=.04,joint=()):
+    """Two faces in one plane flicker in the game. The smaller box of each such pair grows by a hair until no two share a plane.
+    `joint` names two bones that slide past each other at a joint: their sides may share none wherever they lie."""
+    of={id(c):b.n for b in bones for c in b.c}
     cubes=sorted((c for b in bones for c in b.c),key=lambda c:-c.sz[0]*c.sz[1]*c.sz[2])
     lo=lambda c,k: c.o[k]-c.grow; hi=lambda c,k: c.o[k]+c.sz[k]+c.grow
     def shares(a,c):
         for f,(ax,end) in FACES.items():
             if any(x.faces is not None and f not in x.faces for x in(a,c)): continue
             if abs((hi(a,ax)-hi(c,ax)) if end else (lo(a,ax)-lo(c,ax)))>step*.6: continue
+            if ax==0 and {of[id(a)],of[id(c)]}=={*joint}: return True
             if all(min(hi(a,k),hi(c,k))-max(lo(a,k),lo(c,k))>.1 for k in range(3) if k!=ax): return True
         return False
     for i,c in enumerate(cubes):
@@ -105,8 +108,8 @@ def unflicker(bones,step=.04):
             if not any(shares(a,c) for a in cubes[:i]): break
         else: raise SystemExit(f'no room beside its neighbours: {c.o} {c.sz}')
     print('grown by a hair:',sum(c.grow>0 for c in cubes),'at most',max(c.grow for c in cubes))
-def deliver_big(name,bones,moves,box,size,lit=()):
-    unflicker(bones); was=boss_kit.layout; boss_kit.layout=lambda b,s: print(name,'texture used',pack(b,s),'of',s[1],'cubes',sum(len(x.c) for x in b))
+def deliver_big(name,bones,moves,box,size,lit=(),joint=()):
+    unflicker(bones,joint=joint); was=boss_kit.layout; boss_kit.layout=lambda b,s: print(name,'texture used',pack(b,s),'of',s[1],'cubes',sum(len(x.c) for x in b))
     try: boss_kit.deliver(name,bones,moves,box,size,lit)
     finally: boss_kit.layout=was
 class Plain(Moves):

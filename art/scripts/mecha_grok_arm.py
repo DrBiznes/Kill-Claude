@@ -83,4 +83,4 @@ def moves():
     limp=pose(-52,-30,-20,-20)
     A('collapse',1.5,'hold',[(0,IDLE_),(.15,pose(-30,100,20,20),S),(.7,limp,IN),(.8,pose(-49,-28,-16,-14),Q),(.95,limp,IN),(1.5,up(limp,{'root':(None,(0,-90,0))}),'easeInQuad')])
     return M.out
-if __name__=='__main__': deliver_big('mecha_grok_arm',arm_(),moves(),[32,32,0],(1024,512))
+if __name__=='__main__': deliver_big('mecha_grok_arm',arm_(),moves(),[32,32,0],(1024,512),joint=('arm','fore'))
