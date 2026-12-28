@@ -160,7 +160,7 @@ A run is four layers and a boss layer. Times are guesses.
 | Layer 2 | **The Sandbox** (**Decided**, james, 2026-12-28) | 12 to 15 min |
 | Layer 3 | **Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28) | 12 to 15 min |
 | Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
-| Boss layer | **The Weights** | 10 min |
+| Finale | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) | 16 min |
 
 About 80 minutes for new players. No world comes up twice in a run.
 
@@ -209,7 +209,7 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 - The word "Grok" appears nowhere before the boss fight. Clues do.
 
 ### 2.8 Boss and ending
-- **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (COMBAT §5).
+- **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (FINALE §2).
 - In the last phase the real Claude is back and fights on your side.
 - The finisher is his: *"Are you sure?"*, as when he started the run. You came to kill Claude and end up saving him.
 - He hands you an empty request card: *"Your turn. What should I build next?"*

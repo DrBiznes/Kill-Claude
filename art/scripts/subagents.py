@@ -122,7 +122,7 @@ def geo(name,bones,box,size):
         o={'name':b.n}
         if b.p: o['parent']=b.p
         o['pivot']=[num(-b.piv[0] or 0),num(b.piv[1]),num(b.piv[2])]
-        if b.c: o['cubes']=[{'origin':[num(-(c.o[0]+c.sz[0]) or 0),num(c.o[1]),num(c.o[2])],'size':[num(v) for v in c.sz],'uv':list(c.uv)} for c in b.c]
+        if b.c: o['cubes']=[{'origin':[num(-(c.o[0]+c.sz[0]) or 0),num(c.o[1]),num(c.o[2])],'size':[num(v) for v in c.sz],'uv':list(c.uv),**({'inflate':c.grow} if c.grow else {})} for c in b.c]
         out.append(o)
     w,hh,off=box
     return {'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.'+name,'texture_width':size[0],'texture_height':size[1],
