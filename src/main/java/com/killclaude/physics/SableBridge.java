@@ -4,6 +4,9 @@ import com.killclaude.KillClaude;
 import com.killclaude.mixin.SableSectionsAccess;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.api.block.BlockSubLevelCollisionShape;
+import dev.ryanhcode.sable.api.block.BlockWithSubLevelCollisionCallback;
+import dev.ryanhcode.sable.api.physics.collider.SableCollisionContext;
 import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
@@ -15,19 +18,26 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.ClientSubLevelAccess;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.neoforge.event.ForgeSablePostPhysicsTickEvent;
 import dev.ryanhcode.sable.neoforge.event.ForgeSablePrePhysicsTickEvent;
+import dev.ryanhcode.sable.physics.chunk.VoxelNeighborhoodState;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
+import dev.ryanhcode.sable.physics.impl.rapier.Rapier3D;
+import dev.ryanhcode.sable.physics.impl.rapier.RapierPhysicsPipeline;
+import dev.ryanhcode.sable.physics.impl.rapier.collider.RapierVoxelColliderData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
+import dev.ryanhcode.sable.util.LevelAccelerator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -35,6 +45,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
@@ -335,6 +346,71 @@ public final class SableBridge {
     public static void onPrePhysicsTick(PhysicsTick listener) {
         NeoForge.EVENT_BUS.addListener(ForgeSablePrePhysicsTickEvent.class,
                 event -> listener.tick(event.getPhysicsSystem().getLevel(), event.getTimeStep()));
+    }
+
+    /** Registers a listener for Sable's post-physics event, after every substep. Call once, at mod setup. */
+    public static void onPostPhysicsTick(PhysicsTick listener) {
+        NeoForge.EVENT_BUS.addListener(ForgeSablePostPhysicsTickEvent.class,
+                event -> listener.tick(event.getPhysicsSystem().getLevel(), event.getTimeStep()));
+    }
+
+    /** How much smaller {@link #slim} makes a platform on each side, in blocks. More than this saves no more. */
+    public static final double SLIM = 0.0625;
+
+    /**
+     * Makes a body a hair smaller at its sides and below, for the physics only: players, mobs and the eye still get its full
+     * blocks, and what lies on it lies where it did. A platform fits its hole or its dock exactly, and Sable works out every
+     * touching pair of blocks, several times a tick, for as long as it rests there: 80 times the cost of one that hangs
+     * free, against 15 times when it is slim. A knock against the level is also three sounds and some dust for each pair.
+     */
+    public static void slim(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        if (body == null || !(container(level).physicsSystem().getPipeline() instanceof RapierPhysicsPipeline)) return;
+        long scene = Rapier3D.getSceneHandle(level);
+        BoundingBox3ic b = body.getPlot().getBoundingBox();
+        LevelAccelerator around = new LevelAccelerator(level);
+        BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
+        for (BlockPos at : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
+            BlockState state = level.getBlockState(at);
+            if (state.isAir() || VoxelNeighborhoodState.isLiquid(state)) continue;
+            int open = 0;
+            for (Direction side : Direction.values()) {
+                if (side != Direction.UP && level.getBlockState(next.setWithOffset(at, side)).isAir()) open |= 1 << side.ordinal();
+            }
+            if (open == 0) continue;
+            BlockPos where = at.immutable();
+            int sides = open;
+            int collider = SLIMMED.computeIfAbsent(new Slimmed(state, open), key -> slimCollider(level, where, state, sides));
+            if (collider < 0) continue;
+            // The same packing as RapierPhysicsPipeline.packBlockState.
+            Rapier3D.changeBlock(scene, at.getX(), at.getY(), at.getZ(), VoxelNeighborhoodState.getState(around, where, null).byteRepresentation() | collider + 1 << 16);
+        }
+    }
+
+    /** A block with these sides open, as bits by {@link Direction#ordinal}. */
+    private record Slimmed(BlockState state, int open) {}
+
+    /** Sable's colliders are never freed and belong to no level, so each is made once. */
+    private static final java.util.Map<Slimmed, Integer> SLIMMED = new java.util.HashMap<>();
+
+    /** The collider Sable would make for this block, cut back at its open sides, or -1 if the block has none. */
+    private static int slimCollider(ServerLevel level, BlockPos at, BlockState state, int open) {
+        VoxelShape shape = state.getBlock() instanceof BlockSubLevelCollisionShape own ? own.getSubLevelCollisionShape(level, state)
+                : state.getCollisionShape(level, at, SableCollisionContext.get());
+        if (shape.isEmpty()) return -1;
+        double x0 = cut(open, Direction.WEST), x1 = 1 - cut(open, Direction.EAST), z0 = cut(open, Direction.NORTH), z1 = 1 - cut(open, Direction.SOUTH), y0 = cut(open, Direction.DOWN);
+        RapierVoxelColliderData made = Rapier3D.createVoxelColliderEntry(PhysicsBlockPropertyHelper.getFriction(state), PhysicsBlockPropertyHelper.getVolume(state),
+                PhysicsBlockPropertyHelper.getRestitution(state), false, BlockWithSubLevelCollisionCallback.sable$getCallback(state));
+        for (AABB box : shape.toAabbs()) {
+            Vector3d min = new Vector3d(Math.max(box.minX, x0), Math.max(box.minY, y0), Math.max(box.minZ, z0));
+            Vector3d max = new Vector3d(Math.min(box.maxX, x1), Math.min(box.maxY, 1), Math.min(box.maxZ, z1));
+            if (min.x < max.x && min.y < max.y && min.z < max.z) made.addBox(min, max);
+        }
+        return made.handle();
+    }
+
+    private static double cut(int open, Direction side) {
+        return (open & 1 << side.ordinal()) == 0 ? 0 : SLIM;
     }
 
     /**

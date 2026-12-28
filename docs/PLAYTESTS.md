@@ -29,6 +29,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "the main terrain of cold storage needs a complete redesign [...] old east coast really early america snowy harbor town", "we can also get rid of the sled system", "a real sable sled down a hill [...] like the mario 64 penguin sliding levels" | A harbor town, and a mountain with a lighthouse and a slide of 600 blocks as a branch of its own. The rope sled is gone (cold_storage/README) | **Waiting** |
 | "a few hidden branch variations for cold storage replacing the gemini ones [...] custom floating in the void" | Slippery Slope and Gradient Descent, behind the doors in place of The Rink and Thaw | **Waiting** |
 | "I also dont see us using our custom modded blocks" | The town's walls and roofs are our clapboard and shingles. The other layers follow in their detail pass | **Waiting** |
+| "in moving parts branch when the platforms reach the bottom they collide with the sides of the blocks at the bottom and lagg the game until they move up again" | What was left of removed platforms stuck to new ones as invisible blocks, so lifts slammed into their holes. That is cleared away now, and every platform on a path is a sixteenth of a block smaller for the physics, so it rests there quietly | **Waiting** |
 
 ## Playtest of 0.1.0, 2026-12-27
 
