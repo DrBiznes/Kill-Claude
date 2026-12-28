@@ -275,5 +275,19 @@ does is in GAME_DESIGN §2.1.
   Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
+- **Credits** stand in §6a.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks.
+
+### 6a. The credits
+
+**Decided** (james, 2026-12-28): brief, skippable, and nearly everything is credited to Claude, over and over, as a certain kind of director does it. james is
+**DrBiznes** there, never by another name. **Gemini Neon** is named for its world work. The rest is Claude's call.
+
+- **The text is one file,** `assets/killclaude/texts/credits.txt`, beside where Minecraft keeps its own. Its top explains the format. It is not in the lang files, because order and layout are the point.
+- **When:** 8 seconds after a winner arrives in the hub, on every win, and only for runs that count (`credits/Credits`). Never over a screen the player has open. Also behind **Credits** on the main menu, where a button leads on to Minecraft's own.
+- **About 50 seconds.** Escape or **Skip** ends them, Space hurries them. Each player has their own and the world goes on behind them, so nobody waits for a friend.
+- **No spoilers:** lines marked `!` (Grok) appear only once Claude is saved, and until then the logo is ClaudeCraft (STORY §2b).
+- **Music:** *Wait*, as on the menu after the win. On the menu its own song goes on.
+- New people or parts of the game: add a line. The last joke counts the Claudes by itself.
+
