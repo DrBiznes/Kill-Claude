@@ -99,8 +99,10 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
 
-A huge octopus of copper with a diving helmet for a head. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: eight arms come up through the treasure, and each holds something it took from the branches,** an anchor, a hose, a bell, a stolen idol, and fights with that.
-Hit an arm until it lets go, and you have one weapon less against you. When all the arms of a round are empty, the head comes down to see what is wrong. Many small things, where The Thermostat is one big one.
+A huge octopus of copper with a diving helmet for a head, sunk in the middle of the floor. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: its arms come up through the floor, each with something it took,** an anchor, a hose, a bell, a stolen idol, and fights with that.
+Hit an arm until it lets go, and you have one weapon less against you. When every hand is empty, the head heaves itself up to see what is wrong. Many small things, where The Thermostat is one big one. The whole fight: BOSSES §42.
+
+**What it asks of the arena,** besides the promise above: nothing on the planks within 20 of the middle, and 10 clear above. It changes no block.
 
 ## 5. The world's feature: the diving bell
 

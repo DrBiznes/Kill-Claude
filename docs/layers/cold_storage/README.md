@@ -79,8 +79,9 @@ With two wools in you ring the ship's bell. The horn answers, long. The cracks o
 
 Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
 
-A round dial as tall as a house on two skis, with a needle as its nose. The Keeper sits behind the dial's glass. Somebody set it to *forever*. **What is only its own: the needle shows which of its two tempers comes next, and you can knock it over to the other.**
-Cold: the floe is slick, and it is slow and heavy. Warm: the floe has grip, and it is quick and the edge melts. Three rounds, and it opens when it is knocked from one into the other in the middle of an attack.
+A round dial as tall as a house on two skis, with a needle for its nose. The Keeper sits behind the glass. Somebody set it to *forever*. **What is only its own: the needle says how it is and how the floor is, and while it creeps over to the other side you can knock it back.** The whole fight: BOSSES §40.
+
+**What it asks of the arena,** besides the promise above: the floe is flat, with nothing on it within 26, and 9 clear above. The boss itself lays the top layer of the floor, ice or gray slush, and puts back what you had there. So the breaking ring stays outside of 26.
 
 ## 4. The branches
 

@@ -45,6 +45,8 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 |---|---|---|---|
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | **The King of the Castle** (§30). Built. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
+| **Cold Storage** (layer 3) | **The Thermostat** (§40). A dial that swings between two tempers, and the floor with it: knock its needle back | | |
+| **The Cache** (layer 3) | **The Collector** (§42). Eight arms, each with something it took: make them let go | | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?
@@ -1440,3 +1442,162 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 | `stunned` | 2.0 s, loop | Hanging over the front edge, arms down, bells swinging |
 | `strain`, `yanked`, `break`, `hurt`, `death` | as §29 | |
 | `freed`, `happy` | 3.0 s once, 4.0 s loop | Pops up as high as he can and says boo with open arms; bobs |
+
+## 40. The Thermostat
+
+Cold Storage's first final boss (`ThermostatEntity`, its floor `rooms/content/cold_storage/FloeArena`). It kept a small house warm. Then somebody set it to *forever* and locked it, and now it swings from too cold to too warm and finds no middle. **Claude's call.**
+
+A dial as tall as a house on two skis, blue on its right half and red on its left, with a needle for a nose. The Keeper sits behind the glass.
+
+**Its unique thing: the needle is its health bar, its clock and its weak spot in one.** It stands in the cold or in the warm, and the whole floor is what the needle says. After two attacks **it turns itself over:** the needle creeps across the dial to the other side, glowing teal.
+**Hit it in the face while it creeps and every hit knocks the needle back.** Three hits, and it is thrown right over the wrong end: the glass fogs, it doesn't know what it wants any more and lies open for 7½ seconds. Too late, and the needle arrives: a great blow, and the floor turns.
+
+- **Any weapon, from the front.** From behind it clinks. A hit counts once every 5 ticks, whatever it does, so a fast gun doesn't skip the moment.
+- **One hit more for each friend.**
+
+| | Cold | Warm |
+|---|---|---|
+| Floor | Bare ice. You slide | Gray slush. You have grip |
+| It | Slow and heavy | Quick |
+| First attack | **Cold front** | **Heat lamp** |
+| Second attack | **Icicles** | **Downhill** |
+| When the needle arrives here | **Freeze:** everything within 11 of it | **Thaw:** everything further than 11 from it |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Cold front** | 1.3 s, a white strip along one edge of the floor, arrows running from it | A low wall of frost crosses the whole floor. Two in round 2, from two sides in round 3 | Jump over it |
+| **Icicles** | 1.4 s, white discs, one on each player and four more | They come down and stay for 8 s. On ice they are something to stop against | Off the disc |
+| **Heat lamp** | 1.1 s, white fan of 26 blocks | Its dial shines, and the beam turns through 150° in 2½ s, towards whoever it looked at | Run behind it |
+| **Downhill** | 0.8 s the first, 0.5 s each after, a white line | Skis across the floor three times | Beside the line |
+| **Freeze**, **Thaw** | The needle's way, the last second of it filled in white: a disc, or a ring | See above | Out, or in close |
+
+| Round | What is new | What you see |
+|---|---|---|
+| 1 | It stands still while the needle creeps, 3.5 s | |
+| 2 | **It skis round the floor while the needle creeps,** 4.5 s, always with its face inwards | A white track before its skis |
+| 3 | **It is both at once.** The floor is ice on one half and slush on the other, and cold and warm attacks take turns | A straight edge through the middle |
+
+**Clear without a word of chat** (james, on the Skipper): the needle only ever moves for one reason, it glows only when hitting it does something, and every hit moves it. The words over it are "Knock it back!" while it creeps. Claude says one line at the start and one for each round.
+
+- **Free:** the lock falls off, the needle settles in the middle, and the floor becomes what the level had there. The Keeper climbs out.
+- **For a party:** one keeps its face turned, the others get in front too. It looks at whoever hit it last while the needle creeps, so it can be led.
+- **Driven** (FINALE §3): its charge is Downhill, a groove of ice behind it.
+
+Numbers (first guess): 160 health a round, Downhill, Freeze and Thaw 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds, who was hit by what, and how often the needle was knocked back. **His:** which temper it starts in. **Never here:** low gravity, over a floor that makes you jump.
+
+**What it needs of an arena:** a flat floor, 26 round the middle, 9 clear above it. It lays the floor's top layer anew (`FinaleFloor.set`, y −1) and takes away a snow carpet on it. It never opens a hole.
+
+## 41. Model brief: The Thermostat
+
+GeckoLib Animated Model, object id `thermostat`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* an old round wall thermostat come alive. A thick disc standing on its edge, cream enamel with a brass rim, a scale of ticks round it. **Its right half pale blue, its left half warm red** (so blue is on the left for whoever looks at it), with a flake and a sun. A brass needle from the middle, as long as the dial is wide, tip up. Under the needle's hub a round window
+  with the Keeper behind it. Two dot eyes over the window and a smile under it. Two stubby mitten arms, a knitted scarf round the foot, and **two birch skis** on short legs. On the back a brass coil spring, visible.
+- *The renovation:* a gray lock bar across the top of the dial with a label plate, on which **FOREVER** stands, and the cold lamp; a gray grille over the window with the work order; gray clamps round both skis.
+
+Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and the needle must read from 40 blocks.**
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; disc, scale, face, window |
+| `needle` | `body` | the needle, pivot at its hub on the front face. **Code turns it about Z,** 0 is straight up; no animation touches it |
+| `door`, `keeper` | `body` | as §31 |
+| `arm_left`, `arm_right`, `coil`, `scarf` | `body` | arms, spring, scarf |
+| `ski_left`, `ski_right` | `root` | a leg and a ski each |
+| `box_1a`, `box_1b` | `ski_left`, `ski_right` | the clamps. Gone after round 1: from then on it skis |
+| `box_2` | `body` | the grille. Gone after round 2 |
+| `box_3` | `body` | the lock bar. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Ticks from side to side; skates, one ski after the other |
+| `spawn` | 2.0 s, once | Comes up out of the floor on its edge, spins like a coin, stands |
+| `telegraph_front`, `attack_front` | 1.3 s hold, 0.6 s once | Breathes in, body back; blows, contact at 0.1 s |
+| `telegraph_icicles`, `attack_icicles` | 1.4 s hold, 0.5 s once | Both arms up, shivering; pulls them down |
+| `telegraph_lamp`, `attack_lamp` | 1.1 s hold, 0.5 s loop | Leans back, squints; shines, leaning forward, trembling |
+| `telegraph_run`, `attack_run` | 0.8 s hold, 0.3 s loop | Crouches over its skis; tucked right down |
+| `telegraph_turn`, `attack_turn` | 1.0 s **loop**, 0.6 s once | Wobbles, arms clutching the dial, eyes on the needle; jumps and lands flat, contact at 0.15 s |
+| `yanked`, `stunned` | 0.5 s, 2.0 s, loops | Reeling; on its back edge, skis in the air, the Keeper waving |
+| `strain`, `break`, `hurt`, `death` | as §16 | |
+| `freed`, `happy` | 5.0 s once, 4.0 s loop | As §31; sways, content |
+| `drive_idle`, `drive_walk`, `drive_punch`, `drive_jump`, `drive_charge` | as the King's | Window open, no Keeper. It drives on its skis. Charging it is tucked right down |
+
+## 42. The Collector
+
+The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.**
+
+An octopus of copper with a diving helmet for a head, sunk in the middle of the chest up to its window, and the Keeper looks out of that. Shut, nothing gets through the copper.
+
+**Its unique thing: you don't fight it, you empty its hands.** Eight arms, and each one that comes up through the floor holds something it took. Hit an arm, with anything, until it lets go: one weapon less against you, and the thing lies there. **When every hand is empty it heaves itself up to see what is wrong,** looks at its arms, and is open for 7½ seconds.
+
+| It holds | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Anchor** | 1.2 s, white line of 13 | Comes down along the line, and sticks for 1½ s | Beside it, then hit it |
+| **Bell** | 1.1 s, white ring round it, 13 out | Rings: a ring runs out along the floor | Jump |
+| **Hose** | 1.0 s, white fan of 14 | A jet that turns through 100°. It pushes more than it hurts | Behind it, or run ahead |
+| **Idol** | 1.3 s, white discs | Shakes it, and gold rains on everybody, three times | Keep moving |
+
+| Round | Hands | What is new | What you see |
+|---|---|---|---|
+| 1 | Anchor, bell, hose | They stay where they are | |
+| 2 | Anchor, hose, bell, idol | **An arm goes under after each attack and comes up in another place** | Bubbles, and planks that lift where it will come |
+| 3 | Two anchors, bell, hose, idol | **It wants its things back.** What an arm let go is fetched again after 12 s. Each thing only once | The thing lies there in a shrinking teal ring, with a hand feeling its way to it |
+
+- **At most two attack at a time,** three with three players or more. The others only sway.
+- **It pulls,** from round 2: *Mine!* 1.5 s, a white disc of 7 round the helmet while the floor draws you in, then it slaps down. 5. Walk away from it.
+- **Not beaten while it was open?** It sinks again, and two arms come back with half their strength.
+- **What to do is shown:** an arm shows how much it has left by how far its hand has opened, and it flinches with every hit. The words "Make it let go!" stand over the nearest arm only until the first one has let go. When it comes up: nothing, it is wide open and everybody sees that.
+- **Free:** the arms push everything back out onto the floor, for whoever lost it. The Keeper climbs out through the window.
+- **For a party:** everybody can take an arm. Arms get tougher with the party like a boss.
+- **Driven** (FINALE §3): it walks on its own short arms, and its charge is a wheel, all arms rolled in.
+
+Numbers (first guess): 100 health a round for the head, 34 for an arm. Anchor and *Mine!* 5, bell and gold 4, hose 1 each time. **Saved:** nothing. **The director sees** the rounds, each thing that was let go, and what hit whom. **His:** what the arms of round 3 hold. **Never here:** low gravity, because of the bell and the hose.
+
+**What it needs of an arena:** a flat floor, 20 round the middle, 10 clear above it. It changes no block.
+
+## 43. Model brief: The Collector
+
+GeckoLib Animated Models, object ids `collector` and `collector_arm`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a big round copper diving helmet, worn green in the creases, brass bolts and rims, one large round window in front with the Keeper behind it. Two dot eyes on a brow plate over the window and a smile stamped under it. Under the helmet a soft terracotta octopus skirt, and eight **short, fat, curled copper arms** with cream suckers, four before and four behind. It walks on these when it is driven. Round
+  its neck a string of small finds: a spoon, a key, a button.
+- *The renovation:* a gray clamp round the neck; a gray grille over the window with the work order; a gray box on the crown with the cold lamp and a coin slot.
+- Not a kraken, nothing slimy: a toy.
+
+Hitbox 3.4 × 5.0. Sunk, only what is above y 30 px shows, so face and window sit above that.
+
+| Bone (`collector`) | Parent | Contents |
+|---|---|---|
+| `root`, `body`, `head` | —, `root`, `body` | empty; skirt; helmet, face |
+| `door`, `keeper` | `head` | as §31 |
+| `leg_1` to `leg_8`, each with `leg_n_tip` | `body` | the short arms |
+| `box_1` | `body` | the clamp. Gone after round 1 |
+| `box_2` | `head` | the grille. Gone after round 2 |
+| `box_3` | `head` | the box on the crown. Gone at the end |
+
+| Animation (`collector`) | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Bobs, looks about; waddles on its arms |
+| `spawn` | 2.0 s, once | Turns up out of the floor like a screw, to where it is sunk. Code sets the height |
+| `telegraph_mine`, `attack_mine` | 1.5 s hold, 0.6 s once | Arms spread wide, drawing in; slaps down, contact at 0.1 s |
+| `yanked` | 0.7 s, once and hold | Heaves itself up, code moves it 30 px, eyes wide |
+| `stunned` | 2.0 s, loop | Slumped over, turning its empty arms up and looking at them |
+| `strain`, `break`, `hurt`, `death`, `freed`, `happy` | as §31 | |
+| `drive_idle`, `drive_walk`, `drive_punch`, `drive_jump`, `drive_charge` | as the King's | Window open, no Keeper. Charging it rolls like a wheel |
+
+**The arm,** `collector_arm`: comes straight up out of the floor, 5 blocks tall, 14 px thick at the foot and 8 at the tip, copper with cream suckers on its front. Hitbox 1.6 × 4.4. Bones `root`, `seg_1` to `seg_6` in a chain, `hand` at the end with `finger_1` to `finger_3`, and in the hand `hold_anchor`, `hold_bell`, `hold_hose`, `hold_idol`: **code shows one of them.**
+The anchor 40 px, the bell 22, the hose's brass nozzle 26, the idol 18 and gold. The same four again under `root` as `drop_anchor` and so on, lying on the floor.
+
+| Animation (`collector_arm`) | Length | What it does |
+|---|---|---|
+| `idle` | 3.0 s, loop | Sways |
+| `rise`, `sink` | 0.8 s, 0.6 s, once and hold | Out of the floor; back into it |
+| `telegraph_anchor`, `attack_anchor` | 1.2 s hold, 0.4 s once and hold | Far back; stretched out flat before it, 13 blocks long, at 0.15 s |
+| `telegraph_bell`, `attack_bell` | 1.1 s hold, 0.6 s once | Holds it high; rings, contact at 0.1 s |
+| `telegraph_hose`, `attack_hose` | 1.0 s hold, 0.4 s loop | Aims, swelling; sprays and shakes |
+| `telegraph_idol`, `attack_idol` | 1.3 s hold, 0.5 s loop | Hugs it; shakes it over its head |
+| `hurt` | 0.25 s, once | Flinches, on `seg_3` and up |
+| `let_go` | 0.8 s, once and hold | The hand flies open, the arm goes limp and sinks |
+| `reach` | 1.0 s, loop | Only the hand over the floor, feeling about |
