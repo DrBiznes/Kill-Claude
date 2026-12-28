@@ -3,7 +3,6 @@ package com.killclaude.client.dev;
 import com.killclaude.camera.client.CameraClient;
 import com.killclaude.dev.PlaygroundSelfTest;
 import com.killclaude.items.PackRules;
-import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.world.Playground;
 import java.util.Locale;
@@ -11,6 +10,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -32,6 +32,7 @@ public final class PlaygroundSelfTestClient {
     private static int afterTicks;
     private static Boolean pauseOnLostFocus;
 
+    private static boolean clicked;
     private static String walking = "";
     /** What the script last asked for. In between, F5 may be tried. */
     private static CameraType wanted;
@@ -64,11 +65,17 @@ public final class PlaygroundSelfTestClient {
         if (PlaygroundSelfTest.openInventory == 1) point(mc, 1, 1);
         if (PlaygroundSelfTest.openInventory < 2 || !(mc.screen instanceof InventoryScreen screen)) return;
         for (Slot slot : screen.getMenu().slots) {
-            // 2: an item that changes a stat. 3: a slot for ammo.
-            if (PlaygroundSelfTest.openInventory == 3 ? slot.index != PackRules.AMMO_FROM
-                    : !(slot.getItem().getItem() instanceof PassiveItem item) || item.passive() != Passive.LOW_LATENCY) continue;
+            boolean wanted = switch (PlaygroundSelfTest.openInventory) {
+                case 3 -> slot.index == PackRules.AMMO_FROM;
+                case 5 -> slot.index == InventoryMenu.USE_ROW_SLOT_START;
+                default -> slot.getItem().getItem() instanceof PassiveItem;
+            };
+            if (!wanted) continue;
             double scale = mc.getWindow().getGuiScale();
             point(mc, (screen.getGuiLeft() + slot.x + 8) * scale, (screen.getGuiTop() + slot.y + 8) * scale);
+            if (PlaygroundSelfTest.openInventory == 4 && !clicked) screen.mouseClicked(slot.x + 8, slot.y + 8, 1);
+            clicked = PlaygroundSelfTest.openInventory == 4;
+            return;
         }
     }
 
