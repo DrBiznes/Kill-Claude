@@ -2,6 +2,7 @@ package com.killclaude.combat.gun;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.items.ItemText;
 import io.redspace.irons_artifice.api.BulletImpactEvent;
 import io.redspace.irons_artifice.client.particle.ColorTransitionParticleOption;
 import io.redspace.irons_artifice.data.ComponentType;
@@ -96,7 +97,7 @@ public final class OwnModifiers {
 
         @Override
         public void getDescriptionText(Consumer<Component> builder) {
-            builder.accept(Component.translatable("killclaude.modifier." + id, args.toArray()).withStyle(ChatFormatting.AQUA));
+            builder.accept(ItemText.line("killclaude.modifier." + id, args.toArray()).withStyle(ChatFormatting.AQUA));
         }
     }
 

@@ -29,7 +29,7 @@ public final class LongWay {
     static final int CRASH = -176, DEAD_END = -422, BOULEVARD = -441, GATE = -800, SHORE = -852;
 
     /** For the robot that walks it. */
-    public static final int STREET = LOW, DEAD_END_AT = DEAD_END, GATE_AT = GATE, SHORE_AT = SHORE;
+    public static final int ROOMS = HIGH + 1, CRASH_AT = CRASH, STREET = LOW, DEAD_END_AT = DEAD_END, GATE_AT = GATE, SHORE_AT = SHORE;
 
     /** Height of the island's ground, or {@link Integer#MIN_VALUE} where there is none. For its picture on the horizon, like the two below. */
     public static int islandGround(int x, int z) {

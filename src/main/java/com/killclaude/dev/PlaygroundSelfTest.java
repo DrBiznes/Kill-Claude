@@ -109,6 +109,8 @@ public final class PlaygroundSelfTest {
             Map.entry("machines", EndingScript::machines),
             // All seven chests, opened, emptied and refused with the real use key, close-up shots.
             Map.entry("chests", ChestScript::chests),
+            // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.
+            Map.entry("item_lines", ChestScript::lines),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
