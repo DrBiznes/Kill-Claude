@@ -27,19 +27,23 @@ writing the code.
 - **`ai` imports the game, never the other way round.** The game knows only small neutral hooks (§6).
 - Every decision and what became of it goes to `logs/director/<run>.jsonl`, without the key.
 
-## 2. Two kinds of call
+## 2. Three kinds of call
 
-No tool loop and no long conversation: **one page in, one answer out.** Loops cost seconds and money, and everything he may look up fits on the page.
+No tool loop and no long conversation: **one page in, one answer out.** Loops cost seconds and money. Each kind reads only what it needs.
 
-| | **Plan** | **Talk** |
-|---|---|---|
-| Asked | While the layer loads, after each branch, when the party has been outside for 4 minutes, at the bell, at the end | When a player speaks to him |
-| Model | `claude-sonnet-5-6`, effort `low` to start with | `claude-haiku-5-5`, thinking off |
-| Answers | A note to himself, up to two prepared plays, about 12 lines for events, any choices on offer | One line, a face, at most one card |
-| May take | 20 s, asked for early | 8 s, then dropped |
-| Per layer | About 8 | Up to 60, one at a time, 4 s between them for each player |
+| | **Plan** | **Talk** | **Remark** |
+|---|---|---|---|
+| Asked | AI_DIRECTOR §5. Four seconds after a wool, never two at once | A player speaks to him | `Moments` picked something |
+| Model | `claude-sonnet-5-6`, effort `low` | `claude-haiku-5-5`, thinking off | The same |
+| Answers | A note to himself, up to two prepared plays, any choices on offer | One line, a face, a gesture, at most one card | One line, a face, a gesture |
+| May take | 19 s | 7.5 s | 4.5 s |
+| Most tokens out | 3,000 | 800 | 400 |
+| Per layer | 5 | 60, 3 s between them for each player | 70 |
+| Letters sent, at most (a game test checks) | 7,500 | 6,000 | 4,000 |
 
-**A plan is a set of prepared plays,** each tied to an opening. When that opening comes up, code checks the play again and it happens at once. So he is never late, whatever the network does. A newer plan replaces the old one.
+**No catalogue in the page.** `Facts.about` looks up what a player names, `Facts.branch` the place they are in. That is most of what a call used to cost.
+
+**A plan is a set of prepared plays,** each tied to an opening. When that opening comes up, code checks the play again and it happens at once. A newer plan replaces the old one.
 
 | Opening | When |
 |---|---|
@@ -53,15 +57,14 @@ No tool loop and no long conversation: **one page in, one answer out.** Loops co
 
 ### What he answers
 
-The same two schemas for the whole game, as structured output. **Ids are plain strings that code checks,** not lists inside the schema: every change to a schema makes the API compile it again, which is slow and can be rate-limited.
+The same schemas (one for each kind of call) for the whole game, as structured output. **Ids are plain strings that code checks,** not lists inside the schema: every change to a schema makes the API compile it again, which is slow and can be rate-limited.
 
 ```json
 { "note": "james keeps jumping into fights. Dare him to stay on the ground.",
   "choices": [ {"id": "branches", "option": "b"} ],
   "plays": [ {"opening": "after_fight", "card": "dare", "option": "unhurt_10", "who": "P1",
               "line": "Clear the next one without a scratch. I'll pay.",
-              "won": "Fine. FINE. Take it.", "lost": "Three to two. For me." } ],
-  "lines": [ {"event": "player_low", "who": "P2", "text": "Sam. Sam. Behind the tree. Eat something."} ] }
+              "won": "Fine. FINE. Take it.", "lost": "Three to two. For me." } ] }
 ```
 
 ```json
@@ -70,7 +73,7 @@ The same two schemas for the whole game, as structured output. **Ids are plain s
 
 ## 3. The page he reads
 
-**Fixed part** (`Instructions`), the same bytes for the whole run, so it can be cached: the job, rules, tone, the catalogue. The persona comes right behind it, outside the cache, because it changes with the act and on layer 3 from answer to answer.
+**Fixed part** (`Instructions`), the same bytes for the whole run, so it can be cached: the job, rules, tone. One for each kind of call. The persona comes right behind it, outside the cache, because it changes with the act and on layer 3 from answer to answer.
 **Fresh part,** last, as the player's turn:
 
 ```
@@ -107,7 +110,7 @@ YOUR NOTE Pay Sam some attention.
 - **The key:** `ANTHROPIC_API_KEY`, for Anthropic only, else `.kill-claude/keys.json` in the user's home folder, one key for each address, readable only by them. Only the connection reads it, and its `toString` hides it. Robots and tests get a home folder of their own (`killclaude.dev.home`, set in `build.gradle`), so they can never spend the host's money.
 - **What nobody counted costs its worst case:** no usage in the answer, or an answer that came too late. Errors cost nothing.
 
-**What the estimate assumes** (AI_DIRECTOR §8). Plan: 6,500 tokens fixed, 2,500 fresh, 1,600 out including thinking, 8 a layer. Talk: 3,000 fixed, 1,200 fresh, 120 out on Haiku and 350 on Sonnet, 60 a layer. One cache write an hour.
+**What it costs:** AI_DIRECTOR §8. A run's log ends with `tokens` lines, one for each kind of call, so every run measures itself.
 
 ### Two connections
 

@@ -198,6 +198,12 @@ public final class LiveSite {
         return fights.any();
     }
 
+    /** What the game would tell somebody who is stuck in a fight here, or null. In English, for the live director. */
+    public @Nullable String advice() {
+        String key = fights.advice();
+        return key == null ? null : Component.translatable(key).getString();
+    }
+
     public boolean fighting(String fightId) {
         return fights.isOn(fightId);
     }

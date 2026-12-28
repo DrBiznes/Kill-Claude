@@ -27,7 +27,10 @@ public final class Pretend {
     /** Starts it if need be. */
     public static synchronized Address address() {
         try {
-            if (server == null) server = new PretendServer(Pretend::answer);
+            if (server == null) {
+                server = new PretendServer(Pretend::answer);
+                server.counts = true;
+            }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -53,29 +56,28 @@ public final class Pretend {
         style = style == Setup.Provider.ANTHROPIC ? Setup.Provider.OPENAI_STYLE : Setup.Provider.ANTHROPIC;
     }
 
-    /** What it says: the first card on the list that fits, and lines that show where they come from. */
+    /** What it says: the first card on the list that fits, and lines that show what they are about. */
     static String answer(String page) {
         String[] lines = page.split("\n");
-        boolean plan = true, legal = false;
-        String asker = "";
+        boolean legal = false;
+        String asker = "", moment = "";
         List<String[]> now = new ArrayList<>();
         for (String line : lines) {
-            if (line.startsWith("SAID by ")) {
-                plan = false;
-                asker = line.substring("SAID by ".length()).split(",")[0];
-            }
+            if (line.startsWith("SAID by ")) asker = line.substring("SAID by ".length()).split(",")[0];
+            if (line.startsWith("NOW ")) moment = line.substring("NOW ".length());
             if (!line.startsWith("  ")) legal = line.equals("LEGAL");
             else if (legal && !line.contains("(not yet)")) now.add(line.strip().split(":")[0].split(" "));
         }
         JsonObject out = new JsonObject();
-        if (!plan) {
-            out.addProperty("line", "I am only pretending, " + asker + ". But I heard you.");
+        if (!asker.isEmpty() || !moment.isEmpty()) {
+            out.addProperty("line", moment.isEmpty() ? "I am only pretending, " + asker + ". But I heard you." : "Pretend I noticed: " + moment + ".");
             out.addProperty("face", "smug");
-            for (String field : new String[] {"card", "option", "who"}) out.addProperty(field, "");
+            out.addProperty("gesture", moment.contains("scratch") ? "cheer" : "");
+            if (moment.isEmpty()) for (String field : new String[] {"card", "option", "who"}) out.addProperty(field, "");
             return out.toString();
         }
         out.addProperty("note", "Pretend to remember this.");
-        JsonArray plays = new JsonArray(), says = new JsonArray();
+        JsonArray plays = new JsonArray();
         for (String[] choice : now) {
             Card card = Card.byId(choice[0]);
             if (card == null || choice.length < 3 || plays.size() >= Referee.PLAYS) continue;
@@ -87,16 +89,7 @@ public final class Pretend {
             play.addProperty("line", "A pretend card, for " + (choice[2].equals(Legal.ALL) ? "everybody" : choice[2]) + ".");
             plays.add(play);
         }
-        for (Happening.Kind kind : Happening.Kind.values()) {
-            if (says.size() >= Referee.LINES) break;
-            JsonObject line = new JsonObject();
-            line.addProperty("event", kind.id());
-            line.addProperty("who", "");
-            line.addProperty("text", "Pretend line: " + kind.says + ".");
-            says.add(line);
-        }
         out.add("plays", plays);
-        out.add("lines", says);
         return out.toString();
     }
 }

@@ -42,7 +42,7 @@ final class HubPeopleScript {
             // They talk by themselves: three pictures of a scene.
             for (int i = 0; i < 3; i++) then(75, player -> look(player, spot(player, "campfire")));
             then(5, player -> check(player.serverLevel().getEntities(People.RESIDENT.get(), ResidentEntity::talking).size() <= 1, "one at a time, " + version));
-            for (String id : new String[] {"fable", "sonnet45", "haiku45"}) portrait(id);
+            for (String id : new String[] {"sonnet5", "sonnet45", "haiku45"}) portrait(id);
 
             then(0, player -> stand(player, HubLayout.LAND.world(HubPeople.SPOTS.get("post_office").at())));
             then(90, player -> look(player, Vec3.atCenterOf(HubLayout.LAND.world(HubPeople.LETTERS))));
@@ -70,7 +70,7 @@ final class HubPeopleScript {
     }
 
     /** The Old Town and the small finds, each of them from in front. They are the same in both versions, so one is enough. */
-    /** Those who look after what you keep, in both versions. */
+    /** Old Man Mythos and those who look after what you keep, in both versions. */
     static void indoors(Map<String, PlacedButton> buttons) {
         for (String version : new String[] {"before", "after"}) {
             then(0, player -> player.setGameMode(GameType.ADVENTURE));
@@ -78,7 +78,7 @@ final class HubPeopleScript {
             PlaygroundSelfTest.view(60, front.getX() + 0.5, com.killclaude.world.Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
             press(buttons, "people/fire_" + version, 20);
             arrive(120);
-            for (String id : new String[] {"tinkerer", "curator", "storekeeper", "lighthouse_keeper"}) portrait(id);
+            for (String id : new String[] {"mythos", "tinkerer", "curator", "storekeeper", "lighthouse_keeper"}) portrait(id);
             then(20, player -> com.killclaude.world.Playground.enter(player));
         }
     }
@@ -109,7 +109,7 @@ final class HubPeopleScript {
     }
 
     private static Vec3 spot(ServerPlayer player, String plot) {
-        ResidentEntity one = find(player, "sonnet45"), other = find(player, "fable");
+        ResidentEntity one = find(player, "sonnet45"), other = find(player, "sonnet5");
         return one == null || other == null ? player.getEyePosition().add(1, 0, 0) : one.position().add(other.position()).scale(0.5).add(-1, 1, 0);
     }
 

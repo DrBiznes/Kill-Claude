@@ -1,10 +1,13 @@
 {
   "entity.killclaude.sweeper": "The Sweeper",
   "killclaude.boss.sweeper.sub": "It can't leave anything lying about",
-  "killclaude.boss.sweeper.enter": "That's the Sweeper. I asked it to tidy up once. Its lid is shut tight.",
-  "killclaude.boss.sweeper.hint1": "It runs under whatever is about to fall. Hang on an anchor and let it come.",
-  "killclaude.boss.sweeper.hint2": "One only dents the lid now. Drop a second one soon after.",
-  "killclaude.boss.sweeper.hint3": "Three in a row. Go from one anchor to the next before the dents pop out.",
+  "killclaude.boss.sweeper.enter": "The Sweeper. I asked it to tidy up. Once.",
+  "killclaude.boss.sweeper.hint1": "It runs under whatever's about to fall. It can't help it.",
+  "killclaude.boss.sweeper.hint1.plain": "Hook an anchor and hang on. The weight comes down, and the Sweeper runs under it.",
+  "killclaude.boss.sweeper.hint2": "One only dents the lid now.",
+  "killclaude.boss.sweeper.hint2.plain": "Drop one on it, then a second one before the dent pops out.",
+  "killclaude.boss.sweeper.hint3": "Three in a row. You'll want to keep moving.",
+  "killclaude.boss.sweeper.hint3.plain": "Swing from one anchor to the next and drop three before the dents pop out.",
   "killclaude.boss.sweeper.round1": "That opened it! It holds the lid down now, though. One won't do.",
   "killclaude.boss.sweeper.round2": "One more! Mind the edge, the floor out there is only sand.",
   "killclaude.boss.sweeper.free": "Look at it. It's sitting in the mess and it doesn't mind."

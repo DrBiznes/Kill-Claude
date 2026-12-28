@@ -96,6 +96,8 @@ public final class Homestead {
             plot("mine_yard", Kind.EASTER_EGG, 34, GATE, -103, 6, Direction.WEST),
             plot("fishing_spot", Kind.EASTER_EGG, -62, UPLAND, -70, 3, Direction.EAST),
             plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 8, Direction.EAST),
+            // Claude's building site. The plan leaves it bare: what stands there he puts down himself.
+            plot("claude_site", Kind.LANDMARK, -13, YARD, -11, 4, Direction.EAST),
             plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH),
             // Along the last climb: a worktable each, with a model of a world on it. In no order, and not as many as there are worlds.
             plot("table_1", Kind.LANDMARK, 9, 126, -38, 2, Direction.WEST),
@@ -109,7 +111,7 @@ public final class Homestead {
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
             "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2", "table_3", "table_4",
-            "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch");
+            "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch", "claude_site");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -165,6 +167,7 @@ public final class Homestead {
         HubStorage.build(site, before);
         HubTables.build(site);
         HubPeople.build(site);
+        HubHost.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
@@ -208,6 +211,35 @@ public final class Homestead {
         site.place(id, Vec3.atBottomCenterOf(plot.feet()), icon, Vec3.atBottomCenterOf(plot.approach()));
     }
 
+    /** @param points x, z and height of the ground, from one end to the other */
+    public record Road(double wide, double shoulder, double[][] points) {}
+
+    private static final double BROAD = 3.4, PATH = 2.3, TRAIL = 1.7;
+
+    /** Every road, in the order they are laid: a later one lies over an earlier one. Claude walks along them too (world/hub/host). */
+    public static final List<Road> ROADS = List.of(
+            // From the landing up through the yard to the gate.
+            new Road(BROAD, 6, new double[][] {{0, 76, LANDING}, {0, 66, LANDING + 1}, {1, 44, YARD - 1}, {0, 28, YARD}, {0, -16, YARD}, {0, -31, YARD + 2}, {0, -54, UPLAND}, {0, -70, UPLAND + 2}, {0, -84, GATE}}),
+            // West along the shore through the old town, up to the workshop, and home round the fields.
+            new Road(PATH, 5, new double[][] {{-2, 74, LANDING}, {-28, 77, LANDING + 1}, {-52, 74, LANDING + 1}, {-68, 71, LANDING + 1}, {-86, 63, LANDING + 2}, {-108, 50, LANDING + 3}, {-116, 32, LANDING + 4}, {-112, 12, YARD + 1}, {-101, 0, YARD + 2}}),
+            new Road(PATH, 5, new double[][] {{-101, 0, YARD + 2}, {-88, 17, YARD + 1}, {-66, 19, YARD + 1}, {-50, 14, YARD + 1}, {-46, -1, YARD + 1}}),
+            new Road(PATH, 5, new double[][] {{0, -4, YARD}, {-24, -3, YARD}, {-46, -1, YARD + 1}}),
+            // East: classes, storage, the range and the ranch.
+            new Road(PATH, 5, new double[][] {{0, 13, YARD}, {33, 14, YARD}}),
+            new Road(PATH, 5, new double[][] {{0, -8, YARD}, {30, -8, YARD}, {60, -7, YARD}, {74, -10, MEADOW - 1}}),
+            new Road(PATH, 5, new double[][] {{71, -8, MEADOW - 1}, {71, 20, MEADOW - 1}, {77, 36, MEADOW}}),
+            new Road(TRAIL, 5, new double[][] {{74, 5, MEADOW - 1}, {106, 5, MEADOW}, {118, -14, MEADOW + 1}, {116, -34, MEADOW + 2}}),
+            // South-east: trophies, museum, the strait and the light.
+            new Road(PATH, 5, new double[][] {{0, 44, YARD - 1}, {27, 49, YARD - 1}}),
+            new Road(PATH, 5, new double[][] {{0, 64, LANDING + 1}, {30, 68, LANDING + 2}, {52, 73, YARD - 3}, {68, 75, YARD - 2}, {82, 75, YARD}, {85, 80, YARD}, {93, 104, SEA + 6}, {98, 110, SEA + 7}}),
+            new Road(TRAIL, 4, new double[][] {{93, 106, SEA + 6}, {107, 105, SEA + 5}}),
+            // The high ground: over the top of the fall to the lake, round the hill to the beacon, up to the ledge, across to the mine.
+            new Road(PATH, 5, new double[][] {{0, -53, UPLAND}, {-22, -50, UPLAND}, {-39, -51, UPLAND}, {-54, -55, UPLAND}, {-59, -68, UPLAND}}),
+            new Road(PATH, 6, new double[][] {{0, -57, UPLAND}, {28, -58, UPLAND + 2}, {38, -76, 141}, {54, -92, 147}, {76, -94, 151}, {92, -82, 155}, {90, -67, HILL}, {80, -66, HILL}}),
+            new Road(TRAIL, 5, new double[][] {{-15, -97, GATE}, {-38, -103, 147}, {-56, -112, 157}, {-76, -112, 167}, {-86, -100, 173}, {-78, -92, LEDGE}}),
+            new Road(PATH, 5, new double[][] {{15, -98, GATE}, {30, -102, GATE}}),
+            new Road(TRAIL, 4, new double[][] {{1, -78, GATE - 2}, {18, -80, GATE - 2}}));
+
     // ---- Topography ----------------------------------------------------------------------------
 
     private static Land shape() {
@@ -227,28 +259,7 @@ public final class Homestead {
         land.swells(29, 7, 0.4);
 
         land.roads();
-        double broad = 3.4, path = 2.3, trail = 1.7;
-        // From the landing up through the yard to the gate.
-        land.road(broad, 6, new double[][] {{0, 76, LANDING}, {0, 66, LANDING + 1}, {1, 44, YARD - 1}, {0, 28, YARD}, {0, -16, YARD}, {0, -31, YARD + 2}, {0, -54, UPLAND}, {0, -70, UPLAND + 2}, {0, -84, GATE}});
-        // West along the shore through the old town, up to the workshop, and home round the fields.
-        land.road(path, 5, new double[][] {{-2, 74, LANDING}, {-28, 77, LANDING + 1}, {-52, 74, LANDING + 1}, {-68, 71, LANDING + 1}, {-86, 63, LANDING + 2}, {-108, 50, LANDING + 3}, {-116, 32, LANDING + 4}, {-112, 12, YARD + 1}, {-101, 0, YARD + 2}});
-        land.road(path, 5, new double[][] {{-101, 0, YARD + 2}, {-88, 17, YARD + 1}, {-66, 19, YARD + 1}, {-50, 14, YARD + 1}, {-46, -1, YARD + 1}});
-        land.road(path, 5, new double[][] {{0, -4, YARD}, {-24, -3, YARD}, {-46, -1, YARD + 1}});
-        // East: classes, storage, the range and the ranch.
-        land.road(path, 5, new double[][] {{0, 13, YARD}, {33, 14, YARD}});
-        land.road(path, 5, new double[][] {{0, -8, YARD}, {30, -8, YARD}, {60, -7, YARD}, {74, -10, MEADOW - 1}});
-        land.road(path, 5, new double[][] {{71, -8, MEADOW - 1}, {71, 20, MEADOW - 1}, {77, 36, MEADOW}});
-        land.road(trail, 5, new double[][] {{74, 5, MEADOW - 1}, {106, 5, MEADOW}, {118, -14, MEADOW + 1}, {116, -34, MEADOW + 2}});
-        // South-east: trophies, museum, the strait and the light.
-        land.road(path, 5, new double[][] {{0, 44, YARD - 1}, {27, 49, YARD - 1}});
-        land.road(path, 5, new double[][] {{0, 64, LANDING + 1}, {30, 68, LANDING + 2}, {52, 73, YARD - 3}, {68, 75, YARD - 2}, {82, 75, YARD}, {85, 80, YARD}, {93, 104, SEA + 6}, {98, 110, SEA + 7}});
-        land.road(trail, 4, new double[][] {{93, 106, SEA + 6}, {107, 105, SEA + 5}});
-        // The high ground: over the top of the fall to the lake, round the hill to the beacon, up to the ledge, across to the mine.
-        land.road(path, 5, new double[][] {{0, -53, UPLAND}, {-22, -50, UPLAND}, {-39, -51, UPLAND}, {-54, -55, UPLAND}, {-59, -68, UPLAND}});
-        land.road(path, 6, new double[][] {{0, -57, UPLAND}, {28, -58, UPLAND + 2}, {38, -76, 141}, {54, -92, 147}, {76, -94, 151}, {92, -82, 155}, {90, -67, HILL}, {80, -66, HILL}});
-        land.road(trail, 5, new double[][] {{-15, -97, GATE}, {-38, -103, 147}, {-56, -112, 157}, {-76, -112, 167}, {-86, -100, 173}, {-78, -92, LEDGE}});
-        land.road(path, 5, new double[][] {{15, -98, GATE}, {30, -102, GATE}});
-        land.road(trail, 4, new double[][] {{1, -78, GATE - 2}, {18, -80, GATE - 2}});
+        for (Road road : ROADS) land.road(road.wide(), road.shoulder(), road.points());
 
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 5 ? 3 : 6);
         land.plot(-20, 17, 7, YARD, 5);

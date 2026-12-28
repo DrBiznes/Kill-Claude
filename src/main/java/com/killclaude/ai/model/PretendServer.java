@@ -30,7 +30,15 @@ public final class PretendServer implements AutoCloseable {
         OLD
     }
 
+    /** Tokens for each letter, from what james's first runs with the real one were billed (docs/AI_DIRECTOR.md §8). */
+    private static final double LETTERS = 4;
+    /** Shorter beginnings aren't cached by the real one. */
+    private static final int CACHED = 1024;
+
     public volatile Manner manner = Manner.NORMAL;
+    /** Reports about as many tokens as the real one would, instead of the same round numbers every time. */
+    public volatile boolean counts;
+    private final java.util.Set<String> cache = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Bodies it got, newest last. */
     public final List<JsonObject> got = java.util.Collections.synchronizedList(new ArrayList<>());
     private final HttpServer server;
@@ -130,11 +138,22 @@ public final class PretendServer implements AutoCloseable {
             default -> anthropic ? "end_turn" : "stop";
         };
         JsonObject out = new JsonObject(), usage = new JsonObject();
-        usage.addProperty(anthropic ? "input_tokens" : "prompt_tokens", 1000);
-        usage.addProperty(anthropic ? "output_tokens" : "completion_tokens", 100);
+        long in = 1000, read = 5000, write = 0, wrote = 100;
+        if (counts) {
+            String start = anthropic ? body.getAsJsonArray("system").get(0).getAsJsonObject().get("text").getAsString() : "";
+            long all = tokens(body.toString()), fixed = tokens(start);
+            boolean kept = fixed >= CACHED, first = kept && cache.add(body.get("model") + start);
+            in = kept ? all - fixed : all;
+            read = kept && !first ? fixed : 0;
+            write = first ? fixed : 0;
+            // The larger models think first.
+            wrote = tokens(text) + (body.has("thinking") ? 0 : 150);
+        }
+        usage.addProperty(anthropic ? "input_tokens" : "prompt_tokens", in);
+        usage.addProperty(anthropic ? "output_tokens" : "completion_tokens", wrote);
         if (anthropic) {
-            usage.addProperty("cache_read_input_tokens", 5000);
-            usage.addProperty("cache_creation_input_tokens", 0);
+            usage.addProperty("cache_read_input_tokens", read);
+            usage.addProperty("cache_creation_input_tokens", write);
             JsonArray content = new JsonArray();
             JsonObject thinking = new JsonObject(), block = new JsonObject();
             thinking.addProperty("type", "thinking");
@@ -157,6 +176,10 @@ public final class PretendServer implements AutoCloseable {
         }
         if (manner != Manner.NO_USAGE) out.add("usage", usage);
         send(x, 200, out.toString());
+    }
+
+    private static long tokens(String text) {
+        return Math.round(text.length() / LETTERS);
     }
 
     private static void error(HttpExchange x, int status, String type, String message) throws IOException {

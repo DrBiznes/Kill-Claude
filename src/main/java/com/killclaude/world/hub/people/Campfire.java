@@ -21,12 +21,12 @@ public final class Campfire {
     }
 
     public static final List<Scene> SCENES = List.of(
-            new Scene("short_story", List.of("fable", "haiku45", "sonnet45")),
-            new Scene("soup", List.of("fable", "sonnet45", "haiku45")),
-            new Scene("moon", List.of("haiku45", "fable", "haiku45")),
-            new Scene("cube", List.of("fable", "sonnet45", "haiku45")),
-            new Scene("before_count", List.of("fable", "sonnet45", "haiku45")),
-            new Scene("after_title", List.of("sonnet45", "haiku45", "fable")));
+            new Scene("short_story", List.of("sonnet5", "haiku45", "sonnet45")),
+            new Scene("soup", List.of("sonnet5", "sonnet45", "haiku45")),
+            new Scene("moon", List.of("haiku45", "sonnet5", "haiku45")),
+            new Scene("cube", List.of("sonnet5", "sonnet45", "haiku45")),
+            new Scene("before_count", List.of("sonnet5", "sonnet45", "haiku45")),
+            new Scene("after_title", List.of("sonnet45", "haiku45", "sonnet5")));
 
     private static final double NEAR = 10;
     /** From one scene to the next, in ticks, and from the last thing anybody said to a scene. */

@@ -105,10 +105,14 @@ public final class RunSelfTest {
     public static final boolean GUEST = !System.getProperty("killclaude.dev.runSelfTest.guest", "").isEmpty();
     /** Instead of whole runs: only the friend's bad connection, in every place it can fail. */
     private static final boolean DROPS = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("drops");
+    /** Only the end of that: runs that hang on one player. */
+    private static final boolean LAST = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("last");
+    /** Instead of whole runs: the friend only watches, chosen or because they came late ({@link WatchRobot}). */
+    private static final boolean WATCH = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("watch");
     /** What the host's own screen shows the player with this id wearing: copies by passive. Set by the client. */
     public static volatile java.util.function.Function<UUID, List<Integer>> wornOnScreen = id -> List.of();
     private static volatile boolean follow = true;
-    private static volatile boolean turnAway;
+    static volatile boolean turnAway;
     private static UUID friend;
     private static Vec3 friendBefore;
     /** Makes the client press the left mouse button once. */
@@ -204,8 +208,12 @@ public final class RunSelfTest {
         return server.getPlayerList().getPlayer(id);
     }
 
+    static UUID friendId() {
+        return friend;
+    }
+
     /** The second player, or null while they are out. */
-    private static ServerPlayer friend() {
+    static ServerPlayer friend() {
         return friend == null ? null : server.getPlayerList().getPlayer(friend);
     }
 
@@ -277,7 +285,7 @@ public final class RunSelfTest {
                     act(RunManager::quit);
                 }
             }
-            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
+            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && !LAST && !WATCH && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
                 // One that asks for a tool or for light: through that one alone, played for real. With a map, a run that has it.
                 if (MAP.isEmpty() && (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING)))) {
                     try {
@@ -326,8 +334,12 @@ public final class RunSelfTest {
             }
             if (GUEST) {
                 try {
-                    if (DROPS) dropsEverywhere();
-                    lastOneStanding();
+                    if (WATCH) {
+                        WatchRobot.watches();
+                    } else {
+                        if (DROPS) dropsEverywhere();
+                        lastOneStanding();
+                    }
                 } catch (RuntimeException e) {
                     problem("dropping out: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -2886,7 +2898,9 @@ public final class RunSelfTest {
     }
 
     private static void answer() {
-        for (int i = 0; i < (CARD == null ? 1 : 15); i++) {
+        // A dare is on without a yes.
+        boolean waits = CARD != null && CARD != Card.DARE;
+        for (int i = 0; i < (waits ? 15 : 1); i++) {
             boolean taken = on(() -> {
                 Director director = Directors.last();
                 Entity note = director == null ? null : director.note(me());
@@ -2913,9 +2927,9 @@ public final class RunSelfTest {
                 });
                 return;
             }
-            if (CARD != null) waitTicks(20);
+            if (waits) waitTicks(20);
         }
-        if (CARD != null) log("  no note came; on the ground {}, in {}", on(() -> me().onGround()), on(() -> me().position()));
+        if (waits) log("  no note came; on the ground {}, in {}", on(() -> me().onGround()), on(() -> me().position()));
     }
 
     private static BlockPos spotIn(Site site, Site.Fight fight) {
@@ -3032,7 +3046,7 @@ public final class RunSelfTest {
 
     // ---- The friend ------------------------------------------------------------------------------
 
-    private static void packFriend() {
+    static void packFriend() {
         if (!GUEST) return;
         act(() -> {
             friend().getInventory().clearContent();
@@ -3176,7 +3190,7 @@ public final class RunSelfTest {
         follow = true;
     }
 
-    private static void cut() {
+    static void cut() {
         ServerPlayer gone = on(RunSelfTest::friend);
         act(() -> gone.connection.disconnect(Component.literal("robot: the line went dead")));
         until("the line to go dead", 200, () -> friend() != gone);
@@ -3277,8 +3291,9 @@ public final class RunSelfTest {
 
     /** Runs that hang on one player whose connection is bad. */
     private static void lastOneStanding() {
+        // Practice, because it has no save to go back to: any other run is saved from its first second.
         // Back in time: the run is still there, and so is their life.
-        Run run = startParty(SEED + 500);
+        Run run = joined(() -> RunManager.startTrial(server, party(), Levels.mainAreas().get(0), null, Run.Trial.MOVES));
         // The wait is counted in ticks, and a client needs real seconds to join.
         act(() -> server.tickRateManager().setTickRate(20));
         down(me());
@@ -3333,8 +3348,12 @@ public final class RunSelfTest {
     }
 
     private static Run startParty(long seed) {
+        return joined(() -> RunManager.start(server, party(), MAP.isEmpty() ? Levels.mainAreas().get(0) : MAP, seed, null));
+    }
+
+    private static Run joined(java.util.function.Supplier<Component> start) {
         packFriend();
-        Component refused = on(() -> RunManager.start(server, party(), MAP.isEmpty() ? Levels.mainAreas().get(0) : MAP, seed, null));
+        Component refused = on(start);
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         waitTicks(20);
@@ -3429,9 +3448,9 @@ public final class RunSelfTest {
             net.minecraft.nbt.ListTag ground = tag.getCompound("Parts").getCompound("ground").getCompound("Data").getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
             for (net.minecraft.nbt.Tag one : ground) count(things, java.util.Arrays.toString(((net.minecraft.nbt.CompoundTag) one).getIntArray("Owner")), ((net.minecraft.nbt.CompoundTag) one).getCompound("Item"));
             tag.getCompound("Parts").remove("ground");
-            // The director may say the line he had on his tongue between the two looks.
+            // The director may say something between the two looks.
             net.minecraft.nbt.CompoundTag director = tag.getCompound("Parts").getCompound("director").getCompound("Data");
-            if (director.contains("State")) director.putString("State", director.getString("State").replaceAll("\"(lastLine|hiccup)\":-?\\d+,", ""));
+            if (director.contains("State")) director.putString("State", director.getString("State").replaceAll("\"(lastLine|hiccup|remarks|asked|answers)\":-?\\d+,", ""));
             net.minecraft.nbt.CompoundTag players = tag.getCompound("Players");
             for (String who : players.getAllKeys()) {
                 net.minecraft.nbt.CompoundTag pack = players.getCompound(who);
@@ -3732,7 +3751,7 @@ public final class RunSelfTest {
         site.use(me(), site.site.world(local));
     }
 
-    private static void shot(String name) {
+    static void shot(String name) {
         waitTicks(300);
         picture(name);
     }
