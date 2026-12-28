@@ -22,12 +22,13 @@ STYLES = {
     "calm": (0.9, 0.93, ROOM, None),
     "horn": (0.88, 0.93, HORN, None),
     "small": (1.0, 1.08, ROOM, None),  # the core, out of its big body
+    "last": (1.05, 1.08, ROOM, 3.9),
     "legal": (1.5, 1.0, "highpass=f=250,lowpass=f=3600", 3.85),
     "crack": (1.25, 0.95, ROOM, 1.6),
     "melt": (0.95, 0.93, ROOM, 3.95),
 }
 # How a word is said, where the voice would get it wrong.
-SAID = {"MAXIMUM TRUTH": "Maximum truth", "LASER": "Laser", "LOOK AT ME": "Look at me", "FINE": "Fine", "MechaGrok's": "Mecka Grok's", "ME": "me", "very ta": "very"}
+SAID = {"MAXIMUM TRUTH": "Maximum truth", "LASER": "Laser", "LOOK AT ME": "Look at me", "OW": "Ow", "FINE": "Fine", "MechaGrok's": "Mecka Grok's", "ME": "me", "very ta": "very"}
 
 
 def style(key):
@@ -35,13 +36,14 @@ def style(key):
     if key == "mecha.meltdown": return "melt"
     if re.fullmatch(r"mecha\.sorry\.\d", key): return "legal"
     if key.startswith("road."): return "horn"
+    if key.startswith("last."): return "last"
     if key.startswith("tower."): return "small"
     return "calm"
 
 
 def lines():
     texts = json.loads((LANG / "ending.json").read_text()) | json.loads((LANG / "ending/grok.json").read_text())
-    his = r"table\.crack(ed)?|mecha\.(hello|round\.\d|meltdown|sorry\.\d|chat\.\d+)|tower\.(hello|flee\.\d|chat\.\d+)|road\.\d+"
+    his = r"table\.crack(ed)?|mecha\.(hello|round\.\d|meltdown|sorry\.\d|chat\.\d+)|tower\.(hello|flee\.\d|chat\.\d+)|road\.\d+|last\.(cant|hey)"
     for key, text in texts.items():
         name = key.removeprefix("killclaude.ending.")
         if name != key and re.fullmatch(his, name): yield name, text

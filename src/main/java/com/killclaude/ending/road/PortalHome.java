@@ -71,6 +71,7 @@ public final class PortalHome extends Show {
         if (t < THROUGH) run();
         if (t > OPENS && t < SNAPS && t % 3 == 0) particles(ParticleTypes.END_ROD, at(new Vec3(0, 0, -0.2)), 2, 1.3, 0.02);
         if (t == THROUGH) {
+            site.run.claudeGone(true);
             if (claude != null) claude.discard();
             particles(ParticleTypes.FLASH, at(new Vec3(0, -1.5, -0.3)), 1, 0, 0);
             sound(SoundEvents.ENDERMAN_TELEPORT, 1.3f);

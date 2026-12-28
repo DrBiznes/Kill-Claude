@@ -350,8 +350,8 @@ public final class Director implements SavePart {
             // Layer 1: the only sign that anything is wrong with him.
             if (happening.kind() == Happening.Kind.BELL && act == Act.HIMSELF) hiccup = now + HICCUP;
         }
-        // The ending is written, every word of it.
-        if (run.stage()) return;
+        // The ending is written, every word of it. It begins with the win of the last layer: he runs ahead then.
+        if (run.stage() || run.outcome() != null && run.homeNext()) return;
         speak(now);
         if (run.outcome() != null) return;
         if (hiccup > 0 && now >= hiccup) {
@@ -420,7 +420,7 @@ public final class Director implements SavePart {
      */
     boolean meant(ServerPlayer player, String text) {
         String who = watcher.tag(player);
-        if (brain == null || who == null || run.stage()) return false;
+        if (brain == null || who == null || run.stage() || run.claudeGone()) return false;
         return text.toLowerCase(java.util.Locale.ROOT).contains("claude") || run.party().size() == 1 || run.ticks() - listens.getOrDefault(who, -LISTENS) < LISTENS
                 || table.note(player) != null && brief(text) && (YES.matcher(text).find() || NO.matcher(text).find());
     }

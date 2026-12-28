@@ -534,6 +534,16 @@
       "killclaude:voice/grok/tower_flee_3"
     ]
   },
+  "voice.grok.last.cant": {
+    "sounds": [
+      "killclaude:voice/grok/last_cant"
+    ]
+  },
+  "voice.grok.last.hey": {
+    "sounds": [
+      "killclaude:voice/grok/last_hey"
+    ]
+  },
   "voice.grok.mecha.round.1": {
     "sounds": [
       "killclaude:voice/grok/mecha_round_1"

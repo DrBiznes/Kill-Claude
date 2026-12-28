@@ -101,6 +101,9 @@ public final class Run {
     /** This layer's, from the choices. */
     @NotSaved("in the head of the save")
     private final long seed;
+    /** Whether Claude has run off, once somebody said so. See {@link #claudeGone()}. */
+    @NotSaved("he is gone in every stage of the ending, and the last fight begins anew")
+    private @Nullable Boolean claudeGone;
     @NotSaved("only for practice")
     private @org.jetbrains.annotations.Nullable FinalBoss practisedFinal;
     @NotSaved("only holds what a fight under way needs")
@@ -461,6 +464,15 @@ public final class Run {
     /** This is a stage of the ending and not a layer ({@link Layer#stage}). */
     public boolean stage() {
         return world().stage();
+    }
+
+    /** From the moment he runs ahead through the portal home until he climbs out of the mech: no face, no director (docs/STORY.md §2). */
+    public boolean claudeGone() {
+        return claudeGone != null ? claudeGone : stage();
+    }
+
+    public void claudeGone(boolean gone) {
+        claudeGone = gone;
     }
 
     /** The final bosses this run has beaten, by id and in that order. */
@@ -1195,7 +1207,7 @@ public final class Run {
     }
 
     /** Whether the ending comes after this layer: Claude goes ahead then. */
-    private boolean homeNext() {
+    public boolean homeNext() {
         return choices.lastLayer() && !choices.last();
     }
 

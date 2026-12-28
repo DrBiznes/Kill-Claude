@@ -107,6 +107,7 @@ public final class LastFight implements Encounter {
 
     /** The real Claude, somewhere new. */
     void claude(Vec3 local, float yaw) {
+        this.live.run.claudeGone(false);
         if (this.claude != null) {
             puff(this.claude.position());
             this.claude.discard();

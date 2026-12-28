@@ -101,7 +101,8 @@ public final class HudFeed {
             members.add(new HudPayload.Member(p.getUUID(), p.getScoreboardName(), downed ? 0 : p.getHealth(), p.getMaxHealth(), downed));
         }
         if (zone && run == null) members.addAll(EXTRA_PARTY);
-        double difficulty = run != null ? run.difficulty() : zone ? extraDifficulty : 0;
+        // It is his face that shows it.
+        double difficulty = run != null ? run.claudeGone() ? 0 : run.difficulty() : zone ? extraDifficulty : 0;
         boolean clock = run != null ? run.clockRunning() : extraClock;
         return new HudPayload((float) difficulty, clock, zone ? fights : List.of(), members, stats(player));
     }
