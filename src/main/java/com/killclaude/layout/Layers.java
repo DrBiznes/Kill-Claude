@@ -19,11 +19,12 @@ public final class Layers {
 
     /**
      * Where a run goes: for each of its layers the worlds it can be, and the seed picks one. A world that isn't ready to be played is
-     * only in {@link #ALL}, and the playground starts it. The third layer will be cold_storage and cache, which make the third list.
+     * only in {@link #ALL}, and the playground starts it.
      */
     public static final List<List<String>> ROUTE = List.of(
             List.of(Onboarding.LAYER.id()),
-            List.of(SandboxLayer.LAYER.id()));
+            List.of(SandboxLayer.LAYER.id()),
+            List.of(ColdStorageLayer.LAYER.id(), CacheLayer.LAYER.id()));
 
     /**
      * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.

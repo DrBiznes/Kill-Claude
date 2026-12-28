@@ -33,7 +33,7 @@ public final class Tide {
     public static final int LOW_Y = 39;
     public static final int HIGH_Y = 43;
     public static final int MOVING_LAYERS = HIGH_Y - LOW_Y;
-    public static final int CAUSEWAY_HALF_WIDTH = 5;
+    public static final int CAUSEWAY_HALF_WIDTH = 6;
     public static final int TICKS_PER_LAYER = 20;
     public static final int MAX_MOVING_BLOCKS = 15_000;
     public static final int SET_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -43,13 +43,14 @@ public final class Tide {
     private static final Map<String, Ring> RINGS = new LinkedHashMap<>();
     private static boolean initialized;
 
+    /** The columns {@link Cache} authors as lagoon. */
     private static List<BlockPos> buildRingColumns() {
         List<BlockPos> columns = new ArrayList<>();
         for (int dx = -OUTER_RADIUS; dx <= OUTER_RADIUS; dx++) {
             for (int dz = -OUTER_RADIUS; dz <= OUTER_RADIUS; dz++) {
                 if (dz > 0 && Math.abs(dx) <= CAUSEWAY_HALF_WIDTH) continue;
                 double dist = Math.hypot(dx, dz);
-                if (dist >= INNER_RADIUS && dist <= OUTER_RADIUS) {
+                if (dist >= INNER_RADIUS && dist <= OUTER_RADIUS - 0.5) {
                     columns.add(new BlockPos(dx, 0, dz));
                 }
             }
@@ -286,9 +287,10 @@ public final class Tide {
             for (int i = 0, n = RING_COLUMNS.size(); i < n; i++) {
                 BlockPos col = RING_COLUMNS.get(i);
                 pos.set(cx + col.getX(), y, cz + col.getZ());
-                if (level.isLoaded(pos)) {
-                    level.setBlock(pos, state, SET_FLAGS);
-                }
+                if (!level.isLoaded(pos)) continue;
+                BlockState was = level.getBlockState(pos);
+                // What stands in the lagoon stays.
+                if (was.isAir() || was.is(Blocks.WATER)) level.setBlock(pos, state, SET_FLAGS);
             }
             return (System.nanoTime() - start) / 1_000_000.0;
         }

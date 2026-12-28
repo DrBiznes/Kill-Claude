@@ -227,11 +227,7 @@ final class CachePlaces {
         s.set(wheelPos.getX(), wheelPos.getY(), wheelPos.getZ(),
                 Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         site.interacts.add(new Site.Interact("tide_wheel", wheelPos, (live, player) -> {
-            Tide.Ring ring = Tide.get("cache");
-            if (ring == null || ring.level() != live.level) {
-                ring = Tide.register("cache", live.level, live.site.origin, live.site.origin.getY() + Cache.LAGOON_FLOOR);
-            }
-            ring.startToggle();
+            TideShow.turn(live);
             live.level.playSound(null, player.blockPosition(), SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 1.0f, 1.0f);
         }));
     }
